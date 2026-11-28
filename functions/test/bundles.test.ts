@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import { ANIMALS, BUNDLES, bundlePrice, POTION_PRICE } from "../src/catalog";
 
 test("animal prices and bundles", () => {
-  assert.deepEqual([ANIMALS.SHEEP.price, ANIMALS.DOG.price, ANIMALS.GIRAFFE.price], [20, 40, 70]);
-  assert.equal(bundlePrice("SHEEP", 3), 50);
-  assert.equal(bundlePrice("DOG", 3), 100);
+  assert.deepEqual([ANIMALS.DOG.price, ANIMALS.SHEEP.price, ANIMALS.GIRAFFE.price], [20, 40, 70]);
+  assert.equal(bundlePrice("SHEEP", 3), 100);
+  assert.equal(bundlePrice("DOG", 3), 50);
   assert.equal(bundlePrice("GIRAFFE", 3), 180);
   assert.equal(bundlePrice("GIRAFFE", 2), null);
 });

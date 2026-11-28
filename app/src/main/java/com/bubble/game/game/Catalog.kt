@@ -62,8 +62,8 @@ enum class Animal(
     /** 유료 스킨: 한 번 사면 계속 쓰고, 모습만 바뀜 (효과 없음) */
     val cosmetic: Boolean = false,
 ) {
-    SHEEP("중간 시계 햄스터", "Medium Time Hamster", 20, 12),
-    DOG("작은 시계 햄스터", "Small Time Hamster", 40, 15),
+    DOG("작은 시계 햄스터", "Small Time Hamster", 20, 15),
+    SHEEP("중간 시계 햄스터", "Medium Time Hamster", 40, 12),
     GIRAFFE("큰 시계 햄스터", "Big Time Hamster", 70, 8),
     /** 무료 캐릭터: 모습만 햄스터로 바뀌고 효과 없음, 소모되지 않음 */
     HAMSTER("햄스터", "Hamster", 0, Shop.DEFAULT_TURN_SEC),
@@ -161,8 +161,8 @@ object Shop {
      */
     fun bundles(item: String): List<Pair<Int, Int>> = when (item) {
         "POTION" -> listOf(1 to 50, 3 to 135, 5 to 200, 10 to 350)
-        "SHEEP" -> listOf(1 to 20, 3 to 50)
-        "DOG" -> listOf(1 to 40, 3 to 100)
+        "SHEEP" -> listOf(1 to 40, 3 to 100)
+        "DOG" -> listOf(1 to 20, 3 to 50)
         "GIRAFFE" -> listOf(1 to 70, 3 to 180)
         else -> emptyList()
     }

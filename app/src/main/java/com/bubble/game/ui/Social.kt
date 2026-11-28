@@ -139,7 +139,11 @@ fun SocialCard(vm: AppViewModel, ui: LobbyUi) {
                         )
                     }
                     val req = social?.incoming?.size ?: 0
-                    if (req > 0) {
+                    // 받은 친구 요청 수 + 오늘 아직 선물 안 한 친구가 있으면 🎁 표시
+                if (req == 0 && social?.friends?.any { !it.giftedToday } == true) {
+                    Text("🎁", fontSize = 13.sp, modifier = Modifier.align(Alignment.TopEnd))
+                }
+                if (req > 0) {
                         Text(
                             "$req", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Black,
                             modifier = Modifier.align(Alignment.TopEnd).background(Ui.danger, CircleShape).padding(horizontal = 6.dp, vertical = 1.dp),
@@ -259,6 +263,22 @@ private fun FriendsDialog(vm: AppViewModel, ui: LobbyUi, onDismiss: () -> Unit) 
                     tr("내 친구", "My friends", zh = "我的好友", es = "Mis amigos", ja = "友だち一覧") + "  🟢 ${friends.count { it.online }}",
                     fontWeight = FontWeight.Bold, color = Ui.text,
                 )
+                // 🎁 하루 한 번 친구에게 점수 선물 (친구에게 적립, 내 점수는 그대로)
+                val pts = social?.giftPoints ?: OnlineRepository.GIFT_POINTS
+                val giftLeft = friends.count { !it.giftedToday }
+                if (friends.isNotEmpty()) {
+                    Spacer(Modifier.height(6.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            tr("🎁 하루 한 번 친구에게 +${pts}점 (친구에게 적립)", "🎁 Once a day, give each friend +$pts pts (goes to them)",
+                                zh = "🎁 每天可给每位好友 +${pts} 分（加给好友）", es = "🎁 Una vez al día, regala +$pts pts a cada amigo", ja = "🎁 1日1回、友だちに+${pts}点（友だちに加算）"),
+                            fontSize = 12.sp, color = Ui.text.copy(alpha = 0.75f), modifier = Modifier.weight(1f), lineHeight = 15.sp,
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Pill(tr("모두 주기 ($giftLeft)", "Gift all ($giftLeft)", zh = "全部赠送 ($giftLeft)", es = "Regalar a todos ($giftLeft)", ja = "全員に ($giftLeft)"),
+                            enabled = giftLeft > 0 && !ui.socialBusy, color = Ui.gold.copy(red = 0.9f, green = 0.6f, blue = 0.1f)) { vm.giftAllFriends() }
+                    }
+                }
                 if (friends.isEmpty()) {
                     Text(
                         tr("아직 친구가 없어요. 최근 대전 상대에게 +친구를 누르거나 닉네임으로 찾아보세요",
@@ -269,7 +289,12 @@ private fun FriendsDialog(vm: AppViewModel, ui: LobbyUi, onDismiss: () -> Unit) 
                     )
                 }
                 friends.forEach { p ->
-                    PersonRow(p) {
+                    PersonRow(
+                        p,
+                        sub = if (p.giftedMeToday) tr("💝 나에게 +$pts", "💝 gave you +$pts", zh = "💝 送你 +$pts", es = "💝 te dio +$pts", ja = "💝 自分に+$pts") else null,
+                        subColor = Ui.primaryDark,
+                    ) {
+                        Pill(if (p.giftedToday) "🎁 ✓" else "🎁 +$pts", enabled = !p.giftedToday && !ui.socialBusy, color = Color(0xFFE59A1A)) { vm.giftFriend(p) }
                         Pill(battleLabel(), enabled = p.online) { onDismiss(); vm.challenge(p) }
                         Text(
                             "⋯", fontSize = 18.sp, color = Ui.text.copy(alpha = 0.6f),

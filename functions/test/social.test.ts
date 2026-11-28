@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { canChallenge, cleanRecent, incomingOverflow, isOnline, isUid, MAX_INCOMING, ONLINE_WINDOW_MS, pushRecent, RECENT_SIZE } from "../src/social";
+import { cleanDays, giftTargets, canChallenge, cleanRecent, incomingOverflow, isOnline, isUid, MAX_INCOMING, ONLINE_WINDOW_MS, pushRecent, RECENT_SIZE } from "../src/social";
 
 const e = (n: number) => ({ gameId: `g${n}`, uid: `u${n}`, name: `P${n}`, won: n % 2 === 0, at: n });
 
@@ -49,4 +49,14 @@ test("uid check", () => {
   assert.equal(isUid("a/b"), false);
   assert.equal(isUid(""), false);
   assert.equal(isUid(5), false);
+});
+
+test("gift once per friend per day", () => {
+  const friends = { a: 1, b: 2, c: 3 };
+  const gave = { a: "2026-11-28", b: "2026-11-27" };
+  assert.deepEqual(giftTargets(friends, gave, "2026-11-28").sort(), ["b", "c"]);
+  assert.deepEqual(giftTargets(friends, gave, "2026-11-28", "a"), []);
+  assert.deepEqual(giftTargets(friends, gave, "2026-11-28", "c"), ["c"]);
+  assert.deepEqual(giftTargets(friends, gave, "2026-11-28", "stranger"), []);
+  assert.deepEqual(cleanDays({ a: "x", b: 3 }), { a: "x" });
 });

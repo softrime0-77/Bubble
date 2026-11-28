@@ -16,10 +16,10 @@ import { GoogleAuth } from "google-auth-library";
 import { createHash } from "node:crypto";
 import { AiLevel, chooseMove, isAiLevel } from "./ai";
 import { ANIMALS, BOOST_PRICE, cleanCountry, COSMETIC_SKINS, isCosmetic, isFreeSkin, lookSkin, DEFAULT_TURN_MS, POTION_PRICE, winPoints, rankBonus, revivesForGame, splitPayment, turnLimitAgainst, firstBuyBonus, LUCKY_SKIN, luckyRoll, isRankSkin, RANK_SKINS, PANDA_CHECKIN_BONUS, pandaEquipped, DRAGON_SKIN, dragonCoins, RABBIT_MAX_RIBBONS, RABBIT_SKIN, rabbitCoins, UNICORN_SKIN, unicornCoins, TUTORIAL_COINS, TUTORIAL_POTIONS, RANKED_MAX_REVIVES, BUNDLES, bundlePrice, RENAME_PRICE, cleanName, renameCost, adminValue } from "./catalog";
-import { CHECKIN_COINS, CHECKIN_POTION_DAY, MISSIONS, missionProgress, nextStreak, POTION_ADS_PER_DAY, potionAdsToday, weekKey, weeklyCoins } from "./rewards";
+import { CHECKIN_COINS, CHECKIN_POTION_DAY, MISSIONS, completesAll, dailyMissions, MISSION_ALL_BONUS, missionProgress, nextStreak, POTION_ADS_PER_DAY, potionAdsToday, weekKey, weeklyCoins } from "./rewards";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { dayKey, friendDeltas, isRated, pairKey, roomJoinable, roomTtl, FRIEND_ROOM_TTL_MS } from "./friend";
-import { canChallenge, CHALLENGE_TTL_MS, cleanMap, cleanRecent, incomingOverflow, isOnline, isUid, MAX_FRIENDS, ONLINE_WINDOW_MS, pushRecent } from "./social";
+import { cleanDays, giftTargets, GIFT_POINTS, canChallenge, CHALLENGE_TTL_MS, cleanMap, cleanRecent, incomingOverflow, isOnline, isUid, MAX_FRIENDS, ONLINE_WINDOW_MS, pushRecent } from "./social";
 import { applyMove, Board, decodeMove, encodeMove, isLegal, MAX_SPLITS, opponent, Side, winner } from "./game";
 
 initializeApp();
@@ -1458,6 +1458,9 @@ export const getSocial = onCall({ invoker: "public" }, async (req) => {
   const incoming = cleanMap(s.get("incoming"));
   const outgoing = cleanMap(s.get("outgoing"));
   const recent = cleanRecent(s.get("recent"));
+  const today = dayKey(Date.now());
+  const gave = cleanDays(s.get("gaveDay"));
+  const got = cleanDays(s.get("gotDay"));
   const ids = [...new Set([...Object.keys(friends), ...Object.keys(incoming), ...recent.map((r) => r.uid)])].filter(isUid);
   const now = Date.now();
   const cards = new Map<string, ReturnType<typeof playerCard>>();
@@ -1469,8 +1472,8 @@ export const getSocial = onCall({ invoker: "public" }, async (req) => {
     us.forEach((u, i) => { if (u.exists) cards.set(u.id, playerCard(u, ps[i].get("at"), now)); });
   }
   const friendList = Object.keys(friends)
-    .map((id) => cards.get(id))
-    .filter((c): c is ReturnType<typeof playerCard> => c !== undefined)
+    .map((id) => { const c = cards.get(id); return c && { ...c, giftedToday: gave[id] === today, giftedMeToday: got[id] === today }; })
+    .filter((c): c is ReturnType<typeof playerCard> & { giftedToday: boolean; giftedMeToday: boolean } => !!c)
     .sort((a, b) => Number(b.online) - Number(a.online) || a.name.localeCompare(b.name));
   const incomingList = Object.keys(incoming)
     .sort((a, b) => incoming[b] - incoming[a])
@@ -1484,7 +1487,40 @@ export const getSocial = onCall({ invoker: "public" }, async (req) => {
       online: c?.online ?? false, friend: r.uid in friends, requested: r.uid in outgoing, gone: c === undefined,
     };
   });
-  return { friends: friendList, incoming: incomingList, outgoing: Object.keys(outgoing), recent: recentList, max: MAX_FRIENDS };
+  return { friends: friendList, incoming: incomingList, outgoing: Object.keys(outgoing), recent: recentList, max: MAX_FRIENDS, giftPoints: GIFT_POINTS };
+});
+
+/**
+ * 🎁 친구에게 점수 선물: 친구 한 명당 하루(한국 시간) 한 번, 친구 점수 +10 (내 점수는 그대로).
+ * uid를 주면 그 친구만, all: true면 오늘 아직 안 준 친구 모두에게. 돌려주는 값: 선물한 친구 수
+ */
+export const giftFriend = onCall({ invoker: "public" }, async (req) => {
+  const uid = requireUser(req);
+  const all = (req.data as { all?: unknown } | null)?.all === true;
+  const only = all ? undefined : requireTarget(req.data, uid);
+  return db.runTransaction(async (tx) => {
+    const [me, meUser] = await Promise.all([tx.get(socialRef(uid)), tx.get(db.collection("users").doc(uid))]);
+    const today = dayKey(Date.now());
+    const friends = cleanMap(me.get("friends"));
+    if (only !== undefined && !(only in friends)) throw err("permission-denied", "친구에게만 선물할 수 있어요", "You can only gift friends");
+    const targets = giftTargets(friends, cleanDays(me.get("gaveDay")), today, only).filter(isUid);
+    if (targets.length === 0) {
+      if (only !== undefined) throw err("failed-precondition", "오늘은 이미 선물했어요. 내일 다시 줄 수 있어요", "Already gifted today. Try again tomorrow");
+      return { gifted: 0, points: GIFT_POINTS };
+    }
+    const users = await Promise.all(targets.map((t) => tx.get(db.collection("users").doc(t))));
+    const alive = users.filter((u) => u.exists);
+    for (const u of alive) {
+      tx.update(u.ref, { score: FieldValue.increment(GIFT_POINTS) });
+      tx.set(socialRef(u.id), { gotDay: { [uid]: today } }, { merge: true });
+    }
+    tx.set(socialRef(uid), { gaveDay: Object.fromEntries(alive.map((u) => [u.id, today])) }, { merge: true });
+    // 🎯 일일 미션 "친구 3명에게 선물하기" 진행도 (선물한 친구 수만큼)
+    if (meUser.exists && alive.length > 0) {
+      tx.set(meUser.ref, missionProgress(meUser.data() ?? {}, today, { play: 0, win: 0, random: 0, gift: alive.length }), { merge: true });
+    }
+    return { gifted: alive.length, points: GIFT_POINTS };
+  });
 });
 
 /** 두 사람을 친구로 (요청 기록은 지움). 트랜잭션 안에서 읽기를 끝낸 뒤 호출 */
@@ -1688,9 +1724,17 @@ export const claimMission = onCall({ invoker: "public" }, async (req) => {
     const progress = sameDay ? ((u.get(m.field) as number | undefined) ?? 0) : 0;
     const claimed = sameDay ? ((u.get("mClaimed") as string[] | undefined) ?? []) : [];
     if (claimed.includes(id as string)) throw err("already-exists", "이미 받은 보상이에요", "Already claimed");
+    // 오늘은 4가지 중 3가지만 나옴
+    const todays = dailyMissions(uid, today);
+    if (!todays.includes(id as string)) throw err("failed-precondition", "오늘의 미션이 아니에요", "Not one of today's missions");
     if (progress < m.goal) throw err("failed-precondition", "아직 미션을 다 하지 않았어요", "Mission not complete yet");
-    tx.update(ref, { coins: FieldValue.increment(m.coins), mClaimed: FieldValue.arrayUnion(id) });
-    return { coins: m.coins };
+    // 오늘의 미션 3개를 모두 받으면 점수 +30 보너스
+    const bonus = completesAll(todays, claimed, id as string) ? MISSION_ALL_BONUS : 0;
+    tx.update(ref, {
+      coins: FieldValue.increment(m.coins), mClaimed: FieldValue.arrayUnion(id),
+      ...(bonus > 0 ? { score: FieldValue.increment(bonus) } : {}),
+    });
+    return { coins: m.coins, bonus };
   });
 });
 

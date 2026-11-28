@@ -96,6 +96,8 @@ data class Profile(
     val mWin: Int = 0,
     val mRandom: Int = 0,
     val mClaimed: Set<String> = emptySet(),
+    /** 🎁 오늘 점수를 선물한 친구 수 (미션 GIFT3) */
+    val mGift: Int = 0,
     /** 광고로 받은 부활물약 (오늘 몇 번) */
     val potionAdDay: String? = null,
     val potionAds: Int = 0,
@@ -135,6 +137,9 @@ data class SocialPlayer(
     /** 이미 친구인지 / 내가 친구 요청을 보냈는지 */
     val friend: Boolean = false,
     val requested: Boolean = false,
+    /** 🎁 오늘 내가 이 친구에게 점수를 줬는지 / 이 친구가 나에게 줬는지 */
+    val giftedToday: Boolean = false,
+    val giftedMeToday: Boolean = false,
 )
 
 /** 최근 대전 한 판 (gone: 상대가 탈퇴함) */
@@ -147,6 +152,8 @@ data class Social(
     val outgoing: Set<String> = emptySet(),
     val recent: List<RecentGame> = emptyList(),
     val max: Int = OnlineRepository.MAX_FRIENDS,
+    /** 🎁 친구 선물 점수 (하루 한 번, 친구에게 적립) */
+    val giftPoints: Int = OnlineRepository.GIFT_POINTS,
 )
 
 /** ⚔️ 나에게 온 대전 요청 (expiresAt까지 수락할 수 있음) */
@@ -377,6 +384,8 @@ class OnlineRepository(context: Context) {
             online = this["online"] == true,
             friend = this["friend"] == true,
             requested = this["requested"] == true,
+            giftedToday = this["giftedToday"] == true,
+            giftedMeToday = this["giftedMeToday"] == true,
         )
     }
 
@@ -396,6 +405,7 @@ class OnlineRepository(context: Context) {
             outgoing = (r["outgoing"] as? List<*>).orEmpty().filterIsInstance<String>().toSet(),
             recent = recent,
             max = (r["max"] as? Number)?.toInt() ?: MAX_FRIENDS,
+            giftPoints = (r["giftPoints"] as? Number)?.toInt() ?: GIFT_POINTS,
         )
     }
 
@@ -406,6 +416,10 @@ class OnlineRepository(context: Context) {
     suspend fun friendRespond(uid: String, accept: Boolean) {
         call("friendRespond", mapOf("uid" to uid, "accept" to accept))
     }
+
+    /** 🎁 친구에게 점수 선물 (uid가 null이면 오늘 아직 안 준 친구 모두) → 선물한 친구 수 */
+    suspend fun giftFriend(uid: String?): Int =
+        (call("giftFriend", if (uid == null) mapOf("all" to true) else mapOf("uid" to uid))["gifted"] as? Number)?.toInt() ?: 0
 
     suspend fun removeFriend(uid: String) {
         call("removeFriend", mapOf("uid" to uid))
@@ -529,8 +543,11 @@ class OnlineRepository(context: Context) {
     }
 
     /** 일일 미션 보상 받기 → 받은 💰 */
-    suspend fun claimMission(id: String): Int =
-        (call("claimMission", mapOf("id" to id))["coins"] as? Number)?.toInt() ?: 0
+    /** 미션 보상 → (받은 💰, 오늘의 미션을 다 받았으면 보너스 점수) */
+    suspend fun claimMission(id: String): Pair<Int, Int> {
+        val r = call("claimMission", mapOf("id" to id))
+        return ((r["coins"] as? Number)?.toInt() ?: 0) to ((r["bonus"] as? Number)?.toInt() ?: 0)
+    }
 
     /** 🎓 튜토리얼 끝(또는 건너뛰기). 처음 끝까지 했으면 true (💰 +20 · 💖 +1 지급) */
     suspend fun finishTutorial(completed: Boolean): Boolean =
@@ -610,6 +627,7 @@ class OnlineRepository(context: Context) {
         mWin = (getLong("mWin") ?: 0).toInt(),
         mRandom = (getLong("mRandom") ?: 0).toInt(),
         mClaimed = (get("mClaimed") as? List<*>).orEmpty().mapNotNull { it as? String }.toSet(),
+        mGift = (getLong("mGift") ?: 0).toInt(),
         potionAdDay = getString("potionAdDay"),
         potionAds = (getLong("potionAds") ?: 0).toInt(),
         weeklyReward = (get("weeklyReward") as? Map<*, *>)?.let { w ->
@@ -723,6 +741,7 @@ class OnlineRepository(context: Context) {
         const val FRIEND_WAIT_MS = 10 * 60_000L
         /** 👥 친구 최대 수 · 대전 요청 유효 시간 (서버 social.ts와 같게) */
         const val MAX_FRIENDS = 10
+        const val GIFT_POINTS = 10
         const val CHALLENGE_TTL_MS = 60_000L
         /** 출석 7일 보상 💰 (functions/src/rewards.ts CHECKIN_COINS와 같게). 7일째는 💖도 */
         val CHECKIN_COINS = listOf(20, 20, 30, 30, 50, 50, 100)
@@ -737,6 +756,17 @@ class OnlineRepository(context: Context) {
         }
         /** 광고 보고 물약: 하루 최대 */
         const val POTION_ADS_PER_DAY = 3
+
+        /** 미션 순서 (서버 rewards.ts MISSION_IDS와 같아야 함) */
+        val MISSION_IDS = listOf("PLAY3", "WIN2", "RANDOM1", "GIFT3")
+        /** 오늘의 미션 3개를 모두 받으면 추가 점수 */
+        const val MISSION_ALL_BONUS = 30
+
+        /** 오늘 나오는 미션 3가지 (4가지 중): 서버 dailyMissions와 같은 식 — (uid+날짜) 글자 코드 합 % 4 번째가 빠짐 */
+        fun dailyMissions(uid: String, day: String): List<String> {
+            val skip = (uid + day).sumOf { it.code } % MISSION_IDS.size
+            return MISSION_IDS.filterIndexed { i, _ -> i != skip }
+        }
 
         /** 한국 시간 오늘 (서버 dayKey와 같게) */
         fun today(now: Long = System.currentTimeMillis()): String =

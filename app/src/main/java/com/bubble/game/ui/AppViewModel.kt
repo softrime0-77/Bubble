@@ -780,6 +780,20 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
 
     fun removeFriend(p: SocialPlayer) = socialAction { repo.removeFriend(p.uid); null }
 
+    /** 🎁 친구 한 명에게 점수 선물 (하루 한 번, 친구 점수 +10 · 내 점수는 그대로) */
+    fun giftFriend(p: SocialPlayer) = socialAction({
+        tr("🎁 ${p.name}님에게 ${OnlineRepository.GIFT_POINTS}점을 선물했어요!", "🎁 Gave ${p.name} ${OnlineRepository.GIFT_POINTS} pts!",
+            zh = "🎁 已送给 ${p.name} ${OnlineRepository.GIFT_POINTS} 分！", es = "🎁 ¡Regalaste ${OnlineRepository.GIFT_POINTS} pts a ${p.name}!", ja = "🎁 ${p.name}さんに${OnlineRepository.GIFT_POINTS}点をプレゼントしました！")
+    }) { repo.giftFriend(p.uid); null }
+
+    /** 🎁 오늘 아직 안 준 친구 모두에게 선물 */
+    fun giftAllFriends() = socialAction({ n ->
+        val c = n?.toIntOrNull() ?: 0
+        if (c == 0) tr("오늘은 모든 친구에게 이미 선물했어요", "You already gifted all your friends today", zh = "今天已经给所有好友送过了", es = "Hoy ya regalaste a todos tus amigos", ja = "今日はもう全員にプレゼントしました")
+        else tr("🎁 친구 ${c}명에게 ${OnlineRepository.GIFT_POINTS}점씩 선물했어요!", "🎁 Gave ${OnlineRepository.GIFT_POINTS} pts to $c friends!",
+            zh = "🎁 已给 $c 位好友各送 ${OnlineRepository.GIFT_POINTS} 分！", es = "🎁 ¡Regalaste ${OnlineRepository.GIFT_POINTS} pts a $c amigos!", ja = "🎁 友だち${c}人に${OnlineRepository.GIFT_POINTS}点ずつプレゼントしました！")
+    }) { repo.giftFriend(null).toString() }
+
     fun searchPlayer(name: String) {
         if (name.isBlank()) return
         socialAction {
@@ -1077,8 +1091,14 @@ zh = "无法连接服务器，本局为不计分练习", hi = "सर्वर �
         _lobby.update { it.copy(shopBusy = true, error = null) }
         viewModelScope.launch {
             try {
-                val coins = repo.claimMission(id)
-                _lobby.update { it.copy(shopBusy = false, mission = MissionReward(label, coins)) }
+                val (coins, bonus) = repo.claimMission(id)
+                _lobby.update {
+                    it.copy(
+                        shopBusy = false, mission = MissionReward(label, coins),
+                        info = if (bonus > 0) tr("🎉 오늘의 미션 모두 완료! 보너스 +${bonus}점", "🎉 All of today's missions done! Bonus +$bonus pts",
+                            zh = "🎉 今日任务全部完成！奖励 +${bonus} 分", es = "🎉 ¡Todas las misiones de hoy! Bono +$bonus pts", ja = "🎉 今日のミッション全部達成！ボーナス +${bonus}点") else it.info,
+                    )
+                }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {

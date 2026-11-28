@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { missionProgress, nextStreak, potionAdsToday, prevDay, weekKey, weeklyCoins } from "../src/rewards";
+import { completesAll, dailyMissions, MISSION_IDS, missionProgress, nextStreak, potionAdsToday, prevDay, weekKey, weeklyCoins } from "../src/rewards";
 
 test("prevDay crosses month and year", () => {
   assert.equal(prevDay("2026-03-01"), "2026-02-28");
@@ -20,7 +20,7 @@ test("mission progress resets on a new day", () => {
   assert.deepEqual(missionProgress({ missionDay: today, mPlay: 2, mWin: 1, mRandom: 0 }, today, { play: 1, win: 1, random: 1 }),
     { missionDay: today, mPlay: 3, mWin: 2, mRandom: 1 });
   assert.deepEqual(missionProgress({ missionDay: "2026-11-20", mPlay: 9 }, today, { play: 1, win: 0, random: 0 }),
-    { missionDay: today, mPlay: 1, mWin: 0, mRandom: 0, mClaimed: [] });
+    { missionDay: today, mPlay: 1, mWin: 0, mRandom: 0, mGift: 0, mClaimed: [] });
 });
 
 test("weekly ranking coins", () => {
@@ -36,4 +36,29 @@ test("weekKey uses ISO weeks in Korean time", () => {
 test("potion ads per day", () => {
   assert.equal(potionAdsToday({ potionAdDay: "2026-11-21", potionAds: 2 }, "2026-11-21"), 2);
   assert.equal(potionAdsToday({ potionAdDay: "2026-11-20", potionAds: 3 }, "2026-11-21"), 0);
+});
+
+test("daily missions: 3 of 4, stable for the day, varies by day", () => {
+  const a = dailyMissions("abc", "2026-11-28");
+  assert.equal(a.length, 3);
+  assert.deepEqual(dailyMissions("abc", "2026-11-28"), a);
+  assert.ok(a.every((m) => MISSION_IDS.includes(m)));
+  // "abc2026-11-28" 글자 코드 합 % 4 번째가 빠짐 (앱과 같은 식인지 확인용 고정값)
+  let sum = 0; for (const ch of "abc2026-11-28") sum += ch.charCodeAt(0);
+  assert.equal(a.includes(MISSION_IDS[sum % 4]), false);
+  const days = new Set(["2026-11-28", "2026-11-29", "2026-11-30", "2026-12-01"].map((d) => dailyMissions("abc", d).join()));
+  assert.ok(days.size > 1);
+});
+
+test("all-missions bonus only on the last claim", () => {
+  const t = ["PLAY3", "WIN2", "GIFT3"];
+  assert.equal(completesAll(t, ["PLAY3"], "WIN2"), false);
+  assert.equal(completesAll(t, ["PLAY3", "WIN2"], "GIFT3"), true);
+  assert.equal(completesAll(t, ["PLAY3", "WIN2", "GIFT3"], "GIFT3"), false);
+});
+
+test("gift progress counts and survives battle updates", () => {
+  const today = "2026-11-21";
+  assert.equal(missionProgress({ missionDay: today, mGift: 1 }, today, { play: 0, win: 0, random: 0, gift: 2 }).mGift, 3);
+  assert.equal("mGift" in missionProgress({ missionDay: today, mGift: 1 }, today, { play: 1, win: 0, random: 0 }), false);
 });

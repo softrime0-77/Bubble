@@ -412,7 +412,7 @@ struct RootView: View {
             online.setDemoProfile(profile)
             online.landEnding = true
         case "timealert":
-            // ⏱ 내가 시계 햄스터 1, 상대가 시계 햄스터 3: 시작 알림 (모습은 기본 햄스터·고양이)
+            // ⏱ 내가 중간 시계 햄스터, 상대가 큰 시계 햄스터: 시작 알림 (모습은 기본 햄스터·고양이)
             let g = LocalGame(level: .easy, mySide: .cat)
             g.setDemo(board: Board(cat: [1, 1], ham: [1, 1]), log: [])
             g.mySkin = .sheep

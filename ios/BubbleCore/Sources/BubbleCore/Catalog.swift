@@ -34,8 +34,8 @@ public enum Rank: Int, CaseIterable, Sendable {
 
 /// 상점 동물 (소모품: 랜덤 매칭 1판에 1개)
 public enum Animal: String, CaseIterable, Sendable {
-    case sheep = "SHEEP"
     case dog = "DOG"
+    case sheep = "SHEEP"
     case giraffe = "GIRAFFE"
     /// 무료 캐릭터: 모습만 햄스터로, 효과 없음·소모되지 않음
     case hamster = "HAMSTER"
@@ -60,8 +60,8 @@ public enum Animal: String, CaseIterable, Sendable {
 
     public var price: Int {
         switch self {
-        case .sheep: return 20
-        case .dog: return 40
+        case .sheep: return 40
+        case .dog: return 20
         case .giraffe: return 70
         case .hamster: return 0
         case .pinkCat, .blackCat, .snowHamster: return 300
@@ -76,8 +76,8 @@ public enum Animal: String, CaseIterable, Sendable {
     }
     public var opponentTurnSec: Int {
         switch self {
-        case .sheep: return 15
-        case .dog: return 12
+        case .sheep: return 12
+        case .dog: return 15
         case .giraffe: return 8
         case .hamster, .pinkCat, .blackCat, .snowHamster, .goldHamster, .luckyCat, .octopus, .penguin, .panda, .dragon, .rabbit, .unicorn: return Shop.defaultTurnSec
         }
@@ -123,8 +123,8 @@ public enum Shop {
     public static func bundles(_ item: String) -> [(qty: Int, price: Int)] {
         switch item {
         case "POTION": return [(1, 50), (3, 135), (5, 200), (10, 350)]
-        case "SHEEP": return [(1, 20), (3, 50)]
-        case "DOG": return [(1, 40), (3, 100)]
+        case "SHEEP": return [(1, 40), (3, 100)]
+        case "DOG": return [(1, 20), (3, 50)]
         case "GIRAFFE": return [(1, 70), (3, 180)]
         default: return []
         }

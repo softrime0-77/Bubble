@@ -32,8 +32,16 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
-    // 친구 대전방과 하루 판 수 기록: 서버 전용
+    // 친구 대전방: 쓰기는 서버 전용.
+    // 대전 요청(invitee가 적힌 방)은 요청받은 사람이 실시간으로 보고 수락 팝업을 띄우도록 읽기 허용
     match /friendRooms/{code} {
+      allow read: if signedInWithGoogle()
+        && (resource.data.get('invitee', '') == request.auth.uid || resource.data.host == request.auth.uid);
+      allow write: if false;
+    }
+
+    // 친구 목록 · 친구 요청 · 최근 대전 상대: 서버 전용 (앱은 getSocial로 받음)
+    match /social/{uid} {
       allow read, write: if false;
     }
     match /friendPairs/{id} {

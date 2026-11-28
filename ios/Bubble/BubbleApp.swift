@@ -24,6 +24,8 @@ enum AppScreen {
     case matching(Date)
     /// 친구 대전: 링크를 보내고 기다리는 중 (코드가 nil이면 방 만드는 중)
     case friendWait(String?, Date)
+    /// ⚔️ 친구·최근 상대에게 대전 요청을 보내고 수락을 기다리는 중 (상대 닉네임)
+    case challengeWait(String, Date)
     case local(LocalGame)
     case online(OnlineGame)
 
@@ -33,6 +35,7 @@ enum AppScreen {
         case .shop: return "shop"
         case .matching: return "matching"
         case .friendWait: return "friendWait"
+        case .challengeWait: return "challengeWait"
         case let .local(g): return "local-\(ObjectIdentifier(g).hashValue)"
         case let .online(g): return "online-\(g.gameId)"
         }
@@ -60,13 +63,15 @@ struct RootView: View {
             switch screen {
             case .lobby:
                 LobbyView(onStartAi: startAi, onRandomMatch: startMatching, onFriendBattle: startFriendBattle, onShop: { screen = .shop },
-                          onTutorial: { screen = .local(LocalGame(tutorial: true)) }).transition(.opacity)
+                          onTutorial: { screen = .local(LocalGame(tutorial: true)) }, onChallenge: startChallenge).transition(.opacity)
             case .shop:
                 ShopView(onClose: { online.shopTour = false; screen = .lobby }).transition(.move(edge: .trailing))
             case let .matching(started):
                 MatchingView(startedAt: started, onCancel: cancelMatching).transition(.opacity)
             case let .friendWait(code, started):
                 FriendWaitView(code: code, startedAt: started, onCancel: cancelFriendBattle).transition(.opacity)
+            case let .challengeWait(target, started):
+                ChallengeWaitView(target: target, startedAt: started, onCancel: cancelFriendBattle).transition(.opacity)
             case let .local(game):
                 GameView(game: game,
                          onLeave: {
@@ -111,6 +116,11 @@ struct RootView: View {
                         online.show(t("📺 광고 보상 확인 중… 곧 점수가 돌아와요"))
                     }, done: {})
                 })
+            } else if screen.key == "lobby", let c = online.challenges.first(where: { $0.expiresAt > Date() }) {
+                // ⚔️ 친구·최근 상대가 보낸 대전 요청
+                ChallengePopup(c: c, onAccept: { acceptChallenge(c) }, onDecline: { online.declineChallenge(c) })
+                    .id(c.code)
+                    .transition(.opacity)
             } else if let m = online.mission, screen.key == "lobby" {
                 MissionCelebration(label: m.label, coins: m.coins) { online.mission = nil }
                     .transition(.opacity)
@@ -159,17 +169,21 @@ struct RootView: View {
         .onChange(of: online.profile?.uid) { _ in joinPendingBattle() }
         // 🎵 로비 음악으로 고른 캐릭터를 산 게 확인되면 (로그인 직후 등) 그 곡으로
         .onChange(of: online.profile?.skins) { _ in
-            if !screen.key.hasPrefix("local") && !screen.key.hasPrefix("online") && screen.key != "matching" && screen.key != "friendWait" { Music.shared.playLobby() }
+            if !screen.key.hasPrefix("local") && !screen.key.hasPrefix("online") && screen.key != "matching" && screen.key != "friendWait" && screen.key != "challengeWait" { Music.shared.playLobby() }
         }
         // 🎵 앱이 뒤로 가면 음악을 멈춤
-        .onChange(of: scenePhase) { phase in Music.shared.setActive(phase == .active) }
+        .onChange(of: scenePhase) { phase in
+            Music.shared.setActive(phase == .active)
+            // 👥 앱이 보이는 동안만 친구 목록에 온라인으로 표시
+            if phase == .active { online.setActive(true) } else if phase == .background { online.setActive(false) }
+        }
         .onChange(of: screen.key) { key in
             // 게임이 아닌 화면은 로비 곡 (게임 곡은 GameView가 정함)
-            if key == "matching" || key == "friendWait" { Music.shared.play(Music.matching) }
+            if key == "matching" || key == "friendWait" || key == "challengeWait" { Music.shared.play(Music.matching) }
             else if !key.hasPrefix("local") && !key.hasPrefix("online") { Music.shared.playLobby() }
             joinPendingBattle()
             // 로비로 돌아오면 랭킹 새로고침 (대전 결과 반영)
-            if key == "lobby" { Task { await online.refreshLeaderboard() } }
+            if key == "lobby" { Task { await online.refreshLeaderboard(); await online.refreshSocial() } }
         }
     }
 
@@ -245,6 +259,60 @@ struct RootView: View {
                 screen = .lobby
             }
             if let c = code { await online.cancelFriendRoom(c) }
+        }
+    }
+
+    /// ⚔️ 온라인인 친구·최근 상대에게 1:1 대전 요청 (60초 동안 수락을 기다림)
+    private func startChallenge(_ p: SocialPlayer) {
+        guard p.online, let uid = online.uid, online.profile != nil, friendTask == nil else { return }
+        screen = .challengeWait(p.name, Date())
+        friendTask = Task {
+            var code: String? = nil
+            defer { friendTask = nil }
+            do {
+                let c = try await online.challengePlayer(p)
+                code = c
+                let started = Date()
+                screen = .challengeWait(p.name, started)
+                while !Task.isCancelled {
+                    try await Task.sleep(nanoseconds: 1_500_000_000)
+                    guard let st = try? await online.pollFriendRoom(c) else { continue }
+                    if let id = st.gameId {
+                        code = nil
+                        openOnline(id, uid: uid, fallback: false)
+                        return
+                    }
+                    if st.expired || Date().timeIntervalSince(started) > SocialRules.challengeWait {
+                        // 시간이 다 됐는데 방이 남아 있으면 닫음 (늦은 수락 방지)
+                        if !st.expired { await online.cancelFriendRoom(c) }
+                        code = nil
+                        online.show(st.declined
+                                    ? tr("\(p.name)님이 대전을 거절했어요", "\(p.name) declined your battle request", zh: "\(p.name) 拒绝了对战请求", es: "\(p.name) rechazó tu desafío", ja: "\(p.name)さんが対戦を断りました")
+                                    : tr("\(p.name)님이 응답하지 않았어요", "\(p.name) didn't answer", zh: "\(p.name) 没有回应", es: "\(p.name) no respondió", ja: "\(p.name)さんから返事がありませんでした"))
+                        screen = .lobby
+                        return
+                    }
+                }
+            } catch is CancellationError {
+            } catch {
+                online.show(error.localizedDescription)
+                screen = .lobby
+            }
+            if let c = code { await online.cancelFriendRoom(c) }
+        }
+    }
+
+    /// 받은 대전 요청 수락 → 바로 대전
+    private func acceptChallenge(_ c: IncomingChallenge) {
+        online.dismissChallenge(c)
+        guard let uid = online.uid, screen.key == "lobby" else { return }
+        Task {
+            do {
+                let id = try await online.joinFriendRoom(c.code)
+                openOnline(id, uid: uid, fallback: false)
+            } catch {
+                online.show(error.localizedDescription)
+            }
         }
     }
 

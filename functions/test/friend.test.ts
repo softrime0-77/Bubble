@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dayKey, friendDeltas, FRIEND_HOST_STALE_MS, FRIEND_ROOM_TTL_MS, isRated, pairKey, roomJoinable } from "../src/friend";
+import { roomTtl, dayKey, friendDeltas, FRIEND_HOST_STALE_MS, FRIEND_ROOM_TTL_MS, isRated, pairKey, roomJoinable } from "../src/friend";
 
 test("pairKey ignores order", () => {
   assert.equal(pairKey("b", "a"), "a_b");
@@ -32,4 +32,12 @@ test("room is joinable only while waiting, fresh and not expired", () => {
   assert.equal(roomJoinable({ status: "matched", createdAt: now, heartbeat: now }, now), false);
   assert.equal(roomJoinable({ status: "waiting", createdAt: now - FRIEND_ROOM_TTL_MS, heartbeat: now }, now), false);
   assert.equal(roomJoinable({ status: "waiting", createdAt: now, heartbeat: now - FRIEND_HOST_STALE_MS }, now), false);
+});
+
+test("challenge rooms use their own shorter ttl", () => {
+  const now = 1_000_000_000;
+  assert.equal(roomTtl({}), FRIEND_ROOM_TTL_MS);
+  assert.equal(roomTtl({ ttlMs: 60_000 }), 60_000);
+  assert.equal(roomJoinable({ status: "waiting", createdAt: now - 61_000, heartbeat: now, ttlMs: 60_000 }, now), false);
+  assert.equal(roomJoinable({ status: "waiting", createdAt: now - 30_000, heartbeat: now, ttlMs: 60_000 }, now), true);
 });

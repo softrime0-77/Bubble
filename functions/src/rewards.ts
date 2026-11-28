@@ -24,20 +24,45 @@ export function nextStreak(lastDay: unknown, streak: unknown, today: string): nu
 }
 
 /** 일일 미션 (한국 시간 하루 기준). field는 users 문서의 진행도 필드 */
-export const MISSIONS: Record<string, { goal: number; field: "mPlay" | "mWin" | "mRandom"; coins: number }> = {
+export const MISSIONS: Record<string, { goal: number; field: "mPlay" | "mWin" | "mRandom" | "mGift"; coins: number }> = {
   PLAY3: { goal: 3, field: "mPlay", coins: 20 },
   WIN2: { goal: 2, field: "mWin", coins: 30 },
   RANDOM1: { goal: 1, field: "mRandom", coins: 20 },
+  // 🎁 친구 3명에게 10점 선물하기
+  GIFT3: { goal: 3, field: "mGift", coins: 20 },
 };
+
+/** 미션 순서 (오늘의 미션을 고를 때 씀 · 앱과 순서가 같아야 함) */
+export const MISSION_IDS = ["PLAY3", "WIN2", "RANDOM1", "GIFT3"];
+/** 하루에 나오는 미션 수 (4가지 중 3가지) */
+export const MISSIONS_PER_DAY = 3;
+/** 오늘의 미션 3개를 모두 받으면 추가로 주는 점수 (계급 점수) */
+export const MISSION_ALL_BONUS = 30;
+
+/**
+ * 오늘 나오는 미션 3가지: 사람마다·날마다 달라지지만 저장 없이 서버와 앱이 똑같이 계산.
+ * (uid + 날짜) 글자 코드 합을 4로 나눈 나머지 번째 미션이 오늘 빠짐. 앱 OnlineRepository.dailyMissions와 같은 식.
+ */
+export function dailyMissions(uid: string, day: string): string[] {
+  let sum = 0;
+  for (const ch of uid + day) sum += ch.charCodeAt(0);
+  const skip = sum % MISSION_IDS.length;
+  return MISSION_IDS.filter((_, i) => i !== skip);
+}
+
+/** 이번 미션을 받으면 오늘의 미션을 모두 받은 게 되는지 (보너스는 하루 한 번) */
+export function completesAll(todays: string[], claimed: string[], id: string): boolean {
+  return !claimed.includes(id) && todays.every((m) => m === id || claimed.includes(m));
+}
 
 /**
  * 대전이 끝났을 때 미션 진행도 갱신 필드. 날짜가 바뀌었으면 0부터 새로 셈.
  * [user]는 끝나기 전의 users 문서 값.
  */
 export function missionProgress(
-  user: { missionDay?: unknown; mPlay?: unknown; mWin?: unknown; mRandom?: unknown },
+  user: { missionDay?: unknown; mPlay?: unknown; mWin?: unknown; mRandom?: unknown; mGift?: unknown },
   today: string,
-  inc: { play: number; win: number; random: number },
+  inc: { play: number; win: number; random: number; gift?: number },
 ): Record<string, unknown> {
   const same = user.missionDay === today;
   const n = (v: unknown) => (same && typeof v === "number" ? v : 0);
@@ -46,6 +71,8 @@ export function missionProgress(
     mPlay: n(user.mPlay) + inc.play,
     mWin: n(user.mWin) + inc.win,
     mRandom: n(user.mRandom) + inc.random,
+    // 선물 진행도는 선물할 때만 바뀌므로, 같은 날 대전 결과가 들어와도 지우지 않음
+    ...(inc.gift !== undefined || !same ? { mGift: n(user.mGift) + (inc.gift ?? 0) } : {}),
     ...(same ? {} : { mClaimed: [] }),
   };
 }

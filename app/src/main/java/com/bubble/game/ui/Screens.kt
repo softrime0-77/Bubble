@@ -287,12 +287,20 @@ fun BubbleApp(vm: AppViewModel) {
             when (s) {
                 Screen.Lobby -> LobbyScreen(vm)
                 is Screen.Matching -> MatchingScreen(s.startedAt, onCancel = vm::cancelMatching)
-                is Screen.FriendWait -> FriendWaitScreen(s.code, s.startedAt, onCancel = vm::cancelFriendBattle)
+                is Screen.FriendWait -> FriendWaitScreen(s.code, s.startedAt, s.target, s.waitMs, onCancel = vm::cancelFriendBattle)
                 Screen.Game -> GameScreen(vm)
                 Screen.Shop -> ShopScreen(vm)
             }
         }
         val lobby by vm.lobby.collectAsState()
+        // ⚔️ 친구·최근 상대가 보낸 대전 요청 (로비에 있을 때만)
+        if (screen == Screen.Lobby) {
+            lobby.challenges.firstOrNull { it.expiresAt > System.currentTimeMillis() }?.let { c ->
+                androidx.compose.runtime.key(c.code) {
+                    ChallengePopup(c, onAccept = { vm.acceptChallenge(c) }, onDecline = { vm.declineChallenge(c) })
+                }
+            }
+        }
         val rankUp = lobby.rankUpScore
         if (rankUp != null && screen == Screen.Lobby) RankUpCelebration(rankUp, onDismiss = vm::dismissRankUp)
         lobby.rankDown?.let { (from, score) ->
@@ -596,6 +604,11 @@ zh = "与匿名玩家 1:1 对战 · 胜 +${OnlineRepository.WIN_POINTS} · 负 -
                     fontSize = 12.sp, textAlign = TextAlign.Center, lineHeight = 15.sp,
                 )
             }
+        }
+        // 👥 최근 대전 5판 · 친구 목록 · 온라인 상대에게 대전 요청
+        if (ui.profile != null && ui.onlineAvailable) {
+            Spacer(Modifier.height(8.dp))
+            SocialCard(vm, ui)
         }
         Spacer(Modifier.height(12.dp))
         SoftCard {
@@ -952,14 +965,14 @@ zh = "• 在线对战每回合 ${OnlineRepository.TURN_LIMIT_MS / 1000} 秒，�
 // ======================= 친구 대전 기다리기 =======================
 
 @Composable
-private fun FriendWaitScreen(code: String?, startedAt: Long, onCancel: () -> Unit) {
+private fun FriendWaitScreen(code: String?, startedAt: Long, target: String?, waitMs: Long, onCancel: () -> Unit) {
     BackHandler(onBack = onCancel)
     val context = LocalContext.current
     val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
     var copied by remember { mutableStateOf(false) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { delay(1000); now = System.currentTimeMillis() } }
-    val left = ((OnlineRepository.FRIEND_WAIT_MS - (now - startedAt)) / 1000).coerceAtLeast(0)
+    val left = ((waitMs - (now - startedAt)) / 1000).coerceAtLeast(0)
     val t = rememberInfiniteTransition(label = "friend")
     val swing by t.animateFloat(-1f, 1f, infiniteRepeatable(tween(650), RepeatMode.Reverse), label = "swing")
 
@@ -990,6 +1003,21 @@ private fun FriendWaitScreen(code: String?, startedAt: Long, onCancel: () -> Uni
             CircularProgressIndicator(color = Ui.accent)
             Spacer(Modifier.height(10.dp))
             Text(tr("대전방을 만드는 중…", "Creating a room…", zh = "正在创建房间…", es = "Creando sala…", fr = "Création de la salle…", de = "Raum wird erstellt…", pt = "Criando sala…", ru = "Создаём комнату…", ja = "ルームを作成中…"), color = Ui.text)
+        } else if (target != null) {
+            // ⚔️ 대전 요청: 상대가 수락할 때까지 기다림
+            Text(
+                tr("${target}님에게 대전을 신청했어요", "Battle request sent to $target", zh = "已向 ${target} 发起对战", es = "Desafío enviado a $target", ja = "${target}さんに対戦を申し込みました"),
+                fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ui.text, textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(14.dp))
+            CircularProgressIndicator(color = Ui.accent)
+            Spacer(Modifier.height(14.dp))
+            Text(tr("수락을 기다리는 중", "Waiting for them to accept", zh = "等待对方接受", es = "Esperando respuesta", ja = "返事を待っています") + ".".repeat(((now / 1000) % 4).toInt()) + "  ${left}" + tr("초", "s", zh = "秒", ja = "秒"), color = Ui.text.copy(alpha = 0.75f))
+            Spacer(Modifier.height(8.dp))
+            Text(
+                tr("승리 +${OnlineRepository.FRIEND_WIN_POINTS}점 · 패배 -${OnlineRepository.FRIEND_LOSE_POINTS}점", "Win +${OnlineRepository.FRIEND_WIN_POINTS} · Lose -${OnlineRepository.FRIEND_LOSE_POINTS}"),
+                fontSize = 13.sp, color = Ui.accent, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+            )
         } else {
             Text(tr("친구에게 링크를 보내 주세요", "Send this link to a friend", zh = "把链接发给朋友", es = "Envía este enlace a un amigo", fr = "Envoie ce lien à un ami", de = "Schick diesen Link an einen Freund", pt = "Envie este link para um amigo", ru = "Отправьте ссылку другу", ja = "友だちにリンクを送ってください"), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ui.text, textAlign = TextAlign.Center)
             Spacer(Modifier.height(12.dp))
@@ -2737,7 +2765,12 @@ private fun DailyCard(vm: AppViewModel, p: com.bubble.game.data.Profile, busy: B
             Triple("PLAY3", tr("아무 대전 3판 하기", "Play 3 battles", zh = "进行 3 场对战", hi = "3 मुकाबले खेलें", es = "Juega 3 batallas", fr = "Joue 3 combats", ar = "العب 3 معارك", de = "Spiele 3 Duelle", pt = "Jogue 3 batalhas", ru = "Сыграйте 3 боя", ja = "対戦を3回する"), Triple(if (sameDay) p.mPlay else 0, 3, 20)),
             Triple("WIN2", tr("2판 이기기", "Win 2 battles", zh = "赢 2 场", hi = "2 मुकाबले जीतें", es = "Gana 2 batallas", fr = "Gagne 2 combats", ar = "اربح معركتين", de = "Gewinne 2 Duelle", pt = "Vença 2 batalhas", ru = "Выиграйте 2 боя", ja = "2回勝つ"), Triple(if (sameDay) p.mWin else 0, 2, 30)),
             Triple("RANDOM1", tr("랜덤 매칭 1판 하기", "Play 1 random match", zh = "进行 1 场随机匹配", hi = "1 रैंडम मैच खेलें", es = "Juega 1 partida aleatoria", fr = "Joue 1 match aléatoire", ar = "العب مباراة عشوائية واحدة", de = "Spiele 1 Zufallsmatch", pt = "Jogue 1 partida aleatória", ru = "Сыграйте 1 случайный матч", ja = "ランダムマッチを1回する"), Triple(if (sameDay) p.mRandom else 0, 1, 20)),
-        )
+            Triple("GIFT3", tr("친구 3명에게 ${OnlineRepository.GIFT_POINTS}점 선물하기", "Gift ${OnlineRepository.GIFT_POINTS} pts to 3 friends", zh = "给 3 位好友各送 ${OnlineRepository.GIFT_POINTS} 分", es = "Regala ${OnlineRepository.GIFT_POINTS} pts a 3 amigos", ja = "友だち3人に${OnlineRepository.GIFT_POINTS}点プレゼント"), Triple(if (sameDay) p.mGift else 0, 3, 20)),
+        ).let { all ->
+            // 4가지 중 오늘 나오는 3가지 (사람마다·날마다 다름, 서버와 같은 식)
+            val todays = OnlineRepository.dailyMissions(p.uid, today)
+            all.filter { it.first in todays }
+        }
         missions.forEach { (id, label, prog) ->
             val (now, goal, coins) = prog
             val claimed = sameDay && id in p.mClaimed
@@ -2760,6 +2793,15 @@ private fun DailyCard(vm: AppViewModel, p: com.bubble.game.data.Profile, busy: B
                 }
             }
         }
+        // 🎉 3개 모두 받으면 보너스
+        val allDone = sameDay && missions.all { it.first in p.mClaimed }
+        Text(
+            if (allDone) tr("🎉 오늘의 미션 완료! 보너스 +${OnlineRepository.MISSION_ALL_BONUS}점 받았어요", "🎉 All done! You got the +${OnlineRepository.MISSION_ALL_BONUS} pts bonus",
+                zh = "🎉 全部完成！已获得 +${OnlineRepository.MISSION_ALL_BONUS} 分奖励", es = "🎉 ¡Todo hecho! Ganaste el bono de +${OnlineRepository.MISSION_ALL_BONUS} pts", ja = "🎉 全部達成！ボーナス +${OnlineRepository.MISSION_ALL_BONUS}点ゲット")
+            else tr("🎁 3개 모두 받으면 보너스 +${OnlineRepository.MISSION_ALL_BONUS}점", "🎁 Claim all 3 for a +${OnlineRepository.MISSION_ALL_BONUS} pts bonus",
+                zh = "🎁 3 个全部领取可额外 +${OnlineRepository.MISSION_ALL_BONUS} 分", es = "🎁 Reclama las 3 para un bono de +${OnlineRepository.MISSION_ALL_BONUS} pts", ja = "🎁 3つ全部受け取るとボーナス +${OnlineRepository.MISSION_ALL_BONUS}点"),
+            fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (allDone) Ui.accent else Ui.primaryDark, modifier = Modifier.padding(top = 8.dp),
+        )
         Text(
             tr("AI 대전·친구 대전(점수 걸린 판)도 들어가요 · 매일 0시에 새로 시작", "AI and scored friend battles count too · resets daily at 00:00 (KST)",
                 zh = "AI 对战和计分好友对战也算 · 每天 0 点（韩国时间）重置", es = "Cuentan la IA y los duelos con puntos · se reinicia a las 00:00 (KST)",

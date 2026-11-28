@@ -14,6 +14,8 @@ struct LobbyView: View {
     var onShop: () -> Void
     /// 🎓 튜토리얼 시작
     var onTutorial: () -> Void = {}
+    /// ⚔️ 친구·최근 상대에게 대전 요청
+    var onChallenge: (SocialPlayer) -> Void = { _ in }
 
     @State private var showRules = false
     @State private var tutorialAsked = false
@@ -153,6 +155,9 @@ struct LobbyView: View {
                     .background(RoundedRectangle(cornerRadius: 24).fill(UiColor.accent.opacity(online.profile == nil ? 0.4 : 1)))
                 }
                 .disabled(online.profile == nil)
+
+                // 👥 최근 대전 5판 · 친구 목록 · 온라인 상대에게 대전 요청
+                if online.profile != nil && online.available { SocialCard(onChallenge: onChallenge) }
 
                 card {
                     Text(online.profile != nil ? t("🤖 AI 대전") : t("🤖 AI와 연습하기"))

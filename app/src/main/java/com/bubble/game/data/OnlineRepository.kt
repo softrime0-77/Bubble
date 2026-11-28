@@ -96,6 +96,8 @@ data class Profile(
     val mWin: Int = 0,
     val mRandom: Int = 0,
     val mClaimed: Set<String> = emptySet(),
+    /** 🎁 오늘 점수를 선물한 친구 수 (미션 GIFT3) */
+    val mGift: Int = 0,
     /** 광고로 받은 부활물약 (오늘 몇 번) */
     val potionAdDay: String? = null,
     val potionAds: Int = 0,
@@ -125,8 +127,41 @@ data class RankRow(
     val land: Boolean = false,
 )
 
-/** 친구 대전방 상태: 친구가 들어왔으면 gameId, 방이 끝났으면 expired */
-data class FriendRoomState(val gameId: String?, val expired: Boolean)
+/** 친구 대전방 상태: 친구가 들어왔으면 gameId, 방이 끝났으면 expired (대전 요청을 거절당했으면 declined도) */
+data class FriendRoomState(val gameId: String?, val expired: Boolean, val declined: Boolean = false)
+
+/** 👥 친구·최근 상대 한 명 (online: 최근 2분 안에 앱을 켜 둔 사람) */
+data class SocialPlayer(
+    val uid: String,
+    val name: String,
+    val score: Int?,
+    val country: String?,
+    val look: Animal?,
+    val online: Boolean,
+    /** 이미 친구인지 / 내가 친구 요청을 보냈는지 */
+    val friend: Boolean = false,
+    val requested: Boolean = false,
+    /** 🎁 오늘 내가 이 친구에게 점수를 줬는지 / 이 친구가 나에게 줬는지 */
+    val giftedToday: Boolean = false,
+    val giftedMeToday: Boolean = false,
+)
+
+/** 최근 대전 한 판 (gone: 상대가 탈퇴함) */
+data class RecentGame(val gameId: String, val player: SocialPlayer, val won: Boolean, val at: Long, val gone: Boolean)
+
+/** 친구 목록(온라인 먼저) · 받은 친구 요청 · 최근 대전 5판 */
+data class Social(
+    val friends: List<SocialPlayer> = emptyList(),
+    val incoming: List<SocialPlayer> = emptyList(),
+    val outgoing: Set<String> = emptySet(),
+    val recent: List<RecentGame> = emptyList(),
+    val max: Int = OnlineRepository.MAX_FRIENDS,
+    /** 🎁 친구 선물 점수 (하루 한 번, 친구에게 적립) */
+    val giftPoints: Int = OnlineRepository.GIFT_POINTS,
+)
+
+/** ⚔️ 나에게 온 대전 요청 (expiresAt까지 수락할 수 있음) */
+data class IncomingChallenge(val code: String, val fromUid: String, val fromName: String, val fromScore: Int?, val expiresAt: Long)
 
 data class OnlineGame(
     val id: String,
@@ -254,6 +289,11 @@ class OnlineRepository(context: Context) {
         db.collection("presence").document(uid).set(mapOf("at" to System.currentTimeMillis())).await()
     }
 
+    /** 앱을 내려놓으면 바로 오프라인으로 보이게 (접속 신호를 0으로) */
+    suspend fun setOffline(uid: String) {
+        db.collection("presence").document(uid).set(mapOf("at" to 0L)).await()
+    }
+
     /** 동시 접속자 수 (관리자만) */
     suspend fun onlineCount(): Int =
         (call("onlineCount")["online"] as? Number)?.toInt() ?: 0
@@ -329,11 +369,94 @@ class OnlineRepository(context: Context) {
 
     suspend fun pollFriendRoom(code: String): FriendRoomState {
         val r = call("pollFriendRoom", mapOf("code" to code))
-        return FriendRoomState(r["gameId"] as? String, r["expired"] == true)
+        return FriendRoomState(r["gameId"] as? String, r["expired"] == true, r["declined"] == true)
     }
 
     suspend fun cancelFriendRoom(code: String) {
         runCatching { call("cancelFriendRoom", mapOf("code" to code)) }
+    }
+
+    // ---------- 👥 친구 · 최근 대전 · 대전 요청 ----------
+
+    private fun Map<*, *>.toSocialPlayer(): SocialPlayer? {
+        val uid = this["uid"] as? String ?: return null
+        return SocialPlayer(
+            uid = uid,
+            name = this["name"] as? String ?: "Player",
+            score = (this["score"] as? Number)?.toInt(),
+            country = this["country"] as? String,
+            look = Animal.of(this["look"] as? String),
+            online = this["online"] == true,
+            friend = this["friend"] == true,
+            requested = this["requested"] == true,
+            giftedToday = this["giftedToday"] == true,
+            giftedMeToday = this["giftedMeToday"] == true,
+        )
+    }
+
+    private fun List<*>?.players(): List<SocialPlayer> = orEmpty().mapNotNull { (it as? Map<*, *>)?.toSocialPlayer() }
+
+    /** 친구 목록 · 받은 요청 · 최근 5판 (온라인 표시 포함) */
+    suspend fun social(): Social {
+        val r = call("getSocial")
+        val recent = (r["recent"] as? List<*>).orEmpty().mapNotNull { m ->
+            val row = m as? Map<*, *> ?: return@mapNotNull null
+            val p = row.toSocialPlayer() ?: return@mapNotNull null
+            RecentGame(row["gameId"] as? String ?: "", p, row["won"] == true, (row["at"] as? Number)?.toLong() ?: 0L, row["gone"] == true)
+        }
+        return Social(
+            friends = (r["friends"] as? List<*>).players().map { it.copy(friend = true) },
+            incoming = (r["incoming"] as? List<*>).players(),
+            outgoing = (r["outgoing"] as? List<*>).orEmpty().filterIsInstance<String>().toSet(),
+            recent = recent,
+            max = (r["max"] as? Number)?.toInt() ?: MAX_FRIENDS,
+            giftPoints = (r["giftPoints"] as? Number)?.toInt() ?: GIFT_POINTS,
+        )
+    }
+
+    /** 친구 요청 → "sent"(보냄) 또는 "friends"(상대도 요청해 둬서 바로 친구) */
+    suspend fun friendRequest(uid: String): String =
+        call("friendRequest", mapOf("uid" to uid))["status"] as? String ?: "sent"
+
+    suspend fun friendRespond(uid: String, accept: Boolean) {
+        call("friendRespond", mapOf("uid" to uid, "accept" to accept))
+    }
+
+    /** 🎁 친구에게 점수 선물 (uid가 null이면 오늘 아직 안 준 친구 모두) → 선물한 친구 수 */
+    suspend fun giftFriend(uid: String?): Int =
+        (call("giftFriend", if (uid == null) mapOf("all" to true) else mapOf("uid" to uid))["gifted"] as? Number)?.toInt() ?: 0
+
+    suspend fun removeFriend(uid: String) {
+        call("removeFriend", mapOf("uid" to uid))
+    }
+
+    /** 닉네임(정확히)으로 찾기 */
+    suspend fun findPlayer(name: String): List<SocialPlayer> =
+        (call("findPlayer", mapOf("name" to name.trim().take(12)))["players"] as? List<*>).players()
+
+    /** ⚔️ 온라인인 친구·최근 상대에게 대전 요청 → 대전 코드 (상대가 수락하면 pollFriendRoom에 gameId) */
+    suspend fun challengePlayer(uid: String, country: String?): String =
+        call("challengePlayer", mapOf("uid" to uid, "country" to country))["code"] as? String ?: throw ServerException("no code")
+
+    suspend fun declineChallenge(code: String) {
+        runCatching { call("declineChallenge", mapOf("code" to code)) }
+    }
+
+    /** 나에게 온 대전 요청을 실시간으로 (기다리는 중인 방만) */
+    fun challengesFlow(uid: String): Flow<List<IncomingChallenge>> = callbackFlow {
+        val reg = db.collection("friendRooms")
+            .whereEqualTo("invitee", uid)
+            .whereEqualTo("status", "waiting")
+            .addSnapshotListener { s, _ ->
+                if (s == null) return@addSnapshotListener
+                trySend(s.documents.mapNotNull { d ->
+                    val host = d.getString("host") ?: return@mapNotNull null
+                    val created = d.getLong("createdAt") ?: return@mapNotNull null
+                    val ttl = d.getLong("ttlMs") ?: CHALLENGE_TTL_MS
+                    IncomingChallenge(d.id, host, d.getString("hostName") ?: "Player", d.getLong("hostScore")?.toInt(), created + ttl)
+                })
+            }
+        awaitClose { reg.remove() }
     }
 
     /** 친구의 대전 링크로 들어가기 → gameId */
@@ -425,8 +548,11 @@ class OnlineRepository(context: Context) {
     }
 
     /** 일일 미션 보상 받기 → 받은 💰 */
-    suspend fun claimMission(id: String): Int =
-        (call("claimMission", mapOf("id" to id))["coins"] as? Number)?.toInt() ?: 0
+    /** 미션 보상 → (받은 💰, 오늘의 미션을 다 받았으면 보너스 점수) */
+    suspend fun claimMission(id: String): Pair<Int, Int> {
+        val r = call("claimMission", mapOf("id" to id))
+        return ((r["coins"] as? Number)?.toInt() ?: 0) to ((r["bonus"] as? Number)?.toInt() ?: 0)
+    }
 
     /** 🎓 튜토리얼 끝(또는 건너뛰기). 처음 끝까지 했으면 true (💰 +20 · 💖 +1 지급) */
     suspend fun finishTutorial(completed: Boolean): Boolean =
@@ -506,6 +632,7 @@ class OnlineRepository(context: Context) {
         mWin = (getLong("mWin") ?: 0).toInt(),
         mRandom = (getLong("mRandom") ?: 0).toInt(),
         mClaimed = (get("mClaimed") as? List<*>).orEmpty().mapNotNull { it as? String }.toSet(),
+        mGift = (getLong("mGift") ?: 0).toInt(),
         potionAdDay = getString("potionAdDay"),
         potionAds = (getLong("potionAds") ?: 0).toInt(),
         land = getBoolean("land") ?: false,
@@ -618,6 +745,10 @@ class OnlineRepository(context: Context) {
         const val FRIEND_RATED_PER_DAY = 5
         /** 친구를 기다리는 최대 시간 (서버 FRIEND_ROOM_TTL_MS와 같게) */
         const val FRIEND_WAIT_MS = 10 * 60_000L
+        /** 👥 친구 최대 수 · 대전 요청 유효 시간 (서버 social.ts와 같게) */
+        const val MAX_FRIENDS = 10
+        const val GIFT_POINTS = 10
+        const val CHALLENGE_TTL_MS = 60_000L
         /** 출석 7일 보상 💰 (functions/src/rewards.ts CHECKIN_COINS와 같게). 7일째는 💖도 */
         val CHECKIN_COINS = listOf(20, 20, 30, 30, 50, 50, 100)
         /** 첫 구매 2배 기간: 가입 후 7일 (functions/src/catalog.ts FIRST_BUY_WINDOW_MS와 같게) */
@@ -631,6 +762,17 @@ class OnlineRepository(context: Context) {
         }
         /** 광고 보고 물약: 하루 최대 */
         const val POTION_ADS_PER_DAY = 3
+
+        /** 미션 순서 (서버 rewards.ts MISSION_IDS와 같아야 함) */
+        val MISSION_IDS = listOf("PLAY3", "WIN2", "RANDOM1", "GIFT3")
+        /** 오늘의 미션 3개를 모두 받으면 추가 점수 */
+        const val MISSION_ALL_BONUS = 30
+
+        /** 오늘 나오는 미션 3가지 (4가지 중): 서버 dailyMissions와 같은 식 — (uid+날짜) 글자 코드 합 % 4 번째가 빠짐 */
+        fun dailyMissions(uid: String, day: String): List<String> {
+            val skip = (uid + day).sumOf { it.code } % MISSION_IDS.size
+            return MISSION_IDS.filterIndexed { i, _ -> i != skip }
+        }
 
         /** 한국 시간 오늘 (서버 dayKey와 같게) */
         fun today(now: Long = System.currentTimeMillis()): String =

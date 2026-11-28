@@ -16,6 +16,9 @@ import com.bubble.game.data.OnlineGame
 import com.bubble.game.data.OnlineRepository
 import com.bubble.game.data.Profile
 import com.bubble.game.data.RankRow
+import com.bubble.game.data.IncomingChallenge
+import com.bubble.game.data.Social
+import com.bubble.game.data.SocialPlayer
 import com.bubble.game.game.Ai
 import com.bubble.game.game.AiLevel
 import com.bubble.game.game.Animal
@@ -40,7 +43,13 @@ sealed interface Screen {
     data object Lobby : Screen
     data class Matching(val startedAt: Long) : Screen
     /** 친구 대전: 링크를 보내고 친구를 기다리는 중 (code가 null이면 방 만드는 중) */
-    data class FriendWait(val code: String?, val startedAt: Long) : Screen
+    data class FriendWait(
+        val code: String?,
+        val startedAt: Long,
+        /** ⚔️ 대전 요청이면 상대 닉네임 (링크 공유 대신 "수락을 기다리는 중") */
+        val target: String? = null,
+        val waitMs: Long = OnlineRepository.FRIEND_WAIT_MS,
+    ) : Screen
     data object Game : Screen
     data object Shop : Screen
 }
@@ -163,6 +172,13 @@ data class LobbyUi(
     /** 내 순위 (TOP 100 밖이면 아래에 내 위아래 10명을 따로 보여줌) */
     val myRank: Int? = null,
     val aroundMe: List<RankRow> = emptyList(),
+    /** 👥 친구 · 받은 친구 요청 · 최근 대전 5판 (null이면 아직 못 불러옴) */
+    val social: Social? = null,
+    /** 친구 찾기 결과 (null이면 아직 안 찾음) */
+    val search: List<SocialPlayer>? = null,
+    val socialBusy: Boolean = false,
+    /** ⚔️ 나에게 온 대전 요청들 (만료된 것은 화면에서 거름) */
+    val challenges: List<IncomingChallenge> = emptyList(),
     /** 🌈 땅을 사서 독립! 엔딩 컷 */
     val landEnding: Boolean = false,
 )
@@ -186,6 +202,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val game: StateFlow<GameUi> = _game.asStateFlow()
 
     private var uid: String? = null
+    /** 앱이 화면에 보이는지 (MainActivity onStart/onStop). 내려가면 바로 오프라인으로 */
+    @Volatile private var foreground = true
+    /** 이미 수락/거절한 대전 요청 (목록에서 바로 숨김) */
+    private val dismissedChallenges = mutableSetOf<String>()
+    private var socialJob: Job? = null
 
     /** 상대에게 보여줄 내 나라 */
     private val country: String? by lazy { Country.detect(getApplication()) }
@@ -532,11 +553,24 @@ zh = "你的账号已删除。感谢游玩 🐾", hi = "आपका खात�
                 // 서버가 응답하지 않아도 "접속 중"에 영원히 머물지 않게 30초 제한 (넘기면 오류 + 다시 시도)
                 kotlinx.coroutines.withTimeout(30_000) { repo.ensureProfile(country) }
                     ?.let { w -> _lobby.update { it.copy(welcome = w) } }
-                // 1분마다 접속 신호
+                // 앱이 화면에 있는 동안 45초마다 접속 신호 (친구 목록의 🟢 온라인 표시 · 관리자 접속자 수)
                 launch {
                     while (isActive) {
-                        runCatching { repo.pingPresence(id) }
-                        delay(60_000)
+                        if (foreground) runCatching { repo.pingPresence(id) }
+                        delay(45_000)
+                    }
+                }
+                // ⚔️ 나에게 온 대전 요청 (실시간)
+                launch {
+                    repo.challengesFlow(id).collect { list ->
+                        _lobby.update { it.copy(challenges = list.filter { c -> c.code !in dismissedChallenges }) }
+                    }
+                }
+                // 👥 친구 · 최근 대전: 로비에 있는 동안 20초마다 새로고침 (온라인 표시)
+                launch {
+                    while (isActive) {
+                        if (_screen.value == Screen.Lobby && foreground) refreshSocial()
+                        delay(20_000)
                     }
                 }
                 // 관리자면 30초마다 동시 접속자 수
@@ -570,7 +604,7 @@ zh = "你的账号已删除。感谢游玩 🐾", hi = "आपका खात�
                     }
                 }
                 // 랭킹: 로비로 돌아올 때 + 로비에 있는 동안 1분마다 새로고침 (실시간 구독보다 훨씬 저렴)
-                launch { _screen.collect { if (it == Screen.Lobby) refreshLeaderboard() } }
+                launch { _screen.collect { if (it == Screen.Lobby) { refreshLeaderboard(); refreshSocial() } } }
                 launch {
                     while (isActive) {
                         delay(LEADERBOARD_REFRESH_MS)
@@ -640,26 +674,44 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
 
     /** 친구 대전방을 만들고, 친구가 링크로 들어올 때까지 기다림 */
     fun startFriendBattle() {
+        hostRoom(target = null, waitMs = OnlineRepository.FRIEND_WAIT_MS) { repo.createFriendRoom(country) }
+    }
+
+    /** ⚔️ 온라인인 친구·최근 상대에게 1:1 대전 요청 (60초 동안 수락을 기다림) */
+    fun challenge(p: SocialPlayer) {
+        if (!p.online) return
+        hostRoom(target = p.name, waitMs = OnlineRepository.CHALLENGE_TTL_MS) { repo.challengePlayer(p.uid, country) }
+    }
+
+    /** 방을 만들고 상대가 들어올 때까지 기다림 (링크 초대와 대전 요청이 같이 씀) */
+    private fun hostRoom(target: String?, waitMs: Long, create: suspend () -> String) {
         if (_lobby.value.profile == null || friendJob?.isActive == true) return
-        _screen.value = Screen.FriendWait(null, System.currentTimeMillis())
+        _screen.value = Screen.FriendWait(null, System.currentTimeMillis(), target, waitMs)
         friendJob = viewModelScope.launch {
             var code: String? = null
             try {
-                val c = repo.createFriendRoom(country)
+                val c = create()
                 code = c
                 val started = System.currentTimeMillis()
-                _screen.value = Screen.FriendWait(c, started)
+                _screen.value = Screen.FriendWait(c, started, target, waitMs)
                 while (isActive) {
-                    delay(2_500)
+                    delay(if (target != null) 1_500 else 2_500)
                     val st = runCatching { repo.pollFriendRoom(c) }.getOrNull() ?: continue
                     if (st.gameId != null) {
                         code = null
                         startOnlineGame(st.gameId)
                         return@launch
                     }
-                    if (st.expired || System.currentTimeMillis() - started > OnlineRepository.FRIEND_WAIT_MS) {
+                    if (st.expired || System.currentTimeMillis() - started > waitMs) {
+                        val msg = when {
+                            target != null && st.declined -> tr("${target}님이 대전을 거절했어요", "$target declined your battle request", zh = "${target} 拒绝了对战请求", es = "$target rechazó tu desafío", ja = "${target}さんが対戦を断りました")
+                            target != null -> tr("${target}님이 응답하지 않았어요", "$target didn't answer", zh = "${target} 没有回应", es = "$target no respondió", ja = "${target}さんから返事がありませんでした")
+                            else -> tr("친구가 오지 않아 대전방을 닫았어요", "Your friend didn't come, so the room was closed", zh = "朋友没有来，房间已关闭", es = "Tu amigo no llegó, así que se cerró la sala", fr = "Ton ami n’est pas venu, la salle est fermée", de = "Dein Freund kam nicht, der Raum wurde geschlossen", pt = "Seu amigo não veio, a sala foi fechada", ru = "Друг не пришёл, комната закрыта", ja = "友だちが来なかったのでルームを閉じました")
+                        }
+                        // 시간이 다 됐는데 방이 아직 있으면 닫음 (늦은 수락 방지)
+                        if (!st.expired) withContext(NonCancellable) { repo.cancelFriendRoom(c) }
                         code = null
-                        _lobby.update { it.copy(info = tr("친구가 오지 않아 대전방을 닫았어요", "Your friend didn't come, so the room was closed", zh = "朋友没有来，房间已关闭", es = "Tu amigo no llegó, así que se cerró la sala", fr = "Ton ami n’est pas venu, la salle est fermée", de = "Dein Freund kam nicht, der Raum wurde geschlossen", pt = "Seu amigo não veio, a sala foi fechada", ru = "Друг не пришёл, комната закрыта", ja = "友だちが来なかったのでルームを閉じました")) }
+                        _lobby.update { it.copy(info = msg) }
                         _screen.value = Screen.Lobby
                         return@launch
                     }
@@ -705,6 +757,113 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
                 joiningBattle = false
             }
         }
+    }
+
+    // ---------- 👥 친구 · 최근 대전 · 대전 요청 ----------
+
+
+    fun setForeground(fg: Boolean) {
+        if (foreground == fg) return
+        foreground = fg
+        val id = uid ?: return
+        viewModelScope.launch {
+            withContext(NonCancellable) {
+                runCatching { if (fg) repo.pingPresence(id) else repo.setOffline(id) }
+            }
+            if (fg && _screen.value == Screen.Lobby) refreshSocial()
+        }
+    }
+
+    fun refreshSocial() {
+        if (_lobby.value.profile == null && uid == null) return
+        if (socialJob?.isActive == true) return
+        socialJob = viewModelScope.launch {
+            runCatching { repo.social() }.onSuccess { s -> _lobby.update { it.copy(social = s) } }
+        }
+    }
+
+    /** 친구 일 하나 하고 목록 새로고침 */
+    private fun socialAction(done: ((String?) -> String?)? = null, block: suspend () -> String?) {
+        if (_lobby.value.socialBusy) return
+        _lobby.update { it.copy(socialBusy = true) }
+        viewModelScope.launch {
+            try {
+                val r = block()
+                done?.invoke(r)?.let { msg -> _lobby.update { it.copy(info = msg) } }
+                runCatching { repo.social() }.onSuccess { s -> _lobby.update { it.copy(social = s) } }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _lobby.update { it.copy(info = e.message) }
+            } finally {
+                _lobby.update { it.copy(socialBusy = false) }
+            }
+        }
+    }
+
+    fun addFriend(p: SocialPlayer) = socialAction({ status ->
+        if (status == "friends") tr("🎉 ${p.name}님과 친구가 됐어요!", "🎉 You and ${p.name} are now friends!", zh = "🎉 你和 ${p.name} 成为好友了！", es = "🎉 ¡Ahora eres amigo de ${p.name}!", ja = "🎉 ${p.name}さんと友だちになりました！")
+        else tr("📨 ${p.name}님에게 친구 요청을 보냈어요", "📨 Friend request sent to ${p.name}", zh = "📨 已向 ${p.name} 发送好友请求", es = "📨 Solicitud enviada a ${p.name}", ja = "📨 ${p.name}さんに友だち申請を送りました")
+    }) {
+        val st = repo.friendRequest(p.uid)
+        _lobby.update { ui -> ui.copy(search = ui.search?.map { if (it.uid == p.uid) it.copy(requested = st != "friends", friend = st == "friends") else it }) }
+        st
+    }
+
+    fun respondFriend(p: SocialPlayer, accept: Boolean) = socialAction({
+        if (accept) tr("🎉 ${p.name}님과 친구가 됐어요!", "🎉 You and ${p.name} are now friends!", zh = "🎉 你和 ${p.name} 成为好友了！", es = "🎉 ¡Ahora eres amigo de ${p.name}!", ja = "🎉 ${p.name}さんと友だちになりました！") else null
+    }) { repo.friendRespond(p.uid, accept); null }
+
+    fun removeFriend(p: SocialPlayer) = socialAction { repo.removeFriend(p.uid); null }
+
+    /** 🎁 친구 한 명에게 점수 선물 (하루 한 번, 친구 점수 +10 · 내 점수는 그대로) */
+    fun giftFriend(p: SocialPlayer) = socialAction({
+        tr("🎁 ${p.name}님에게 ${OnlineRepository.GIFT_POINTS}점을 선물했어요!", "🎁 Gave ${p.name} ${OnlineRepository.GIFT_POINTS} pts!",
+            zh = "🎁 已送给 ${p.name} ${OnlineRepository.GIFT_POINTS} 分！", es = "🎁 ¡Regalaste ${OnlineRepository.GIFT_POINTS} pts a ${p.name}!", ja = "🎁 ${p.name}さんに${OnlineRepository.GIFT_POINTS}点をプレゼントしました！")
+    }) { repo.giftFriend(p.uid); null }
+
+    /** 🎁 오늘 아직 안 준 친구 모두에게 선물 */
+    fun giftAllFriends() = socialAction({ n ->
+        val c = n?.toIntOrNull() ?: 0
+        if (c == 0) tr("오늘은 모든 친구에게 이미 선물했어요", "You already gifted all your friends today", zh = "今天已经给所有好友送过了", es = "Hoy ya regalaste a todos tus amigos", ja = "今日はもう全員にプレゼントしました")
+        else tr("🎁 친구 ${c}명에게 ${OnlineRepository.GIFT_POINTS}점씩 선물했어요!", "🎁 Gave ${OnlineRepository.GIFT_POINTS} pts to $c friends!",
+            zh = "🎁 已给 $c 位好友各送 ${OnlineRepository.GIFT_POINTS} 分！", es = "🎁 ¡Regalaste ${OnlineRepository.GIFT_POINTS} pts a $c amigos!", ja = "🎁 友だち${c}人に${OnlineRepository.GIFT_POINTS}点ずつプレゼントしました！")
+    }) { repo.giftFriend(null).toString() }
+
+    fun searchPlayer(name: String) {
+        if (name.isBlank()) return
+        socialAction {
+            val found = repo.findPlayer(name)
+            _lobby.update { it.copy(search = found) }
+            null
+        }
+    }
+
+    fun clearSearch() = _lobby.update { it.copy(search = null) }
+
+    /** 받은 대전 요청 수락 → 바로 대전 시작 */
+    fun acceptChallenge(c: IncomingChallenge) {
+        dismissedChallenges += c.code
+        _lobby.update { ui -> ui.copy(challenges = ui.challenges.filter { it.code != c.code }) }
+        if (_screen.value != Screen.Lobby || joiningBattle) return
+        joiningBattle = true
+        viewModelScope.launch {
+            try {
+                startOnlineGame(repo.joinFriendRoom(c.code, country))
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _lobby.update { it.copy(info = e.message) }
+            } finally {
+                joiningBattle = false
+            }
+        }
+    }
+
+    fun declineChallenge(c: IncomingChallenge) {
+        dismissedChallenges += c.code
+        _lobby.update { ui -> ui.copy(challenges = ui.challenges.filter { it.code != c.code }) }
+        viewModelScope.launch { repo.declineChallenge(c.code) }
     }
 
     /** 닉네임 바꾸기: 첫 변경은 무료, 그다음은 ✏️ 변경권 1장 (서버가 판단) */
@@ -969,8 +1128,14 @@ zh = "无法连接服务器，本局为不计分练习", hi = "सर्वर �
         _lobby.update { it.copy(shopBusy = true, error = null) }
         viewModelScope.launch {
             try {
-                val coins = repo.claimMission(id)
-                _lobby.update { it.copy(shopBusy = false, mission = MissionReward(label, coins)) }
+                val (coins, bonus) = repo.claimMission(id)
+                _lobby.update {
+                    it.copy(
+                        shopBusy = false, mission = MissionReward(label, coins),
+                        info = if (bonus > 0) tr("🎉 오늘의 미션 모두 완료! 보너스 +${bonus}점", "🎉 All of today's missions done! Bonus +$bonus pts",
+                            zh = "🎉 今日任务全部完成！奖励 +${bonus} 分", es = "🎉 ¡Todas las misiones de hoy! Bono +$bonus pts", ja = "🎉 今日のミッション全部達成！ボーナス +${bonus}点") else it.info,
+                    )
+                }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {

@@ -1,12 +1,12 @@
 // 친구 목록 · 최근 대전 상대 · 접속 표시 · 대전 요청. 순수 함수만 모아 테스트하기 쉽게 분리.
 // 저장 위치: social/{uid} (서버 전용)
 //   recent:   최근 대전 5판 [{ gameId, uid, name, won, at }] (새 판이 앞)
-//   friends:  { 친구uid: 맺은 시각 }        (최대 100명)
+//   friends:  { 친구uid: 맺은 시각 }        (최대 10명)
 //   incoming: { 보낸사람uid: 받은 시각 }    (나에게 온 친구 요청)
 //   outgoing: { 받는사람uid: 보낸 시각 }    (내가 보낸 친구 요청)
 
 /** 최대 친구 수 */
-export const MAX_FRIENDS = 100;
+export const MAX_FRIENDS = 10;
 /** 받은 친구 요청은 이만큼까지만 쌓임 (넘으면 오래된 요청부터 밀려남) */
 export const MAX_INCOMING = 50;
 /** 보여주는 최근 대전 수 */

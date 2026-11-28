@@ -146,6 +146,8 @@ data class GameUi(
 
 data class LobbyUi(
     val loading: Boolean = true,
+    /** 🎓 튜토리얼 끝에 상점으로 들어왔으면 상점 맨 위에 캐릭터 안내 */
+    val shopTour: Boolean = false,
     val onlineAvailable: Boolean = false,
     val needsLogin: Boolean = false,
     val error: String? = null,
@@ -177,6 +179,8 @@ data class LobbyUi(
     val socialBusy: Boolean = false,
     /** ⚔️ 나에게 온 대전 요청들 (만료된 것은 화면에서 거름) */
     val challenges: List<IncomingChallenge> = emptyList(),
+    /** 🌈 땅을 사서 독립! 엔딩 컷 */
+    val landEnding: Boolean = false,
 )
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {
@@ -212,6 +216,21 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private var sessionJob: Job? = null
     private var lastRank: Rank? = null
+
+    // ---------- 📜 프롤로그 (처음 실행할 때 한 번, 로비에서 다시 보기) ----------
+
+    private val prefs = app.getSharedPreferences("bubble_prefs", android.content.Context.MODE_PRIVATE)
+    private val _prologue = MutableStateFlow(!prefs.getBoolean("prologueSeen", false))
+    val prologue: StateFlow<Boolean> = _prologue.asStateFlow()
+
+    fun showPrologue() {
+        _prologue.value = true
+    }
+
+    fun finishPrologue() {
+        _prologue.value = false
+        prefs.edit().putBoolean("prologueSeen", true).apply()
+    }
 
     fun dismissRankUp() = _lobby.update { it.copy(rankUpScore = null) }
     fun dismissRankDown() = _lobby.update { it.copy(rankDown = null) }
@@ -348,11 +367,28 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun closeShop() {
+        _lobby.update { it.copy(shopTour = false) }
         _screen.value = Screen.Lobby
     }
 
     /** "POTION" 또는 동물 이름. 점수 검사·차감은 서버가 합니다. */
     fun buy(item: String, label: String, qty: Int = 1) = shopAction(tr("$label 구매 완료! 🎉", "Bought $label! 🎉", zh = "已购买 ${label}！🎉", hi = "$label खरीद लिया! 🎉", es = "¡Compraste $label! 🎉", fr = "$label acheté ! 🎉", ar = "تم شراء $label! 🎉", de = "$label gekauft! 🎉", pt = "Você comprou $label! 🎉", ru = "Куплено: $label! 🎉", ja = "${label}を買いました！🎉"), com.bubble.game.audio.Music.Sfx.BUY) { repo.buyItem(item, qty) }
+
+    /** 🌈 땅 사기 (점수로만). 성공하면 엔딩 컷. 점수가 크게 줄지만 계급 하락 팝업은 띄우지 않음 */
+    fun buyLand() = shopAction(
+        tr("🌈 우리 땅이 생겼어요! 햄스터 독립 만세!", "🌈 We have our own land! Hamster independence!",
+            zh = "🌈 我们有自己的土地了！仓鼠独立万岁！", ja = "🌈 ぼくらの土地ができた！ハムスター独立ばんざい！"),
+        com.bubble.game.audio.Music.Sfx.BUY,
+    ) {
+        lastRank = null
+        repo.buyItem("LAND")
+        lastRank = null
+        _lobby.update { it.copy(landEnding = true, rankDown = null) }
+    }
+
+    fun showLandEnding() = _lobby.update { it.copy(landEnding = true) }
+
+    fun dismissLandEnding() = _lobby.update { it.copy(landEnding = false, rankDown = null) }
 
     fun equip(animal: Animal?) = shopAction(if (animal == null) tr("기본 캐릭터로 바꿨어요", "Switched back to the default character", zh = "已换回默认角色", hi = "डिफ़ॉल्ट किरदार पर वापस", es = "Volviste al personaje por defecto", fr = "Retour au personnage par défaut", ar = "تمت العودة إلى الشخصية الافتراضية", de = "Zurück zur Standardfigur", pt = "Voltou ao personagem padrão", ru = "Возвращён обычный персонаж", ja = "デフォルトのキャラに戻しました") else tr("${animal.label} 장착!", "${animal.label} equipped!", zh = "已装备${animal.label}！", hi = "${animal.label} लगा दिया!", es = "¡${animal.label} equipado!", fr = "${animal.label} équipé !", ar = "تم تجهيز ${animal.label}!", de = "${animal.label} ausgerüstet!", pt = "${animal.label} equipado!", ru = "${animal.label}: надето!", ja = "${animal.label}を装備しました！"), com.bubble.game.audio.Music.Sfx.EQUIP) {
         repo.equipAnimal(animal)
@@ -1047,8 +1083,9 @@ zh = "无法连接服务器，本局为不计分练习", hi = "सर्वर �
             winner = w,
             reason = if (w != null) "normal" else "",
             log = (listOf(r.localized) + g.log).take(30),
-            turnDeadline = if (w == null && side.opponent == g.mySide) System.currentTimeMillis() + (g.aiLevel?.turnSec ?: 20) * 1000L else null,
-            turnSec = if (w == null && side.opponent == g.mySide) g.aiLevel?.turnSec else null,
+            // 🎓 튜토리얼은 시간 제한 없음
+            turnDeadline = if (w == null && side.opponent == g.mySide && g.tutorial == null) System.currentTimeMillis() + (g.aiLevel?.turnSec ?: 20) * 1000L else null,
+            turnSec = if (w == null && side.opponent == g.mySide && g.tutorial == null) g.aiLevel?.turnSec else null,
             explosion = r.exploded?.let { Explosion(it.first, it.second, id) } ?: g.explosion,
             lastShot = shotOf(side, move, (g.lastShot?.id ?: 0) + 1),
             busy = false,
@@ -1147,7 +1184,7 @@ zh = "📺 正在确认广告奖励… 分数马上返还", hi = "📺 विज
 
     // ---------- 🎓 튜토리얼 ----------
 
-    /** 정해진 판에서 손가락 안내를 따라 두는 연습 (상대는 두지 않음, 점수 없음) */
+    /** 정해진 판에서 손가락 안내를 따라 두는 연습 (상대도 정해진 수로 공격, 점수 없음) */
     fun startTutorial() {
         gameJob?.cancel()
         localTimerJob?.cancel()
@@ -1168,22 +1205,40 @@ zh = "📺 正在确认广告奖励… 分数马上返还", hi = "📺 विज
     private fun playTutorial(move: Move) {
         val g = _game.value
         val step = g.tutorial ?: return
-        if (step !in TutorialScript.moves.indices) return
+        if (step !in TutorialScript.moves.indices || !g.myTurn) return
         if (move != TutorialScript.moves[step]) {
-            _game.update { it.copy(notice = tr("👆 손가락이 가리키는 방울을 눌러 주세요", "👆 Tap the bubble the finger points to", ja = "👆 指がさしているバブルをタップしてね", zh = "👆 请点手指指着的泡泡")) }
+            _game.update { it.copy(notice = tr("👆 손가락이 가리키는 곳을 눌러 주세요", "👆 Tap where the finger points", ja = "👆 指がさしているところをタップしてね", zh = "👆 请点手指指着的地方")) }
             return
         }
         applyLocal(g.mySide, move)
-        // 상대는 두지 않고 계속 내 차례
-        _game.update { it.copy(turn = it.mySide, tutorial = step + 1, notice = null, turnDeadline = null, turnSec = null) }
+        val reply = TutorialScript.replies.getOrNull(step)
+        if (reply == null || _game.value.finished) {
+            _game.update { it.copy(turn = it.mySide, tutorial = step + 1, notice = null) }
+            return
+        }
+        // 이번엔 상대 차례: 내 방울이 부딪힌 걸 보여 준 뒤 정해진 수로 반격
+        _game.update { it.copy(tutorial = step + 1, notice = null, busy = true) }
+        gameJob = viewModelScope.launch {
+            delay(1_700)
+            if (_game.value.tutorial == null) return@launch
+            applyLocal(g.mySide.opponent, reply)
+        }
     }
 
-    /** 튜토리얼 끝: [completed]면 보상(계정당 한 번), 아니면 건너뛰기. 다시 안 띄움 */
-    fun finishTutorial(completed: Boolean) {
+    /**
+     * 튜토리얼 끝: [completed]면 보상(계정당 한 번), 아니면 건너뛰기. 다시 안 띄움.
+     * [toShop]이면 로비 대신 상점으로 들어가 캐릭터 안내를 보여 줌.
+     */
+    fun finishTutorial(completed: Boolean, toShop: Boolean = false) {
         val wasTutorial = _game.value.tutorial != null
         if (wasTutorial) {
+            gameJob?.cancel()
             _game.update { it.copy(tutorial = null) }
             leaveGame()
+        }
+        if (toShop && _lobby.value.profile != null) {
+            _lobby.update { it.copy(shopTour = true) }
+            _screen.value = Screen.Shop
         }
         if (uid == null || _lobby.value.profile == null) return
         viewModelScope.launch {
@@ -1195,6 +1250,9 @@ zh = "📺 正在确认广告奖励… 分数马上返还", hi = "📺 विज
             }
         }
     }
+
+    /** 🛒 상점 캐릭터 안내 닫기 */
+    fun dismissShopTour() = _lobby.update { it.copy(shopTour = false) }
 
     // ---------- 공통 ----------
 

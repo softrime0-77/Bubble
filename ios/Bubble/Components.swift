@@ -133,7 +133,7 @@ struct SetBubbleView: View {
                            style: StrokeStyle(lineWidth: 3, dash: [9, 7]))
                 return
             }
-            let tint: Color = danger ? UiColor.danger : (side == .cat ? Color(hex: 0xFFB86B) : Color(hex: 0xC8A2FF))
+            let tint: Color = danger ? UiColor.danger : (SideLook.of(side) == .cat ? Color(hex: 0xFFB86B) : Color(hex: 0xC8A2FF))
             ctx.fill(Path(ellipseIn: rect), with: .radialGradient(
                 Gradient(colors: [.white.opacity(0.85), tint.opacity(0.35), tint.opacity(0.55)]),
                 center: CGPoint(x: c.x - r * 0.3, y: c.y - r * 0.35), startRadius: 0, endRadius: r * 1.5))
@@ -200,10 +200,12 @@ struct PlayerTag: View {
             let glow = (sin(tl.date.timeIntervalSinceReferenceDate * 2 * .pi / 1.4) + 1) / 2
             HStack(spacing: 6) {
                 Critter(side: side, skin: skin).frame(width: 26, height: 26)
-                Text("\(skin?.label ?? side.label) · \(name)")
+                // 캐릭터는 그림으로 보이니 닉네임만 (긴 캐릭터 이름 때문에 줄이 넘치지 않게)
+                Text(name)
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundColor(UiColor.text)
                     .lineLimit(1)
+                    .truncationMode(.tail)
             }
             .padding(.horizontal, 12).padding(.vertical, 4)
             .background(Capsule().fill(active ? UiColor.gold.opacity(0.35 + glow * 0.4) : .white.opacity(0.6)))

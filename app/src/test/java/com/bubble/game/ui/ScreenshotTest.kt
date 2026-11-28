@@ -31,7 +31,83 @@ class ScreenshotTest {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
 
     @org.junit.Before
-    fun korean() = com.bubble.game.i18n.Lang.setForTest(com.bubble.game.i18n.Lang.Code.KO)
+    fun korean() {
+        com.bubble.game.i18n.Lang.setForTest(com.bubble.game.i18n.Lang.Code.KO)
+        // 다른 화면 스크린샷이 📜 프롤로그에 가려지지 않게 (프롤로그 테스트는 직접 띄움)
+        ApplicationProvider.getApplicationContext<android.content.Context>()
+            .getSharedPreferences("bubble_prefs", android.content.Context.MODE_PRIVATE).edit().putBoolean("prologueSeen", true).commit()
+    }
+
+    @Test
+    fun prologue() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        vm.debugSetLobby { it.copy(onlineAvailable = true, loading = false, profile = richProfile(1215)) }
+        rule.setContent { BubbleApp(vm) }
+        vm.showPrologue()
+        for (page in 1..4) {
+            shot("prologue_$page", 1_200)
+            if (page < 4) rule.onNodeWithText("다음 ▶").performClick()
+        }
+    }
+
+    @Test
+    fun landEnding() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        vm.debugSetLobby { it.copy(onlineAvailable = true, loading = false, profile = richProfile(1215).copy(land = true, tutorialDone = true, tutorialSeen = true), landEnding = true) }
+        rule.setContent { BubbleApp(vm) }
+        shot("land_ending", 2_500)
+    }
+
+    @Test
+    fun landShopAndBadge() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        vm.debugSetLobby { it.copy(onlineAvailable = true, loading = false, profile = richProfile(100_500)) }
+        rule.setContent { BubbleApp(vm) }
+        shot("land_lobby_before", 900)
+        vm.openShop()
+        rule.mainClock.advanceTimeBy(900)
+        // 상점 맨 아래(🚩 땅)까지 쓸어 올리기
+        repeat(8) {
+            rule.onNodeWithText("🛒 상점", useUnmergedTree = true).performTouchInput { swipeUp(startY = bottom + 1500f, endY = top - 1500f) }
+            rule.mainClock.advanceTimeBy(400)
+        }
+        shot("land_shop", 900)
+        vm.debugSetLobby { it.copy(profile = richProfile(500).copy(land = true)) }
+        vm.closeShop()
+        shot("land_lobby_badge", 900)
+    }
+
+    @Test
+    fun shopSkinArt() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        vm.debugSetLobby { it.copy(onlineAvailable = true, loading = false, profile = richProfile(1215)) }
+        rule.setContent { BubbleApp(vm) }
+        vm.openShop()
+        rule.mainClock.advanceTimeBy(900)
+        // 상점을 조금씩 쓸어 올리며 캐릭터 카드들 찍기
+        for (i in 1..4) {
+            repeat(2) {
+                rule.onNodeWithText("🛒 상점", useUnmergedTree = true).performTouchInput { swipeUp(startY = bottom + 1400f, endY = top - 600f) }
+                rule.mainClock.advanceTimeBy(300)
+            }
+            shot("shop_skins_$i", 600)
+        }
+    }
+
+    @Test
+    fun landRankingRows() {
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            androidx.compose.foundation.layout.Column(
+                androidx.compose.ui.Modifier.background(androidx.compose.ui.graphics.Color.White).padding(16.dp),
+            ) { rankedSample().take(6).mapIndexed { i, r -> r.copy(land = i % 2 == 1) }.forEach { RankingRow(it, me = false) {} } }
+        }
+        shot("land_ranking_rows", 700)
+    }
 
     /** 다이얼로그는 별도 창이라, 가장 위에 떠 있는 창을 찍습니다. */
     private fun topWindowView(): android.view.View? = runCatching {
@@ -346,6 +422,49 @@ class ScreenshotTest {
     }
 
     @Test
+    fun gameDefaultArt() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        rule.setContent { BubbleApp(vm) }
+        vm.startAiGame(com.bubble.game.game.AiLevel.NORMAL)
+        rule.mainClock.advanceTimeBy(800)
+        vm.debugSetGame {
+            it.copy(
+                board = Board(cat = listOf(1, 3), ham = listOf(4, 2), catSplits = 3, hamSplits = 2),
+                // 실제 진영은 고양이여도 화면에서는 내가 햄스터로 보여야 함
+                mySide = Side.CAT, turn = Side.CAT, busy = false,
+                turnSec = 20, turnDeadline = System.currentTimeMillis() + 14_000,
+                mySkin = null, opponentSkin = null,
+                log = listOf(com.bubble.game.game.MoveText.describe(com.bubble.game.game.MoveInfo(Side.HAMSTER, com.bubble.game.game.Move.Add(0, true, 1), 1, 3, false, 3))),
+            )
+        }
+        shot("game_default_art", 1200)
+    }
+
+    /** 상대 이름표가 길어도(긴 캐릭터 이름·다이아 배지·큰 점수) 한 줄로 유지되어 아래 버튼이 밀리지 않아야 함 */
+    @Test
+    @Config(sdk = [34], qualifiers = "w360dp-h780dp-xxhdpi")
+    fun gameLongTags() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        rule.setContent { BubbleApp(vm) }
+        vm.startAiGame(com.bubble.game.game.AiLevel.NORMAL)
+        rule.mainClock.advanceTimeBy(800)
+        vm.debugSetGame {
+            it.copy(
+                online = true, aiLevel = null, showIntro = false,
+                board = Board(cat = listOf(1, 3), ham = listOf(0, 1), hamRevives = 1),
+                mySide = Side.HAMSTER, turn = Side.HAMSTER, busy = false,
+                turnSec = 20, turnDeadline = System.currentTimeMillis() + 18_000,
+                myName = "말랑햄찌천재42", opponentName = "엄청나게긴닉네임고양이",
+                opponentScore = 14565, myScore = 10234, opponentCountry = "KR", myCountry = "KR",
+                mySkin = com.bubble.game.game.Animal.SNOW_HAMSTER, opponentSkin = com.bubble.game.game.Animal.UNICORN,
+            )
+        }
+        shot("game_long_tags", 1200)
+    }
+
+    @Test
     fun game() {
         rule.mainClock.autoAdvance = false
         val vm = AppViewModel(ApplicationProvider.getApplicationContext())
@@ -402,7 +521,26 @@ class ScreenshotTest {
         shot("shot_pop", 200)
     }
 
-    /** 맞은 방울 흔적 13가지 */
+    @Test
+    fun timeHamsterAlert() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        rule.setContent { BubbleApp(vm) }
+        vm.startAiGame(com.bubble.game.game.AiLevel.NORMAL)
+        rule.mainClock.advanceTimeBy(800)
+        vm.debugSetGame {
+            it.copy(
+                board = Board(cat = listOf(1, 1), ham = listOf(1, 1)), mySide = Side.HAMSTER, turn = Side.CAT, busy = false,
+                gameId = "t1", showIntro = false,
+                mySkin = com.bubble.game.game.Animal.SHEEP, opponentSkin = com.bubble.game.game.Animal.GIRAFFE,
+            )
+        }
+        shot("time_alert_mine", 1_000)
+        rule.mainClock.advanceTimeBy(2_700)
+        shot("time_alert_theirs", 600)
+    }
+
+    /** 맞은 방울 흔적 */
     @Test
     @Config(sdk = [34], qualifiers = "w400dp-h860dp-xxhdpi")
     fun hitMarks() {
@@ -411,8 +549,8 @@ class ScreenshotTest {
             androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color(0xFFF6EEFF))) {
                 val d = androidx.compose.ui.platform.LocalDensity.current
                 MarkKind.entries.forEachIndexed { i, k ->
-                    val cx = with(d) { (70 + (i % 3) * 130).dp.toPx() }
-                    val cy = with(d) { (80 + (i / 3) * 160).dp.toPx() }
+                    val cx = with(d) { (55 + (i % 4) * 97).dp.toPx() }
+                    val cy = with(d) { (75 + (i / 4) * 150).dp.toPx() }
                     androidx.compose.foundation.Canvas(androidx.compose.ui.Modifier.fillMaxSize()) {
                         drawCircle(androidx.compose.ui.graphics.Color(0xFFE9D8FF), 56.dp.toPx(), androidx.compose.ui.geometry.Offset(cx, cy))
                     }
@@ -423,7 +561,7 @@ class ScreenshotTest {
         shot("hit_marks", 520)
     }
 
-    /** 🎓 튜토리얼: 첫 단계 안내, 끝 화면 */
+    /** 🎓 튜토리얼: 첫 단계 안내, 상대 반격 뒤, 분할·물약 단계, 끝 화면 */
     @Test
     fun tutorial() {
         rule.mainClock.autoAdvance = false
@@ -432,15 +570,21 @@ class ScreenshotTest {
         vm.startTutorial()
         rule.mainClock.advanceTimeBy(900)
         shot("tutorial_1", 300)
-        vm.play(com.bubble.game.game.Move.Add(1, true, 0))
-        rule.mainClock.advanceTimeBy(1500)
-        shot("tutorial_2", 300)
-        vm.play(com.bubble.game.game.Move.Add(0, false, 1))
-        rule.mainClock.advanceTimeBy(1500)
-        vm.play(com.bubble.game.game.Move.Add(1, true, 0))
-        rule.mainClock.advanceTimeBy(1500)
-        vm.play(com.bubble.game.game.Move.Add(1, true, 1))
-        rule.mainClock.advanceTimeBy(3000)
+        // 내가 두면 상대도 정해진 수로 반격 (1.7초 뒤)
+        TutorialScript.moves.forEachIndexed { i, m ->
+            vm.play(m)
+            // 상대 반격은 viewModelScope(메인 루퍼)의 delay 뒤에 오므로 루퍼 시간도 흘려 줌
+            org.robolectric.shadows.ShadowLooper.idleMainLooper(2_000, java.util.concurrent.TimeUnit.MILLISECONDS)
+            rule.mainClock.advanceTimeBy(3000)
+            // 날아가는 중(실제 시계 기준)이 끝나야 손가락 안내가 보임
+            Thread.sleep(700)
+            rule.mainClock.advanceTimeBy(200)
+            when (i) {
+                0 -> shot("tutorial_2", 300)
+                1 -> shot("tutorial_split", 300)
+                2 -> shot("tutorial_revive", 300)
+            }
+        }
         shot("tutorial_done", 300)
     }
 
@@ -449,6 +593,13 @@ class ScreenshotTest {
         rule.mainClock.autoAdvance = false
         rule.setContent { TutorialDone(alreadyRewarded = true) {} }
         shot("tutorial_done_rewarded", 500)
+    }
+
+    @Test
+    fun shopTour() {
+        rule.mainClock.autoAdvance = false
+        rule.setContent { ShopTourCard {} }
+        shot("shop_tour", 300)
     }
 
     @Test

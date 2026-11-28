@@ -18,6 +18,8 @@ struct RankedPlayer: Identifiable, Equatable {
     var losses: Int?
     /// 지금 보이는 캐릭터 (nil이면 기본 고양이)
     var look: Animal?
+    /// 🌈 땅을 사서 독립한 햄스터
+    var land = false
     var id: String { uid }
 }
 
@@ -33,13 +35,13 @@ extension Profile {
     }
 
     func ranked(_ position: Int) -> RankedPlayer {
-        RankedPlayer(position: position, uid: uid, name: name, country: country, score: score, wins: wins, losses: losses, look: look)
+        RankedPlayer(position: position, uid: uid, name: name, country: country, score: score, wins: wins, losses: losses, look: look.shownSkin, land: land)
     }
 }
 
 extension RankRow {
     var ranked: RankedPlayer {
-        RankedPlayer(position: rank, uid: uid, name: name, country: country, score: score, wins: wins, losses: losses, look: look)
+        RankedPlayer(position: rank, uid: uid, name: name, country: country, score: score, wins: wins, losses: losses, look: look.shownSkin, land: land)
     }
 }
 
@@ -144,7 +146,7 @@ struct RankingRowView: View {
     }
 
     private func nameText(_ time: CGFloat) -> some View {
-        let name = p.name + (me ? t(" (나)") : "")
+        let name = (p.land ? "🌈 " : "") + p.name + (me ? t(" (나)") : "")
         return Group {
             if first {
                 // 금빛 그라데이션 글자가 흐르듯 움직임
@@ -637,7 +639,7 @@ struct PlayerCardView: View {
     }
 
     @ViewBuilder private func nameView(_ time: CGFloat) -> some View {
-        let name = p.name + (me ? t(" (나)") : "")
+        let name = (p.land ? "🌈 " : "") + p.name + (me ? t(" (나)") : "")
         if first {
             let x = (time / 2).truncatingRemainder(dividingBy: 1)
             Text(name).font(.system(size: 22, weight: .black)).multilineTextAlignment(.center).lineLimit(3)
@@ -662,6 +664,8 @@ struct PlayerCardView: View {
                 .font(.system(size: 15)).foregroundColor(UiColor.text.opacity(0.8))
             Text("🐾 " + (p.look?.label ?? tr("기본 고양이", "Basic Cat", zh: "基础猫咪", es: "Gato básico", fr: "Chat de base", de: "Standardkatze", pt: "Gato básico", ru: "Обычный котик", ja: "ふつうのネコ")))
                 .font(.system(size: 13)).foregroundColor(UiColor.text.opacity(0.7))
+            // 🌈 독립했는지 (땅을 샀으면 칭호, 아니면 아직 고양이 왕국)
+            Group { if p.land { IndependentBadge() } else { NotIndependentBadge() } }.padding(.top, 2)
             RankBadge(score: p.score, large: true).padding(.top, 8)
             Text(pts(p.score)).font(.system(size: first ? 26 : 22, weight: .black))
                 .foregroundColor(first ? Color(hex: 0xC77700) : UiColor.primaryDark).padding(.top, 4)

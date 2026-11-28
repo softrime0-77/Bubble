@@ -16,6 +16,7 @@ import com.bubble.game.data.OnlineGame
 import com.bubble.game.data.OnlineRepository
 import com.bubble.game.data.Profile
 import com.bubble.game.data.RankRow
+import com.bubble.game.data.WeeklyRanking
 import com.bubble.game.data.IncomingChallenge
 import com.bubble.game.data.Social
 import com.bubble.game.data.SocialPlayer
@@ -172,6 +173,10 @@ data class LobbyUi(
     /** 내 순위 (TOP 100 밖이면 아래에 내 위아래 10명을 따로 보여줌) */
     val myRank: Int? = null,
     val aroundMe: List<RankRow> = emptyList(),
+    /** 로비 랭킹 탭: true 📅 주간 (기본) · false 🏆 누적 */
+    val weeklyTab: Boolean = true,
+    /** 📅 주간 랭킹 (null이면 아직 못 불러옴) */
+    val weekly: WeeklyRanking? = null,
     /** 👥 친구 · 받은 친구 요청 · 최근 대전 5판 (null이면 아직 못 불러옴) */
     val social: Social? = null,
     /** 친구 찾기 결과 (null이면 아직 안 찾음) */
@@ -628,8 +633,30 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
     private var leaderboardAt = 0L
     private var leaderboardJob: Job? = null
 
-    /** 랭킹 TOP 100 새로고침 (10초 안에 다시 부르면 건너뜀, [force]면 바로) */
+    /** 로비 랭킹 탭 바꾸기 (📅 주간 / 🏆 누적). 바꾼 탭을 바로 새로고침 */
+    fun selectRankTab(weekly: Boolean) {
+        if (_lobby.value.weeklyTab == weekly) return
+        _lobby.update { it.copy(weeklyTab = weekly) }
+        refreshLeaderboard()
+    }
+
+    private var weeklyAt = 0L
+    private var weeklyJob: Job? = null
+
+    /** 📅 주간 랭킹 새로고침 (주간 탭을 보고 있을 때만) */
+    private fun refreshWeekly(force: Boolean) {
+        val now = System.currentTimeMillis()
+        if (!force && now - weeklyAt < 10_000L) return
+        if (weeklyJob?.isActive == true) return
+        weeklyAt = now
+        weeklyJob = viewModelScope.launch {
+            runCatching { repo.weeklyRanking() }.onSuccess { w -> _lobby.update { it.copy(weekly = w) } }
+        }
+    }
+
+    /** 보고 있는 랭킹 탭 새로고침 (10초 안에 다시 부르면 건너뜀, [force]면 바로) */
     private fun refreshLeaderboard(force: Boolean = false) {
+        if (_lobby.value.weeklyTab) return refreshWeekly(force)
         val now = System.currentTimeMillis()
         if (!force && now - leaderboardAt < 10_000L) return
         if (leaderboardJob?.isActive == true) return

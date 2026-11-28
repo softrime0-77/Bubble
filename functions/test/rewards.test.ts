@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { completesAll, dailyMissions, MISSION_IDS, missionProgress, nextStreak, potionAdsToday, prevDay, weekKey, weeklyCoins } from "../src/rewards";
+import { completesAll, dailyMissions, MISSION_IDS, missionProgress, nextStreak, potionAdsToday, prevDay, weekEndsAt, weekKey, weeklyCoins } from "../src/rewards";
 
 test("prevDay crosses month and year", () => {
   assert.equal(prevDay("2026-03-01"), "2026-02-28");
@@ -31,6 +31,15 @@ test("weekKey uses ISO weeks in Korean time", () => {
   assert.equal(weekKey(Date.UTC(2026, 10, 23, 0, 0)), "2026-W48"); // 월요일 09:00 KST
   assert.equal(weekKey(Date.UTC(2026, 10, 22, 14, 59)), "2026-W47"); // 일요일 23:59 KST
   assert.equal(weekKey(Date.UTC(2027, 0, 1, 3)), "2026-W53"); // 2027-01-01 금요일은 2026년 53주
+});
+
+test("weekEndsAt is next Monday 00:00 KST", () => {
+  const mon = Date.UTC(2026, 10, 22, 15, 0); // 2026-11-23 월요일 00:00 KST
+  assert.equal(weekEndsAt(mon), mon + 7 * 86_400_000);
+  assert.equal(weekEndsAt(mon - 1), mon); // 일요일 23:59:59 KST
+  assert.equal(weekEndsAt(Date.UTC(2026, 10, 26, 3)), mon + 7 * 86_400_000); // 목요일 낮
+  assert.equal(weekKey(weekEndsAt(mon) - 1), weekKey(mon));
+  assert.equal(weekKey(weekEndsAt(mon)), "2026-W49");
 });
 
 test("potion ads per day", () => {

@@ -1,6 +1,7 @@
 package com.bubble.game.ui
 
 import com.bubble.game.i18n.tr
+import com.bubble.game.data.WeeklyRanking
 import com.bubble.game.data.Invite
 import com.bubble.game.data.Country
 import com.bubble.game.billing.BillingManager
@@ -666,45 +667,43 @@ zh = "与匿名玩家 1:1 对战 · 胜 +${OnlineRepository.WIN_POINTS} · 负 -
             }
         }
 
-        if (ui.leaderboard.isNotEmpty()) {
+        ui.profile?.let { prof ->
             SoftCard {
-                Text(tr("🏆 랭킹", "🏆 Leaderboard", zh = "🏆 排行榜", hi = "🏆 लीडरबोर्ड", es = "🏆 Clasificación", fr = "🏆 Classement", ar = "🏆 لوحة المتصدرين", de = "🏆 Bestenliste", pt = "🏆 Ranking", ru = "🏆 Рейтинг", ja = "🏆 ランキング"), fontWeight = FontWeight.Bold, color = Ui.text)
-                Text(
-                    tr("🎁 매주 월요일 0시 TOP 100 보상 · 1위 💰1000 · 2위 700 · 3위 500 · 4~10위 300 · 11~100위 100",
-                        "🎁 Every Monday 00:00 (KST), TOP 100 get 💰: #1 1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
-                        zh = "🎁 每周一 0 点（韩国时间）TOP 100 奖励 💰：第1名 1000 · 第2名 700 · 第3名 500 · 4–10名 300 · 11–100名 100",
-                        es = "🎁 Cada lunes 00:00 (KST) el TOP 100 recibe 💰: #1 1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
-                        fr = "🎁 Chaque lundi 00h (KST), le TOP 100 reçoit 💰 : #1 1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
-                        de = "🎁 Jeden Montag 0 Uhr (KST) bekommt die TOP 100 💰: #1 1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
-                        pt = "🎁 Toda segunda 00h (KST) o TOP 100 ganha 💰: #1 1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
-                        ru = "🎁 Каждый понедельник 00:00 (KST) ТОП-100 получают 💰: #1 1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
-                        ja = "🎁 毎週月曜0時（韓国時間）TOP100に 💰：1位1000 · 2位700 · 3位500 · 4〜10位300 · 11〜100位100"),
-                    fontSize = 11.sp, color = Ui.text.copy(alpha = 0.7f), lineHeight = 15.sp,
-                )
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    tr("🔄 1분마다 갱신 · 이름을 누르면 프로필 카드", "🔄 Updates every minute · tap a name for their card",
-                        zh = "🔄 每分钟更新 · 点名字查看名片", es = "🔄 Se actualiza cada minuto · toca un nombre", fr = "🔄 Mis à jour chaque minute · touche un nom",
-                        de = "🔄 Jede Minute aktualisiert · Namen antippen", pt = "🔄 Atualiza a cada minuto · toque num nome",
-                        ru = "🔄 Обновляется каждую минуту · нажмите на имя", ja = "🔄 1分ごとに更新 · 名前をタップでカード"),
-                    fontSize = 11.sp, color = Ui.text.copy(alpha = 0.55f),
-                )
-                Spacer(Modifier.height(6.dp))
-                ui.leaderboard.forEachIndexed { i, p ->
-                    val r = p.ranked(i + 1)
-                    RankingRow(r, me = p.uid == ui.profile?.uid) { cardOf = r }
-                }
-                // TOP 100 밖이면 내 순위와 위아래 10명
-                if (ui.myRank != null && ui.aroundMe.isNotEmpty()) {
-                    Spacer(Modifier.height(10.dp))
+                RankTabs(ui.weeklyTab, vm::selectRankTab)
+                Spacer(Modifier.height(8.dp))
+                if (ui.weeklyTab) {
+                    WeeklyRankingBody(ui.weekly, prof.uid) { cardOf = it }
+                } else {
                     Text(
-                        tr("📍 내 순위: ${ui.myRank}위", "📍 My rank: #${ui.myRank}", zh = "📍 我的排名：第 ${ui.myRank} 名", hi = "📍 मेरी रैंक: #${ui.myRank}", es = "📍 Mi puesto: #${ui.myRank}", fr = "📍 Mon rang : #${ui.myRank}", ar = "📍 ترتيبي: #${ui.myRank}", de = "📍 Mein Platz: #${ui.myRank}", pt = "📍 Minha posição: #${ui.myRank}", ru = "📍 Моё место: #${ui.myRank}", ja = "📍 自分の順位：${ui.myRank}位"),
-                        fontWeight = FontWeight.Bold, color = Ui.text,
+                        tr("🏆 처음부터 모은 점수(계급 점수) 순위예요", "🏆 Ranked by total score (your rank points)",
+                            zh = "🏆 按累计总分（段位分）排名", es = "🏆 Clasificación por puntuación total", fr = "🏆 Classement au score total",
+                            de = "🏆 Rangliste nach Gesamtpunkten", pt = "🏆 Ranking pela pontuação total", ru = "🏆 Рейтинг по общему счёту", ja = "🏆 累計スコア（ランク点）の順位"),
+                        fontSize = 11.sp, color = Ui.text.copy(alpha = 0.7f), lineHeight = 15.sp,
                     )
-                    Spacer(Modifier.height(4.dp))
-                    ui.aroundMe.forEach { row ->
-                        val r = row.ranked()
-                        RankingRow(r, me = row.uid == ui.profile?.uid) { cardOf = r }
+                    Text(
+                        tr("🔄 1분마다 갱신 · 이름을 누르면 프로필 카드", "🔄 Updates every minute · tap a name for their card",
+                            zh = "🔄 每分钟更新 · 点名字查看名片", es = "🔄 Se actualiza cada minuto · toca un nombre", fr = "🔄 Mis à jour chaque minute · touche un nom",
+                            de = "🔄 Jede Minute aktualisiert · Namen antippen", pt = "🔄 Atualiza a cada minuto · toque num nome",
+                            ru = "🔄 Обновляется каждую минуту · нажмите на имя", ja = "🔄 1分ごとに更新 · 名前をタップでカード"),
+                        fontSize = 11.sp, color = Ui.text.copy(alpha = 0.55f),
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    ui.leaderboard.forEachIndexed { i, p ->
+                        val r = p.ranked(i + 1)
+                        RankingRow(r, me = p.uid == prof.uid) { cardOf = r }
+                    }
+                    // TOP 100 밖이면 내 순위와 위아래 10명
+                    if (ui.myRank != null && ui.aroundMe.isNotEmpty()) {
+                        Spacer(Modifier.height(10.dp))
+                        Text(
+                            tr("📍 내 순위: ${ui.myRank}위", "📍 My rank: #${ui.myRank}", zh = "📍 我的排名：第 ${ui.myRank} 名", hi = "📍 मेरी रैंक: #${ui.myRank}", es = "📍 Mi puesto: #${ui.myRank}", fr = "📍 Mon rang : #${ui.myRank}", ar = "📍 ترتيبي: #${ui.myRank}", de = "📍 Mein Platz: #${ui.myRank}", pt = "📍 Minha posição: #${ui.myRank}", ru = "📍 Моё место: #${ui.myRank}", ja = "📍 自分の順位：${ui.myRank}位"),
+                            fontWeight = FontWeight.Bold, color = Ui.text,
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        ui.aroundMe.forEach { row ->
+                            val r = row.ranked()
+                            RankingRow(r, me = row.uid == prof.uid) { cardOf = r }
+                        }
                     }
                 }
             }
@@ -830,6 +829,130 @@ private fun TitleBanner() {
             Text(tr("냥냥 vs 햄햄 방울 대전", "Cats vs Hamsters bubble battle", zh = "猫咪 vs 仓鼠 泡泡大战", hi = "बिल्ली बनाम हैम्स्टर बबल बैटल", es = "Gatos vs Hámsteres: batalla de burbujas", fr = "Chats contre hamsters : la bataille des bulles", ar = "قطط ضد هامستر: معركة الفقاعات", de = "Katzen gegen Hamster: Blasen-Duell", pt = "Gatos vs Hamsters: batalha de bolhas", ru = "Котики против хомяков: битва пузырей", ja = "ネコ vs ハムスター バブル対決"), fontSize = 14.sp, color = Ui.text)
         }
         Critter(Side.HAMSTER, Modifier.size(64.dp).offset(y = (-(1 - hop) * 10).dp))
+    }
+}
+
+/** 랭킹 탭: 📅 주간 · 🏆 누적 */
+@Composable
+private fun RankTabs(weekly: Boolean, onSelect: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().background(Ui.primary.copy(alpha = 0.10f), RoundedCornerShape(50)).padding(3.dp),
+    ) {
+        listOf(
+            true to tr("📅 주간 랭킹", "📅 Weekly", zh = "📅 每周排行", hi = "📅 साप्ताहिक", es = "📅 Semanal", fr = "📅 Hebdo", ar = "📅 أسبوعي", de = "📅 Woche", pt = "📅 Semanal", ru = "📅 Неделя", ja = "📅 週間"),
+            false to tr("🏆 누적 랭킹", "🏆 All-time", zh = "🏆 累计排行", hi = "🏆 कुल", es = "🏆 Total", fr = "🏆 Total", ar = "🏆 الإجمالي", de = "🏆 Gesamt", pt = "🏆 Geral", ru = "🏆 Всё время", ja = "🏆 累計"),
+        ).forEach { (w, label) ->
+            val on = w == weekly
+            Box(
+                Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(50))
+                    .background(if (on) Ui.primary else Color.Transparent, RoundedCornerShape(50))
+                    .clickable { onSelect(w) }
+                    .padding(vertical = 8.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(label, color = if (on) Color.White else Ui.text, fontWeight = FontWeight.Black, fontSize = 14.sp, maxLines = 1)
+            }
+        }
+    }
+}
+
+/** 남은 시간: "3일 4시간" / "5시간 12분" / "12분" */
+private fun leftText(ms: Long): String {
+    val m = (ms / 60_000L).coerceAtLeast(0)
+    val d = m / 1440; val h = (m % 1440) / 60; val mm = m % 60
+    return when {
+        d > 0 -> tr("${d}일 ${h}시간", "${d}d ${h}h", zh = "${d}天${h}小时", ja = "${d}日${h}時間")
+        h > 0 -> tr("${h}시간 ${mm}분", "${h}h ${mm}m", zh = "${h}小时${mm}分", ja = "${h}時間${mm}分")
+        else -> tr("${mm}분", "${mm}m", zh = "${mm}分", ja = "${mm}分")
+    }
+}
+
+/** 📅 주간 랭킹: 남은 시간 · 보상표 · 내 순위/예상 보상 · TOP 100 */
+@Composable
+private fun WeeklyRankingBody(w: WeeklyRanking?, myUid: String, onCard: (RankedPlayer) -> Unit) {
+    var now by remember { mutableStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) { while (true) { delay(30_000L); now = System.currentTimeMillis() } }
+    Text(
+        tr("이번 주(월요일 0시~, 한국 시간) 대전으로 얻은 점수 순위예요. 매주 0점부터 다시 시작!",
+            "Ranked by points won in battles this week (from Monday 00:00 KST). Everyone restarts at 0 each week!",
+            zh = "按本周（韩国时间周一 0 点起）对战获得的分数排名。每周从 0 分重新开始！",
+            es = "Puntos ganados en batallas esta semana (desde el lunes 00:00 KST). ¡Cada semana se empieza de 0!",
+            fr = "Points gagnés en combat cette semaine (depuis lundi 00h KST). Tout le monde repart de 0 chaque semaine !",
+            de = "Punkte aus Duellen dieser Woche (ab Montag 0 Uhr KST). Jede Woche startet alle bei 0!",
+            pt = "Pontos ganhos em batalhas nesta semana (desde segunda 00h KST). Toda semana recomeça do 0!",
+            ru = "Очки за бои на этой неделе (с понедельника 00:00 KST). Каждую неделю все начинают с 0!",
+            ja = "今週（韓国時間の月曜0時から）対戦で得た点数の順位。毎週0点から再スタート！"),
+        fontSize = 12.sp, color = Ui.text.copy(alpha = 0.8f), lineHeight = 16.sp,
+    )
+    Spacer(Modifier.height(4.dp))
+    Text(
+        tr("🎁 월요일 0시 보상 · 1위 💰1000 · 2위 700 · 3위 500 · 4~10위 300 · 11~100위 100",
+            "🎁 Monday 00:00 rewards · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
+            zh = "🎁 周一 0 点奖励 · 第1名 💰1000 · 第2名 700 · 第3名 500 · 4–10名 300 · 11–100名 100",
+            es = "🎁 Premios el lunes 00:00 · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
+            fr = "🎁 Récompenses lundi 00h · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
+            de = "🎁 Belohnung Montag 0 Uhr · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
+            pt = "🎁 Prêmios segunda 00h · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
+            ru = "🎁 Награды в пн 00:00 · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
+            ja = "🎁 月曜0時に報酬 · 1位💰1000 · 2位700 · 3位500 · 4〜10位300 · 11〜100位100"),
+        fontSize = 11.sp, color = Ui.text.copy(alpha = 0.7f), lineHeight = 15.sp,
+    )
+    if (w == null) {
+        Spacer(Modifier.height(10.dp))
+        Text(tr("불러오는 중…", "Loading…", zh = "加载中…", es = "Cargando…", fr = "Chargement…", de = "Lädt…", pt = "Carregando…", ru = "Загрузка…", ja = "読み込み中…"),
+            fontSize = 13.sp, color = Ui.text.copy(alpha = 0.6f))
+        return
+    }
+    Spacer(Modifier.height(8.dp))
+    // 남은 시간 + 내 이번 주 순위 · 예상 보상
+    Column(
+        Modifier.fillMaxWidth()
+            .background(Brush.horizontalGradient(listOf(Color(0xFFFFF3C4), Color(0xFFFFE1F0))), RoundedCornerShape(16.dp))
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+    ) {
+        Text(
+            tr("⏳ 보상까지 ${leftText(w.endsAt - now)} 남음", "⏳ Rewards in ${leftText(w.endsAt - now)}",
+                zh = "⏳ 距离发奖还有 ${leftText(w.endsAt - now)}", es = "⏳ Premios en ${leftText(w.endsAt - now)}", fr = "⏳ Récompenses dans ${leftText(w.endsAt - now)}",
+                de = "⏳ Belohnung in ${leftText(w.endsAt - now)}", pt = "⏳ Prêmios em ${leftText(w.endsAt - now)}", ru = "⏳ Награды через ${leftText(w.endsAt - now)}",
+                ja = "⏳ 報酬まであと${leftText(w.endsAt - now)}"),
+            fontWeight = FontWeight.Black, color = Color(0xFF8A5A00), fontSize = 14.sp,
+        )
+        Spacer(Modifier.height(2.dp))
+        val r = w.myRank
+        Text(
+            if (r == null) tr("📍 이번 주 아직 대전 기록이 없어요. 한 판 하고 순위에 올라 보세요!", "📍 No battles yet this week. Play one to get on the board!",
+                zh = "📍 本周还没有对战记录。打一局上榜吧！", es = "📍 Aún no has jugado esta semana. ¡Juega para aparecer!", fr = "📍 Pas encore de combat cette semaine. Joue pour apparaître !",
+                de = "📍 Diese Woche noch kein Duell. Spiel eins, um aufzutauchen!", pt = "📍 Nenhuma batalha nesta semana. Jogue para aparecer!",
+                ru = "📍 На этой неделе ещё нет боёв. Сыграйте, чтобы попасть в рейтинг!", ja = "📍 今週はまだ対戦がありません。1戦してランクインしよう！")
+            else tr("📍 내 순위: ${r}위 · ${weekPtsText(w.myPts)}", "📍 My rank: #$r · ${weekPtsText(w.myPts)}",
+                zh = "📍 我的排名：第 $r 名 · ${weekPtsText(w.myPts)}", es = "📍 Mi puesto: #$r · ${weekPtsText(w.myPts)}", fr = "📍 Mon rang : #$r · ${weekPtsText(w.myPts)}",
+                de = "📍 Mein Platz: #$r · ${weekPtsText(w.myPts)}", pt = "📍 Minha posição: #$r · ${weekPtsText(w.myPts)}", ru = "📍 Моё место: #$r · ${weekPtsText(w.myPts)}",
+                ja = "📍 自分の順位：${r}位 · ${weekPtsText(w.myPts)}"),
+            fontWeight = FontWeight.Bold, color = Ui.text, fontSize = 13.sp,
+        )
+        if (r != null) {
+            Text(
+                if (w.myCoins > 0) tr("이대로 끝나면 💰 ${w.myCoins} 받아요!", "Finish like this and get 💰 ${w.myCoins}!",
+                    zh = "保持这样就能获得 💰 ${w.myCoins}！", es = "¡Si terminas así, ganas 💰 ${w.myCoins}!", fr = "Finis comme ça et gagne 💰 ${w.myCoins} !",
+                    de = "So ins Ziel: 💰 ${w.myCoins}!", pt = "Terminando assim, ganha 💰 ${w.myCoins}!", ru = "Так держать — получите 💰 ${w.myCoins}!", ja = "このままなら💰 ${w.myCoins}もらえる！")
+                else tr("TOP 100에 들면 보상을 받아요 (이번 주 점수가 0점보다 많아야 해요)", "Reach the TOP 100 for a reward (needs more than 0 pts this week)",
+                    zh = "进入 TOP 100 即可获得奖励（本周分数需大于 0）", es = "Entra en el TOP 100 para un premio (más de 0 pts esta semana)", fr = "Entre dans le TOP 100 pour une récompense (plus de 0 pt cette semaine)",
+                    de = "TOP 100 für eine Belohnung (mehr als 0 Pkt diese Woche)", pt = "Entre no TOP 100 para ganhar (mais de 0 pts na semana)", ru = "Войдите в ТОП-100 ради награды (больше 0 очков за неделю)",
+                    ja = "TOP100に入ると報酬（今週の点数が0点より多いこと）"),
+                fontSize = 12.sp, color = Ui.text.copy(alpha = 0.75f),
+            )
+        }
+    }
+    Spacer(Modifier.height(8.dp))
+    if (w.rows.isEmpty()) {
+        Text(tr("이번 주 첫 1위의 주인공이 되어 보세요! 🏆", "Be this week's first #1! 🏆", zh = "成为本周第一个第 1 名吧！🏆", es = "¡Sé el primer #1 de la semana! 🏆", fr = "Sois le premier #1 de la semaine ! 🏆", de = "Werde die erste Nr. 1 der Woche! 🏆", pt = "Seja o primeiro #1 da semana! 🏆", ru = "Станьте первым #1 недели! 🏆", ja = "今週最初の1位になろう！🏆"),
+            fontSize = 13.sp, color = Ui.text.copy(alpha = 0.7f), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+    }
+    w.rows.forEach { row ->
+        val r = row.ranked()
+        RankingRow(r, me = row.uid == myUid) { onCard(r) }
     }
 }
 

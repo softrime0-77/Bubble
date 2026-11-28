@@ -80,8 +80,8 @@ test("revives per game are capped at three and follow potions owned", () => {
 
 test("opponent animal shortens my turn", () => {
   assert.equal(turnLimitAgainst(null), 20_000);
-  assert.equal(turnLimitAgainst("SHEEP"), 15_000);
-  assert.equal(turnLimitAgainst("DOG"), 12_000);
+  assert.equal(turnLimitAgainst("SHEEP"), 12_000);
+  assert.equal(turnLimitAgainst("DOG"), 15_000);
   assert.equal(turnLimitAgainst("GIRAFFE"), 8_000);
   assert.equal(turnLimitAgainst("DRAGON"), 20_000);
 });

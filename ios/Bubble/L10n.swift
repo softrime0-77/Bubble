@@ -121,9 +121,9 @@ extension Rank {
 extension Animal {
     var label: String {
         switch self {
-        case .sheep: return pick(["시계 햄스터 1", "Time Hamster 1", "时间仓鼠 1", "टाइम हैम्स्टर 1", "Hámster del tiempo 1", "Hamster du temps 1", "هامستر الوقت 1", "Zeithamster 1", "Hamster do tempo 1", "Хомяк времени 1", "とけいハムスター1"])
-        case .dog: return pick(["시계 햄스터 2", "Time Hamster 2", "时间仓鼠 2", "टाइम हैम्स्टर 2", "Hámster del tiempo 2", "Hamster du temps 2", "هامستر الوقت 2", "Zeithamster 2", "Hamster do tempo 2", "Хомяк времени 2", "とけいハムスター2"])
-        case .giraffe: return pick(["시계 햄스터 3", "Time Hamster 3", "时间仓鼠 3", "टाइम हैम्स्टर 3", "Hámster del tiempo 3", "Hamster du temps 3", "هامستر الوقت 3", "Zeithamster 3", "Hamster do tempo 3", "Хомяк времени 3", "とけいハムスター3"])
+        case .sheep: return pick(["중간 시계 햄스터", "Medium Time Hamster", "中时间仓鼠", "मध्यम टाइम हैम्स्टर", "Hámster del tiempo mediano", "Hamster du temps moyen", "هامستر الوقت المتوسط", "Mittlerer Zeithamster", "Hamster do tempo médio", "Средний хомяк времени", "ちゅうくらいのとけいハムスター"])
+        case .dog: return pick(["작은 시계 햄스터", "Small Time Hamster", "小时间仓鼠", "छोटा टाइम हैम्स्टर", "Hámster del tiempo pequeño", "Petit hamster du temps", "هامستر الوقت الصغير", "Kleiner Zeithamster", "Hamster do tempo pequeno", "Маленький хомяк времени", "ちいさなとけいハムスター"])
+        case .giraffe: return pick(["큰 시계 햄스터", "Big Time Hamster", "大时间仓鼠", "बड़ा टाइम हैम्स्टर", "Hámster del tiempo grande", "Grand hamster du temps", "هامستر الوقت الكبير", "Großer Zeithamster", "Hamster do tempo grande", "Большой хомяк времени", "おおきなとけいハムスター"])
         case .hamster: return pick(["햄스터", "Hamster", "仓鼠", "हैम्स्टर", "Hámster", "Hamster", "هامستر", "Hamster", "Hamster", "Хомяк", "ハムスター"])
         case .pinkCat: return pick(["핑크 햄스터", "Pink Hamster", "粉红仓鼠", "गुलाबी हैम्स्टर", "Hámster rosa", "Hamster rose", "هامستر وردي", "Pinker Hamster", "Hamster rosa", "Розовый хомяк", "ピンクハムスター"])
         case .blackCat: return pick(["까망 햄스터", "Black Hamster", "小黑仓鼠", "काला हैम्स्टर", "Hámster negro", "Hamster noir", "هامستر أسود", "Schwarzer Hamster", "Hamster preto", "Чёрный хомяк", "くろハムスター"])

@@ -62,9 +62,9 @@ enum class Animal(
     /** 유료 스킨: 한 번 사면 계속 쓰고, 모습만 바뀜 (효과 없음) */
     val cosmetic: Boolean = false,
 ) {
-    SHEEP("시계 햄스터 1", "Time Hamster 1", 20, 15),
-    DOG("시계 햄스터 2", "Time Hamster 2", 40, 12),
-    GIRAFFE("시계 햄스터 3", "Time Hamster 3", 70, 8),
+    SHEEP("중간 시계 햄스터", "Medium Time Hamster", 20, 12),
+    DOG("작은 시계 햄스터", "Small Time Hamster", 40, 15),
+    GIRAFFE("큰 시계 햄스터", "Big Time Hamster", 70, 8),
     /** 무료 캐릭터: 모습만 햄스터로 바뀌고 효과 없음, 소모되지 않음 */
     HAMSTER("햄스터", "Hamster", 0, Shop.DEFAULT_TURN_SEC),
     // 유료 스킨 (functions/src/catalog.ts COSMETIC_SKINS와 같은 가격)
@@ -110,9 +110,9 @@ enum class Animal(
     /** 순서: zh, hi, es, fr, ar, de, pt, ru, ja */
     private val others: List<String>
         get() = when (this) {
-            SHEEP -> listOf("时间仓鼠 1", "टाइम हैम्स्टर 1", "Hámster del tiempo 1", "Hamster du temps 1", "هامستر الوقت 1", "Zeithamster 1", "Hamster do tempo 1", "Хомяк времени 1", "とけいハムスター1")
-            DOG -> listOf("时间仓鼠 2", "टाइम हैम्स्टर 2", "Hámster del tiempo 2", "Hamster du temps 2", "هامستر الوقت 2", "Zeithamster 2", "Hamster do tempo 2", "Хомяк времени 2", "とけいハムスター2")
-            GIRAFFE -> listOf("时间仓鼠 3", "टाइम हैम्स्टर 3", "Hámster del tiempo 3", "Hamster du temps 3", "هامستر الوقت 3", "Zeithamster 3", "Hamster do tempo 3", "Хомяк времени 3", "とけいハムスター3")
+            SHEEP -> listOf("中时间仓鼠", "मध्यम टाइम हैम्स्टर", "Hámster del tiempo mediano", "Hamster du temps moyen", "هامستر الوقت المتوسط", "Mittlerer Zeithamster", "Hamster do tempo médio", "Средний хомяк времени", "ちゅうくらいのとけいハムスター")
+            DOG -> listOf("小时间仓鼠", "छोटा टाइम हैम्स्टर", "Hámster del tiempo pequeño", "Petit hamster du temps", "هامستر الوقت الصغير", "Kleiner Zeithamster", "Hamster do tempo pequeno", "Маленький хомяк времени", "ちいさなとけいハムスター")
+            GIRAFFE -> listOf("大时间仓鼠", "बड़ा टाइम हैम्स्टर", "Hámster del tiempo grande", "Grand hamster du temps", "هامستر الوقت الكبير", "Großer Zeithamster", "Hamster do tempo grande", "Большой хомяк времени", "おおきなとけいハムスター")
             HAMSTER -> listOf("仓鼠", "हैम्स्टर", "Hámster", "Hamster", "هامستر", "Hamster", "Hamster", "Хомяк", "ハムスター")
             PINK_CAT -> listOf("粉红仓鼠", "गुलाबी हैम्स्टर", "Hámster rosa", "Hamster rose", "هامستر وردي", "Pinker Hamster", "Hamster rosa", "Розовый хомяк", "ピンクハムスター")
             BLACK_CAT -> listOf("小黑仓鼠", "काला हैम्स्टर", "Hámster negro", "Hamster noir", "هامستر أسود", "Schwarzer Hamster", "Hamster preto", "Чёрный хомяк", "くろハムスター")

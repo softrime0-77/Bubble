@@ -60,8 +60,8 @@ export function revivesForGame(potions: unknown, max = MAX_REVIVES_PER_GAME): nu
 
 /** 동물 캐릭터 (소모품): 장착한 채 랜덤 매칭이 잡히면 1개를 쓰고, 그 판에 상대의 턴 시간을 줄입니다. */
 export const ANIMALS: Record<string, { price: number; opponentTurnMs: number }> = {
-  SHEEP: { price: 20, opponentTurnMs: 15_000 },
-  DOG: { price: 40, opponentTurnMs: 12_000 },
+  SHEEP: { price: 20, opponentTurnMs: 12_000 },
+  DOG: { price: 40, opponentTurnMs: 15_000 },
   // 5초는 너무 빡빡해서 8초로 (손이 느려 지는 판이 없게)
   GIRAFFE: { price: 70, opponentTurnMs: 8_000 },
 };

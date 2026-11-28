@@ -84,7 +84,19 @@ struct WeeklyReward: Equatable {
     var seen: Bool
 }
 
-/// 랭킹 한 줄 (내 주변 순위)
+/// 📅 주간 랭킹: TOP 100 + 내 순위 · 이번 주가 끝나는 시각
+struct WeeklyRanking: Equatable {
+    var week: String
+    var endsAt: Date
+    var rows: [RankRow]
+    /// 내 순위 (이번 주 대전을 안 했으면 nil)
+    var myRank: Int?
+    var myPts: Int
+    /// 지금 순위대로 끝나면 받을 💰
+    var myCoins: Int
+}
+
+/// 랭킹 한 줄 (내 주변 순위 · 주간 랭킹)
 struct RankRow: Identifiable, Equatable {
     var uid: String
     var rank: Int
@@ -97,6 +109,8 @@ struct RankRow: Identifiable, Equatable {
     var look: Animal? = nil
     /// 🌈 독립 햄스터
     var land = false
+    /// 📅 주간 랭킹: 이번 주에 대전으로 얻은 점수 (누적 랭킹이면 nil)
+    var weekPts: Int? = nil
     var id: String { uid }
 }
 
@@ -188,6 +202,10 @@ final class OnlineService: ObservableObject {
     /// TOP 100 밖이면 내 순위와 내 위아래 10명
     @Published private(set) var myRank: Int? = nil
     @Published private(set) var aroundMe: [RankRow] = []
+    /// 로비 랭킹 탭: true 📅 주간 (기본) · false 🏆 누적
+    @Published private(set) var weeklyTab = true
+    /// 📅 주간 랭킹 (nil이면 아직 못 불러옴)
+    @Published private(set) var weekly: WeeklyRanking? = nil
     /// 친구가 보낸 대전 링크의 코드 (로그인돼 있고 로비면 RootView가 바로 들어감)
     @Published var pendingBattle: String? = nil
     static let leaderboardSize = 100
@@ -495,9 +513,42 @@ final class OnlineService: ObservableObject {
     static var deviceCountry: String { Locale.current.region?.identifier ?? "" }
 
     private var leaderboardAt = Date.distantPast
+    private var weeklyAt = Date.distantPast
 
-    /// 랭킹 TOP 100 새로고침 (10초 안에 다시 부르면 건너뜀, force면 바로)
+    /// 로비 랭킹 탭 바꾸기 (📅 주간 / 🏆 누적). 바꾼 탭을 바로 새로고침
+    func selectRankTab(weekly: Bool) {
+        guard weeklyTab != weekly else { return }
+        weeklyTab = weekly
+        Task { await refreshLeaderboard() }
+    }
+
+    /// 📅 주간 랭킹 새로고침 (이번 주 대전으로 얻은 점수 순)
+    private func refreshWeekly(force: Bool) async {
+        guard uid != nil, force || Date().timeIntervalSince(weeklyAt) > 10 else { return }
+        weeklyAt = Date()
+        guard let r = try? await call("weeklyRanking") else { return }
+        let me = r["me"] as? [String: Any]
+        weekly = WeeklyRanking(
+            week: r["week"] as? String ?? "",
+            endsAt: Date(timeIntervalSince1970: Double(Self.int(r["endsAt"]) ?? 0) / 1000),
+            rows: ((r["rows"] as? [[String: Any]]) ?? []).compactMap(Self.rankRow(from:)),
+            myRank: me.flatMap { Self.int($0["rank"]) },
+            myPts: me.flatMap { Self.int($0["pts"]) } ?? 0,
+            myCoins: me.flatMap { Self.int($0["coins"]) } ?? 0)
+    }
+
+    private static func rankRow(from d: [String: Any]) -> RankRow? {
+        guard let uid = d["uid"] as? String, let rank = int(d["rank"]) else { return nil }
+        return RankRow(uid: uid, rank: rank, name: d["name"] as? String ?? "Player",
+                       score: int(d["score"]) ?? startScore, country: d["country"] as? String,
+                       wins: int(d["wins"]), losses: int(d["losses"]),
+                       look: (d["look"] as? String).flatMap { Animal(rawValue: $0) },
+                       land: d["land"] as? Bool ?? false, weekPts: int(d["pts"]))
+    }
+
+    /// 보고 있는 랭킹 탭 새로고침 (10초 안에 다시 부르면 건너뜀, force면 바로)
     func refreshLeaderboard(force: Bool = false) async {
+        if weeklyTab { return await refreshWeekly(force: force) }
         guard uid != nil, force || Date().timeIntervalSince(leaderboardAt) > 10 else { return }
         leaderboardAt = Date()
         guard let snap = try? await db.collection("users").order(by: "score", descending: true)
@@ -521,14 +572,7 @@ final class OnlineService: ObservableObject {
             defer { rankTask = nil }
             guard let r = try? await call("myRanking") else { rankedAtScore = nil; return }
             myRank = Self.int(r["rank"])
-            aroundMe = ((r["rows"] as? [[String: Any]]) ?? []).compactMap { d in
-                guard let uid = d["uid"] as? String, let rank = Self.int(d["rank"]) else { return nil }
-                return RankRow(uid: uid, rank: rank, name: d["name"] as? String ?? "Player",
-                               score: Self.int(d["score"]) ?? Self.startScore, country: d["country"] as? String,
-                               wins: Self.int(d["wins"]), losses: Self.int(d["losses"]),
-                               look: (d["look"] as? String).flatMap { Animal(rawValue: $0) },
-                               land: d["land"] as? Bool ?? false)
-            }
+            aroundMe = ((r["rows"] as? [[String: Any]]) ?? []).compactMap(Self.rankRow(from:))
         }
     }
 
@@ -630,6 +674,7 @@ final class OnlineService: ObservableObject {
         leaderboard = []
         myRank = nil
         aroundMe = []
+        weekly = nil
         rankedAtScore = nil
         onlineCount = nil
         social = nil
@@ -734,6 +779,7 @@ final class OnlineService: ObservableObject {
     func setDemoProfile(_ p: Profile) {
         uid = p.uid
         profile = p
+        weeklyTab = false
         leaderboard = [p, Profile(uid: "b", name: "보송햄찌42", score: 2140, wins: 30, losses: 12),
                        Profile(uid: "c", name: "SleepyCat17", score: 1320, wins: 11, losses: 9)]
             .sorted { $0.score > $1.score }

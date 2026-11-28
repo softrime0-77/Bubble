@@ -78,7 +78,15 @@ data class RankedPlayer(
     val look: Animal?,
     /** 🌈 땅을 사서 독립한 햄스터 */
     val land: Boolean = false,
+    /** 📅 주간 랭킹이면 이번 주에 얻은 점수 (승패도 이번 주 것), 누적 랭킹이면 null */
+    val weekPts: Int? = null,
 )
+
+/** 주간 점수 표시: +120점 / -10점 */
+fun weekPtsText(pts: Int): String {
+    val s = if (pts > 0) "+$pts" else "$pts"
+    return tr("${s}점", "$s pts", zh = "$s 分", hi = "$s अंक", es = "$s pts", fr = "$s pts", ar = "$s نقطة", de = "$s Pkt", pt = "$s pts", ru = "$s очк.", ja = "${s}点")
+}
 
 /** 다른 사람에게 보이는 내 캐릭터: 장착했고 실제로 쓸 수 있는 것만 (서버 lookSkin과 같은 규칙 + 남은 동물) */
 fun Profile.look(): Animal? = equipped?.takeIf { a ->
@@ -86,7 +94,7 @@ fun Profile.look(): Animal? = equipped?.takeIf { a ->
 }
 
 fun Profile.ranked(position: Int) = RankedPlayer(position, uid, name, country, score, wins, losses, look().shownSkin(), land)
-fun RankRow.ranked() = RankedPlayer(rank, uid, name, country, score, wins, losses, look.shownSkin(), land)
+fun RankRow.ranked() = RankedPlayer(rank, uid, name, country, score, wins, losses, look.shownSkin(), land, weekPts)
 
 /**
  * 순위 이펙트 단계. 계급표처럼 위로 갈수록 화려하게:
@@ -193,7 +201,8 @@ fun RankingRow(p: RankedPlayer, me: Boolean, onClick: () -> Unit) {
             RankBadge(p.score)
             Spacer(Modifier.width(8.dp))
             Text(
-                tr("${p.score}점", "${p.score} pts", zh = "${p.score} 分", hi = "${p.score} अंक", es = "${p.score} pts", fr = "${p.score} pts", ar = "${p.score} نقطة", de = "${p.score} Pkt", pt = "${p.score} pts", ru = "${p.score} очк.", ja = "${p.score}点"),
+                p.weekPts?.let(::weekPtsText)
+                    ?: tr("${p.score}점", "${p.score} pts", zh = "${p.score} 分", hi = "${p.score} अंक", es = "${p.score} pts", fr = "${p.score} pts", ar = "${p.score} نقطة", de = "${p.score} Pkt", pt = "${p.score} pts", ru = "${p.score} очк.", ja = "${p.score}点"),
                 color = if (first) Color(0xFFC77700) else Ui.primaryDark, fontWeight = FontWeight.Black,
                 fontSize = if (first) 16.sp else 14.sp,
             )
@@ -605,8 +614,15 @@ private fun CardBody(p: RankedPlayer, me: Boolean, fx: FxCard, modifier: Modifie
                 fontSize = if (p.position == 1) 26.sp else 22.sp, fontWeight = FontWeight.Black,
                 color = if (p.position == 1) Color(0xFFC77700) else Ui.primaryDark,
             )
+            if (p.weekPts != null) {
+                Text(
+                    tr("📅 이번 주 ", "📅 This week ", zh = "📅 本周 ", es = "📅 Esta semana ", fr = "📅 Cette semaine ", de = "📅 Diese Woche ", pt = "📅 Esta semana ", ru = "📅 За неделю ", ja = "📅 今週 ") + weekPtsText(p.weekPts),
+                    fontSize = 15.sp, fontWeight = FontWeight.Black, color = Ui.accent,
+                )
+            }
             if (p.wins != null && p.losses != null) {
                 Text(
+                    (if (p.weekPts != null) tr("이번 주 ", "This week ", zh = "本周 ", es = "Semana: ", fr = "Semaine : ", de = "Woche: ", pt = "Semana: ", ru = "Неделя: ", ja = "今週 ") else "") +
                     tr("${p.wins}승 ${p.losses}패", "${p.wins}W ${p.losses}L", zh = "${p.wins}胜 ${p.losses}负", es = "${p.wins}V ${p.losses}D", fr = "${p.wins}V ${p.losses}D", de = "${p.wins}S ${p.losses}N", pt = "${p.wins}V ${p.losses}D", ru = "${p.wins}В ${p.losses}П", ja = "${p.wins}勝 ${p.losses}敗"),
                     fontSize = 14.sp, color = Ui.text.copy(alpha = 0.7f),
                 )

@@ -214,12 +214,12 @@ private fun tutorialPages(): List<TutorialPage> = listOf(
     TutorialPage(
         "🏆", tr("랭킹과 계급", "Rankings & ranks", ja = "ランキングとランク", zh = "排行榜与等级"),
         listOf(
-            tr("📈 이기면 점수가 올라 로비의 🏆 랭킹에 올라가요 (1분마다 갱신)",
-                "📈 Wins raise your score and your spot on the lobby 🏆 leaderboard (updates every minute)",
-                ja = "📈 勝つとスコアが上がり、ロビーの🏆ランキングに載るよ（1分ごとに更新）", zh = "📈 获胜会提升分数，登上大厅的 🏆 排行榜（每分钟更新）"),
-            tr("🎁 매주 월요일 0시 TOP 100에게 💰 보상! 1위 1000 · 2위 700 · 3위 500",
-                "🎁 Every Monday 00:00 (KST) the TOP 100 get 💰! #1 1000 · #2 700 · #3 500",
-                ja = "🎁 毎週月曜0時（韓国時間）TOP100に💰！1位1000 · 2位700 · 3位500", zh = "🎁 每周一 0 点（韩国时间）TOP 100 获得 💰！第1名 1000 · 第2名 700 · 第3名 500"),
+            tr("📈 이기면 점수가 올라 로비의 🏆 누적 랭킹에 올라가요 (1분마다 갱신)",
+                "📈 Wins raise your score and your spot on the lobby 🏆 all-time leaderboard (updates every minute)",
+                ja = "📈 勝つとスコアが上がり、ロビーの🏆累計ランキングに載るよ（1分ごとに更新）", zh = "📈 获胜会提升分数，登上大厅的 🏆 累计排行榜（每分钟更新）"),
+            tr("📅 주간 랭킹은 매주 0점부터! 월요일 0시에 TOP 100에게 💰 보상 · 1위 1000 · 2위 700 · 3위 500",
+                "📅 The weekly ranking restarts at 0 every week! Monday 00:00 (KST) the TOP 100 get 💰 · #1 1000 · #2 700 · #3 500",
+                ja = "📅 週間ランキングは毎週0点から！月曜0時（韓国時間）にTOP100へ💰 · 1位1000 · 2位700 · 3位500", zh = "📅 每周排行每周从 0 分开始！周一 0 点（韩国时间）TOP 100 获得 💰 · 第1名 1000 · 第2名 700 · 第3名 500"),
             tr("🎖 점수에 따라 계급이 올라가요. 계급이 높을수록 이길 때 보너스 점수가 더 붙어요!",
                 "🎖 Your rank goes up with your score. Higher ranks earn bonus points on every win!",
                 ja = "🎖 スコアでランクが上がる。ランクが高いほど勝った時のボーナスが増えるよ！", zh = "🎖 分数越高等级越高，等级越高获胜时的奖励分越多！"),

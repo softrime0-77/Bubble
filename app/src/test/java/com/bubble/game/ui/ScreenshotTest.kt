@@ -207,10 +207,35 @@ class ScreenshotTest {
                 leaderboard = listOf(12400, 7300, 5200, 2600, 1600, 1100, 980).mapIndexed { i, sc ->
                     com.bubble.game.data.Profile("u$i", listOf("다이아냥", "말랑고양이42", "루비햄찌", "금빛냥", "은빛햄찌", "구리댕댕", "흙수저양")[i], sc, 0, 0)
                 }.let { l -> l.toMutableList().also { it[1] = richProfile(7300) } },
+                weeklyTab = false,
             )
         }
         rule.setContent { BubbleApp(vm) }
         shot("lobby_ranks", 900)
+    }
+
+    @Test
+    fun lobbyWeeklyRanks() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        val me = richProfile(1215)
+        val names = listOf("다이아냥", "루비햄찌", "금빛냥", "은빛햄찌", "구리댕댕", "흙수저양")
+        vm.debugSetLobby {
+            it.copy(
+                onlineAvailable = true, loading = false, profile = me,
+                weekly = com.bubble.game.data.WeeklyRanking(
+                    week = "2026-W48",
+                    endsAt = System.currentTimeMillis() + 3 * 86_400_000L + 5 * 3_600_000L,
+                    rows = listOf(420, 300, 210, 150, 90, 40).mapIndexed { i, pts ->
+                        com.bubble.game.data.RankRow(if (i == 3) me.uid else "u$i", i + 1, if (i == 3) me.name else names[i],
+                            listOf(7300, 5200, 2600, 1215, 1100, 980)[i], "KR", wins = pts / 30, losses = i, weekPts = pts)
+                    },
+                    myRank = 4, myPts = 150, myCoins = 300,
+                ),
+            )
+        }
+        rule.setContent { BubbleApp(vm) }
+        shot("lobby_weekly", 900)
     }
 
     @Test

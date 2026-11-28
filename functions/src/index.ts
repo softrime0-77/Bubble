@@ -16,7 +16,7 @@ import { GoogleAuth } from "google-auth-library";
 import { createHash } from "node:crypto";
 import { AiLevel, chooseMove, isAiLevel } from "./ai";
 import { ANIMALS, BOOST_PRICE, cleanCountry, COSMETIC_SKINS, isCosmetic, isFreeSkin, lookSkin, DEFAULT_TURN_MS, POTION_PRICE, winPoints, rankBonus, revivesForGame, splitPayment, turnLimitAgainst, firstBuyBonus, LUCKY_SKIN, luckyRoll, isRankSkin, RANK_SKINS, PANDA_CHECKIN_BONUS, pandaEquipped, DRAGON_SKIN, dragonCoins, RABBIT_MAX_RIBBONS, RABBIT_SKIN, rabbitCoins, UNICORN_SKIN, unicornCoins, TUTORIAL_COINS, TUTORIAL_POTIONS, RANKED_MAX_REVIVES, BUNDLES, bundlePrice, RENAME_PRICE, cleanName, renameCost, adminValue, LAND_PRICE, landCheck } from "./catalog";
-import { CHECKIN_COINS, CHECKIN_POTION_DAY, MISSIONS, completesAll, dailyMissions, MISSION_ALL_BONUS, missionProgress, nextStreak, POTION_ADS_PER_DAY, potionAdsToday, weekKey, weeklyCoins } from "./rewards";
+import { CHECKIN_COINS, CHECKIN_POTION_DAY, MISSIONS, completesAll, dailyMissions, MISSION_ALL_BONUS, missionProgress, nextStreak, POTION_ADS_PER_DAY, potionAdsToday, weekEndsAt, weekKey, weeklyCoins } from "./rewards";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { dayKey, friendDeltas, isRated, pairKey, roomJoinable, roomTtl, FRIEND_ROOM_TTL_MS } from "./friend";
 import { cleanDays, giftTargets, GIFT_POINTS, canChallenge, CHALLENGE_TTL_MS, cleanMap, cleanRecent, incomingOverflow, isOnline, isUid, MAX_FRIENDS, ONLINE_WINDOW_MS, pushRecent } from "./social";
@@ -218,6 +218,7 @@ function finishGame(
       ...rabbit.user,
       ...(rabbit.coins > 0 ? { coins: FieldValue.increment(rabbit.coins) } : {}),
     });
+    weeklyPoints(tx, humanSnap, delta, null);
     return;
   }
   if (game.vsFriend) {
@@ -249,6 +250,8 @@ function finishGame(
         ...streakField(!catWon, game.hamSkin),
         ...(catWon ? {} : rabbit.user),
       });
+      weeklyPoints(tx, users.cat, catDelta, catWon);
+      weeklyPoints(tx, users.ham, hamDelta, !catWon);
     }
     return;
   }
@@ -279,6 +282,34 @@ function finishGame(
     ...streakField(!catWon, game.hamSkin),
     ...(catWon ? {} : { ...rabbit.user, ...boostSpend(users.ham, game.hamBoost === true) }),
   });
+  weeklyPoints(tx, users.cat, catDelta, catWon);
+  weeklyPoints(tx, users.ham, hamDelta, !catWon);
+}
+
+/** 주간 랭킹 한 줄: weekly/{주}/rows/{uid} (주가 바뀌면 새 문서라서 자동으로 0부터) */
+function weeklyRowRef(week: string, uid: string): DocumentReference {
+  return db.collection("weekly").doc(week).collection("rows").doc(uid);
+}
+
+/**
+ * 📅 주간 랭킹: 이번 주(한국 시간 월요일 0시~) 대전으로 얻고 잃은 점수를 더함.
+ * 랜덤 매칭 · 점수 걸린 친구 대전 · AI 대전만 (상점 구매·선물·출석 등은 안 셈).
+ * [won]이 null이면(AI 대전) 승패 수는 안 셈. 트랜잭션의 읽기가 끝난 뒤에 불러야 함.
+ */
+function weeklyPoints(tx: Transaction, snap: DocumentSnapshot, delta: number, won: boolean | null) {
+  if (delta === 0 && won === null) return;
+  const total = ((snap.get("score") as number | undefined) ?? START_SCORE) + delta;
+  tx.set(weeklyRowRef(weekKey(Date.now()), snap.id), {
+    pts: FieldValue.increment(delta),
+    ...(won === null ? {} : { [won ? "wins" : "losses"]: FieldValue.increment(1) }),
+    // 랭킹에 바로 보여줄 값 (그 판이 끝났을 때 기준)
+    name: (snap.get("name") as string | undefined) ?? "Player",
+    country: (snap.get("country") as string | undefined) ?? null,
+    look: shownAnimal(snap),
+    land: snap.get("land") === true,
+    total,
+    at: Date.now(),
+  }, { merge: true });
 }
 
 /** 🐰 연승 토끼 리본 수 (토끼로 이긴 연승 수, 최대 5). 앱은 토끼를 장착했을 때만 그림 */
@@ -919,6 +950,8 @@ export const deleteAccount = onCall(async (req) => {
   }
   await db.collection("queue").doc(uid).delete();
   await db.collection("presence").doc(uid).delete();
+  // 이번 주 📅 주간 랭킹에서도 빠짐
+  await weeklyRowRef(weekKey(Date.now()), uid).delete();
   // 👥 친구들 목록과 받은 요청에서 나를 지우고, 내 social 문서도 지움
   const social = await db.collection("social").doc(uid).get();
   const others = new Set([...Object.keys(cleanMap(social.get("friends"))), ...Object.keys(cleanMap(social.get("outgoing"))), ...Object.keys(cleanMap(social.get("incoming")))]);
@@ -1797,8 +1830,41 @@ export const ackWeeklyReward = onCall({ invoker: "public" }, async (req) => {
 });
 
 /**
- * 매주 월요일 0시 5분(한국 시간): 랭킹 TOP 100에게 💰 상점 포인트 지급.
- * 1위 1000 · 2위 700 · 3위 500 · 4~10위 300 · 11~100위 100. weeklyRewards/{주}로 한 번만 지급.
+ * 📅 주간 랭킹 TOP 100 + 내 순위. 순위는 이번 주에 대전으로 얻은 점수(pts) 높은 순.
+ * 앱은 로비의 주간 탭을 보고 있을 때만 1분마다 부름.
+ */
+export const weeklyRanking = onCall({ invoker: "public" }, async (req) => {
+  const uid = requireUser(req);
+  const now = Date.now();
+  const week = weekKey(now);
+  const rows = db.collection("weekly").doc(week).collection("rows");
+  const [top, mine] = await Promise.all([
+    rows.orderBy("pts", "desc").limit(100).get(),
+    rows.doc(uid).get(),
+  ]);
+  const row = (d: DocumentSnapshot, rank: number) => ({
+    uid: d.id, rank, name: (d.get("name") as string | undefined) ?? "Player",
+    pts: (d.get("pts") as number | undefined) ?? 0,
+    score: (d.get("total") as number | undefined) ?? START_SCORE,
+    country: (d.get("country") as string | undefined) ?? null,
+    wins: (d.get("wins") as number | undefined) ?? 0, losses: (d.get("losses") as number | undefined) ?? 0,
+    look: (d.get("look") as string | undefined) ?? null,
+    land: d.get("land") === true,
+  });
+  let me: { rank: number; pts: number; coins: number } | null = null;
+  if (mine.exists) {
+    const pts = (mine.get("pts") as number | undefined) ?? 0;
+    const i = top.docs.findIndex((d) => d.id === uid);
+    const rank = i >= 0 ? i + 1 : (await rows.where("pts", ">", pts).count().get()).data().count + 1;
+    me = { rank, pts, coins: pts > 0 ? weeklyCoins(rank) : 0 };
+  }
+  return { week, endsAt: weekEndsAt(now), rows: top.docs.map((d, i) => row(d, i + 1)), me };
+});
+
+/**
+ * 매주 월요일 0시 5분(한국 시간): 지난주 📅 주간 랭킹(그 주에 대전으로 얻은 점수) TOP 100에게 💰 상점 포인트 지급.
+ * 1위 1000 · 2위 700 · 3위 500 · 4~10위 300 · 11~100위 100 (그 주 점수가 0 이하면 없음).
+ * weeklyRewards/{주}로 한 번만 지급.
  */
 export const weeklyRankingRewards = onSchedule({ schedule: "5 0 * * 1", timeZone: "Asia/Seoul" }, async () => {
   // 지금은 새 주의 월요일 → 보상은 지난주 순위에 대한 것
@@ -1810,18 +1876,23 @@ export const weeklyRankingRewards = onSchedule({ schedule: "5 0 * * 1", timeZone
     logger.info("weekly rewards already done", { week });
     return;
   }
-  const top = await db.collection("users").orderBy("score", "desc").limit(100).get();
+  const top = await db.collection("weekly").doc(week).collection("rows").orderBy("pts", "desc").limit(100).get();
+  // 탈퇴한 사람은 건너뜀 (없는 문서에 update하면 일괄 쓰기 전체가 실패)
+  const userSnaps = top.empty ? [] : await db.getAll(...top.docs.map((d) => db.collection("users").doc(d.id)));
   const batch = db.batch();
+  let count = 0;
   top.docs.forEach((d, i) => {
     const rank = i + 1;
-    const coins = weeklyCoins(rank);
-    if (coins <= 0) return;
-    batch.update(d.ref, {
+    const pts = (d.get("pts") as number | undefined) ?? 0;
+    const coins = pts > 0 ? weeklyCoins(rank) : 0;
+    if (coins <= 0 || !userSnaps[i]?.exists) return;
+    count++;
+    batch.update(userSnaps[i].ref, {
       coins: FieldValue.increment(coins),
-      weeklyReward: { week, rank, coins, seen: false },
+      weeklyReward: { week, rank, coins, pts, seen: false },
     });
   });
-  batch.update(markRef, { status: "done", count: top.size });
+  batch.update(markRef, { status: "done", count });
   await batch.commit();
-  logger.info("weekly rewards granted", { week, count: top.size });
+  logger.info("weekly rewards granted", { week, count });
 });

@@ -77,7 +77,7 @@ export function missionProgress(
   };
 }
 
-/** 주간 랭킹 보상 (💰): 1위 1000 · 2위 700 · 3위 500 · 4~10위 300 · 11~100위 100 */
+/** 주간 랭킹 보상 (💰, 그 주에 대전으로 얻은 점수 순위): 1위 1000 · 2위 700 · 3위 500 · 4~10위 300 · 11~100위 100 */
 export function weeklyCoins(rank: number): number {
   if (rank === 1) return 1000;
   if (rank === 2) return 700;
@@ -95,6 +95,15 @@ export function weekKey(now: number): string {
   const year = d.getUTCFullYear();
   const week = Math.ceil(((d.getTime() - Date.UTC(year, 0, 1)) / 86_400_000 + 1) / 7);
   return `${year}-W${String(week).padStart(2, "0")}`;
+}
+
+/** 이번 주(한국 시간 월요일 0시 시작)가 끝나는 시각 = 다음 월요일 0시 (한국 시간), ms */
+export function weekEndsAt(now: number): number {
+  const KST = 9 * 3_600_000;
+  const d = new Date(now + KST);
+  const dow = (d.getUTCDay() + 6) % 7; // 월요일 0
+  const todayStart = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - KST;
+  return todayStart + (7 - dow) * 86_400_000;
 }
 
 /** 광고 보고 💖 부활물약: 하루 최대 횟수 */

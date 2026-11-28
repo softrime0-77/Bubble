@@ -203,19 +203,15 @@ struct LobbyView: View {
                         .font(.system(size: 13)).foregroundColor(UiColor.text.opacity(0.7))
                 }
 
-                if !online.leaderboard.isEmpty {
+                if let me = online.profile {
                     card {
-                        Text(t("🏆 랭킹")).font(.system(size: 17, weight: .bold)).foregroundColor(UiColor.text)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        Text(tr("🎁 매주 월요일 0시 TOP 100 보상 · 1위 💰1000 · 2위 700 · 3위 500 · 4~10위 300 · 11~100위 100",
-                                "🎁 Every Monday 00:00 (KST), TOP 100 get 💰: #1 1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
-                                zh: "🎁 每周一 0 点（韩国时间）TOP 100 奖励 💰：第1名 1000 · 第2名 700 · 第3名 500 · 4–10名 300 · 11–100名 100",
-                                es: "🎁 Cada lunes 00:00 (KST) el TOP 100 recibe 💰: #1 1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
-                                fr: "🎁 Chaque lundi 00h (KST), le TOP 100 reçoit 💰 : #1 1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
-                                de: "🎁 Jeden Montag 0 Uhr (KST) bekommt die TOP 100 💰: #1 1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
-                                pt: "🎁 Toda segunda 00h (KST) o TOP 100 ganha 💰: #1 1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
-                                ru: "🎁 Каждый понедельник 00:00 (KST) ТОП-100 получают 💰: #1 1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
-                                ja: "🎁 毎週月曜0時（韓国時間）TOP100に 💰：1位1000 · 2位700 · 3位500 · 4〜10位300 · 11〜100位100"))
+                        RankTabsView(weekly: online.weeklyTab) { online.selectRankTab(weekly: $0) }
+                        if online.weeklyTab {
+                            WeeklyRankingView(w: online.weekly, myUid: me.uid) { cardOf = $0 }
+                        } else {
+                        Text(tr("🏆 처음부터 모은 점수(계급 점수) 순위예요", "🏆 Ranked by total score (your rank points)",
+                                zh: "🏆 按累计总分（段位分）排名", es: "🏆 Clasificación por puntuación total", fr: "🏆 Classement au score total",
+                                de: "🏆 Rangliste nach Gesamtpunkten", pt: "🏆 Ranking pela pontuação total", ru: "🏆 Рейтинг по общему счёту", ja: "🏆 累計スコア（ランク点）の順位"))
                             .font(.system(size: 11)).foregroundColor(UiColor.text.opacity(0.7))
                             .frame(maxWidth: .infinity, alignment: .leading)
                         Text(tr("🔄 1분마다 갱신 · 이름을 누르면 프로필 카드", "🔄 Updates every minute · tap a name for their card",
@@ -226,7 +222,7 @@ struct LobbyView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                         ForEach(Array(online.leaderboard.enumerated()), id: \.element.uid) { i, p in
                             let r = p.ranked(i + 1)
-                            RankingRowView(p: r, me: p.uid == online.profile?.uid) { cardOf = r }
+                            RankingRowView(p: r, me: p.uid == me.uid) { cardOf = r }
                         }
                         // TOP 100 밖이면 내 순위와 위아래 10명
                         if let r = online.myRank, !online.aroundMe.isEmpty {
@@ -236,8 +232,9 @@ struct LobbyView: View {
                                 .font(.system(size: 15, weight: .bold)).foregroundColor(UiColor.text)
                                 .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 10)
                             ForEach(online.aroundMe) { row in
-                                RankingRowView(p: row.ranked, me: row.uid == online.profile?.uid) { cardOf = row.ranked }
+                                RankingRowView(p: row.ranked, me: row.uid == me.uid) { cardOf = row.ranked }
                             }
+                        }
                         }
                     }
                 }

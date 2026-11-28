@@ -117,7 +117,7 @@ data class Profile(
 /** 주간 랭킹 보상 안내 */
 data class WeeklyReward(val week: String, val rank: Int, val coins: Int, val seen: Boolean)
 
-/** 랭킹 한 줄 (내 주변 순위) */
+/** 랭킹 한 줄 (내 주변 순위 · 주간 랭킹) */
 data class RankRow(
     val uid: String, val rank: Int, val name: String, val score: Int, val country: String?,
     val wins: Int? = null, val losses: Int? = null,
@@ -125,6 +125,20 @@ data class RankRow(
     val look: Animal? = null,
     /** 🌈 독립 햄스터 */
     val land: Boolean = false,
+    /** 📅 주간 랭킹: 이번 주에 대전으로 얻은 점수 (누적 랭킹이면 null) */
+    val weekPts: Int? = null,
+)
+
+/** 📅 주간 랭킹: TOP 100 + 내 순위 · 이번 주가 끝나는 시각 */
+data class WeeklyRanking(
+    val week: String,
+    val endsAt: Long,
+    val rows: List<RankRow>,
+    /** 내 순위 (이번 주 대전을 안 했으면 null) */
+    val myRank: Int?,
+    val myPts: Int,
+    /** 지금 순위대로 끝나면 받을 💰 */
+    val myCoins: Int,
 )
 
 /** 친구 대전방 상태: 친구가 들어왔으면 gameId, 방이 끝났으면 expired (대전 요청을 거절당했으면 declined도) */
@@ -345,6 +359,21 @@ class OnlineRepository(context: Context) {
         return ((r["rank"] as? Number)?.toInt() ?: 0) to rows
     }
 
+    /** 📅 주간 랭킹 (이번 주 대전으로 얻은 점수 순) */
+    suspend fun weeklyRanking(): WeeklyRanking {
+        val r = call("weeklyRanking")
+        val rows = (r["rows"] as? List<*>).orEmpty().mapNotNull { (it as? Map<*, *>)?.toRankRow() }
+        val me = r["me"] as? Map<*, *>
+        return WeeklyRanking(
+            week = r["week"] as? String ?: "",
+            endsAt = (r["endsAt"] as? Number)?.toLong() ?: 0L,
+            rows = rows,
+            myRank = (me?.get("rank") as? Number)?.toInt(),
+            myPts = (me?.get("pts") as? Number)?.toInt() ?: 0,
+            myCoins = (me?.get("coins") as? Number)?.toInt() ?: 0,
+        )
+    }
+
     private fun Map<*, *>.toRankRow(): RankRow? {
         val uid = this["uid"] as? String ?: return null
         val rank = (this["rank"] as? Number)?.toInt() ?: return null
@@ -358,6 +387,7 @@ class OnlineRepository(context: Context) {
             losses = (this["losses"] as? Number)?.toInt(),
             look = Animal.of(this["look"] as? String),
             land = this["land"] == true,
+            weekPts = (this["pts"] as? Number)?.toInt(),
         )
     }
 

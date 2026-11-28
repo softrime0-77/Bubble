@@ -316,7 +316,17 @@ struct DailyCard: View {
                                              fr: "Joue 1 match aléatoire", de: "Spiele 1 Zufallsmatch", pt: "Jogue 1 partida aleatória",
                                              ru: "Сыграйте 1 случайный матч", ja: "ランダムマッチを1回する"),
                     now: same ? profile.mRandom : 0, goal: 1, coins: 20),
+            Mission(id: "GIFT3", label: tr("친구 3명에게 \(SocialRules.giftPoints)점 선물하기", "Gift \(SocialRules.giftPoints) pts to 3 friends",
+                                           zh: "给 3 位好友各送 \(SocialRules.giftPoints) 分", es: "Regala \(SocialRules.giftPoints) pts a 3 amigos", ja: "友だち3人に\(SocialRules.giftPoints)点プレゼント"),
+                    now: same ? profile.mGift : 0, goal: 3, coins: 20),
         ]
+        // 4가지 중 오늘 나오는 3가지 (사람마다·날마다 다름, 서버와 같은 식)
+        .filter { SocialRules.dailyMissions(uid: profile.uid, day: today).contains($0.id) }
+    }
+
+    /// 오늘의 미션 3개를 모두 받았는지 (보너스 +30점)
+    private var allDone: Bool {
+        profile.missionDay == today && missions.allSatisfy { profile.mClaimed.contains($0.id) }
     }
 
     var body: some View {
@@ -337,6 +347,13 @@ struct DailyCard: View {
                 .font(.system(size: 17, weight: .black)).foregroundColor(UiColor.text)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8)
             ForEach(missions) { m in missionRow(m) }
+            Text(allDone
+                 ? tr("🎉 오늘의 미션 완료! 보너스 +\(SocialRules.missionAllBonus)점 받았어요", "🎉 All done! You got the +\(SocialRules.missionAllBonus) pts bonus",
+                      zh: "🎉 全部完成！已获得 +\(SocialRules.missionAllBonus) 分奖励", es: "🎉 ¡Todo hecho! Ganaste el bono de +\(SocialRules.missionAllBonus) pts", ja: "🎉 全部達成！ボーナス +\(SocialRules.missionAllBonus)点ゲット")
+                 : tr("🎁 3개 모두 받으면 보너스 +\(SocialRules.missionAllBonus)점", "🎁 Claim all 3 for a +\(SocialRules.missionAllBonus) pts bonus",
+                      zh: "🎁 3 个全部领取可额外 +\(SocialRules.missionAllBonus) 分", es: "🎁 Reclama las 3 para un bono de +\(SocialRules.missionAllBonus) pts", ja: "🎁 3つ全部受け取るとボーナス +\(SocialRules.missionAllBonus)点"))
+                .font(.system(size: 12, weight: .bold)).foregroundColor(allDone ? UiColor.accent : UiColor.primaryDark)
+                .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 6)
             Text(tr("AI 대전·친구 대전(점수 걸린 판)도 들어가요 · 매일 0시에 새로 시작", "AI and scored friend battles count too · resets daily at 00:00 (KST)",
                     zh: "AI 对战和计分好友对战也算 · 每天 0 点（韩国时间）重置", es: "Cuentan la IA y los duelos con puntos · se reinicia a las 00:00 (KST)",
                     fr: "L’IA et les duels notés comptent · remise à zéro à 00h (KST)", de: "KI- und gewertete Freundesduelle zählen · Neustart um 0 Uhr (KST)",

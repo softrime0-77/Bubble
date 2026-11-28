@@ -63,6 +63,8 @@ struct Profile: Equatable {
     var mWin = 0
     var mRandom = 0
     var mClaimed: Set<String> = []
+    /// 🎁 오늘 점수를 선물한 친구 수 (미션 GIFT3)
+    var mGift = 0
     /// 광고로 받은 부활물약 (오늘 몇 번)
     var potionAdDay: String? = nil
     var potionAds = 0
@@ -205,6 +207,17 @@ final class OnlineService: ObservableObject {
     @Published var checkin: CheckinReward? = nil
     /// 미션 완료 축하 팝업 (미션 이름, 💰)
     @Published var mission: MissionReward? = nil
+    /// 👥 친구 · 받은 친구 요청 · 최근 대전 5판 (nil이면 아직 못 불러옴)
+    @Published var social: SocialInfo? = nil
+    /// 친구 찾기 결과 (nil이면 아직 안 찾음)
+    @Published var search: [SocialPlayer]? = nil
+    @Published var socialBusy = false
+    /// ⚔️ 나에게 온 대전 요청들
+    @Published var challenges: [IncomingChallenge] = []
+    /// 이미 수락/거절한 대전 요청
+    var dismissedChallenges: Set<String> = []
+    /// 앱이 화면에 있는지 (내려가면 바로 오프라인)
+    var appActive = true
 
     private var appleNonce: String? = nil
     private var infoTask: Task<Void, Never>? = nil
@@ -540,6 +553,11 @@ final class OnlineService: ObservableObject {
             let r = try await call("claimMission", ["id": id])
             let coins = Self.int(r["coins"]) ?? 0
             mission = MissionReward(label: label, coins: coins)
+            // 오늘의 미션 3개를 모두 받으면 보너스 점수
+            if let bonus = Self.int(r["bonus"]), bonus > 0 {
+                show(tr("🎉 오늘의 미션 모두 완료! 보너스 +\(bonus)점", "🎉 All of today's missions done! Bonus +\(bonus) pts",
+                        zh: "🎉 今日任务全部完成！奖励 +\(bonus) 分", es: "🎉 ¡Todas las misiones de hoy! Bono +\(bonus) pts", ja: "🎉 今日のミッション全部達成！ボーナス +\(bonus)点"))
+            }
         }
     }
 
@@ -566,10 +584,10 @@ final class OnlineService: ObservableObject {
         return code
     }
 
-    /// 친구가 들어왔으면 gameId, 방이 끝났으면 expired
-    func pollFriendRoom(_ code: String) async throws -> (gameId: String?, expired: Bool) {
+    /// 친구가 들어왔으면 gameId, 방이 끝났으면 expired (대전 요청을 거절당했으면 declined도)
+    func pollFriendRoom(_ code: String) async throws -> (gameId: String?, expired: Bool, declined: Bool) {
         let r = try await call("pollFriendRoom", ["code": code])
-        return (r["gameId"] as? String, r["expired"] as? Bool ?? false)
+        return (r["gameId"] as? String, r["expired"] as? Bool ?? false, r["declined"] as? Bool ?? false)
     }
 
     func cancelFriendRoom(_ code: String) async {
@@ -594,6 +612,9 @@ final class OnlineService: ObservableObject {
         aroundMe = []
         rankedAtScore = nil
         onlineCount = nil
+        social = nil
+        search = nil
+        challenges = []
     }
 
     private func stopSession() {
@@ -629,11 +650,28 @@ final class OnlineService: ObservableObject {
                 try? await Task.sleep(nanoseconds: 60_000_000_000)
             }
         })
-        // 1분마다 접속 신호, 관리자는 30초마다 동시 접속자 수
+        // 앱이 화면에 있는 동안 45초마다 접속 신호 (친구 목록 🟢 온라인 표시), 관리자는 30초마다 동시 접속자 수
         sessionTasks.append(Task {
             while !Task.isCancelled {
-                try? await db.collection("presence").document(id).setData(["at": Int(Date().timeIntervalSince1970 * 1000)])
-                try? await Task.sleep(nanoseconds: 60_000_000_000)
+                if appActive { try? await db.collection("presence").document(id).setData(["at": Int(Date().timeIntervalSince1970 * 1000)]) }
+                try? await Task.sleep(nanoseconds: 45_000_000_000)
+            }
+        })
+        // ⚔️ 나에게 온 대전 요청 (실시간)
+        listeners.append(db.collection("friendRooms").whereField("invitee", isEqualTo: id).whereField("status", isEqualTo: "waiting")
+            .addSnapshotListener { [weak self] snap, _ in
+                guard let docs = snap?.documents else { return }
+                let list: [IncomingChallenge] = docs.compactMap { d in IncomingChallenge(id: d.documentID, data: d.data()) }
+                Task { @MainActor in
+                    guard let self else { return }
+                    self.challenges = list.filter { !self.dismissedChallenges.contains($0.code) }
+                }
+            })
+        // 👥 친구 · 최근 대전: 20초마다 새로고침 (온라인 표시)
+        sessionTasks.append(Task { [weak self] in
+            while !Task.isCancelled {
+                if self?.appActive == true { await self?.refreshSocial() }
+                try? await Task.sleep(nanoseconds: 20_000_000_000)
             }
         })
         sessionTasks.append(Task {
@@ -644,6 +682,18 @@ final class OnlineService: ObservableObject {
                 try? await Task.sleep(nanoseconds: 30_000_000_000)
             }
         })
+    }
+
+    /// 앱이 화면에 보이면 바로 접속 신호, 내려가면 바로 오프라인 (친구 목록 🟢 표시)
+    func setActive(_ active: Bool) {
+        guard appActive != active else { return }
+        appActive = active
+        guard let id = uid else { return }
+        Task {
+            let at = active ? Int(Date().timeIntervalSince1970 * 1000) : 0
+            try? await db.collection("presence").document(id).setData(["at": at])
+            if active { await refreshSocial() }
+        }
     }
 
     private func updateProfile(_ p: Profile?) {
@@ -764,6 +814,7 @@ final class OnlineService: ObservableObject {
             mWin: int(d["mWin"]) ?? 0,
             mRandom: int(d["mRandom"]) ?? 0,
             mClaimed: Set(((d["mClaimed"] as? [Any]) ?? []).compactMap { $0 as? String }),
+            mGift: int(d["mGift"]) ?? 0,
             potionAdDay: d["potionAdDay"] as? String,
             potionAds: int(d["potionAds"]) ?? 0,
             weeklyReward: (d["weeklyReward"] as? [String: Any]).map { w in

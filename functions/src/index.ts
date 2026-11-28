@@ -18,7 +18,8 @@ import { AiLevel, chooseMove, isAiLevel } from "./ai";
 import { ANIMALS, BOOST_PRICE, cleanCountry, COSMETIC_SKINS, isCosmetic, isFreeSkin, lookSkin, DEFAULT_TURN_MS, POTION_PRICE, winPoints, rankBonus, revivesForGame, splitPayment, turnLimitAgainst, firstBuyBonus, LUCKY_SKIN, luckyRoll, isRankSkin, RANK_SKINS, PANDA_CHECKIN_BONUS, pandaEquipped, DRAGON_SKIN, dragonCoins, RABBIT_MAX_RIBBONS, RABBIT_SKIN, rabbitCoins, UNICORN_SKIN, unicornCoins, TUTORIAL_COINS, TUTORIAL_POTIONS, RANKED_MAX_REVIVES, BUNDLES, bundlePrice, RENAME_PRICE, cleanName, renameCost, adminValue } from "./catalog";
 import { CHECKIN_COINS, CHECKIN_POTION_DAY, MISSIONS, missionProgress, nextStreak, POTION_ADS_PER_DAY, potionAdsToday, weekKey, weeklyCoins } from "./rewards";
 import { onSchedule } from "firebase-functions/v2/scheduler";
-import { dayKey, friendDeltas, isRated, pairKey, roomJoinable, FRIEND_ROOM_TTL_MS } from "./friend";
+import { dayKey, friendDeltas, isRated, pairKey, roomJoinable, roomTtl, FRIEND_ROOM_TTL_MS } from "./friend";
+import { canChallenge, CHALLENGE_TTL_MS, cleanMap, cleanRecent, incomingOverflow, isOnline, isUid, MAX_FRIENDS, ONLINE_WINDOW_MS, pushRecent } from "./social";
 import { applyMove, Board, decodeMove, encodeMove, isLegal, MAX_SPLITS, opponent, Side, winner } from "./game";
 
 initializeApp();
@@ -85,6 +86,8 @@ function requireGameId(data: unknown): string {
 interface Game {
   catUid: string;
   hamUid: string;
+  catName?: string;
+  hamName?: string;
   cat: [number, number];
   ham: [number, number];
   /** 남은 분할 횟수 (예전 게임 문서엔 없을 수 있음) */
@@ -176,7 +179,7 @@ function finishGame(
   game: Game,
   win: Side,
   reason: "normal" | "forfeit" | "timeout",
-  users: { cat: DocumentSnapshot; ham: DocumentSnapshot },
+  users: Players,
   extra: Record<string, unknown> = {},
 ) {
   const score = (s: DocumentSnapshot) => (s.get("score") as number | undefined) ?? START_SCORE;
@@ -221,6 +224,7 @@ function finishGame(
       ...extra, status: "finished", winner: win, reason, catDelta, hamDelta, catBonus: 0, hamBonus: 0,
       rabbitCoins: rabbit.rabbitCoins, rabbitStreak: rabbit.rabbitStreak, unicornCoins: rabbit.unicornCoins,
     });
+    recordRecent(tx, gameRef.id, game, win, users);
     if (game.rated) {
       // 점수 걸린 친구 대전만 미션에 들어감 (친선전으로 미션 채우기 방지)
       const today = dayKey(Date.now());
@@ -246,6 +250,7 @@ function finishGame(
   const hamDelta = catWon ? -Math.min(LOSE_POINTS, score(users.ham)) : winPoints(WIN_POINTS, hamBonus, game.hamBoost === true);
   // 🐰 연승 토끼 · 🦄 유니콘 보상 (이긴 쪽만)
   const rabbit = winRewards(catWon ? users.cat : users.ham, catWon ? game.catSkin : game.hamSkin);
+  recordRecent(tx, gameRef.id, game, win, users);
   tx.update(gameRef, {
     ...extra, status: "finished", winner: win, reason, catDelta, hamDelta, catBonus, hamBonus,
     rabbitCoins: rabbit.rabbitCoins, rabbitStreak: rabbit.rabbitStreak, unicornCoins: rabbit.unicornCoins,
@@ -320,17 +325,39 @@ function useAnimal(tx: Transaction, profile: DocumentSnapshot): string | null {
   return equipped;
 }
 
-async function readPlayers(tx: Transaction, game: Game) {
+/** 게임을 끝낼 때 필요한 두 사람 문서 (사람끼리 대전이면 최근 대전 기록용 social 문서도) */
+interface Players {
+  cat: DocumentSnapshot;
+  ham: DocumentSnapshot;
+  catSocial?: DocumentSnapshot;
+  hamSocial?: DocumentSnapshot;
+}
+
+async function readPlayers(tx: Transaction, game: Game): Promise<Players> {
   // AI 쪽은 사용자 문서가 없으므로, 사람 문서를 두 자리에 모두 넣어 둠 (finishGame이 사람 쪽만 씀)
   if (game.vsAi) {
     const human = await tx.get(db.collection("users").doc(game.catUid === AI_UID ? game.hamUid : game.catUid));
     return { cat: human, ham: human };
   }
-  const [cat, ham] = await Promise.all([
+  const [cat, ham, catSocial, hamSocial] = await Promise.all([
     tx.get(db.collection("users").doc(game.catUid)),
     tx.get(db.collection("users").doc(game.hamUid)),
+    tx.get(db.collection("social").doc(game.catUid)),
+    tx.get(db.collection("social").doc(game.hamUid)),
   ]);
-  return { cat, ham };
+  return { cat, ham, catSocial, hamSocial };
+}
+
+/** 👥 사람끼리 대전이 끝나면 두 사람의 "최근 대전 5판"에 상대를 남김 (다시 대전 요청·친구 추가용) */
+function recordRecent(tx: Transaction, gameId: string, game: Game, win: Side, users: Players) {
+  if (!users.catSocial || !users.hamSocial) return;
+  const at = Date.now();
+  tx.set(users.catSocial.ref, {
+    recent: pushRecent(users.catSocial.get("recent"), { gameId, uid: game.hamUid, name: game.hamName ?? "Player", won: win === "CAT", at }),
+  }, { merge: true });
+  tx.set(users.hamSocial.ref, {
+    recent: pushRecent(users.hamSocial.get("recent"), { gameId, uid: game.catUid, name: game.catName ?? "Player", won: win === "HAMSTER", at }),
+  }, { merge: true });
 }
 
 /**
@@ -867,6 +894,16 @@ export const deleteAccount = onCall(async (req) => {
   }
   await db.collection("queue").doc(uid).delete();
   await db.collection("presence").doc(uid).delete();
+  // 👥 친구들 목록과 받은 요청에서 나를 지우고, 내 social 문서도 지움
+  const social = await db.collection("social").doc(uid).get();
+  const others = new Set([...Object.keys(cleanMap(social.get("friends"))), ...Object.keys(cleanMap(social.get("outgoing"))), ...Object.keys(cleanMap(social.get("incoming")))]);
+  for (const o of others) {
+    if (!isUid(o)) continue;
+    await db.collection("social").doc(o).set({
+      friends: { [uid]: FieldValue.delete() }, incoming: { [uid]: FieldValue.delete() }, outgoing: { [uid]: FieldValue.delete() },
+    }, { merge: true }).catch(() => undefined);
+  }
+  await social.ref.delete();
   await db.collection("users").doc(uid).delete();
   try {
     await getAuth().deleteUser(uid);
@@ -1065,7 +1102,6 @@ const ADMIN_START_SCORE = 5000;
 /** 탈퇴했다가 같은 구글 계정으로 다시 가입하면 시작 점수 */
 const RETURNING_START_SCORE = 0;
 /** 이 시간 안에 신호를 보낸 사용자를 "접속 중"으로 셈 */
-const ONLINE_WINDOW_MS = 2 * 60_000;
 
 function emailHash(email: string): string {
   return createHash("sha256").update(email.trim().toLowerCase()).digest("hex");
@@ -1254,6 +1290,11 @@ export const createFriendRoom = onCall(async (req) => {
   const country = cleanCountry((req.data as { country?: unknown } | null)?.country);
   const me = await db.collection("users").doc(uid).get();
   if (!me.exists) throw err("failed-precondition", "프로필이 없어요", "Profile not found");
+  return { code: await makeFriendRoom(uid, { hostCountry: country }) };
+});
+
+/** 친구 대전방을 새 코드로 만듦. [fields]는 방 문서에 더 넣을 값 (대전 요청이면 invitee·ttlMs 등) */
+async function makeFriendRoom(uid: string, fields: Record<string, unknown>): Promise<string> {
   for (let attempt = 0; attempt < 5; attempt++) {
     const code = randomCode();
     const ref = db.collection("friendRooms").doc(code);
@@ -1261,13 +1302,13 @@ export const createFriendRoom = onCall(async (req) => {
       const r = await tx.get(ref);
       if (r.exists && Date.now() - ((r.get("createdAt") as number | undefined) ?? 0) < FRIEND_ROOM_TTL_MS) return false;
       const now = Date.now();
-      tx.set(ref, { host: uid, hostCountry: country, status: "waiting", gameId: null, createdAt: now, heartbeat: now });
+      tx.set(ref, { ...fields, host: uid, status: "waiting", gameId: null, createdAt: now, heartbeat: now });
       return true;
     });
-    if (made) return { code };
+    if (made) return code;
   }
   throw err("internal", "대전방을 만들지 못했어요. 다시 시도해 주세요", "Could not create a room. Please try again");
-});
+}
 
 /** 방장이 몇 초마다 호출: 친구가 들어왔으면 gameId, 아니면 null. 만료되면 expired. */
 export const pollFriendRoom = onCall(async (req) => {
@@ -1278,8 +1319,13 @@ export const pollFriendRoom = onCall(async (req) => {
     const r = await tx.get(ref);
     if (!r.exists || r.get("host") !== uid) return { gameId: null, expired: true };
     if (r.get("status") === "matched") return { gameId: r.get("gameId") as string, expired: false };
+    // 대전 요청을 상대가 거절함
+    if (r.get("status") === "declined") {
+      tx.delete(ref);
+      return { gameId: null, expired: true, declined: true };
+    }
     const now = Date.now();
-    if (now - ((r.get("createdAt") as number | undefined) ?? 0) >= FRIEND_ROOM_TTL_MS) {
+    if (now - ((r.get("createdAt") as number | undefined) ?? 0) >= roomTtl(r.data() ?? {})) {
       tx.delete(ref);
       return { gameId: null, expired: true };
     }
@@ -1316,6 +1362,9 @@ export const joinFriendRoom = onCall(async (req) => {
     if (!room.exists) throw err("not-found", "대전방이 없거나 끝났어요", "This battle room is gone");
     const host = room.get("host") as string;
     if (host === uid) throw err("invalid-argument", "내가 만든 방이에요. 친구에게 링크를 보내 주세요", "That's your own room. Send the link to a friend");
+    // 대전 요청 방은 요청받은 사람만 들어올 수 있음
+    const invitee = room.get("invitee") as string | undefined;
+    if (invitee && invitee !== uid) throw err("permission-denied", "다른 사람에게 보낸 대전 요청이에요", "This battle request was sent to someone else");
     if (room.get("status") === "matched") throw err("failed-precondition", "이미 다른 사람이 들어간 방이에요", "Someone already joined this room");
     if (!roomJoinable(room.data() ?? {}, now)) throw err("failed-precondition", "친구가 기다리기를 끝냈어요. 다시 초대해 달라고 해 주세요", "Your friend stopped waiting. Ask them to invite you again");
     const pairRef = db.collection("friendPairs").doc(`${pairKey(uid, host)}_${dayKey(now)}`);
@@ -1373,6 +1422,206 @@ export const joinFriendRoom = onCall(async (req) => {
     tx.update(roomRef, { status: "matched", gameId: gameRef.id, guest: uid });
     return { gameId: gameRef.id, rated };
   });
+});
+
+// ======================= 👥 친구 · 최근 대전 · 대전 요청 =======================
+
+function requireTarget(data: unknown, me: string): string {
+  const t = (data as { uid?: unknown } | null)?.uid;
+  if (!isUid(t)) throw err("invalid-argument", "잘못된 사용자예요", "Invalid player");
+  if (t === me) throw err("invalid-argument", "나 자신이에요", "That's you");
+  return t;
+}
+
+const socialRef = (uid: string) => db.collection("social").doc(uid);
+
+/** 다른 사람에게 보이는 짧은 프로필 + 온라인 여부 */
+function playerCard(u: DocumentSnapshot, presenceAt: unknown, now: number) {
+  return {
+    uid: u.id,
+    name: (u.get("name") as string | undefined) ?? "Player",
+    score: (u.get("score") as number | undefined) ?? START_SCORE,
+    country: (u.get("country") as string | undefined) ?? null,
+    look: shownAnimal(u),
+    online: isOnline(presenceAt, now),
+  };
+}
+
+/**
+ * 친구 목록(온라인 먼저) · 받은 친구 요청 · 보낸 요청 · 최근 대전 5판을 한 번에.
+ * 앱은 로비에 있는 동안 몇십 초마다 불러서 온라인 표시를 새로 고침.
+ */
+export const getSocial = onCall({ invoker: "public" }, async (req) => {
+  const uid = requireUser(req);
+  const s = await socialRef(uid).get();
+  const friends = cleanMap(s.get("friends"));
+  const incoming = cleanMap(s.get("incoming"));
+  const outgoing = cleanMap(s.get("outgoing"));
+  const recent = cleanRecent(s.get("recent"));
+  const ids = [...new Set([...Object.keys(friends), ...Object.keys(incoming), ...recent.map((r) => r.uid)])].filter(isUid);
+  const now = Date.now();
+  const cards = new Map<string, ReturnType<typeof playerCard>>();
+  if (ids.length > 0) {
+    const [us, ps] = await Promise.all([
+      db.getAll(...ids.map((id) => db.collection("users").doc(id))),
+      db.getAll(...ids.map((id) => db.collection("presence").doc(id))),
+    ]);
+    us.forEach((u, i) => { if (u.exists) cards.set(u.id, playerCard(u, ps[i].get("at"), now)); });
+  }
+  const friendList = Object.keys(friends)
+    .map((id) => cards.get(id))
+    .filter((c): c is ReturnType<typeof playerCard> => c !== undefined)
+    .sort((a, b) => Number(b.online) - Number(a.online) || a.name.localeCompare(b.name));
+  const incomingList = Object.keys(incoming)
+    .sort((a, b) => incoming[b] - incoming[a])
+    .map((id) => cards.get(id))
+    .filter((c): c is ReturnType<typeof playerCard> => c !== undefined);
+  const recentList = recent.map((r) => {
+    const c = cards.get(r.uid);
+    return {
+      gameId: r.gameId, uid: r.uid, won: r.won, at: r.at,
+      name: c?.name ?? r.name, score: c?.score ?? null, country: c?.country ?? null, look: c?.look ?? null,
+      online: c?.online ?? false, friend: r.uid in friends, requested: r.uid in outgoing, gone: c === undefined,
+    };
+  });
+  return { friends: friendList, incoming: incomingList, outgoing: Object.keys(outgoing), recent: recentList, max: MAX_FRIENDS };
+});
+
+/** 두 사람을 친구로 (요청 기록은 지움). 트랜잭션 안에서 읽기를 끝낸 뒤 호출 */
+function makeFriends(tx: Transaction, a: string, b: string, now: number) {
+  tx.set(socialRef(a), { friends: { [b]: now }, incoming: { [b]: FieldValue.delete() }, outgoing: { [b]: FieldValue.delete() } }, { merge: true });
+  tx.set(socialRef(b), { friends: { [a]: now }, incoming: { [a]: FieldValue.delete() }, outgoing: { [a]: FieldValue.delete() } }, { merge: true });
+}
+
+function friendsFull(): HttpsError {
+  return err("resource-exhausted", `친구는 ${MAX_FRIENDS}명까지 맺을 수 있어요`, `You can have up to ${MAX_FRIENDS} friends`);
+}
+
+/**
+ * 친구 요청 보내기. 상대가 이미 나에게 요청을 보냈으면 바로 친구가 됨.
+ * 돌려주는 status: "sent"(요청 보냄) / "friends"(친구가 됨)
+ */
+export const friendRequest = onCall({ invoker: "public" }, async (req) => {
+  const uid = requireUser(req);
+  const target = requireTarget(req.data, uid);
+  return db.runTransaction(async (tx) => {
+    const now = Date.now();
+    const [me, them, themUser] = await Promise.all([tx.get(socialRef(uid)), tx.get(socialRef(target)), tx.get(db.collection("users").doc(target))]);
+    if (!themUser.exists) throw err("not-found", "없는 사용자예요", "Player not found");
+    const myFriends = cleanMap(me.get("friends"));
+    const theirFriends = cleanMap(them.get("friends"));
+    if (target in myFriends) return { status: "friends" };
+    const full = Object.keys(myFriends).length >= MAX_FRIENDS;
+    const theyFull = Object.keys(theirFriends).length >= MAX_FRIENDS;
+    // 상대가 먼저 요청했으면 수락으로 처리
+    if (target in cleanMap(me.get("incoming"))) {
+      if (full || theyFull) throw full ? friendsFull() : err("resource-exhausted", "상대의 친구 목록이 가득 찼어요", "Their friend list is full");
+      makeFriends(tx, uid, target, now);
+      return { status: "friends" };
+    }
+    if (full) throw friendsFull();
+    if (theyFull) throw err("resource-exhausted", "상대의 친구 목록이 가득 찼어요", "Their friend list is full");
+    const theirIncoming = cleanMap(them.get("incoming"));
+    const dropped = Object.fromEntries(incomingOverflow(theirIncoming, uid).map((k) => [k, FieldValue.delete()]));
+    tx.set(socialRef(uid), { outgoing: { [target]: now } }, { merge: true });
+    tx.set(socialRef(target), { incoming: { ...dropped, [uid]: now } }, { merge: true });
+    return { status: "sent" };
+  });
+});
+
+/** 받은 친구 요청에 답하기 (accept: true면 친구 맺기, false면 거절) */
+export const friendRespond = onCall({ invoker: "public" }, async (req) => {
+  const uid = requireUser(req);
+  const from = requireTarget(req.data, uid);
+  const accept = (req.data as { accept?: unknown }).accept === true;
+  return db.runTransaction(async (tx) => {
+    const [me, them, themUser] = await Promise.all([tx.get(socialRef(uid)), tx.get(socialRef(from)), tx.get(db.collection("users").doc(from))]);
+    const myFriends = cleanMap(me.get("friends"));
+    if (from in myFriends) return { status: "friends" };
+    if (!(from in cleanMap(me.get("incoming")))) throw err("not-found", "친구 요청이 없어요", "No friend request");
+    if (!accept || !themUser.exists) {
+      tx.set(socialRef(uid), { incoming: { [from]: FieldValue.delete() } }, { merge: true });
+      tx.set(socialRef(from), { outgoing: { [uid]: FieldValue.delete() } }, { merge: true });
+      return { status: "declined" };
+    }
+    if (Object.keys(myFriends).length >= MAX_FRIENDS) throw friendsFull();
+    if (Object.keys(cleanMap(them.get("friends"))).length >= MAX_FRIENDS) throw err("resource-exhausted", "상대의 친구 목록이 가득 찼어요", "Their friend list is full");
+    makeFriends(tx, uid, from, Date.now());
+    return { status: "friends" };
+  });
+});
+
+/** 친구 끊기 (보낸 요청 취소도 이걸로) */
+export const removeFriend = onCall({ invoker: "public" }, async (req) => {
+  const uid = requireUser(req);
+  const other = requireTarget(req.data, uid);
+  const batch = db.batch();
+  batch.set(socialRef(uid), { friends: { [other]: FieldValue.delete() }, outgoing: { [other]: FieldValue.delete() } }, { merge: true });
+  batch.set(socialRef(other), { friends: { [uid]: FieldValue.delete() }, incoming: { [uid]: FieldValue.delete() } }, { merge: true });
+  await batch.commit();
+  return { ok: true };
+});
+
+/** 닉네임으로 사람 찾기 (정확히 같은 닉네임, 최대 10명) → 친구 요청용 */
+export const findPlayer = onCall({ invoker: "public" }, async (req) => {
+  const uid = requireUser(req);
+  const name = cleanName((req.data as { name?: unknown } | null)?.name);
+  if (!name) throw err("invalid-argument", "닉네임을 입력해 주세요", "Please enter a nickname");
+  const [found, mine] = await Promise.all([
+    db.collection("users").where("name", "==", name).limit(11).get(),
+    socialRef(uid).get(),
+  ]);
+  const docs = found.docs.filter((d) => d.id !== uid).slice(0, 10);
+  const ps = docs.length > 0 ? await db.getAll(...docs.map((d) => db.collection("presence").doc(d.id))) : [];
+  const friends = cleanMap(mine.get("friends"));
+  const outgoing = cleanMap(mine.get("outgoing"));
+  const now = Date.now();
+  return {
+    players: docs.map((d, i) => ({ ...playerCard(d, ps[i].get("at"), now), friend: d.id in friends, requested: d.id in outgoing })),
+  };
+});
+
+/**
+ * ⚔️ 대전 요청: 친구나 최근 5판 상대가 온라인이면 1:1 대전을 신청.
+ * 친구 대전방(friendRooms)을 invitee가 적힌 채로 만들고, 상대 앱은 그 방을 실시간으로 보고 있다가 수락 팝업을 띄움.
+ * 수락하면 joinFriendRoom으로 들어옴 (점수 규칙은 친구 대전과 같음). 요청은 60초 동안 유효.
+ */
+export const challengePlayer = onCall({ invoker: "public" }, async (req) => {
+  const uid = requireUser(req);
+  const target = requireTarget(req.data, uid);
+  const country = cleanCountry((req.data as { country?: unknown } | null)?.country);
+  const [me, mine, them, presence] = await Promise.all([
+    db.collection("users").doc(uid).get(),
+    socialRef(uid).get(),
+    db.collection("users").doc(target).get(),
+    db.collection("presence").doc(target).get(),
+  ]);
+  if (!me.exists) throw err("failed-precondition", "프로필이 없어요", "Profile not found");
+  if (!them.exists) throw err("not-found", "없는 사용자예요", "Player not found");
+  if (!canChallenge(cleanMap(mine.get("friends")), cleanRecent(mine.get("recent")), target)) {
+    throw err("permission-denied", "친구나 최근에 대전한 사람에게만 대전을 신청할 수 있어요", "You can only challenge friends or recent opponents");
+  }
+  if (!isOnline(presence.get("at"), Date.now())) throw err("failed-precondition", "상대가 지금 오프라인이에요", "That player is offline right now");
+  const code = await makeFriendRoom(uid, {
+    hostCountry: country,
+    hostName: (me.get("name") as string | undefined) ?? "Player",
+    hostScore: (me.get("score") as number | undefined) ?? START_SCORE,
+    invitee: target,
+    ttlMs: CHALLENGE_TTL_MS,
+  });
+  return { code, ttlMs: CHALLENGE_TTL_MS };
+});
+
+/** 받은 대전 요청 거절 (요청한 사람 화면에 "거절했어요"가 뜸) */
+export const declineChallenge = onCall({ invoker: "public" }, async (req) => {
+  const uid = requireUser(req);
+  const code = requireRoomCode(req.data);
+  const ref = db.collection("friendRooms").doc(code);
+  await db.runTransaction(async (tx) => {
+    const r = await tx.get(ref);
+    if (r.exists && r.get("invitee") === uid && r.get("status") === "waiting") tx.update(ref, { status: "declined" });
+  });
+  return { ok: true };
 });
 
 /**

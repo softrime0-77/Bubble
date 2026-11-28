@@ -208,12 +208,20 @@ fun BubbleApp(vm: AppViewModel) {
             when (s) {
                 Screen.Lobby -> LobbyScreen(vm)
                 is Screen.Matching -> MatchingScreen(s.startedAt, onCancel = vm::cancelMatching)
-                is Screen.FriendWait -> FriendWaitScreen(s.code, s.startedAt, onCancel = vm::cancelFriendBattle)
+                is Screen.FriendWait -> FriendWaitScreen(s.code, s.startedAt, s.target, s.waitMs, onCancel = vm::cancelFriendBattle)
                 Screen.Game -> GameScreen(vm)
                 Screen.Shop -> ShopScreen(vm)
             }
         }
         val lobby by vm.lobby.collectAsState()
+        // ⚔️ 친구·최근 상대가 보낸 대전 요청 (로비에 있을 때만)
+        if (screen == Screen.Lobby) {
+            lobby.challenges.firstOrNull { it.expiresAt > System.currentTimeMillis() }?.let { c ->
+                androidx.compose.runtime.key(c.code) {
+                    ChallengePopup(c, onAccept = { vm.acceptChallenge(c) }, onDecline = { vm.declineChallenge(c) })
+                }
+            }
+        }
         val rankUp = lobby.rankUpScore
         if (rankUp != null && screen == Screen.Lobby) RankUpCelebration(rankUp, onDismiss = vm::dismissRankUp)
         lobby.rankDown?.let { (from, score) ->
@@ -483,6 +491,11 @@ zh = "与匿名玩家 1:1 对战 · 胜 +${OnlineRepository.WIN_POINTS} · 负 -
                     fontSize = 12.sp, textAlign = TextAlign.Center, lineHeight = 15.sp,
                 )
             }
+        }
+        // 👥 최근 대전 5판 · 친구 목록 · 온라인 상대에게 대전 요청
+        if (ui.profile != null && ui.onlineAvailable) {
+            Spacer(Modifier.height(8.dp))
+            SocialCard(vm, ui)
         }
         Spacer(Modifier.height(12.dp))
         SoftCard {
@@ -837,14 +850,14 @@ zh = "• 在线对战每回合 ${OnlineRepository.TURN_LIMIT_MS / 1000} 秒，�
 // ======================= 친구 대전 기다리기 =======================
 
 @Composable
-private fun FriendWaitScreen(code: String?, startedAt: Long, onCancel: () -> Unit) {
+private fun FriendWaitScreen(code: String?, startedAt: Long, target: String?, waitMs: Long, onCancel: () -> Unit) {
     BackHandler(onBack = onCancel)
     val context = LocalContext.current
     val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
     var copied by remember { mutableStateOf(false) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { delay(1000); now = System.currentTimeMillis() } }
-    val left = ((OnlineRepository.FRIEND_WAIT_MS - (now - startedAt)) / 1000).coerceAtLeast(0)
+    val left = ((waitMs - (now - startedAt)) / 1000).coerceAtLeast(0)
     val t = rememberInfiniteTransition(label = "friend")
     val swing by t.animateFloat(-1f, 1f, infiniteRepeatable(tween(650), RepeatMode.Reverse), label = "swing")
 
@@ -875,6 +888,21 @@ private fun FriendWaitScreen(code: String?, startedAt: Long, onCancel: () -> Uni
             CircularProgressIndicator(color = Ui.accent)
             Spacer(Modifier.height(10.dp))
             Text(tr("대전방을 만드는 중…", "Creating a room…", zh = "正在创建房间…", es = "Creando sala…", fr = "Création de la salle…", de = "Raum wird erstellt…", pt = "Criando sala…", ru = "Создаём комнату…", ja = "ルームを作成中…"), color = Ui.text)
+        } else if (target != null) {
+            // ⚔️ 대전 요청: 상대가 수락할 때까지 기다림
+            Text(
+                tr("${target}님에게 대전을 신청했어요", "Battle request sent to $target", zh = "已向 ${target} 发起对战", es = "Desafío enviado a $target", ja = "${target}さんに対戦を申し込みました"),
+                fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ui.text, textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(14.dp))
+            CircularProgressIndicator(color = Ui.accent)
+            Spacer(Modifier.height(14.dp))
+            Text(tr("수락을 기다리는 중", "Waiting for them to accept", zh = "等待对方接受", es = "Esperando respuesta", ja = "返事を待っています") + ".".repeat(((now / 1000) % 4).toInt()) + "  ${left}" + tr("초", "s", zh = "秒", ja = "秒"), color = Ui.text.copy(alpha = 0.75f))
+            Spacer(Modifier.height(8.dp))
+            Text(
+                tr("승리 +${OnlineRepository.FRIEND_WIN_POINTS}점 · 패배 -${OnlineRepository.FRIEND_LOSE_POINTS}점", "Win +${OnlineRepository.FRIEND_WIN_POINTS} · Lose -${OnlineRepository.FRIEND_LOSE_POINTS}"),
+                fontSize = 13.sp, color = Ui.accent, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+            )
         } else {
             Text(tr("친구에게 링크를 보내 주세요", "Send this link to a friend", zh = "把链接发给朋友", es = "Envía este enlace a un amigo", fr = "Envoie ce lien à un ami", de = "Schick diesen Link an einen Freund", pt = "Envie este link para um amigo", ru = "Отправьте ссылку другу", ja = "友だちにリンクを送ってください"), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ui.text, textAlign = TextAlign.Center)
             Spacer(Modifier.height(12.dp))

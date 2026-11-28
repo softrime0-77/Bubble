@@ -34,10 +34,15 @@ export function friendDeltas(rated: boolean, loserScore: number): { win: number;
 
 /** 방이 아직 들어갈 수 있는 상태인지 */
 export function roomJoinable(
-  room: { status?: unknown; createdAt?: unknown; heartbeat?: unknown },
+  room: { status?: unknown; createdAt?: unknown; heartbeat?: unknown; ttlMs?: unknown },
   now: number,
 ): boolean {
   const created = typeof room.createdAt === "number" ? room.createdAt : 0;
   const beat = typeof room.heartbeat === "number" ? room.heartbeat : 0;
-  return room.status === "waiting" && now - created < FRIEND_ROOM_TTL_MS && now - beat < FRIEND_HOST_STALE_MS;
+  return room.status === "waiting" && now - created < roomTtl(room) && now - beat < FRIEND_HOST_STALE_MS;
+}
+
+/** 방이 열려 있는 시간: 링크 초대는 10분, 대전 요청(ttlMs가 적힌 방)은 그 시간 */
+export function roomTtl(room: { ttlMs?: unknown }): number {
+  return typeof room.ttlMs === "number" && room.ttlMs > 0 ? Math.min(room.ttlMs, FRIEND_ROOM_TTL_MS) : FRIEND_ROOM_TTL_MS;
 }

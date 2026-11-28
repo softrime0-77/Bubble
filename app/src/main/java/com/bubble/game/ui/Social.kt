@@ -1,0 +1,335 @@
+package com.bubble.game.ui
+
+// 👥 친구 · 최근 대전 5판 · 온라인 표시 · ⚔️ 대전 요청 화면들
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.bubble.game.data.Country
+import com.bubble.game.data.IncomingChallenge
+import com.bubble.game.data.OnlineRepository
+import com.bubble.game.data.SocialPlayer
+import com.bubble.game.i18n.tr
+import kotlinx.coroutines.delay
+
+private val online = Color(0xFF3CC46B)
+private val offline = Color(0xFFB9B2C4)
+
+private fun onlineText(on: Boolean) = if (on) tr("온라인", "Online", zh = "在线", es = "En línea", ja = "オンライン")
+else tr("오프라인", "Offline", zh = "离线", es = "Desconectado", ja = "オフライン")
+
+/** 🟢/⚪ 접속 표시 점 */
+@Composable
+private fun OnlineDot(on: Boolean) {
+    Box(Modifier.size(10.dp).background(if (on) online else offline, CircleShape))
+}
+
+/** 작은 알약 버튼 */
+@Composable
+private fun Pill(text: String, enabled: Boolean = true, color: Color = Ui.accent, onClick: () -> Unit) {
+    Text(
+        text,
+        fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+        color = if (enabled) Color.White else Ui.text.copy(alpha = 0.45f),
+        modifier = Modifier
+            .background(if (enabled) color else Ui.text.copy(alpha = 0.08f), RoundedCornerShape(50))
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 5.dp),
+    )
+}
+
+/** 사람 한 줄: 접속 점 · 국기 · 닉네임(점수) · 상태 글씨 · 오른쪽 버튼들 */
+@Composable
+private fun PersonRow(
+    p: SocialPlayer,
+    sub: String? = null,
+    subColor: Color = Ui.text.copy(alpha = 0.6f),
+    actions: @Composable () -> Unit,
+) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+        OnlineDot(p.online)
+        Spacer(Modifier.width(8.dp))
+        Text(Country.flag(p.country), fontSize = 15.sp)
+        Spacer(Modifier.width(6.dp))
+        Column(Modifier.weight(1f)) {
+            Text(p.name, fontWeight = FontWeight.Bold, color = Ui.text, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 14.sp)
+            Text(
+                listOfNotNull(sub, p.score?.let { "$it" + tr("점", " pts", zh = "分", ja = "点") }, onlineText(p.online)).joinToString(" · "),
+                fontSize = 11.sp, color = if (sub != null) subColor else Ui.text.copy(alpha = 0.6f), maxLines = 1,
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) { actions() }
+    }
+}
+
+private fun battleLabel() = tr("⚔️ 대전", "⚔️ Battle", zh = "⚔️ 对战", es = "⚔️ Retar", ja = "⚔️ 対戦")
+
+/** 로비 카드: 최근 대전 5판 (+ 친구 목록 버튼) */
+@Composable
+fun SocialCard(vm: AppViewModel, ui: LobbyUi) {
+    var showFriends by remember { mutableStateOf(false) }
+    val social = ui.social
+    if (showFriends) FriendsDialog(vm, ui) { showFriends = false; vm.clearSearch() }
+    Card(
+        colors = CardDefaults.cardColors(containerColor = Ui.card),
+        shape = RoundedCornerShape(24.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(tr("⚔️ 최근 대전", "⚔️ Recent battles", zh = "⚔️ 最近对战", es = "⚔️ Partidas recientes", ja = "⚔️ 最近の対戦"), fontWeight = FontWeight.Bold, color = Ui.text, modifier = Modifier.weight(1f))
+                val onlineFriends = social?.friends?.count { it.online } ?: 0
+                Box {
+                    Button(
+                        onClick = { showFriends = true; vm.refreshSocial() },
+                        shape = RoundedCornerShape(18.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Ui.primary),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                    ) {
+                        Text(
+                            "👥 " + tr("친구", "Friends", zh = "好友", es = "Amigos", ja = "友だち") +
+                                " ${social?.friends?.size ?: 0}/${social?.max ?: OnlineRepository.MAX_FRIENDS}" +
+                                if (onlineFriends > 0) "  🟢$onlineFriends" else "",
+                            fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                        )
+                    }
+                    val req = social?.incoming?.size ?: 0
+                    if (req > 0) {
+                        Text(
+                            "$req", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Black,
+                            modifier = Modifier.align(Alignment.TopEnd).background(Ui.danger, CircleShape).padding(horizontal = 6.dp, vertical = 1.dp),
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+            when {
+                social == null -> Text(tr("불러오는 중…", "Loading…", zh = "加载中…", es = "Cargando…", ja = "読み込み中…"), fontSize = 12.sp, color = Ui.text.copy(alpha = 0.6f))
+                social.recent.isEmpty() -> Text(
+                    tr("아직 대전 기록이 없어요. 랜덤 매칭이나 친구 대전을 해 보세요!", "No battles yet. Try a random match or a friend battle!",
+                        zh = "还没有对战记录。试试随机匹配或好友对战吧！", es = "Aún no hay partidas. ¡Prueba una partida aleatoria!", ja = "まだ対戦記録がありません。ランダムマッチや友だち対戦をしてみよう！"),
+                    fontSize = 12.sp, color = Ui.text.copy(alpha = 0.6f),
+                )
+                else -> social.recent.forEach { g ->
+                    val p = g.player
+                    PersonRow(
+                        p,
+                        sub = if (g.won) tr("🏆 승", "🏆 Won", zh = "🏆 胜", es = "🏆 Ganó", ja = "🏆 勝ち") else tr("💔 패", "💔 Lost", zh = "💔 负", es = "💔 Perdió", ja = "💔 負け"),
+                        subColor = if (g.won) Ui.accent else Ui.danger,
+                    ) {
+                        if (!g.gone && !p.friend) {
+                            val requested = p.requested || p.uid in social.outgoing
+                            Pill(if (requested) tr("요청됨", "Sent", zh = "已申请", es = "Enviada", ja = "申請済み") else tr("+친구", "+Friend", zh = "+好友", es = "+Amigo", ja = "+友だち"),
+                                enabled = !requested && !ui.socialBusy, color = Ui.primary) { vm.addFriend(p) }
+                        }
+                        Pill(battleLabel(), enabled = p.online && !g.gone) { vm.challenge(p) }
+                    }
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+            Text(
+                tr("🟢 온라인인 상대에게 1:1 대전을 신청할 수 있어요 · 승리 +${OnlineRepository.FRIEND_WIN_POINTS} · 패배 -${OnlineRepository.FRIEND_LOSE_POINTS} (같은 상대와 하루 ${OnlineRepository.FRIEND_RATED_PER_DAY}판까지)",
+                    "🟢 Challenge online players to a 1:1 · Win +${OnlineRepository.FRIEND_WIN_POINTS} · Lose -${OnlineRepository.FRIEND_LOSE_POINTS} (${OnlineRepository.FRIEND_RATED_PER_DAY} scored games per person per day)",
+                    zh = "🟢 可向在线玩家发起 1:1 对战 · 胜 +${OnlineRepository.FRIEND_WIN_POINTS} · 负 -${OnlineRepository.FRIEND_LOSE_POINTS}（同一对手每天 ${OnlineRepository.FRIEND_RATED_PER_DAY} 局计分）",
+                    ja = "🟢 オンラインの相手に1対1を申し込めます · 勝ち +${OnlineRepository.FRIEND_WIN_POINTS} · 負け -${OnlineRepository.FRIEND_LOSE_POINTS}（同じ相手とは1日${OnlineRepository.FRIEND_RATED_PER_DAY}戦まで）"),
+                fontSize = 11.sp, color = Ui.text.copy(alpha = 0.55f), lineHeight = 15.sp,
+            )
+        }
+    }
+}
+
+/** 👥 친구 창: 닉네임으로 찾기 · 받은 친구 요청 · 친구 목록(온라인 먼저) */
+@Composable
+private fun FriendsDialog(vm: AppViewModel, ui: LobbyUi, onDismiss: () -> Unit) {
+    val social = ui.social
+    var query by remember { mutableStateOf("") }
+    var removing by remember { mutableStateOf<SocialPlayer?>(null) }
+    removing?.let { p ->
+        AlertDialog(
+            onDismissRequest = { removing = null },
+            title = { Text(tr("친구를 끊을까요?", "Remove friend?", zh = "删除好友？", es = "¿Eliminar amigo?", ja = "友だちを解除しますか？"), fontWeight = FontWeight.Black) },
+            text = { Text(tr("${p.name}님을 친구 목록에서 지워요", "${p.name} will be removed from your friends", zh = "将 ${p.name} 从好友中删除", es = "${p.name} se eliminará de tus amigos", ja = "${p.name}さんを友だちから外します")) },
+            confirmButton = { TextButton(onClick = { vm.removeFriend(p); removing = null }) { Text(tr("끊기", "Remove", zh = "删除", es = "Eliminar", ja = "解除"), color = Ui.danger, fontWeight = FontWeight.Black) } },
+            dismissButton = { TextButton(onClick = { removing = null }) { Text(tr("취소", "Cancel", zh = "取消", es = "Cancelar", ja = "キャンセル")) } },
+        )
+    }
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Card(
+            colors = CardDefaults.cardColors(containerColor = Color.White),
+            shape = RoundedCornerShape(24.dp),
+            modifier = Modifier.fillMaxWidth(0.94f).heightIn(max = 640.dp),
+        ) {
+            Column(Modifier.padding(18.dp).verticalScroll(rememberScrollState())) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "👥 " + tr("친구", "Friends", zh = "好友", es = "Amigos", ja = "友だち") + " ${social?.friends?.size ?: 0}/${social?.max ?: OnlineRepository.MAX_FRIENDS}",
+                        fontWeight = FontWeight.Black, fontSize = 20.sp, color = Ui.text, modifier = Modifier.weight(1f),
+                    )
+                    TextButton(onClick = onDismiss) { Text("✕", fontSize = 18.sp, color = Ui.text) }
+                }
+
+                // 닉네임으로 찾기
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedTextField(
+                        query, { query = it.take(12) }, singleLine = true, modifier = Modifier.weight(1f),
+                        label = { Text(tr("닉네임으로 찾기", "Find by nickname", zh = "按昵称查找", es = "Buscar por apodo", ja = "ニックネームで探す")) },
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                        keyboardActions = KeyboardActions(onSearch = { vm.searchPlayer(query) }),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Pill("🔍", enabled = query.isNotBlank() && !ui.socialBusy) { vm.searchPlayer(query) }
+                }
+                ui.search?.let { found ->
+                    Spacer(Modifier.height(6.dp))
+                    if (found.isEmpty()) {
+                        Text(tr("그 닉네임은 없어요 (정확히 입력해 주세요)", "No one with that nickname (type it exactly)", zh = "没有这个昵称（请准确输入）", es = "Nadie con ese apodo (escríbelo exacto)", ja = "そのニックネームはいません（正確に入力してください）"), fontSize = 12.sp, color = Ui.danger)
+                    }
+                    found.forEach { p ->
+                        PersonRow(p) {
+                            when {
+                                p.friend -> Text(tr("친구", "Friend", zh = "好友", es = "Amigo", ja = "友だち"), fontSize = 12.sp, color = Ui.accent, fontWeight = FontWeight.Bold)
+                                p.requested -> Pill(tr("요청됨", "Sent", zh = "已申请", es = "Enviada", ja = "申請済み"), enabled = false) {}
+                                else -> Pill(tr("+친구", "+Friend", zh = "+好友", es = "+Amigo", ja = "+友だち"), enabled = !ui.socialBusy, color = Ui.primary) { vm.addFriend(p) }
+                            }
+                        }
+                    }
+                }
+
+                // 받은 친구 요청
+                if (!social?.incoming.isNullOrEmpty()) {
+                    Spacer(Modifier.height(12.dp))
+                    Text(tr("📨 받은 친구 요청", "📨 Friend requests", zh = "📨 好友请求", es = "📨 Solicitudes", ja = "📨 友だち申請"), fontWeight = FontWeight.Bold, color = Ui.text)
+                    social!!.incoming.forEach { p ->
+                        PersonRow(p) {
+                            Pill(tr("수락", "Accept", zh = "接受", es = "Aceptar", ja = "承認"), enabled = !ui.socialBusy, color = online) { vm.respondFriend(p, true) }
+                            Pill(tr("거절", "Decline", zh = "拒绝", es = "Rechazar", ja = "拒否"), enabled = !ui.socialBusy, color = offline) { vm.respondFriend(p, false) }
+                        }
+                    }
+                }
+
+                // 친구 목록 (서버가 온라인 먼저 정렬)
+                Spacer(Modifier.height(12.dp))
+                val friends = social?.friends.orEmpty()
+                Text(
+                    tr("내 친구", "My friends", zh = "我的好友", es = "Mis amigos", ja = "友だち一覧") + "  🟢 ${friends.count { it.online }}",
+                    fontWeight = FontWeight.Bold, color = Ui.text,
+                )
+                if (friends.isEmpty()) {
+                    Text(
+                        tr("아직 친구가 없어요. 최근 대전 상대에게 +친구를 누르거나 닉네임으로 찾아보세요",
+                            "No friends yet. Tap +Friend on a recent opponent or search by nickname",
+                            zh = "还没有好友。在最近对手旁点 +好友，或按昵称查找", es = "Aún no tienes amigos. Toca +Amigo en un rival reciente o busca por apodo",
+                            ja = "まだ友だちがいません。最近の対戦相手の +友だち か、ニックネーム検索で追加しよう"),
+                        fontSize = 12.sp, color = Ui.text.copy(alpha = 0.6f),
+                    )
+                }
+                friends.forEach { p ->
+                    PersonRow(p) {
+                        Pill(battleLabel(), enabled = p.online) { onDismiss(); vm.challenge(p) }
+                        Text(
+                            "⋯", fontSize = 18.sp, color = Ui.text.copy(alpha = 0.6f),
+                            modifier = Modifier.clickable { removing = p }.padding(horizontal = 6.dp),
+                        )
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    tr("친구는 ${OnlineRepository.MAX_FRIENDS}명까지 · 🟢 온라인 친구에게만 대전을 신청할 수 있어요 (앱을 켜 둔 친구)",
+                        "Up to ${OnlineRepository.MAX_FRIENDS} friends · You can only challenge 🟢 online friends (app open)",
+                        zh = "最多 ${OnlineRepository.MAX_FRIENDS} 位好友 · 只能向 🟢 在线好友发起对战", es = "Hasta ${OnlineRepository.MAX_FRIENDS} amigos · Solo puedes retar a amigos 🟢 en línea",
+                        ja = "友だちは${OnlineRepository.MAX_FRIENDS}人まで · 🟢 オンラインの友だちにだけ対戦を申し込めます"),
+                    fontSize = 11.sp, color = Ui.text.copy(alpha = 0.55f), lineHeight = 15.sp,
+                )
+            }
+        }
+    }
+}
+
+/** ⚔️ 받은 대전 요청 팝업 (남은 시간이 지나면 저절로 사라짐) */
+@Composable
+fun ChallengePopup(c: IncomingChallenge, onAccept: () -> Unit, onDecline: () -> Unit) {
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(c.code) {
+        com.bubble.game.audio.Music.sfx(com.bubble.game.audio.Music.Sfx.MATCH)
+        while (true) { delay(500); now = System.currentTimeMillis() }
+    }
+    val left = ((c.expiresAt - now) / 1000).coerceAtLeast(0)
+    if (left <= 0) return
+    AlertDialog(
+        onDismissRequest = {},
+        title = { Text(tr("⚔️ 대전 요청!", "⚔️ Battle request!", zh = "⚔️ 对战请求！", es = "⚔️ ¡Desafío!", ja = "⚔️ 対戦の申し込み！"), fontWeight = FontWeight.Black) },
+        text = {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    tr("${c.fromName}님이 1:1 대전을 신청했어요", "${c.fromName} wants a 1:1 battle", zh = "${c.fromName} 向你发起 1:1 对战", es = "${c.fromName} te reta a un 1:1", ja = "${c.fromName}さんが1対1の対戦を申し込みました"),
+                    fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, color = Ui.text,
+                )
+                c.fromScore?.let { s ->
+                    Spacer(Modifier.height(6.dp))
+                    RankBadge(s)
+                }
+                Spacer(Modifier.height(8.dp))
+                Text("⏱ ${left}" + tr("초", "s", zh = "秒", ja = "秒"), color = if (left <= 10) Ui.danger else Ui.accent, fontWeight = FontWeight.Black, fontSize = 18.sp)
+                Text(
+                    tr("승리 +${OnlineRepository.FRIEND_WIN_POINTS} · 패배 -${OnlineRepository.FRIEND_LOSE_POINTS}", "Win +${OnlineRepository.FRIEND_WIN_POINTS} · Lose -${OnlineRepository.FRIEND_LOSE_POINTS}"),
+                    fontSize = 12.sp, color = Ui.text.copy(alpha = 0.6f),
+                )
+            }
+        },
+        confirmButton = {
+            Button(onClick = onAccept, shape = RoundedCornerShape(18.dp), colors = ButtonDefaults.buttonColors(containerColor = Ui.accent)) {
+                Text(tr("수락", "Accept", zh = "接受", es = "Aceptar", ja = "受ける"), fontWeight = FontWeight.Black)
+            }
+        },
+        dismissButton = {
+            OutlinedButton(onClick = onDecline, shape = RoundedCornerShape(18.dp)) {
+                Text(tr("거절", "Decline", zh = "拒绝", es = "Rechazar", ja = "断る"), color = Ui.text)
+            }
+        },
+    )
+}

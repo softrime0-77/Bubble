@@ -36,6 +36,17 @@ class MainActivity : ComponentActivity() {
         Music.onResume()
     }
 
+    // 👥 앱이 보이는 동안만 친구 목록에 온라인으로 표시
+    override fun onStart() {
+        super.onStart()
+        vm.setForeground(true)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        vm.setForeground(false)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()

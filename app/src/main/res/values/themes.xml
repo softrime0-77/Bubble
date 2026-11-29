@@ -4,4 +4,5 @@
     </style>
     <color name="bubble_bg">#FFFFE3F1</color>
     <color name="ic_bg">#FFFFD6EA</color>
+    <color name="push_accent">#FFFF7EB3</color>
 </resources>

@@ -573,7 +573,7 @@ private fun CardBody(p: RankedPlayer, me: Boolean, fx: FxCard, modifier: Modifie
         ) {
             CardTitle(p, fx)
             Spacer(Modifier.height(6.dp))
-            CardCritter(p, fx)
+            CardCritter(p, me, fx)
             Spacer(Modifier.height(6.dp))
             // 닉네임 전체 (잘리지 않게 줄바꿈)
             val name = (if (p.land) "🌈 " else "") + p.name + if (me) tr(" (나)", " (me)", zh = " (我)", es = " (yo)", fr = " (moi)", de = " (ich)", pt = " (eu)", ru = " (я)", ja = " (自分)") else ""
@@ -600,7 +600,7 @@ private fun CardBody(p: RankedPlayer, me: Boolean, fx: FxCard, modifier: Modifie
             )
             Spacer(Modifier.height(2.dp))
             Text(
-                "🐾 " + (p.look?.label ?: tr("기본 고양이", "Basic Cat", zh = "基础猫咪", es = "Gato básico", fr = "Chat de base", de = "Standardkatze", pt = "Gato básico", ru = "Обычный котик", ja = "ふつうのネコ")),
+                "🐾 " + (p.look?.label ?: if (me) tr("기본 햄스터", "Basic Hamster", zh = "基础仓鼠", es = "Hámster básico", fr = "Hamster de base", de = "Standardhamster", pt = "Hamster básico", ru = "Обычный хомяк", ja = "ふつうのハムスター") else tr("기본 고양이", "Basic Cat", zh = "基础猫咪", es = "Gato básico", fr = "Chat de base", de = "Standardkatze", pt = "Gato básico", ru = "Обычный котик", ja = "ふつうのネコ")),
                 fontSize = 13.sp, color = Ui.text.copy(alpha = 0.7f),
             )
             // 🌈 독립했는지 (땅을 샀으면 칭호, 아니면 아직 고양이 왕국)
@@ -688,7 +688,7 @@ private fun CardTitle(p: RankedPlayer, fx: FxCard) {
 
 /** 캐릭터: 뒤에서 빛나는 후광 · 주위를 도는 별빛 · 1위 왕관 */
 @Composable
-private fun CardCritter(p: RankedPlayer, fx: FxCard) {
+private fun CardCritter(p: RankedPlayer, me: Boolean, fx: FxCard) {
     val level = fx.level
     val first = p.position == 1
     val sz = if (first) 130.dp else if (level >= 1) 112.dp else 100.dp
@@ -713,7 +713,8 @@ private fun CardCritter(p: RankedPlayer, fx: FxCard) {
                 }
             }
         }
-        Critter(Side.CAT, Modifier.size(sz).offset(y = (fx.bob * 4).dp), skin = p.look, happy = true)
+        // 나는 늘 햄스터, 다른 사람은 고양이 (대전 화면과 같은 규칙)
+        Critter(if (me) Side.HAMSTER else Side.CAT, Modifier.size(sz).offset(y = (fx.bob * 4).dp), skin = p.look, happy = true)
         if (first) {
             Text("👑", fontSize = 40.sp, modifier = Modifier.align(Alignment.TopCenter).offset(y = (-6 + fx.bob * 3).dp).rotate(fx.bob * 8f))
         }

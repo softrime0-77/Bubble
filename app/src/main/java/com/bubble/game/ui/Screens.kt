@@ -672,7 +672,9 @@ zh = "与匿名玩家 1:1 对战 · 胜 +${OnlineRepository.WIN_POINTS} · 负 -
                 RankTabs(ui.weeklyTab, vm::selectRankTab)
                 Spacer(Modifier.height(8.dp))
                 if (ui.weeklyTab) {
-                    WeeklyRankingBody(ui.weekly, prof.uid) { cardOf = it }
+                    WeeklyRankingBody(ui.weekly, prof.uid, onCard = { cardOf = it }) {
+                        PushToggle(ui.pushOn, vm, autoAsk = prof.tutorialSeen && ui.welcome == null)
+                    }
                 } else {
                     Text(
                         tr("🏆 처음부터 모은 점수(계급 점수) 순위예요", "🏆 Ranked by total score (your rank points)",
@@ -858,6 +860,66 @@ private fun RankTabs(weekly: Boolean, onSelect: (Boolean) -> Unit) {
     }
 }
 
+/**
+ * 🔔 주간 랭킹 마감 알림 켜기/끄기. 안드로이드 13+는 알림 권한이 필요해서,
+ * 처음 한 번은 주간 탭을 볼 때 자동으로 물어보고([autoAsk]: 튜토리얼·환영 팝업이 끝난 뒤), 그다음은 이 줄을 눌러서.
+ * 권한을 두 번 거절해 창이 더 안 뜨면 폰 설정의 알림 화면을 엶.
+ */
+@Composable
+private fun PushToggle(on: Boolean, vm: AppViewModel, autoAsk: Boolean) {
+    val ctx = LocalContext.current
+    var manual by remember { mutableStateOf(false) }
+    val launcher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) vm.setPush(true)
+        else if (manual) runCatching {
+            ctx.startActivity(
+                android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, ctx.packageName),
+            )
+        }
+        manual = false
+    }
+    fun ask() {
+        if (android.os.Build.VERSION.SDK_INT >= 33 && !com.bubble.game.push.Push.hasPermission(ctx)) {
+            launcher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        } else vm.setPush(true)
+    }
+    LaunchedEffect(autoAsk) {
+        if (autoAsk && !com.bubble.game.push.Push.asked(ctx)) {
+            com.bubble.game.push.Push.markAsked(ctx)
+            if (com.bubble.game.push.Push.enabled(ctx) && !com.bubble.game.push.Push.hasPermission(ctx)) ask()
+        }
+    }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(Ui.primary.copy(alpha = 0.08f), RoundedCornerShape(14.dp))
+            .clickable { if (on) vm.setPush(false) else { manual = true; ask() } }
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            if (on) "🔔" else "🔕", fontSize = 18.sp,
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            tr("일요일 저녁 마감 전 알림", "Sunday reminder before it ends", zh = "周日截止前提醒", hi = "रविवार को खत्म होने से पहले याद", es = "Aviso el domingo antes del cierre", fr = "Rappel dimanche avant la fin", ar = "تذكير يوم الأحد قبل الانتهاء", de = "Sonntags-Erinnerung vor Ende", pt = "Lembrete no domingo antes do fim", ru = "Напоминание в воскресенье", ja = "日曜夜の締め切り前のお知らせ"),
+            fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Ui.text, modifier = Modifier.weight(1f),
+        )
+        Text(
+            if (on) tr("켜짐", "On", zh = "开", hi = "चालू", es = "Sí", fr = "Oui", ar = "تشغيل", de = "An", pt = "Lig.", ru = "Вкл", ja = "オン")
+            else tr("꺼짐", "Off", zh = "关", hi = "बंद", es = "No", fr = "Non", ar = "إيقاف", de = "Aus", pt = "Desl.", ru = "Выкл", ja = "オフ"),
+            fontSize = 13.sp, fontWeight = FontWeight.Black, color = Color.White,
+            modifier = Modifier
+                .background(if (on) Ui.primary else Ui.text.copy(alpha = 0.35f), RoundedCornerShape(50))
+                .padding(horizontal = 12.dp, vertical = 3.dp),
+        )
+    }
+}
+
 /** 남은 시간: "3일 4시간" / "5시간 12분" / "12분" */
 private fun leftText(ms: Long): String {
     val m = (ms / 60_000L).coerceAtLeast(0)
@@ -871,7 +933,7 @@ private fun leftText(ms: Long): String {
 
 /** 📅 주간 랭킹: 남은 시간 · 보상표 · 내 순위/예상 보상 · TOP 100 */
 @Composable
-private fun WeeklyRankingBody(w: WeeklyRanking?, myUid: String, onCard: (RankedPlayer) -> Unit) {
+private fun WeeklyRankingBody(w: WeeklyRanking?, myUid: String, onCard: (RankedPlayer) -> Unit, push: @Composable () -> Unit = {}) {
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { delay(30_000L); now = System.currentTimeMillis() } }
     Text(
@@ -945,7 +1007,9 @@ private fun WeeklyRankingBody(w: WeeklyRanking?, myUid: String, onCard: (RankedP
             )
         }
     }
-    Spacer(Modifier.height(8.dp))
+    Spacer(Modifier.height(6.dp))
+    push()
+    Spacer(Modifier.height(6.dp))
     if (w.rows.isEmpty()) {
         Text(tr("이번 주 첫 1위의 주인공이 되어 보세요! 🏆", "Be this week's first #1! 🏆", zh = "成为本周第一个第 1 名吧！🏆", es = "¡Sé el primer #1 de la semana! 🏆", fr = "Sois le premier #1 de la semaine ! 🏆", de = "Werde die erste Nr. 1 der Woche! 🏆", pt = "Seja o primeiro #1 da semana! 🏆", ru = "Станьте первым #1 недели! 🏆", ja = "今週最初の1位になろう！🏆"),
             fontSize = 13.sp, color = Ui.text.copy(alpha = 0.7f), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
@@ -1243,8 +1307,19 @@ private fun MatchingScreen(startedAt: Long, onCancel: () -> Unit) {
 internal fun bubbleFit(max: Dp, width: Dp, height: Dp): Dp =
     minOf(max, height - 28.dp, width / 2 - 12.dp).coerceAtLeast(72.dp)
 
+/** 대전 화면 글자 크기 상한: 휴대폰 글꼴을 크게 해 둬도 글자가 방울 자리를 다 차지하지 않게 */
+internal const val GAME_MAX_FONT_SCALE = 1.1f
+
 @Composable
 private fun GameScreen(vm: AppViewModel) {
+    val d = androidx.compose.ui.platform.LocalDensity.current
+    CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, minOf(d.fontScale, GAME_MAX_FONT_SCALE)),
+    ) { GameScreenBody(vm) }
+}
+
+@Composable
+private fun GameScreenBody(vm: AppViewModel) {
     val liveRaw by vm.game.collectAsState()
     // ⏱ 시계 햄스터(소모품)는 모습을 바꾸지 않음: 그림은 기본 햄스터, 시작 때 알림만
     val live = remember(liveRaw) { liveRaw.copy(mySkin = liveRaw.mySkin.shownSkin(), opponentSkin = liveRaw.opponentSkin.shownSkin()) }
@@ -1402,7 +1477,7 @@ private fun GameScreen(vm: AppViewModel) {
             }
             // 방울 크기는 남는 공간에 맞춤 (화면이 짧거나 안내가 두 줄이어도 아래 버튼이 잘리지 않게)
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-            val oppSize = bubbleFit(140.dp, maxWidth, maxHeight)
+            val oppSize = bubbleFit(160.dp, maxWidth, maxHeight)
             Row(horizontalArrangement = Arrangement.SpaceEvenly, modifier = Modifier.fillMaxWidth()) {
                 for (i in 0 until GameLogic.SET_COUNT) {
                     val target = sel != null && theirs[i] > 0
@@ -1429,7 +1504,7 @@ private fun GameScreen(vm: AppViewModel) {
             TurnTimer(g, now)
 
             BoxWithConstraints(Modifier.weight(1.07f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-            val mySize = bubbleFit(150.dp, maxWidth, maxHeight)
+            val mySize = bubbleFit(170.dp, maxWidth, maxHeight)
             Row(horizontalArrangement = Arrangement.SpaceEvenly, modifier = Modifier.fillMaxWidth()) {
                 for (i in 0 until GameLogic.SET_COUNT) {
                     val isSel = sel == i
@@ -1521,11 +1596,11 @@ zh = "✂️ 分裂 (${power / 2} + ${power / 2}) · 剩 ${splitsLeft} 次", hi 
                 ) {
                     Text(
                         tr(
-"💖 부활물약으로 ${GameLogic.setName(reviveTarget ?: 0)} 살리기 · 남은 ${g.board.revivesLeft(me)}개",
+"💖 ${GameLogic.setName(reviveTarget ?: 0)} 살리기 · 물약 ${g.board.revivesLeft(me)}개",
 "💖 Revive ${GameLogic.setName(reviveTarget ?: 0)} · ${g.board.revivesLeft(me)} left",
 zh = "💖 复活${GameLogic.setName(reviveTarget ?: 0)} · 剩 ${g.board.revivesLeft(me)} 瓶", hi = "💖 ${GameLogic.setName(reviveTarget ?: 0)} वापस लाएँ · ${g.board.revivesLeft(me)} बाकी", es = "💖 Revivir ${GameLogic.setName(reviveTarget ?: 0)} · quedan ${g.board.revivesLeft(me)}", fr = "💖 Ranimer ${GameLogic.setName(reviveTarget ?: 0)} · ${g.board.revivesLeft(me)} restantes", ar = "💖 إحياء ${GameLogic.setName(reviveTarget ?: 0)} · متبقٍ ${g.board.revivesLeft(me)}", de = "💖 ${GameLogic.setName(reviveTarget ?: 0)} wiederbeleben · noch ${g.board.revivesLeft(me)}", pt = "💖 Reviver ${GameLogic.setName(reviveTarget ?: 0)} · restam ${g.board.revivesLeft(me)}", ru = "💖 Оживить ${GameLogic.setName(reviveTarget ?: 0)} · осталось ${g.board.revivesLeft(me)}", ja = "💖 ${GameLogic.setName(reviveTarget ?: 0)}を復活 · 残り${g.board.revivesLeft(me)}個",
 ),
-                        fontWeight = FontWeight.Bold, fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -1533,13 +1608,16 @@ zh = "💖 复活${GameLogic.setName(reviveTarget ?: 0)} · 剩 ${g.board.revive
             g.notice?.let {
                 Text(it, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Ui.danger, textAlign = TextAlign.Center)
             }
+            // 최근 수 두 줄: 길면 말줄임 (아래 글이 늘어나 방울이 작아지지 않게)
             g.log.take(2).forEachIndexed { i, line ->
                 Text(
                     line,
-                    fontSize = if (i == 0) 16.sp else 14.sp,
+                    fontSize = if (i == 0) 15.sp else 13.sp,
                     fontWeight = if (i == 0) FontWeight.ExtraBold else FontWeight.SemiBold,
                     color = Ui.text.copy(alpha = if (i == 0) 1f else 0.55f),
                     textAlign = TextAlign.Center,
+                    maxLines = if (i == 0) 2 else 1,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 2.dp),
                 )
             }
@@ -3778,6 +3856,10 @@ private fun AdminDialog(vm: AppViewModel, onClose: () -> Unit) {
                         label = { Text("닉네임 (빈 칸 = 나)") })
                     Spacer(Modifier.width(6.dp))
                     TextButton(onClick = { vm.adminFind(query) { list -> found = list; searched = true; list.firstOrNull()?.let(::pick) } }) { Text("찾기") }
+                }
+                // 🔔 주간 랭킹 마감 알림을 지금 나에게만 보내 보기
+                OutlinedButton(onClick = { vm.adminTestPush(); onClose() }, modifier = Modifier.fillMaxWidth()) {
+                    Text("🔔 주간 랭킹 알림 테스트 (나에게)")
                 }
                 if (searched && found.isEmpty()) Text("찾는 사용자가 없어요", color = Ui.danger, fontSize = 13.sp)
                 found.forEach { u ->

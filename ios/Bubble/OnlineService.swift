@@ -385,6 +385,13 @@ final class OnlineService: ObservableObject {
         }
     }
 
+    /// 🛠 관리자: 🔔 주간 랭킹 알림을 지금 나에게만 보내 보기
+    func adminTestPush() async {
+        await shopAction("🔔 테스트 알림을 보냈어요. 몇 초 안에 와요") {
+            _ = try await call("testWeeklyPush")
+        }
+    }
+
     /// 🛠 관리자: 점수 · 💰 · 💖 를 넣은 값으로 바꿈
     func adminSet(_ u: AdminUser, score: Int, coins: Int, potions: Int) async {
         await shopAction("🛠 \(u.name) 수정 완료 (점수 \(score) · 💰 \(coins) · 💖 \(potions))") {
@@ -514,6 +521,11 @@ final class OnlineService: ObservableObject {
 
     private var leaderboardAt = Date.distantPast
     private var weeklyAt = Date.distantPast
+
+    /// 🔔 알림을 눌러 앱이 열림 → 로비의 📅 주간 랭킹 탭
+    func openWeekly() {
+        if weeklyTab { Task { await refreshLeaderboard(force: true) } } else { selectRankTab(weekly: true) }
+    }
 
     /// 로비 랭킹 탭 바꾸기 (📅 주간 / 🏆 누적). 바꾼 탭을 바로 새로고침
     func selectRankTab(weekly: Bool) {

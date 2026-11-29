@@ -4,6 +4,9 @@ import SwiftUI
 
 @main
 struct BubbleApp: App {
+    /// 🔔 APNs 기기 토큰 받기용
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+
     var body: some Scene {
         WindowGroup {
             RootView()
@@ -163,7 +166,11 @@ struct RootView: View {
         .onChange(of: online.uid) { id in
             // 로그인하면 결제 상품·밀린 결제 처리
             if id != nil { PointStore.shared.start() }
+            // 🔔 로그인하면 이 기기 알림 토큰을 서버에 알려줌
+            if id != nil { PushService.shared.sync() }
         }
+        // 🔔 알림 문구도 바꾼 언어로 오게
+        .onChange(of: lang.code) { _ in PushService.shared.sync() }
         // 친구 대전 링크: 로그인돼 있고 로비에 있으면 바로 대전방에 들어감
         .onChange(of: online.pendingBattle) { _ in joinPendingBattle() }
         .onChange(of: online.profile?.uid) { _ in joinPendingBattle() }
@@ -176,6 +183,8 @@ struct RootView: View {
             Music.shared.setActive(phase == .active)
             // 👥 앱이 보이는 동안만 친구 목록에 온라인으로 표시
             if phase == .active { online.setActive(true) } else if phase == .background { online.setActive(false) }
+            // 🔔 설정에서 알림 허용을 바꾸고 돌아왔을 수 있음
+            if phase == .active { Task { await PushService.shared.refreshState() } }
         }
         .onChange(of: screen.key) { key in
             // 게임이 아닌 화면은 로비 곡 (게임 곡은 GameView가 정함)

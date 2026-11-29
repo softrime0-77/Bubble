@@ -476,6 +476,14 @@ struct AdminSheet: View {
                         }
                     }
                 }
+                Section {
+                    Button("🔔 주간 랭킹 알림 테스트 (나에게)") {
+                        Task {
+                            await online.adminTestPush()
+                            onClose()
+                        }
+                    }
+                }
                 if let u = picked {
                     Section(header: Text("고칠 사람: \(u.name)"), footer: Text("넣은 값으로 바뀌어요 (0 ~ 1000만) · 기록이 남아요")) {
                         HStack { Text("점수"); TextField("0", text: $score).keyboardType(.numberPad).multilineTextAlignment(.trailing) }

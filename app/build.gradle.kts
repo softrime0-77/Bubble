@@ -28,8 +28,8 @@ android {
         applicationId = "com.softrime.bubble"
         minSdk = 24
         targetSdk = 36
-        versionCode = 41
-        versionName = "1.25.0"
+        versionCode = 43
+        versionName = "1.26.0"
 
         // 원스토어용 빌드(onestore)에서만 true: 구글 플레이 결제(포인트 충전·광고 제거)를 숨김
         buildConfigField("Boolean", "ONESTORE", "false")
@@ -108,6 +108,8 @@ dependencies {
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
     implementation("com.google.firebase:firebase-functions")
+    // 🔔 푸시 알림 (주간 랭킹 마감 전)
+    implementation("com.google.firebase:firebase-messaging")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.9.0")
     implementation("androidx.credentials:credentials:1.3.0")
     implementation("androidx.credentials:credentials-play-services-auth:1.3.0")

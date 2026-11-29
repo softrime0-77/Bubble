@@ -329,6 +329,11 @@ class OnlineRepository(context: Context) {
     }
 
     /** 🛠 관리자: 점수 · 💰 · 💖 를 넣은 값으로 바꿈 */
+    /** 🛠 관리자: 🔔 주간 랭킹 알림을 지금 나에게만 보내 보기 */
+    suspend fun testWeeklyPush() {
+        call("testWeeklyPush")
+    }
+
     suspend fun adminSet(uid: String, score: Int, coins: Int, potions: Int) {
         call("adminSetPoints", mapOf("uid" to uid, "score" to score, "coins" to coins, "potions" to potions))
     }

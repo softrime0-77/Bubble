@@ -612,7 +612,8 @@ struct PlayerCardView: View {
         let sz: CGFloat = first ? 130 : level >= 1 ? 112 : 100
         return ZStack(alignment: .top) {
             Canvas { ctx, size in drawCritterGlow(&ctx, size, time) }.frame(width: sz + 40, height: sz + 40)
-            Critter(side: .cat, skin: p.look, happy: true)
+            // 나는 늘 햄스터, 다른 사람은 고양이 (대전 화면과 같은 규칙)
+            Critter(side: me ? .hamster : .cat, skin: p.look, happy: true)
                 .frame(width: sz, height: sz).offset(y: 20 + bob * 4)
             if first {
                 Text("👑").font(.system(size: 40)).offset(y: -6 + bob * 3).rotationEffect(.degrees(Double(bob * 8)))
@@ -670,7 +671,7 @@ struct PlayerCardView: View {
             nameView(time)
             Text("\(flag(p.country)) \(countryName(p.country).isEmpty ? tr("알 수 없음", "Unknown", zh: "未知", es: "Desconocido", fr: "Inconnu", de: "Unbekannt", pt: "Desconhecido", ru: "Неизвестно", ja: "不明") : countryName(p.country))")
                 .font(.system(size: 15)).foregroundColor(UiColor.text.opacity(0.8))
-            Text("🐾 " + (p.look?.label ?? tr("기본 고양이", "Basic Cat", zh: "基础猫咪", es: "Gato básico", fr: "Chat de base", de: "Standardkatze", pt: "Gato básico", ru: "Обычный котик", ja: "ふつうのネコ")))
+            Text("🐾 " + (p.look?.label ?? (me ? tr("기본 햄스터", "Basic Hamster", zh: "基础仓鼠", es: "Hámster básico", fr: "Hamster de base", de: "Standardhamster", pt: "Hamster básico", ru: "Обычный хомяк", ja: "ふつうのハムスター") : tr("기본 고양이", "Basic Cat", zh: "基础猫咪", es: "Gato básico", fr: "Chat de base", de: "Standardkatze", pt: "Gato básico", ru: "Обычный котик", ja: "ふつうのネコ"))))
                 .font(.system(size: 13)).foregroundColor(UiColor.text.opacity(0.7))
             // 🌈 독립했는지 (땅을 샀으면 칭호, 아니면 아직 고양이 왕국)
             Group { if p.land { IndependentBadge() } else { NotIndependentBadge() } }.padding(.top, 2)
@@ -765,6 +766,8 @@ private func leftText(_ sec: TimeInterval) -> String {
 struct WeeklyRankingView: View {
     let w: WeeklyRanking?
     let myUid: String
+    /// 🔔 처음 한 번 알림 허용을 물어봐도 되는지 (튜토리얼·환영 팝업이 끝난 뒤)
+    var autoAskPush = false
     let onCard: (RankedPlayer) -> Void
 
     var body: some View {
@@ -795,6 +798,7 @@ struct WeeklyRankingView: View {
                 TimelineView(.periodic(from: .now, by: 30)) { tl in
                     summary(w, left: w.endsAt.timeIntervalSince(tl.date))
                 }
+                PushToggleRow(autoAsk: autoAskPush)
                 if w.rows.isEmpty {
                     Text(tr("이번 주 첫 1위의 주인공이 되어 보세요! 🏆", "Be this week's first #1! 🏆", zh: "成为本周第一个第 1 名吧！🏆", es: "¡Sé el primer #1 de la semana! 🏆", fr: "Sois le premier #1 de la semaine ! 🏆", de: "Werde die erste Nr. 1 der Woche! 🏆", pt: "Seja o primeiro #1 da semana! 🏆", ru: "Станьте первым #1 недели! 🏆", ja: "今週最初の1位になろう！🏆"))
                         .font(.system(size: 13)).foregroundColor(UiColor.text.opacity(0.7))

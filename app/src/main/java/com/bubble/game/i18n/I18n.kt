@@ -54,6 +54,8 @@ object Lang {
         runCatching {
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, code.name).apply()
         }
+        // 🔔 알림 문구도 바꾼 언어로 오게 서버에 다시 알려줌
+        com.bubble.game.push.Push.syncAsync(context)
     }
 
     /** [names]는 [Code] 순서(ko, en, zh, hi, es, fr, ar, de, pt, ru, ja)의 목록. 없으면 영어. */

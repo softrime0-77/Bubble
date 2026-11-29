@@ -177,6 +177,8 @@ data class LobbyUi(
     val weeklyTab: Boolean = true,
     /** 📅 주간 랭킹 (null이면 아직 못 불러옴) */
     val weekly: WeeklyRanking? = null,
+    /** 🔔 주간 랭킹 마감 알림을 받는 중 (켜 둠 + 알림 권한) */
+    val pushOn: Boolean = false,
     /** 👥 친구 · 받은 친구 요청 · 최근 대전 5판 (null이면 아직 못 불러옴) */
     val social: Social? = null,
     /** 친구 찾기 결과 (null이면 아직 안 찾음) */
@@ -260,6 +262,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         shopAction(tr("🛠 ${u.name} 수정 완료 (점수 $score · 💰 $coins · 💖 $potions)", "🛠 Updated ${u.name} (score $score · 💰 $coins · 💖 $potions)")) {
             repo.adminSet(u.uid, score, coins, potions)
         }
+
+    /** 🛠 관리자: 🔔 주간 랭킹 알림 테스트 (나에게만) */
+    fun adminTestPush() = shopAction(tr("🔔 테스트 알림을 보냈어요. 몇 초 안에 와요", "🔔 Test notification sent")) {
+        com.bubble.game.push.Push.sync(getApplication())
+        repo.testWeeklyPush()
+    }
 
     fun dismissWelcome() = _lobby.update { it.copy(welcome = null) }
 
@@ -558,6 +566,8 @@ zh = "你的账号已删除。感谢游玩 🐾", hi = "आपका खात�
                 // 서버가 응답하지 않아도 "접속 중"에 영원히 머물지 않게 30초 제한 (넘기면 오류 + 다시 시도)
                 kotlinx.coroutines.withTimeout(30_000) { repo.ensureProfile(country) }
                     ?.let { w -> _lobby.update { it.copy(welcome = w) } }
+                // 🔔 이 기기의 알림 토큰(또는 꺼짐)을 서버에 알려줌
+                refreshPush()
                 // 앱이 화면에 있는 동안 45초마다 접속 신호 (친구 목록의 🟢 온라인 표시 · 관리자 접속자 수)
                 launch {
                     while (isActive) {
@@ -632,6 +642,31 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
 
     private var leaderboardAt = 0L
     private var leaderboardJob: Job? = null
+
+    /** 🔔 알림 켜짐 상태를 다시 읽고 서버에 알려줌 (권한을 바꾸고 돌아왔을 때도) */
+    fun refreshPush() {
+        val app = getApplication<Application>()
+        _lobby.update { it.copy(pushOn = com.bubble.game.push.Push.active(app)) }
+        com.bubble.game.push.Push.syncAsync(app)
+    }
+
+    /** 🔔 알림 켜기/끄기 (켜기는 알림 권한이 있을 때만: 화면이 먼저 권한을 물어봄) */
+    fun setPush(on: Boolean) {
+        val app = getApplication<Application>()
+        com.bubble.game.push.Push.setEnabled(app, on)
+        _lobby.update { it.copy(pushOn = com.bubble.game.push.Push.active(app)) }
+    }
+
+    /** 화면에 보이는 🔔 상태만 다시 읽음 (서버 호출 없음) */
+    fun refreshPushState() {
+        val on = com.bubble.game.push.Push.active(getApplication())
+        if (_lobby.value.pushOn != on) refreshPush()
+    }
+
+    /** 🔔 알림을 눌러 앱이 열림 → 로비의 📅 주간 랭킹 탭 */
+    fun openWeekly() {
+        if (!_lobby.value.weeklyTab) selectRankTab(true) else refreshLeaderboard(force = true)
+    }
 
     /** 로비 랭킹 탭 바꾸기 (📅 주간 / 🏆 누적). 바꾼 탭을 바로 새로고침 */
     fun selectRankTab(weekly: Boolean) {

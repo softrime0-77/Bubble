@@ -766,6 +766,8 @@ private func leftText(_ sec: TimeInterval) -> String {
 struct WeeklyRankingView: View {
     let w: WeeklyRanking?
     let myUid: String
+    /// 🔔 처음 한 번 알림 허용을 물어봐도 되는지 (튜토리얼·환영 팝업이 끝난 뒤)
+    var autoAskPush = false
     let onCard: (RankedPlayer) -> Void
 
     var body: some View {
@@ -796,6 +798,7 @@ struct WeeklyRankingView: View {
                 TimelineView(.periodic(from: .now, by: 30)) { tl in
                     summary(w, left: w.endsAt.timeIntervalSince(tl.date))
                 }
+                PushToggleRow(autoAsk: autoAskPush)
                 if w.rows.isEmpty {
                     Text(tr("이번 주 첫 1위의 주인공이 되어 보세요! 🏆", "Be this week's first #1! 🏆", zh: "成为本周第一个第 1 名吧！🏆", es: "¡Sé el primer #1 de la semana! 🏆", fr: "Sois le premier #1 de la semaine ! 🏆", de: "Werde die erste Nr. 1 der Woche! 🏆", pt: "Seja o primeiro #1 da semana! 🏆", ru: "Станьте первым #1 недели! 🏆", ja: "今週最初の1位になろう！🏆"))
                         .font(.system(size: 13)).foregroundColor(UiColor.text.opacity(0.7))

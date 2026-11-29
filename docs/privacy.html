@@ -35,6 +35,7 @@
       <tr><td>대전 기록(수, 결과)</td><td>대전 진행, 승패·점수 판정, 부정행위 방지</td></tr>
       <tr><td>마지막 접속 시각</td><td>동시 접속자 수 집계 (개인을 식별해 공개하지 않음)</td></tr>
       <tr><td>추천 코드, 초대 관계</td><td>친구 추천 보상 지급</td></tr>
+      <tr><td>푸시 알림 토큰, 앱 언어 (알림을 켠 경우)</td><td>주간 랭킹 마감 전 알림 보내기 (앱의 🔔 버튼이나 폰 설정에서 끌 수 있고, 계정을 삭제하면 함께 지워짐)</td></tr>
       <tr><td>인앱 결제 주문 번호·영수증 토큰</td><td>결제 확인, 중복 지급 방지 (카드 정보는 Google이 처리하며 앱은 받지 않음)</td></tr>
       <tr><td>광고 ID, 기기·앱 정보, 비정상 종료·진단 정보, IP 주소로 추정한 대략적인 위치(광고 SDK가 수집)</td><td>광고 표시, 광고 성과 측정, 광고 사기 방지</td></tr>
     </table>
@@ -43,7 +44,7 @@
     <h2>2. 제3자 서비스</h2>
     <p>앱은 다음 Google 서비스를 사용하며, 각 서비스의 개인정보처리방침이 함께 적용됩니다.</p>
     <ul>
-      <li>Firebase Authentication, Cloud Firestore, Cloud Functions (로그인, 데이터 저장, 서버 처리)</li>
+      <li>Firebase Authentication, Cloud Firestore, Cloud Functions, Firebase Cloud Messaging (로그인, 데이터 저장, 서버 처리, 푸시 알림)</li>
       <li>Google AdMob (광고) — <a href="https://policies.google.com/technologies/partner-sites">Google의 파트너 사이트 데이터 사용 방식</a></li>
     </ul>
     <p>앱 운영자는 이용자의 정보를 판매하지 않습니다.</p>
@@ -78,6 +79,7 @@
       <tr><td>Match records (moves, results)</td><td>Running matches, deciding results and scores, preventing cheating</td></tr>
       <tr><td>Last-seen time</td><td>Counting how many players are online (never shown per person)</td></tr>
       <tr><td>Referral code and who invited you</td><td>Giving referral rewards</td></tr>
+      <tr><td>Push notification token and app language (if notifications are on)</td><td>Sending the reminder before the weekly ranking ends (turn it off with the 🔔 button in the App or in your phone settings; deleted with your account)</td></tr>
       <tr><td>In-app purchase order ID and receipt token</td><td>Verifying payments and preventing double grants (card details are handled by Google, never by the App)</td></tr>
       <tr><td>Advertising ID, device and app information, crash and diagnostic data, and approximate location estimated from your IP address (collected by the ads SDK)</td><td>Showing ads, measuring ad performance, preventing ad fraud</td></tr>
     </table>
@@ -86,7 +88,7 @@
     <h2>2. Third-party services</h2>
     <p>The App uses these Google services; their privacy policies also apply.</p>
     <ul>
-      <li>Firebase Authentication, Cloud Firestore, Cloud Functions (sign-in, storage, server logic)</li>
+      <li>Firebase Authentication, Cloud Firestore, Cloud Functions, Firebase Cloud Messaging (sign-in, storage, server logic, push notifications)</li>
       <li>Google AdMob (ads) — <a href="https://policies.google.com/technologies/partner-sites">How Google uses information from partner sites</a></li>
     </ul>
     <p>We do not sell your information.</p>

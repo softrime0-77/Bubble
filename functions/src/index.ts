@@ -18,6 +18,8 @@ import { AiLevel, chooseMove, isAiLevel } from "./ai";
 import { ANIMALS, BOOST_PRICE, cleanCountry, COSMETIC_SKINS, isCosmetic, isFreeSkin, lookSkin, DEFAULT_TURN_MS, POTION_PRICE, winPoints, rankBonus, revivesForGame, splitPayment, turnLimitAgainst, firstBuyBonus, LUCKY_SKIN, luckyRoll, isRankSkin, RANK_SKINS, PANDA_CHECKIN_BONUS, pandaEquipped, DRAGON_SKIN, dragonCoins, RABBIT_MAX_RIBBONS, RABBIT_SKIN, rabbitCoins, UNICORN_SKIN, unicornCoins, TUTORIAL_COINS, TUTORIAL_POTIONS, RANKED_MAX_REVIVES, BUNDLES, bundlePrice, RENAME_PRICE, cleanName, renameCost, adminValue, LAND_PRICE, landCheck } from "./catalog";
 import { CHECKIN_COINS, CHECKIN_POTION_DAY, MISSIONS, completesAll, dailyMissions, MISSION_ALL_BONUS, missionProgress, nextStreak, POTION_ADS_PER_DAY, potionAdsToday, weekEndsAt, weekKey, weeklyCoins } from "./rewards";
 import { onSchedule } from "firebase-functions/v2/scheduler";
+import { getMessaging } from "firebase-admin/messaging";
+import { cleanLang, pushMessage, pushPlan } from "./push";
 import { dayKey, friendDeltas, isRated, pairKey, roomJoinable, roomTtl, FRIEND_ROOM_TTL_MS } from "./friend";
 import { cleanDays, giftTargets, GIFT_POINTS, canChallenge, CHALLENGE_TTL_MS, cleanMap, cleanRecent, incomingOverflow, isOnline, isUid, MAX_FRIENDS, ONLINE_WINDOW_MS, pushRecent } from "./social";
 import { applyMove, Board, decodeMove, encodeMove, isLegal, MAX_SPLITS, opponent, Side, winner } from "./game";
@@ -950,8 +952,9 @@ export const deleteAccount = onCall(async (req) => {
   }
   await db.collection("queue").doc(uid).delete();
   await db.collection("presence").doc(uid).delete();
-  // 이번 주 📅 주간 랭킹에서도 빠짐
+  // 이번 주 📅 주간 랭킹에서도 빠짐 · 🔔 알림 토큰도 지움
   await weeklyRowRef(weekKey(Date.now()), uid).delete();
+  await db.collection("pushTokens").doc(uid).delete();
   // 👥 친구들 목록과 받은 요청에서 나를 지우고, 내 social 문서도 지움
   const social = await db.collection("social").doc(uid).get();
   const others = new Set([...Object.keys(cleanMap(social.get("friends"))), ...Object.keys(cleanMap(social.get("outgoing"))), ...Object.keys(cleanMap(social.get("incoming")))]);
@@ -1895,4 +1898,81 @@ export const weeklyRankingRewards = onSchedule({ schedule: "5 0 * * 1", timeZone
   batch.update(markRef, { status: "done", count });
   await batch.commit();
   logger.info("weekly rewards granted", { week, count });
+});
+
+// ======================= 🔔 푸시 알림 (주간 랭킹 마감 전) =======================
+
+/**
+ * 앱이 알림 토큰을 알려줌 (로그인할 때 · 토큰이 바뀔 때 · 알림 켜기/끄기).
+ * pushTokens/{uid}: 계정당 기기 하나 (마지막으로 알려준 기기). 서버 전용 (Firestore 규칙에 없음 → 앱은 못 읽음).
+ */
+export const registerPush = onCall({ invoker: "public" }, async (req) => {
+  const uid = requireUser(req);
+  const d = (req.data ?? {}) as { token?: unknown; lang?: unknown; platform?: unknown; enabled?: unknown };
+  const ref = db.collection("pushTokens").doc(uid);
+  if (d.enabled === false) {
+    await ref.set({ on: false, at: Date.now() }, { merge: true });
+    return { on: false };
+  }
+  const token = typeof d.token === "string" ? d.token.slice(0, 4096) : "";
+  if (!token) throw err("invalid-argument", "알림 토큰이 없어요", "Missing push token");
+  await ref.set({
+    token, on: true, lang: cleanLang(d.lang),
+    platform: d.platform === "ios" ? "ios" : "android", at: Date.now(),
+  });
+  return { on: true };
+});
+
+/**
+ * 매주 일요일 19시(한국 시간): 이번 주 대전한 사람에게 "📅 주간 랭킹 마감 5시간 전" 알림.
+ * 순위에 따라 문구가 다름 (1~3위 지키기 · 4~10위 → 3위 · 11~100위 → 10위 · 101~150위 → 100위 · 그 밖).
+ * 이번 주 한 판도 안 한 사람(주간 랭킹에 없는 사람)이나 알림을 끈 사람에게는 안 보냄. weeklyPush/{주}로 한 번만.
+ */
+export const weeklyEndingPush = onSchedule({ schedule: "0 19 * * 0", timeZone: "Asia/Seoul" }, async () => {
+  const week = weekKey(Date.now());
+  const markRef = db.collection("weeklyPush").doc(week);
+  try {
+    await markRef.create({ at: Date.now(), status: "running" });
+  } catch {
+    logger.info("weekly push already sent", { week });
+    return;
+  }
+  const rows = await db.collection("weekly").doc(week).collection("rows").orderBy("pts", "desc").select("pts").get();
+  const ids = rows.docs.map((d) => d.id);
+  const ranked = rows.docs.map((d) => (d.get("pts") as number | undefined) ?? 0);
+  const messages: { uid: string; msg: import("firebase-admin/messaging").TokenMessage }[] = [];
+  for (let start = 0; start < ids.length; start += 100) {
+    const chunk = ids.slice(start, start + 100);
+    const snaps = await db.getAll(...chunk.map((id) => db.collection("pushTokens").doc(id)));
+    snaps.forEach((t, k) => {
+      const token = t.get("token");
+      if (!t.exists || t.get("on") !== true || typeof token !== "string") return;
+      const m = pushMessage(cleanLang(t.get("lang")), pushPlan(ranked, start + k));
+      messages.push({
+        uid: chunk[k],
+        msg: {
+          token,
+          notification: { title: m.title, body: m.body },
+          data: { screen: "weekly" },
+          android: { priority: "high", notification: { channelId: "weekly" } },
+          apns: { payload: { aps: { sound: "default" } } },
+        },
+      });
+    });
+  }
+  let sent = 0;
+  let dropped = 0;
+  for (let start = 0; start < messages.length; start += 500) {
+    const chunk = messages.slice(start, start + 500);
+    const res = await getMessaging().sendEach(chunk.map((c) => c.msg));
+    sent += res.successCount;
+    // 앱을 지웠거나 토큰이 바뀐 기기는 지움
+    const dead = res.responses
+      .map((r, k) => (!r.success && ["messaging/registration-token-not-registered", "messaging/invalid-argument", "messaging/invalid-registration-token"].includes(r.error?.code ?? "") ? chunk[k].uid : null))
+      .filter((u): u is string => u !== null);
+    await Promise.all(dead.map((u) => db.collection("pushTokens").doc(u).delete()));
+    dropped += dead.length;
+  }
+  await markRef.update({ status: "done", players: ids.length, targets: messages.length, sent, dropped });
+  logger.info("weekly push sent", { week, players: ids.length, targets: messages.length, sent, dropped });
 });

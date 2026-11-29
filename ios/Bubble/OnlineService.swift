@@ -515,6 +515,11 @@ final class OnlineService: ObservableObject {
     private var leaderboardAt = Date.distantPast
     private var weeklyAt = Date.distantPast
 
+    /// 🔔 알림을 눌러 앱이 열림 → 로비의 📅 주간 랭킹 탭
+    func openWeekly() {
+        if weeklyTab { Task { await refreshLeaderboard(force: true) } } else { selectRankTab(weekly: true) }
+    }
+
     /// 로비 랭킹 탭 바꾸기 (📅 주간 / 🏆 누적). 바꾼 탭을 바로 새로고침
     func selectRankTab(weekly: Bool) {
         guard weeklyTab != weekly else { return }

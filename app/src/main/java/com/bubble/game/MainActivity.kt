@@ -23,6 +23,12 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         Invite.fromUri(intent.data)?.let(vm::receiveInvite)
         Invite.battleFromUri(intent.data)?.let(vm::receiveBattle)
+        openFromPush(intent)
+    }
+
+    /** 🔔 주간 랭킹 알림을 눌러서 열렸으면 📅 주간 탭 */
+    private fun openFromPush(intent: Intent?) {
+        if (intent?.getStringExtra(com.bubble.game.push.Push.EXTRA_SCREEN) == com.bubble.game.push.Push.SCREEN_WEEKLY) vm.openWeekly()
     }
 
     // 🎵 앱이 뒤로 가거나 전면 광고가 뜨면 음악을 멈춤
@@ -34,6 +40,8 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         Music.onResume()
+        // 설정에서 알림 권한을 바꾸고 돌아왔을 수 있음
+        vm.refreshPushState()
     }
 
     // 👥 앱이 보이는 동안만 친구 목록에 온라인으로 표시
@@ -58,6 +66,8 @@ class MainActivity : ComponentActivity() {
         // 친구 대전 링크로 열린 경우 (로그인되면 바로 대전방에 들어감)
         Invite.battleFromUri(intent?.data)?.let(vm::receiveBattle)
         Invite.checkInstallReferrer(this) { code -> runOnUiThread { vm.receiveInvite(code) } }
+        com.bubble.game.push.Push.ensureChannel(this)
+        openFromPush(intent)
         setContent {
             MaterialTheme(colorScheme = lightColorScheme(primary = Ui.primary, secondary = Ui.accent)) {
                 BubbleApp(vm)

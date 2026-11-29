@@ -207,7 +207,7 @@ struct LobbyView: View {
                     card {
                         RankTabsView(weekly: online.weeklyTab) { online.selectRankTab(weekly: $0) }
                         if online.weeklyTab {
-                            WeeklyRankingView(w: online.weekly, myUid: me.uid) { cardOf = $0 }
+                            WeeklyRankingView(w: online.weekly, myUid: me.uid, autoAskPush: me.tutorialSeen && online.welcome == nil) { cardOf = $0 }
                         } else {
                         Text(tr("🏆 처음부터 모은 점수(계급 점수) 순위예요", "🏆 Ranked by total score (your rank points)",
                                 zh: "🏆 按累计总分（段位分）排名", es: "🏆 Clasificación por puntuación total", fr: "🏆 Classement au score total",

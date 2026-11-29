@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -272,8 +273,12 @@ fun SetBubble(
             color = if (danger) Ui.danger else Ui.text,
             fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
+            // 한 줄로만 (방울보다 넓어도 줄바꿈해서 캐릭터를 가리지 않게)
+            maxLines = 1,
+            softWrap = false,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
+                .wrapContentWidth(unbounded = true)
                 .offset(y = 10.dp)
                 .alpha(if (mode == BubbleMode.DISABLED && !dead) 0.6f else 1f)
                 .background(Color.White.copy(alpha = 0.75f), RoundedCornerShape(50))

@@ -1243,8 +1243,19 @@ private fun MatchingScreen(startedAt: Long, onCancel: () -> Unit) {
 internal fun bubbleFit(max: Dp, width: Dp, height: Dp): Dp =
     minOf(max, height - 28.dp, width / 2 - 12.dp).coerceAtLeast(72.dp)
 
+/** 대전 화면 글자 크기 상한: 휴대폰 글꼴을 크게 해 둬도 글자가 방울 자리를 다 차지하지 않게 */
+internal const val GAME_MAX_FONT_SCALE = 1.1f
+
 @Composable
 private fun GameScreen(vm: AppViewModel) {
+    val d = androidx.compose.ui.platform.LocalDensity.current
+    CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, minOf(d.fontScale, GAME_MAX_FONT_SCALE)),
+    ) { GameScreenBody(vm) }
+}
+
+@Composable
+private fun GameScreenBody(vm: AppViewModel) {
     val liveRaw by vm.game.collectAsState()
     // ⏱ 시계 햄스터(소모품)는 모습을 바꾸지 않음: 그림은 기본 햄스터, 시작 때 알림만
     val live = remember(liveRaw) { liveRaw.copy(mySkin = liveRaw.mySkin.shownSkin(), opponentSkin = liveRaw.opponentSkin.shownSkin()) }
@@ -1402,7 +1413,7 @@ private fun GameScreen(vm: AppViewModel) {
             }
             // 방울 크기는 남는 공간에 맞춤 (화면이 짧거나 안내가 두 줄이어도 아래 버튼이 잘리지 않게)
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-            val oppSize = bubbleFit(140.dp, maxWidth, maxHeight)
+            val oppSize = bubbleFit(160.dp, maxWidth, maxHeight)
             Row(horizontalArrangement = Arrangement.SpaceEvenly, modifier = Modifier.fillMaxWidth()) {
                 for (i in 0 until GameLogic.SET_COUNT) {
                     val target = sel != null && theirs[i] > 0
@@ -1429,7 +1440,7 @@ private fun GameScreen(vm: AppViewModel) {
             TurnTimer(g, now)
 
             BoxWithConstraints(Modifier.weight(1.07f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-            val mySize = bubbleFit(150.dp, maxWidth, maxHeight)
+            val mySize = bubbleFit(170.dp, maxWidth, maxHeight)
             Row(horizontalArrangement = Arrangement.SpaceEvenly, modifier = Modifier.fillMaxWidth()) {
                 for (i in 0 until GameLogic.SET_COUNT) {
                     val isSel = sel == i
@@ -1521,11 +1532,11 @@ zh = "✂️ 分裂 (${power / 2} + ${power / 2}) · 剩 ${splitsLeft} 次", hi 
                 ) {
                     Text(
                         tr(
-"💖 부활물약으로 ${GameLogic.setName(reviveTarget ?: 0)} 살리기 · 남은 ${g.board.revivesLeft(me)}개",
+"💖 ${GameLogic.setName(reviveTarget ?: 0)} 살리기 · 물약 ${g.board.revivesLeft(me)}개",
 "💖 Revive ${GameLogic.setName(reviveTarget ?: 0)} · ${g.board.revivesLeft(me)} left",
 zh = "💖 复活${GameLogic.setName(reviveTarget ?: 0)} · 剩 ${g.board.revivesLeft(me)} 瓶", hi = "💖 ${GameLogic.setName(reviveTarget ?: 0)} वापस लाएँ · ${g.board.revivesLeft(me)} बाकी", es = "💖 Revivir ${GameLogic.setName(reviveTarget ?: 0)} · quedan ${g.board.revivesLeft(me)}", fr = "💖 Ranimer ${GameLogic.setName(reviveTarget ?: 0)} · ${g.board.revivesLeft(me)} restantes", ar = "💖 إحياء ${GameLogic.setName(reviveTarget ?: 0)} · متبقٍ ${g.board.revivesLeft(me)}", de = "💖 ${GameLogic.setName(reviveTarget ?: 0)} wiederbeleben · noch ${g.board.revivesLeft(me)}", pt = "💖 Reviver ${GameLogic.setName(reviveTarget ?: 0)} · restam ${g.board.revivesLeft(me)}", ru = "💖 Оживить ${GameLogic.setName(reviveTarget ?: 0)} · осталось ${g.board.revivesLeft(me)}", ja = "💖 ${GameLogic.setName(reviveTarget ?: 0)}を復活 · 残り${g.board.revivesLeft(me)}個",
 ),
-                        fontWeight = FontWeight.Bold, fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -1533,13 +1544,16 @@ zh = "💖 复活${GameLogic.setName(reviveTarget ?: 0)} · 剩 ${g.board.revive
             g.notice?.let {
                 Text(it, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Ui.danger, textAlign = TextAlign.Center)
             }
+            // 최근 수 두 줄: 길면 말줄임 (아래 글이 늘어나 방울이 작아지지 않게)
             g.log.take(2).forEachIndexed { i, line ->
                 Text(
                     line,
-                    fontSize = if (i == 0) 16.sp else 14.sp,
+                    fontSize = if (i == 0) 15.sp else 13.sp,
                     fontWeight = if (i == 0) FontWeight.ExtraBold else FontWeight.SemiBold,
                     color = Ui.text.copy(alpha = if (i == 0) 1f else 0.55f),
                     textAlign = TextAlign.Center,
+                    maxLines = if (i == 0) 2 else 1,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 2.dp),
                 )
             }

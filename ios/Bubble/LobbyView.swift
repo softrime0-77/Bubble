@@ -193,6 +193,7 @@ struct LobbyView: View {
                     }
                 }
 
+                if let p = online.profile, !p.starterPack { StarterPackCard() }
                 if let p = online.profile { DailyCard(profile: p) }
                 if let p = online.profile { InviteCard(profile: p) }
                 if let i = online.info {

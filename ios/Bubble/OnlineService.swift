@@ -72,6 +72,8 @@ struct Profile: Equatable {
     var weeklyReward: WeeklyReward? = nil
     /// 🌈 땅을 사서 독립했는지 ("독립 햄스터" 칭호, 랭킹 표시)
     var land = false
+    /// 🎁 스타터팩(×3 부스터 3개)을 받았는지
+    var starterPack = false
     var rank: Rank { Rank.of(score) }
     func animalCount(_ a: Animal) -> Int { animals[a] ?? 0 }
 }
@@ -612,6 +614,33 @@ final class OnlineService: ObservableObject {
         }
     }
 
+    /// 🎁 스타터팩 받기 (×3 부스터 3개, 구글 계정당 한 번)
+    func claimStarterPack() async {
+        var n = 0
+        await shopAction("") {
+            let r = try await call("claimStarterPack")
+            n = Self.int(r["boosts"]) ?? 0
+        }
+        guard error == nil else { return }
+        if n > 0 {
+            Music.shared.sfx(.buy)
+            show(tr("🎁 스타터팩 도착! 🚀 ×3 부스터 \(n)개가 켜졌어요. 랜덤 매칭에서 이기면 점수 3배!",
+                    "🎁 Starter pack! 🚀 \(n) ×3 boosters are on. Win a random match for triple points!",
+                    zh: "🎁 新手礼包到啦！🚀 ×3 加成 \(n) 个已开启，随机匹配获胜得 3 倍分数！",
+                    hi: "🎁 स्टार्टर पैक! 🚀 \(n) ×3 बूस्टर चालू। रैंडम मैच जीतो, तिगुने अंक!",
+                    es: "🎁 ¡Pack de inicio! 🚀 \(n) potenciadores ×3 activados. ¡Gana una partida aleatoria y triplica los puntos!",
+                    fr: "🎁 Pack de départ ! 🚀 \(n) boosts ×3 activés. Gagne un match aléatoire pour tripler tes points !",
+                    ar: "🎁 حزمة البداية! 🚀 تم تفعيل \(n) معززات ×3. اربح مباراة عشوائية لتحصل على 3 أضعاف النقاط!",
+                    de: "🎁 Starterpaket! 🚀 \(n) ×3-Booster aktiv. Gewinne ein Zufallsduell für dreifache Punkte!",
+                    pt: "🎁 Pacote inicial! 🚀 \(n) boosters ×3 ativados. Vença uma partida aleatória e triplique os pontos!",
+                    ru: "🎁 Стартовый набор! 🚀 \(n) бустеров ×3 включены. Победа в случайном бою — тройные очки!",
+                    ja: "🎁 スターターパック到着！🚀 ×3ブースター\(n)個がオン。ランダムマッチで勝つと点数3倍！"))
+        } else {
+            show(tr("🎁 이 계정은 이미 스타터팩을 받았어요", "🎁 This account already got its starter pack",
+                    zh: "🎁 此账号已领取过新手礼包", es: "🎁 Esta cuenta ya recibió su pack de inicio", ja: "🎁 このアカウントはスターターパックを受け取り済みです"))
+        }
+    }
+
     /// 미션 보상 받기 → 축하 팝업 ([label]은 팝업에 보여줄 미션 이름)
     /// 🎓 튜토리얼 끝(또는 건너뛰기). 처음 끝까지 했으면 💰 +20 · 💖 +1 (서버가 계정당 한 번)
     func finishTutorial(completed: Bool) async {
@@ -899,7 +928,8 @@ final class OnlineService: ObservableObject {
             weeklyReward: (d["weeklyReward"] as? [String: Any]).map { w in
                 WeeklyReward(week: w["week"] as? String ?? "", rank: int(w["rank"]) ?? 0, coins: int(w["coins"]) ?? 0, seen: w["seen"] as? Bool ?? false)
             },
-            land: d["land"] as? Bool ?? false
+            land: d["land"] as? Bool ?? false,
+            starterPack: d["starterPack"] as? Bool ?? false
         )
     }
 

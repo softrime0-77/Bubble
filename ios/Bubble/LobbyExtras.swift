@@ -285,6 +285,46 @@ struct RewardIntro: View {
 
 
 /// 로비: 📅 출석 체크(7일 주기) + 🎯 오늘의 미션 3개 (안드로이드 DailyCard와 같은 내용)
+/// 로비: 🎁 스타터팩 (×3 부스터 3개, 구글 계정당 한 번). 받으면 사라짐
+struct StarterPackCard: View {
+    @ObservedObject var online = OnlineService.shared
+
+    var body: some View {
+        HStack(spacing: 10) {
+            TimelineView(.animation) { tl in
+                let w = sin(tl.date.timeIntervalSinceReferenceDate * 2 * .pi / 1.4) * 6
+                Text("🎁").font(.system(size: 38)).rotationEffect(.degrees(w))
+            }
+            .frame(width: 48)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(tr("스타터팩 무료!", "Free starter pack!", zh: "免费新手礼包！", hi: "मुफ़्त स्टार्टर पैक!", es: "¡Pack de inicio gratis!", fr: "Pack de départ gratuit !", ar: "حزمة بداية مجانية!", de: "Gratis-Starterpaket!", pt: "Pacote inicial grátis!", ru: "Бесплатный стартовый набор!", ja: "スターターパック無料！"))
+                    .font(.system(size: 17, weight: .black)).foregroundColor(UiColor.text)
+                Text(tr("🚀 ×3 부스터 3개 · 랜덤 매칭에서 이기면 점수 3배 (계정당 한 번)", "🚀 3 × ×3 boosters · triple points on random-match wins (once per account)",
+                        zh: "🚀 ×3 加成 3 个 · 随机匹配获胜得 3 倍分（每个账号一次）", hi: "🚀 3 ×3 बूस्टर · रैंडम मैच जीत पर तिगुने अंक (एक खाते में एक बार)",
+                        es: "🚀 3 potenciadores ×3 · puntos triples al ganar partidas aleatorias (una vez por cuenta)", fr: "🚀 3 boosts ×3 · points triplés en match aléatoire (une fois par compte)",
+                        ar: "🚀 3 معززات ×3 · نقاط مضاعفة 3 مرات عند الفوز بالمباريات العشوائية (مرة لكل حساب)", de: "🚀 3 ×3-Booster · dreifache Punkte bei Zufallssiegen (einmal pro Konto)",
+                        pt: "🚀 3 boosters ×3 · pontos triplos ao vencer partidas aleatórias (uma vez por conta)", ru: "🚀 3 бустера ×3 · тройные очки за победы в случайных боях (один раз на аккаунт)",
+                        ja: "🚀 ×3ブースター3個 · ランダムマッチの勝利で点数3倍（アカウントごとに1回）"))
+                    .font(.system(size: 12)).foregroundColor(UiColor.text.opacity(0.8))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Button {
+                Task { await online.claimStarterPack() }
+            } label: {
+                Text(tr("받기", "Claim", zh: "领取", hi: "लें", es: "Recibir", fr: "Prendre", ar: "استلم", de: "Holen", pt: "Pegar", ru: "Забрать", ja: "受け取る"))
+                    .font(.system(size: 15, weight: .black)).foregroundColor(.white)
+                    .padding(.horizontal, 14).padding(.vertical, 9)
+                    .background(RoundedRectangle(cornerRadius: 14).fill(UiColor.primary))
+            }
+            .buttonStyle(.plain)
+            .disabled(online.busy)
+        }
+        .padding(16)
+        .background(RoundedRectangle(cornerRadius: 24).fill(LinearGradient(colors: [Color(hex: 0xFFE082), Color(hex: 0xFFB3D6), Color(hex: 0xC8B6FF)], startPoint: .leading, endPoint: .trailing)))
+    }
+}
+
 struct DailyCard: View {
     let profile: Profile
     @ObservedObject var online = OnlineService.shared

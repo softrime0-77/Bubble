@@ -105,6 +105,8 @@ data class Profile(
     val weeklyReward: WeeklyReward? = null,
     /** 🌈 땅을 사서 독립했는지 ("독립 햄스터" 칭호, 랭킹 깃발) */
     val land: Boolean = false,
+    /** 🎁 스타터팩(×3 부스터 3개)을 받았는지 */
+    val starterPack: Boolean = false,
 ) {
     val rank: Rank get() = Rank.of(score)
 
@@ -329,6 +331,10 @@ class OnlineRepository(context: Context) {
     }
 
     /** 🛠 관리자: 점수 · 💰 · 💖 를 넣은 값으로 바꿈 */
+    /** 🎁 스타터팩 받기 → 받은 부스터 수 (이미 받은 계정이면 0) */
+    suspend fun claimStarterPack(): Int =
+        (call("claimStarterPack")["boosts"] as? Number)?.toInt() ?: 0
+
     /** 🛠 관리자: 🔔 주간 랭킹 알림을 지금 나에게만 보내 보기 */
     suspend fun testWeeklyPush() {
         call("testWeeklyPush")
@@ -671,6 +677,7 @@ class OnlineRepository(context: Context) {
         potionAdDay = getString("potionAdDay"),
         potionAds = (getLong("potionAds") ?: 0).toInt(),
         land = getBoolean("land") ?: false,
+        starterPack = getBoolean("starterPack") ?: false,
         weeklyReward = (get("weeklyReward") as? Map<*, *>)?.let { w ->
             WeeklyReward(
                 week = w["week"] as? String ?: "",

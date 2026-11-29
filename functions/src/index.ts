@@ -2005,3 +2005,33 @@ export const testWeeklyPush = onCall({ invoker: "public" }, async (req) => {
   });
   return { title: m.title, body: m.body, platform: t.get("platform") ?? null };
 });
+
+// ======================= 🎁 스타터팩 =======================
+
+/** 🎁 스타터팩: ×3 부스터 개수 (앱 STARTER_BOOSTS와 같게) */
+const STARTER_BOOSTS = 3;
+
+/**
+ * 🎁 스타터팩 받기: ×3 부스터 3개 무료 (켜 둔 상태로). 구글 계정(이메일)당 딱 한 번.
+ * 탈퇴 후 재가입해도 다시 못 받게 starterPacks/{이메일 해시}로 기록 (서버 전용).
+ */
+export const claimStarterPack = onCall({ invoker: "public" }, async (req) => {
+  const uid = requireUser(req);
+  const email = req.auth?.token.email;
+  // 이메일이 없는 로그인(드묾)은 계정 ID로 한 번
+  const key = typeof email === "string" && email ? emailHash(email) : `uid-${uid}`;
+  const ref = db.collection("users").doc(uid);
+  const markRef = db.collection("starterPacks").doc(key);
+  return db.runTransaction(async (tx) => {
+    const [u, mark] = await Promise.all([tx.get(ref), tx.get(markRef)]);
+    if (!u.exists) throw err("failed-precondition", "프로필이 없어요", "Profile not found");
+    if (u.get("starterPack") === true || mark.exists) {
+      // 이미 받은 계정 (탈퇴 후 재가입 등): 버튼이 다시 안 뜨게 표시만 (오류를 던지면 이 기록도 안 남아서 돌려줌)
+      if (u.get("starterPack") !== true) tx.update(ref, { starterPack: true });
+      return { boosts: 0, already: true };
+    }
+    tx.set(markRef, { at: Date.now() });
+    tx.update(ref, { starterPack: true, boosts: FieldValue.increment(STARTER_BOOSTS), boostOn: true });
+    return { boosts: STARTER_BOOSTS };
+  });
+});

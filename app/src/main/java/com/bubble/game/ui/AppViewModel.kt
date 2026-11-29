@@ -1184,6 +1184,41 @@ zh = "无法连接服务器，本局为不计分练习", hi = "सर्वर �
 
     fun dismissCheckin() = _lobby.update { it.copy(checkin = null) }
 
+    /** 🎁 스타터팩 받기 (×3 부스터 3개, 구글 계정당 한 번) */
+    fun claimStarterPack() {
+        if (_lobby.value.shopBusy) return
+        _lobby.update { it.copy(shopBusy = true, error = null, info = null) }
+        viewModelScope.launch {
+            try {
+                val n = repo.claimStarterPack()
+                if (n > 0) com.bubble.game.audio.Music.sfx(com.bubble.game.audio.Music.Sfx.BUY)
+                _lobby.update {
+                    it.copy(
+                        shopBusy = false,
+                        info = if (n > 0) tr(
+                            "🎁 스타터팩 도착! 🚀 ×3 부스터 ${n}개가 켜졌어요. 랜덤 매칭에서 이기면 점수 3배!",
+                            "🎁 Starter pack! 🚀 $n ×3 boosters are on. Win a random match for triple points!",
+                            zh = "🎁 新手礼包到啦！🚀 ×3 加成 ${n} 个已开启，随机匹配获胜得 3 倍分数！",
+                            hi = "🎁 स्टार्टर पैक! 🚀 $n ×3 बूस्टर चालू। रैंडम मैच जीतो, तिगुने अंक!",
+                            es = "🎁 ¡Pack de inicio! 🚀 $n potenciadores ×3 activados. ¡Gana una partida aleatoria y triplica los puntos!",
+                            fr = "🎁 Pack de départ ! 🚀 $n boosts ×3 activés. Gagne un match aléatoire pour tripler tes points !",
+                            ar = "🎁 حزمة البداية! 🚀 تم تفعيل $n معززات ×3. اربح مباراة عشوائية لتحصل على 3 أضعاف النقاط!",
+                            de = "🎁 Starterpaket! 🚀 $n ×3-Booster aktiv. Gewinne ein Zufallsduell für dreifache Punkte!",
+                            pt = "🎁 Pacote inicial! 🚀 $n boosters ×3 ativados. Vença uma partida aleatória e triplique os pontos!",
+                            ru = "🎁 Стартовый набор! 🚀 $n бустеров ×3 включены. Победа в случайном бою — тройные очки!",
+                            ja = "🎁 スターターパック到着！🚀 ×3ブースター${n}個がオン。ランダムマッチで勝つと点数3倍！",
+                        ) else tr("🎁 이 계정은 이미 스타터팩을 받았어요", "🎁 This account already got its starter pack",
+                            zh = "🎁 此账号已领取过新手礼包", es = "🎁 Esta cuenta ya recibió su pack de inicio", ja = "🎁 このアカウントはスターターパックを受け取り済みです"),
+                    )
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _lobby.update { it.copy(shopBusy = false, error = e.message) }
+            }
+        }
+    }
+
     /** 미션 보상 받기 → 축하 팝업 ([label]은 팝업에 보여줄 미션 이름) */
     fun claimMission(id: String, label: String) {
         if (_lobby.value.shopBusy) return

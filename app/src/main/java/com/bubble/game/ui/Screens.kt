@@ -654,6 +654,7 @@ zh = "与匿名玩家 1:1 对战 · 胜 +${OnlineRepository.WIN_POINTS} · 负 -
                 )
             }
         }
+        ui.profile?.takeIf { !it.starterPack }?.let { StarterPackCard(vm, ui.shopBusy) }
         ui.profile?.let { p -> DailyCard(vm, p, ui.shopBusy) }
         ui.profile?.let { p -> InviteCard(vm, p, ui.shopBusy) }
         ui.info?.let {
@@ -2896,6 +2897,53 @@ private fun LanguageMenu() {
 }
 
 /** 친구 초대 카드: 내 추천 코드 공유 + 친구 코드 입력. */
+/** 로비: 🎁 스타터팩 (×3 부스터 3개, 구글 계정당 한 번). 받으면 사라짐 */
+@Composable
+private fun StarterPackCard(vm: AppViewModel, busy: Boolean) {
+    val t = rememberInfiniteTransition(label = "starter")
+    val wiggle by t.animateFloat(-6f, 6f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "wiggle")
+    Card(
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        shape = RoundedCornerShape(24.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+    ) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .background(Brush.horizontalGradient(listOf(Color(0xFFFFE082), Color(0xFFFFB3D6), Color(0xFFC8B6FF))), RoundedCornerShape(24.dp))
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("🎁", fontSize = 38.sp, modifier = Modifier.graphicsLayer { rotationZ = wiggle })
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    tr("스타터팩 무료!", "Free starter pack!", zh = "免费新手礼包！", hi = "मुफ़्त स्टार्टर पैक!", es = "¡Pack de inicio gratis!", fr = "Pack de départ gratuit !", ar = "حزمة بداية مجانية!", de = "Gratis-Starterpaket!", pt = "Pacote inicial grátis!", ru = "Бесплатный стартовый набор!", ja = "スターターパック無料！"),
+                    fontWeight = FontWeight.Black, fontSize = 17.sp, color = Ui.text,
+                )
+                Text(
+                    tr("🚀 ×3 부스터 3개 · 랜덤 매칭에서 이기면 점수 3배 (계정당 한 번)", "🚀 3 × ×3 boosters · triple points on random-match wins (once per account)",
+                        zh = "🚀 ×3 加成 3 个 · 随机匹配获胜得 3 倍分（每个账号一次）", hi = "🚀 3 ×3 बूस्टर · रैंडम मैच जीत पर तिगुने अंक (एक खाते में एक बार)",
+                        es = "🚀 3 potenciadores ×3 · puntos triples al ganar partidas aleatorias (una vez por cuenta)", fr = "🚀 3 boosts ×3 · points triplés en match aléatoire (une fois par compte)",
+                        ar = "🚀 3 معززات ×3 · نقاط مضاعفة 3 مرات عند الفوز بالمباريات العشوائية (مرة لكل حساب)", de = "🚀 3 ×3-Booster · dreifache Punkte bei Zufallssiegen (einmal pro Konto)",
+                        pt = "🚀 3 boosters ×3 · pontos triplos ao vencer partidas aleatórias (uma vez por conta)", ru = "🚀 3 бустера ×3 · тройные очки за победы в случайных боях (один раз на аккаунт)",
+                        ja = "🚀 ×3ブースター3個 · ランダムマッチの勝利で点数3倍（アカウントごとに1回）"),
+                    fontSize = 12.sp, color = Ui.text.copy(alpha = 0.8f), lineHeight = 16.sp,
+                )
+            }
+            Spacer(Modifier.width(8.dp))
+            Button(
+                onClick = vm::claimStarterPack,
+                enabled = !busy,
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Ui.primary),
+            ) {
+                Text(tr("받기", "Claim", zh = "领取", hi = "लें", es = "Recibir", fr = "Prendre", ar = "استلم", de = "Holen", pt = "Pegar", ru = "Забрать", ja = "受け取る"), fontWeight = FontWeight.Black)
+            }
+        }
+    }
+}
+
 /** 로비: 📅 출석 체크(7일 주기) + 🎯 오늘의 미션 3개 */
 @Composable
 private fun DailyCard(vm: AppViewModel, p: com.bubble.game.data.Profile, busy: Boolean) {

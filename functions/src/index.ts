@@ -1041,7 +1041,8 @@ const PACKAGE_NAME = "com.softrime.bubble";
 const APPLE_BUNDLE_ID = "com.softrime.bubble";
 /** Play Console에 만든 소모성 상품 ID → 지급 점수 */
 /** 결제로 받는 것은 "상점 포인트(coins)" — 상점 전용이라 점수·계급에는 들어가지 않음 */
-const PRODUCTS: Record<string, number> = { points_500: 500, points_1000: 1000, points_2000: 2000, points_5000: 5000 };
+// points_500은 판매 중단 (앱에서 뺌). 예전에 결제하고 아직 확인 안 된 영수증을 처리하려고 서버에는 남겨 둠
+const PRODUCTS: Record<string, number> = { points_500: 500, points_1000: 1000, points_2000: 2000, points_3000: 3000, points_5000: 5000 };
 /** 광고 제거 (한 번 사면 계속, 비소모성). 전면 광고만 안 나오고, 보고 싶을 때 보는 보상형 광고는 그대로 */
 const REMOVE_ADS = "remove_ads";
 

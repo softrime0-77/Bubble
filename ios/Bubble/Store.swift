@@ -14,7 +14,7 @@ final class PointStore: ObservableObject {
         let id: String
         let points: Int
     }
-    static let products = [Pack(id: "points_500", points: 500), Pack(id: "points_1000", points: 1000), Pack(id: "points_2000", points: 2000), Pack(id: "points_5000", points: 5000)]
+    static let products = [Pack(id: "points_1000", points: 1000), Pack(id: "points_2000", points: 2000), Pack(id: "points_3000", points: 3000), Pack(id: "points_5000", points: 5000)]
 
     /// 광고 제거 (비소모성: 한 번 사면 계속). App Store Connect에 "비소모품"으로 만듦
     static let removeAds = "remove_ads"

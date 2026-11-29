@@ -198,15 +198,15 @@ firebase deploy --only functions,firestore:rules
 1. Play Console → **수익 창출 설정**에서 판매자(결제) 프로필을 만듭니다.
 2. 결제 라이브러리가 들어간 AAB(v1.10.0 이상)를 테스트 트랙에 올립니다.
 3. Play Console → **수익 창출 → 제품 → 인앱 상품 → 상품 만들기**
-   - 상품 4개를 만듭니다 (ID는 정확히 이 이름):
-     | 상품 ID | 이름 예시 | 가격 |
-     |---|---|---|
-     | `points_500` | 포인트 500 | ₩500 |
-     | `points_1000` | 포인트 1000 | ₩1,000 |
-     | `points_2000` | 포인트 2000 | ₩2,000 |
-     | `points_5000` | 포인트 5000 | ₩5,000 |
+   - 상품 4개를 만듭니다 (ID는 정확히 이 이름). `points_500`은 판매 중단 (Play Console에서 **비활성화**, 서버는 예전 영수증용으로 남겨 둠):
+     | 상품 ID | 이름 예시 | 한국 | 미국 (다른 나라 기준) |
+     |---|---|---|---|
+     | `points_1000` | 포인트 1000 | ₩1,000 | $0.99 |
+     | `points_2000` | 포인트 2000 | ₩2,000 | $1.99 |
+     | `points_3000` | 포인트 3000 | ₩3,000 | $2.99 |
+     | `points_5000` | 포인트 5000 | ₩5,000 | $4.99 |
      | `remove_ads` | 광고 제거 | ₩4,900 (**한 번 사면 계속**: Play는 일반 인앱 상품으로 만들면 앱이 소모하지 않고 확인만 함) |
-   - 다른 나라 가격은 자동 환산 → 각각 **활성화**
+   - 다른 나라 가격: 미국 달러 가격을 기준으로 **자동 환산**(각 나라 화폐·끝자리 맞춤) → 각각 **활성화**
 4. [Google Cloud 콘솔](https://console.cloud.google.com/apis/library/androidpublisher.googleapis.com?project=bubble-422ef)에서 **Google Play Android Developer API** 사용 설정
 5. Play Console → **사용자 및 권한 → 새 사용자 초대**
    - 이메일: `92307501556-compute@developer.gserviceaccount.com` (Cloud Functions 서버 계정)
@@ -261,13 +261,13 @@ Firebase 설정은 저장소 Secrets의 `GOOGLE_SERVICE_INFO_PLIST`에서 CI가 
 1. **Apple 로그인 켜기**
    - [Apple Developer](https://developer.apple.com/account/resources/identifiers/list) → Identifiers → **+** → App IDs → 번들 ID `com.softrime.bubble` (Explicit) → **Sign In with Apple** 체크
    - Firebase 콘솔 → Authentication → 로그인 방법 → **Apple** 사용 설정 (아이폰 앱만 쓰면 서비스 ID·키 입력 없이 저장해도 됨)
-2. **결제 상품 만들기**: App Store Connect → 앱 → 인앱 구입 → **소모품** 4개 (ID는 정확히 이 이름)
-   | 상품 ID | 포인트 | 가격 예 |
-   |---|---|---|
-   | `points_500` | 500 | ₩500 단계 |
-   | `points_1000` | 1000 | ₩1,000 단계 |
-   | `points_2000` | 2000 | ₩2,000 단계 |
-   | `points_5000` | 5000 | ₩5,000 단계 |
+2. **결제 상품 만들기**: App Store Connect → 앱 → 인앱 구입 → **소모품** 4개 (ID는 정확히 이 이름). `points_500`은 판매 중단 (**판매 가능 여부** 끄기)
+   | 상품 ID | 포인트 | 기준 가격 (미국) | 한국 |
+   |---|---|---|---|
+   | `points_1000` | 1000 | $0.99 | ₩1,000 근처 단계 |
+   | `points_2000` | 2000 | $1.99 | ₩2,000 근처 단계 |
+   | `points_3000` | 3000 | $2.99 | ₩3,000 근처 단계 |
+   | `points_5000` | 5000 | $4.99 | ₩5,000 근처 단계 |
    | `remove_ads` | 광고 제거 | ₩4,900 단계 · **비소모품**으로 만듦 (상점에 "구매 복원" 버튼 있음) |
    서버(`verifyApplePurchase`)는 Apple 서명을 직접 확인하므로 별도 API 키가 필요 없습니다. 테스트는 App Store Connect의 **샌드박스 테스터** 계정으로 합니다.
 3. **광고**: AdMob에 iOS 앱을 추가하고, 전면 광고·보상형 전면 광고 단위를 만든 뒤

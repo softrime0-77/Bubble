@@ -141,6 +141,8 @@ data class WeeklyRanking(
     val myPts: Int,
     /** 지금 순위대로 끝나면 받을 💰 */
     val myCoins: Int,
+    /** 🏆 지난주 TOP 3 (보상 받은 사람만) */
+    val lastTop: List<RankRow> = emptyList(),
 )
 
 /** 친구 대전방 상태: 친구가 들어왔으면 gameId, 방이 끝났으면 expired (대전 요청을 거절당했으면 declined도) */
@@ -382,6 +384,7 @@ class OnlineRepository(context: Context) {
             myRank = (me?.get("rank") as? Number)?.toInt(),
             myPts = (me?.get("pts") as? Number)?.toInt() ?: 0,
             myCoins = (me?.get("coins") as? Number)?.toInt() ?: 0,
+            lastTop = (r["lastTop"] as? List<*>).orEmpty().mapNotNull { (it as? Map<*, *>)?.toRankRow() },
         )
     }
 

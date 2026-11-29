@@ -1842,9 +1842,12 @@ export const weeklyRanking = onCall({ invoker: "public" }, async (req) => {
   const now = Date.now();
   const week = weekKey(now);
   const rows = db.collection("weekly").doc(week).collection("rows");
-  const [top, mine] = await Promise.all([
+  // 🏆 지난주 TOP 3 (이번 주 목록 위에 보여줌)
+  const lastWeek = weekKey(now - 7 * 86_400_000);
+  const [top, mine, lastTop] = await Promise.all([
     rows.orderBy("pts", "desc").limit(100).get(),
     rows.doc(uid).get(),
+    db.collection("weekly").doc(lastWeek).collection("rows").orderBy("pts", "desc").limit(3).get(),
   ]);
   const row = (d: DocumentSnapshot, rank: number) => ({
     uid: d.id, rank, name: (d.get("name") as string | undefined) ?? "Player",
@@ -1862,7 +1865,11 @@ export const weeklyRanking = onCall({ invoker: "public" }, async (req) => {
     const rank = i >= 0 ? i + 1 : (await rows.where("pts", ">", pts).count().get()).data().count + 1;
     me = { rank, pts, coins: pts > 0 ? weeklyCoins(rank) : 0 };
   }
-  return { week, endsAt: weekEndsAt(now), rows: top.docs.map((d, i) => row(d, i + 1)), me };
+  return {
+    week, endsAt: weekEndsAt(now), rows: top.docs.map((d, i) => row(d, i + 1)), me,
+    // 보상 받은 사람만 (그 주 점수가 0보다 많아야 보상)
+    lastWeek, lastTop: lastTop.docs.map((d, i) => row(d, i + 1)).filter((r) => r.pts > 0),
+  };
 });
 
 /**

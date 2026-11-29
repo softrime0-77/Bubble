@@ -783,18 +783,19 @@ struct WeeklyRankingView: View {
                     ja: "今週（韓国時間の月曜0時から）対戦で得た点数の順位。毎週0点から再スタート！"))
                 .font(.system(size: 12)).foregroundColor(UiColor.text.opacity(0.8))
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Text(tr("🎁 월요일 0시 보상 · 1위 💰1000 · 2위 700 · 3위 500 · 4~10위 300 · 11~100위 100",
-                    "🎁 Monday 00:00 rewards · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
-                    zh: "🎁 周一 0 点奖励 · 第1名 💰1000 · 第2名 700 · 第3名 500 · 4–10名 300 · 11–100名 100",
-                    es: "🎁 Premios el lunes 00:00 · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
-                    fr: "🎁 Récompenses lundi 00h · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
-                    de: "🎁 Belohnung Montag 0 Uhr · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
-                    pt: "🎁 Prêmios segunda 00h · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
-                    ru: "🎁 Награды в пн 00:00 · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
-                    ja: "🎁 月曜0時に報酬 · 1位💰1000 · 2位700 · 3位500 · 4〜10位300 · 11〜100位100"))
+            Text(tr("🎁 보상은 월요일 0시 5분에 들어와요 · 1위 💰1000 · 2위 700 · 3위 500 · 4~10위 300 · 11~100위 100",
+                    "🎁 Rewards arrive Monday 00:05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
+                    zh: "🎁 奖励在周一 0:05（韩国时间）发放 · 第1名 💰1000 · 第2名 700 · 第3名 500 · 4–10名 300 · 11–100名 100",
+                    es: "🎁 Los premios llegan el lunes 00:05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
+                    fr: "🎁 Récompenses lundi 00h05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
+                    de: "🎁 Belohnung Montag 0:05 Uhr (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
+                    pt: "🎁 Prêmios chegam segunda 00h05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
+                    ru: "🎁 Награды в пн в 00:05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
+                    ja: "🎁 報酬は月曜0時5分に届くよ · 1位💰1000 · 2位700 · 3位500 · 4〜10位300 · 11〜100位100"))
                 .font(.system(size: 11)).foregroundColor(UiColor.text.opacity(0.7))
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let w {
+                if !w.lastTop.isEmpty { LastWeekPodium(top: w.lastTop, myUid: myUid) }
                 TimelineView(.periodic(from: .now, by: 30)) { tl in
                     summary(w, left: w.endsAt.timeIntervalSince(tl.date))
                 }
@@ -818,8 +819,8 @@ struct WeeklyRankingView: View {
     private func summary(_ w: WeeklyRanking, left: TimeInterval) -> some View {
         let lt = leftText(left)
         return VStack(alignment: .leading, spacing: 2) {
-            Text(tr("⏳ 보상까지 \(lt) 남음", "⏳ Rewards in \(lt)", zh: "⏳ 距离发奖还有 \(lt)", es: "⏳ Premios en \(lt)", fr: "⏳ Récompenses dans \(lt)",
-                    de: "⏳ Belohnung in \(lt)", pt: "⏳ Prêmios em \(lt)", ru: "⏳ Награды через \(lt)", ja: "⏳ 報酬まであと\(lt)"))
+            Text(tr("⏳ 마감까지 \(lt) 남음", "⏳ Ends in \(lt)", zh: "⏳ 距离截止还有 \(lt)", es: "⏳ Termina en \(lt)", fr: "⏳ Fin dans \(lt)",
+                    de: "⏳ Endet in \(lt)", pt: "⏳ Termina em \(lt)", ru: "⏳ До конца \(lt)", ja: "⏳ 締め切りまであと\(lt)"))
                 .font(.system(size: 14, weight: .black)).foregroundColor(Color(hex: 0x8A5A00))
             if let r = w.myRank {
                 let p = weekPtsText(w.myPts)
@@ -845,5 +846,42 @@ struct WeeklyRankingView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 12).padding(.vertical, 10)
         .background(RoundedRectangle(cornerRadius: 16).fill(LinearGradient(colors: [Color(hex: 0xFFF3C4), Color(hex: 0xFFE1F0)], startPoint: .leading, endPoint: .trailing)))
+    }
+}
+
+/// 🏆 지난주 TOP 3: 2위 · 1위 · 3위 단상 (이름 · 그 주 점수 · 받은 💰)
+struct LastWeekPodium: View {
+    let top: [RankRow]
+    let myUid: String
+
+    var body: some View {
+        VStack(spacing: 6) {
+            Text(tr("🏆 지난주 TOP 3", "🏆 Last week's TOP 3", zh: "🏆 上周 TOP 3", hi: "🏆 पिछले हफ़्ते के TOP 3", es: "🏆 TOP 3 de la semana pasada", fr: "🏆 TOP 3 de la semaine dernière", ar: "🏆 أفضل 3 الأسبوع الماضي", de: "🏆 TOP 3 der letzten Woche", pt: "🏆 TOP 3 da semana passada", ru: "🏆 ТОП-3 прошлой недели", ja: "🏆 先週のTOP3"))
+                .font(.system(size: 14, weight: .black)).foregroundColor(Color(hex: 0x8A5A00))
+            HStack(alignment: .bottom, spacing: 0) {
+                // 가운데가 1위 (2위 · 1위 · 3위)
+                ForEach([1, 0, 2], id: \.self) { i in
+                    VStack(spacing: 1) {
+                        if i < top.count {
+                            let r = top[i]
+                            Text(["🥇", "🥈", "🥉"][i]).font(.system(size: i == 0 ? 30 : 24))
+                            Text((r.land ? "🌈 " : "") + r.name + (r.uid == myUid ? tr(" (나)", " (me)", zh: " (我)", ja: " (自分)") : ""))
+                                .font(.system(size: i == 0 ? 14 : 13, weight: .black)).foregroundColor(UiColor.text).lineLimit(1)
+                            Text(weekPtsText(r.weekPts ?? 0)).font(.system(size: 12, weight: .bold)).foregroundColor(UiColor.accent)
+                            Text("💰\([1000, 700, 500][i])").font(.system(size: 11)).foregroundColor(UiColor.text.opacity(0.6))
+                            // 단상
+                            RoundedRectangle(cornerRadius: 6)
+                                .fill([Color(hex: 0xFFD54F), Color(hex: 0xCFD8DC), Color(hex: 0xFFB27A)][i])
+                                .frame(height: i == 0 ? 22 : i == 1 ? 14 : 8)
+                                .padding(.horizontal, 10).padding(.top, 4)
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
+        }
+        .padding(.horizontal, 8).padding(.vertical, 10)
+        .frame(maxWidth: .infinity)
+        .background(RoundedRectangle(cornerRadius: 16).fill(LinearGradient(colors: [Color(hex: 0xFFF8E1), Color(hex: 0xFFEEF6)], startPoint: .top, endPoint: .bottom)))
     }
 }

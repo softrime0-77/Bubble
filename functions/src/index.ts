@@ -1976,3 +1976,31 @@ export const weeklyEndingPush = onSchedule({ schedule: "0 19 * * 0", timeZone: "
   await markRef.update({ status: "done", players: ids.length, targets: messages.length, sent, dropped });
   logger.info("weekly push sent", { week, players: ids.length, targets: messages.length, sent, dropped });
 });
+
+/**
+ * 🛠 관리자: 🔔 주간 랭킹 마감 알림을 지금 나에게만 보내 보기 (지금 내 주간 순위로 만든 문구, 앞에 [테스트]).
+ * 알림을 켜 둔 기기(pushTokens/{uid})가 있어야 함.
+ */
+export const testWeeklyPush = onCall({ invoker: "public" }, async (req) => {
+  const uid = requireUser(req);
+  if (!isAdmin(req)) throw err("permission-denied", "관리자만 쓸 수 있어요", "Admins only");
+  const t = await db.collection("pushTokens").doc(uid).get();
+  const token = t.get("token");
+  if (!t.exists || typeof token !== "string") throw err("failed-precondition", "이 계정에 알림 토큰이 없어요. 새 앱에서 🔔 알림을 켜 주세요", "No push token for this account");
+  if (t.get("on") !== true) throw err("failed-precondition", "🔔 알림이 꺼져 있어요. 주간 탭에서 켜 주세요", "Push is turned off");
+  const week = weekKey(Date.now());
+  const rows = await db.collection("weekly").doc(week).collection("rows").orderBy("pts", "desc").select("pts").get();
+  const i = rows.docs.findIndex((d) => d.id === uid);
+  const ranked = rows.docs.map((d) => (d.get("pts") as number | undefined) ?? 0);
+  const plan = i >= 0 ? pushPlan(ranked, i) : pushPlan([0], 0);
+  const hours = Math.max(1, Math.round((weekEndsAt(Date.now()) - Date.now()) / 3_600_000));
+  const m = pushMessage(cleanLang(t.get("lang")), plan, hours);
+  await getMessaging().send({
+    token,
+    notification: { title: `[테스트] ${m.title}`, body: m.body },
+    data: { screen: "weekly" },
+    android: { priority: "high", notification: { channelId: "weekly" } },
+    apns: { payload: { aps: { sound: "default" } } },
+  });
+  return { title: m.title, body: m.body, platform: t.get("platform") ?? null };
+});

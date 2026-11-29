@@ -385,6 +385,13 @@ final class OnlineService: ObservableObject {
         }
     }
 
+    /// 🛠 관리자: 🔔 주간 랭킹 알림을 지금 나에게만 보내 보기
+    func adminTestPush() async {
+        await shopAction("🔔 테스트 알림을 보냈어요. 몇 초 안에 와요") {
+            _ = try await call("testWeeklyPush")
+        }
+    }
+
     /// 🛠 관리자: 점수 · 💰 · 💖 를 넣은 값으로 바꿈
     func adminSet(_ u: AdminUser, score: Int, coins: Int, potions: Int) async {
         await shopAction("🛠 \(u.name) 수정 완료 (점수 \(score) · 💰 \(coins) · 💖 \(potions))") {

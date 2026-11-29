@@ -3857,6 +3857,10 @@ private fun AdminDialog(vm: AppViewModel, onClose: () -> Unit) {
                     Spacer(Modifier.width(6.dp))
                     TextButton(onClick = { vm.adminFind(query) { list -> found = list; searched = true; list.firstOrNull()?.let(::pick) } }) { Text("찾기") }
                 }
+                // 🔔 주간 랭킹 마감 알림을 지금 나에게만 보내 보기
+                OutlinedButton(onClick = { vm.adminTestPush(); onClose() }, modifier = Modifier.fillMaxWidth()) {
+                    Text("🔔 주간 랭킹 알림 테스트 (나에게)")
+                }
                 if (searched && found.isEmpty()) Text("찾는 사용자가 없어요", color = Ui.danger, fontSize = 13.sp)
                 found.forEach { u ->
                     Text(

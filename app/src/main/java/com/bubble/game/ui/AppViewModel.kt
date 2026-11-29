@@ -263,6 +263,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             repo.adminSet(u.uid, score, coins, potions)
         }
 
+    /** 🛠 관리자: 🔔 주간 랭킹 알림 테스트 (나에게만) */
+    fun adminTestPush() = shopAction(tr("🔔 테스트 알림을 보냈어요. 몇 초 안에 와요", "🔔 Test notification sent")) {
+        com.bubble.game.push.Push.sync(getApplication())
+        repo.testWeeklyPush()
+    }
+
     fun dismissWelcome() = _lobby.update { it.copy(welcome = null) }
 
     // ---------- 인앱 결제 ----------

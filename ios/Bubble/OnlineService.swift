@@ -96,6 +96,8 @@ struct WeeklyRanking: Equatable {
     var myPts: Int
     /// 지금 순위대로 끝나면 받을 💰
     var myCoins: Int
+    /// 🏆 지난주 TOP 3 (보상 받은 사람만)
+    var lastTop: [RankRow] = []
 }
 
 /// 랭킹 한 줄 (내 주변 순위 · 주간 랭킹)
@@ -548,7 +550,8 @@ final class OnlineService: ObservableObject {
             rows: ((r["rows"] as? [[String: Any]]) ?? []).compactMap(Self.rankRow(from:)),
             myRank: me.flatMap { Self.int($0["rank"]) },
             myPts: me.flatMap { Self.int($0["pts"]) } ?? 0,
-            myCoins: me.flatMap { Self.int($0["coins"]) } ?? 0)
+            myCoins: me.flatMap { Self.int($0["coins"]) } ?? 0,
+            lastTop: ((r["lastTop"] as? [[String: Any]]) ?? []).compactMap(Self.rankRow(from:)))
     }
 
     private static func rankRow(from d: [String: Any]) -> RankRow? {

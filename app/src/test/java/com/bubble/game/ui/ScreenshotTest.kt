@@ -231,6 +231,9 @@ class ScreenshotTest {
                             listOf(7300, 5200, 2600, 1215, 1100, 980)[i], "KR", wins = pts / 30, losses = i, weekPts = pts)
                     },
                     myRank = 4, myPts = 150, myCoins = 300,
+                    lastTop = listOf(380 to "루비햄찌", 260 to "말랑고양이42", 190 to "금빛냥").mapIndexed { i, (pts, n) ->
+                        com.bubble.game.data.RankRow(if (i == 1) me.uid else "l$i", i + 1, n, 2000, "KR", weekPts = pts)
+                    },
                 ),
             )
         }

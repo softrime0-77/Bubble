@@ -921,6 +921,46 @@ private fun PushToggle(on: Boolean, vm: AppViewModel, autoAsk: Boolean) {
     }
 }
 
+/** 🏆 지난주 TOP 3: 2위 · 1위 · 3위 단상 (이름 · 그 주 점수 · 받은 💰) */
+@Composable
+private fun LastWeekPodium(top: List<com.bubble.game.data.RankRow>, myUid: String) {
+    Column(
+        Modifier.fillMaxWidth()
+            .background(Brush.verticalGradient(listOf(Color(0xFFFFF8E1), Color(0xFFFFEEF6))), RoundedCornerShape(16.dp))
+            .padding(horizontal = 8.dp, vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            tr("🏆 지난주 TOP 3", "🏆 Last week's TOP 3", zh = "🏆 上周 TOP 3", hi = "🏆 पिछले हफ़्ते के TOP 3", es = "🏆 TOP 3 de la semana pasada", fr = "🏆 TOP 3 de la semaine dernière", ar = "🏆 أفضل 3 الأسبوع الماضي", de = "🏆 TOP 3 der letzten Woche", pt = "🏆 TOP 3 da semana passada", ru = "🏆 ТОП-3 прошлой недели", ja = "🏆 先週のTOP3"),
+            fontWeight = FontWeight.Black, fontSize = 14.sp, color = Color(0xFF8A5A00),
+        )
+        Spacer(Modifier.height(6.dp))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+            // 가운데가 1위 (2위 · 1위 · 3위)
+            listOf(1, 0, 2).forEach { i ->
+                val r = top.getOrNull(i)
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (r != null) {
+                        Text(listOf("🥇", "🥈", "🥉")[i], fontSize = if (i == 0) 30.sp else 24.sp)
+                        Text(
+                            (if (r.land) "🌈 " else "") + r.name + if (r.uid == myUid) tr(" (나)", " (me)", zh = " (我)", ja = " (自分)") else "",
+                            fontWeight = FontWeight.Black, fontSize = if (i == 0) 14.sp else 13.sp, color = Ui.text,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+                        )
+                        Text(weekPtsText(r.weekPts ?: 0), fontSize = 12.sp, color = Ui.accent, fontWeight = FontWeight.Bold)
+                        Text("💰${listOf(1000, 700, 500)[i]}", fontSize = 11.sp, color = Ui.text.copy(alpha = 0.6f))
+                        // 단상
+                        Box(
+                            Modifier.padding(top = 4.dp).fillMaxWidth(0.8f).height(if (i == 0) 22.dp else if (i == 1) 14.dp else 8.dp)
+                                .background(listOf(Color(0xFFFFD54F), Color(0xFFCFD8DC), Color(0xFFFFB27A))[i], RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp)),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
 /** 남은 시간: "3일 4시간" / "5시간 12분" / "12분" */
 private fun leftText(ms: Long): String {
     val m = (ms / 60_000L).coerceAtLeast(0)
@@ -951,15 +991,15 @@ private fun WeeklyRankingBody(w: WeeklyRanking?, myUid: String, onCard: (RankedP
     )
     Spacer(Modifier.height(4.dp))
     Text(
-        tr("🎁 월요일 0시 보상 · 1위 💰1000 · 2위 700 · 3위 500 · 4~10위 300 · 11~100위 100",
-            "🎁 Monday 00:00 rewards · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
-            zh = "🎁 周一 0 点奖励 · 第1名 💰1000 · 第2名 700 · 第3名 500 · 4–10名 300 · 11–100名 100",
-            es = "🎁 Premios el lunes 00:00 · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
-            fr = "🎁 Récompenses lundi 00h · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
-            de = "🎁 Belohnung Montag 0 Uhr · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
-            pt = "🎁 Prêmios segunda 00h · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
-            ru = "🎁 Награды в пн 00:00 · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
-            ja = "🎁 月曜0時に報酬 · 1位💰1000 · 2位700 · 3位500 · 4〜10位300 · 11〜100位100"),
+        tr("🎁 보상은 월요일 0시 5분에 들어와요 · 1위 💰1000 · 2위 700 · 3위 500 · 4~10위 300 · 11~100위 100",
+            "🎁 Rewards arrive Monday 00:05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
+            zh = "🎁 奖励在周一 0:05（韩国时间）发放 · 第1名 💰1000 · 第2名 700 · 第3名 500 · 4–10名 300 · 11–100名 100",
+            es = "🎁 Los premios llegan el lunes 00:05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
+            fr = "🎁 Récompenses lundi 00h05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
+            de = "🎁 Belohnung Montag 0:05 Uhr (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
+            pt = "🎁 Prêmios chegam segunda 00h05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
+            ru = "🎁 Награды в пн в 00:05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
+            ja = "🎁 報酬は月曜0時5分に届くよ · 1位💰1000 · 2位700 · 3位500 · 4〜10位300 · 11〜100位100"),
         fontSize = 11.sp, color = Ui.text.copy(alpha = 0.7f), lineHeight = 15.sp,
     )
     if (w == null) {
@@ -967,6 +1007,11 @@ private fun WeeklyRankingBody(w: WeeklyRanking?, myUid: String, onCard: (RankedP
         Text(tr("불러오는 중…", "Loading…", zh = "加载中…", es = "Cargando…", fr = "Chargement…", de = "Lädt…", pt = "Carregando…", ru = "Загрузка…", ja = "読み込み中…"),
             fontSize = 13.sp, color = Ui.text.copy(alpha = 0.6f))
         return
+    }
+    // 🏆 지난주 TOP 3
+    if (w.lastTop.isNotEmpty()) {
+        Spacer(Modifier.height(8.dp))
+        LastWeekPodium(w.lastTop, myUid)
     }
     Spacer(Modifier.height(8.dp))
     // 남은 시간 + 내 이번 주 순위 · 예상 보상
@@ -976,10 +1021,10 @@ private fun WeeklyRankingBody(w: WeeklyRanking?, myUid: String, onCard: (RankedP
             .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
         Text(
-            tr("⏳ 보상까지 ${leftText(w.endsAt - now)} 남음", "⏳ Rewards in ${leftText(w.endsAt - now)}",
-                zh = "⏳ 距离发奖还有 ${leftText(w.endsAt - now)}", es = "⏳ Premios en ${leftText(w.endsAt - now)}", fr = "⏳ Récompenses dans ${leftText(w.endsAt - now)}",
-                de = "⏳ Belohnung in ${leftText(w.endsAt - now)}", pt = "⏳ Prêmios em ${leftText(w.endsAt - now)}", ru = "⏳ Награды через ${leftText(w.endsAt - now)}",
-                ja = "⏳ 報酬まであと${leftText(w.endsAt - now)}"),
+            tr("⏳ 마감까지 ${leftText(w.endsAt - now)} 남음", "⏳ Ends in ${leftText(w.endsAt - now)}",
+                zh = "⏳ 距离截止还有 ${leftText(w.endsAt - now)}", es = "⏳ Termina en ${leftText(w.endsAt - now)}", fr = "⏳ Fin dans ${leftText(w.endsAt - now)}",
+                de = "⏳ Endet in ${leftText(w.endsAt - now)}", pt = "⏳ Termina em ${leftText(w.endsAt - now)}", ru = "⏳ До конца ${leftText(w.endsAt - now)}",
+                ja = "⏳ 締め切りまであと${leftText(w.endsAt - now)}"),
             fontWeight = FontWeight.Black, color = Color(0xFF8A5A00), fontSize = 14.sp,
         )
         Spacer(Modifier.height(2.dp))

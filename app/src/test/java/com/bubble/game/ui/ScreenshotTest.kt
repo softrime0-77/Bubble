@@ -55,9 +55,41 @@ class ScreenshotTest {
     fun landEnding() {
         rule.mainClock.autoAdvance = false
         val vm = AppViewModel(ApplicationProvider.getApplicationContext())
-        vm.debugSetLobby { it.copy(onlineAvailable = true, loading = false, profile = richProfile(1215).copy(land = true, tutorialDone = true, tutorialSeen = true), landEnding = true) }
+        vm.debugSetLobby { it.copy(onlineAvailable = true, loading = false, profile = richProfile(1215).copy(land = true, landAt = 1_764_400_000_000, tutorialDone = true, tutorialSeen = true), landEnding = true) }
         rule.setContent { BubbleApp(vm) }
-        shot("land_ending", 2_500)
+        // 7컷: 다음 ▶ 으로 넘기며 한 장씩
+        for (page in 1..7) {
+            shot("land_ending_$page", 2_500)
+            if (page < 7) rule.onNodeWithText("다음 ▶").performClick()
+        }
+    }
+
+    /** 🚩 독립 햄스터끼리 만났을 때 VS 입장 연출 */
+    @Test
+    fun vsIntroLand() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        rule.setContent { BubbleApp(vm) }
+        vm.startAiGame(com.bubble.game.game.AiLevel.HARD)
+        rule.mainClock.advanceTimeBy(800)
+        vm.debugSetGame {
+            it.copy(
+                online = true, aiLevel = null, gameId = "g1", myName = "말랑고양이42", opponentName = "SleepyCat77",
+                myCountry = "KR", opponentCountry = "JP", myScore = 7300, opponentScore = 2400,
+                mySide = Side.CAT, turn = Side.CAT, busy = false, myLand = true, opponentLand = true,
+            )
+        }
+        shot("vs_land", 1_400)
+    }
+
+    /** 🌾 땅 수확이 붙은 출석 팝업 */
+    @Test
+    fun checkinHarvest() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        vm.debugSetLobby { it.copy(onlineAvailable = true, loading = false, profile = richProfile(500).copy(land = true, tutorialDone = true, tutorialSeen = true), checkin = CheckinReward(3, 10, false, panda = 10, harvest = 15)) }
+        rule.setContent { BubbleApp(vm) }
+        shot("checkin_harvest", 2_500)
     }
 
     @Test

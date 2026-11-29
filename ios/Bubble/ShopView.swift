@@ -540,7 +540,11 @@ struct ShopView: View {
                         desc: tr("고양이 왕국 한가운데의 작은 땅 한 조각.\n이걸 사면… 독립을?!\n🎮 게임으로 모은 점수로만 살 수 있어요 (💰 상점 포인트 사용 불가)",
                                  "A small patch of land in the middle of the Cat Kingdom.\nIf you buy it… independence?!\n🎮 Score earned in games only (💰 shop points can't be used)",
                                  zh: "猫咪王国正中央的一小块土地。\n买下它……就能独立？！\n🎮 只能用游戏赢得的分数购买（不能用 💰 商店积分）",
-                                 ja: "ネコ王国のまんなかにある小さな土地。\nこれを買えば…独立！？\n🎮 ゲームで集めたスコアだけで買えます（💰 ショップポイントは使えません）"),
+                                 ja: "ネコ王国のまんなかにある小さな土地。\nこれを買えば…独立！？\n🎮 ゲームで集めたスコアだけで買えます（💰 ショップポイントは使えません）")
+                            + "\n" + tr("🌾 매일 출석 때 💰 +\(Shop.landHarvestCoins) 수확 · 🚩 공격하면 무지개 깃발 · 🏳️ 대전 입장 연출",
+                                        "🌾 💰 +\(Shop.landHarvestCoins) harvest every check-in · 🚩 rainbow flag on attacks · 🏳️ battle entrance",
+                                        zh: "🌾 每天签到收获 💰 +\(Shop.landHarvestCoins) · 🚩 攻击时插上彩虹旗 · 🏳️ 对战入场特效",
+                                        ja: "🌾 毎日の出席で 💰 +\(Shop.landHarvestCoins) 収穫 · 🚩 攻撃で虹の旗 · 🏳️ 対戦入場演出"),
                         price: price,
                         owned: p.land ? tr("🌈 우리 땅!", "🌈 Ours!", zh: "🌈 我们的土地！", ja: "🌈 ぼくらの土地！") : nil,
                         art: AnyView(LandArt())) {

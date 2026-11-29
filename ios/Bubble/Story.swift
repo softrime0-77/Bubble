@@ -77,10 +77,12 @@ private func prologueText(_ page: Int) -> String {
 
 /// 꿈꾸는 밤하늘 배경 (파스텔 보라 → 분홍) + 반짝이는 별 + 아래 구름
 private struct DreamSky<Content: View>: View {
+    var colors: [Color] = [Color(hex: 0x8F86D9), Color(hex: 0xC6A8E8), Color(hex: 0xF6C9DE)]
     @ViewBuilder var content: Content
     var body: some View {
         ZStack {
-            LinearGradient(colors: [Color(hex: 0x8F86D9), Color(hex: 0xC6A8E8), Color(hex: 0xF6C9DE)], startPoint: .top, endPoint: .bottom)
+            LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom)
+                .animation(.easeInOut(duration: 0.7), value: colors)
             TimelineView(.animation) { tl in
                 let tw = tl.date.timeIntervalSinceReferenceDate / 2.4
                 Canvas { ctx, size in
@@ -277,58 +279,524 @@ struct RainbowFlag: View {
 }
 
 // MARK: - 🌈 독립 엔딩
+//
+// 땅을 사면 나오는 7컷 엔딩 (안드로이드 Story.kt와 같은 내용). 화면을 누르면 다음 컷, 건너뛰기 가능.
+// 0 고양이 왕궁에 소식 → 1 깃발 쿵 → 2 독립 축제 → 3 고양이 왕의 인정 → 4 밤의 마을
+// → 5 THE END (내 기록 · 얻은 효과) → 6 쿠키 영상 (다른 왕국의 고양이들…)
 
-/// 땅을 사면 나오는 독립 엔딩 컷. 누르면 닫힘.
+private let endingPages = 7
+
+private let endingRainbow: [Color] = [
+    Color(hex: 0xFF7FAE), Color(hex: 0xFFB86B), Color(hex: 0xFFE066),
+    Color(hex: 0x8EDB9F), Color(hex: 0x7FB8FF), Color(hex: 0xB58CFF),
+]
+
+private func endingSky(_ page: Int) -> [Color] {
+    switch page {
+    case 2: return [Color(hex: 0x2E2463), Color(hex: 0x5B3F8F), Color(hex: 0xB06AA8)]
+    case 4: return [Color(hex: 0x141A3D), Color(hex: 0x2A2F6B), Color(hex: 0x4B3F7A)]
+    case 6: return [Color(hex: 0x14101F), Color(hex: 0x2B2140), Color(hex: 0x4A3550)]
+    default: return [Color(hex: 0x8F86D9), Color(hex: 0xC6A8E8), Color(hex: 0xF6C9DE)]
+    }
+}
+
+private func endingText(_ page: Int, _ n: String) -> String {
+    switch page {
+    case 0:
+        return tr("고양이 왕궁에 놀라운 소식이 날아들었어요.\n\"꼬마 햄스터가… 10만 점을 모았다고?!\"",
+                  "Shocking news reached the Cat Palace.\n\"A little hamster collected… 100,000 points?!\"",
+                  zh: "惊人的消息传到了猫咪王宫。\n“一只小仓鼠……攒到了 10 万分？！”",
+                  ja: "ネコ王宮におどろきの知らせが届きました。\n「ちびハムスターが…10万点を集めただと！？」")
+    case 1:
+        return tr("고양이 왕국 한가운데,\n🚩 깃발을 쿵! 꽂은 건 바로 \(n)!",
+                  "Right in the middle of the Cat Kingdom,\n\(n) planted the 🚩 flag with a THUD!",
+                  zh: "在猫咪王国的正中央，\n“咚！”插下 🚩 旗帜的正是 \(n)！",
+                  ja: "ネコ王国のまんなかに\n🚩 旗をドン！と立てたのは \(n)！")
+    case 2:
+        return tr("숨어 있던 햄스터들이 하나둘 모여들었어요.\n밤새도록 🎆 독립 축제가 열렸답니다!",
+                  "Hamsters came out of hiding one by one.\nThe 🎆 Independence Festival lasted all night!",
+                  zh: "躲起来的仓鼠们一只只聚了过来。\n🎆 独立庆典热闹了一整夜！",
+                  ja: "かくれていたハムスターたちが集まってきて、\n🎆 独立のお祭りは夜どおし続きました！")
+    case 3:
+        return tr("고양이 왕이 왕관을 살짝 들어 인사했어요.\n\"…인정한다, 꼬마. 이제 너희 땅이다.\"",
+                  "The Cat King tipped his crown.\n\"…Well played, little one. This land is yours.\"",
+                  zh: "猫咪国王轻轻抬起王冠致意。\n“……我认了，小家伙。这是你们的土地了。”",
+                  ja: "ネコの王さまが王冠をちょっと上げてあいさつ。\n「…みとめよう、ちびすけ。ここはおまえたちの土地だ」")
+    case 4:
+        return tr("작은 집들에 하나둘 불이 켜지고…\n이곳은 이제 🏡 '\(n) 마을'이에요.",
+                  "One by one, lights came on in the little houses…\nThis is now 🏡 '\(n) Village'.",
+                  zh: "小房子里一盏盏亮起了灯……\n这里现在是 🏡「\(n) 村」。",
+                  ja: "小さな家にひとつ、またひとつと明かりがともり…\nここはもう 🏡「\(n) 村」です。")
+    case 6:
+        return tr("…그런데 구름 너머 다른 고양이 왕국에도\n이 소식이 전해졌어요. 👀",
+                  "…but beyond the clouds, other Cat Kingdoms\nheard the news too. 👀",
+                  zh: "……然而，云的另一边，其他猫咪王国\n也听说了这个消息。👀",
+                  ja: "…でも、雲の向こうのほかのネコ王国にも\nこの知らせが届いていました。👀")
+    default:
+        return ""
+    }
+}
+
+/// 독립 햄스터가 받는 효과 목록 (엔딩 크레딧 · 상점 설명)
+func landPerks() -> [String] {
+    let h = Shop.landHarvestCoins
+    return [
+        tr("🌾 매일 출석하면 땅 수확 💰 +\(h)", "🌾 Land harvest: 💰 +\(h) every check-in", zh: "🌾 每天签到收获 💰 +\(h)", ja: "🌾 毎日の出席で収穫 💰 +\(h)"),
+        tr("🚩 공격하면 상대 방울에 무지개 깃발", "🚩 Rainbow flag on bubbles you hit", zh: "🚩 攻击时在对方泡泡插上彩虹旗", ja: "🚩 攻撃した泡に虹の旗"),
+        tr("🏳️ 대전 입장 때 무지개 카드와 깃발", "🏳️ Rainbow card & flag when a battle starts", zh: "🏳️ 对战入场时的彩虹卡片和旗帜", ja: "🏳️ 対戦入場で虹のカードと旗"),
+        tr("🌈 칭호 '독립 햄스터' · 랭킹 깃발", "🌈 'Free Hamster' title · flag on the ranking", zh: "🌈 称号“独立仓鼠”· 排行榜旗帜", ja: "🌈 称号「独立ハムスター」· ランキングの旗"),
+    ]
+}
+
+/// 🌈 땅을 사면 나오는 독립 엔딩 (7컷)
 struct LandEnding: View {
     var name: String?
+    var wins: Int? = nil
+    var landAt: Date? = nil
     var onDismiss: () -> Void
-    @State private var planted = false
-    @State private var text1 = false
-    @State private var text2 = false
+    @State private var page = 0
+
+    private var n: String { name ?? tr("꼬마 햄스터", "Little Hamster", zh: "小仓鼠", ja: "ちびハムスター") }
+
+    private func next() {
+        if page < endingPages - 1 { withAnimation(.easeInOut(duration: 0.5)) { page += 1 } } else { onDismiss() }
+    }
 
     var body: some View {
-        DreamSky {
-            VStack(spacing: 14) {
-                Text("🎉 THE END 🎉").font(.system(size: 22, weight: .black)).foregroundColor(.white).opacity(text2 ? 1 : 0)
-                ZStack(alignment: .bottom) {
-                    // 작은 땅 언덕 + 꽃
-                    ZStack {
-                        Ellipse().fill(Color(hex: 0x9BD58A)).frame(width: 320, height: 110).offset(y: 30)
-                        Ellipse().fill(Color(hex: 0xB9E7A5)).frame(width: 270, height: 52).offset(y: 6)
+        DreamSky(colors: endingSky(page)) {
+            VStack(spacing: 16) {
+                HStack {
+                    HStack(spacing: 6) {
+                        ForEach(0..<endingPages, id: \.self) { i in
+                            Circle().fill(Color.white.opacity(i <= page ? 1 : 0.45)).frame(width: i == page ? 12 : 8, height: i == page ? 12 : 8)
+                        }
                     }
-                    .frame(height: 90)
-                    RainbowFlag().frame(width: 150, height: 150)
-                        .offset(x: 80, y: planted ? -100 : -420)
-                    Image("art_ham_happy").resizable().scaledToFit().frame(width: 220)
-                        .floating(5)
-                        .offset(x: -40, y: -26)
+                    Spacer()
+                    Button(tr("건너뛰기 ▶▶", "Skip ▶▶", zh: "跳过 ▶▶", ja: "スキップ ▶▶"), action: onDismiss)
+                        .foregroundColor(.white).font(.system(size: 15, weight: .bold))
                 }
-                .frame(width: 320, height: 320)
-                VStack(spacing: 8) {
-                    Text(tr("드디어… 우리 땅이다!", "At last… our very own land!", zh: "终于……这是我们的土地！", ja: "ついに…ぼくらの土地だ！"))
-                        .font(.system(size: 24, weight: .black)).foregroundColor(Color(hex: 0x4A3466)).opacity(text1 ? 1 : 0)
-                    Text(tr("\(name ?? "꼬마 햄스터")의 활약으로\n햄스터들이 고양이 왕국에서 독립했어요! 🌈\n칭호 '독립 햄스터'를 받았고,\n랭킹에 깃발이 휘날려요.",
-                            "Thanks to \(name ?? "you"), the hamsters are free from the Cat Kingdom! 🌈\nYou earned the title 'Free Hamster', and your flag now flies on the ranking.",
-                            zh: "多亏了\(name ?? "你")，仓鼠们从猫咪王国独立了！🌈\n你获得了称号“独立仓鼠”，排行榜上也会飘扬你的旗帜。",
-                            ja: "\(name ?? "きみ")の活躍で、ハムスターたちはネコ王国から独立しました！🌈\n称号「独立ハムスター」をゲット、ランキングに旗がはためきます。"))
-                        .font(.system(size: 15)).foregroundColor(Color(hex: 0x4A3466)).multilineTextAlignment(.center).opacity(text2 ? 1 : 0)
-                    Text(tr("…그런데 고양이들이 가만히 있을까? 🐱", "…but will the cats just let it go? 🐱", zh: "……不过猫咪们会就此罢休吗？🐱", ja: "…でも、ネコたちがだまっているかな？🐱"))
-                        .font(.system(size: 13)).foregroundColor(Color(hex: 0x8A6FA8)).opacity(text2 ? 1 : 0)
+                Spacer(minLength: 0)
+                Group {
+                    if page == 5 {
+                        EndingCredits(name: n, wins: wins, landAt: landAt)
+                    } else {
+                        VStack(spacing: 16) {
+                            EndingArt(page: page, name: n).frame(height: 330)
+                            caption
+                            if page == 6 { ToBeContinued() }
+                        }
+                    }
                 }
-                .frame(maxWidth: .infinity)
-                .padding(18)
-                .background(Color.white.opacity(0.85))
-                .clipShape(RoundedRectangle(cornerRadius: 24))
-                Text(tr("화면을 누르면 닫혀요", "Tap to close", zh: "点击关闭", ja: "タップでとじる")).font(.system(size: 13)).foregroundColor(.white.opacity(0.85))
+                .id(page)
+                .transition(.opacity)
+                Spacer(minLength: 0)
+                Button(action: next) {
+                    Text(page < endingPages - 1 ? tr("다음 ▶", "Next ▶", zh: "下一页 ▶", ja: "つぎ ▶")
+                                                : tr("🌈 우리 마을로", "🌈 Back to my village", zh: "🌈 回到我们的村子", ja: "🌈 ぼくらの村へ"))
+                        .font(.system(size: 18, weight: .black))
+                        .foregroundColor(.white)
+                        .frame(maxWidth: .infinity, minHeight: 54)
+                        .background(UiColor.primary)
+                        .clipShape(RoundedRectangle(cornerRadius: 20))
+                }
             }
-            .padding(20)
+            .padding(.horizontal, 20)
+            .padding(.top, 56)
+            .padding(.bottom, 34)
+            .contentShape(Rectangle())
+            .onTapGesture(perform: next)
         }
-        .contentShape(Rectangle())
-        .onTapGesture(perform: onDismiss)
+        // 🎵 엔딩 전용 곡
+        .onAppear { Music.shared.play("bgm_ending") }
+        .onDisappear { Music.shared.playLobby() }
+    }
+
+    private var caption: some View {
+        Text(endingText(page, n))
+            .font(.system(size: 18, weight: .bold))
+            .foregroundColor(Color(hex: 0x4A3466))
+            .multilineTextAlignment(.center)
+            .lineSpacing(6)
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 18).padding(.vertical, 16)
+            .background(Color.white.opacity(0.86))
+            .clipShape(RoundedRectangle(cornerRadius: 24))
+    }
+}
+
+private struct ToBeContinued: View {
+    var body: some View {
+        TimelineView(.animation) { tl in
+            let a = 0.675 + 0.325 * sin(tl.date.timeIntervalSinceReferenceDate * .pi / 0.9)
+            Text("To be continued…").font(.system(size: 20, weight: .black)).foregroundColor(.white.opacity(a))
+        }
+    }
+}
+
+private struct EndingArt: View {
+    let page: Int
+    let name: String
+    var body: some View {
+        switch page {
+        case 0: PalaceNews()
+        case 1: FlagPlant()
+        case 2: Festival()
+        case 3: KingBows()
+        case 4: NightVillage(name: name)
+        default: CloudCats()
+        }
+    }
+}
+
+/// 초록 언덕 + 작은 꽃 (night면 어둡게)
+private struct Hill: View {
+    var night = false
+    var body: some View {
+        Canvas { ctx, size in
+            let a = night ? Color(hex: 0x3E6B5A) : Color(hex: 0x9BD58A)
+            let b = night ? Color(hex: 0x4F7F69) : Color(hex: 0xB9E7A5)
+            ctx.fill(Path(ellipseIn: CGRect(x: -size.width * 0.1, y: size.height * 0.25, width: size.width * 1.2, height: size.height * 1.5)), with: .color(a))
+            ctx.fill(Path(ellipseIn: CGRect(x: size.width * 0.08, y: size.height * 0.32, width: size.width * 0.84, height: size.height * 0.55)), with: .color(b))
+            if !night {
+                for (fx, fy) in [(0.15, 0.62), (0.3, 0.48), (0.72, 0.52), (0.86, 0.66)] {
+                    let c = CGPoint(x: size.width * fx, y: size.height * fy)
+                    ctx.fill(Path(ellipseIn: CGRect(x: c.x - 3.5, y: c.y - 3.5, width: 7, height: 7)), with: .color(Color(hex: 0xFFB3CF)))
+                    ctx.fill(Path(ellipseIn: CGRect(x: c.x - 1.5, y: c.y - 1.5, width: 3, height: 3)), with: .color(Color(hex: 0xFFE066)))
+                }
+            }
+        }
+    }
+}
+
+/// 0컷: 깜짝 놀란 고양이 왕에게 편지가 날아옴
+private struct PalaceNews: View {
+    @State private var flown = false
+    var body: some View {
+        ZStack {
+            // 왕궁 기둥
+            HStack {
+                pillar
+                Spacer()
+                pillar
+            }
+            .padding(.horizontal, 12)
+            VStack(spacing: -8) {
+                Text("👑").font(.system(size: 40))
+                Image("art_cat_surprised").resizable().scaledToFit().frame(width: 240)
+            }
+            .floating()
+            TimelineView(.animation) { tl in
+                let s = 1.02 + 0.13 * sin(tl.date.timeIntervalSinceReferenceDate * 2 * .pi / 0.76)
+                Text("‼️").font(.system(size: 34)).scaleEffect(s)
+            }
+            .offset(x: 92, y: -96)
+            Text("📜").font(.system(size: 44))
+                .rotationEffect(.degrees(flown ? 0 : 360))
+                .offset(x: flown ? -70 : -190, y: flown ? 80 : 120)
+        }
+        .onAppear { withAnimation(.easeOut(duration: 1.1)) { flown = true } }
+    }
+
+    private var pillar: some View {
+        VStack(spacing: 0) {
+            RoundedRectangle(cornerRadius: 6).fill(.white.opacity(0.35)).frame(width: 36, height: 16)
+            RoundedRectangle(cornerRadius: 8).fill(.white.opacity(0.35)).frame(width: 22)
+        }
+        .padding(.vertical, 20)
+    }
+}
+
+/// 1컷: 깃발이 하늘에서 떨어져 쿵! 화면이 흔들림
+private struct FlagPlant: View {
+    @State private var planted = false
+    @State private var shake: CGFloat = 0
+    @State private var dust = false
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            Hill().frame(height: 100)
+            RainbowFlag().frame(width: 170, height: 170)
+                .offset(x: 50, y: planted ? -110 : -480)
+            Image("art_ham_happy").resizable().scaledToFit().frame(width: 190)
+                .floating(6)
+                .offset(x: -70, y: -30)
+            // 먼지
+            HStack(spacing: dust ? 60 : 4) {
+                ForEach(0..<4, id: \.self) { _ in Circle().fill(.white.opacity(dust ? 0 : 0.7)).frame(width: 14, height: 14) }
+            }
+            .offset(x: 20, y: -100)
+            .opacity(planted ? 1 : 0)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .modifier(Shake(amount: shake))
         .onAppear {
-            withAnimation(.spring(response: 0.55, dampingFraction: 0.45)) { planted = true }
-            withAnimation(.easeIn(duration: 0.6).delay(0.6)) { text1 = true }
-            withAnimation(.easeIn(duration: 0.6).delay(1.2)) { text2 = true }
+            withAnimation(.easeIn(duration: 0.42).delay(0.25)) { planted = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.67) {
+                Music.shared.sfx(.markStamp)
+                withAnimation(.easeOut(duration: 0.5)) { shake = 1 }
+                withAnimation(.easeOut(duration: 0.8)) { dust = true }
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { Music.shared.sfx(.rankUp) }
+        }
+    }
+}
+
+/// 쿵! 흔들림: amount가 0→1로 가는 동안 좌우로 몇 번 흔들리다 멈춤
+private struct Shake: GeometryEffect {
+    var amount: CGFloat
+    var animatableData: CGFloat {
+        get { amount }
+        set { amount = newValue }
+    }
+    func effectValue(size: CGSize) -> ProjectionTransform {
+        let x = 14 * (1 - amount) * CGFloat(sin(Double(amount) * .pi * 8))
+        return ProjectionTransform(CGAffineTransform(translationX: x, y: 0))
+    }
+}
+
+/// 2컷: 폭죽이 터지고 햄스터들이 줄지어 콩콩
+private struct Festival: View {
+    var body: some View {
+        TimelineView(.animation) { tl in
+            let ph = tl.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 2.4) / 2.4
+            ZStack(alignment: .bottom) {
+                Canvas { ctx, size in drawFireworks(&ctx, size, ph) }
+                Hill(night: true).frame(height: 70)
+                HStack(alignment: .bottom, spacing: -22) {
+                    ForEach(0..<5, id: \.self) { i in
+                        let hop = abs(sin((ph * 4 + Double(i) * 0.37) * .pi)) * 26
+                        Image(i == 2 ? "art_ham_happy" : "art_ham_idle").resizable().scaledToFit()
+                            .frame(width: i == 2 ? 120 : 86)
+                            .offset(y: -hop)
+                    }
+                }
+                .padding(.bottom, 18)
+                RainbowFlag().frame(width: 80, height: 80)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .offset(x: -8, y: -80)
+            }
+        }
+        .onAppear { Music.shared.sfx(.weekly) }
+    }
+
+    private func drawFireworks(_ ctx: inout GraphicsContext, _ size: CGSize, _ ph: Double) {
+        let spots: [(CGFloat, CGFloat)] = [(0.2, 0.18), (0.75, 0.12), (0.5, 0.3), (0.88, 0.38), (0.12, 0.42)]
+        for (k, spot) in spots.enumerated() {
+            let q = CGFloat((ph + Double(k) / Double(spots.count)).truncatingRemainder(dividingBy: 1))
+            let c = CGPoint(x: size.width * spot.0, y: size.height * spot.1)
+            if q < 0.18 {
+                let up = q / 0.18
+                let p = CGPoint(x: c.x, y: c.y + (1 - up) * size.height * 0.4)
+                ctx.fill(Path(ellipseIn: CGRect(x: p.x - 3, y: p.y - 3, width: 6, height: 6)), with: .color(.white))
+                continue
+            }
+            let b = (q - 0.18) / 0.82
+            let r: CGFloat = 26 + b * 44
+            for i in 0..<14 {
+                let ang = CGFloat(i) / 14 * .pi * 2
+                let col = endingRainbow[(i + k) % endingRainbow.count].opacity(Double(1 - b))
+                let fall = b * b * 30
+                let p = CGPoint(x: c.x + CGFloat(cos(Double(ang))) * r, y: c.y + CGFloat(sin(Double(ang))) * r + fall)
+                let tail = CGPoint(x: c.x + CGFloat(cos(Double(ang))) * r * 0.6, y: c.y + CGFloat(sin(Double(ang))) * r * 0.6 + fall * 0.6)
+                var line = Path()
+                line.move(to: tail)
+                line.addLine(to: p)
+                ctx.stroke(line, with: .color(col.opacity(0.5)), lineWidth: 2)
+                ctx.fill(Path(ellipseIn: CGRect(x: p.x - 3.5, y: p.y - 3.5, width: 7, height: 7)), with: .color(col))
+            }
+        }
+    }
+}
+
+/// 3컷: 고양이 왕이 왕관을 들어 인사
+private struct KingBows: View {
+    @State private var bow = false
+    var body: some View {
+        ZStack {
+            Text("👑").font(.system(size: 40))
+                .rotationEffect(.degrees(bow ? -24 : 0))
+                .offset(x: bow ? -12 : -40, y: bow ? -158 : -118)
+            Image("art_cat_idle").resizable().scaledToFit().frame(width: 210)
+                .rotationEffect(.degrees(bow ? -6 : 0))
+                .offset(x: -40, y: -4)
+            Image("art_ham_happy").resizable().scaledToFit().frame(width: 130)
+                .floating(5, flip: true)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                .offset(x: -10, y: -20)
+            if bow {
+                Text("✨").font(.system(size: 30)).offset(x: 60, y: 40).transition(.scale)
+            }
+        }
+        .floating(4)
+        .onAppear { withAnimation(.easeInOut(duration: 0.9).delay(0.5)) { bow = true } }
+    }
+}
+
+/// 4컷: 밤의 마을. 집집마다 창문에 불이 하나씩 켜지고 팻말이 섬
+private struct NightVillage: View {
+    let name: String
+    @State private var start = Date()
+    private static let houses: [(CGFloat, CGFloat, CGFloat)] = [(0.06, 0.62, 0.2), (0.3, 0.52, 0.26), (0.6, 0.58, 0.22), (0.8, 0.66, 0.17)]
+
+    var body: some View {
+        TimelineView(.animation) { tl in
+            let el = tl.date.timeIntervalSince(start)
+            let lights = min(1, el / 2.2)
+            let glow = 0.875 + 0.125 * sin(tl.date.timeIntervalSinceReferenceDate * .pi / 1.2)
+            ZStack(alignment: .bottom) {
+                Canvas { ctx, size in draw(&ctx, size, lights, glow) }
+                Hill(night: true).frame(height: 80)
+                VStack(spacing: 0) {
+                    Text(tr("🏡 \(name) 마을", "🏡 \(name) Village", zh: "🏡 \(name) 村", ja: "🏡 \(name) 村"))
+                        .font(.system(size: 15, weight: .black)).foregroundColor(Color(hex: 0x5A3A1E)).lineLimit(1)
+                        .padding(.horizontal, 10).padding(.vertical, 6)
+                        .background(RoundedRectangle(cornerRadius: 8).fill(Color(hex: 0xE9C38E)))
+                    Rectangle().fill(Color(hex: 0x9C6B3E)).frame(width: 6, height: 30)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.leading, 18).padding(.bottom, 34)
+                .opacity(min(1, max(0, (lights - 0.6) / 0.4)))
+                RainbowFlag().frame(width: 70, height: 70)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .offset(x: -14, y: -74)
+            }
+        }
+        .onAppear { start = Date() }
+    }
+
+    private func draw(_ ctx: inout GraphicsContext, _ size: CGSize, _ lights: Double, _ glow: Double) {
+        // 🌙 달
+        let moon = CGPoint(x: size.width * 0.82, y: size.height * 0.14)
+        func disc(_ c: CGPoint, _ r: CGFloat) -> Path { Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)) }
+        ctx.fill(disc(moon, 46), with: .color(Color(hex: 0xFFF3B0).opacity(0.25)))
+        ctx.fill(disc(moon, 28), with: .color(Color(hex: 0xFFF3B0)))
+        ctx.fill(disc(CGPoint(x: moon.x + 12, y: moon.y - 6), 24), with: .color(Color(hex: 0x2A2F6B)))
+        for (i, h) in Self.houses.enumerated() {
+            let w = size.width * h.2
+            let x = size.width * h.0
+            let top = size.height * h.1
+            let hh = w * 0.75
+            var roof = Path()
+            roof.move(to: CGPoint(x: x - w * 0.08, y: top))
+            roof.addLine(to: CGPoint(x: x + w / 2, y: top - w * 0.5))
+            roof.addLine(to: CGPoint(x: x + w * 1.08, y: top))
+            roof.closeSubpath()
+            ctx.fill(Path(CGRect(x: x, y: top, width: w, height: hh)), with: .color(Color(hex: 0x6E5A8F)))
+            ctx.fill(roof, with: .color(Color(hex: 0xB0557E)))
+            let on = lights * Double(Self.houses.count) > Double(i) + 0.3
+            let win = on ? Color(hex: 0xFFE27A).opacity(glow) : Color(hex: 0x3B3160)
+            if on { ctx.fill(disc(CGPoint(x: x + w * 0.3, y: top + hh * 0.38), w * 0.5), with: .color(Color(hex: 0xFFE27A).opacity(0.18 * glow))) }
+            ctx.fill(Path(CGRect(x: x + w * 0.16, y: top + hh * 0.22, width: w * 0.26, height: hh * 0.3)), with: .color(win))
+            ctx.fill(Path(CGRect(x: x + w * 0.58, y: top + hh * 0.22, width: w * 0.26, height: hh * 0.3)), with: .color(win))
+            ctx.fill(Path(CGRect(x: x + w * 0.4, y: top + hh * 0.58, width: w * 0.2, height: hh * 0.42)), with: .color(Color(hex: 0x4A3466)))
+        }
+    }
+}
+
+/// 6컷 (쿠키 영상): 구름 사이로 낯선 고양이 그림자들이 빼꼼
+private struct CloudCats: View {
+    private static let cats: [(CGFloat, CGFloat, CGFloat)] = [(-110, -40, 120), (0, -90, 150), (110, -30, 120)]
+    var body: some View {
+        TimelineView(.animation) { tl in
+            let bob = tl.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 2.6) / 2.6
+            ZStack {
+                ForEach(0..<3, id: \.self) { i in
+                    let c = Self.cats[i]
+                    let up = CGFloat(sin((bob + Double(i) * 0.3) * 2 * .pi)) * 8
+                    let blink: CGFloat = (bob * 3 + Double(i) * 0.4).truncatingRemainder(dividingBy: 1) < 0.08 ? 0.1 : 1
+                    ZStack {
+                        Image("art_cat_idle").resizable().scaledToFit().frame(width: c.2)
+                            .colorMultiply(.black).opacity(0.92)
+                        // 뾰족 귀 (방울 그림이라 실루엣이 동그라미뿐이어서)
+                        Canvas { ctx, size in
+                            for sx in [CGFloat(-1), 1] {
+                                var ear = Path()
+                                ear.move(to: CGPoint(x: size.width * (0.5 + sx * 0.08), y: size.height * 0.3))
+                                ear.addLine(to: CGPoint(x: size.width * (0.5 + sx * 0.3), y: size.height * 0.04))
+                                ear.addLine(to: CGPoint(x: size.width * (0.5 + sx * 0.36), y: size.height * 0.42))
+                                ear.closeSubpath()
+                                ctx.fill(ear, with: .color(Color(hex: 0x0B0814)))
+                            }
+                        }
+                        .frame(width: c.2, height: c.2)
+                        HStack(spacing: c.2 * 0.14) {
+                            Ellipse().fill(Color(hex: 0xFFE066)).frame(width: 10, height: 12 * blink)
+                            Ellipse().fill(Color(hex: 0xFFE066)).frame(width: 10, height: 12 * blink)
+                        }
+                        .offset(y: -c.2 * 0.02)
+                    }
+                    .offset(x: c.0, y: c.1 + up)
+                }
+                Canvas { ctx, size in
+                    let cloud = Color(hex: 0x6B5A86)
+                    for i in 0...6 {
+                        let r = size.width * 0.15
+                        let c = CGPoint(x: size.width * CGFloat(i) / 6, y: size.height * 0.72 + CGFloat(i % 2) * 16)
+                        ctx.fill(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)), with: .color(cloud))
+                    }
+                    ctx.fill(Path(CGRect(x: 0, y: size.height * 0.76, width: size.width, height: size.height * 0.24)), with: .color(cloud))
+                }
+            }
+        }
+    }
+}
+
+/// 5컷: THE END. 내 기록 + 독립 햄스터가 된 뒤 얻은 효과
+private struct EndingCredits: View {
+    let name: String
+    let wins: Int?
+    let landAt: Date?
+    @State private var pop = false
+
+    private var stats: String {
+        var list: [String] = []
+        if let d = landAt {
+            let f = DateFormatter()
+            f.locale = Locale(identifier: "en_US_POSIX")
+            f.dateFormat = "yyyy.MM.dd"
+            let s = f.string(from: d)
+            list.append(tr("🗓 독립한 날 \(s)", "🗓 Freed on \(s)", zh: "🗓 独立日 \(s)", ja: "🗓 独立した日 \(s)"))
+        }
+        if let w = wins, w > 0 { list.append(tr("🏆 승리 \(w)번", "🏆 \(w) wins", zh: "🏆 胜利 \(w) 次", ja: "🏆 勝利 \(w)回")) }
+        return list.joined(separator: "  ·  ")
+    }
+
+    var body: some View {
+        VStack(spacing: 10) {
+            Text("🎉 THE END 🎉").font(.system(size: 30, weight: .black)).foregroundColor(.white)
+                .scaleEffect(pop ? 1 : 0.5)
+            ZStack(alignment: .bottom) {
+                Hill().frame(height: 60)
+                RainbowFlag().frame(width: 110, height: 110)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                    .offset(x: -10, y: 4)
+                Image("art_ham_happy").resizable().scaledToFit().frame(width: 140)
+                    .floating(5)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .offset(x: 16, y: -18)
+            }
+            .frame(width: 260, height: 170)
+            VStack(spacing: 6) {
+                IndependentBadge()
+                Text(name).font(.system(size: 22, weight: .black)).foregroundColor(Color(hex: 0x4A3466)).lineLimit(1)
+                if !stats.isEmpty {
+                    Text(stats).font(.system(size: 14, weight: .bold)).foregroundColor(Color(hex: 0x8A6FA8)).multilineTextAlignment(.center)
+                }
+                Text(tr("독립 햄스터 특권", "Free Hamster perks", zh: "独立仓鼠特权", ja: "独立ハムスターの特典"))
+                    .font(.system(size: 15, weight: .black)).foregroundColor(Color(hex: 0x4A3466))
+                    .padding(.top, 6)
+                ForEach(landPerks(), id: \.self) { line in
+                    Text(line).font(.system(size: 14)).foregroundColor(Color(hex: 0x4A3466)).multilineTextAlignment(.center)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(18)
+            .background(Color.white.opacity(0.9))
+            .clipShape(RoundedRectangle(cornerRadius: 24))
+            .opacity(pop ? 1 : 0)
+        }
+        .onAppear {
+            Music.shared.sfx(.win)
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.5)) { pop = true }
         }
     }
 }

@@ -105,6 +105,8 @@ public enum Shop {
     public static let renamePrice = 100
     /// 🌈 땅: 점수로만 사는 최종 목표 (💰 상점 포인트 사용 불가, 한 번만). functions/src/catalog.ts LAND_PRICE와 같게
     public static let landPrice = 100_000
+    /// 🌾 땅 수확: 땅이 있으면 매일 출석할 때 💰 +15. functions/src/catalog.ts LAND_HARVEST_COINS와 같게
+    public static let landHarvestCoins = 15
     public static let boostPrice = 100
     public static let boostMultiplier = 3
     public static let maxRevivesPerGame = 3

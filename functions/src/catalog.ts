@@ -38,6 +38,14 @@ export function landCheck(owned: unknown, score: number): "ok" | "owned" | "shor
   return score >= LAND_PRICE ? "ok" : "short";
 }
 
+/** 🌾 땅 수확: 땅이 있으면 매일 출석할 때 💰 +15 (판다 보너스와 따로). app Catalog.kt LAND_HARVEST_COINS와 같게 */
+export const LAND_HARVEST_COINS = 15;
+
+/** 출석 때 받는 땅 수확 포인트 */
+export function landHarvest(land: unknown): number {
+  return land === true ? LAND_HARVEST_COINS : 0;
+}
+
 /** ×3 점수 부스터 (소모품): 켜둔 상태로 랜덤 매칭이 시작되면 1개 사용, 이기면 얻는 점수 3배 (AI 대전엔 안 씀) */
 export const BOOST_PRICE = 100;
 export const BOOST_MULTIPLIER = 3;

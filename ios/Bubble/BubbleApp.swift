@@ -129,7 +129,7 @@ struct RootView: View {
                     .transition(.opacity)
                     .onAppear { Music.shared.sfx(.mission) }
             } else if let c = online.checkin, screen.key == "lobby" {
-                CheckinCelebration(day: c.day, coins: c.coins, potion: c.potion, panda: c.panda) { online.checkin = nil }
+                CheckinCelebration(day: c.day, coins: c.coins, potion: c.potion, panda: c.panda, harvest: c.harvest) { online.checkin = nil }
                     .transition(.opacity)
                     .onAppear { Music.shared.sfx(.checkin) }
             } else if let d = online.rankDown, screen.key == "lobby" {
@@ -144,7 +144,7 @@ struct RootView: View {
         // 🌈 독립 엔딩 · 📜 프롤로그 (전체 화면, 가장 위)
         .overlay {
             if online.landEnding, screen.key == "lobby" || screen.key == "shop" {
-                LandEnding(name: online.profile?.name) { online.landEnding = false }.transition(.opacity)
+                LandEnding(name: online.profile?.name, wins: online.profile?.wins, landAt: online.profile?.landAt) { online.landEnding = false }.transition(.opacity)
             } else if story.showPrologue, screen.key == "lobby" {
                 PrologueView { story.finish() }.transition(.opacity)
             }

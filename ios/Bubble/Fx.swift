@@ -585,13 +585,14 @@ struct CheckinCelebration: View {
     let coins: Int
     let potion: Bool
     var panda: Int = 0
+    var harvest: Int = 0
     let onClose: () -> Void
     @State private var startedAt = Date()
     @State private var pop = false
 
     var body: some View {
         TimelineView(.animation) { tl in
-            CheckinFrame(day: day, coins: coins, potion: potion, panda: panda, onClose: onClose,
+            CheckinFrame(day: day, coins: coins, potion: potion, panda: panda, harvest: harvest, onClose: onClose,
                          el: tl.date.timeIntervalSince(startedAt), now: tl.date.timeIntervalSinceReferenceDate, pop: pop)
         }
         .contentShape(Rectangle())
@@ -609,6 +610,7 @@ private struct CheckinFrame: View {
     let coins: Int
     let potion: Bool
     let panda: Int
+    let harvest: Int
     let onClose: () -> Void
     let el: Double
     let now: Double
@@ -699,6 +701,14 @@ private struct CheckinFrame: View {
                 rewardChip("🐼", tr("판다 보너스 💰 +\(panda)", "Panda bonus 💰 +\(panda)", zh: "熊猫奖励 💰 +\(panda)", es: "Bono panda 💰 +\(panda)",
                                    fr: "Bonus panda 💰 +\(panda)", de: "Panda-Bonus 💰 +\(panda)", pt: "Bônus panda 💰 +\(panda)", ru: "Бонус панды 💰 +\(panda)",
                                    ja: "パンダボーナス 💰 +\(panda)"), Color(hex: 0x6CCB5F))
+                    .scaleEffect(0.6 + 0.4 * countEase)
+                    .padding(.top, 8)
+            }
+            if harvest > 0 {
+                // 🌾 독립 햄스터의 땅 수확
+                rewardChip("🌾", tr("우리 땅 수확 💰 +\(harvest)", "Land harvest 💰 +\(harvest)", zh: "土地收获 💰 +\(harvest)", es: "Cosecha de tu tierra 💰 +\(harvest)",
+                                   fr: "Récolte de ta terre 💰 +\(harvest)", de: "Ernte deines Landes 💰 +\(harvest)", pt: "Colheita da sua terra 💰 +\(harvest)", ru: "Урожай с земли 💰 +\(harvest)",
+                                   ja: "ぼくらの土地の収穫 💰 +\(harvest)"), Color(hex: 0xE0A63A))
                     .scaleEffect(0.6 + 0.4 * countEase)
                     .padding(.top, 8)
             }

@@ -72,6 +72,8 @@ struct Profile: Equatable {
     var weeklyReward: WeeklyReward? = nil
     /// 🌈 땅을 사서 독립했는지 ("독립 햄스터" 칭호, 랭킹 표시)
     var land = false
+    /// 🌈 독립한 날 (엔딩 크레딧용)
+    var landAt: Date? = nil
     /// 🎁 스타터팩(×3 부스터 3개)을 받았는지
     var starterPack = false
     var rank: Rank { Rank.of(score) }
@@ -152,6 +154,9 @@ struct OnlineGameDoc {
     var hamBoost: Bool
     var vsFriend: Bool = false
     var rated: Bool = false
+    /// 🚩 독립 햄스터 (🌈 땅 주인): VS 입장 연출 · 깃발 자국
+    var catLand: Bool = false
+    var hamLand: Bool = false
     /// 마지막 수와 둔 쪽 (방울이 날아가는 효과용)
     var lastMove: Move? = nil
     var lastBy: Side? = nil
@@ -179,6 +184,7 @@ struct OnlineGameDoc {
     func skin(_ s: Side) -> Animal? { s == .cat ? catSkin : hamSkin }
     func country(_ s: Side) -> String? { s == .cat ? catCountry : hamCountry }
     func boost(_ s: Side) -> Bool { s == .cat ? catBoost : hamBoost }
+    func land(_ s: Side) -> Bool { s == .cat ? catLand : hamLand }
 }
 
 struct ServerError: LocalizedError {
@@ -613,7 +619,7 @@ final class OnlineService: ObservableObject {
             let r = try await call("claimDaily")
             let day = Self.int(r["day"]) ?? 1, coins = Self.int(r["coins"]) ?? 0
             let potion = r["potion"] as? Bool ?? false
-            checkin = CheckinReward(day: day, coins: coins, potion: potion, panda: Self.int(r["panda"]) ?? 0)
+            checkin = CheckinReward(day: day, coins: coins, potion: potion, panda: Self.int(r["panda"]) ?? 0, harvest: Self.int(r["harvest"]) ?? 0)
         }
     }
 
@@ -932,6 +938,7 @@ final class OnlineService: ObservableObject {
                 WeeklyReward(week: w["week"] as? String ?? "", rank: int(w["rank"]) ?? 0, coins: int(w["coins"]) ?? 0, seen: w["seen"] as? Bool ?? false)
             },
             land: d["land"] as? Bool ?? false,
+            landAt: int(d["landAt"]).map { Date(timeIntervalSince1970: Double($0) / 1000) },
             starterPack: d["starterPack"] as? Bool ?? false
         )
     }
@@ -973,6 +980,8 @@ final class OnlineService: ObservableObject {
             hamBoost: d["hamBoost"] as? Bool ?? false,
             vsFriend: d["vsFriend"] as? Bool ?? false,
             rated: d["rated"] as? Bool ?? false,
+            catLand: d["catLand"] as? Bool ?? false,
+            hamLand: d["hamLand"] as? Bool ?? false,
             lastMove: (d["lastMove"] as? String).flatMap(Move.decode),
             lastBy: side("lastBy"),
             lastLucky: d["lastLucky"] as? Bool ?? false,
@@ -1003,6 +1012,7 @@ struct CheckinReward: Equatable {
     let coins: Int
     let potion: Bool
     var panda: Int = 0
+    var harvest: Int = 0
 }
 
 /// 미션 보상 받은 결과 (축하 팝업용)

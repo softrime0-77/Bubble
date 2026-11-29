@@ -18,6 +18,8 @@ final class LocalGame: GameModel {
     @Published private(set) var lastShot: ShotInfo? = nil
     var lucky: LuckyHit? { nil }
     var myRibbons: Int { 0 }
+    var myLand: Bool { false }
+    var opponentLand: Bool { false }
     var opponentRibbons: Int { 0 }
     var rabbitStreak: Int { 0 }
     var rabbitCoins: Int { 0 }

@@ -56,6 +56,8 @@ struct HitMark: Identifiable, Equatable {
     let id = UUID()
     let at: CGPoint
     let kind: MarkKind
+    /// 공격한 쪽이 🚩 독립 햄스터면 캐릭터 흔적 위에 무지개 깃발
+    var landFlag = false
     let start = Date()
     static let sec = 1.4
 }
@@ -102,6 +104,55 @@ struct HitMarkFx: View {
         case .splash: splash(&ctx, c, r, p, a)
         case .check: check(&ctx, c, r, p)
         case .flag: flag(&ctx, c, r, p, a)
+        }
+        if mark.landFlag { landFlag(&ctx, c, r, p) }
+    }
+
+    private static let landStripes: [Color] = [
+        Color(hex: 0xFFB3C7), Color(hex: 0xFFD1A6), Color(hex: 0xFFF0A8),
+        Color(hex: 0xBDEBC1), Color(hex: 0xB5D8FF), Color(hex: 0xD6C2FF),
+    ]
+
+    // 🚩 독립 햄스터: 방울 오른쪽 위에 무지개 깃발이 쿵 꽂히고 펄럭, 꽂힐 때 무지개 반짝이
+    private func landFlag(_ ctx: inout GraphicsContext, _ c: CGPoint, _ r: CGFloat, _ p: CGFloat) {
+        let a = Double(clamp(p / 0.08) * (1 - clamp((p - 0.8) / 0.2)))
+        let drop: CGFloat = p < 0.14 ? 1 - p / 0.14 : (p < 0.24 ? -0.08 * msin((p - 0.14) / 0.1 * .pi) : 0)
+        let base = CGPoint(x: c.x + r * 0.55, y: c.y - r * 0.35 - drop * r * 1.4)
+        let top = CGPoint(x: base.x, y: base.y - r * 0.95)
+        var pole = Path()
+        pole.move(to: base)
+        pole.addLine(to: top)
+        ctx.stroke(pole, with: .color(Color(hex: 0x9C6B3E).opacity(a)), style: StrokeStyle(lineWidth: 3.5, lineCap: .round))
+        ctx.fill(circle(top, 4), with: .color(Color(hex: 0xFFD34D).opacity(a)))
+        let fw = r * 0.72, fh = r * 0.46
+        let steps = 10
+        let sh = fh / CGFloat(Self.landStripes.count)
+        for (i, col) in Self.landStripes.enumerated() {
+            var path = Path()
+            for k in 0...steps {
+                let kf = CGFloat(k) / CGFloat(steps)
+                let w = msin(p * 18 + CGFloat(k) * 0.7) * r * 0.05 * kf
+                let pt = CGPoint(x: top.x + fw * kf, y: top.y + r * 0.04 + CGFloat(i) * sh + w)
+                if k == 0 { path.move(to: pt) } else { path.addLine(to: pt) }
+            }
+            for k in stride(from: steps, through: 0, by: -1) {
+                let kf = CGFloat(k) / CGFloat(steps)
+                let w = msin(p * 18 + CGFloat(k) * 0.7) * r * 0.05 * kf
+                path.addLine(to: CGPoint(x: top.x + fw * kf, y: top.y + r * 0.04 + CGFloat(i + 1) * sh + w + 0.5))
+            }
+            path.closeSubpath()
+            ctx.fill(path, with: .color(col.opacity(a)))
+        }
+        if p >= 0.14 && p <= 0.5 {
+            let q = (p - 0.14) / 0.36
+            ctx.stroke(circle(base, r * (0.15 + q * 0.5)), with: .color(.white.opacity(Double(0.7 * (1 - q)))), lineWidth: 2.5)
+            for (i, s) in seeds.prefix(6).enumerated() {
+                let ang = s.0 * mTau
+                let d = r * (0.2 + q * (0.5 + s.1 * 0.3))
+                let pt = CGPoint(x: base.x + mcos(ang) * d, y: base.y + msin(ang) * d * 0.6)
+                let sr = 3 + 3 * (1 - q)
+                ctx.fill(circle(pt, sr), with: .color(Self.landStripes[i % Self.landStripes.count].opacity(Double(1 - q))))
+            }
         }
     }
 

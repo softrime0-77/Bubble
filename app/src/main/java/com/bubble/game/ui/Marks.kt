@@ -52,7 +52,8 @@ fun markKind(skin: Animal?, side: Side): MarkKind = when (skin) {
     else -> if (com.bubble.game.game.SideLook.of(side) == Side.CAT) MarkKind.PAW else MarkKind.SEED
 }
 
-data class HitMark(val key: Long, val at: Offset, val kind: MarkKind)
+/** [landFlag]: 공격한 쪽이 🚩 독립 햄스터(🌈 땅 주인)면 캐릭터 흔적 위에 무지개 깃발을 꽂음 */
+data class HitMark(val key: Long, val at: Offset, val kind: MarkKind, val landFlag: Boolean = false)
 
 const val HIT_MARK_MS = 1_400
 
@@ -67,6 +68,60 @@ fun HitMarkFx(m: HitMark, onDone: (HitMark) -> Unit) {
     Canvas(Modifier.fillMaxSize()) {
         val r = 62.dp.toPx()
         drawMark(m.kind, m.at, r, p.value, seeds)
+        if (m.landFlag) drawLandFlag(m.at, r, p.value, seeds)
+    }
+}
+
+/** 🌈 파스텔 무지개 줄무늬 (Story.kt 깃발과 같은 색) */
+private val LandStripes = listOf(
+    Color(0xFFFFB3C7), Color(0xFFFFD1A6), Color(0xFFFFF0A8),
+    Color(0xFFBDEBC1), Color(0xFFB5D8FF), Color(0xFFD6C2FF),
+)
+
+/** 🚩 독립 햄스터: 방울 오른쪽 위에 무지개 깃발이 쿵 꽂히고 펄럭, 꽂힐 때 무지개 반짝이 */
+private fun DrawScope.drawLandFlag(c: Offset, r: Float, p: Float, s: List<Triple<Float, Float, Float>>) {
+    val a = fadeOf(p, inEnd = 0.08f, outStart = 0.8f)
+    // 위에서 떨어져 꽂힘 (살짝 튕김)
+    val drop = when {
+        p < 0.14f -> 1f - p / 0.14f
+        p < 0.24f -> -0.08f * sin((p - 0.14f) / 0.1f * PI.toFloat())
+        else -> 0f
+    }
+    val base = Offset(c.x + r * 0.55f, c.y - r * 0.35f - drop * r * 1.4f)
+    val top = Offset(base.x, base.y - r * 0.95f)
+    // 깃대 + 금색 꼭지
+    drawLine(Color(0xFF9C6B3E).copy(alpha = a), base, top, 3.5f.dp.toPx(), StrokeCap.Round)
+    drawCircle(Color(0xFFFFD34D).copy(alpha = a), 4.dp.toPx(), top)
+    // 펄럭이는 천 (세로로 나눠 줄무늬마다 물결)
+    val fw = r * 0.72f
+    val fh = r * 0.46f
+    val steps = 10
+    val sh = fh / LandStripes.size
+    LandStripes.forEachIndexed { i, col ->
+        val path = Path()
+        for (k in 0..steps) {
+            val x = top.x + fw * k / steps
+            val w = sin(p * 18f + k * 0.7f) * r * 0.05f * (k / steps.toFloat())
+            val y = top.y + r * 0.04f + i * sh + w
+            if (k == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        }
+        for (k in steps downTo 0) {
+            val x = top.x + fw * k / steps
+            val w = sin(p * 18f + k * 0.7f) * r * 0.05f * (k / steps.toFloat())
+            path.lineTo(x, top.y + r * 0.04f + (i + 1) * sh + w + 0.5f)
+        }
+        path.close()
+        drawPath(path, col.copy(alpha = a))
+    }
+    // 꽂히는 순간 무지개 반짝이 + 작은 고리
+    if (p in 0.14f..0.5f) {
+        val q = (p - 0.14f) / 0.36f
+        drawCircle(Color.White.copy(alpha = 0.7f * (1f - q)), r * (0.15f + q * 0.5f), base, style = Stroke(2.5f.dp.toPx()))
+        s.take(6).forEachIndexed { i, (u, v, _) ->
+            val ang = u * (2 * PI).toFloat()
+            val d = r * (0.2f + q * (0.5f + v * 0.3f))
+            star(Offset(base.x + cos(ang) * d, base.y + sin(ang) * d * 0.6f), (3f + 3f * (1f - q)) * density, LandStripes[i % LandStripes.size].copy(alpha = 1f - q))
+        }
     }
 }
 

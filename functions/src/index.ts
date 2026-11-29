@@ -15,7 +15,7 @@ import { pickOpponent } from "./matching";
 import { GoogleAuth } from "google-auth-library";
 import { createHash } from "node:crypto";
 import { AiLevel, chooseMove, isAiLevel } from "./ai";
-import { ANIMALS, BOOST_PRICE, cleanCountry, COSMETIC_SKINS, isCosmetic, isFreeSkin, lookSkin, DEFAULT_TURN_MS, POTION_PRICE, winPoints, rankBonus, revivesForGame, splitPayment, turnLimitAgainst, firstBuyBonus, LUCKY_SKIN, luckyRoll, isRankSkin, RANK_SKINS, PANDA_CHECKIN_BONUS, pandaEquipped, DRAGON_SKIN, dragonCoins, RABBIT_MAX_RIBBONS, RABBIT_SKIN, rabbitCoins, UNICORN_SKIN, unicornCoins, TUTORIAL_COINS, TUTORIAL_POTIONS, RANKED_MAX_REVIVES, BUNDLES, bundlePrice, RENAME_PRICE, cleanName, renameCost, adminValue, LAND_PRICE, landCheck } from "./catalog";
+import { ANIMALS, BOOST_PRICE, cleanCountry, COSMETIC_SKINS, isCosmetic, isFreeSkin, lookSkin, DEFAULT_TURN_MS, POTION_PRICE, winPoints, rankBonus, revivesForGame, splitPayment, turnLimitAgainst, firstBuyBonus, LUCKY_SKIN, luckyRoll, isRankSkin, RANK_SKINS, PANDA_CHECKIN_BONUS, pandaEquipped, DRAGON_SKIN, dragonCoins, RABBIT_MAX_RIBBONS, RABBIT_SKIN, rabbitCoins, UNICORN_SKIN, unicornCoins, TUTORIAL_COINS, TUTORIAL_POTIONS, RANKED_MAX_REVIVES, BUNDLES, bundlePrice, RENAME_PRICE, cleanName, renameCost, adminValue, LAND_PRICE, landCheck, landHarvest } from "./catalog";
 import { CHECKIN_COINS, CHECKIN_POTION_DAY, MISSIONS, completesAll, dailyMissions, MISSION_ALL_BONUS, missionProgress, nextStreak, POTION_ADS_PER_DAY, potionAdsToday, weekEndsAt, weekKey, weeklyCoins } from "./rewards";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { getMessaging } from "firebase-admin/messaging";
@@ -475,6 +475,9 @@ export const matchmake = onCall(async (req) => {
       hamRevives: revivesForGame(ham.get("potions"), RANKED_MAX_REVIVES),
       catCountry: iAmCat ? myCountry : cleanCountry(opp.get("country")),
       hamCountry: iAmCat ? cleanCountry(opp.get("country")) : myCountry,
+      // 🚩 독립 햄스터 (땅 주인): 대전 입장 연출 · 깃발 자국
+      catLand: cat.get("land") === true,
+      hamLand: ham.get("land") === true,
       catSkin: catAnimal,
       hamSkin: hamAnimal,
       catStreak: ribbons(cat),
@@ -674,6 +677,8 @@ export const startAiGame = onCall(async (req) => {
     vsAi: level,
     catCountry: humanIsCat ? country : null,
     hamCountry: humanIsCat ? null : country,
+    catLand: humanIsCat && me.get("land") === true,
+    hamLand: !humanIsCat && me.get("land") === true,
     catUid: humanIsCat ? uid : AI_UID,
     hamUid: humanIsCat ? AI_UID : uid,
     catName: humanIsCat ? myName : aiName,
@@ -1460,6 +1465,8 @@ export const joinFriendRoom = onCall(async (req) => {
       hamRevives: revivesForGame(ham.get("potions")),
       catCountry: iAmCat ? myCountry : hostCountry,
       hamCountry: iAmCat ? hostCountry : myCountry,
+      catLand: cat.get("land") === true,
+      hamLand: ham.get("land") === true,
       // 친구 대전: 동물(효과)은 안 쓰고, 무료 캐릭터(햄스터 옷)는 모습만 보여줌
       catSkin: lookSkin(cat.get("equipped"), cat.get("skins"), (cat.get("score") as number | undefined) ?? START_SCORE),
       hamSkin: lookSkin(ham.get("equipped"), ham.get("skins"), (ham.get("score") as number | undefined) ?? START_SCORE),
@@ -1763,11 +1770,13 @@ export const claimDaily = onCall({ invoker: "public" }, async (req) => {
     const potion = day === CHECKIN_POTION_DAY;
     // 🐼 출석 판다를 장착하고 있으면 💰 +5
     const panda = pandaEquipped(u.get("equipped"), u.get("skins")) ? PANDA_CHECKIN_BONUS : 0;
+    // 🌾 땅이 있으면 수확 💰
+    const harvest = landHarvest(u.get("land"));
     tx.update(ref, {
-      checkinDay: today, checkinStreak: day, coins: FieldValue.increment(coins + panda),
+      checkinDay: today, checkinStreak: day, coins: FieldValue.increment(coins + panda + harvest),
       ...(potion ? { potions: FieldValue.increment(1) } : {}),
     });
-    return { day, coins, potion, panda };
+    return { day, coins, potion, panda, harvest };
   });
 });
 

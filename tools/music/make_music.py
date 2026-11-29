@@ -6,7 +6,8 @@ Bubble 게임 배경음악 생성기.
 16마디를 만들고 끝에서 넘친 소리를 앞에 다시 더해, 반복 재생해도 이음매가 없게 합니다.
 
 사용법 (numpy, ffmpeg 필요):
-    python3 tools/music/make_music.py
+    python3 tools/music/make_music.py            # 전부
+    python3 tools/music/make_music.py ending     # 이 곡만
 결과:
     app/src/main/res/raw/bgm_*.ogg   (안드로이드)
     ios/Bubble/Music/bgm_*.m4a       (iOS)
@@ -367,6 +368,10 @@ THEMES = {
     "unicorn": dict(bpm=122, key=5, scale=LYDIAN, prog=LYDIAN_PROG, seed=121, lead="bell", lead2="sine", lead_gain=0.13,
                     rhythm=R_BUSY, bass=BASS_4, bass_wave="sine", arp=True, arp_wave="bell", arp_gain=0.06, stabs=[], pad=0.05,
                     echo=0.35, shaker=0.05, kicks=(0, 2)),
+    # 🌈 독립 엔딩: 느리고 따뜻한 승리의 노래 (종소리 + 넓은 화음)
+    "ending": dict(bpm=92, key=7, scale=MAJOR, prog=[0, 4, 5, 3], seed=131, lead="bell", lead2="sine", lead_gain=0.14,
+                   rhythm=R_CALM, bass=BASS_4, bass_wave="sine", arp=True, arp_wave="bell", arp_gain=0.06, stabs=[], pad=0.06,
+                   echo=0.4, shaker=0.04, hats=False, kicks=(0, 2), mel_oct=5),
 }
 
 
@@ -431,11 +436,14 @@ def write_wav(path, x):
         w.writeframes(pcm.tobytes())
 
 
-def main():
+def main(only=None):
+    """[only]에 곡 이름을 주면 그 곡만 만듦 (예: python3 make_music.py ending)"""
     os.makedirs(ANDROID_DIR, exist_ok=True)
     os.makedirs(IOS_DIR, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         for name, theme in THEMES.items():
+            if only and name not in only:
+                continue
             x = render_bright_lobby() if name == "lobby" else render(theme)
             wav = os.path.join(tmp, name + ".wav")
             write_wav(wav, x)
@@ -447,4 +455,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    main(sys.argv[1:] or None)

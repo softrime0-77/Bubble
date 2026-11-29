@@ -19,6 +19,9 @@ protocol GameModel: ObservableObject {
     /// 🐰 연승 토끼 리본 수
     var myRibbons: Int { get }
     var opponentRibbons: Int { get }
+    /// 🚩 독립 햄스터 (🌈 땅 주인)인지: 공격하면 무지개 깃발 (서버 대전만)
+    var myLand: Bool { get }
+    var opponentLand: Bool { get }
     /// 🐰 내가 연승 토끼로 이겼을 때: 이번 판으로 된 연승과 받은 💰
     var rabbitStreak: Int { get }
     var rabbitCoins: Int { get }

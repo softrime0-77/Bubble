@@ -12,6 +12,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenu
 import com.bubble.game.i18n.Lang
@@ -268,11 +270,15 @@ fun BubbleApp(vm: AppViewModel) {
     // 🎵 배경음악: 게임 중엔 내 캐릭터 곡, 그 밖엔 로비 곡
     val gameNow by vm.game.collectAsState()
     val lobbyNow by vm.lobby.collectAsState()
-    val track = when (screen) {
+    val track = when {
+        // 🌈 독립 엔딩 전용 곡
+        lobbyNow.landEnding && (screen == Screen.Shop || screen == Screen.Lobby) -> com.bubble.game.R.raw.bgm_ending
+        else -> when (screen) {
         // 나는 늘 햄스터
         Screen.Game -> com.bubble.game.audio.Music.gameTrack(gameNow.mySkin.shownSkin(), Side.HAMSTER)
         is Screen.Matching, is Screen.FriendWait -> com.bubble.game.audio.Music.matching
         else -> com.bubble.game.audio.Music.lobbyTrack { a -> ownsMusic(lobbyNow.profile, a) }
+        }
     }
     LaunchedEffect(track) { com.bubble.game.audio.Music.play(track) }
     // 아랍어는 오른쪽에서 왼쪽으로
@@ -316,7 +322,7 @@ fun BubbleApp(vm: AppViewModel) {
             // 사라지는 동안에도 마지막 내용을 보여줌
             val last = remember { mutableStateOf(checkin) }
             if (checkin != null) last.value = checkin
-            last.value?.let { CheckinCelebration(it.day, it.coins, it.potion, panda = it.panda, onDismiss = vm::dismissCheckin) }
+            last.value?.let { CheckinCelebration(it.day, it.coins, it.potion, panda = it.panda, harvest = it.harvest, onDismiss = vm::dismissCheckin) }
         }
         val mission = lobby.mission
         androidx.compose.animation.AnimatedVisibility(
@@ -330,7 +336,7 @@ fun BubbleApp(vm: AppViewModel) {
         }
         // 🌈 독립 엔딩 / 📜 프롤로그 (전체 화면, 가장 위)
         if (lobby.landEnding && (screen == Screen.Shop || screen == Screen.Lobby)) {
-            LandEnding(lobby.profile?.name, onDismiss = vm::dismissLandEnding)
+            LandEnding(lobby.profile?.name, onDismiss = vm::dismissLandEnding, wins = lobby.profile?.wins, landAt = lobby.profile?.landAt)
         }
         val prologue by vm.prologue.collectAsState()
         if (prologue && screen == Screen.Lobby) PrologueScreen(onDone = vm::finishPrologue)
@@ -1678,7 +1684,9 @@ zh = "💖 复活${GameLogic.setName(reviveTarget ?: 0)} · 剩 ${g.board.revive
                 else if (s.attack && !s.split) {
                     // 상대 방울에 캐릭터 흔적 (얼음·하트·발톱… 모습만)
                     val k = markKind(s.skin, s.side)
-                    marks += HitMark(System.nanoTime(), s.to, k)
+                    // 🚩 독립 햄스터면 무지개 깃발도 꽂힘
+                    val landFlag = if (s.side == g.mySide) g.myLand else g.opponentLand
+                    marks += HitMark(System.nanoTime(), s.to, k, landFlag)
                     com.bubble.game.audio.Music.sfx(com.bubble.game.audio.Music.markSfx(k))
                 } else if (!s.split) com.bubble.game.audio.Music.sfx(com.bubble.game.audio.Music.Sfx.HIT)
                 if (s.attack || s.boom) scope.launch {
@@ -2582,6 +2590,11 @@ zh = "⏱ 对手回合 ${Shop.DEFAULT_TURN_SEC}秒 → ${a.opponentTurnSec}秒",
                 "A small patch of land in the middle of the Cat Kingdom.\nIf you buy it… independence?!\n🎮 Score earned in games only (💰 shop points can't be used)",
                 zh = "猫咪王国正中央的一小块土地。\n买下它……就能独立？！\n🎮 只能用游戏赢得的分数购买（不能用 💰 商店积分）",
                 ja = "ネコ王国のまんなかにある小さな土地。\nこれを買えば…独立！？\n🎮 ゲームで集めたスコアだけで買えます（💰 ショップポイントは使えません）",
+            ) + "\n" + tr(
+                "🌾 매일 출석 때 💰 +${Shop.LAND_HARVEST_COINS} 수확 · 🚩 공격하면 무지개 깃발 · 🏳️ 대전 입장 연출",
+                "🌾 💰 +${Shop.LAND_HARVEST_COINS} harvest every check-in · 🚩 rainbow flag on attacks · 🏳️ battle entrance",
+                zh = "🌾 每天签到收获 💰 +${Shop.LAND_HARVEST_COINS} · 🚩 攻击时插上彩虹旗 · 🏳️ 对战入场特效",
+                ja = "🌾 毎日の出席で 💰 +${Shop.LAND_HARVEST_COINS} 収穫 · 🚩 攻撃で虹の旗 · 🏳️ 対戦入場演出",
             ),
             price = Shop.LAND_PRICE,
             owned = if (p.land) tr("🌈 우리 땅!", "🌈 Ours!", zh = "🌈 我们的土地！", ja = "🌈 ぼくらの土地！") else null,
@@ -3686,9 +3699,23 @@ private fun VsIntro(g: GameUi, onClose: () -> Unit) {
             )
             Spacer(Modifier.height(20.dp))
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
-                VsCard(g.mySide, g.mySkin, g.myName, g.myCountry, g.myScore, isAi = false, Modifier.weight(1f))
+                VsCard(g.mySide, g.mySkin, g.myName, g.myCountry, g.myScore, isAi = false, Modifier.weight(1f), land = g.myLand)
                 Text("VS", fontSize = 30.sp, fontWeight = FontWeight.Black, color = Ui.gold, modifier = Modifier.padding(horizontal = 10.dp))
-                VsCard(g.mySide.opponent, g.opponentSkin, g.opponentName, g.opponentCountry, g.opponentScore, isAi = g.aiLevel != null, Modifier.weight(1f))
+                VsCard(g.mySide.opponent, g.opponentSkin, g.opponentName, g.opponentCountry, g.opponentScore, isAi = g.aiLevel != null, Modifier.weight(1f), land = g.opponentLand)
+            }
+            // 🚩 독립 햄스터 입장
+            if (g.opponentLand || g.myLand) {
+                Spacer(Modifier.height(16.dp))
+                LandVsNotice(
+                    when {
+                        g.opponentLand && g.myLand -> tr("🚩 독립 햄스터끼리의 대결!", "🚩 Free Hamster vs Free Hamster!", zh = "🚩 独立仓鼠之间的对决！", es = "🚩 ¡Hámster libre contra hámster libre!",
+                            fr = "🚩 Hamster libre contre hamster libre !", de = "🚩 Freier Hamster gegen freien Hamster!", pt = "🚩 Hamster livre contra hamster livre!", ru = "🚩 Свободный хомяк против свободного!", ja = "🚩 独立ハムスターどうしの対決！")
+                        g.opponentLand -> tr("🚩 독립 햄스터와 만났어요!", "🚩 You've met a Free Hamster!", zh = "🚩 遇到了独立仓鼠！", es = "🚩 ¡Te enfrentas a un hámster libre!",
+                            fr = "🚩 Tu affrontes un hamster libre !", de = "🚩 Du triffst einen freien Hamster!", pt = "🚩 Você encontrou um hamster livre!", ru = "🚩 Вам попался свободный хомяк!", ja = "🚩 独立ハムスターに出会った！")
+                        else -> tr("🚩 독립 햄스터 입장!", "🚩 A Free Hamster enters!", zh = "🚩 独立仓鼠入场！", es = "🚩 ¡Entra un hámster libre!",
+                            fr = "🚩 Un hamster libre entre en scène !", de = "🚩 Ein freier Hamster betritt die Arena!", pt = "🚩 Um hamster livre entrou!", ru = "🚩 Выходит свободный хомяк!", ja = "🚩 独立ハムスター入場！")
+                    },
+                )
             }
             // 동물(시간 줄이기)을 썼으면 크게 알려줌: 갑자기 시간이 줄어 당황하지 않게
             g.opponentSkin?.takeIf { it.consumable }?.let { a ->
@@ -3795,12 +3822,56 @@ private fun VsNotice(text: String, color: Color) {
     )
 }
 
+/** 🚩 독립 햄스터 안내: 무지개 띠가 흘러가는 배지 */
 @Composable
-private fun VsCard(side: Side, skin: Animal?, name: String, country: String?, score: Int?, isAi: Boolean, modifier: Modifier) {
+private fun LandVsNotice(text: String) {
+    val t = rememberInfiniteTransition(label = "landVs")
+    val shift by t.animateFloat(0f, 1f, infiniteRepeatable(tween(2_000, easing = androidx.compose.animation.core.LinearEasing)), label = "shift")
+    val rainbow = listOf(Color(0xFFFF7FAE), Color(0xFFFFB86B), Color(0xFFF5C400), Color(0xFF6CCB8F), Color(0xFF6EA8FF), Color(0xFFB58CFF), Color(0xFFFF7FAE))
+    Text(
+        text, fontSize = 16.sp, fontWeight = FontWeight.Black, color = Color.White, textAlign = TextAlign.Center,
+        style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color(0x66000000), androidx.compose.ui.geometry.Offset(0f, 2f), 4f)),
+        modifier = Modifier
+            .background(Brush.horizontalGradient(rainbow, startX = -600f * shift, endX = 600f - 600f * shift, tileMode = androidx.compose.ui.graphics.TileMode.Repeated), RoundedCornerShape(16.dp))
+            .border(2.dp, Color.White.copy(alpha = 0.8f), RoundedCornerShape(16.dp))
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+    )
+}
+
+@Composable
+private fun VsCard(side: Side, skin: Animal?, name: String, country: String?, score: Int?, isAi: Boolean, modifier: Modifier, land: Boolean = false) {
+    // 🚩 독립 햄스터: 무지개 테두리가 돌고, 깃발이 위에서 쿵 꽂힘
+    val t = rememberInfiniteTransition(label = "vsLand")
+    val spin by t.animateFloat(0f, 360f, infiniteRepeatable(tween(3_000, easing = androidx.compose.animation.core.LinearEasing)), label = "spin")
+    val drop = remember { Animatable(if (land) -120f else 0f) }
+    LaunchedEffect(land) {
+        if (!land) return@LaunchedEffect
+        delay(350)
+        drop.animateTo(0f, spring(dampingRatio = 0.4f, stiffness = 300f))
+    }
+    LaunchedEffect(land) {
+        if (land) { delay(450); com.bubble.game.audio.Music.sfx(com.bubble.game.audio.Music.Sfx.RANK_UP) }
+    }
+    val rainbow = listOf(Color(0xFFFF7FAE), Color(0xFFFFB86B), Color(0xFFFFE066), Color(0xFF8EDB9F), Color(0xFF7FB8FF), Color(0xFFB58CFF), Color(0xFFFF7FAE))
+    Box(modifier.fillMaxHeight()) {
     Card(
         shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        modifier = modifier.fillMaxHeight(),
+        colors = CardDefaults.cardColors(containerColor = if (land) Color(0xFFFFFBEF) else Color.White),
+        modifier = Modifier
+            .fillMaxHeight()
+            .then(
+                // 무지개 테두리: 카드 뒤에서 무지개가 빙글 돌고, 4dp만 보임
+                if (land) Modifier
+                    .clip(RoundedCornerShape(24.dp))
+                    .drawBehind {
+                        rotate(spin) {
+                            val d = size.maxDimension * 1.5f
+                            drawCircle(Brush.sweepGradient(rainbow, center), d, center)
+                        }
+                    }
+                    .padding(4.dp)
+                else Modifier,
+            ),
     ) {
         Column(
             Modifier.fillMaxSize().padding(14.dp),
@@ -3818,7 +3889,13 @@ private fun VsCard(side: Side, skin: Animal?, name: String, country: String?, sc
             )
             Spacer(Modifier.height(6.dp))
             if (!isAi && score != null && score > 0) RankBadge(score)
+            if (land) {
+                Spacer(Modifier.height(6.dp))
+                IndependentBadge()
+            }
         }
+    }
+        if (land) WavingFlag(Modifier.size(54.dp).align(Alignment.TopEnd).offset(x = 8.dp, y = (-22).dp + drop.value.dp))
     }
 }
 

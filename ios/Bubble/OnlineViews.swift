@@ -304,11 +304,22 @@ struct VsIntro: View {
                      : t("⚔️ 매칭 완료!"))
                     .font(.system(size: 22, weight: .black)).foregroundColor(.white).multilineTextAlignment(.center)
                 HStack(spacing: 10) {
-                    card(game.mySide, game.mySkin, game.myName, game.myCountry, game.myScore, ai: false)
+                    card(game.mySide, game.mySkin, game.myName, game.myCountry, game.myScore, ai: false, land: game.myLand)
                     Text("VS").font(.system(size: 30, weight: .black)).foregroundColor(UiColor.gold)
-                    card(game.mySide.opponent, game.opponentSkin, game.opponentName, game.opponentCountry, game.opponentScore, ai: game.isAi)
+                    card(game.mySide.opponent, game.opponentSkin, game.opponentName, game.opponentCountry, game.opponentScore, ai: game.isAi, land: game.opponentLand)
                 }
                 .fixedSize(horizontal: false, vertical: true)
+                // 🚩 독립 햄스터 입장
+                if game.myLand || game.opponentLand {
+                    LandVsNotice(text: game.myLand && game.opponentLand
+                        ? tr("🚩 독립 햄스터끼리의 대결!", "🚩 Free Hamster vs Free Hamster!", zh: "🚩 独立仓鼠之间的对决！", es: "🚩 ¡Hámster libre contra hámster libre!",
+                             fr: "🚩 Hamster libre contre hamster libre !", de: "🚩 Freier Hamster gegen freien Hamster!", pt: "🚩 Hamster livre contra hamster livre!", ru: "🚩 Свободный хомяк против свободного!", ja: "🚩 独立ハムスターどうしの対決！")
+                        : game.opponentLand
+                        ? tr("🚩 독립 햄스터와 만났어요!", "🚩 You've met a Free Hamster!", zh: "🚩 遇到了独立仓鼠！", es: "🚩 ¡Te enfrentas a un hámster libre!",
+                             fr: "🚩 Tu affrontes un hamster libre !", de: "🚩 Du triffst einen freien Hamster!", pt: "🚩 Você encontrou um hamster livre!", ru: "🚩 Вам попался свободный хомяк!", ja: "🚩 独立ハムスターに出会った！")
+                        : tr("🚩 독립 햄스터 입장!", "🚩 A Free Hamster enters!", zh: "🚩 独立仓鼠入场！", es: "🚩 ¡Entra un hámster libre!",
+                             fr: "🚩 Un hamster libre entre en scène !", de: "🚩 Ein freier Hamster betritt die Arena!", pt: "🚩 Um hamster livre entrou!", ru: "🚩 Выходит свободный хомяк!", ja: "🚩 独立ハムスター入場！"))
+                }
                 // 동물(시간 줄이기)을 썼으면 크게 알려줌
                 if let a = game.opponentSkin, a.consumable {
                     notice(tr("⏱ 상대가 \(a.label)을(를) 썼어요! 내 턴이 \(a.opponentTurnSec)초로 줄어요", "⏱ Your rival used a \(a.label)! Your turn is \(a.opponentTurnSec)s",
@@ -378,7 +389,7 @@ struct VsIntro: View {
             .background(RoundedRectangle(cornerRadius: 16).fill(color))
     }
 
-    private func card(_ side: Side, _ skin: Animal?, _ name: String, _ country: String?, _ score: Int, ai: Bool) -> some View {
+    private func card(_ side: Side, _ skin: Animal?, _ name: String, _ country: String?, _ score: Int, ai: Bool, land: Bool = false) -> some View {
         VStack(spacing: 4) {
             Critter(side: side, skin: skin, happy: true).frame(width: 72, height: 72)
             Text(ai ? "🤖" : flag(country)).font(.system(size: 30))
@@ -387,10 +398,68 @@ struct VsIntro: View {
             }
             Text(name).font(.system(size: 15, weight: .black)).foregroundColor(UiColor.text).lineLimit(1)
             if !ai, score > 0 { RankBadge(score: score) }
+            if land { IndependentBadge().padding(.top, 2) }
         }
         .padding(14)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(RoundedRectangle(cornerRadius: 24).fill(.white))
+        .background(RoundedRectangle(cornerRadius: 24).fill(land ? Color(hex: 0xFFFBEF) : .white))
+        .modifier(LandCardDecor(on: land))
+    }
+}
+
+private let vsRainbow: [Color] = [
+    Color(hex: 0xFF7FAE), Color(hex: 0xFFB86B), Color(hex: 0xFFE066), Color(hex: 0x8EDB9F),
+    Color(hex: 0x7FB8FF), Color(hex: 0xB58CFF), Color(hex: 0xFF7FAE),
+]
+
+/// 🚩 독립 햄스터 VS 카드: 무지개 테두리가 빙글 돌고, 깃발이 위에서 쿵 꽂힘
+private struct LandCardDecor: ViewModifier {
+    let on: Bool
+    @State private var dropped = false
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if on {
+            content
+                .overlay(
+                    TimelineView(.animation) { tl in
+                        let deg = tl.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 3) / 3 * 360
+                        RoundedRectangle(cornerRadius: 24)
+                            .strokeBorder(AngularGradient(colors: vsRainbow, center: .center, angle: .degrees(deg)), lineWidth: 4)
+                    }
+                )
+                .overlay(alignment: .topTrailing) {
+                    RainbowFlag().frame(width: 54, height: 54)
+                        .offset(x: 8, y: dropped ? -22 : -150)
+                        .opacity(dropped ? 1 : 0)
+                }
+                .onAppear {
+                    withAnimation(.spring(response: 0.5, dampingFraction: 0.4).delay(0.35)) { dropped = true }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { Music.shared.sfx(.rankUp) }
+                }
+        } else {
+            content
+        }
+    }
+}
+
+/// 🚩 독립 햄스터 안내: 무지개 띠가 흘러가는 배지
+private struct LandVsNotice: View {
+    let text: String
+    var body: some View {
+        TimelineView(.animation) { tl in
+            let shift = tl.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 2) / 2
+            Text(text)
+                .font(.system(size: 16, weight: .black)).foregroundColor(.white).multilineTextAlignment(.center)
+                .shadow(color: .black.opacity(0.4), radius: 2, y: 1)
+                .padding(.horizontal, 14).padding(.vertical, 10)
+                .background(
+                    RoundedRectangle(cornerRadius: 16).fill(
+                        LinearGradient(colors: vsRainbow + vsRainbow, startPoint: UnitPoint(x: -shift, y: 0.5), endPoint: UnitPoint(x: 2 - shift, y: 0.5))
+                    )
+                )
+                .overlay(RoundedRectangle(cornerRadius: 16).stroke(.white.opacity(0.8), lineWidth: 2))
+        }
     }
 }
 

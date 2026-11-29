@@ -21,6 +21,8 @@ final class OnlineGame: GameModel {
     @Published private(set) var lucky: LuckyHit? = nil
     @Published private(set) var myRibbons = 0
     @Published private(set) var opponentRibbons = 0
+    @Published private(set) var myLand = false
+    @Published private(set) var opponentLand = false
     var tutorial: Int? { nil }
     @Published private(set) var rabbitStreak = 0
     @Published private(set) var rabbitCoins = 0
@@ -136,6 +138,8 @@ final class OnlineGame: GameModel {
         opponentSkin = g.skin(side.opponent)
         myCountry = g.country(side)
         opponentCountry = g.country(side.opponent)
+        myLand = g.land(side)
+        opponentLand = g.land(side.opponent)
         myScore = g.score(side)
         opponentScore = g.score(side.opponent)
         scoreDelta = g.delta(side)

@@ -523,7 +523,7 @@ private fun ShotFx(s: FlyingShot, onImpact: (FlyingShot) -> Unit, onDone: (Flyin
 
 /** 출석 완료! 쏟아지는 색종이 · 회전하는 빛 · 도장 쾅 · 💰 숫자 올라가기 */
 @Composable
-fun CheckinCelebration(day: Int, coins: Int, potion: Boolean, panda: Int = 0, onDismiss: () -> Unit) {
+fun CheckinCelebration(day: Int, coins: Int, potion: Boolean, panda: Int = 0, harvest: Int = 0, onDismiss: () -> Unit) {
     LaunchedEffect(Unit) { com.bubble.game.audio.Music.sfx(com.bubble.game.audio.Music.Sfx.CHECKIN) }
     val t = rememberInfiniteTransition(label = "checkin")
     val twinkle by t.animateFloat(0f, 1f, infiniteRepeatable(tween(1_600, easing = LinearEasing)), label = "tw")
@@ -645,6 +645,13 @@ fun CheckinCelebration(day: Int, coins: Int, potion: Boolean, panda: Int = 0, on
                 RewardChip("🐼", tr("판다 보너스 💰 +$panda", "Panda bonus 💰 +$panda", zh = "熊猫奖励 💰 +$panda", es = "Bono panda 💰 +$panda",
                     fr = "Bonus panda 💰 +$panda", de = "Panda-Bonus 💰 +$panda", pt = "Bônus panda 💰 +$panda", ru = "Бонус панды 💰 +$panda",
                     ja = "パンダボーナス 💰 +$panda"), Color(0xFF6CCB5F), Modifier.scale(0.6f + 0.4f * count.value))
+            }
+            // 🌾 독립 햄스터의 땅 수확
+            if (harvest > 0) {
+                Spacer(Modifier.height(8.dp))
+                RewardChip("🌾", tr("우리 땅 수확 💰 +$harvest", "Land harvest 💰 +$harvest", zh = "土地收获 💰 +$harvest", es = "Cosecha de tu tierra 💰 +$harvest",
+                    fr = "Récolte de ta terre 💰 +$harvest", de = "Ernte deines Landes 💰 +$harvest", pt = "Colheita da sua terra 💰 +$harvest", ru = "Урожай с земли 💰 +$harvest",
+                    ja = "ぼくらの土地の収穫 💰 +$harvest"), Color(0xFFE0A63A), Modifier.scale(0.6f + 0.4f * count.value))
             }
             Spacer(Modifier.height(10.dp))
             val nextDay = day % 7 + 1

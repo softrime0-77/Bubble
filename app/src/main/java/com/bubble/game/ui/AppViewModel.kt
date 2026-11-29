@@ -75,7 +75,7 @@ fun shotOf(side: Side, move: Move, id: Int): Shot = when (move) {
 data class LuckyHit(val side: Side, val to: Int, val id: Int, val coins: Int = 1)
 
 /** 출석 보상 받은 결과 (축하 팝업용) */
-data class CheckinReward(val day: Int, val coins: Int, val potion: Boolean, val panda: Int = 0)
+data class CheckinReward(val day: Int, val coins: Int, val potion: Boolean, val panda: Int = 0, val harvest: Int = 0)
 
 /** 미션 보상 받은 결과 (축하 팝업용) */
 data class MissionReward(val label: String, val coins: Int)
@@ -128,6 +128,9 @@ data class GameUi(
     /** 양쪽 나라 (ISO 2글자) */
     val myCountry: String? = null,
     val opponentCountry: String? = null,
+    /** 🚩 독립 햄스터 (🌈 땅 주인)인지: VS 입장 연출 · 깃발 자국 */
+    val myLand: Boolean = false,
+    val opponentLand: Boolean = false,
     /** 내 점수 (VS 화면의 계급 표시용) */
     val myScore: Int? = null,
     /** 랜덤 매칭에서 30초 동안 상대가 없어 AI로 넘어온 게임 */
@@ -1037,6 +1040,8 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
             opponentRibbons = og.ribbonsOf(side.opponent),
             myCountry = og.countryOf(side),
             opponentCountry = og.countryOf(side.opponent),
+            myLand = og.landOf(side),
+            opponentLand = og.landOf(side.opponent),
             myScore = og.scoreOf(side),
             myBoost = og.boostOf(side),
             friend = og.vsFriend,
@@ -1173,7 +1178,7 @@ zh = "无法连接服务器，本局为不计分练习", hi = "सर्वर �
         viewModelScope.launch {
             try {
                 val r = repo.claimDaily()
-                _lobby.update { it.copy(shopBusy = false, checkin = CheckinReward(r.day, r.coins, r.potion, r.panda)) }
+                _lobby.update { it.copy(shopBusy = false, checkin = CheckinReward(r.day, r.coins, r.potion, r.panda, r.harvest)) }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {

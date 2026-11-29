@@ -187,4 +187,6 @@ object Shop {
 
     /** 🌈 땅: 점수로만 사는 최종 목표 (💰 상점 포인트 사용 불가, 한 번만). functions/src/catalog.ts LAND_PRICE와 같게 */
     const val LAND_PRICE = 100_000
+    /** 🌾 땅 수확: 땅이 있으면 매일 출석할 때 💰 +15. functions/src/catalog.ts LAND_HARVEST_COINS와 같게 */
+    const val LAND_HARVEST_COINS = 15
 }

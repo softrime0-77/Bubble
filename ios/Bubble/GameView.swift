@@ -256,7 +256,8 @@ struct GameView<M: GameModel>: View {
                 Music.shared.sfx(.pop)
             } else if shot.attack && !shot.split {
                 // 상대 방울에 캐릭터 흔적 (얼음·하트·발톱… 모습만)
-                let m = HitMark(at: b, kind: MarkKind.of(shot.skin, side))
+                // 🚩 독립 햄스터면 무지개 깃발도 꽂힘
+                let m = HitMark(at: b, kind: MarkKind.of(shot.skin, side), landFlag: side == me ? game.myLand : game.opponentLand)
                 marks.append(m)
                 Music.shared.sfx(m.kind.sfx)
                 DispatchQueue.main.asyncAfter(deadline: .now() + HitMark.sec + 0.05) { marks.removeAll { $0.id == m.id } }

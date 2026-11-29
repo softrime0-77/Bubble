@@ -105,6 +105,8 @@ data class Profile(
     val weeklyReward: WeeklyReward? = null,
     /** 🌈 땅을 사서 독립했는지 ("독립 햄스터" 칭호, 랭킹 깃발) */
     val land: Boolean = false,
+    /** 🌈 독립한 날 (밀리초, 엔딩 크레딧용) */
+    val landAt: Long? = null,
     /** 🎁 스타터팩(×3 부스터 3개)을 받았는지 */
     val starterPack: Boolean = false,
 ) {
@@ -238,7 +240,12 @@ data class OnlineGame(
     /** 친구 대전이면 true, 점수가 걸린 판이면 rated */
     val vsFriend: Boolean = false,
     val rated: Boolean = false,
+    /** 🚩 독립 햄스터 (🌈 땅 주인) */
+    val catLand: Boolean = false,
+    val hamLand: Boolean = false,
 ) {
+    fun landOf(side: Side): Boolean = if (side == Side.CAT) catLand else hamLand
+
     fun boostOf(side: Side): Boolean = if (side == Side.CAT) catBoost else hamBoost
 
     fun countryOf(side: Side): String? = if (side == Side.CAT) catCountry else hamCountry
@@ -588,6 +595,7 @@ class OnlineRepository(context: Context) {
         return CheckinResult(
             (r["day"] as? Number)?.toInt() ?: 1, (r["coins"] as? Number)?.toInt() ?: 0, r["potion"] == true,
             (r["panda"] as? Number)?.toInt() ?: 0,
+            (r["harvest"] as? Number)?.toInt() ?: 0,
         )
     }
 
@@ -680,6 +688,7 @@ class OnlineRepository(context: Context) {
         potionAdDay = getString("potionAdDay"),
         potionAds = (getLong("potionAds") ?: 0).toInt(),
         land = getBoolean("land") ?: false,
+        landAt = getLong("landAt"),
         starterPack = getBoolean("starterPack") ?: false,
         weeklyReward = (get("weeklyReward") as? Map<*, *>)?.let { w ->
             WeeklyReward(
@@ -765,6 +774,8 @@ class OnlineRepository(context: Context) {
             hamBoost = getBoolean("hamBoost") ?: false,
             vsFriend = getBoolean("vsFriend") ?: false,
             rated = getBoolean("rated") ?: false,
+            catLand = getBoolean("catLand") ?: false,
+            hamLand = getBoolean("hamLand") ?: false,
         )
     }
 
@@ -838,7 +849,7 @@ class OnlineRepository(context: Context) {
 }
 
 /** 출석 보상 결과 */
-data class CheckinResult(val day: Int, val coins: Int, val potion: Boolean, val panda: Int)
+data class CheckinResult(val day: Int, val coins: Int, val potion: Boolean, val panda: Int, val harvest: Int = 0)
 
 /** 🛠 관리자 화면에서 고친 사용자 */
 data class AdminUser(val uid: String, val name: String, val score: Int, val coins: Int, val potions: Int)

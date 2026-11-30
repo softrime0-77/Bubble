@@ -341,8 +341,11 @@ class OnlineRepository(context: Context) {
 
     /** 🛠 관리자: 점수 · 💰 · 💖 를 넣은 값으로 바꿈 */
     /** 🎁 스타터팩 받기 → 받은 부스터 수 (이미 받은 계정이면 0) */
-    suspend fun claimStarterPack(): Int =
-        (call("claimStarterPack")["boosts"] as? Number)?.toInt() ?: 0
+    /** 🎁 스타터팩 받기 → (받은 ×3 부스터 수, 받은 💖 부활물약 수). 이미 받았으면 (0, 0) */
+    suspend fun claimStarterPack(): Pair<Int, Int> {
+        val r = call("claimStarterPack")
+        return ((r["boosts"] as? Number)?.toInt() ?: 0) to ((r["potions"] as? Number)?.toInt() ?: 0)
+    }
 
     /** 🛠 관리자: 🔔 주간 랭킹 알림을 지금 나에게만 보내 보기 */
     suspend fun testWeeklyPush() {

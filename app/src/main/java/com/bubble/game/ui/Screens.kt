@@ -2955,7 +2955,7 @@ private fun LanguageMenu() {
 }
 
 /** 친구 초대 카드: 내 추천 코드 공유 + 친구 코드 입력. */
-/** 로비: 🎁 스타터팩 (×3 부스터 3개, 구글 계정당 한 번). 받으면 사라짐 */
+/** 로비: 🎁 스타터팩 (×3 부스터 3개 + 💖 부활물약 3개, 구글 계정당 한 번). 받으면 사라짐 */
 @Composable
 private fun StarterPackCard(vm: AppViewModel, busy: Boolean) {
     val t = rememberInfiniteTransition(label = "starter")
@@ -2980,12 +2980,12 @@ private fun StarterPackCard(vm: AppViewModel, busy: Boolean) {
                     fontWeight = FontWeight.Black, fontSize = 17.sp, color = Ui.text,
                 )
                 Text(
-                    tr("🚀 ×3 부스터 3개 · 랜덤 매칭에서 이기면 점수 3배 (계정당 한 번)", "🚀 3 × ×3 boosters · triple points on random-match wins (once per account)",
-                        zh = "🚀 ×3 加成 3 个 · 随机匹配获胜得 3 倍分（每个账号一次）", hi = "🚀 3 ×3 बूस्टर · रैंडम मैच जीत पर तिगुने अंक (एक खाते में एक बार)",
-                        es = "🚀 3 potenciadores ×3 · puntos triples al ganar partidas aleatorias (una vez por cuenta)", fr = "🚀 3 boosts ×3 · points triplés en match aléatoire (une fois par compte)",
-                        ar = "🚀 3 معززات ×3 · نقاط مضاعفة 3 مرات عند الفوز بالمباريات العشوائية (مرة لكل حساب)", de = "🚀 3 ×3-Booster · dreifache Punkte bei Zufallssiegen (einmal pro Konto)",
-                        pt = "🚀 3 boosters ×3 · pontos triplos ao vencer partidas aleatórias (uma vez por conta)", ru = "🚀 3 бустера ×3 · тройные очки за победы в случайных боях (один раз на аккаунт)",
-                        ja = "🚀 ×3ブースター3個 · ランダムマッチの勝利で点数3倍（アカウントごとに1回）"),
+                    tr("🚀 ×3 부스터 3개 + 💖 부활물약 3개 (계정당 한 번)", "🚀 3 × ×3 boosters + 💖 3 revive potions (once per account)",
+                        zh = "🚀 ×3 加成 3 个 + 💖 复活药水 3 瓶（每个账号一次）", hi = "🚀 3 ×3 बूस्टर + 💖 3 रिवाइव पोशन (एक खाते में एक बार)",
+                        es = "🚀 3 potenciadores ×3 + 💖 3 pociones de revivir (una vez por cuenta)", fr = "🚀 3 boosts ×3 + 💖 3 potions de résurrection (une fois par compte)",
+                        ar = "🚀 3 معززات ×3 + 💖 3 جرعات إحياء (مرة لكل حساب)", de = "🚀 3 ×3-Booster + 💖 3 Wiederbelebungstränke (einmal pro Konto)",
+                        pt = "🚀 3 boosters ×3 + 💖 3 poções de reviver (uma vez por conta)", ru = "🚀 3 бустера ×3 + 💖 3 зелья оживления (один раз на аккаунт)",
+                        ja = "🚀 ×3ブースター3個 + 💖 復活薬3個（アカウントごとに1回）"),
                     fontSize = 12.sp, color = Ui.text.copy(alpha = 0.8f), lineHeight = 16.sp,
                 )
             }

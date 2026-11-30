@@ -142,6 +142,12 @@ data class GameUi(
     /** 친구 대전 / 그중 점수가 걸린 판 (같은 친구와 하루 5판까지) */
     val friend: Boolean = false,
     val friendRated: Boolean = false,
+    /** 👋 이모지를 주고받을 수 있는 판 (사람끼리 온라인 대전) */
+    val canEmote: Boolean = false,
+    val myEmote: EmoteShow? = null,
+    val opponentEmote: EmoteShow? = null,
+    /** 🔇 상대 이모지 끄기 (이번 판만) */
+    val emotesMuted: Boolean = false,
 ) {
     /** 서버에서 진행하는 점수 걸린 AI 대전 */
     val scoredAi: Boolean get() = online && aiLevel != null
@@ -1017,11 +1023,18 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
                     }
                 }
             }
+            var emotesStarted = false
             repo.gameFlow(gameId).collect { og ->
                 if (og == null) return@collect
                 val side = og.sideOf(me) ?: return@collect
                 _game.update { cur -> cur.merge(og, side, lastMove) }
                 lastMove = og.moveNo
+                // 👋 상대 이모지 듣기 (사람끼리 대전만)
+                if (!emotesStarted && og.vsAi == null) {
+                    emotesStarted = true
+                    val oppUid = if (side == Side.CAT) og.hamUid else og.catUid
+                    launch { listenEmotes(gameId, oppUid) }
+                }
             }
         }
     }
@@ -1070,6 +1083,7 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
             myScore = og.scoreOf(side),
             myBoost = og.boostOf(side),
             friend = og.vsFriend,
+            canEmote = og.vsAi == null && !og.finished,
             friendRated = og.rated,
             opponentSkin = og.skinOf(side.opponent),
             scoreDelta = og.deltaFor(side),
@@ -1401,6 +1415,46 @@ zh = "📺 正在确认广告奖励… 分数马上返还", hi = "📺 विज
     }
 
     /** 게임에서 나가기. 온라인 대전 중이면 기권 처리됩니다. */
+    private suspend fun listenEmotes(gameId: String, oppUid: String) {
+        var lastAt: Long? = null
+        var first = true
+        runCatching {
+            repo.emoteFlow(gameId, oppUid).collect { v ->
+                val (i, at) = v ?: run { first = false; return@collect }
+                // 들어오기 전에 보낸 오래된 이모지는 띄우지 않음
+                val fresh = !first || System.currentTimeMillis() - at < 10_000
+                first = false
+                if (at == lastAt) return@collect
+                lastAt = at
+                val e = Emote.of(i) ?: return@collect
+                if (!fresh) return@collect
+                _game.update { g ->
+                    if (g.emotesMuted || g.finished || g.gameId != gameId) g
+                    else g.copy(opponentEmote = EmoteShow(e, System.nanoTime()))
+                }
+                if (!_game.value.emotesMuted) com.bubble.game.audio.Music.sfx(com.bubble.game.audio.Music.Sfx.SELECT)
+            }
+        }
+    }
+
+    /** 👋 이모지 보내기: 내 말풍선은 바로 띄우고, 서버에는 조용히 보냄 */
+    fun sendEmote(e: Emote) {
+        val g = _game.value
+        val id = onlineGameId ?: return
+        val me = uid ?: return
+        if (!g.canEmote || g.finished) return
+        if (System.currentTimeMillis() - lastEmoteSentAt < Emote.COOLDOWN_MS) return
+        lastEmoteSentAt = System.currentTimeMillis()
+        _game.update { it.copy(myEmote = EmoteShow(e, System.nanoTime())) }
+        viewModelScope.launch { runCatching { repo.sendEmote(id, me, e.ordinal) } }
+    }
+
+    fun toggleEmoteMute() {
+        _game.update { it.copy(emotesMuted = !it.emotesMuted, opponentEmote = if (it.emotesMuted) it.opponentEmote else null) }
+    }
+
+    private var lastEmoteSentAt = 0L
+
     fun leaveGame() {
         val g = _game.value
         // 튜토리얼 중에 나가면 건너뛴 것으로 (다시 안 띄움)

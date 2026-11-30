@@ -57,6 +57,26 @@ service cloud.firestore {
       allow read: if signedInWithGoogle()
         && (request.auth.uid == resource.data.catUid || request.auth.uid == resource.data.hamUid);
       allow write: if false;
+
+      // 👋 대전 중 이모지: 참가자가 자기 문서(emotes/{내 uid})에 정해진 4개 중 하나(e: 0~3)만 씀.
+      // 시각(at)은 서버 시각이어야 하고, 같은 사람이 3초 안에 또 보내면 거절 (도배 방지).
+      function isPlayer(gameId) {
+        let g = get(/databases/$(database)/documents/games/$(gameId)).data;
+        return request.auth.uid == g.catUid || request.auth.uid == g.hamUid;
+      }
+      match /emotes/{uid} {
+        allow read: if signedInWithGoogle() && isPlayer(gameId);
+        allow create, update: if signedInWithGoogle()
+          && request.auth.uid == uid
+          && isPlayer(gameId)
+          && get(/databases/$(database)/documents/games/$(gameId)).data.status == 'playing'
+          && request.resource.data.keys().hasOnly(['e', 'at'])
+          && request.resource.data.e is int
+          && request.resource.data.e >= 0 && request.resource.data.e <= 3
+          && request.resource.data.at == request.time
+          && (resource == null || request.time > resource.data.at + duration.value(3, 's'));
+        allow delete: if false;
+      }
     }
   }
 }

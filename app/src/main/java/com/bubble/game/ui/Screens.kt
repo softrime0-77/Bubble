@@ -1527,6 +1527,11 @@ private fun GameScreenBody(vm: AppViewModel) {
                     Text(tr("← 나가기", "← Leave", zh = "← 离开", hi = "← छोड़ें", es = "← Salir", fr = "← Quitter", ar = "→ خروج", de = "← Verlassen", pt = "← Sair", ru = "← Выйти", ja = "← 退出"), color = Ui.text)
                 }
                 Spacer(Modifier.weight(1f))
+                // 👋 이모지 (사람끼리 온라인 대전만)
+                if (g.canEmote && !g.finished) {
+                    EmoteButton(myTurn = g.turn == g.mySide, muted = g.emotesMuted, onSend = vm::sendEmote, onToggleMute = vm::toggleEmoteMute)
+                    Spacer(Modifier.width(8.dp))
+                }
                 MusicToggle()
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1535,6 +1540,7 @@ private fun GameScreenBody(vm: AppViewModel) {
                 SplitCounter(g.board.splitsLeft(opp))
                 ReviveCounter(g.board.revivesLeft(opp))
                 if (g.opponentSkin == Animal.RABBIT) RibbonBadge(g.opponentRibbons)
+                EmoteBubble(live.opponentEmote, mine = false)
             }
             // 방울 크기는 남는 공간에 맞춤 (화면이 짧거나 안내가 두 줄이어도 아래 버튼이 잘리지 않게)
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -1616,6 +1622,7 @@ private fun GameScreenBody(vm: AppViewModel) {
                             .padding(horizontal = 8.dp, vertical = 4.dp),
                     )
                 }
+                EmoteBubble(live.myEmote, mine = true)
             }
 
             // 분할 모양이 되면 버튼을 보여주고, 횟수를 다 썼으면 비활성화

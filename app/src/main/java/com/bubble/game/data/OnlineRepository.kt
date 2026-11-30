@@ -79,6 +79,8 @@ data class Profile(
     /** 🦄 유니콘 무지개 축복으로 오늘 받은 포인트 (unicornDay가 오늘일 때만 유효) */
     val unicornDay: String? = null,
     val unicornCoins: Int = 0,
+    /** 🛡️ 기사의 방패를 마지막으로 쓴 날 (오늘이면 오늘은 이미 씀) */
+    val knightDay: String? = null,
     /** 🐰 연승 (랜덤 매칭·점수 걸린 친구 대전) */
     val winStreak: Int = 0,
     /** ✏️ 닉네임: 첫 무료 변경을 썼는지, 가진 변경권 수 */
@@ -243,6 +245,15 @@ data class OnlineGame(
     /** 🚩 독립 햄스터 (🌈 땅 주인) */
     val catLand: Boolean = false,
     val hamLand: Boolean = false,
+    /** 🛡️ 이 판에서 기사의 방패로 점수를 지켰는지 */
+    val catShield: Boolean = false,
+    val hamShield: Boolean = false,
+    /** 🎭 변신 햄스터로 들어와서 catSkin/hamSkin으로 변신했는지 */
+    val catMorph: Boolean = false,
+    val hamMorph: Boolean = false,
+    /** 🎭 첫 수를 두고 변신을 마쳤는지 (변신 실패면 skin은 그대로 MORPH) */
+    val catMorphed: Boolean = false,
+    val hamMorphed: Boolean = false,
 ) {
     fun landOf(side: Side): Boolean = if (side == Side.CAT) catLand else hamLand
 
@@ -672,6 +683,7 @@ class OnlineRepository(context: Context) {
         rabbitCoins = (getLong("rabbitCoins") ?: 0).toInt(),
         unicornDay = getString("unicornDay"),
         unicornCoins = (getLong("unicornCoins") ?: 0).toInt(),
+        knightDay = getString("knightDay"),
         winStreak = (getLong("winStreak") ?: 0).toInt(),
         freeRenameUsed = getBoolean("freeRenameUsed") ?: false,
         renameTickets = (getLong("renameTickets") ?: 0).toInt(),
@@ -758,6 +770,12 @@ class OnlineRepository(context: Context) {
             unicornCoins = (getLong("unicornCoins") ?: 0).toInt(),
             catCoins = (getLong("catCoins") ?: 0).toInt(),
             hamCoins = (getLong("hamCoins") ?: 0).toInt(),
+            catShield = getBoolean("catShield") ?: false,
+            hamShield = getBoolean("hamShield") ?: false,
+            catMorph = getBoolean("catMorph") ?: false,
+            hamMorph = getBoolean("hamMorph") ?: false,
+            catMorphed = getBoolean("catMorphed") ?: false,
+            hamMorphed = getBoolean("hamMorphed") ?: false,
             turnStartedAt = getLong("turnStartedAt") ?: System.currentTimeMillis(),
             catDelta = getLong("catDelta")?.toInt(),
             hamDelta = getLong("hamDelta")?.toInt(),

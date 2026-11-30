@@ -143,7 +143,7 @@ final class Music: ObservableObject {
         case .unicorn, .pinkCat: return .splitMagic
         case .panda: return .splitBamboo
         case .rabbit: return .splitBoing
-        case .luckyCat, .goldHamster: return .splitGold
+        case .luckyCat, .goldHamster, .knight: return .splitGold
         default: return .split
         }
     }
@@ -238,6 +238,9 @@ final class Music: ObservableObject {
         case .dragon: return "bgm_dragon"
         case .rabbit: return "bgm_rabbit"
         case .unicorn: return "bgm_unicorn"
+        // 🛡️ 기사: 금관 팡파르 곡 재사용 · 🎭 변신(안 바뀐 판): 기본 햄스터 곡
+        case .knight: return "bgm_gold_hamster"
+        case .morph: return "bgm_hamster"
         case .hamster: return "bgm_hamster"
         default: return side == .cat ? "bgm_cat" : "bgm_hamster"
         }

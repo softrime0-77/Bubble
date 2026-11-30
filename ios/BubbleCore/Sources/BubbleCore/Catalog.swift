@@ -55,6 +55,10 @@ public enum Animal: String, CaseIterable, Sendable {
     case dragon = "DRAGON"
     /// 🐰 연승 토끼: 연승할수록 리본 (최대 5)
     case rabbit = "RABBIT"
+    /// 🛡️ 기사 햄스터: 하루 첫 패배(랜덤 매칭·점수 걸린 친구 대전)는 점수가 안 깎임
+    case knight = "KNIGHT"
+    /// 🎭 변신 햄스터: 판마다 가진 캐릭터 중 하나로 랜덤 변신 (그 캐릭터의 대전 효과도 같이)
+    case morph = "MORPH"
     /// 🦄 유니콘: 팔지 않음. 다이아 계급 이상이면 장착
     case unicorn = "UNICORN"
 
@@ -71,6 +75,8 @@ public enum Animal: String, CaseIterable, Sendable {
         case .panda: return 500
         case .dragon: return 700
         case .rabbit: return 600
+        case .knight: return 1000
+        case .morph: return 2000
         case .unicorn: return 0
         }
     }
@@ -79,11 +85,11 @@ public enum Animal: String, CaseIterable, Sendable {
         case .sheep: return 12
         case .dog: return 15
         case .giraffe: return 8
-        case .hamster, .pinkCat, .blackCat, .snowHamster, .goldHamster, .luckyCat, .octopus, .penguin, .panda, .dragon, .rabbit, .unicorn: return Shop.defaultTurnSec
+        case .hamster, .pinkCat, .blackCat, .snowHamster, .goldHamster, .luckyCat, .octopus, .penguin, .panda, .dragon, .rabbit, .knight, .morph, .unicorn: return Shop.defaultTurnSec
         }
     }
     /// 유료 스킨 (한 번 사면 계속, 모습만)
-    public var cosmetic: Bool { [.pinkCat, .blackCat, .snowHamster, .goldHamster, .luckyCat, .octopus, .penguin, .panda, .dragon, .rabbit].contains(self) }
+    public var cosmetic: Bool { [.pinkCat, .blackCat, .snowHamster, .goldHamster, .luckyCat, .octopus, .penguin, .panda, .dragon, .rabbit, .knight, .morph].contains(self) }
     /// 계급 캐릭터 (팔지 않음): 🦄 유니콘은 다이아(10001점) 이상이면 무료로 장착
     public var rankOnly: Bool { self == .unicorn }
     public var rankMin: Int { self == .unicorn ? 10_001 : 0 }

@@ -206,7 +206,7 @@ object Music {
         Animal.UNICORN, Animal.PINK_CAT -> Sfx.SPLIT_MAGIC
         Animal.PANDA -> Sfx.SPLIT_BAMBOO
         Animal.RABBIT -> Sfx.SPLIT_BOING
-        Animal.LUCKY_CAT, Animal.GOLD_HAMSTER -> Sfx.SPLIT_GOLD
+        Animal.LUCKY_CAT, Animal.GOLD_HAMSTER, Animal.KNIGHT -> Sfx.SPLIT_GOLD
         else -> Sfx.SPLIT
     }
 
@@ -251,6 +251,9 @@ object Music {
         Animal.DRAGON -> R.raw.bgm_dragon
         Animal.RABBIT -> R.raw.bgm_rabbit
         Animal.UNICORN -> R.raw.bgm_unicorn
+        // 🛡️ 기사: 금관 팡파르 곡 재사용 · 🎭 변신(안 바뀐 판): 기본 햄스터 곡
+        Animal.KNIGHT -> R.raw.bgm_gold_hamster
+        Animal.MORPH -> R.raw.bgm_hamster
         Animal.HAMSTER -> R.raw.bgm_hamster
         else -> if (side == Side.CAT) R.raw.bgm_cat else R.raw.bgm_hamster
     }

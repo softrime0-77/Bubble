@@ -857,6 +857,47 @@ class ScreenshotTest {
         shot("win_snow", 900)
     }
 
+    /** 🎭 변신 햄스터: 불꽃 햄스터로 변신한 판 + 상대도 변신 햄스터, 🛡️ 방패 안내 */
+    @Test
+    fun vsIntroMorph() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        rule.setContent { BubbleApp(vm) }
+        vm.startAiGame(com.bubble.game.game.AiLevel.HARD)
+        rule.mainClock.advanceTimeBy(800)
+        vm.debugSetGame {
+            it.copy(
+                online = true, aiLevel = null, gameId = "g1", myName = "말랑햄찌42", opponentName = "SleepyCat77",
+                myCountry = "KR", opponentCountry = "JP", myScore = 2300, opponentScore = 2400,
+                mySide = Side.CAT, turn = Side.CAT, busy = false, mySkin = com.bubble.game.game.Animal.MORPH, myMorph = true,
+                opponentSkin = com.bubble.game.game.Animal.MORPH, opponentMorph = true,
+            )
+        }
+        shot("vs_morph", 600)
+        vm.debugSetGame { it.copy(mySkin = com.bubble.game.game.Animal.KNIGHT, myMorph = false, opponentMorph = false, shieldReady = true, opponentSkin = com.bubble.game.game.Animal.MORPH) }
+        shot("vs_knight", 600)
+        // 첫 수 뒤 변신: 대전 화면 맨 위 기록 줄
+        vm.debugSetGame { it.copy(showIntro = false, mySkin = com.bubble.game.game.Animal.DRAGON, myMorph = true, myMorphed = true,
+            log = listOf("🎭 펑! 불꽃 햄스터 변신! 이제부터 효과도 그대로", "고양이: 1번 세트로 상대 2번 세트 공격")) }
+        shot("game_morphed", 600)
+    }
+
+    /** 🛡️ 기사 햄스터: 오늘 첫 패배라 점수를 지킨 결과 화면 */
+    @Test
+    fun loseKnightShield() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        rule.setContent { BubbleApp(vm) }
+        vm.startAiGame(com.bubble.game.game.AiLevel.NORMAL)
+        rule.mainClock.advanceTimeBy(800)
+        vm.debugSetGame {
+            it.copy(board = Board(cat = listOf(0, 0), ham = listOf(2, 0)), mySide = Side.CAT, finished = true, winner = Side.HAMSTER,
+                reason = "normal", busy = false, showIntro = false, online = true, aiLevel = null, mySkin = com.bubble.game.game.Animal.KNIGHT,
+                scoreDelta = 0, myShield = true)
+        }
+        shot("lose_knight_shield", 1500)
+    }
+
     @Test
     fun winRabbitRibbons() {
         rule.mainClock.autoAdvance = false

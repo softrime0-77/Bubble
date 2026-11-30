@@ -84,6 +84,10 @@ enum class Animal(
     DRAGON("불꽃 햄스터", "Fire Hamster", 700, Shop.DEFAULT_TURN_SEC, cosmetic = true),
     /** 🐰 연승 토끼: 연승할수록 리본이 늘어남 (최대 5) */
     RABBIT("연승 햄스터", "Streak Hamster", 600, Shop.DEFAULT_TURN_SEC, cosmetic = true),
+    /** 🛡️ 기사 햄스터: 하루 첫 패배(랜덤 매칭·점수 걸린 친구 대전)는 점수가 안 깎임 */
+    KNIGHT("기사 햄스터", "Knight Hamster", 1000, Shop.DEFAULT_TURN_SEC, cosmetic = true),
+    /** 🎭 변신 햄스터: 판마다 가진 캐릭터 중 하나로 랜덤 변신 (그 캐릭터의 대전 효과도 같이) */
+    MORPH("변신 햄스터", "Morph Hamster", 2000, Shop.DEFAULT_TURN_SEC, cosmetic = true),
     /** 🦄 유니콘: 팔지 않음. 다이아 계급 이상이면 장착 */
     UNICORN("유니콘 햄스터", "Unicorn Hamster", 0, Shop.DEFAULT_TURN_SEC),
     ;
@@ -124,6 +128,8 @@ enum class Animal(
             PANDA -> listOf("签到仓鼠", "हाज़िरी हैम्स्टर", "Hámster asistente", "Hamster de présence", "هامستر الحضور", "Check-in-Hamster", "Hamster da presença", "Хомяк-отметка", "しゅっせきハムスター")
             DRAGON -> listOf("火焰仓鼠", "आग हैम्स्टर", "Hámster de fuego", "Hamster de feu", "هامستر النار", "Feuerhamster", "Hamster de fogo", "Огненный хомяк", "ほのおハムスター")
             RABBIT -> listOf("连胜仓鼠", "जीत हैम्स्टर", "Hámster racha", "Hamster série", "هامستر الانتصارات", "Siegeshamster", "Hamster da sequência", "Хомяк-серия", "れんしょうハムスター")
+            KNIGHT -> listOf("骑士仓鼠", "नाइट हैम्स्टर", "Hámster caballero", "Hamster chevalier", "هامستر الفارس", "Ritterhamster", "Hamster cavaleiro", "Хомяк-рыцарь", "きしハムスター")
+            MORPH -> listOf("变身仓鼠", "रूप बदलू हैम्स्टर", "Hámster cambiaformas", "Hamster métamorphe", "هامستر المتحوّل", "Verwandlungshamster", "Hamster transformista", "Хомяк-оборотень", "へんしんハムスター")
             UNICORN -> listOf("独角兽仓鼠", "यूनिकॉर्न हैम्स्टर", "Hámster unicornio", "Hamster licorne", "هامستر وحيد القرن", "Einhorn-Hamster", "Hamster unicórnio", "Хомяк-единорог", "ユニコーンハムスター")
         }
 

@@ -27,6 +27,12 @@ final class OnlineGame: GameModel {
     @Published private(set) var rabbitStreak = 0
     @Published private(set) var rabbitCoins = 0
     @Published private(set) var unicornCoins = 0
+    /// 🛡️ 기사의 방패로 점수를 지켰는지 · 🎭 변신 햄스터로 들어와 변신했는지
+    @Published private(set) var myShield = false
+    @Published private(set) var myMorph = false
+    @Published private(set) var opponentMorph = false
+    private var myMorphed = false
+    private var opponentMorphed = false
     @Published private(set) var gameCoins = 0
     @Published private(set) var deadline: Date? = nil
     @Published private(set) var turnSec = Shop.defaultTurnSec
@@ -104,10 +110,38 @@ final class OnlineGame: GameModel {
         apply(g)
     }
 
+    /// 🎭 변신 알림 한 줄 ([skin]이 morph 그대로면 변신 실패)
+    private static func morphLine(_ skin: Animal?, mine: Bool) -> String {
+        let a = skin ?? .morph
+        if a == .morph {
+            return mine
+                ? tr("🎭 변신… 실패! 이번 판은 그대로예요", "🎭 Transform… fail! Staying as is this time",
+                     zh: "🎭 变身……失败！这局保持原样", es: "🎭 Transformación… ¡fallida!", fr: "🎭 Transformation… ratée !",
+                     de: "🎭 Verwandlung… misslungen!", pt: "🎭 Transformação… falhou!", ru: "🎭 Превращение… не вышло!", ja: "🎭 へんしん…失敗！今回はそのまま")
+                : tr("🎭 상대 변신… 실패!", "🎭 Rival's transform… failed!", zh: "🎭 对手变身……失败！", es: "🎭 ¡El rival no logró transformarse!",
+                     fr: "🎭 L’adversaire a raté sa transformation !", de: "🎭 Gegner-Verwandlung misslungen!", pt: "🎭 O rival falhou na transformação!", ru: "🎭 Соперник не превратился!", ja: "🎭 相手のへんしん…失敗！")
+        }
+        let n = a.label
+        return mine
+            ? tr("🎭 펑! \(n) 변신! 이제부터 효과도 그대로", "🎭 Poof! You became \(n) — its effect is on!",
+                 zh: "🎭 砰！变身为\(n)！效果开启", es: "🎭 ¡Puf! Ahora eres \(n), con su efecto", fr: "🎭 Pouf ! Tu deviens \(n), avec son effet",
+                 de: "🎭 Puff! Du bist jetzt \(n) – mit Effekt", pt: "🎭 Puf! Você virou \(n), com o efeito", ru: "🎭 Пуф! Теперь вы \(n) — с эффектом", ja: "🎭 ポン！\(n)にへんしん！効果もそのまま")
+            : tr("🎭 펑! 상대 변신 → \(n)", "🎭 Poof! Your rival became \(n)",
+                 zh: "🎭 砰！对手变成了\(n)", es: "🎭 ¡Puf! Tu rival ahora es \(n)", fr: "🎭 Pouf ! L’adversaire devient \(n)",
+                 de: "🎭 Puff! Dein Gegner ist jetzt \(n)", pt: "🎭 Puf! O rival virou \(n)", ru: "🎭 Пуф! Соперник стал: \(n)", ja: "🎭 ポン！相手が\(n)にへんしん")
+    }
+
     private func apply(_ g: OnlineGameDoc) {
         guard let side = g.side(of: myUid) else { return }
         let newMove = g.moveNo != lastMove && g.moveNo > 0
         if newMove && !g.lastText.isEmpty { log = Array(([g.lastText] + log).prefix(30)) }
+        // 🎭 방금 변신했으면 맨 위에 "펑! ○○ 변신!" 한 줄
+        let iMorphed = side == .cat ? g.catMorphed : g.hamMorphed
+        let theyMorphed = side == .cat ? g.hamMorphed : g.catMorphed
+        if theyMorphed && !opponentMorphed { log = Array(([Self.morphLine(g.skin(side.opponent), mine: false)] + log).prefix(30)) }
+        if iMorphed && !myMorphed { log = Array(([Self.morphLine(g.skin(side), mine: true)] + log).prefix(30)) }
+        myMorphed = iMorphed
+        opponentMorphed = theyMorphed
         if newMove, let es = g.explodedSide { explosion = (Explosion(side: es, index: g.explodedIndex), g.moveNo) }
         // 💰 복냥이(+1) · 🐉 아기 용(+2)
         let gained = g.lastCoins > 0 ? g.lastCoins : (g.lastLucky ? 1 : 0)
@@ -134,6 +168,9 @@ final class OnlineGame: GameModel {
         rabbitStreak = g.winner == side ? g.rabbitStreak : 0
         rabbitCoins = g.winner == side ? g.rabbitCoins : 0
         unicornCoins = g.winner == side ? g.unicornCoins : 0
+        myShield = side == .cat ? g.catShield : g.hamShield
+        myMorph = side == .cat ? g.catMorph : g.hamMorph
+        opponentMorph = side == .cat ? g.hamMorph : g.catMorph
         gameCoins = side == .cat ? g.catCoins : g.hamCoins
         opponentSkin = g.skin(side.opponent)
         myCountry = g.country(side)

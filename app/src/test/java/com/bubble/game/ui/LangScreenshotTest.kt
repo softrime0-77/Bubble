@@ -281,6 +281,28 @@ class LangScreenshotTest(private val lang: Lang.Code) {
         shot("game_small", 900)
     }
 
+    /** 💬 이모지: 고르는 메뉴 + 양쪽 말풍선 */
+    @Test
+    @Config(sdk = [34], qualifiers = "w360dp-h640dp-xxhdpi")
+    fun emotes() {
+        rule.mainClock.autoAdvance = false
+        val vm = gameVm()
+        vm.debugSetGame {
+            it.copy(
+                online = true, aiLevel = null, showIntro = false, canEmote = true,
+                board = Board(cat = listOf(2, 3), ham = listOf(1, 4), catRevives = 1),
+                mySide = Side.CAT, turn = Side.HAMSTER, busy = false, myBoost = true,
+                myName = "SleepyHamster42", opponentName = "LongNicknameCat99",
+                myEmote = EmoteShow(Emote.HURRY, 1), opponentEmote = EmoteShow(Emote.YIKES, 2),
+            )
+        }
+        rule.mainClock.advanceTimeBy(500)
+        shot("emote_bubbles", 300)
+        rule.onAllNodesWithText("💬").onFirst().performClick()
+        settle()
+        shot("emote_menu", 300)
+    }
+
     @Test
     fun gameRevive() {
         rule.mainClock.autoAdvance = false

@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.material3.DropdownMenuItem
@@ -1551,13 +1552,16 @@ private fun GameScreenBody(vm: AppViewModel) {
                 }
                 MusicToggle()
             }
+            // 💬 말풍선은 이름표 줄에 끼지 않고 위에 겹쳐 뜸 (이름표 · 글자가 줄어들지 않게, 아래 방울 위로 그려지게 zIndex)
+            Box(Modifier.zIndex(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PlayerTag(opp, g.opponentName, g.opponentScore?.let { tr("${it}점", "${it} pts", zh = "${it} 分", hi = "${it} अंक", es = "${it} pts", fr = "${it} pts", ar = "${it} نقطة", de = "${it} Pkt", pt = "${it} pts", ru = "${it} очк.", ja = "${it}点", th = "${it} แต้ม", vi = "${it} điểm", id = "${it} poin") }, active = g.turn == opp && !g.finished, skin = g.opponentSkin, modifier = Modifier.weight(1f, fill = false), country = g.opponentCountry, score = if (g.aiLevel == null) g.opponentScore else null)
                 Spacer(Modifier.width(8.dp))
                 SplitCounter(g.board.splitsLeft(opp))
                 ReviveCounter(g.board.revivesLeft(opp))
                 if (g.opponentSkin == Animal.RABBIT) RibbonBadge(g.opponentRibbons)
-                EmoteBubble(live.opponentEmote, mine = false)
+            }
+            EmoteBubble(live.opponentEmote, mine = false, modifier = Modifier.align(Alignment.BottomEnd).offset(y = 40.dp))
             }
             // 방울 크기는 남는 공간에 맞춤 (화면이 짧거나 안내가 두 줄이어도 아래 버튼이 잘리지 않게)
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -1625,6 +1629,7 @@ private fun GameScreenBody(vm: AppViewModel) {
             }
             }
             Spacer(Modifier.height(6.dp))
+            Box(Modifier.zIndex(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PlayerTag(me, if (g.myName == tr("나", "Me", zh = "我", hi = "मैं", es = "Yo", fr = "Moi", ar = "أنا", de = "Ich", pt = "Eu", ru = "Я", ja = "自分", th = "ฉัน", vi = "Tôi", id = "Aku")) tr("나", "Me", zh = "我", hi = "मैं", es = "Yo", fr = "Moi", ar = "أنا", de = "Ich", pt = "Eu", ru = "Я", ja = "自分", th = "ฉัน", vi = "Tôi", id = "Aku") else g.myName + tr(" (나)", " (me)", zh = " (我)", hi = " (मैं)", es = " (yo)", fr = " (moi)", ar = " (أنا)", de = " (ich)", pt = " (eu)", ru = " (я)", ja = " (自分)", th = " (ฉัน)", vi = " (tôi)", id = " (aku)"), null, active = g.myTurn, skin = g.mySkin, modifier = Modifier.weight(1f, fill = false), country = g.myCountry, score = g.myScore)
                 Spacer(Modifier.width(8.dp))
@@ -1639,7 +1644,8 @@ private fun GameScreenBody(vm: AppViewModel) {
                             .padding(horizontal = 8.dp, vertical = 4.dp),
                     )
                 }
-                EmoteBubble(live.myEmote, mine = true)
+            }
+            EmoteBubble(live.myEmote, mine = true, modifier = Modifier.align(Alignment.TopEnd).offset(y = (-40).dp))
             }
 
             // 분할 모양이 되면 버튼을 보여주고, 횟수를 다 썼으면 비활성화

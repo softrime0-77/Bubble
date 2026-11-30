@@ -544,6 +544,11 @@
   "th": "ก่อกวนหรือสแปม",
   "vi": "Quấy rối hoặc spam"
  },
+ "Hi!": {
+  "id": "Hai!",
+  "th": "หวัดดี!",
+  "vi": "Xin chào!"
+ },
  "High above the clouds lies the great Cat Kingdom.\nLittle hamsters lived there too, alongside the cats.": {
   "id": "Jauh di atas awan ada Kerajaan Kucing yang megah.\nHamster-hamster kecil juga tinggal di sana bersama para kucing.",
   "th": "เหนือเมฆสูงลิบมีอาณาจักรแมวอันยิ่งใหญ่\nแฮมสเตอร์ตัวน้อยก็อาศัยอยู่ที่นั่นกับแมวด้วย",
@@ -558,6 +563,11 @@
   "id": "Cara bermain",
   "th": "วิธีเล่น",
   "vi": "Cách chơi"
+ },
+ "Hurry up~": {
+  "id": "Ayo cepat~",
+  "th": "เร็วๆ หน่อย~",
+  "vi": "Nhanh lên~"
  },
  "I beat {0} in Bubble: Cats vs Hamsters! 🏆 Wanna try?": {
   "id": "Aku mengalahkan {0} di Bubble: Kucing vs Hamster! 🏆 Mau coba?",
@@ -703,6 +713,11 @@
   "id": "Lanjut ▶",
   "th": "ถัดไป ▶",
   "vi": "Tiếp ▶"
+ },
+ "Nice!": {
+  "id": "Mantap!",
+  "th": "เยี่ยม!",
+  "vi": "Hay quá!"
  },
  "Nickname": {
   "id": "Nama panggilan",
@@ -1258,6 +1273,11 @@
   "id": "Asyik! 💕",
   "th": "เย้! 💕",
   "vi": "Yay! 💕"
+ },
+ "Yikes!": {
+  "id": "Waduh!",
+  "th": "ว้าย!",
+  "vi": "Úi trời!"
  },
  "You already gifted all your friends today": {
   "id": "Hari ini kamu sudah memberi hadiah ke semua teman",
@@ -2473,6 +2493,16 @@
   "id": "🔄 Diperbarui tiap menit · ketuk nama untuk lihat kartunya",
   "th": "🔄 อัปเดตทุกนาที · แตะชื่อเพื่อดูการ์ด",
   "vi": "🔄 Cập nhật mỗi phút · chạm tên để xem thẻ"
+ },
+ "🔇 Mute opponent emotes": {
+  "id": "🔇 Bisukan emoji lawan",
+  "th": "🔇 ปิดอีโมจิของคู่แข่ง",
+  "vi": "🔇 Tắt biểu cảm đối thủ"
+ },
+ "🔈 Show opponent emotes": {
+  "id": "🔈 Tampilkan emoji lawan",
+  "th": "🔈 แสดงอีโมจิของคู่แข่ง",
+  "vi": "🔈 Hiện biểu cảm đối thủ"
  },
  "🔒 Ad privacy settings": {
   "id": "🔒 Pengaturan privasi iklan",

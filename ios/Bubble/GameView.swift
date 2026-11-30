@@ -106,8 +106,12 @@ struct GameView<M: GameModel>: View {
                     SplitCounter(left: game.board.splitsLeft(opp))
                     ReviveCounter(left: game.board.revivesLeft(opp))
                     if oppLook == .rabbit { RibbonBadge(n: game.opponentRibbons) }
-                    EmoteBubble(show: game.opponentEmote, mine: false)
                 }
+                // 💬 말풍선은 이름표 줄에 끼지 않고 위에 겹쳐 뜸 (이름표 · 글자가 줄어들지 않게)
+                .overlay(alignment: .bottomTrailing) {
+                    EmoteBubble(show: game.opponentEmote, mine: false).fixedSize().offset(y: 40)
+                }
+                .zIndex(1)
                 .padding(.top, 6)
 
                 // 방울 크기는 남는 공간에 맞춤 (화면이 짧거나 안내가 두 줄이어도 아래 버튼이 잘리지 않게)
@@ -151,8 +155,11 @@ struct GameView<M: GameModel>: View {
                             .padding(.horizontal, 8).padding(.vertical, 4)
                             .background(Capsule().fill(UiColor.gold.opacity(0.6)))
                     }
-                    EmoteBubble(show: game.myEmote, mine: true)
                 }
+                .overlay(alignment: .topTrailing) {
+                    EmoteBubble(show: game.myEmote, mine: true).fixedSize().offset(y: -40)
+                }
+                .zIndex(1)
                 .padding(.top, 16)
 
                 splitButton

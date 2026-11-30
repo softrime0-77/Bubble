@@ -49,10 +49,10 @@ enum class Emote(val emoji: String) {
 
     val label: String
         get() = when (this) {
-            HI -> tr("안녕!", "Hi!", zh = "你好！", hi = "नमस्ते!", es = "¡Hola!", fr = "Salut !", ar = "مرحبًا!", de = "Hallo!", pt = "Oi!", ru = "Привет!", ja = "やあ！")
-            HURRY -> tr("빨리빨리~", "Hurry up~", zh = "快点快点~", hi = "जल्दी करो~", es = "¡Date prisa~!", fr = "Vite, vite~", ar = "أسرع~", de = "Schneller~", pt = "Anda logo~", ru = "Быстрее~", ja = "はやくはやく~")
-            NICE -> tr("나이스!", "Nice!", zh = "漂亮！", hi = "बढ़िया!", es = "¡Bien!", fr = "Bien joué !", ar = "رائع!", de = "Stark!", pt = "Boa!", ru = "Отлично!", ja = "ナイス！")
-            YIKES -> tr("으악!", "Yikes!", zh = "啊啊！", hi = "अरे बाप रे!", es = "¡Ay no!", fr = "Aïe !", ar = "يا إلهي!", de = "Oh nein!", pt = "Ai não!", ru = "Ой-ой!", ja = "うわっ！")
+            HI -> tr("안녕!", "Hi!", zh = "你好！", hi = "नमस्ते!", es = "¡Hola!", fr = "Salut !", ar = "مرحبًا!", de = "Hallo!", pt = "Oi!", ru = "Привет!", ja = "やあ！", th = "หวัดดี!", vi = "Xin chào!", id = "Hai!")
+            HURRY -> tr("빨리빨리~", "Hurry up~", zh = "快点快点~", hi = "जल्दी करो~", es = "¡Date prisa~!", fr = "Vite, vite~", ar = "أسرع~", de = "Schneller~", pt = "Anda logo~", ru = "Быстрее~", ja = "はやくはやく~", th = "เร็วๆ หน่อย~", vi = "Nhanh lên~", id = "Ayo cepat~")
+            NICE -> tr("나이스!", "Nice!", zh = "漂亮！", hi = "बढ़िया!", es = "¡Bien!", fr = "Bien joué !", ar = "رائع!", de = "Stark!", pt = "Boa!", ru = "Отлично!", ja = "ナイス！", th = "เยี่ยม!", vi = "Hay quá!", id = "Mantap!")
+            YIKES -> tr("으악!", "Yikes!", zh = "啊啊！", hi = "अरे बाप रे!", es = "¡Ay no!", fr = "Aïe !", ar = "يا إلهي!", de = "Oh nein!", pt = "Ai não!", ru = "Ой-ой!", ja = "うわっ！", th = "ว้าย!", vi = "Úi trời!", id = "Waduh!")
         }
 
     companion object {
@@ -69,7 +69,7 @@ data class EmoteShow(val emote: Emote, val key: Long)
 
 /** 이름표 옆에 뿅 하고 떴다가 사라지는 말풍선 */
 @Composable
-fun EmoteBubble(show: EmoteShow?, mine: Boolean) {
+fun EmoteBubble(show: EmoteShow?, mine: Boolean, modifier: Modifier = Modifier) {
     var visible by remember { mutableStateOf(false) }
     val wiggle = remember { Animatable(0f) }
     LaunchedEffect(show?.key) {
@@ -82,6 +82,7 @@ fun EmoteBubble(show: EmoteShow?, mine: Boolean) {
     }
     AnimatedVisibility(
         visible && show != null,
+        modifier = modifier,
         enter = scaleIn(spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMedium)) + fadeIn(),
         exit = scaleOut(tween(180)) + fadeOut(tween(180)),
     ) {
@@ -89,7 +90,6 @@ fun EmoteBubble(show: EmoteShow?, mine: Boolean) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
-                .padding(start = 6.dp)
                 .background(Color.White, RoundedCornerShape(16.dp))
                 .border(2.dp, if (mine) Ui.primary else Ui.accent, RoundedCornerShape(16.dp))
                 .padding(horizontal = 10.dp, vertical = 4.dp),
@@ -146,8 +146,8 @@ fun EmoteButton(myTurn: Boolean, muted: Boolean, onSend: (Emote) -> Unit, onTogg
                     }
                 }
                 Text(
-                    if (muted) tr("🔈 상대 이모지 다시 보기", "🔈 Show opponent emotes", zh = "🔈 显示对手表情", hi = "🔈 विरोधी के इमोजी दिखाएँ", es = "🔈 Ver emojis del rival", fr = "🔈 Afficher les émojis adverses", ar = "🔈 إظهار رموز الخصم", de = "🔈 Gegner-Emojis zeigen", pt = "🔈 Mostrar emojis do rival", ru = "🔈 Показывать эмодзи соперника", ja = "🔈 相手のスタンプを表示")
-                    else tr("🔇 상대 이모지 끄기", "🔇 Mute opponent emotes", zh = "🔇 屏蔽对手表情", hi = "🔇 विरोधी के इमोजी बंद करें", es = "🔇 Silenciar emojis del rival", fr = "🔇 Masquer les émojis adverses", ar = "🔇 كتم رموز الخصم", de = "🔇 Gegner-Emojis ausblenden", pt = "🔇 Silenciar emojis do rival", ru = "🔇 Скрыть эмодзи соперника", ja = "🔇 相手のスタンプを非表示"),
+                    if (muted) tr("🔈 상대 이모지 다시 보기", "🔈 Show opponent emotes", zh = "🔈 显示对手表情", hi = "🔈 विरोधी के इमोजी दिखाएँ", es = "🔈 Ver emojis del rival", fr = "🔈 Afficher les émojis adverses", ar = "🔈 إظهار رموز الخصم", de = "🔈 Gegner-Emojis zeigen", pt = "🔈 Mostrar emojis do rival", ru = "🔈 Показывать эмодзи соперника", ja = "🔈 相手のスタンプを表示", th = "🔈 แสดงอีโมจิของคู่แข่ง", vi = "🔈 Hiện biểu cảm đối thủ", id = "🔈 Tampilkan emoji lawan")
+                    else tr("🔇 상대 이모지 끄기", "🔇 Mute opponent emotes", zh = "🔇 屏蔽对手表情", hi = "🔇 विरोधी के इमोजी बंद करें", es = "🔇 Silenciar emojis del rival", fr = "🔇 Masquer les émojis adverses", ar = "🔇 كتم رموز الخصم", de = "🔇 Gegner-Emojis ausblenden", pt = "🔇 Silenciar emojis do rival", ru = "🔇 Скрыть эмодзи соперника", ja = "🔇 相手のスタンプを非表示", th = "🔇 ปิดอีโมจิของคู่แข่ง", vi = "🔇 Tắt biểu cảm đối thủ", id = "🔇 Bisukan emoji lawan"),
                     fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Ui.accent,
                     modifier = Modifier
                         .padding(top = 8.dp, bottom = 2.dp)

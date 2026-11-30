@@ -23,9 +23,9 @@ enum class AiLevel(
     /** 순서: zh, hi, es, fr, ar, de, pt, ru, ja */
     private val others: List<String>
         get() = when (this) {
-            EASY -> listOf("简单", "आसान", "Fácil", "Facile", "سهل", "Leicht", "Fácil", "Легко", "かんたん")
-            NORMAL -> listOf("普通", "सामान्य", "Normal", "Normal", "عادي", "Normal", "Normal", "Нормально", "ふつう")
-            HARD -> listOf("困难", "कठिन", "Difícil", "Difficile", "صعب", "Schwer", "Difícil", "Сложно", "むずかしい")
+            EASY -> listOf("简单", "आसान", "Fácil", "Facile", "سهل", "Leicht", "Fácil", "Легко", "かんたん", "ง่าย", "Dễ", "Mudah")
+            NORMAL -> listOf("普通", "सामान्य", "Normal", "Normal", "عادي", "Normal", "Normal", "Нормально", "ふつう", "ปกติ", "Thường", "Normal")
+            HARD -> listOf("困难", "कठिन", "Difícil", "Difficile", "صعب", "Schwer", "Difícil", "Сложно", "むずかしい", "ยาก", "Khó", "Sulit")
         }
 
     val label: String get() = Lang.pick(listOf(ko, en) + others)

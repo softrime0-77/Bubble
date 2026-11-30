@@ -16,7 +16,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SRC = ROOT / "app/src/main/java"
 OUT = ROOT / "ios/Bubble/Templates.swift"
-LANGS = ["en", "zh", "hi", "es", "fr", "ar", "de", "pt", "ru", "ja"]
+LANGS = ["en", "zh", "hi", "es", "fr", "ar", "de", "pt", "ru", "ja", "th", "vi", "id"]
 
 
 def parse_string(s, i):

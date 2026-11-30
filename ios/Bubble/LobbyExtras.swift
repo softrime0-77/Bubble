@@ -24,7 +24,7 @@ struct RulesSheet: View {
     var body: some View {
         sheetFrame(title: t("게임 규칙"), onClose: onClose) {
             Button(action: onTutorial) {
-                Text(tr("🎮 튜토리얼 해 보기", "🎮 Play the tutorial", zh: "🎮 玩教程", ja: "🎮 チュートリアルをやる"))
+                Text(tr("🎮 튜토리얼 해 보기", "🎮 Play the tutorial", zh: "🎮 玩教程", ja: "🎮 チュートリアルをやる", th: "🎮 เล่นบทสอน", vi: "🎮 Chơi hướng dẫn", id: "🎮 Main tutorial"))
                     .font(.system(size: 16, weight: .black)).foregroundColor(.white)
                     .frame(maxWidth: .infinity).padding(.vertical, 11)
                     .background(Capsule().fill(UiColor.accent))
@@ -47,7 +47,7 @@ struct RanksSheet: View {
         sheetFrame(title: t("🏅 계급표"), onClose: onClose) {
             ForEach(Rank.allCases.reversed(), id: \.self) { r in
                 HStack(spacing: 10) {
-                    RankBadge(score: r == .dirt ? 1000 : r.minScore, large: true)
+                    RankBadge(score: r == .dirt ? 1000 : r.minScore, large: true, fitWidth: 136)
                         .frame(width: 140, alignment: .leading)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(range(r)).font(.system(size: 15, weight: .bold)).foregroundColor(UiColor.text)
@@ -297,14 +297,14 @@ struct StarterPackCard: View {
             }
             .frame(width: 48)
             VStack(alignment: .leading, spacing: 2) {
-                Text(tr("스타터팩 무료!", "Free starter pack!", zh: "免费新手礼包！", hi: "मुफ़्त स्टार्टर पैक!", es: "¡Pack de inicio gratis!", fr: "Pack de départ gratuit !", ar: "حزمة بداية مجانية!", de: "Gratis-Starterpaket!", pt: "Pacote inicial grátis!", ru: "Бесплатный стартовый набор!", ja: "スターターパック無料！"))
+                Text(tr("스타터팩 무료!", "Free starter pack!", zh: "免费新手礼包！", hi: "मुफ़्त स्टार्टर पैक!", es: "¡Pack de inicio gratis!", fr: "Pack de départ gratuit !", ar: "حزمة بداية مجانية!", de: "Gratis-Starterpaket!", pt: "Pacote inicial grátis!", ru: "Бесплатный стартовый набор!", ja: "スターターパック無料！", th: "แพ็กเริ่มต้นฟรี!", vi: "Gói khởi đầu miễn phí!", id: "Paket awal gratis!"))
                     .font(.system(size: 17, weight: .black)).foregroundColor(UiColor.text)
                 Text(tr("🚀 ×3 부스터 3개 + 💖 부활물약 3개 (계정당 한 번)", "🚀 3 × ×3 boosters + 💖 3 revive potions (once per account)",
                         zh: "🚀 ×3 加成 3 个 + 💖 复活药水 3 瓶（每个账号一次）", hi: "🚀 3 ×3 बूस्टर + 💖 3 रिवाइव पोशन (एक खाते में एक बार)",
                         es: "🚀 3 potenciadores ×3 + 💖 3 pociones de revivir (una vez por cuenta)", fr: "🚀 3 boosts ×3 + 💖 3 potions de résurrection (une fois par compte)",
                         ar: "🚀 3 معززات ×3 + 💖 3 جرعات إحياء (مرة لكل حساب)", de: "🚀 3 ×3-Booster + 💖 3 Wiederbelebungstränke (einmal pro Konto)",
                         pt: "🚀 3 boosters ×3 + 💖 3 poções de reviver (uma vez por conta)", ru: "🚀 3 бустера ×3 + 💖 3 зелья оживления (один раз на аккаунт)",
-                        ja: "🚀 ×3ブースター3個 + 💖 復活薬3個（アカウントごとに1回）"))
+                        ja: "🚀 ×3ブースター3個 + 💖 復活薬3個（アカウントごとに1回）", th: "🚀 บูสเตอร์ x3 จำนวน 3 อัน + 💖 ยาชุบชีวิต 3 ขวด (บัญชีละครั้ง)", vi: "🚀 3 booster x3 + 💖 3 thuốc hồi sinh (mỗi tài khoản một lần)", id: "🚀 3 booster x3 + 💖 3 ramuan hidup (sekali per akun)"))
                     .font(.system(size: 12)).foregroundColor(UiColor.text.opacity(0.8))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -312,7 +312,7 @@ struct StarterPackCard: View {
             Button {
                 Task { await online.claimStarterPack() }
             } label: {
-                Text(tr("받기", "Claim", zh: "领取", hi: "लें", es: "Recibir", fr: "Prendre", ar: "استلم", de: "Holen", pt: "Pegar", ru: "Забрать", ja: "受け取る"))
+                Text(tr("받기", "Claim", zh: "领取", hi: "लें", es: "Recibir", fr: "Prendre", ar: "استلم", de: "Holen", pt: "Pegar", ru: "Забрать", ja: "受け取る", th: "รับ", vi: "Nhận", id: "Ambil"))
                     .font(.system(size: 15, weight: .black)).foregroundColor(.white)
                     .padding(.horizontal, 14).padding(.vertical, 9)
                     .background(RoundedRectangle(cornerRadius: 14).fill(UiColor.primary))
@@ -347,17 +347,17 @@ struct DailyCard: View {
         let same = profile.missionDay == today
         return [
             Mission(id: "PLAY3", label: tr("아무 대전 3판 하기", "Play 3 battles", zh: "进行 3 场对战", es: "Juega 3 batallas", fr: "Joue 3 combats",
-                                           de: "Spiele 3 Duelle", pt: "Jogue 3 batalhas", ru: "Сыграйте 3 боя", ja: "対戦を3回する"),
+                                           de: "Spiele 3 Duelle", pt: "Jogue 3 batalhas", ru: "Сыграйте 3 боя", ja: "対戦を3回する", th: "เล่น 3 เกม", vi: "Chơi 3 trận", id: "Main 3 laga"),
                     now: same ? profile.mPlay : 0, goal: 3, coins: 20),
             Mission(id: "WIN2", label: tr("2판 이기기", "Win 2 battles", zh: "赢 2 场", es: "Gana 2 batallas", fr: "Gagne 2 combats",
-                                          de: "Gewinne 2 Duelle", pt: "Vença 2 batalhas", ru: "Выиграйте 2 боя", ja: "2回勝つ"),
+                                          de: "Gewinne 2 Duelle", pt: "Vença 2 batalhas", ru: "Выиграйте 2 боя", ja: "2回勝つ", th: "ชนะ 2 เกม", vi: "Thắng 2 trận", id: "Menang 2 laga"),
                     now: same ? profile.mWin : 0, goal: 2, coins: 30),
             Mission(id: "RANDOM1", label: tr("랜덤 매칭 1판 하기", "Play 1 random match", zh: "进行 1 场随机匹配", es: "Juega 1 partida aleatoria",
                                              fr: "Joue 1 match aléatoire", de: "Spiele 1 Zufallsmatch", pt: "Jogue 1 partida aleatória",
-                                             ru: "Сыграйте 1 случайный матч", ja: "ランダムマッチを1回する"),
+                                             ru: "Сыграйте 1 случайный матч", ja: "ランダムマッチを1回する", th: "เล่นจับคู่สุ่ม 1 เกม", vi: "Chơi 1 trận ngẫu nhiên", id: "Main 1 laga acak"),
                     now: same ? profile.mRandom : 0, goal: 1, coins: 20),
             Mission(id: "GIFT3", label: tr("친구 3명에게 \(SocialRules.giftPoints)점 선물하기", "Gift \(SocialRules.giftPoints) pts to 3 friends",
-                                           zh: "给 3 位好友各送 \(SocialRules.giftPoints) 分", es: "Regala \(SocialRules.giftPoints) pts a 3 amigos", ja: "友だち3人に\(SocialRules.giftPoints)点プレゼント"),
+                                           zh: "给 3 位好友各送 \(SocialRules.giftPoints) 分", es: "Regala \(SocialRules.giftPoints) pts a 3 amigos", ja: "友だち3人に\(SocialRules.giftPoints)点プレゼント", th: "ให้ \(SocialRules.giftPoints) แต้มแก่เพื่อน 3 คน", vi: "Tặng \(SocialRules.giftPoints) điểm cho 3 bạn", id: "Beri \(SocialRules.giftPoints) poin ke 3 teman"),
                     now: same ? profile.mGift : 0, goal: 3, coins: 20),
         ]
         // 4가지 중 오늘 나오는 3가지 (사람마다·날마다 다름, 서버와 같은 식)
@@ -379,26 +379,26 @@ struct DailyCard: View {
                     zh: "中断一天就从第 1 天重新开始 · 第 7 天还送 💖 复活药水！", es: "Si fallas un día, vuelves al día 1 · ¡El día 7 trae una 💖 poción!",
                     fr: "Un jour manqué et tout recommence · Le jour 7 donne une 💖 potion !", de: "Ein Tag verpasst – zurück zu Tag 1 · Tag 7 gibt einen 💖 Trank!",
                     pt: "Perdeu um dia, volta ao dia 1 · O dia 7 dá uma 💖 poção!", ru: "Пропустите день — начнёте с 1-го · На 7-й день ещё 💖 зелье!",
-                    ja: "1日でも休むと1日目から · 7日目は 💖 復活薬も！"))
+                    ja: "1日でも休むと1日目から · 7日目は 💖 復活薬も！", th: "ขาดวันเดียวจะเริ่มวันที่ 1 ใหม่ · วันที่ 7 ได้ 💖 ยาด้วย!", vi: "Bỏ một ngày là về lại ngày 1 · Ngày 7 thêm 💖 thuốc!", id: "Bolos sehari, mulai lagi dari hari 1 · Hari 7 dapat 💖 ramuan!"))
                 .font(.system(size: 11)).foregroundColor(UiColor.text.opacity(0.6))
                 .frame(maxWidth: .infinity, alignment: .leading)
             Text(tr("🎯 오늘의 미션", "🎯 Today's missions", zh: "🎯 今日任务", es: "🎯 Misiones de hoy", fr: "🎯 Missions du jour",
-                    de: "🎯 Heutige Missionen", pt: "🎯 Missões de hoje", ru: "🎯 Задания дня", ja: "🎯 今日のミッション"))
+                    de: "🎯 Heutige Missionen", pt: "🎯 Missões de hoje", ru: "🎯 Задания дня", ja: "🎯 今日のミッション", th: "🎯 ภารกิจวันนี้", vi: "🎯 Nhiệm vụ hôm nay", id: "🎯 Misi hari ini"))
                 .font(.system(size: 17, weight: .black)).foregroundColor(UiColor.text)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8)
             ForEach(missions) { m in missionRow(m) }
             Text(allDone
                  ? tr("🎉 오늘의 미션 완료! 보너스 +\(SocialRules.missionAllBonus)점 받았어요", "🎉 All done! You got the +\(SocialRules.missionAllBonus) pts bonus",
-                      zh: "🎉 全部完成！已获得 +\(SocialRules.missionAllBonus) 分奖励", es: "🎉 ¡Todo hecho! Ganaste el bono de +\(SocialRules.missionAllBonus) pts", ja: "🎉 全部達成！ボーナス +\(SocialRules.missionAllBonus)点ゲット")
+                      zh: "🎉 全部完成！已获得 +\(SocialRules.missionAllBonus) 分奖励", es: "🎉 ¡Todo hecho! Ganaste el bono de +\(SocialRules.missionAllBonus) pts", ja: "🎉 全部達成！ボーナス +\(SocialRules.missionAllBonus)点ゲット", th: "🎉 ครบแล้ว! ได้โบนัส +\(SocialRules.missionAllBonus) แต้ม", vi: "🎉 Xong hết! Bạn nhận thưởng +\(SocialRules.missionAllBonus) điểm", id: "🎉 Selesai! Kamu dapat bonus +\(SocialRules.missionAllBonus) poin")
                  : tr("🎁 3개 모두 받으면 보너스 +\(SocialRules.missionAllBonus)점", "🎁 Claim all 3 for a +\(SocialRules.missionAllBonus) pts bonus",
-                      zh: "🎁 3 个全部领取可额外 +\(SocialRules.missionAllBonus) 分", es: "🎁 Reclama las 3 para un bono de +\(SocialRules.missionAllBonus) pts", ja: "🎁 3つ全部受け取るとボーナス +\(SocialRules.missionAllBonus)点"))
+                      zh: "🎁 3 个全部领取可额外 +\(SocialRules.missionAllBonus) 分", es: "🎁 Reclama las 3 para un bono de +\(SocialRules.missionAllBonus) pts", ja: "🎁 3つ全部受け取るとボーナス +\(SocialRules.missionAllBonus)点", th: "🎁 รับครบ 3 อย่างได้โบนัส +\(SocialRules.missionAllBonus) แต้ม", vi: "🎁 Nhận đủ cả 3 để được thưởng +\(SocialRules.missionAllBonus) điểm", id: "🎁 Ambil ketiganya untuk bonus +\(SocialRules.missionAllBonus) poin"))
                 .font(.system(size: 12, weight: .bold)).foregroundColor(allDone ? UiColor.accent : UiColor.primaryDark)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 6)
             Text(tr("AI 대전·친구 대전(점수 걸린 판)도 들어가요 · 매일 0시에 새로 시작", "AI and scored friend battles count too · resets daily at 00:00 (KST)",
                     zh: "AI 对战和计分好友对战也算 · 每天 0 点（韩国时间）重置", es: "Cuentan la IA y los duelos con puntos · se reinicia a las 00:00 (KST)",
                     fr: "L’IA et les duels notés comptent · remise à zéro à 00h (KST)", de: "KI- und gewertete Freundesduelle zählen · Neustart um 0 Uhr (KST)",
                     pt: "IA e duelos valendo pontos contam · reinicia às 00h (KST)", ru: "Бои с ИИ и с друзьями на очки тоже считаются · сброс в 00:00 (KST)",
-                    ja: "AI対戦・点数付きの友だち対戦も対象 · 毎日0時（韓国時間）にリセット"))
+                    ja: "AI対戦・点数付きの友だち対戦も対象 · 毎日0時（韓国時間）にリセット", th: "แข่ง AI และแข่งเพื่อนแบบนับแต้มก็นับ · รีเซ็ตทุกวัน 00:00 (เวลาเกาหลี)", vi: "Đấu AI và đấu bạn bè tính điểm cũng được tính · đặt lại lúc 00:00 mỗi ngày (giờ Hàn)", id: "Laga AI dan tanding teman berpoin juga dihitung · reset tiap hari 00:00 (KST)"))
                 .font(.system(size: 11)).foregroundColor(UiColor.text.opacity(0.6))
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -407,7 +407,7 @@ struct DailyCard: View {
     private var checkinHeader: some View {
         HStack {
             Text(tr("📅 출석 체크", "📅 Daily check-in", zh: "📅 每日签到", es: "📅 Asistencia diaria", fr: "📅 Présence du jour",
-                    de: "📅 Täglicher Check-in", pt: "📅 Presença diária", ru: "📅 Ежедневный вход", ja: "📅 出席チェック"))
+                    de: "📅 Täglicher Check-in", pt: "📅 Presença diária", ru: "📅 Ежедневный вход", ja: "📅 出席チェック", th: "📅 เช็กอินรายวัน", vi: "📅 Điểm danh hằng ngày", id: "📅 Absen harian"))
                 .font(.system(size: 17, weight: .black)).foregroundColor(UiColor.text)
             Spacer()
             Button { Task { await online.claimDaily() } } label: {
@@ -416,9 +416,9 @@ struct DailyCard: View {
                        zh: "领取 💰+\(OnlineService.checkinCoins[d - 1])", es: "Recoger 💰+\(OnlineService.checkinCoins[d - 1])",
                        fr: "Prendre 💰+\(OnlineService.checkinCoins[d - 1])", de: "Holen 💰+\(OnlineService.checkinCoins[d - 1])",
                        pt: "Pegar 💰+\(OnlineService.checkinCoins[d - 1])", ru: "Забрать 💰+\(OnlineService.checkinCoins[d - 1])",
-                       ja: "受け取る 💰+\(OnlineService.checkinCoins[d - 1])")
+                       ja: "受け取る 💰+\(OnlineService.checkinCoins[d - 1])", th: "รับ 💰+\(OnlineService.checkinCoins[d - 1])", vi: "Nhận 💰+\(OnlineService.checkinCoins[d - 1])", id: "Ambil 💰+\(OnlineService.checkinCoins[d - 1])")
                 } ?? tr("✅ 내일 또!", "✅ See you tomorrow!", zh: "✅ 明天见！", es: "✅ ¡Hasta mañana!", fr: "✅ À demain !",
-                         de: "✅ Bis morgen!", pt: "✅ Até amanhã!", ru: "✅ До завтра!", ja: "✅ また明日！"))
+                         de: "✅ Bis morgen!", pt: "✅ Até amanhã!", ru: "✅ До завтра!", ja: "✅ また明日！", th: "✅ พรุ่งนี้เจอกัน!", vi: "✅ Mai gặp lại!", id: "✅ Sampai besok!"))
                     .font(.system(size: 13, weight: .bold)).foregroundColor(.white)
                     .padding(.horizontal, 12).padding(.vertical, 7)
                     .background(Capsule().fill(UiColor.primary.opacity(nextDay == nil ? 0.4 : 1)))
@@ -433,7 +433,7 @@ struct DailyCard: View {
         let isNext = d == nextDay
         let bg: Color = done ? UiColor.primary.opacity(0.25) : isNext ? UiColor.gold.opacity(0.35) : UiColor.text.opacity(0.06)
         return VStack(spacing: 1) {
-            Text(tr("\(d)일", "D\(d)", zh: "第\(d)天", ja: "\(d)日目")).font(.system(size: 10)).foregroundColor(UiColor.text.opacity(0.7)).lineLimit(1)
+            Text(tr("\(d)일", "D\(d)", zh: "第\(d)天", ja: "\(d)日目", th: "D\(d)", vi: "N\(d)", id: "H\(d)")).font(.system(size: 10)).foregroundColor(UiColor.text.opacity(0.7)).lineLimit(1)
             Text(done ? "✅" : d == 7 ? "💖" : "💰").font(.system(size: 14))
             Text("\(OnlineService.checkinCoins[i])").font(.system(size: 10, weight: .bold)).foregroundColor(UiColor.text).lineLimit(1)
         }
@@ -454,7 +454,7 @@ struct DailyCard: View {
                 Text("✅").font(.system(size: 18))
             } else {
                 Button { Task { await online.claimMission(m.id, label: m.label) } } label: {
-                    Text(tr("받기", "Claim", zh: "领取", es: "Recoger", fr: "Prendre", de: "Holen", pt: "Pegar", ru: "Забрать", ja: "受け取る"))
+                    Text(tr("받기", "Claim", zh: "领取", es: "Recoger", fr: "Prendre", de: "Holen", pt: "Pegar", ru: "Забрать", ja: "受け取る", th: "รับ", vi: "Nhận", id: "Ambil"))
                         .font(.system(size: 13, weight: .bold)).foregroundColor(.white)
                         .padding(.horizontal, 10).padding(.vertical, 5)
                         .background(Capsule().fill(UiColor.accent.opacity(ready ? 1 : 0.35)))
@@ -572,9 +572,9 @@ struct CharacterPickerSheet: View {
     private let columns = [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)]
 
     var body: some View {
-        sheetFrame(title: tr("🐾 캐릭터 바꾸기", "🐾 Change character", zh: "🐾 更换角色", ja: "🐾 キャラを変える"), onClose: onClose) {
+        sheetFrame(title: tr("🐾 캐릭터 바꾸기", "🐾 Change character", zh: "🐾 更换角色", ja: "🐾 キャラを変える", th: "🐾 เปลี่ยนตัวละคร", vi: "🐾 Đổi nhân vật", id: "🐾 Ganti karakter"), onClose: onClose) {
             if let p = online.profile {
-                Text(tr("눌러서 바로 바꿔요", "Tap one to switch", zh: "点一下就能更换", ja: "タップですぐ変更"))
+                Text(tr("눌러서 바로 바꿔요", "Tap one to switch", zh: "点一下就能更换", ja: "タップですぐ変更", th: "แตะเพื่อเปลี่ยน", vi: "Chạm để đổi", id: "Ketuk untuk ganti"))
                     .font(.system(size: 13)).foregroundColor(UiColor.text.opacity(0.7))
                 LazyVGrid(columns: columns, spacing: 8) {
                     ForEach(Array(equippableAnimals(p).enumerated()), id: \.offset) { _, a in
@@ -582,11 +582,11 @@ struct CharacterPickerSheet: View {
                     }
                 }
                 Text(tr("📖 캐릭터별 상세 설명은 상점에서 볼 수 있어요", "📖 See each character's details in the shop",
-                        zh: "📖 各角色的详细说明可在商店查看", ja: "📖 キャラごとの詳しい説明はショップで見られるよ"))
+                        zh: "📖 各角色的详细说明可在商店查看", ja: "📖 キャラごとの詳しい説明はショップで見られるよ", th: "📖 ดูรายละเอียดตัวละครในร้านค้า", vi: "📖 Xem chi tiết nhân vật trong cửa hàng", id: "📖 Lihat detail karakter di toko"))
                     .font(.system(size: 13, weight: .bold)).foregroundColor(UiColor.accent).multilineTextAlignment(.center)
                     .padding(.top, 8)
                 Button(action: onShop) {
-                    Text(tr("🛒 상점 가기", "🛒 Go to shop", zh: "🛒 去商店", ja: "🛒 ショップへ"))
+                    Text(tr("🛒 상점 가기", "🛒 Go to shop", zh: "🛒 去商店", ja: "🛒 ショップへ", th: "🛒 ไปร้านค้า", vi: "🛒 Tới cửa hàng", id: "🛒 Ke toko"))
                         .font(.system(size: 15, weight: .bold)).foregroundColor(UiColor.accent)
                         .padding(.horizontal, 18).padding(.vertical, 8)
                         .overlay(Capsule().stroke(UiColor.accent))
@@ -606,14 +606,14 @@ struct CharacterPickerSheet: View {
                 Critter(side: .hamster, skin: a, happy: on,
                         ribbons: a == .rabbit ? min(max(p.winStreak, 0), Shop.rabbitMaxRibbons) : 0)
                     .frame(width: 56, height: 56)
-                Text(a?.label ?? tr("기본 햄스터", "Basic hamster", zh: "基础仓鼠", ja: "ふつうのハムスター"))
+                Text(a?.label ?? tr("기본 햄스터", "Basic hamster", zh: "基础仓鼠", ja: "ふつうのハムスター", th: "แฮมสเตอร์พื้นฐาน", vi: "Hamster cơ bản", id: "Hamster dasar"))
                     .font(.system(size: 12, weight: on ? .black : .semibold)).foregroundColor(UiColor.text)
                     .multilineTextAlignment(.center).lineLimit(2)
                 if on {
-                    Text(tr("✅ 장착 중", "✅ Equipped", zh: "✅ 已装备", ja: "✅ 装備中"))
+                    Text(tr("✅ 장착 중", "✅ Equipped", zh: "✅ 已装备", ja: "✅ 装備中", th: "✅ ใส่อยู่", vi: "✅ Đang dùng", id: "✅ Dipakai"))
                         .font(.system(size: 11, weight: .bold)).foregroundColor(UiColor.primaryDark)
                 } else if let a, a.consumable {
-                    Text(tr("\(p.animalCount(a))개", "×\(p.animalCount(a))", zh: "\(p.animalCount(a))个", ja: "\(p.animalCount(a))個"))
+                    Text(tr("\(p.animalCount(a))개", "×\(p.animalCount(a))", zh: "\(p.animalCount(a))个", ja: "\(p.animalCount(a))個", th: "×\(p.animalCount(a))", vi: "×\(p.animalCount(a))", id: "×\(p.animalCount(a))"))
                         .font(.system(size: 11)).foregroundColor(UiColor.text.opacity(0.6))
                 }
             }

@@ -119,3 +119,32 @@ export function pendingTotal(m: Record<string, PendingGift>): number {
 export function giftTargets(friends: Record<string, number>, gave: Record<string, string>, today: string, only?: string): string[] {
   return Object.keys(friends).filter((f) => (only === undefined || f === only) && gave[f] !== today);
 }
+
+// ======================= 🚩 신고 · 🚫 차단 =======================
+// 저장 위치: social/{uid}.blocked = { 차단한uid: 시각 }, reports/{신고자uid_대상uid} (서버 전용)
+// 차단하면: 친구·친구 요청이 끊기고, 서로 친구 요청·대전 요청을 못 보내고, 랜덤 매칭에서 만나지 않음.
+// 앱은 랭킹·최근 대전에서 차단한 사람의 닉네임을 가림.
+
+/** 한 사람이 차단할 수 있는 최대 인원 */
+export const MAX_BLOCKED = 200;
+
+/** 신고 사유 (앱의 신고 메뉴와 같아야 함) */
+export const REPORT_REASONS = ["name", "cheat", "abuse", "other"] as const;
+export type ReportReason = (typeof REPORT_REASONS)[number];
+
+/** 신고 사유 검사: 모르는 값이면 null */
+export function cleanReason(v: unknown): ReportReason | null {
+  return typeof v === "string" && (REPORT_REASONS as readonly string[]).includes(v) ? (v as ReportReason) : null;
+}
+
+/** 두 사람 중 한쪽이라도 상대를 차단했는지 */
+export function blockedEither(aUid: string, aBlocked: Record<string, number>, bUid: string, bBlocked: Record<string, number>): boolean {
+  return bUid in aBlocked || aUid in bBlocked;
+}
+
+/** 차단 목록에 넣을 때 밀려날(가장 오래된) 차단들 */
+export function blockedOverflow(blocked: Record<string, number>, adding: string): string[] {
+  const keys = Object.keys(blocked).filter((k) => k !== adding);
+  if (keys.length < MAX_BLOCKED) return [];
+  return keys.sort((a, b) => blocked[a] - blocked[b]).slice(0, keys.length - MAX_BLOCKED + 1);
+}

@@ -47,6 +47,10 @@ service cloud.firestore {
     match /friendPairs/{id} {
       allow read, write: if false;
     }
+    // 🚩 신고: 서버(reportPlayer)만 씀, 운영자가 콘솔에서 확인
+    match /reports/{id} {
+      allow read, write: if false;
+    }
 
     // 대전: 참가자만 읽기, 쓰기는 서버 전용
     match /games/{gameId} {

@@ -17,9 +17,10 @@ struct ShopView: View {
                     Button(t("← 로비"), action: onClose).foregroundColor(UiColor.text)
                     Spacer()
                     if let p = online.profile {
-                        Text(t("내 점수 ")).font(.system(size: 14)).foregroundColor(UiColor.text)
-                        Text(pts(p.score)).font(.system(size: 18, weight: .black)).foregroundColor(UiColor.primaryDark)
-                        Text("  💰 \(p.coins)").font(.system(size: 18, weight: .black)).foregroundColor(Color(hex: 0xC88A00))
+                        // 좁은 화면 · 긴 언어: "내 점수" 글이 먼저 줄어들고 숫자는 그대로
+                        Text(t("내 점수 ")).font(.system(size: 14)).foregroundColor(UiColor.text).lineLimit(1)
+                        Text(pts(p.score)).font(.system(size: 18, weight: .black)).foregroundColor(UiColor.primaryDark).fixedSize()
+                        Text("  💰 \(p.coins)").font(.system(size: 18, weight: .black)).foregroundColor(Color(hex: 0xC88A00)).fixedSize()
                     }
                 }
                 Text(t("🛒 상점")).font(.system(size: 34, weight: .black)).foregroundColor(UiColor.primaryDark)
@@ -47,31 +48,30 @@ struct ShopView: View {
                     }
                     // ✏️ 닉네임 변경권
                     shopCard(title: tr("✏️ 닉네임 변경권", "✏️ Rename Ticket", zh: "✏️ 改名券", es: "✏️ Cupón de cambio de apodo", fr: "✏️ Ticket de pseudo",
-                                       de: "✏️ Namensticket", pt: "✏️ Cupom de troca de apelido", ru: "✏️ Талон смены ника", ja: "✏️ ニックネーム変更券"),
+                                       de: "✏️ Namensticket", pt: "✏️ Cupom de troca de apelido", ru: "✏️ Талон смены ника", ja: "✏️ ニックネーム変更券", th: "✏️ ตั๋วเปลี่ยนชื่อ", vi: "✏️ Vé đổi tên", id: "✏️ Tiket Ganti Nama"),
                              desc: tr("닉네임을 한 번 바꿀 수 있어요. 첫 변경은 무료!", "Change your nickname once. Your first change is free!",
                                       zh: "可以修改一次昵称。第一次免费！", es: "Cambia tu apodo una vez. ¡El primer cambio es gratis!", fr: "Change ton pseudo une fois. Le premier est gratuit !",
                                       de: "Ändere deinen Namen einmal. Die erste Änderung ist gratis!", pt: "Troque seu apelido uma vez. A primeira é grátis!",
-                                      ru: "Смените ник один раз. Первая смена бесплатно!", ja: "ニックネームを1回変更できます。最初の変更は無料！")
+                                      ru: "Смените ник один раз. Первая смена бесплатно!", ja: "ニックネームを1回変更できます。最初の変更は無料！", th: "เปลี่ยนชื่อเล่นได้ 1 ครั้ง ครั้งแรกฟรี!", vi: "Đổi biệt danh 1 lần. Lần đầu miễn phí!", id: "Ganti nama panggilan sekali. Ganti pertama gratis!")
                                 + (p.freeRenameUsed ? "" : "\n" + tr("🎁 아직 무료 변경이 남아 있어요", "🎁 You still have a free change", zh: "🎁 你还有一次免费修改",
                                                                      es: "🎁 Aún tienes un cambio gratis", fr: "🎁 Il te reste un changement gratuit", de: "🎁 Du hast noch eine Gratis-Änderung",
-                                                                     pt: "🎁 Você ainda tem uma troca grátis", ru: "🎁 У вас ещё есть бесплатная смена", ja: "🎁 無料変更がまだ残っています")),
+                                                                     pt: "🎁 Você ainda tem uma troca grátis", ru: "🎁 У вас ещё есть бесплатная смена", ja: "🎁 無料変更がまだ残っています", th: "🎁 คุณยังเปลี่ยนฟรีได้", vi: "🎁 Bạn vẫn còn 1 lần đổi miễn phí", id: "🎁 Kamu masih punya ganti gratis")),
                              price: Shop.renamePrice,
                              owned: p.renameTickets > 0 ? tr("보유 \(p.renameTickets)장", "Owned: \(p.renameTickets)", zh: "拥有 \(p.renameTickets) 张", es: "Tienes: \(p.renameTickets)",
-                                                            fr: "Possédés : \(p.renameTickets)", de: "Im Besitz: \(p.renameTickets)", pt: "Você tem: \(p.renameTickets)", ru: "Есть: \(p.renameTickets)", ja: "所持 \(p.renameTickets)枚") : nil,
+                                                            fr: "Possédés : \(p.renameTickets)", de: "Im Besitz: \(p.renameTickets)", pt: "Você tem: \(p.renameTickets)", ru: "Есть: \(p.renameTickets)", ja: "所持 \(p.renameTickets)枚", th: "มี \(p.renameTickets)", vi: "Có: \(p.renameTickets)", id: "Punya: \(p.renameTickets)") : nil,
                              art: AnyView(Text("✏️").font(.system(size: 54)))) {
                         buyButton("RENAME", tr("닉네임 변경권", "Rename Ticket", zh: "改名券", es: "Cupón de cambio", fr: "Ticket de pseudo", de: "Namensticket",
-                                              pt: "Cupom de troca", ru: "Талон смены ника", ja: "変更券"), Shop.renamePrice, p)
+                                              pt: "Cupom de troca", ru: "Талон смены ника", ja: "変更券", th: "ตั๋วเปลี่ยนชื่อ", vi: "Vé đổi tên", id: "Tiket Ganti Nama"), Shop.renamePrice, p)
                     }
                     shopCard(title: t("×3 점수 부스터"),
                              desc: t("켜두면 랜덤 매칭에서 이길 때 얻는 점수가 3배! 이긴 판에만 1개를 쓰고, 지면 그대로 남아요 (AI 대전에는 쓰지 않아요)"),
                              price: Shop.boostPrice,
                              owned: p.boosts > 0 ? tf("보유 {0}개", p.boosts) + (p.boostOn ? t("  ·  🔥 사용 중") : "") : nil,
                              art: AnyView(BoostArt())) {
-                        HStack(spacing: 6) {
-                            buyButton("BOOST", t("×3 부스터"), Shop.boostPrice, p)
-                            if p.boosts > 0 {
-                                outlineButton(p.boostOn ? t("끄기") : t("켜기")) { Task { await online.setBoost(!p.boostOn) } }
-                            }
+                        // 버튼 글이 긴 언어(Ausschalten · Matikan…)는 끄기 버튼이 아랫줄로
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: 6) { boostButtons(p) }
+                            VStack(alignment: .leading, spacing: 6) { boostButtons(p) }
                         }
                     }
                     Text(t("🐾 동물 친구들")).font(.system(size: 20, weight: .black)).foregroundColor(UiColor.text)
@@ -81,7 +81,7 @@ struct ShopView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                     // 무료 햄스터: 사지 않고 바로 장착 (모습만 바뀌고 효과 없음)
                     let hamOn = p.equipped == .hamster
-                    shopCard(title: tr("🐹 햄스터", "🐹 Hamster", zh: "🐹 仓鼠", es: "🐹 Hámster", fr: "🐹 Hamster", de: "🐹 Hamster", pt: "🐹 Hamster", ru: "🐹 Хомяк", ja: "🐹 ハムスター"),
+                    shopCard(title: tr("🐹 햄스터", "🐹 Hamster", zh: "🐹 仓鼠", es: "🐹 Hámster", fr: "🐹 Hamster", de: "🐹 Hamster", pt: "🐹 Hamster", ru: "🐹 Хомяк", ja: "🐹 ハムスター", th: "🐹 แฮมสเตอร์", vi: "🐹 Hamster", id: "🐹 Hamster"),
                              desc: tr("🎁 무료! 내 캐릭터를 햄스터로 바꿔요.\n효과는 없고 몇 판을 해도 줄지 않아요 (모든 대전에서 모습만)",
                                       "🎁 Free! Turn your character into a hamster.\nNo effect and never used up (look only, in every battle)",
                                       zh: "🎁 免费！把你的角色换成仓鼠。\n没有效果，也不会消耗（所有对战中仅外观）",
@@ -90,15 +90,15 @@ struct ShopView: View {
                                       de: "🎁 Gratis! Mach deine Figur zum Hamster.\nKein Effekt, wird nie verbraucht (nur Look, in jedem Duell)",
                                       pt: "🎁 Grátis! Transforme seu personagem em hamster.\nSem efeito e nunca acaba (só visual, em todas as batalhas)",
                                       ru: "🎁 Бесплатно! Превратите персонажа в хомяка.\nБез эффекта и не тратится (только вид, в любом бою)",
-                                      ja: "🎁 無料！自分のキャラをハムスターに。\n効果なし・減りません（どの対戦でも見た目だけ）"),
+                                      ja: "🎁 無料！自分のキャラをハムスターに。\n効果なし・減りません（どの対戦でも見た目だけ）", th: "🎁 ฟรี! เปลี่ยนตัวละครเป็นแฮมสเตอร์\nไม่มีผลและไม่หมด (แค่หน้าตา ทุกการแข่ง)", vi: "🎁 Miễn phí! Biến nhân vật thành hamster.\nKhông có hiệu ứng, không bao giờ hết (chỉ ngoại hình, mọi trận)", id: "🎁 Gratis! Ubah karaktermu jadi hamster.\nTanpa efek dan tak pernah habis (tampilan saja, di semua laga)"),
                              price: nil,
-                             owned: hamOn ? tr("✅ 장착 중", "✅ Equipped", zh: "✅ 已装备", es: "✅ Equipado", fr: "✅ Équipé", de: "✅ Ausgerüstet", pt: "✅ Equipado", ru: "✅ Надето", ja: "✅ 装備中") : nil,
+                             owned: hamOn ? tr("✅ 장착 중", "✅ Equipped", zh: "✅ 已装备", es: "✅ Equipado", fr: "✅ Équipé", de: "✅ Ausgerüstet", pt: "✅ Equipado", ru: "✅ Надето", ja: "✅ 装備中", th: "✅ ใส่อยู่", vi: "✅ Đang dùng", id: "✅ Dipakai") : nil,
                              art: AnyView(Critter(side: .hamster, skin: .hamster, happy: hamOn).frame(width: 84, height: 84))) {
                         if hamOn {
                             outlineButton(t("장착 해제")) { Task { await online.equip(nil) } }
                         } else {
                             Button { Task { await online.equip(.hamster) } } label: {
-                                Text(tr("무료로 장착", "Equip for free", zh: "免费装备", es: "Equipar gratis", fr: "Équiper gratuitement", de: "Gratis ausrüsten", pt: "Equipar grátis", ru: "Надеть бесплатно", ja: "無料で装備"))
+                                Text(tr("무료로 장착", "Equip for free", zh: "免费装备", es: "Equipar gratis", fr: "Équiper gratuitement", de: "Gratis ausrüsten", pt: "Equipar grátis", ru: "Надеть бесплатно", ja: "無料で装備", th: "ใส่ฟรี", vi: "Trang bị miễn phí", id: "Pakai gratis"))
                                     .font(.system(size: 14, weight: .bold)).foregroundColor(.white)
                                     .padding(.horizontal, 12).padding(.vertical, 8)
                                     .background(Capsule().fill(UiColor.accent))
@@ -108,14 +108,14 @@ struct ShopView: View {
                     }
                     skinsSection(p)
                     Text(tr("🐾 소모품 동물", "🐾 Consumable animals", zh: "🐾 消耗品动物", es: "🐾 Animales consumibles", fr: "🐾 Animaux consommables",
-                            de: "🐾 Verbrauchs-Tiere", pt: "🐾 Animais consumíveis", ru: "🐾 Расходные зверята", ja: "🐾 消耗品どうぶつ"))
+                            de: "🐾 Verbrauchs-Tiere", pt: "🐾 Animais consumíveis", ru: "🐾 Расходные зверята", ja: "🐾 消耗品どうぶつ", th: "🐾 สัตว์แบบใช้แล้วหมด", vi: "🐾 Thú tiêu hao", id: "🐾 Hewan habis pakai"))
                         .font(.system(size: 17, weight: .black)).foregroundColor(UiColor.text)
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8)
                     ForEach(Animal.allCases.filter { $0.consumable }, id: \.self) { a in
                         let count = p.animalCount(a)
                         let on = p.equipped == a && count > 0
                         shopCard(title: a.label,
-                                 desc: tf("⏱ 상대 턴 시간 {0}초 → {1}초", Shop.defaultTurnSec, a.opponentTurnSec) + (a == .sheep ? tr(" · 이기면 구름 둥실", " · win: floating clouds") : a == .dog ? tr(" · 이기면 발자국 콩콩", " · win: paw prints") : tr(" · 이기면 잎사귀 회오리", " · win: leaf whirl")),
+                                 desc: tf("⏱ 상대 턴 시간 {0}초 → {1}초", Shop.defaultTurnSec, a.opponentTurnSec) + (a == .sheep ? tr(" · 이기면 구름 둥실", " · win: floating clouds", th: " · ชนะ: เมฆลอยฟ่อง", vi: " · thắng: mây bồng bềnh", id: " · menang: awan melayang") : a == .dog ? tr(" · 이기면 발자국 콩콩", " · win: paw prints", th: " · ชนะ: รอยเท้าป๊อกแป๊ก", vi: " · thắng: dấu chân lon ton", id: " · menang: jejak kaki") : tr(" · 이기면 잎사귀 회오리", " · win: leaf whirl", th: " · ชนะ: ลมหมุนใบไม้", vi: " · thắng: lốc lá xoáy", id: " · menang: pusaran daun")),
                                  price: a.price,
                                  owned: count > 0 ? tf("보유 {0}개", count) + (on ? t("  ·  ✅ 장착 중") : "") : nil,
                                  art: AnyView(Critter(side: .cat, skin: a, happy: on).frame(width: 84, height: 84))) {
@@ -175,18 +175,18 @@ struct ShopView: View {
     /// 아이템이 어떤 대전에서 효과가 있는지 한눈에 (안드로이드 ItemUsageCard와 같은 내용)
     private var itemUsageCard: some View {
         let yes = Color(hex: 0x2E9E5B)
-        let on = tr("✓ 효과", "✓ Works", zh: "✓ 有效", es: "✓ Sí", fr: "✓ Oui", de: "✓ Ja", pt: "✓ Sim", ru: "✓ Да", ja: "✓ 効果")
-        let off = tr("— 없음", "— None", zh: "— 无", es: "— No", fr: "— Non", de: "— Nein", pt: "— Não", ru: "— Нет", ja: "— なし")
-        let look = tr("👀 모습만", "👀 Look only", zh: "👀 仅外观", es: "👀 Solo look", fr: "👀 Look seul", de: "👀 Nur Look", pt: "👀 Só visual", ru: "👀 Только вид", ja: "👀 見た目だけ")
+        let on = tr("✓ 효과", "✓ Works", zh: "✓ 有效", es: "✓ Sí", fr: "✓ Oui", de: "✓ Ja", pt: "✓ Sim", ru: "✓ Да", ja: "✓ 効果", th: "✓ มีผล", vi: "✓ Có hiệu lực", id: "✓ Berlaku")
+        let off = tr("— 없음", "— None", zh: "— 无", es: "— No", fr: "— Non", de: "— Nein", pt: "— Não", ru: "— Нет", ja: "— なし", th: "— ไม่มี", vi: "— Không", id: "— Tidak")
+        let look = tr("👀 모습만", "👀 Look only", zh: "👀 仅外观", es: "👀 Solo look", fr: "👀 Look seul", de: "👀 Nur Look", pt: "👀 Só visual", ru: "👀 Только вид", ja: "👀 見た目だけ", th: "👀 แค่หน้าตา", vi: "👀 Chỉ ngoại hình", id: "👀 Tampilan saja")
         let rows: [(String, [Bool?])] = [
-            (tr("💖 부활물약", "💖 Potion", zh: "💖 药水", es: "💖 Poción", fr: "💖 Potion", de: "💖 Trank", pt: "💖 Poção", ru: "💖 Зелье", ja: "💖 復活薬"), [true, true, true]),
-            (tr("🚀 ×3 부스터", "🚀 x3 Booster", zh: "🚀 ×3 加成", es: "🚀 x3", fr: "🚀 Booster x3", de: "🚀 x3-Booster", pt: "🚀 x3", ru: "🚀 Бустер x3", ja: "🚀 ×3"), [true, false, false]),
-            (tr("🐾 동물 친구", "🐾 Animals", zh: "🐾 动物", es: "🐾 Animales", fr: "🐾 Animaux", de: "🐾 Tiere", pt: "🐾 Animais", ru: "🐾 Зверята", ja: "🐾 どうぶつ"), [true, nil, false]),
+            (tr("💖 부활물약", "💖 Potion", zh: "💖 药水", es: "💖 Poción", fr: "💖 Potion", de: "💖 Trank", pt: "💖 Poção", ru: "💖 Зелье", ja: "💖 復活薬", th: "💖 ยา", vi: "💖 Thuốc", id: "💖 Ramuan"), [true, true, true]),
+            (tr("🚀 ×3 부스터", "🚀 x3 Booster", zh: "🚀 ×3 加成", es: "🚀 x3", fr: "🚀 Booster x3", de: "🚀 x3-Booster", pt: "🚀 x3", ru: "🚀 Бустер x3", ja: "🚀 ×3", th: "🚀 บูสเตอร์ x3", vi: "🚀 Booster x3", id: "🚀 Booster x3"), [true, false, false]),
+            (tr("🐾 동물 친구", "🐾 Animals", zh: "🐾 动物", es: "🐾 Animales", fr: "🐾 Animaux", de: "🐾 Tiere", pt: "🐾 Animais", ru: "🐾 Зверята", ja: "🐾 どうぶつ", th: "🐾 สัตว์", vi: "🐾 Thú", id: "🐾 Hewan"), [true, nil, false]),
         ]
         let heads = [
-            tr("🎲 랜덤", "🎲 Random", zh: "🎲 随机", es: "🎲 Aleatoria", fr: "🎲 Aléatoire", de: "🎲 Zufall", pt: "🎲 Aleatória", ru: "🎲 Случайный", ja: "🎲 ランダム"),
-            tr("🤖 AI", "🤖 AI", es: "🤖 IA", fr: "🤖 IA", de: "🤖 KI", pt: "🤖 IA", ru: "🤖 ИИ"),
-            tr("👫 친구", "👫 Friend", zh: "👫 好友", es: "👫 Amigo", fr: "👫 Ami", de: "👫 Freund", pt: "👫 Amigo", ru: "👫 Друг", ja: "👫 友だち"),
+            tr("🎲 랜덤", "🎲 Random", zh: "🎲 随机", es: "🎲 Aleatoria", fr: "🎲 Aléatoire", de: "🎲 Zufall", pt: "🎲 Aleatória", ru: "🎲 Случайный", ja: "🎲 ランダム", th: "🎲 สุ่ม", vi: "🎲 Ngẫu nhiên", id: "🎲 Acak"),
+            tr("🤖 AI", "🤖 AI", es: "🤖 IA", fr: "🤖 IA", de: "🤖 KI", pt: "🤖 IA", ru: "🤖 ИИ", th: "🤖 AI", vi: "🤖 AI", id: "🤖 AI"),
+            tr("👫 친구", "👫 Friend", zh: "👫 好友", es: "👫 Amigo", fr: "👫 Ami", de: "👫 Freund", pt: "👫 Amigo", ru: "👫 Друг", ja: "👫 友だち", th: "👫 เพื่อน", vi: "👫 Bạn bè", id: "👫 Teman"),
         ]
         func cell(_ c: Bool?) -> some View {
             let text = c == true ? on : c == false ? off : look
@@ -200,7 +200,7 @@ struct ShopView: View {
         return card {
             Text(tr("✨ 아이템은 어디서 효과가 있나요?", "✨ Where do items work?", zh: "✨ 道具在哪里有效？", es: "✨ ¿Dónde funcionan los objetos?",
                     fr: "✨ Où marchent les objets ?", de: "✨ Wo wirken Items?", pt: "✨ Onde os itens funcionam?", ru: "✨ Где работают предметы?",
-                    ja: "✨ アイテムはどこで効く？"))
+                    ja: "✨ アイテムはどこで効く？", th: "✨ ไอเทมใช้ได้ที่ไหน?", vi: "✨ Vật phẩm dùng ở đâu?", id: "✨ Item berlaku di mana?"))
                 .font(.system(size: 16, weight: .black)).foregroundColor(UiColor.text)
                 .frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: 0) {
@@ -226,7 +226,7 @@ struct ShopView: View {
                     de: "🤖 KI- und 👫 Freundesduelle verbrauchen keine Booster oder Tiere – du verlierst also nichts!",
                     pt: "🤖 Batalhas contra a IA e 👫 entre amigos não usam impulsos nem animais, então você não perde nenhum!",
                     ru: "🤖 В боях с ИИ и 👫 с друзьями бустеры и зверята не тратятся — ничего не потеряете!",
-                    ja: "🤖 AI対戦と 👫 友だち対戦ではブースターとどうぶつは使われません。数も減らないので安心！"))
+                    ja: "🤖 AI対戦と 👫 友だち対戦ではブースターとどうぶつは使われません。数も減らないので安心！", th: "🤖 แข่ง AI และ 👫 แข่งกับเพื่อนไม่ใช้บูสเตอร์หรือสัตว์ เลยไม่เสียอะไร!", vi: "🤖 Đấu AI và 👫 đấu bạn bè không dùng booster hay thú, nên bạn không mất gì!", id: "🤖 Laga AI dan 👫 tanding teman tidak memakai booster atau hewan, jadi tak ada yang hilang!"))
                 .font(.system(size: 12)).foregroundColor(UiColor.text.opacity(0.75))
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 4)
         }
@@ -244,7 +244,7 @@ struct ShopView: View {
                         zh: "🎁 首充双倍！第一次充值的积分翻倍", es: "🎁 ¡Primera compra x2! Tu primera recarga vale el doble",
                         fr: "🎁 Premier achat x2 ! Ta première recharge est doublée", de: "🎁 Erster Kauf x2! Deine erste Aufladung wird verdoppelt",
                         pt: "🎁 Primeira compra x2! Sua primeira recarga vale em dobro", ru: "🎁 Первая покупка x2! Первое пополнение удваивается",
-                        ja: "🎁 初回購入2倍！最初のチャージは2倍になります") + "\n" + firstBuyLeftText)
+                        ja: "🎁 初回購入2倍！最初のチャージは2倍になります", th: "🎁 ซื้อครั้งแรก x2! เติมครั้งแรกได้สองเท่า", vi: "🎁 Lần mua đầu x2! Lần nạp đầu được gấp đôi", id: "🎁 Pembelian pertama x2! Isi ulang pertama dilipatgandakan") + "\n" + firstBuyLeftText)
                     .font(.system(size: 14, weight: .black)).foregroundColor(UiColor.danger)
                     .padding(8).frame(maxWidth: .infinity, alignment: .leading)
                     .background(RoundedRectangle(cornerRadius: 12).fill(UiColor.danger.opacity(0.08)))
@@ -286,12 +286,12 @@ struct ShopView: View {
             return tr("⏰ 가입 후 7일 한정 · \(d)일 \(hh)시간 남음", "⏰ First 7 days only · \(d)d \(hh)h left", zh: "⏰ 注册后 7 天内有效 · 剩 \(d) 天 \(hh) 小时",
                       es: "⏰ Solo los 7 primeros días · quedan \(d) d \(hh) h", fr: "⏰ 7 premiers jours seulement · encore \(d) j \(hh) h",
                       de: "⏰ Nur in den ersten 7 Tagen · noch \(d) T \(hh) Std", pt: "⏰ Só nos 7 primeiros dias · faltam \(d) d \(hh) h",
-                      ru: "⏰ Только первые 7 дней · осталось \(d) д \(hh) ч", ja: "⏰ 登録から7日間限定 · 残り\(d)日\(hh)時間")
+                      ru: "⏰ Только первые 7 дней · осталось \(d) д \(hh) ч", ja: "⏰ 登録から7日間限定 · 残り\(d)日\(hh)時間", th: "⏰ เฉพาะ 7 วันแรก · เหลือ \(d) วัน \(hh) ชม.", vi: "⏰ Chỉ 7 ngày đầu · còn \(d) ngày \(hh) giờ", id: "⏰ Hanya 7 hari pertama · sisa \(d) hr \(hh) j")
         }
         return tr("⏰ 가입 후 7일 한정 · \(hh)시간 \(m)분 남음!", "⏰ First 7 days only · \(hh)h \(m)m left!", zh: "⏰ 注册后 7 天内有效 · 剩 \(hh) 小时 \(m) 分！",
                   es: "⏰ Solo los 7 primeros días · ¡quedan \(hh) h \(m) min!", fr: "⏰ 7 premiers jours seulement · plus que \(hh) h \(m) min !",
                   de: "⏰ Nur in den ersten 7 Tagen · noch \(hh) Std \(m) Min!", pt: "⏰ Só nos 7 primeiros dias · faltam \(hh) h \(m) min!",
-                  ru: "⏰ Только первые 7 дней · осталось \(hh) ч \(m) мин!", ja: "⏰ 登録から7日間限定 · 残り\(hh)時間\(m)分！")
+                  ru: "⏰ Только первые 7 дней · осталось \(hh) ч \(m) мин!", ja: "⏰ 登録から7日間限定 · 残り\(hh)時間\(m)分！", th: "⏰ เฉพาะ 7 วันแรก · เหลือ \(hh) ชม. \(m) นาที!", vi: "⏰ Chỉ 7 ngày đầu · còn \(hh) giờ \(m) phút!", id: "⏰ Hanya 7 hari pertama · sisa \(hh) j \(m) m!")
     }
 
     /// 🚫 광고 제거 (비소모품) + 구매 복원
@@ -299,14 +299,14 @@ struct ShopView: View {
     private var removeAdsRow: some View {
         if online.profile?.noAds == true {
             Text(tr("✅ 광고 제거됨 · 전면 광고가 나오지 않아요", "✅ Ads removed · no full-screen ads", zh: "✅ 已去除广告", es: "✅ Anuncios eliminados",
-                    fr: "✅ Pubs supprimées", de: "✅ Werbung entfernt", pt: "✅ Anúncios removidos", ru: "✅ Реклама отключена", ja: "✅ 広告削除済み"))
+                    fr: "✅ Pubs supprimées", de: "✅ Werbung entfernt", pt: "✅ Anúncios removidos", ru: "✅ Реклама отключена", ja: "✅ 広告削除済み", th: "✅ ลบโฆษณาแล้ว · ไม่มีโฆษณาเต็มจอ", vi: "✅ Đã gỡ quảng cáo · không có quảng cáo toàn màn hình", id: "✅ Iklan dihapus · tanpa iklan layar penuh"))
                 .font(.system(size: 13, weight: .bold)).foregroundColor(UiColor.accent)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 6)
         } else {
             Button { Task { await store.buy(PointStore.removeAds) } } label: {
                 VStack(spacing: 2) {
                     Text(tr("🚫 광고 제거", "🚫 Remove ads", zh: "🚫 去除广告", es: "🚫 Quitar anuncios", fr: "🚫 Supprimer les pubs",
-                            de: "🚫 Werbung entfernen", pt: "🚫 Remover anúncios", ru: "🚫 Убрать рекламу", ja: "🚫 広告を削除")
+                            de: "🚫 Werbung entfernen", pt: "🚫 Remover anúncios", ru: "🚫 Убрать рекламу", ja: "🚫 広告を削除", th: "🚫 ลบโฆษณา", vi: "🚫 Gỡ quảng cáo", id: "🚫 Hapus iklan")
                          + "  " + (store.prices[PointStore.removeAds] ?? "₩4,900"))
                         .font(.system(size: 15, weight: .black)).foregroundColor(UiColor.text)
                     Text(tr("한 번 사면 계속 · 게임 사이 전면 광고 없음 (원할 때 보는 보상 광고는 그대로)",
@@ -317,7 +317,7 @@ struct ShopView: View {
                             de: "Einmalig · keine Werbung zwischen Partien (freiwillige Belohnungs-Werbung bleibt)",
                             pt: "Compra única · sem anúncios entre partidas (anúncios opcionais com recompensa continuam)",
                             ru: "Один раз · без рекламы между играми (добровольная реклама за награду остаётся)",
-                            ja: "買い切り · 対戦の合間の広告なし（任意のリワード広告は残ります）"))
+                            ja: "買い切り · 対戦の合間の広告なし（任意のリワード広告は残ります）", th: "ครั้งเดียว · ไม่มีโฆษณาระหว่างเกม (โฆษณารับรางวัลแบบเลือกได้ยังอยู่)", vi: "Một lần · không quảng cáo giữa các trận (quảng cáo nhận thưởng tùy chọn vẫn còn)", id: "Sekali bayar · tanpa iklan antar laga (iklan hadiah opsional tetap ada)"))
                         .font(.system(size: 11)).foregroundColor(UiColor.text.opacity(0.7)).multilineTextAlignment(.center)
                 }
                 .frame(maxWidth: .infinity).padding(.vertical, 8)
@@ -327,7 +327,7 @@ struct ShopView: View {
             .padding(.top, 6)
         }
         Button(tr("구매 복원", "Restore purchases", zh: "恢复购买", es: "Restaurar compras", fr: "Restaurer les achats",
-                  de: "Käufe wiederherstellen", pt: "Restaurar compras", ru: "Восстановить покупки", ja: "購入を復元")) {
+                  de: "Käufe wiederherstellen", pt: "Restaurar compras", ru: "Восстановить покупки", ja: "購入を復元", th: "กู้คืนการซื้อ", vi: "Khôi phục giao dịch", id: "Pulihkan pembelian")) {
             Task { await store.restore() }
         }
         .font(.system(size: 12)).foregroundColor(UiColor.text.opacity(0.6))
@@ -341,15 +341,15 @@ struct ShopView: View {
         let label = left > 0
             ? tr("📺 광고 보고 1개 받기 (\(left)/\(total))", "📺 Watch ad for 1 (\(left)/\(total))", zh: "📺 看广告领 1 个（\(left)/\(total)）",
                  es: "📺 Anuncio = 1 gratis (\(left)/\(total))", fr: "📺 Pub = 1 gratuite (\(left)/\(total))", de: "📺 Werbung = 1 gratis (\(left)/\(total))",
-                 pt: "📺 Anúncio = 1 grátis (\(left)/\(total))", ru: "📺 Реклама = 1 даром (\(left)/\(total))", ja: "📺 広告を見て1個もらう（\(left)/\(total)）")
+                 pt: "📺 Anúncio = 1 grátis (\(left)/\(total))", ru: "📺 Реклама = 1 даром (\(left)/\(total))", ja: "📺 広告を見て1個もらう（\(left)/\(total)）", th: "📺 ดูโฆษณารับ 1 (\(left)/\(total))", vi: "📺 Xem quảng cáo nhận 1 (\(left)/\(total))", id: "📺 Tonton iklan dapat 1 (\(left)/\(total))")
             : tr("📺 오늘은 다 받았어요 (내일 또!)", "📺 All used today (more tomorrow!)", zh: "📺 今天已领完（明天再来！）", es: "📺 Hoy ya no quedan",
-                 fr: "📺 Plus rien aujourd’hui", de: "📺 Heute aufgebraucht", pt: "📺 Acabou por hoje", ru: "📺 На сегодня всё", ja: "📺 今日はもう受け取りました")
+                 fr: "📺 Plus rien aujourd’hui", de: "📺 Heute aufgebraucht", pt: "📺 Acabou por hoje", ru: "📺 На сегодня всё", ja: "📺 今日はもう受け取りました", th: "📺 วันนี้ใช้ครบแล้ว (พรุ่งนี้มีอีก!)", vi: "📺 Hôm nay đã dùng hết (mai có thêm!)", id: "📺 Hari ini sudah habis (besok ada lagi!)")
         return outlineButton(label) {
             guard let uid = online.uid else { return }
             ads.showRewarded(uid: uid, gameId: "potion", earned: {
                 online.show(tr("📺 확인 중… 곧 💖 부활물약이 들어와요", "📺 Checking… your 💖 potion arrives soon", zh: "📺 确认中… 💖 复活药水马上到账",
                                es: "📺 Comprobando… tu 💖 poción llega pronto", fr: "📺 Vérification… ta 💖 potion arrive", de: "📺 Wird geprüft… dein 💖 Trank kommt gleich",
-                               pt: "📺 Verificando… sua 💖 poção chega logo", ru: "📺 Проверяем… 💖 зелье скоро придёт", ja: "📺 確認中… まもなく 💖 復活薬が届きます"))
+                               pt: "📺 Verificando… sua 💖 poção chega logo", ru: "📺 Проверяем… 💖 зелье скоро придёт", ja: "📺 確認中… まもなく 💖 復活薬が届きます", th: "📺 กำลังตรวจสอบ… 💖 ยาจะมาเร็วๆ นี้", vi: "📺 Đang kiểm tra… 💖 thuốc sắp tới", id: "📺 Memeriksa… 💖 ramuan segera datang"))
             }, done: {})
         }
         .disabled(!ads.rewardedReady || left == 0)
@@ -359,7 +359,7 @@ struct ShopView: View {
     @ViewBuilder
     private func skinsSection(_ p: Profile) -> some View {
         Text(tr("✨ 스킨 (한 번 사면 계속)", "✨ Skins (yours forever)", zh: "✨ 皮肤（买一次永久拥有）", es: "✨ Aspectos (para siempre)",
-                fr: "✨ Skins (à vie)", de: "✨ Skins (für immer)", pt: "✨ Skins (para sempre)", ru: "✨ Скины (навсегда)", ja: "✨ スキン（買い切り）"))
+                fr: "✨ Skins (à vie)", de: "✨ Skins (für immer)", pt: "✨ Skins (para sempre)", ru: "✨ Скины (навсегда)", ja: "✨ スキン（買い切り）", th: "✨ สกิน (เป็นของคุณตลอดไป)", vi: "✨ Skin (của bạn mãi mãi)", id: "✨ Skin (milikmu selamanya)"))
             .font(.system(size: 20, weight: .black)).foregroundColor(UiColor.text)
             .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 6)
         Text(tr("승패에는 영향이 없어요. 💰 복햄이 · 📜 출석 햄스터 · 🔥 불꽃 햄스터는 상점 포인트 보너스가 있어요",
@@ -367,7 +367,7 @@ struct ShopView: View {
                 zh: "不影响胜负。💰 招财猫 · 🐼 熊猫 · 🐉 小龙有商店积分奖励", es: "No afectan al resultado. 💰 Gato, 🐼 Panda y 🐉 Dragón dan puntos de tienda",
                 fr: "Aucun effet sur la victoire. 💰 Chat, 🐼 Panda et 🐉 Dragon donnent des points boutique", de: "Kein Einfluss auf Sieg. 💰 Katze, 🐼 Panda und 🐉 Drache geben Shop-Punkte",
                 pt: "Não afetam a vitória. 💰 Gato, 🐼 Panda e 🐉 Dragão dão pontos da loja", ru: "На победу не влияют. 💰 Котик, 🐼 Панда и 🐉 Дракон дают очки магазина",
-                ja: "勝敗には影響なし。💰 まねきネコ · 🐼 パンダ · 🐉 ドラゴンはポイントボーナスあり"))
+                ja: "勝敗には影響なし。💰 まねきネコ · 🐼 パンダ · 🐉 ドラゴンはポイントボーナスあり", th: "ไม่มีผลต่อการชนะ แฮมสเตอร์ 💰 นำโชค 📜 เช็กอิน และ 🔥 ไฟ ให้โบนัสแต้มร้านค้า", vi: "Không ảnh hưởng thắng thua. Hamster 💰 May mắn, 📜 Điểm danh và 🔥 Lửa cho thưởng điểm cửa hàng", id: "Tidak memengaruhi menang. Hamster 💰 Hoki, 📜 Absen, dan 🔥 Api memberi bonus poin toko"))
             .font(.system(size: 12)).foregroundColor(UiColor.text.opacity(0.7))
             .frame(maxWidth: .infinity, alignment: .leading)
         ForEach(Animal.allCases.filter { $0.cosmetic && !$0.retired }, id: \.self) { a in
@@ -381,8 +381,8 @@ struct ShopView: View {
     private func skinCard(_ a: Animal, _ p: Profile) -> some View {
         let have = p.skins.contains(a)
         let on = p.equipped == a
-        let owned: String? = on ? tr("✅ 장착 중", "✅ Equipped", zh: "✅ 已装备", es: "✅ Equipado", fr: "✅ Équipé", de: "✅ Ausgerüstet", pt: "✅ Equipado", ru: "✅ Надето", ja: "✅ 装備中")
-            : have ? tr("💎 보유 중", "💎 Owned", zh: "💎 已拥有", es: "💎 Tuyo", fr: "💎 Possédé", de: "💎 Im Besitz", pt: "💎 Seu", ru: "💎 Есть", ja: "💎 所持中") : nil
+        let owned: String? = on ? tr("✅ 장착 중", "✅ Equipped", zh: "✅ 已装备", es: "✅ Equipado", fr: "✅ Équipé", de: "✅ Ausgerüstet", pt: "✅ Equipado", ru: "✅ Надето", ja: "✅ 装備中", th: "✅ ใส่อยู่", vi: "✅ Đang dùng", id: "✅ Dipakai")
+            : have ? tr("💎 보유 중", "💎 Owned", zh: "💎 已拥有", es: "💎 Tuyo", fr: "💎 Possédé", de: "💎 Im Besitz", pt: "💎 Seu", ru: "💎 Есть", ja: "💎 所持中", th: "💎 มีแล้ว", vi: "💎 Đã có", id: "💎 Dimiliki") : nil
         return shopCard(title: a.label,
                         desc: skinCardDesc(a, p),
                         price: have ? nil : a.price, owned: owned,
@@ -412,22 +412,22 @@ struct ShopView: View {
         case .pinkCat:
             return tr("✨ 영구 스킨 · 💗 하트 타이머, 이기면 하트 비 (승패 영향 없음)", "✨ Permanent skin · 💗 Heart timer, heart rain when you win (no effect on winning)",
                       zh: "✨ 永久皮肤 · 💗 获胜时下起爱心雨（不影响胜负）", es: "✨ Aspecto permanente · 💗 Lluvia de corazones al ganar", fr: "✨ Skin permanent · 💗 Pluie de cœurs à la victoire",
-                      de: "✨ Dauerhafter Skin · 💗 Herzregen beim Sieg", pt: "✨ Skin permanente · 💗 Chuva de corações ao vencer", ru: "✨ Навсегда · 💗 Дождь из сердечек при победе", ja: "✨ 永久スキン · 💗 勝つとハートの雨")
+                      de: "✨ Dauerhafter Skin · 💗 Herzregen beim Sieg", pt: "✨ Skin permanente · 💗 Chuva de corações ao vencer", ru: "✨ Навсегда · 💗 Дождь из сердечек при победе", ja: "✨ 永久スキン · 💗 勝つとハートの雨", th: "✨ สกินถาวร · 💗 นาฬิกาหัวใจ ฝนหัวใจเมื่อชนะ (ไม่มีผลต่อการชนะ)", vi: "✨ Skin vĩnh viễn · 💗 Đồng hồ trái tim, mưa tim khi thắng (không ảnh hưởng thắng thua)", id: "✨ Skin permanen · 💗 Timer hati, hujan hati saat menang (tak memengaruhi menang)")
         case .blackCat:
             return tr("✨ 영구 스킨 · 🌙 밤하늘 타이머, 이기면 달과 별이 쏟아져요 (승패 영향 없음)", "✨ Permanent skin · 🌙 Night-sky timer, moons and stars rain when you win (no effect on winning)",
                       zh: "✨ 永久皮肤 · 🌙 获胜时月亮星星落下（不影响胜负）", es: "✨ Aspecto permanente · 🌙 Lluvia de lunas y estrellas al ganar", fr: "✨ Skin permanent · 🌙 Pluie de lunes et d’étoiles à la victoire",
-                      de: "✨ Dauerhafter Skin · 🌙 Monde und Sterne beim Sieg", pt: "✨ Skin permanente · 🌙 Chuva de luas e estrelas ao vencer", ru: "✨ Навсегда · 🌙 Луны и звёзды при победе", ja: "✨ 永久スキン · 🌙 勝つと月と星が降る")
+                      de: "✨ Dauerhafter Skin · 🌙 Monde und Sterne beim Sieg", pt: "✨ Skin permanente · 🌙 Chuva de luas e estrelas ao vencer", ru: "✨ Навсегда · 🌙 Луны и звёзды при победе", ja: "✨ 永久スキン · 🌙 勝つと月と星が降る", th: "✨ สกินถาวร · 🌙 นาฬิกาท้องฟ้ายามค่ำ ฝนดาวและพระจันทร์เมื่อชนะ (ไม่มีผลต่อการชนะ)", vi: "✨ Skin vĩnh viễn · 🌙 Đồng hồ trời đêm, mưa trăng sao khi thắng (không ảnh hưởng thắng thua)", id: "✨ Skin permanen · 🌙 Timer langit malam, hujan bulan dan bintang saat menang (tak memengaruhi menang)")
         case .snowHamster:
             return tr("✨ 영구 스킨 · ❄️ 내 타이머가 얼음 게이지로, 이기면 눈송이 비 (승패 영향 없음)", "✨ Permanent skin · ❄️ Icy timer, snow rain when you win (no effect on winning)",
                       zh: "✨ 永久皮肤 · ❄️ 冰雪计时条，获胜时下雪（不影响胜负）", es: "✨ Aspecto permanente · ❄️ Temporizador de hielo y nieve al ganar", fr: "✨ Skin permanent · ❄️ Minuteur de glace, neige à la victoire",
-                      de: "✨ Dauerhafter Skin · ❄️ Eis-Timer, Schnee beim Sieg", pt: "✨ Skin permanente · ❄️ Timer de gelo e neve ao vencer", ru: "✨ Навсегда · ❄️ Ледяной таймер, снег при победе", ja: "✨ 永久スキン · ❄️ 氷のタイマー、勝つと雪")
+                      de: "✨ Dauerhafter Skin · ❄️ Eis-Timer, Schnee beim Sieg", pt: "✨ Skin permanente · ❄️ Timer de gelo e neve ao vencer", ru: "✨ Навсегда · ❄️ Ледяной таймер, снег при победе", ja: "✨ 永久スキン · ❄️ 氷のタイマー、勝つと雪", th: "✨ สกินถาวร · ❄️ นาฬิกาน้ำแข็ง ฝนหิมะเมื่อชนะ (ไม่มีผลต่อการชนะ)", vi: "✨ Skin vĩnh viễn · ❄️ Đồng hồ băng, mưa tuyết khi thắng (không ảnh hưởng thắng thua)", id: "✨ Skin permanen · ❄️ Timer es, hujan salju saat menang (tak memengaruhi menang)")
         case .goldHamster:
             return tr("✨ 영구 스킨 · 🏆 황금 타이머, 이기면 금가루 폭죽이 팡팡 (승패 영향 없음)", "✨ Permanent skin · 🏆 Golden timer, gold fireworks when you win (no effect on winning)",
                       zh: "✨ 永久皮肤 · 🏆 黄金计时条，获胜时金粉烟花（不影响胜负）", es: "✨ Aspecto permanente · 🏆 Temporizador dorado y fuegos de oro al ganar", fr: "✨ Skin permanent · 🏆 Minuteur doré, feux d’or à la victoire",
-                      de: "✨ Dauerhafter Skin · 🏆 Gold-Timer, Goldfeuerwerk beim Sieg", pt: "✨ Skin permanente · 🏆 Timer dourado e fogos de ouro ao vencer", ru: "✨ Навсегда · 🏆 Золотой таймер, золотой салют при победе", ja: "✨ 永久スキン · 🏆 黄金タイマー、勝つと金粉の花火")
+                      de: "✨ Dauerhafter Skin · 🏆 Gold-Timer, Goldfeuerwerk beim Sieg", pt: "✨ Skin permanente · 🏆 Timer dourado e fogos de ouro ao vencer", ru: "✨ Навсегда · 🏆 Золотой таймер, золотой салют при победе", ja: "✨ 永久スキン · 🏆 黄金タイマー、勝つと金粉の花火", th: "✨ สกินถาวร · 🏆 นาฬิกาทอง พลุทองเมื่อชนะ (ไม่มีผลต่อการชนะ)", vi: "✨ Skin vĩnh viễn · 🏆 Đồng hồ vàng, pháo hoa vàng khi thắng (không ảnh hưởng thắng thua)", id: "✨ Skin permanen · 🏆 Timer emas, kembang api emas saat menang (tak memengaruhi menang)")
         case .octopus:
             return tr("💧 분할하면 물보라가 촤악! · 이기면 화면에 물방울 폭죽 · 승패 영향 없음", "💧 A splash of water when you split · water-drop fireworks when you win · no effect on winning",
-                      zh: "💧 分裂时水花四溅！· 赢了满屏水滴烟花 · 仅外观", ja: "💧 分割で水しぶきザバッ！· 勝つと水玉の花火 · 見た目だけ")
+                      zh: "💧 分裂时水花四溅！· 赢了满屏水滴烟花 · 仅外观", ja: "💧 分割で水しぶきザバッ！· 勝つと水玉の花火 · 見た目だけ", th: "💧 น้ำกระเซ็นเมื่อแยก · พลุหยดน้ำเมื่อชนะ · ไม่มีผลต่อการชนะ", vi: "💧 Té nước khi chia · pháo hoa giọt nước khi thắng · không ảnh hưởng thắng thua", id: "💧 Cipratan air saat belah · kembang api tetes air saat menang · tak memengaruhi menang")
         case .penguin:
             return tr("🐧 공격하면 빨간 썰매를 타고 쌩! 눈가루·얼음 조각이 튀고 부딪히면 얼음이 와장창\n이기면 썰매 퍼레이드와 눈보라 · 승패 영향 없음",
                       "🐧 Attacks ride a red sled — snow spray, ice shards and an icy crash\nWin: sled parade in a snowstorm · no effect on winning",
@@ -437,14 +437,14 @@ struct ShopView: View {
                       de: "🐧 Angriff auf rotem Schlitten: Schnee, Eissplitter, eisiger Aufprall\nSieg: Schlittenparade im Schneesturm · kein Effekt",
                       pt: "🐧 Ataca de trenó vermelho: neve, lascas de gelo e choque gelado\nVitória: desfile de trenó na nevasca · sem efeito",
                       ru: "🐧 Атака на красных санках: снег, осколки льда, ледяной удар\nПобеда: парад на санках в метель · без эффекта",
-                      ja: "🐧 攻撃は赤いソリでシュー！雪と氷のかけら、当たると氷がパリーン\n勝利：ソリのパレードと吹雪 · 勝敗に影響なし")
+                      ja: "🐧 攻撃は赤いソリでシュー！雪と氷のかけら、当たると氷がパリーン\n勝利：ソリのパレードと吹雪 · 勝敗に影響なし", th: "🐧 โจมตีด้วยเลื่อนสีแดง — หิมะฟุ้ง เศษน้ำแข็ง และชนแบบเยือกแข็ง\nชนะ: ขบวนเลื่อนกลางพายุหิมะ · ไม่มีผลต่อการชนะ", vi: "🐧 Tấn công bằng xe trượt đỏ — tuyết tung, mảnh băng và cú va băng giá\nThắng: diễu hành xe trượt trong bão tuyết · không ảnh hưởng thắng thua", id: "🐧 Serangan naik kereta salju merah — semburan salju, pecahan es, dan tabrakan beku\nMenang: parade kereta di badai salju · tak memengaruhi menang")
         case .panda:
             let b = Shop.pandaCheckinBonus
             return tr("📜 장착하고 출석하면 💰 +\(b) 더 (하루 1번) · 이기면 출석 도장 폭죽 · 영구", "📜 Check in while equipped for 💰 +\(b) more (once a day) · permanent",
                       zh: "📜 装备后签到多得 💰 +\(b)（每天 1 次）· 永久", es: "📜 Equipado: 💰 +\(b) extra al registrarte (1 al día) · permanente",
                       fr: "📜 Équipé : 💰 +\(b) en plus à la présence (1/jour) · permanent", de: "📜 Ausgerüstet: 💰 +\(b) beim Check-in (1×/Tag) · dauerhaft",
                       pt: "📜 Equipado: 💰 +\(b) na presença (1 por dia) · permanente", ru: "📜 Надета: +\(b) 💰 за вход (1 раз в день) · навсегда",
-                      ja: "📜 装備して出席すると 💰 +\(b)（1日1回）· 永久")
+                      ja: "📜 装備して出席すると 💰 +\(b)（1日1回）· 永久", th: "📜 เช็กอินขณะใส่อยู่ ได้ 💰 +\(b) เพิ่ม (วันละครั้ง) · ถาวร", vi: "📜 Điểm danh khi đang trang bị được thêm 💰 +\(b) (mỗi ngày một lần) · vĩnh viễn", id: "📜 Absen saat dipakai dapat 💰 +\(b) lagi (sekali sehari) · permanen")
         case .dragon:
             let today = p.dragonDay == OnlineService.today() ? p.dragonCoins : 0
             let c = Shop.dragonPopCoins, mx = Shop.dragonDailyMax
@@ -456,7 +456,7 @@ struct ShopView: View {
                       de: "🐉 💰 +\(c) für jede geplatzte Gegnerblase\n(max. \(mx) pro Tag · heute \(today)/\(mx)) · dauerhaft",
                       pt: "🐉 💰 +\(c) a cada bolha rival estourada\n(máx. \(mx) por dia · hoje \(today)/\(mx)) · permanente",
                       ru: "🐉 💰 +\(c) за каждый лопнутый пузырь соперника\n(макс. \(mx) в день · сегодня \(today)/\(mx)) · навсегда",
-                      ja: "🐉 相手の泡を割るたびに 💰 +\(c)\n（1日最大\(mx) · 今日 \(today)/\(mx)）· 永久")
+                      ja: "🐉 相手の泡を割るたびに 💰 +\(c)\n（1日最大\(mx) · 今日 \(today)/\(mx)）· 永久", th: "🐉 💰 +\(c) ทุกครั้งที่ทำฟองคู่แข่งแตก\n(สูงสุด \(mx) ต่อวัน · วันนี้ \(today)/\(mx)) · ถาวร", vi: "🐉 💰 +\(c) mỗi lần làm vỡ bong bóng đối thủ\n(tối đa \(mx) mỗi ngày · hôm nay \(today)/\(mx)) · vĩnh viễn", id: "🐉 💰 +\(c) tiap memecahkan gelembung lawan\n(maks \(mx) sehari · hari ini \(today)/\(mx)) · permanen")
         case .rabbit:
             let today = p.rabbitDay == OnlineService.today() ? p.rabbitCoins : 0
             let mx = Shop.rabbitDailyMax, n = p.winStreak
@@ -469,9 +469,9 @@ struct ShopView: View {
                       de: "🚩 Siegesserien bringen 💰!\n· 3 Siege +\(a3) · 5 Siege +\(a5) · ab 6 +\(more) pro Sieg\n· Eine Niederlage setzt die Serie zurück\n· Max. \(mx) pro Tag (heute \(today)/\(mx))\n· Eine Schleife pro Sieg, golden ab 5 · Serie \(n)",
                       pt: "🚩 Sequências dão 💰!\n· 3 vitórias +\(a3) · 5 vitórias +\(a5) · a partir de 6, +\(more) por vitória\n· Perder zera a sequência\n· Máx. \(mx) por dia (hoje \(today)/\(mx))\n· Um laço por vitória, dourados aos 5 · sequência \(n)",
                       ru: "🚩 Серии побед дают 💰!\n· 3 победы +\(a3) · 5 побед +\(a5) · с 6-й +\(more) за победу\n· Поражение обнуляет серию\n· Макс. \(mx) в день (сегодня \(today)/\(mx))\n· Бантик за победу, золотые на 5 · серия \(n)",
-                      ja: "🚩 連勝するほど 💰！\n· 3連勝 +\(a3) · 5連勝 +\(a5) · 6連勝からは勝つたびに +\(more)\n· 負けると連勝はリセット（また3連勝で +\(a3)）\n· 1日最大\(mx)（今日 \(today)/\(mx)）\n· 連勝ごとにリボン、5連勝で金色 · 今\(n)連勝")
+                      ja: "🚩 連勝するほど 💰！\n· 3連勝 +\(a3) · 5連勝 +\(a5) · 6連勝からは勝つたびに +\(more)\n· 負けると連勝はリセット（また3連勝で +\(a3)）\n· 1日最大\(mx)（今日 \(today)/\(mx)）\n· 連勝ごとにリボン、5連勝で金色 · 今\(n)連勝", th: "🚩 ชนะติดต่อกันได้ 💰!\n· 3 ชนะ +\(a3) · 5 ชนะ +\(a5) · ตั้งแต่ 6 ได้ +\(more) ต่อการชนะ\n· แพ้แล้วนับใหม่ (ครบ 3 อีกครั้ง = +\(a3) อีก)\n· สูงสุด \(mx) ต่อวัน (วันนี้ \(today)/\(mx))\n· ได้ริบบิ้นทุกครั้งที่ชนะด้วยกระต่าย เป็นสีทองที่ 5\n· จับคู่สุ่ม แข่งเพื่อนแบบนับแต้ม และ AI · ชนะรวด \(n)", vi: "🚩 Thắng liên tiếp có 💰!\n· 3 trận +\(a3) · 5 trận +\(a5) · từ 6, +\(more) mỗi trận\n· Thua là chuỗi về 0 (đủ 3 lại = +\(a3) lại)\n· Tối đa \(mx) mỗi ngày (hôm nay \(today)/\(mx))\n· Mỗi trận thắng với thỏ được 1 ruy băng, vàng ở trận 5\n· Trận ngẫu nhiên, bạn bè tính điểm & AI · chuỗi \(n)", id: "🚩 Menang beruntun dapat 💰!\n· 3 menang +\(a3) · 5 menang +\(a5) · mulai 6, +\(more) per menang\n· Kalah mengulang beruntun (3 lagi = +\(a3) lagi)\n· Maks \(mx) sehari (hari ini \(today)/\(mx))\n· Pita per menang dengan kelinci, emas di 5\n· Laga acak, teman berpoin & AI · beruntun \(n)")
         default:
-            return tr("✨ 영구 스킨 · 효과 없음", "✨ Permanent skin · no effect")
+            return tr("✨ 영구 스킨 · 효과 없음", "✨ Permanent skin · no effect", th: "✨ สกินถาวร · ไม่มีผล", vi: "✨ Skin vĩnh viễn · không có hiệu ứng", id: "✨ Skin permanen · tanpa efek")
         }
     }
 
@@ -479,7 +479,7 @@ struct ShopView: View {
     private func skinCardDesc(_ a: Animal, _ p: Profile) -> String {
         let base: String = [.octopus, .penguin, .panda, .dragon, .rabbit, .pinkCat, .blackCat, .snowHamster, .goldHamster].contains(a) ? specialDesc(a, p) : a.lucky ? luckyDesc(p) : tr("✨ 영구 스킨 · 효과 없음", "✨ Permanent skin · no effect", zh: "✨ 永久皮肤 · 无效果", es: "✨ Aspecto permanente · sin efecto",
                                  fr: "✨ Skin permanent · aucun effet", de: "✨ Dauerhafter Skin · kein Effekt", pt: "✨ Skin permanente · sem efeito",
-                                 ru: "✨ Навсегда · без эффекта", ja: "✨ 永久スキン · 効果なし")
+                                 ru: "✨ Навсегда · без эффекта", ja: "✨ 永久スキン · 効果なし", th: "✨ สกินถาวร · ไม่มีผล", vi: "✨ Skin vĩnh viễn · không có hiệu ứng", id: "✨ Skin permanen · tanpa efek")
         return base + "\n" + markDesc(a)
     }
 
@@ -488,10 +488,10 @@ struct ShopView: View {
         let unlocked = p.score >= a.rankMin
         let on = p.equipped == a
         let need = a.rankMin - p.score
-        let owned: String = on ? tr("✅ 장착 중", "✅ Equipped", zh: "✅ 已装备", es: "✅ Equipado", fr: "✅ Équipé", de: "✅ Ausgerüstet", pt: "✅ Equipado", ru: "✅ Надето", ja: "✅ 装備中")
-            : unlocked ? tr("💎 해금됨", "💎 Unlocked", zh: "💎 已解锁", es: "💎 Desbloqueado", fr: "💎 Débloqué", de: "💎 Freigeschaltet", pt: "💎 Desbloqueado", ru: "💎 Открыто", ja: "💎 解放済み")
+        let owned: String = on ? tr("✅ 장착 중", "✅ Equipped", zh: "✅ 已装备", es: "✅ Equipado", fr: "✅ Équipé", de: "✅ Ausgerüstet", pt: "✅ Equipado", ru: "✅ Надето", ja: "✅ 装備中", th: "✅ ใส่อยู่", vi: "✅ Đang dùng", id: "✅ Dipakai")
+            : unlocked ? tr("💎 해금됨", "💎 Unlocked", zh: "💎 已解锁", es: "💎 Desbloqueado", fr: "💎 Débloqué", de: "💎 Freigeschaltet", pt: "💎 Desbloqueado", ru: "💎 Открыто", ja: "💎 解放済み", th: "💎 ปลดล็อกแล้ว", vi: "💎 Đã mở khóa", id: "💎 Terbuka")
             : tr("🔒 앞으로 \(need)점", "🔒 \(need) pts to go", zh: "🔒 还差 \(need) 分", es: "🔒 Faltan \(need) pts", fr: "🔒 Encore \(need) pts",
-                 de: "🔒 Noch \(need) Pkt", pt: "🔒 Faltam \(need) pts", ru: "🔒 Ещё \(need) очк.", ja: "🔒 あと\(need)点")
+                 de: "🔒 Noch \(need) Pkt", pt: "🔒 Faltam \(need) pts", ru: "🔒 Ещё \(need) очк.", ja: "🔒 あと\(need)点", th: "🔒 อีก \(need) แต้ม", vi: "🔒 Còn \(need) điểm", id: "🔒 Kurang \(need) poin")
         let today = p.unicornDay == OnlineService.today() ? p.unicornCoins : 0
         let c = Shop.unicornWinCoins, mx = Shop.unicornDailyMax, mn = a.rankMin
         let desc = tr("🌈 무지개 축복!\n· 이길 때마다 💰 +\(c) (하루 최대 \(mx) · 오늘 \(today)/\(mx))\n· 매칭되면 상대에게 \"다이아 전용 유니콘 등장!\"\n· 랭킹에서 닉네임이 무지개색 · 이기면 무지개와 별 폭죽\n· 판매하지 않아요: 💎 다이아 계급(\(mn)점)부터 무료로 장착\n· 랜덤 매칭·점수 걸린 친구 대전만",
@@ -502,7 +502,7 @@ struct ShopView: View {
                       de: "🌈 Regenbogensegen!\n· 💰 +\(c) pro Sieg (max. \(mx) pro Tag · heute \(today)/\(mx))\n· Gegner sehen: Diamant-Einhorn erscheint\n· Regenbogenname in der Bestenliste\n· Nicht käuflich: gratis ab 💎 Diamant (\(mn) Pkt)",
                       pt: "🌈 Bênção arco-íris!\n· 💰 +\(c) por vitória (máx. \(mx) por dia · hoje \(today)/\(mx))\n· O rival vê o aviso do unicórnio\n· Nome arco-íris no ranking\n· Não vende: grátis a partir de 💎 Diamante (\(mn) pts)",
                       ru: "🌈 Радужное благословение!\n· 💰 +\(c) за победу (макс. \(mx) в день · сегодня \(today)/\(mx))\n· Соперник увидит появление единорога\n· Радужное имя в рейтинге\n· Не продаётся: бесплатно с 💎 Алмаза (\(mn) очк.)",
-                      ja: "🌈 にじの祝福！\n· 勝つたびに 💰 +\(c)（1日最大\(mx) · 今日 \(today)/\(mx)）\n· マッチすると相手に「ダイヤ専用ユニコーン登場！」\n· ランキングで名前が虹色\n· 非売品：💎 ダイヤ（\(mn)点）から無料で装備")
+                      ja: "🌈 にじの祝福！\n· 勝つたびに 💰 +\(c)（1日最大\(mx) · 今日 \(today)/\(mx)）\n· マッチすると相手に「ダイヤ専用ユニコーン登場！」\n· ランキングで名前が虹色\n· 非売品：💎 ダイヤ（\(mn)点）から無料で装備", th: "🌈 พรสายรุ้ง!\n· 💰 +\(c) ต่อการชนะ (สูงสุด \(mx) ต่อวัน · วันนี้ \(today)/\(mx))\n· คู่แข่งจะเห็น \"ยูนิคอร์นเฉพาะระดับเพชรปรากฏ!\"\n· ชื่อสีรุ้งในกระดานอันดับ · พลุรุ้งและดาวเมื่อชนะ\n· ไม่ขาย: ฟรีตั้งแต่ 💎 เพชร (\(mn) แต้ม)\n· จับคู่สุ่มและแข่งเพื่อนแบบนับแต้ม", vi: "🌈 Phước lành cầu vồng!\n· 💰 +\(c) mỗi trận thắng (tối đa \(mx) mỗi ngày · hôm nay \(today)/\(mx))\n· Đối thủ thấy \"Kỳ lân chỉ dành cho Kim cương xuất hiện!\"\n· Tên cầu vồng trên bảng xếp hạng · pháo hoa cầu vồng & sao khi thắng\n· Không bán: miễn phí từ 💎 Kim cương (\(mn) điểm)\n· Trận ngẫu nhiên & đấu bạn bè tính điểm", id: "🌈 Berkah pelangi!\n· 💰 +\(c) per menang (maks \(mx) sehari · hari ini \(today)/\(mx))\n· Lawan melihat \"Unicorn khusus Berlian muncul!\"\n· Nama pelangi di papan peringkat · kembang api pelangi & bintang saat menang\n· Tidak dijual: gratis mulai 💎 Berlian (\(mn) poin)\n· Laga acak & tanding teman berpoin")
         return shopCard(title: a.label, desc: desc + "\n" + markDesc(a), price: nil, owned: owned,
                         art: AnyView(Critter(side: .hamster, skin: a, happy: on).frame(width: 84, height: 84).opacity(unlocked ? 1 : 0.55))) {
             if on {
@@ -530,36 +530,36 @@ struct ShopView: View {
                   de: "💰 Jeder Angriff: \(pct)% Chance auf +1 Shop-Punkt\n(max. \(mx) pro Tag · heute \(today)/\(mx)) · dauerhaft",
                   pt: "💰 Cada ataque tem \(pct)% de chance de dar +1 ponto da loja\n(máx. \(mx) por dia · hoje \(today)/\(mx)) · permanente",
                   ru: "💰 Каждая атака: \(pct)% шанс +1 очко магазина\n(макс. \(mx) в день · сегодня \(today)/\(mx)) · навсегда",
-                  ja: "💰 攻撃するたびに\(pct)%の確率でショップポイント+1\n（1日最大\(mx) · 今日 \(today)/\(mx)）· 永久")
+                  ja: "💰 攻撃するたびに\(pct)%の確率でショップポイント+1\n（1日最大\(mx) · 今日 \(today)/\(mx)）· 永久", th: "💰 ทุกการโจมตีมีโอกาส \(pct)% ได้ +1 แต้มร้านค้า\n(สูงสุด \(mx) ต่อวัน · วันนี้ \(today)/\(mx)) · ถาวร", vi: "💰 Mỗi đòn tấn công có \(pct)% cơ hội được +1 điểm cửa hàng\n(tối đa \(mx) mỗi ngày · hôm nay \(today)/\(mx)) · vĩnh viễn", id: "💰 Tiap serangan berpeluang \(pct)% memberi +1 poin toko\n(maks \(mx) sehari · hari ini \(today)/\(mx)) · permanen")
     }
 
     /// 🌈 땅: 최종 목표. 점수로만 (💰 상점 포인트는 결제로 살 수 있어서 못 씀), 한 번만
     private func landCard(_ p: Profile) -> some View {
         let price = Shop.landPrice
-        return shopCard(title: tr("🌈 땅", "🌈 Land", zh: "🌈 土地", ja: "🌈 土地"),
+        return shopCard(title: tr("🌈 땅", "🌈 Land", zh: "🌈 土地", ja: "🌈 土地", th: "🌈 ดินแดน", vi: "🌈 Vùng đất", id: "🌈 Lahan"),
                         desc: tr("고양이 왕국 한가운데의 작은 땅 한 조각.\n이걸 사면… 독립을?!\n🎮 게임으로 모은 점수로만 살 수 있어요 (💰 상점 포인트 사용 불가)",
                                  "A small patch of land in the middle of the Cat Kingdom.\nIf you buy it… independence?!\n🎮 Score earned in games only (💰 shop points can't be used)",
                                  zh: "猫咪王国正中央的一小块土地。\n买下它……就能独立？！\n🎮 只能用游戏赢得的分数购买（不能用 💰 商店积分）",
-                                 ja: "ネコ王国のまんなかにある小さな土地。\nこれを買えば…独立！？\n🎮 ゲームで集めたスコアだけで買えます（💰 ショップポイントは使えません）")
+                                 ja: "ネコ王国のまんなかにある小さな土地。\nこれを買えば…独立！？\n🎮 ゲームで集めたスコアだけで買えます（💰 ショップポイントは使えません）", th: "ผืนดินเล็กๆ กลางอาณาจักรแมว\nถ้าซื้อได้… อิสรภาพ?!\n🎮 ใช้ได้แค่คะแนนจากเกม (ใช้ 💰 แต้มร้านค้าไม่ได้)", vi: "Một mảnh đất nhỏ giữa Vương quốc Mèo.\nNếu mua được… độc lập?!\n🎮 Chỉ dùng điểm kiếm từ trận (không dùng 💰 điểm cửa hàng)", id: "Sepetak lahan kecil di tengah Kerajaan Kucing.\nKalau dibeli… merdeka?!\n🎮 Hanya skor dari laga (💰 poin toko tidak bisa dipakai)")
                             + "\n" + tr("🌾 매일 출석 때 💰 +\(Shop.landHarvestCoins) 수확 · 🚩 공격하면 무지개 깃발 · 🏳️ 대전 입장 연출",
                                         "🌾 💰 +\(Shop.landHarvestCoins) harvest every check-in · 🚩 rainbow flag on attacks · 🏳️ battle entrance",
                                         zh: "🌾 每天签到收获 💰 +\(Shop.landHarvestCoins) · 🚩 攻击时插上彩虹旗 · 🏳️ 对战入场特效",
-                                        ja: "🌾 毎日の出席で 💰 +\(Shop.landHarvestCoins) 収穫 · 🚩 攻撃で虹の旗 · 🏳️ 対戦入場演出"),
+                                        ja: "🌾 毎日の出席で 💰 +\(Shop.landHarvestCoins) 収穫 · 🚩 攻撃で虹の旗 · 🏳️ 対戦入場演出", th: "🌾 💰 +\(Shop.landHarvestCoins) ทุกครั้งที่เช็กอิน · 🚩 ธงสายรุ้งเมื่อโจมตี · 🏳️ ฉากเข้าแข่ง", vi: "🌾 💰 +\(Shop.landHarvestCoins) mỗi lần điểm danh · 🚩 cờ cầu vồng khi tấn công · 🏳️ màn ra sân", id: "🌾 💰 +\(Shop.landHarvestCoins) panen tiap absen · 🚩 bendera pelangi saat menyerang · 🏳️ pintu masuk laga"),
                         price: price,
-                        owned: p.land ? tr("🌈 우리 땅!", "🌈 Ours!", zh: "🌈 我们的土地！", ja: "🌈 ぼくらの土地！") : nil,
+                        owned: p.land ? tr("🌈 우리 땅!", "🌈 Ours!", zh: "🌈 我们的土地！", ja: "🌈 ぼくらの土地！", th: "🌈 ของเรา!", vi: "🌈 Của ta!", id: "🌈 Milik kita!") : nil,
                         art: AnyView(LandArt())) {
             if p.land {
                 Button { online.landEnding = true } label: {
-                    Text(tr("엔딩 다시 보기", "Watch the ending again", zh: "再看一次结局", ja: "エンディングをもう一度"))
+                    Text(tr("엔딩 다시 보기", "Watch the ending again", zh: "再看一次结局", ja: "エンディングをもう一度", th: "ดูฉากจบอีกครั้ง", vi: "Xem lại đoạn kết", id: "Tonton ending lagi"))
                         .font(.system(size: 14, weight: .bold)).foregroundColor(.white)
                         .padding(.horizontal, 12).padding(.vertical, 8)
                         .background(Capsule().fill(UiColor.accent))
                 }
             } else {
                 let can = p.score >= price
-                Button { confirm = ("LAND", tr("땅", "Land", zh: "土地", ja: "土地"), price, 1) } label: {
-                    Text(can ? tr("점수 \(price)점에 사기", "Buy for \(price) score", zh: "用 \(price) 分购买", ja: "スコア\(price)点で買う")
-                             : tr("\(price - p.score)점 더 모아요", "\(price - p.score) more to go", zh: "还差 \(price - p.score) 分", ja: "あと\(price - p.score)点"))
+                Button { confirm = ("LAND", tr("땅", "Land", zh: "土地", ja: "土地", th: "ดินแดน", vi: "Vùng đất", id: "Lahan"), price, 1) } label: {
+                    Text(can ? tr("점수 \(price)점에 사기", "Buy for \(price) score", zh: "用 \(price) 分购买", ja: "スコア\(price)点で買う", th: "ซื้อด้วยคะแนน \(price)", vi: "Mua bằng \(price) điểm hạng", id: "Beli dengan \(price) skor")
+                             : tr("\(price - p.score)점 더 모아요", "\(price - p.score) more to go", zh: "还差 \(price - p.score) 分", ja: "あと\(price - p.score)点", th: "อีก \(price - p.score)", vi: "Còn \(price - p.score) nữa", id: "Kurang \(price - p.score) lagi"))
                         .font(.system(size: 14, weight: .bold)).foregroundColor(.white)
                         .lineLimit(1).minimumScaleFactor(0.7)
                         .padding(.horizontal, 12).padding(.vertical, 8)
@@ -600,8 +600,8 @@ struct ShopView: View {
         let off = 100 - price * 100 / (unit * qty)
         let canBuy = p.score + p.coins >= price
         // 글자 크기를 키운 폰에서도 잘리지 않게: 개수 / 가격 / 할인을 줄을 나눠 표시
-        let title = tr("\(qty)개", "×\(qty)", zh: "\(qty) 个", ja: "\(qty)個")
-        let cost = tr("\(price)점", "\(price) pts", zh: "\(price) 分", es: "\(price) pts", fr: "\(price) pts", de: "\(price) Pkt", pt: "\(price) pts", ru: "\(price) очк.", ja: "\(price)点")
+        let title = tr("\(qty)개", "×\(qty)", zh: "\(qty) 个", ja: "\(qty)個", th: "×\(qty)", vi: "×\(qty)", id: "×\(qty)")
+        let cost = tr("\(price)점", "\(price) pts", zh: "\(price) 分", es: "\(price) pts", fr: "\(price) pts", de: "\(price) Pkt", pt: "\(price) pts", ru: "\(price) очк.", ja: "\(price)点", th: "\(price) แต้ม", vi: "\(price) điểm", id: "\(price) poin")
         return Button { confirm = (item, qty == 1 ? label : "\(label) ×\(qty)", price, qty) } label: {
             VStack(spacing: 1) {
                 Text(title).font(.system(size: 14, weight: .black)).lineLimit(1).minimumScaleFactor(0.7)
@@ -618,9 +618,17 @@ struct ShopView: View {
         .disabled(online.busy || !canBuy)
     }
 
+    @ViewBuilder
+    private func boostButtons(_ p: Profile) -> some View {
+        buyButton("BOOST", t("×3 부스터"), Shop.boostPrice, p)
+        if p.boosts > 0 {
+            outlineButton(p.boostOn ? t("끄기") : t("켜기")) { Task { await online.setBoost(!p.boostOn) } }
+        }
+    }
+
     private func outlineButton(_ label: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(label).font(.system(size: 14)).foregroundColor(UiColor.text)
+            Text(label).font(.system(size: 14)).foregroundColor(UiColor.text).lineLimit(1).fixedSize()
                 .padding(.horizontal, 12).padding(.vertical, 8)
                 .overlay(Capsule().stroke(UiColor.text.opacity(0.4)))
         }

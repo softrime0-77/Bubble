@@ -265,7 +265,7 @@ struct RootView: View {
                         online.show(tr("친구가 오지 않아 대전방을 닫았어요", "Your friend didn't come, so the room was closed",
                                        zh: "朋友没有来，房间已关闭", es: "Tu amigo no llegó, así que se cerró la sala",
                                        fr: "Ton ami n’est pas venu, la salle est fermée", de: "Dein Freund kam nicht, der Raum wurde geschlossen",
-                                       pt: "Seu amigo não veio, a sala foi fechada", ru: "Друг не пришёл, комната закрыта", ja: "友だちが来なかったのでルームを閉じました"))
+                                       pt: "Seu amigo não veio, a sala foi fechada", ru: "Друг не пришёл, комната закрыта", ja: "友だちが来なかったのでルームを閉じました", th: "เพื่อนไม่มา ห้องจึงถูกปิด", vi: "Bạn bè không vào nên phòng đã đóng", id: "Temanmu tidak datang, jadi ruang ditutup"))
                         screen = .lobby
                         return
                     }
@@ -304,8 +304,8 @@ struct RootView: View {
                         if !st.expired { await online.cancelFriendRoom(c) }
                         code = nil
                         online.show(st.declined
-                                    ? tr("\(p.name)님이 대전을 거절했어요", "\(p.name) declined your battle request", zh: "\(p.name) 拒绝了对战请求", es: "\(p.name) rechazó tu desafío", ja: "\(p.name)さんが対戦を断りました")
-                                    : tr("\(p.name)님이 응답하지 않았어요", "\(p.name) didn't answer", zh: "\(p.name) 没有回应", es: "\(p.name) no respondió", ja: "\(p.name)さんから返事がありませんでした"))
+                                    ? tr("\(p.name)님이 대전을 거절했어요", "\(p.name) declined your battle request", zh: "\(p.name) 拒绝了对战请求", es: "\(p.name) rechazó tu desafío", ja: "\(p.name)さんが対戦を断りました", th: "\(p.name) ปฏิเสธคำท้าของคุณ", vi: "\(p.name) đã từ chối lời thách đấu", id: "\(p.name) menolak tantanganmu")
+                                    : tr("\(p.name)님이 응답하지 않았어요", "\(p.name) didn't answer", zh: "\(p.name) 没有回应", es: "\(p.name) no respondió", ja: "\(p.name)さんから返事がありませんでした", th: "\(p.name) ไม่ตอบ", vi: "\(p.name) không trả lời", id: "\(p.name) tidak menjawab"))
                         screen = .lobby
                         return
                     }

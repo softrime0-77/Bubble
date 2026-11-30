@@ -67,10 +67,10 @@ object Push {
     fun ensureChannel(c: Context) {
         if (Build.VERSION.SDK_INT < 26) return
         val nm = c.getSystemService(NotificationManager::class.java) ?: return
-        val name = tr("📅 주간 랭킹", "📅 Weekly ranking", zh = "📅 每周排行", ja = "📅 週間ランキング")
+        val name = tr("📅 주간 랭킹", "📅 Weekly ranking", zh = "📅 每周排行", ja = "📅 週間ランキング", th = "📅 อันดับประจำสัปดาห์", vi = "📅 Xếp hạng tuần", id = "📅 Peringkat mingguan")
         nm.createNotificationChannel(NotificationChannel(CHANNEL, name, NotificationManager.IMPORTANCE_DEFAULT).apply {
             description = tr("주간 랭킹 마감 전 알림 (일요일 저녁)", "Reminder before the weekly ranking ends (Sunday evening)",
-                zh = "每周排行截止前提醒（周日晚上）", ja = "週間ランキング締め切り前のお知らせ（日曜の夜）")
+                zh = "每周排行截止前提醒（周日晚上）", ja = "週間ランキング締め切り前のお知らせ（日曜の夜）", th = "เตือนก่อนอันดับประจำสัปดาห์ปิด (เย็นวันอาทิตย์)", vi = "Nhắc trước khi xếp hạng tuần kết thúc (tối Chủ nhật)", id = "Pengingat sebelum peringkat mingguan berakhir (Minggu malam)")
         })
     }
 

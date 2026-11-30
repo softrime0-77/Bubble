@@ -239,8 +239,20 @@ firebase deploy --only functions,firestore:rules
 `ios/` 폴더에 SwiftUI로 만든 아이폰 앱이 있습니다. 서버(Firebase)는 안드로이드와 같은 것을 써서 아이폰·안드로이드 사용자가 서로 매칭됩니다.
 
 - `ios/BubbleCore`: 게임 규칙·AI·계급/상점 데이터 (Swift 패키지, 안드로이드·서버와 같은 규칙, 테스트 포함)
-- `ios/Bubble`: SwiftUI 화면 (캐릭터·방울·타이머·11개 언어)
+- `ios/Bubble`: SwiftUI 화면 (캐릭터·방울·타이머·14개 언어)
   - `Strings.swift`(고정 문장)와 `Templates.swift`(값이 들어가는 문장)는 안드로이드 번역에서 만든 표. `Templates.swift`는 `python3 ios/tools/gen_templates.py`로 다시 만듦
+
+## 언어 🌐
+
+한국어 · English · 中文 · हिन्दी · Español · Français · العربية · Deutsch · Português · Русский · 日本語 · ไทย · Tiếng Việt · Bahasa Indonesia (14개).
+처음엔 기기 언어를 따르고(목록에 없으면 영어), 로비 왼쪽 위 🌐 메뉴로 바꿀 수 있어요. 빠진 문장은 영어로 나옵니다.
+
+- 번역은 앱에 미리 넣어 둠 (기계 번역을 실행 중에 돌리지 않음): 안드로이드 `tr(ko, en, zh = …, th = …)`, iOS `tr(…)` · `t(…)` · `tf(…)`
+- 태국어·베트남어·인도네시아어 번역 표: `tools/i18n/new_langs.json` (영어 문장 → th/vi/id, 값 자리는 `{0}`)
+  - `python3 tools/i18n/l10n.py extract` → 아직 번역이 없는 문장을 `tools/i18n/missing.json`으로
+  - 표에 번역을 채운 뒤 `python3 tools/i18n/l10n.py apply` → 안드로이드·iOS 코드와 `Strings.swift`에 넣음, 이어서 `python3 ios/tools/gen_templates.py`
+  - 계급 · AI 난이도 · 캐릭터 이름: `tools/i18n/names.py`
+- 화면 깨짐 확인: `SCREENSHOT_DIR=/tmp/shots ./gradlew :app:testDebugUnitTest --tests '*LangScreenshotTest*'` (360dp 작은 폰 기준, 언어별 로비 · 상점 · 대전 · 결과 · 팝업 스크린샷)
   - `Store.swift`: App Store 결제(StoreKit 2) · `Ads.swift`: AdMob + 광고 동의(UMP) · `AppleSignIn.swift`: Apple 로그인
 - `ios/project.yml`: XcodeGen 설정 (`xcodegen generate`로 Xcode 프로젝트 생성)
 - 빌드 확인: GitHub Actions **iOS** 워크플로(Mac)에서 테스트 → 시뮬레이터 빌드 → 스크린샷. 스크린샷은 `ios-screenshots` 브랜치에 올라감

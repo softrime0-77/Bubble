@@ -22,7 +22,7 @@ enum class Side {
 
     val opponent: Side get() = if (this == CAT) HAMSTER else CAT
     /** 화면용 이름 ([SideLook] 적용) */
-    val label: String get() = if (SideLook.of(this) == CAT) tr("고양이", "Cat", zh = "猫咪", hi = "बिल्ली", es = "Gato", fr = "Chat", ar = "قطة", de = "Katze", pt = "Gato", ru = "Котик", ja = "ネコ") else tr("햄스터", "Hamster", zh = "仓鼠", hi = "हैम्स्टर", es = "Hámster", fr = "Hamster", ar = "هامستر", de = "Hamster", pt = "Hamster", ru = "Хомяк", ja = "ハムスター")
+    val label: String get() = if (SideLook.of(this) == CAT) tr("고양이", "Cat", zh = "猫咪", hi = "बिल्ली", es = "Gato", fr = "Chat", ar = "قطة", de = "Katze", pt = "Gato", ru = "Котик", ja = "ネコ", th = "แมว", vi = "Mèo", id = "Kucing") else tr("햄스터", "Hamster", zh = "仓鼠", hi = "हैम्स्टर", es = "Hámster", fr = "Hamster", ar = "هامستر", de = "Hamster", pt = "Hamster", ru = "Хомяк", ja = "ハムスター", th = "แฮมสเตอร์", vi = "Hamster", id = "Hamster")
     val labelKo: String get() = if (this == CAT) "고양이" else "햄스터"
     val labelEn: String get() = if (this == CAT) "Cat" else "Hamster"
 }
@@ -115,7 +115,7 @@ object GameLogic {
     /** 한 게임에서 한 사람이 쓸 수 있는 분할 횟수. */
     const val MAX_SPLITS = 3
 
-    fun setName(i: Int) = tr("${i + 1}번 세트", "Set ${i + 1}", zh = "第 ${i + 1} 组", hi = "सेट ${i + 1}", es = "Grupo ${i + 1}", fr = "Groupe ${i + 1}", ar = "المجموعة ${i + 1}", de = "Gruppe ${i + 1}", pt = "Grupo ${i + 1}", ru = "Группа ${i + 1}", ja = "${i + 1}番セット")
+    fun setName(i: Int) = tr("${i + 1}번 세트", "Set ${i + 1}", zh = "第 ${i + 1} 组", hi = "सेट ${i + 1}", es = "Grupo ${i + 1}", fr = "Groupe ${i + 1}", ar = "المجموعة ${i + 1}", de = "Gruppe ${i + 1}", pt = "Grupo ${i + 1}", ru = "Группа ${i + 1}", ja = "${i + 1}番セット", th = "ชุดที่ ${i + 1}", vi = "Bộ ${i + 1}", id = "Set ${i + 1}")
     private fun setKo(i: Int) = "${i + 1}번 세트"
     private fun setEn(i: Int) = "Set ${i + 1}"
 

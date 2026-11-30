@@ -32,18 +32,18 @@ struct LobbyView: View {
     private var renameNote: String {
         guard let p = online.profile, p.freeRenameUsed else {
             return tr("🎁 첫 변경은 무료예요!", "🎁 Your first change is free!", zh: "🎁 第一次修改免费！", es: "🎁 ¡El primer cambio es gratis!",
-                      fr: "🎁 Le premier changement est gratuit !", de: "🎁 Die erste Änderung ist gratis!", pt: "🎁 A primeira troca é grátis!", ru: "🎁 Первая смена бесплатно!", ja: "🎁 最初の変更は無料！")
+                      fr: "🎁 Le premier changement est gratuit !", de: "🎁 Die erste Änderung ist gratis!", pt: "🎁 A primeira troca é grátis!", ru: "🎁 Первая смена бесплатно!", ja: "🎁 最初の変更は無料！", th: "🎁 เปลี่ยนครั้งแรกฟรี!", vi: "🎁 Lần đổi đầu tiên miễn phí!", id: "🎁 Ganti pertama gratis!")
         }
         if p.renameTickets > 0 {
             return tr("✏️ 변경권 1장을 써요 (보유 \(p.renameTickets)장)", "✏️ Uses 1 rename ticket (you have \(p.renameTickets))",
                       zh: "✏️ 使用 1 张改名券（拥有 \(p.renameTickets) 张）", es: "✏️ Usa 1 cupón de cambio (tienes \(p.renameTickets))", fr: "✏️ Utilise 1 ticket (tu en as \(p.renameTickets))",
-                      de: "✏️ Nutzt 1 Namensticket (du hast \(p.renameTickets))", pt: "✏️ Usa 1 cupom de troca (você tem \(p.renameTickets))", ru: "✏️ Тратится 1 талон (у вас \(p.renameTickets))", ja: "✏️ 変更券を1枚使います（所持\(p.renameTickets)枚）")
+                      de: "✏️ Nutzt 1 Namensticket (du hast \(p.renameTickets))", pt: "✏️ Usa 1 cupom de troca (você tem \(p.renameTickets))", ru: "✏️ Тратится 1 талон (у вас \(p.renameTickets))", ja: "✏️ 変更券を1枚使います（所持\(p.renameTickets)枚）", th: "✏️ ใช้ตั๋วเปลี่ยนชื่อ 1 ใบ (มี \(p.renameTickets) ใบ)", vi: "✏️ Dùng 1 vé đổi tên (bạn có \(p.renameTickets))", id: "✏️ Pakai 1 tiket ganti nama (punya \(p.renameTickets))")
         }
         let price = Shop.renamePrice
         return tr("✏️ 닉네임 변경권이 필요해요 · 상점에서 \(price)점", "✏️ You need a rename ticket · \(price) pts in the shop",
                   zh: "✏️ 需要改名券 · 商店 \(price) 分", es: "✏️ Necesitas un cupón de cambio · \(price) pts en la tienda", fr: "✏️ Il faut un ticket de pseudo · \(price) pts en boutique",
                   de: "✏️ Du brauchst ein Namensticket · \(price) Pkt im Shop", pt: "✏️ Precisa de um cupom de troca · \(price) pts na loja", ru: "✏️ Нужен талон смены ника · \(price) очк. в магазине",
-                  ja: "✏️ ニックネーム変更券が必要です · ショップで\(price)点")
+                  ja: "✏️ ニックネーム変更券が必要です · ショップで\(price)点", th: "✏️ ต้องใช้ตั๋วเปลี่ยนชื่อ · \(price) แต้มในร้านค้า", vi: "✏️ Cần vé đổi tên · \(price) điểm trong cửa hàng", id: "✏️ Perlu tiket ganti nama · \(price) poin di toko")
     }
     @State private var showRanks = false
     @State private var renaming = false
@@ -60,8 +60,10 @@ struct LobbyView: View {
                             Button((code == lang.code ? "✓ " : "") + code.label) { lang.code = code }
                         }
                     } label: {
-                        Text("🌐 \(lang.code.label) ▾")
+                        // 언어 이름이 길면 칩만 줄어듦 (🛒 상점 버튼은 그대로)
+                        Text("🌐 \(lang.code.chip) ▾")
                             .font(.system(size: 13, weight: .bold))
+                            .lineLimit(1).truncationMode(.tail)
                             .foregroundColor(UiColor.text)
                             .padding(.horizontal, 12).padding(.vertical, 6)
                             .background(Capsule().fill(.white.opacity(0.7)))
@@ -89,7 +91,7 @@ struct LobbyView: View {
                         }
                         if let n = online.onlineCount {
                             Text(tr("🟢 \(n)명 접속", "🟢 \(n) online", zh: "🟢 在线 \(n)", es: "🟢 \(n) en línea", fr: "🟢 \(n) en ligne",
-                                    de: "🟢 \(n) online", pt: "🟢 \(n) online", ru: "🟢 \(n) в сети", ja: "🟢 \(n)人接続中"))
+                                    de: "🟢 \(n) online", pt: "🟢 \(n) online", ru: "🟢 \(n) в сети", ja: "🟢 \(n)人接続中", th: "🟢 ออนไลน์ \(n) คน", vi: "🟢 \(n) đang online", id: "🟢 \(n) online"))
                                 .font(.system(size: 13, weight: .black)).foregroundColor(Color(hex: 0x2E7D32))
                                 .padding(.horizontal, 10).padding(.vertical, 6)
                                 .background(Capsule().fill(.white.opacity(0.75)))
@@ -103,10 +105,10 @@ struct LobbyView: View {
                     Button(t("📖 게임 규칙 보기")) { showRules = true }
                         .font(.system(size: 15)).foregroundColor(UiColor.text)
                     // 📜 프롤로그 다시 보기
-                    Button(tr("📜 이야기", "📜 Story", zh: "📜 故事", ja: "📜 ストーリー")) { StoryState.shared.showPrologue = true }
+                    Button(tr("📜 이야기", "📜 Story", zh: "📜 故事", ja: "📜 ストーリー", th: "📜 เรื่องราว", vi: "📜 Câu chuyện", id: "📜 Cerita")) { StoryState.shared.showPrologue = true }
                         .font(.system(size: 15)).foregroundColor(UiColor.text)
                     // 🎓 튜토리얼 (보상을 아직 안 받았으면 🎁 표시)
-                    Button(tr("🎮 튜토리얼", "🎮 Tutorial", zh: "🎮 教程", ja: "🎮 チュートリアル") + (online.profile?.tutorialDone == false ? " 🎁" : "")) { onTutorial() }
+                    Button(tr("🎮 튜토리얼", "🎮 Tutorial", zh: "🎮 教程", ja: "🎮 チュートリアル", th: "🎮 บทสอน", vi: "🎮 Hướng dẫn", id: "🎮 Tutorial") + (online.profile?.tutorialDone == false ? " 🎁" : "")) { onTutorial() }
                         .font(.system(size: 15, weight: .bold)).foregroundColor(UiColor.accent)
                 }
 
@@ -119,7 +121,7 @@ struct LobbyView: View {
                                 zh: "与匿名玩家 1:1 对战 · 胜 +\(Shop.winPoints) · 负 -\(Shop.losePoints)", es: "1:1 contra un jugador anónimo · Gana +\(Shop.winPoints) · Pierde -\(Shop.losePoints)",
                                 fr: "1:1 contre un joueur anonyme · Victoire +\(Shop.winPoints) · Défaite -\(Shop.losePoints)", de: "1:1 gegen anonyme Gegner · Sieg +\(Shop.winPoints) · Niederlage -\(Shop.losePoints)",
                                 pt: "1:1 contra um jogador anônimo · Vitória +\(Shop.winPoints) · Derrota -\(Shop.losePoints)", ru: "1:1 с анонимным игроком · Победа +\(Shop.winPoints) · Поражение -\(Shop.losePoints)",
-                                ja: "匿名の相手と1対1 · 勝ち +\(Shop.winPoints) · 負け -\(Shop.losePoints)"))
+                                ja: "匿名の相手と1対1 · 勝ち +\(Shop.winPoints) · 負け -\(Shop.losePoints)", th: "1:1 กับผู้เล่นนิรนาม · ชนะ +\(Shop.winPoints) · แพ้ -\(Shop.losePoints)", vi: "1:1 với người lạ · Thắng +\(Shop.winPoints) · Thua -\(Shop.losePoints)", id: "1:1 lawan pemain anonim · Menang +\(Shop.winPoints) · Kalah -\(Shop.losePoints)"))
                             .font(.system(size: 12))
                     }
                     .multilineTextAlignment(.center)
@@ -134,7 +136,7 @@ struct LobbyView: View {
                 Button(action: onFriendBattle) {
                     VStack(spacing: 2) {
                         Text(tr("👫  친구와 대전", "👫  Battle a Friend", zh: "👫  好友对战", es: "👫  Reta a un amigo", fr: "👫  Défier un ami",
-                                de: "👫  Freund herausfordern", pt: "👫  Desafiar um amigo", ru: "👫  Бой с другом", ja: "👫  友だちと対戦"))
+                                de: "👫  Freund herausfordern", pt: "👫  Desafiar um amigo", ru: "👫  Бой с другом", ja: "👫  友だちと対戦", th: "👫  แข่งกับเพื่อน", vi: "👫  Đấu với bạn bè", id: "👫  Tanding dengan Teman"))
                             .font(.system(size: 19, weight: .black))
                         Text(tr("링크를 보내 1:1 · 승리 +\(Shop.friendWinPoints) · 패배 -\(Shop.friendLosePoints)",
                                 "Send a link, play 1:1 · Win +\(Shop.friendWinPoints) · Lose -\(Shop.friendLosePoints)",
@@ -144,7 +146,7 @@ struct LobbyView: View {
                                 de: "Link senden, 1:1 · Sieg +\(Shop.friendWinPoints) · Niederlage -\(Shop.friendLosePoints)",
                                 pt: "Envie um link, 1:1 · Vitória +\(Shop.friendWinPoints) · Derrota -\(Shop.friendLosePoints)",
                                 ru: "Отправьте ссылку, 1:1 · Победа +\(Shop.friendWinPoints) · Поражение -\(Shop.friendLosePoints)",
-                                ja: "リンクを送って1対1 · 勝ち +\(Shop.friendWinPoints) · 負け -\(Shop.friendLosePoints)"))
+                                ja: "リンクを送って1対1 · 勝ち +\(Shop.friendWinPoints) · 負け -\(Shop.friendLosePoints)", th: "ส่งลิงก์ เล่น 1:1 · ชนะ +\(Shop.friendWinPoints) · แพ้ -\(Shop.friendLosePoints)", vi: "Gửi link, đấu 1:1 · Thắng +\(Shop.friendWinPoints) · Thua -\(Shop.friendLosePoints)", id: "Kirim link, main 1:1 · Menang +\(Shop.friendWinPoints) · Kalah -\(Shop.friendLosePoints)"))
                             .font(.system(size: 12))
                     }
                     .multilineTextAlignment(.center)
@@ -212,13 +214,13 @@ struct LobbyView: View {
                         } else {
                         Text(tr("🏆 처음부터 모은 점수(계급 점수) 순위예요", "🏆 Ranked by total score (your rank points)",
                                 zh: "🏆 按累计总分（段位分）排名", es: "🏆 Clasificación por puntuación total", fr: "🏆 Classement au score total",
-                                de: "🏆 Rangliste nach Gesamtpunkten", pt: "🏆 Ranking pela pontuação total", ru: "🏆 Рейтинг по общему счёту", ja: "🏆 累計スコア（ランク点）の順位"))
+                                de: "🏆 Rangliste nach Gesamtpunkten", pt: "🏆 Ranking pela pontuação total", ru: "🏆 Рейтинг по общему счёту", ja: "🏆 累計スコア（ランク点）の順位", th: "🏆 จัดอันดับตามคะแนนรวม (แต้มระดับของคุณ)", vi: "🏆 Xếp theo tổng điểm (điểm hạng của bạn)", id: "🏆 Diurutkan berdasarkan skor total (poin pangkatmu)"))
                             .font(.system(size: 11)).foregroundColor(UiColor.text.opacity(0.7))
                             .frame(maxWidth: .infinity, alignment: .leading)
                         Text(tr("🔄 1분마다 갱신 · 이름을 누르면 프로필 카드", "🔄 Updates every minute · tap a name for their card",
                                 zh: "🔄 每分钟更新 · 点名字查看名片", es: "🔄 Se actualiza cada minuto · toca un nombre", fr: "🔄 Mis à jour chaque minute · touche un nom",
                                 de: "🔄 Jede Minute aktualisiert · Namen antippen", pt: "🔄 Atualiza a cada minuto · toque num nome",
-                                ru: "🔄 Обновляется каждую минуту · нажмите на имя", ja: "🔄 1分ごとに更新 · 名前をタップでカード"))
+                                ru: "🔄 Обновляется каждую минуту · нажмите на имя", ja: "🔄 1分ごとに更新 · 名前をタップでカード", th: "🔄 อัปเดตทุกนาที · แตะชื่อเพื่อดูการ์ด", vi: "🔄 Cập nhật mỗi phút · chạm tên để xem thẻ", id: "🔄 Diperbarui tiap menit · ketuk nama untuk lihat kartunya"))
                             .font(.system(size: 11)).foregroundColor(UiColor.text.opacity(0.55))
                             .frame(maxWidth: .infinity, alignment: .leading)
                         ForEach(Array(online.leaderboard.enumerated()), id: \.element.uid) { i, p in
@@ -229,7 +231,7 @@ struct LobbyView: View {
                         if let r = online.myRank, !online.aroundMe.isEmpty {
                             Text(tr("📍 내 순위: \(r)위", "📍 My rank: #\(r)", zh: "📍 我的排名：第 \(r) 名", es: "📍 Mi puesto: #\(r)",
                                     fr: "📍 Mon rang : #\(r)", de: "📍 Mein Platz: #\(r)", pt: "📍 Minha posição: #\(r)", ru: "📍 Моё место: #\(r)",
-                                    ja: "📍 自分の順位：\(r)位"))
+                                    ja: "📍 自分の順位：\(r)位", th: "📍 อันดับของฉัน: #\(r)", vi: "📍 Hạng của tôi: #\(r)", id: "📍 Peringkatku: #\(r)"))
                                 .font(.system(size: 15, weight: .bold)).foregroundColor(UiColor.text)
                                 .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 10)
                             ForEach(online.aroundMe) { row in
@@ -250,10 +252,10 @@ struct LobbyView: View {
         }
         .sheet(isPresented: $showRules) { RulesSheet(onTutorial: { showRules = false; onTutorial() }) { showRules = false } }
         // 🎓 처음 한 번: 튜토리얼 권하기 (가입 환영 안내가 닫힌 뒤)
-        .alert(tr("🎓 1분 튜토리얼", "🎓 1-minute tutorial", zh: "🎓 1分钟教程", ja: "🎓 1分チュートリアル"),
+        .alert(tr("🎓 1분 튜토리얼", "🎓 1-minute tutorial", zh: "🎓 1分钟教程", ja: "🎓 1分チュートリアル", th: "🎓 บทสอน 1 นาที", vi: "🎓 Hướng dẫn 1 phút", id: "🎓 Tutorial 1 menit"),
                isPresented: Binding(get: { needsTutorial }, set: { if !$0 { tutorialAsked = true } })) {
-            Button(tr("시작하기!", "Start!", zh: "开始！", ja: "はじめる！")) { tutorialAsked = true; onTutorial() }
-            Button(tr("나중에", "Later", zh: "以后再说", ja: "あとで"), role: .cancel) {
+            Button(tr("시작하기!", "Start!", zh: "开始！", ja: "はじめる！", th: "เริ่ม!", vi: "Bắt đầu!", id: "Mulai!")) { tutorialAsked = true; onTutorial() }
+            Button(tr("나중에", "Later", zh: "以后再说", ja: "あとで", th: "ไว้ทีหลัง", vi: "Để sau", id: "Nanti"), role: .cancel) {
                 tutorialAsked = true
                 Task { await online.finishTutorial(completed: false) }
             }
@@ -261,7 +263,7 @@ struct LobbyView: View {
             Text(tr("방울 대전, 처음이세요? 따라 하면서 금방 배워요!\n끝까지 하면 💰 +\(TutorialScript.coins) · 💖 부활물약 +1 선물!",
                     "New to bubble battles? Learn by playing along!\nFinish it for 💰 +\(TutorialScript.coins) and a 💖 revive potion!",
                     zh: "第一次玩泡泡对战？跟着做马上就会！\n完成可得 💰 +\(TutorialScript.coins) 和 💖 复活药水！",
-                    ja: "バブル対戦は初めて？やりながらすぐ覚えられるよ！\n最後までやると 💰 +\(TutorialScript.coins) と 💖 復活薬をプレゼント！"))
+                    ja: "バブル対戦は初めて？やりながらすぐ覚えられるよ！\n最後までやると 💰 +\(TutorialScript.coins) と 💖 復活薬をプレゼント！", th: "เพิ่งเคยเล่นศึกฟองสบู่? เรียนรู้ด้วยการเล่นตาม!\nเล่นจบรับ 💰 +\(TutorialScript.coins) และ 💖 ยาชุบชีวิต!", vi: "Mới chơi đại chiến bong bóng? Vừa chơi vừa học nhé!\nHoàn thành để nhận 💰 +\(TutorialScript.coins) và 💖 thuốc hồi sinh!", id: "Baru main duel gelembung? Belajar sambil main!\nSelesaikan untuk dapat 💰 +\(TutorialScript.coins) dan 💖 ramuan hidup!"))
         }
         .sheet(isPresented: $showAdmin) { AdminSheet { showAdmin = false } }
         .sheet(isPresented: $showMusic) { MusicPickerSheet { showMusic = false } }
@@ -276,7 +278,7 @@ struct LobbyView: View {
                 Button(t("저장")) { online.rename(newName) }
             } else {
                 Button(tr("🛒 상점 가기", "🛒 Go to shop", zh: "🛒 去商店", es: "🛒 Ir a la tienda", fr: "🛒 Aller à la boutique", de: "🛒 Zum Shop",
-                          pt: "🛒 Ir à loja", ru: "🛒 В магазин", ja: "🛒 ショップへ")) { onShop() }
+                          pt: "🛒 Ir à loja", ru: "🛒 В магазин", ja: "🛒 ショップへ", th: "🛒 ไปร้านค้า", vi: "🛒 Tới cửa hàng", id: "🛒 Ke toko")) { onShop() }
             }
         } message: {
             Text(renameNote)
@@ -291,9 +293,9 @@ struct LobbyView: View {
             if show { Music.shared.sfx(.weekly) }
         }
         .alert(tr("🏆 주간 랭킹 보상!", "🏆 Weekly ranking reward!", zh: "🏆 每周排行奖励！", es: "🏆 ¡Premio semanal!", fr: "🏆 Récompense hebdo !",
-                  de: "🏆 Wochenbelohnung!", pt: "🏆 Prêmio semanal!", ru: "🏆 Недельная награда!", ja: "🏆 週間ランキング報酬！"),
+                  de: "🏆 Wochenbelohnung!", pt: "🏆 Prêmio semanal!", ru: "🏆 Недельная награда!", ja: "🏆 週間ランキング報酬！", th: "🏆 รางวัลอันดับประจำสัปดาห์!", vi: "🏆 Thưởng xếp hạng tuần!", id: "🏆 Hadiah peringkat mingguan!"),
                isPresented: Binding(get: { online.profile?.weeklyReward.map { !$0.seen } ?? false }, set: { if !$0 { online.ackWeeklyReward() } })) {
-            Button(tr("받았어요!", "Got it!", zh: "收到！", es: "¡Genial!", fr: "Super !", de: "Danke!", pt: "Valeu!", ru: "Ура!", ja: "受け取った！")) { online.ackWeeklyReward() }
+            Button(tr("받았어요!", "Got it!", zh: "收到！", es: "¡Genial!", fr: "Super !", de: "Danke!", pt: "Valeu!", ru: "Ура!", ja: "受け取った！", th: "รับแล้ว!", vi: "Đã nhận!", id: "Siap!")) { online.ackWeeklyReward() }
         } message: {
             let w = online.profile?.weeklyReward
             Text(tr("지난주 \(w?.rank ?? 0)위! 💰 상점 포인트 \(w?.coins ?? 0)점을 드렸어요 🎉",
@@ -301,7 +303,7 @@ struct LobbyView: View {
                     zh: "上周第 \(w?.rank ?? 0) 名！获得 💰 \(w?.coins ?? 0) 商店积分 🎉", es: "¡Quedaste #\(w?.rank ?? 0) la semana pasada! Toma 💰 \(w?.coins ?? 0) 🎉",
                     fr: "Tu étais #\(w?.rank ?? 0) ! 💰 \(w?.coins ?? 0) points 🎉", de: "Letzte Woche Platz \(w?.rank ?? 0)! 💰 \(w?.coins ?? 0) 🎉",
                     pt: "Você foi #\(w?.rank ?? 0)! 💰 \(w?.coins ?? 0) pontos 🎉", ru: "На прошлой неделе #\(w?.rank ?? 0)! 💰 \(w?.coins ?? 0) 🎉",
-                    ja: "先週は\(w?.rank ?? 0)位！💰 \(w?.coins ?? 0) をプレゼント 🎉"))
+                    ja: "先週は\(w?.rank ?? 0)位！💰 \(w?.coins ?? 0) をプレゼント 🎉", th: "สัปดาห์ที่แล้วคุณได้อันดับ #\(w?.rank ?? 0)! รับ 💰 \(w?.coins ?? 0) แต้มร้านค้าไปเลย 🎉", vi: "Tuần trước bạn hạng #\(w?.rank ?? 0)! Nhận 💰 \(w?.coins ?? 0) điểm cửa hàng 🎉", id: "Minggu lalu kamu #\(w?.rank ?? 0)! Ini 💰 \(w?.coins ?? 0) poin toko 🎉"))
         }
         // 처음 실행이면 📜 프롤로그를 먼저 보고 환영 안내
         .alert(t("🎉 가입을 환영해요!"), isPresented: Binding(get: { online.welcome != nil && !story.showPrologue }, set: { if !$0 { online.welcome = nil } })) {
@@ -325,7 +327,7 @@ struct LobbyView: View {
            de: "Punkte, Rang, Bilanz, Tränke und Tierfreunde sind dann für immer weg.\nEine laufende Partie zählt als Aufgabe.\n\nMeldest du dich mit demselben Konto wieder an, startest du neu mit 0 Pkt.",
            pt: "Sua pontuação, rank, histórico, poções e amigos animais vão sumir para sempre.\nUma partida em andamento conta como desistência.\n\nSe entrar de novo com a mesma conta, você recomeça com 0 pts.",
            ru: "Счёт, ранг, статистика, зелья и друзья-зверята исчезнут навсегда.\nТекущая партия засчитается как поражение.\n\nПри новом входе с тем же аккаунтом вы начнёте заново с 0 очк.",
-           ja: "スコア・ランク・戦績・復活薬・どうぶつの仲間がすべて消え、元に戻せません。\n対戦中のゲームは棄権になります。\n\n同じアカウントで再ログインすると0点からやり直しです。")
+           ja: "スコア・ランク・戦績・復活薬・どうぶつの仲間がすべて消え、元に戻せません。\n対戦中のゲームは棄権になります。\n\n同じアカウントで再ログインすると0点からやり直しです。", th: "คะแนน ระดับ สถิติ ยา และเพื่อนสัตว์ของคุณจะหายไปถาวร\nเกมที่กำลังเล่นจะนับเป็นการยอมแพ้\n\nถ้าเข้าสู่ระบบด้วยบัญชีเดิมอีกครั้ง จะเริ่มใหม่ที่ 0 แต้ม", vi: "Điểm, hạng, thành tích, thuốc và bạn thú của bạn sẽ mất vĩnh viễn.\nTrận đang chơi sẽ tính là bỏ cuộc.\n\nĐăng nhập lại bằng cùng tài khoản sẽ bắt đầu lại từ 0 điểm.", id: "Skor, pangkat, rekor, ramuan, dan teman hewanmu akan hilang selamanya.\nLaga yang sedang berjalan dihitung menyerah.\n\nMasuk lagi dengan akun yang sama akan mulai dari 0 poin.")
     }
 
     private var welcomeText: String {
@@ -335,7 +337,7 @@ struct LobbyView: View {
         case "returning":
             return t("다시 오신 걸 환영해요! 탈퇴했던 계정이라 0점부터 시작해요.")
         case "admin":
-            return tr("관리자 계정으로 \(s)점이 지급됐어요. 동시 접속자 수가 로비 위에 보여요.", "Admin account: you got \(s) pts. The online player count shows at the top of the lobby.")
+            return tr("관리자 계정으로 \(s)점이 지급됐어요. 동시 접속자 수가 로비 위에 보여요.", "Admin account: you got \(s) pts. The online player count shows at the top of the lobby.", th: "บัญชีแอดมิน: ได้ \(s) แต้ม จำนวนผู้เล่นออนไลน์จะแสดงที่ด้านบนของล็อบบี้", vi: "Tài khoản quản trị: bạn được \(s) điểm. Số người online hiện ở đầu sảnh.", id: "Akun admin: kamu dapat \(s) poin. Jumlah pemain online tampil di atas lobi.")
         default:
             return tr("시작 점수 \(s)점을 드렸어요. 랜덤 매칭과 AI 대전으로 계급을 올려 보세요!", "You start with \(s) pts. Climb the ranks in random matches and AI battles!",
                       zh: "你获得了 \(s) 分起始分。通过随机匹配和 AI 对战提升等级吧！", es: "Empiezas con \(s) pts. ¡Sube de rango en partidas aleatorias y contra la IA!",
@@ -343,14 +345,14 @@ struct LobbyView: View {
                       de: "Du startest mit \(s) Pkt. Steig in Zufallsmatches und KI-Duellen im Rang auf!",
                       pt: "Você começa com \(s) pts. Suba de rank em partidas aleatórias e contra a IA!",
                       ru: "Вы начинаете с \(s) очк. Повышайте ранг в случайных матчах и боях с ИИ!",
-                      ja: "スタート時に\(s)点をプレゼント！ランダムマッチとAI対戦でランクを上げよう！")
+                      ja: "スタート時に\(s)点をプレゼント！ランダムマッチとAI対戦でランクを上げよう！", th: "คุณเริ่มด้วย \(s) แต้ม ไต่ระดับในจับคู่สุ่มและแข่ง AI!", vi: "Bạn bắt đầu với \(s) điểm. Leo hạng qua trận ngẫu nhiên và đấu AI!", id: "Kamu mulai dengan \(s) poin. Naik pangkat lewat laga acak dan laga AI!")
         }
     }
 
     @ViewBuilder private var accountSection: some View {
         if !online.available {
             Text(tr("온라인 대전은 서버 설정(GoogleService-Info.plist)이 들어간 빌드에서 열려요. 지금은 AI 연습을 즐겨 주세요!",
-                    "Online play opens in builds with the server config (GoogleService-Info.plist). Enjoy AI practice for now!"))
+                    "Online play opens in builds with the server config (GoogleService-Info.plist). Enjoy AI practice for now!", th: "โหมดออนไลน์จะเปิดในบิลด์ที่มีการตั้งค่าเซิร์ฟเวอร์ (GoogleService-Info.plist) ตอนนี้ฝึกกับ AI ไปก่อนนะ!", vi: "Chơi online mở ở bản build có cấu hình máy chủ (GoogleService-Info.plist). Giờ hãy luyện với AI nhé!", id: "Mode online terbuka di build dengan konfigurasi server (GoogleService-Info.plist). Main latihan AI dulu ya!"))
                 .font(.system(size: 14)).foregroundColor(UiColor.text).multilineTextAlignment(.center)
         } else if let p = online.profile {
             HStack(spacing: 10) {
@@ -380,7 +382,7 @@ struct LobbyView: View {
                         }
                     }
                     Text(tr("\(p.wins)승 \(p.losses)패 · 💖 \(p.potions) · 💰 \(p.coins)", "\(p.wins)W \(p.losses)L · 💖 \(p.potions) · 💰 \(p.coins)",
-                            ja: "\(p.wins)勝 \(p.losses)敗 · 💖 \(p.potions) · 💰 \(p.coins)"))
+                            ja: "\(p.wins)勝 \(p.losses)敗 · 💖 \(p.potions) · 💰 \(p.coins)", th: "ชนะ \(p.wins) แพ้ \(p.losses) · 💖 \(p.potions) · 💰 \(p.coins)", vi: "\(p.wins)T \(p.losses)B · 💖 \(p.potions) · 💰 \(p.coins)", id: "\(p.wins)M \(p.losses)K · 💖 \(p.potions) · 💰 \(p.coins)"))
                         .font(.system(size: 13)).foregroundColor(UiColor.text.opacity(0.7))
                 }
                 Spacer()
@@ -416,13 +418,13 @@ struct LobbyView: View {
                         zh: "登录后，\n分数和战绩会保存到账号", es: "Inicia sesión para guardar\ntu puntuación y récord",
                         fr: "Connecte-toi pour sauvegarder\nton score et ton palmarès", de: "Melde dich an, um\nPunkte und Bilanz zu speichern",
                         pt: "Entre para salvar\nsua pontuação e histórico", ru: "Войдите, чтобы сохранить\nсчёт и статистику",
-                        ja: "ログインすると\nスコアと戦績が保存されます"))
+                        ja: "ログインすると\nスコアと戦績が保存されます", th: "เข้าสู่ระบบเพื่อบันทึก\nคะแนนและสถิติ", vi: "Đăng nhập để lưu\nđiểm và thành tích", id: "Masuk untuk menyimpan\nskor dan rekormu"))
                     .foregroundColor(UiColor.text).multilineTextAlignment(.center)
                 Text(tr("상대에게는 계정 이름 대신 닉네임만 보여요", "Opponents only see your nickname, not your account name",
                         zh: "对手只能看到你的昵称，看不到账号名", es: "Los rivales solo ven tu apodo, no el nombre de tu cuenta",
                         fr: "Les adversaires ne voient que ton pseudo, pas le nom de ton compte", de: "Gegner sehen nur deinen Spitznamen, nicht deinen Kontonamen",
                         pt: "Os rivais só veem seu apelido, não o nome da conta", ru: "Соперники видят только ваш ник, а не имя аккаунта",
-                        ja: "相手にはアカウント名ではなくニックネームだけが表示されます"))
+                        ja: "相手にはアカウント名ではなくニックネームだけが表示されます", th: "คู่แข่งจะเห็นแค่ชื่อเล่น ไม่เห็นชื่อบัญชี", vi: "Đối thủ chỉ thấy biệt danh, không thấy tên tài khoản", id: "Lawan hanya melihat nama panggilan, bukan nama akun"))
                     .font(.system(size: 12)).foregroundColor(UiColor.text.opacity(0.6)).multilineTextAlignment(.center)
                 SignInWithAppleButton(.continue) { req in
                     online.prepareAppleRequest(req)
@@ -460,7 +462,9 @@ struct TitleBanner: View {
                 Critter(side: .cat).frame(width: 64, height: 64).offset(y: -hop * 10)
                 VStack(spacing: 0) {
                     Text("Bubble").font(.system(size: 44, weight: .black)).foregroundColor(UiColor.primaryDark)
+                    // 부제목이 긴 언어는 잘리지 않고 두 줄로
                     Text(t("냥냥 vs 햄햄 방울 대전")).font(.system(size: 14)).foregroundColor(UiColor.text)
+                        .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                 }
                 Critter(side: .hamster).frame(width: 64, height: 64).offset(y: -(1 - hop) * 10)
             }

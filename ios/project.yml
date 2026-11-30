@@ -62,7 +62,7 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: ko
-        CFBundleLocalizations: [ko, en, zh-Hans, hi, es, fr, ar, de, pt, ru, ja]
+        CFBundleLocalizations: [ko, en, zh-Hans, hi, es, fr, ar, de, pt, ru, ja, th, vi, id]
         CFBundleAllowMixedLocalizations: true
         # 표준 암호화(HTTPS)만 사용 → TestFlight 수출 규정 질문 생략
         ITSAppUsesNonExemptEncryption: false

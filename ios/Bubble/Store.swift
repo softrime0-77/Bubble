@@ -60,7 +60,7 @@ final class PointStore: ObservableObject {
                               de: "Produkte aus dem App Store können gerade nicht geladen werden. Bitte später erneut versuchen",
                               pt: "Não foi possível carregar os produtos da App Store agora. Tente mais tarde",
                               ru: "Сейчас не удаётся загрузить товары из App Store. Попробуйте позже",
-                              ja: "現在 App Store から商品を読み込めません。しばらくしてからお試しください")
+                              ja: "現在 App Store から商品を読み込めません。しばらくしてからお試しください", th: "ตอนนี้โหลดสินค้าจาก App Store ไม่ได้ ลองใหม่ภายหลัง", vi: "Hiện không tải được sản phẩm từ App Store. Vui lòng thử lại sau", id: "Tidak bisa memuat produk dari App Store saat ini. Coba lagi nanti")
             return
         }
         purchasing = id
@@ -77,7 +77,7 @@ final class PointStore: ObservableObject {
                                de: "Zahlung wartet auf Freigabe. Die Punkte kommen danach",
                                pt: "Aguardando aprovação do pagamento. Os pontos chegam depois",
                                ru: "Ожидаем подтверждения оплаты. Очки придут после него",
-                               ja: "支払いの承認待ちです。承認されるとポイントが届きます"))
+                               ja: "支払いの承認待ちです。承認されるとポイントが届きます", th: "รอการอนุมัติชำระเงิน แต้มจะเข้าเมื่ออนุมัติแล้ว", vi: "Đang chờ duyệt thanh toán. Điểm sẽ vào khi được duyệt", id: "Menunggu persetujuan pembayaran. Poin masuk setelah disetujui"))
             case .userCancelled:
                 break
             @unknown default:
@@ -108,7 +108,7 @@ final class PointStore: ObservableObject {
             if transaction.productID == Self.removeAds {
                 online.show(tr("광고 제거 완료! 이제 전면 광고가 나오지 않아요 🎉", "Ads removed! No more full-screen ads 🎉",
                                zh: "已去除广告！不再显示全屏广告 🎉", es: "¡Anuncios eliminados! 🎉", fr: "Pubs supprimées ! 🎉",
-                               de: "Werbung entfernt! 🎉", pt: "Anúncios removidos! 🎉", ru: "Реклама отключена! 🎉", ja: "広告を削除しました！🎉"))
+                               de: "Werbung entfernt! 🎉", pt: "Anúncios removidos! 🎉", ru: "Реклама отключена! 🎉", ja: "広告を削除しました！🎉", th: "ลบโฆษณาแล้ว! ไม่มีโฆษณาเต็มจออีก 🎉", vi: "Đã gỡ quảng cáo! Không còn quảng cáo toàn màn hình 🎉", id: "Iklan dihapus! Tak ada lagi iklan layar penuh 🎉"))
             } else if granted > 0 {
                 online.show(tf("결제 완료! 💰 상점 포인트 +{0} 🎉", granted))
             }
@@ -123,7 +123,7 @@ final class PointStore: ObservableObject {
         try? await AppStore.sync()
         for await result in Transaction.currentEntitlements { await deliver(result) }
         OnlineService.shared.show(tr("구매 내역을 다시 확인했어요", "Purchases restored", zh: "已恢复购买", es: "Compras restauradas",
-                                     fr: "Achats restaurés", de: "Käufe wiederhergestellt", pt: "Compras restauradas", ru: "Покупки восстановлены", ja: "購入を復元しました"))
+                                     fr: "Achats restaurés", de: "Käufe wiederhergestellt", pt: "Compras restauradas", ru: "Покупки восстановлены", ja: "購入を復元しました", th: "กู้คืนการซื้อแล้ว", vi: "Đã khôi phục giao dịch", id: "Pembelian dipulihkan"))
     }
 
     /// 결제를 계정에 묶는 표시. 서버 apple.ts appAccountToken과 같은 방법: SHA-256(uid) 앞 16바이트 → UUID v4

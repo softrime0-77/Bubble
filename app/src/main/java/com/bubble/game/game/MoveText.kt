@@ -30,7 +30,7 @@ object MoveText {
                         es = "$who: $a ($p) ataca su $b", fr = "$who : $a ($p) attaque son $b",
                         ar = "$who: $a ($p) يهاجم $b للخصم", de = "$who: $a ($p) greift gegnerische $b an",
                         pt = "$who: $a ($p) ataca o $b rival", ru = "$who: $a ($p) атакует $b соперника",
-                        ja = "${who}：${a}（${p}）で相手の${b}を攻撃",
+                        ja = "${who}：${a}（${p}）で相手の${b}を攻撃", th = "${who}: ${a} (${p}) โจมตี ${b} ของคู่แข่ง", vi = "${who}: ${a} (${p}) tấn công ${b} của đối thủ", id = "${who}: ${a} (${p}) menyerang ${b} lawan",
                     )
                 } else {
                     tr(
@@ -39,7 +39,7 @@ object MoveText {
                         es = "$who: $a ($p) refuerza su propio $b", fr = "$who : $a ($p) renforce son propre $b",
                         ar = "$who: $a ($p) يقوّي $b الخاص به", de = "$who: $a ($p) stärkt eigene $b",
                         pt = "$who: $a ($p) reforça o próprio $b", ru = "$who: $a ($p) усиливает свою $b",
-                        ja = "${who}：${a}（${p}）で自分の${b}を強化",
+                        ja = "${who}：${a}（${p}）で自分の${b}を強化", th = "${who}: ${a} (${p}) เสริม ${b} ของตัวเอง", vi = "${who}: ${a} (${p}) tăng cường ${b} của mình", id = "${who}: ${a} (${p}) memperkuat ${b} sendiri",
                     )
                 }
                 val s = i.sum
@@ -47,10 +47,10 @@ object MoveText {
                     tr(
                         " → 💥 펑!", " → 💥 POP!", zh = " → 💥 啪！", hi = " → 💥 फट!", es = " → 💥 ¡PUM!",
                         fr = " → 💥 POP !", ar = " → 💥 بوب!", de = " → 💥 PLOPP!", pt = " → 💥 POP!",
-                        ru = " → 💥 ХЛОП!", ja = " → 💥 パン！",
+                        ru = " → 💥 ХЛОП!", ja = " → 💥 パン！", th = " → 💥 ป๊อป!", vi = " → 💥 BỤP!", id = " → 💥 POP!",
                     )
                 } else {
-                    tr(" → ${s}마리", " → $s", zh = " → $s 只", ja = " → ${s}匹")
+                    tr(" → ${s}마리", " → $s", zh = " → $s 只", ja = " → ${s}匹", th = " → ${s}", vi = " → ${s}", id = " → ${s}")
                 }
             }
             is Move.Split -> {
@@ -68,7 +68,7 @@ object MoveText {
                     de = "$who: teilt $a → $h, $h ✂️ (Teilung -1, noch $l)",
                     pt = "$who: divide $a → $h, $h ✂️ (divisão -1, restam $l)",
                     ru = "$who: делит $a → $h, $h ✂️ (деление -1, осталось $l)",
-                    ja = "${who}：${a}を分割 → ${h}匹、${h}匹 ✂️（分割 -1、残り${l}回）",
+                    ja = "${who}：${a}を分割 → ${h}匹、${h}匹 ✂️（分割 -1、残り${l}回）", th = "${who}: แยก ${a} → ${h}, ${h} ✂️ (แยก -1, เหลือ ${l})", vi = "${who}: chia ${a} → ${h}, ${h} ✂️ (chia -1, còn ${l})", id = "${who}: belah ${a} → ${h}, ${h} ✂️ (belah -1, sisa ${l})",
                 )
             }
             is Move.Revive -> {
@@ -79,7 +79,7 @@ object MoveText {
                     es = "$who: 💖 ¡revivió $a con una poción!", fr = "$who : 💖 a ranimé $a avec une potion !",
                     ar = "$who: 💖 أحيا $a بجرعة!", de = "$who: 💖 hat $a mit einem Trank wiederbelebt!",
                     pt = "$who: 💖 reviveu $a com uma poção!", ru = "$who: 💖 оживил(а) $a зельем!",
-                    ja = "${who}：💖 復活薬で${a}が復活！",
+                    ja = "${who}：💖 復活薬で${a}が復活！", th = "${who}: 💖 ชุบชีวิต ${a} ด้วยยา!", vi = "${who}: 💖 hồi sinh ${a} bằng thuốc!", id = "${who}: 💖 menghidupkan ${a} dengan ramuan!",
                 )
             }
         }

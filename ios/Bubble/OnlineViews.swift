@@ -5,6 +5,18 @@ import SwiftUI
 struct RankBadge: View {
     let score: Int
     var large = false
+    /// 있으면 계급 이름이 긴 언어(Kim cương hồng · Berlian Pink…)에서 글자를 줄여 이 폭 안에 다 보이게
+    var fitWidth: CGFloat? = nil
+
+    private var fontSize: CGFloat {
+        let base: CGFloat = large ? 18 : 12
+        guard let fit = fitWidth else { return base }
+        let label = "\(rank.emoji) \(rank.label)" as NSString
+        let avail = fit - (large ? 28 : 16)
+        var size = base
+        while size > 11, label.size(withAttributes: [.font: UIFont.systemFont(ofSize: size, weight: .black)]).width > avail { size -= 1 }
+        return size
+    }
 
     private var rank: Rank { Rank.of(score) }
     private var pink: Bool { rank == .pinkDiamond }
@@ -65,7 +77,7 @@ struct RankBadge: View {
         let shadowColor: Color = rank.rawValue >= 3 ? cs[1].opacity(pink ? 0.9 * glow : 0.6) : .clear
         let radius = CGFloat(max(0, rank.rawValue - 2) * 2)
         return Text("\(rank.emoji) \(rank.label)")
-            .font(.system(size: large ? 18 : 12, weight: .black))
+            .font(.system(size: fontSize, weight: .black))
             .foregroundColor(textColor)
             .lineLimit(1)
             .fixedSize()
@@ -171,7 +183,7 @@ struct MatchingView: View {
                         zh: "\(left) 秒内没有对手，将与 🤖 AI（困难）对战", es: "¿Sin rival en \(left) s? Jugarás contra 🤖 IA (Difícil)",
                         fr: "Pas d’adversaire dans \(left) s ? Tu affronteras 🤖 l’IA (Difficile)", de: "Kein Gegner in \(left) s? Dann spielst du gegen 🤖 KI (Schwer)",
                         pt: "Sem rival em \(left) s? Você enfrentará 🤖 IA (Difícil)", ru: "Нет соперника за \(left) с? Сыграете с 🤖 ИИ (Сложно)",
-                        ja: "\(left)秒以内に相手がいなければ 🤖 AI（むずかしい）と対戦します"))
+                        ja: "\(left)秒以内に相手がいなければ 🤖 AI（むずかしい）と対戦します", th: "ไม่มีคู่แข่งใน \(left) วิ? จะเจอ 🤖 AI (ยาก)", vi: "Không có đối thủ trong \(left)s? Bạn sẽ đấu 🤖 AI (Khó)", id: "Tak ada lawan dalam \(left) dtk? Kamu akan lawan 🤖 AI (Sulit)"))
                     .font(.system(size: 14, weight: .bold)).foregroundColor(UiColor.accent).multilineTextAlignment(.center)
                 Button(t("매칭 취소"), action: onCancel)
                     .foregroundColor(UiColor.text)
@@ -202,7 +214,7 @@ struct FriendWaitView: View {
                   de: "Spiel eine Runde Bubble gegen mich! ⚔️🐱🐹\nCode: \(c)\n\(link)",
                   pt: "Jogue uma partida de Bubble comigo! ⚔️🐱🐹\nCódigo: \(c)\n\(link)",
                   ru: "Сразись со мной в Bubble! ⚔️🐱🐹\nКод боя: \(c)\n\(link)",
-                  ja: "Bubble で一緒に対戦しよう！⚔️🐱🐹\n対戦コード：\(c)\n\(link)")
+                  ja: "Bubble で一緒に対戦しよう！⚔️🐱🐹\n対戦コード：\(c)\n\(link)", th: "มาแข่งกับฉันใน Bubble: แมว vs แฮมสเตอร์! ⚔️🐱🐹\nรหัสแข่ง: \(c)\n\(link)", vi: "Đấu với mình trong Bubble: Mèo vs Hamster! ⚔️🐱🐹\nMã trận: \(c)\n\(link)", id: "Lawan aku di Bubble: Kucing vs Hamster! ⚔️🐱🐹\nKode tanding: \(c)\n\(link)")
     }
 
     var body: some View {
@@ -220,28 +232,28 @@ struct FriendWaitView: View {
                 if let code {
                     Text(tr("친구에게 링크를 보내 주세요", "Send this link to a friend", zh: "把链接发给朋友", es: "Envía este enlace a un amigo",
                             fr: "Envoie ce lien à un ami", de: "Schick diesen Link an einen Freund", pt: "Envie este link para um amigo",
-                            ru: "Отправьте ссылку другу", ja: "友だちにリンクを送ってください"))
+                            ru: "Отправьте ссылку другу", ja: "友だちにリンクを送ってください", th: "ส่งลิงก์นี้ให้เพื่อน", vi: "Gửi link này cho bạn bè", id: "Kirim link ini ke teman"))
                         .font(.system(size: 20, weight: .bold)).foregroundColor(UiColor.text).multilineTextAlignment(.center)
                     Text(code).font(.system(size: 32, weight: .black)).kerning(4).foregroundColor(UiColor.primaryDark)
                         .padding(.horizontal, 18).padding(.vertical, 8)
                         .background(RoundedRectangle(cornerRadius: 14).fill(.white))
                     ShareLink(item: shareText(code)) {
                         Text(tr("💬 링크 보내기", "💬 Send link", zh: "💬 发送链接", es: "💬 Enviar enlace", fr: "💬 Envoyer le lien",
-                                de: "💬 Link senden", pt: "💬 Enviar link", ru: "💬 Отправить ссылку", ja: "💬 リンクを送る"))
+                                de: "💬 Link senden", pt: "💬 Enviar link", ru: "💬 Отправить ссылку", ja: "💬 リンクを送る", th: "💬 ส่งลิงก์", vi: "💬 Gửi link", id: "💬 Kirim link"))
                             .font(.system(size: 16, weight: .bold)).foregroundColor(.white)
                             .padding(.horizontal, 22).padding(.vertical, 12)
                             .background(Capsule().fill(UiColor.accent))
                     }
                     Button(copied ? t("✅ 링크를 복사했어요")
                            : tr("🔗 링크 복사", "🔗 Copy link", zh: "🔗 复制链接", es: "🔗 Copiar enlace", fr: "🔗 Copier le lien",
-                                de: "🔗 Link kopieren", pt: "🔗 Copiar link", ru: "🔗 Скопировать ссылку", ja: "🔗 リンクをコピー")) {
+                                de: "🔗 Link kopieren", pt: "🔗 Copiar link", ru: "🔗 Скопировать ссылку", ja: "🔗 リンクをコピー", th: "🔗 คัดลอกลิงก์", vi: "🔗 Sao chép link", id: "🔗 Salin link")) {
                         UIPasteboard.general.string = OnlineService.battleLink(code)
                         copied = true
                     }
                     .font(.system(size: 14, weight: .bold)).foregroundColor(UiColor.accent)
                     Text(tr("친구를 기다리는 중", "Waiting for your friend", zh: "正在等待朋友", es: "Esperando a tu amigo",
                             fr: "En attente de ton ami", de: "Warte auf deinen Freund", pt: "Esperando seu amigo", ru: "Ждём друга",
-                            ja: "友だちを待っています") + String(repeating: ".", count: sec % 4)
+                            ja: "友だちを待っています", th: "รอเพื่อนอยู่", vi: "Đang chờ bạn bè", id: "Menunggu temanmu") + String(repeating: ".", count: sec % 4)
                          + String(format: "  %d:%02d", left / 60, left % 60))
                         .foregroundColor(UiColor.text.opacity(0.75))
                     Text(tr("승리 +\(Shop.friendWinPoints)점 · 패배 -\(Shop.friendLosePoints)점\n같은 친구와는 하루 \(Shop.friendRatedPerDay)판까지 점수가 걸려요",
@@ -252,12 +264,12 @@ struct FriendWaitView: View {
                             de: "Sieg +\(Shop.friendWinPoints) · Niederlage -\(Shop.friendLosePoints)\nNur \(Shop.friendRatedPerDay) gewertete Partien pro Freund und Tag",
                             pt: "Vitória +\(Shop.friendWinPoints) · Derrota -\(Shop.friendLosePoints)\nSó \(Shop.friendRatedPerDay) partidas valendo pontos por amigo por dia",
                             ru: "Победа +\(Shop.friendWinPoints) · Поражение -\(Shop.friendLosePoints)\nНе больше \(Shop.friendRatedPerDay) игр на очки с одним другом в день",
-                            ja: "勝ち +\(Shop.friendWinPoints)点 · 負け -\(Shop.friendLosePoints)点\n同じ友だちとは1日\(Shop.friendRatedPerDay)戦まで点数がかかります"))
+                            ja: "勝ち +\(Shop.friendWinPoints)点 · 負け -\(Shop.friendLosePoints)点\n同じ友だちとは1日\(Shop.friendRatedPerDay)戦まで点数がかかります", th: "ชนะ +\(Shop.friendWinPoints) · แพ้ -\(Shop.friendLosePoints)\nนับแต้มได้แค่ \(Shop.friendRatedPerDay) เกมต่อเพื่อนต่อวัน", vi: "Thắng +\(Shop.friendWinPoints) · Thua -\(Shop.friendLosePoints)\nChỉ \(Shop.friendRatedPerDay) trận tính điểm mỗi bạn mỗi ngày", id: "Menang +\(Shop.friendWinPoints) · Kalah -\(Shop.friendLosePoints)\nHanya \(Shop.friendRatedPerDay) laga berpoin per teman per hari"))
                         .font(.system(size: 13, weight: .bold)).foregroundColor(UiColor.accent).multilineTextAlignment(.center)
                 } else {
                     ProgressView()
                     Text(tr("대전방을 만드는 중…", "Creating a room…", zh: "正在创建房间…", es: "Creando sala…", fr: "Création de la salle…",
-                            de: "Raum wird erstellt…", pt: "Criando sala…", ru: "Создаём комнату…", ja: "ルームを作成中…"))
+                            de: "Raum wird erstellt…", pt: "Criando sala…", ru: "Создаём комнату…", ja: "ルームを作成中…", th: "กำลังสร้างห้อง…", vi: "Đang tạo phòng…", id: "Membuat ruang…"))
                         .foregroundColor(UiColor.text)
                 }
                 Button(t("취소"), action: onCancel)
@@ -297,10 +309,10 @@ struct VsIntro: View {
                           zh: "没有找到对手，将与 🤖 AI（困难）对战", es: "No hubo rival, así que juegas contra 🤖 IA (Difícil)",
                           fr: "Aucun adversaire trouvé : tu affrontes 🤖 l’IA (Difficile)", de: "Kein Gegner gefunden, du spielst gegen 🤖 KI (Schwer)",
                           pt: "Nenhum rival encontrado, você vai enfrentar 🤖 IA (Difícil)", ru: "Соперник не найден — играете с 🤖 ИИ (Сложно)",
-                          ja: "相手が見つからなかったので 🤖 AI（むずかしい）と対戦します")
+                          ja: "相手が見つからなかったので 🤖 AI（むずかしい）と対戦します", th: "ไม่เจอคู่แข่ง จะได้เจอ 🤖 AI (ยาก)", vi: "Không tìm thấy đối thủ nên bạn sẽ đấu 🤖 AI (Khó)", id: "Lawan tak ditemukan, jadi kamu lawan 🤖 AI (Sulit)")
                      : game.isFriend
                      ? tr("👫 친구와 대전!", "👫 Friend battle!", zh: "👫 好友对战！", es: "👫 ¡Duelo entre amigos!", fr: "👫 Duel entre amis !",
-                          de: "👫 Freundesduell!", pt: "👫 Duelo entre amigos!", ru: "👫 Бой с другом!", ja: "👫 友だちと対戦！")
+                          de: "👫 Freundesduell!", pt: "👫 Duelo entre amigos!", ru: "👫 Бой с другом!", ja: "👫 友だちと対戦！", th: "👫 แข่งกับเพื่อน!", vi: "👫 Đấu bạn bè!", id: "👫 Tanding teman!")
                      : t("⚔️ 매칭 완료!"))
                     .font(.system(size: 22, weight: .black)).foregroundColor(.white).multilineTextAlignment(.center)
                 HStack(spacing: 10) {
@@ -313,12 +325,12 @@ struct VsIntro: View {
                 if game.myLand || game.opponentLand {
                     LandVsNotice(text: game.myLand && game.opponentLand
                         ? tr("🚩 독립 햄스터끼리의 대결!", "🚩 Free Hamster vs Free Hamster!", zh: "🚩 独立仓鼠之间的对决！", es: "🚩 ¡Hámster libre contra hámster libre!",
-                             fr: "🚩 Hamster libre contre hamster libre !", de: "🚩 Freier Hamster gegen freien Hamster!", pt: "🚩 Hamster livre contra hamster livre!", ru: "🚩 Свободный хомяк против свободного!", ja: "🚩 独立ハムスターどうしの対決！")
+                             fr: "🚩 Hamster libre contre hamster libre !", de: "🚩 Freier Hamster gegen freien Hamster!", pt: "🚩 Hamster livre contra hamster livre!", ru: "🚩 Свободный хомяк против свободного!", ja: "🚩 独立ハムスターどうしの対決！", th: "🚩 แฮมสเตอร์อิสระ vs แฮมสเตอร์อิสระ!", vi: "🚩 Hamster Độc lập vs Hamster Độc lập!", id: "🚩 Hamster Merdeka vs Hamster Merdeka!")
                         : game.opponentLand
                         ? tr("🚩 독립 햄스터와 만났어요!", "🚩 You've met a Free Hamster!", zh: "🚩 遇到了独立仓鼠！", es: "🚩 ¡Te enfrentas a un hámster libre!",
-                             fr: "🚩 Tu affrontes un hamster libre !", de: "🚩 Du triffst einen freien Hamster!", pt: "🚩 Você encontrou um hamster livre!", ru: "🚩 Вам попался свободный хомяк!", ja: "🚩 独立ハムスターに出会った！")
+                             fr: "🚩 Tu affrontes un hamster libre !", de: "🚩 Du triffst einen freien Hamster!", pt: "🚩 Você encontrou um hamster livre!", ru: "🚩 Вам попался свободный хомяк!", ja: "🚩 独立ハムスターに出会った！", th: "🚩 คุณเจอแฮมสเตอร์อิสระ!", vi: "🚩 Bạn gặp một Hamster Độc lập!", id: "🚩 Kamu bertemu Hamster Merdeka!")
                         : tr("🚩 독립 햄스터 입장!", "🚩 A Free Hamster enters!", zh: "🚩 独立仓鼠入场！", es: "🚩 ¡Entra un hámster libre!",
-                             fr: "🚩 Un hamster libre entre en scène !", de: "🚩 Ein freier Hamster betritt die Arena!", pt: "🚩 Um hamster livre entrou!", ru: "🚩 Выходит свободный хомяк!", ja: "🚩 独立ハムスター入場！"))
+                             fr: "🚩 Un hamster libre entre en scène !", de: "🚩 Ein freier Hamster betritt die Arena!", pt: "🚩 Um hamster livre entrou!", ru: "🚩 Выходит свободный хомяк!", ja: "🚩 独立ハムスター入場！", th: "🚩 แฮมสเตอร์อิสระมาแล้ว!", vi: "🚩 Hamster Độc lập ra sân!", id: "🚩 Hamster Merdeka masuk!"))
                 }
                 // 동물(시간 줄이기)을 썼으면 크게 알려줌
                 if let a = game.opponentSkin, a.consumable {
@@ -326,14 +338,14 @@ struct VsIntro: View {
                               zh: "⏱ 对手用了\(a.label)！你的回合缩短为 \(a.opponentTurnSec) 秒", es: "⏱ ¡Tu rival usó \(a.label)! Tu turno dura \(a.opponentTurnSec) s",
                               fr: "⏱ Ton adversaire a utilisé \(a.label) ! Ton tour dure \(a.opponentTurnSec) s", de: "⏱ Dein Gegner nutzt \(a.label)! Dein Zug: \(a.opponentTurnSec) s",
                               pt: "⏱ Seu rival usou \(a.label)! Seu turno tem \(a.opponentTurnSec) s", ru: "⏱ Соперник использовал: \(a.label)! Ваш ход — \(a.opponentTurnSec) с",
-                              ja: "⏱ 相手が\(a.label)を使った！自分のターンは\(a.opponentTurnSec)秒"), UiColor.danger)
+                              ja: "⏱ 相手が\(a.label)を使った！自分のターンは\(a.opponentTurnSec)秒", th: "⏱ คู่แข่งใช้ \(a.label)! ตาของคุณเหลือ \(a.opponentTurnSec) วิ", vi: "⏱ Đối thủ dùng \(a.label)! Lượt của bạn còn \(a.opponentTurnSec)s", id: "⏱ Lawan memakai \(a.label)! Giliranmu \(a.opponentTurnSec) dtk"), UiColor.danger)
                 }
                 if let a = game.mySkin, a.consumable {
                     notice(tr("✨ 내 \(a.label) 효과! 상대 턴 \(a.opponentTurnSec)초", "✨ Your \(a.label): rival's turn is \(a.opponentTurnSec)s",
                               zh: "✨ 我的\(a.label)效果！对手回合 \(a.opponentTurnSec) 秒", es: "✨ Tu \(a.label): el turno rival dura \(a.opponentTurnSec) s",
                               fr: "✨ Ton \(a.label) : tour adverse \(a.opponentTurnSec) s", de: "✨ Dein \(a.label): Gegnerzug \(a.opponentTurnSec) s",
                               pt: "✨ Seu \(a.label): turno do rival \(a.opponentTurnSec) s", ru: "✨ Ваш \(a.label): ход соперника \(a.opponentTurnSec) с",
-                              ja: "✨ 自分の\(a.label)効果！相手のターン\(a.opponentTurnSec)秒"), UiColor.accent)
+                              ja: "✨ 自分の\(a.label)効果！相手のターン\(a.opponentTurnSec)秒", th: "✨ \(a.label) ของคุณ: ตาของคู่แข่งเหลือ \(a.opponentTurnSec) วิ", vi: "✨ \(a.label) của bạn: lượt đối thủ còn \(a.opponentTurnSec)s", id: "✨ \(a.label) milikmu: giliran lawan \(a.opponentTurnSec) dtk"), UiColor.accent)
                 }
                 rabbitNotices
             }
@@ -349,18 +361,18 @@ struct VsIntro: View {
         if game.opponentSkin == .unicorn {
             notice(tr("🦄 다이아 전용 유니콘 등장!", "🦄 A Diamond-only Unicorn appears!", zh: "🦄 钻石专属独角兽登场！", es: "🦄 ¡Aparece un unicornio exclusivo de Diamante!",
                       fr: "🦄 Une licorne réservée au Diamant apparaît !", de: "🦄 Ein Diamant-Einhorn erscheint!", pt: "🦄 Surge um unicórnio exclusivo do Diamante!",
-                      ru: "🦄 Появился единорог для Алмазов!", ja: "🦄 ダイヤ専用ユニコーン登場！"), Color(hex: 0x8E6CF0))
+                      ru: "🦄 Появился единорог для Алмазов!", ja: "🦄 ダイヤ専用ユニコーン登場！", th: "🦄 ยูนิคอร์นเฉพาะระดับเพชรปรากฏ!", vi: "🦄 Kỳ lân chỉ dành cho Kim cương xuất hiện!", id: "🦄 Unicorn khusus Berlian muncul!"), Color(hex: 0x8E6CF0))
         }
         if game.mySkin == .unicorn {
             let c = Shop.unicornWinCoins
             notice(tr("🌈 무지개 축복: 이기면 💰+\(c)", "🌈 Rainbow blessing: win = 💰+\(c)", zh: "🌈 彩虹祝福：赢了 💰+\(c)",
                       es: "🌈 Bendición arcoíris: gana = 💰+\(c)", fr: "🌈 Bénédiction : victoire = 💰+\(c)", de: "🌈 Regenbogensegen: Sieg = 💰+\(c)",
-                      pt: "🌈 Bênção arco-íris: vitória = 💰+\(c)", ru: "🌈 Благословение: победа = 💰+\(c)", ja: "🌈 にじの祝福：勝つと 💰+\(c)"), UiColor.primary)
+                      pt: "🌈 Bênção arco-íris: vitória = 💰+\(c)", ru: "🌈 Благословение: победа = 💰+\(c)", ja: "🌈 にじの祝福：勝つと 💰+\(c)", th: "🌈 พรสายรุ้ง: ชนะ = 💰+\(c)", vi: "🌈 Phước lành cầu vồng: thắng = 💰+\(c)", id: "🌈 Berkah pelangi: menang = 💰+\(c)"), UiColor.primary)
         }
         if game.opponentSkin == .rabbit && game.opponentRibbons >= Shop.rabbitMaxRibbons {
             notice(tr("🔥 상대가 연승 토끼로 5연승 이상 중!", "🔥 Your rival's Streak Bunny is on a 5+ win streak!",
                       zh: "🔥 对手的连胜兔已经 5 连胜以上！", es: "🔥 ¡El conejo de tu rival lleva 5+ victorias seguidas!", fr: "🔥 Le lapin adverse est sur 5+ victoires d’affilée !",
-                      de: "🔥 Der Siegeshase deines Gegners hat 5+ Siege in Folge!", pt: "🔥 O coelho do rival está com 5+ vitórias seguidas!", ru: "🔥 Зайка соперника — серия 5+ побед!", ja: "🔥 相手の連勝ウサギが5連勝以上中！"),
+                      de: "🔥 Der Siegeshase deines Gegners hat 5+ Siege in Folge!", pt: "🔥 O coelho do rival está com 5+ vitórias seguidas!", ru: "🔥 Зайка соперника — серия 5+ побед!", ja: "🔥 相手の連勝ウサギが5連勝以上中！", th: "🔥 กระต่ายชนะรวดของคู่แข่งชนะติดกัน 5+ ครั้ง!", vi: "🔥 Thỏ chuỗi thắng của đối thủ đang thắng 5+ trận liền!", id: "🔥 Kelinci Beruntun lawan sedang 5+ menang beruntun!"),
                    Color(hex: 0xFF8A3D))
         }
         if game.mySkin == .rabbit && game.myRibbons > 0 {
@@ -373,13 +385,13 @@ struct VsIntro: View {
             let c = Shop.rabbitMoreCoins
             return tr("🔥 내 연승 토끼 5연승 이상! 이기면 💰+\(c)", "🔥 Your bunny is on 5+ wins! Win = 💰+\(c)",
                       zh: "🔥 我的连胜兔 5 连胜以上！赢了 💰+\(c)", es: "🔥 ¡Tu conejo lleva 5+! Gana = 💰+\(c)", fr: "🔥 Ton lapin est à 5+ ! Victoire = 💰+\(c)",
-                      de: "🔥 Dein Hase hat 5+ Siege! Sieg = 💰+\(c)", pt: "🔥 Seu coelho está com 5+! Vitória = 💰+\(c)", ru: "🔥 Ваш зайка: 5+ побед! Победа = 💰+\(c)", ja: "🔥 自分のウサギが5連勝以上！勝つと 💰+\(c)")
+                      de: "🔥 Dein Hase hat 5+ Siege! Sieg = 💰+\(c)", pt: "🔥 Seu coelho está com 5+! Vitória = 💰+\(c)", ru: "🔥 Ваш зайка: 5+ побед! Победа = 💰+\(c)", ja: "🔥 自分のウサギが5連勝以上！勝つと 💰+\(c)", th: "🔥 กระต่ายของคุณชนะ 5+ ครั้งแล้ว! ชนะ = 💰+\(c)", vi: "🔥 Thỏ của bạn đã thắng 5+ trận! Thắng = 💰+\(c)", id: "🔥 Kelincimu sudah 5+ menang! Menang = 💰+\(c)")
         }
         let next = n < 2 ? 3 : 5
         let c = next == 3 ? Shop.rabbit3Coins : Shop.rabbit5Coins
         return tr("🐰 지금 \(n)연승 · \(next)연승이면 💰+\(c)", "🐰 \(n) in a row · \(next) wins = 💰+\(c)",
                   zh: "🐰 当前\(n)连胜 · \(next)连胜 💰+\(c)", es: "🐰 \(n) seguidas · \(next) = 💰+\(c)", fr: "🐰 \(n) d’affilée · \(next) = 💰+\(c)",
-                  de: "🐰 \(n) in Folge · \(next) = 💰+\(c)", pt: "🐰 \(n) seguidas · \(next) = 💰+\(c)", ru: "🐰 \(n) подряд · \(next) = 💰+\(c)", ja: "🐰 今\(n)連勝 · \(next)連勝で 💰+\(c)")
+                  de: "🐰 \(n) in Folge · \(next) = 💰+\(c)", pt: "🐰 \(n) seguidas · \(next) = 💰+\(c)", ru: "🐰 \(n) подряд · \(next) = 💰+\(c)", ja: "🐰 今\(n)連勝 · \(next)連勝で 💰+\(c)", th: "🐰 ชนะรวด \(n) · ชนะ \(next) = 💰+\(c)", vi: "🐰 \(n) liên tiếp · \(next) trận = 💰+\(c)", id: "🐰 \(n) beruntun · \(next) menang = 💰+\(c)")
     }
 
     private func notice(_ text: String, _ color: Color) -> some View {
@@ -520,7 +532,7 @@ struct WinShareButton: View {
 
     private var label: some View {
         Text(tr("📣 자랑하기", "📣 Share my win", zh: "📣 炫耀一下", es: "📣 Presumir", fr: "📣 Partager ma victoire",
-                de: "📣 Sieg teilen", pt: "📣 Compartilhar vitória", ru: "📣 Похвастаться", ja: "📣 自慢する"))
+                de: "📣 Sieg teilen", pt: "📣 Compartilhar vitória", ru: "📣 Похвастаться", ja: "📣 自慢する", th: "📣 อวดชัยชนะ", vi: "📣 Khoe chiến thắng", id: "📣 Pamerkan kemenangan"))
             .font(.system(size: 16, weight: .black)).foregroundColor(.white)
             .padding(.horizontal, 22).padding(.vertical, 11)
             .background(Capsule().fill(UiColor.accent))

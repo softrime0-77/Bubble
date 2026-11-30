@@ -1,0 +1,2757 @@
+{
+ "\nUse my code {0} and we both get +30 pts 🎁": {
+  "id": "\nPakai kodeku {0}, kita sama-sama dapat +30 poin 🎁",
+  "th": "\nใช้รหัสของฉัน {0} แล้วเราได้ +30 แต้มทั้งคู่ 🎁",
+  "vi": "\nDùng mã {0} của mình, cả hai được +30 điểm 🎁"
+ },
+ "   If your opponent uses a Small, Medium or Big Time Hamster, your turn drops to 15, 12 or 8s.\n• Your turn vs AI: Easy 20s · Normal 15s · Hard 8s. Run out of time and you lose!\n\n": {
+  "id": "   Jika lawan memakai Hamster Waktu Kecil, Sedang, atau Besar, giliranmu jadi 15, 12, atau 8 dtk.\n• Giliranmu lawan AI: Mudah 20 dtk · Normal 15 dtk · Sulit 8 dtk. Waktu habis berarti kalah!\n\n",
+  "th": "   ถ้าคู่แข่งใช้แฮมสเตอร์นาฬิกาเล็ก กลาง หรือใหญ่ ตาของคุณจะเหลือ 15, 12 หรือ 8 วินาที\n• ตาของคุณเมื่อเล่นกับ AI: ง่าย 20 วิ · ปกติ 15 วิ · ยาก 8 วิ หมดเวลาคือแพ้!\n\n",
+  "vi": "   Nếu đối thủ dùng Hamster đồng hồ Nhỏ, Vừa hay Lớn, lượt của bạn còn 15, 12 hoặc 8 giây.\n• Lượt của bạn khi đấu AI: Dễ 20s · Thường 15s · Khó 8s. Hết giờ là thua!\n\n"
+ },
+ "   ⚔️ to an opponent bubble (attack)\n": {
+  "id": "   ⚔️ ke gelembung lawan (serang)\n",
+  "th": "   ⚔️ ให้ฟองของคู่แข่ง (โจมตี)\n",
+  "vi": "   ⚔️ vào bong bóng đối thủ (tấn công)\n"
+ },
+ "   ✂️ Split: if one bubble has an even count (2 or 4) and the other is empty, halve it.\n": {
+  "id": "   ✂️ Belah: jika satu gelembung berisi genap (2 atau 4) dan yang lain kosong, bagi dua.\n",
+  "th": "   ✂️ แยก: ถ้าฟองหนึ่งมีจำนวนคู่ (2 หรือ 4) และอีกฟองว่าง ให้แบ่งครึ่ง\n",
+  "vi": "   ✂️ Chia: nếu một bong bóng có số chẵn (2 hoặc 4) và cái kia trống, chia đôi.\n"
+ },
+ "   ✂️ Up to {0} splits per player per game!\n\n": {
+  "id": "   ✂️ Maksimal {0} belah per pemain per laga!\n\n",
+  "th": "   ✂️ แยกได้สูงสุด {0} ครั้งต่อคนต่อเกม!\n\n",
+  "vi": "   ✂️ Mỗi người chia tối đa {0} lần mỗi trận!\n\n"
+ },
+ "   💪 or to your other bubble (boost)\n\n": {
+  "id": "   💪 atau ke gelembungmu yang lain (perkuat)\n\n",
+  "th": "   💪 หรือให้ฟองอีกฟองของคุณ (เสริม)\n\n",
+  "vi": "   💪 hoặc vào bong bóng kia của bạn (tăng cường)\n\n"
+ },
+ "  Ranks ›": {
+  "id": "  Pangkat ›",
+  "th": "  ระดับ ›",
+  "vi": "  Các hạng ›"
+ },
+ "  ·  ✅ Equipped": {
+  "id": "  ·  ✅ Dipakai",
+  "th": "  ·  ✅ ใส่อยู่",
+  "vi": "  ·  ✅ Đang dùng"
+ },
+ "  ·  🔥 On": {
+  "id": "  ·  🔥 Aktif",
+  "th": "  ·  🔥 เปิด",
+  "vi": "  ·  🔥 Bật"
+ },
+ " (me)": {
+  "id": " (aku)",
+  "th": " (ฉัน)",
+  "vi": " (tôi)"
+ },
+ " pts": {
+  "id": " poin",
+  "th": " แต้ม",
+  "vi": " điểm"
+ },
+ " · win: floating clouds": {
+  "id": " · menang: awan melayang",
+  "th": " · ชนะ: เมฆลอยฟ่อง",
+  "vi": " · thắng: mây bồng bềnh"
+ },
+ " · win: leaf whirl": {
+  "id": " · menang: pusaran daun",
+  "th": " · ชนะ: ลมหมุนใบไม้",
+  "vi": " · thắng: lốc lá xoáy"
+ },
+ " · win: paw prints": {
+  "id": " · menang: jejak kaki",
+  "th": " · ชนะ: รอยเท้าป๊อกแป๊ก",
+  "vi": " · thắng: dấu chân lon ton"
+ },
+ " → {0}": {
+  "id": " → {0}",
+  "th": " → {0}",
+  "vi": " → {0}"
+ },
+ " → 💥 POP!": {
+  "id": " → 💥 POP!",
+  "th": " → 💥 ป๊อป!",
+  "vi": " → 💥 BỤP!"
+ },
+ "#{0}": {
+  "id": "#{0}",
+  "th": "#{0}",
+  "vi": "#{0}"
+ },
+ "+Friend": {
+  "id": "+Teman",
+  "th": "+เพื่อน",
+  "vi": "+Bạn"
+ },
+ "+{0} pts": {
+  "id": "+{0} poin",
+  "th": "+{0} แต้ม",
+  "vi": "+{0} điểm"
+ },
+ "+{0} pts · ": {
+  "id": "+{0} poin · ",
+  "th": "+{0} แต้ม · ",
+  "vi": "+{0} điểm · "
+ },
+ "1:1 vs an anonymous player · Win +{0} · Lose -{1}": {
+  "id": "1:1 lawan pemain anonim · Menang +{0} · Kalah -{1}",
+  "th": "1:1 กับผู้เล่นนิรนาม · ชนะ +{0} · แพ้ -{1}",
+  "vi": "1:1 với người lạ · Thắng +{0} · Thua -{1}"
+ },
+ "1️⃣ Up top: 💖 revive potions · ✏️ rename tickets · 🚀 x3 boosters": {
+  "id": "1️⃣ Di atas: 💖 ramuan hidup · ✏️ tiket ganti nama · 🚀 booster x3",
+  "th": "1️⃣ ด้านบน: 💖 ยาชุบชีวิต · ✏️ ตั๋วเปลี่ยนชื่อ · 🚀 บูสเตอร์ x3",
+  "vi": "1️⃣ Phía trên: 💖 thuốc hồi sinh · ✏️ vé đổi tên · 🚀 booster x3"
+ },
+ "2️⃣ Scroll down for characters! 🐹 Hamster is free, ✨ skins are yours forever": {
+  "id": "2️⃣ Gulir ke bawah untuk karakter! 🐹 Hamster gratis, ✨ skin milikmu selamanya",
+  "th": "2️⃣ เลื่อนลงดูตัวละคร! 🐹 แฮมสเตอร์ฟรี ✨ สกินเป็นของคุณตลอดไป",
+  "vi": "2️⃣ Cuộn xuống để xem nhân vật! 🐹 Hamster miễn phí, ✨ skin là của bạn mãi mãi"
+ },
+ "3️⃣ Each card lists its power (💰 bonuses, ribbons…) and the mark it leaves on bubbles": {
+  "id": "3️⃣ Tiap kartu menjelaskan kekuatannya (bonus 💰, pita…) dan tanda yang ditinggalkan di gelembung",
+  "th": "3️⃣ การ์ดแต่ละใบบอกพลัง (โบนัส 💰 ริบบิ้น…) และรอยที่ทิ้งไว้บนฟอง",
+  "vi": "3️⃣ Mỗi thẻ ghi sức mạnh (thưởng 💰, ruy băng…) và dấu để lại trên bong bóng"
+ },
+ "4️⃣ ⏰ Time Hamsters shorten your opponent's turn in random matches": {
+  "id": "4️⃣ ⏰ Hamster Waktu memperpendek giliran lawan di laga acak",
+  "th": "4️⃣ ⏰ แฮมสเตอร์นาฬิกาทำให้ตาของคู่แข่งสั้นลงในจับคู่สุ่ม",
+  "vi": "4️⃣ ⏰ Hamster đồng hồ rút ngắn lượt đối thủ ở trận ngẫu nhiên"
+ },
+ "5️⃣ Tap your character in the lobby to switch to one you own": {
+  "id": "5️⃣ Ketuk karaktermu di lobi untuk ganti ke yang kamu punya",
+  "th": "5️⃣ แตะตัวละครในล็อบบี้เพื่อเปลี่ยนเป็นตัวที่มี",
+  "vi": "5️⃣ Chạm nhân vật ở sảnh để đổi sang nhân vật bạn có"
+ },
+ "A small patch of land in the middle of the Cat Kingdom.\nIf you buy it… independence?!\n🎮 Score earned in games only (💰 shop points can't be used)": {
+  "id": "Sepetak lahan kecil di tengah Kerajaan Kucing.\nKalau dibeli… merdeka?!\n🎮 Hanya skor dari laga (💰 poin toko tidak bisa dipakai)",
+  "th": "ผืนดินเล็กๆ กลางอาณาจักรแมว\nถ้าซื้อได้… อิสรภาพ?!\n🎮 ใช้ได้แค่คะแนนจากเกม (ใช้ 💰 แต้มร้านค้าไม่ได้)",
+  "vi": "Một mảnh đất nhỏ giữa Vương quốc Mèo.\nNếu mua được… độc lập?!\n🎮 Chỉ dùng điểm kiếm từ trận (không dùng 💰 điểm cửa hàng)"
+ },
+ "AI Buddy ({0})": {
+  "id": "Teman AI ({0})",
+  "th": "เพื่อน AI ({0})",
+  "vi": "Bạn AI ({0})"
+ },
+ "AI and scored friend battles count too · resets daily at 00:00 (KST)": {
+  "id": "Laga AI dan tanding teman berpoin juga dihitung · reset tiap hari 00:00 (KST)",
+  "th": "แข่ง AI และแข่งเพื่อนแบบนับแต้มก็นับ · รีเซ็ตทุกวัน 00:00 (เวลาเกาหลี)",
+  "vi": "Đấu AI và đấu bạn bè tính điểm cũng được tính · đặt lại lúc 00:00 mỗi ngày (giờ Hàn)"
+ },
+ "AI is thinking… 🤔": {
+  "id": "AI sedang berpikir… 🤔",
+  "th": "AI กำลังคิด… 🤔",
+  "vi": "AI đang suy nghĩ… 🤔"
+ },
+ "Accept": {
+  "id": "Terima",
+  "th": "ยอมรับ",
+  "vi": "Chấp nhận"
+ },
+ "Ad starts in {0}s": {
+  "id": "Iklan mulai dalam {0} dtk",
+  "th": "โฆษณาจะเริ่มใน {0} วิ",
+  "vi": "Quảng cáo bắt đầu sau {0}s"
+ },
+ "Admin account: you got {0} pts. The online player count shows at the top of the lobby.": {
+  "id": "Akun admin: kamu dapat {0} poin. Jumlah pemain online tampil di atas lobi.",
+  "th": "บัญชีแอดมิน: ได้ {0} แต้ม จำนวนผู้เล่นออนไลน์จะแสดงที่ด้านบนของล็อบบี้",
+  "vi": "Tài khoản quản trị: bạn được {0} điểm. Số người online hiện ở đầu sảnh."
+ },
+ "Ads removed! No more full-screen ads 🎉": {
+  "id": "Iklan dihapus! Tak ada lagi iklan layar penuh 🎉",
+  "th": "ลบโฆษณาแล้ว! ไม่มีโฆษณาเต็มจออีก 🎉",
+  "vi": "Đã gỡ quảng cáo! Không còn quảng cáo toàn màn hình 🎉"
+ },
+ "All your bubbles popped": {
+  "id": "Semua gelembungmu pecah",
+  "th": "ฟองของคุณแตกหมดแล้ว",
+  "vi": "Bong bóng của bạn vỡ hết rồi"
+ },
+ "Anonymous": {
+  "id": "Anonim",
+  "th": "ไม่ระบุชื่อ",
+  "vi": "Ẩn danh"
+ },
+ "Apple sign-in failed: {0}": {
+  "id": "Gagal masuk Apple: {0}",
+  "th": "เข้าสู่ระบบ Apple ไม่สำเร็จ: {0}",
+  "vi": "Đăng nhập Apple thất bại: {0}"
+ },
+ "Apply": {
+  "id": "Pakai",
+  "th": "ใช้",
+  "vi": "Áp dụng"
+ },
+ "Basic Cat": {
+  "id": "Kucing dasar",
+  "th": "แมวพื้นฐาน",
+  "vi": "Mèo cơ bản"
+ },
+ "Basic Hamster": {
+  "id": "Hamster dasar",
+  "th": "แฮมสเตอร์พื้นฐาน",
+  "vi": "Hamster cơ bản"
+ },
+ "Basic hamster": {
+  "id": "Hamster dasar",
+  "th": "แฮมสเตอร์พื้นฐาน",
+  "vi": "Hamster cơ bản"
+ },
+ "Battle cancelled": {
+  "id": "Laga dibatalkan",
+  "th": "ยกเลิกการแข่ง",
+  "vi": "Đã hủy trận"
+ },
+ "Battle me in Bubble: Cats vs Hamsters! ⚔️🐱🐹\nBattle code: {0}\n{1}": {
+  "id": "Lawan aku di Bubble: Kucing vs Hamster! ⚔️🐱🐹\nKode tanding: {0}\n{1}",
+  "th": "มาแข่งกับฉันใน Bubble: แมว vs แฮมสเตอร์! ⚔️🐱🐹\nรหัสแข่ง: {0}\n{1}",
+  "vi": "Đấu với mình trong Bubble: Mèo vs Hamster! ⚔️🐱🐹\nMã trận: {0}\n{1}"
+ },
+ "Battle request sent to {0}": {
+  "id": "Tantangan terkirim ke {0}",
+  "th": "ส่งคำท้าถึง {0} แล้ว",
+  "vi": "Đã gửi lời thách đấu tới {0}"
+ },
+ "Be this week's first #1! 🏆": {
+  "id": "Jadilah #1 pertama minggu ini! 🏆",
+  "th": "มาเป็นที่ 1 คนแรกของสัปดาห์นี้! 🏆",
+  "vi": "Hãy là người #1 đầu tiên tuần này! 🏆"
+ },
+ "Block": {
+  "id": "Blokir",
+  "th": "บล็อก",
+  "vi": "Chặn"
+ },
+ "Block {0}?": {
+  "id": "Blokir {0}?",
+  "th": "บล็อก {0} ไหม?",
+  "vi": "Chặn {0}?"
+ },
+ "Bought {0}! 🎉": {
+  "id": "{0} dibeli! 🎉",
+  "th": "ซื้อ {0} แล้ว! 🎉",
+  "vi": "Đã mua {0}! 🎉"
+ },
+ "Buy": {
+  "id": "Beli",
+  "th": "ซื้อ",
+  "vi": "Mua"
+ },
+ "Buy for {0} pts": {
+  "id": "Beli {0} poin",
+  "th": "ซื้อ {0} แต้ม",
+  "vi": "Mua {0} điểm"
+ },
+ "Buy for {0} score": {
+  "id": "Beli dengan {0} skor",
+  "th": "ซื้อด้วยคะแนน {0}",
+  "vi": "Mua bằng {0} điểm hạng"
+ },
+ "Buy {0}?": {
+  "id": "Beli {0}?",
+  "th": "ซื้อ {0} ไหม?",
+  "vi": "Mua {0}?"
+ },
+ "Calculating score…": {
+  "id": "Menghitung skor…",
+  "th": "กำลังคำนวณคะแนน…",
+  "vi": "Đang tính điểm…"
+ },
+ "Can't load products from the App Store right now. Please try again later": {
+  "id": "Tidak bisa memuat produk dari App Store saat ini. Coba lagi nanti",
+  "th": "ตอนนี้โหลดสินค้าจาก App Store ไม่ได้ ลองใหม่ภายหลัง",
+  "vi": "Hiện không tải được sản phẩm từ App Store. Vui lòng thử lại sau"
+ },
+ "Can't reach the server, so this is an unscored practice game": {
+  "id": "Server tak terjangkau, jadi ini laga latihan tanpa poin",
+  "th": "ติดต่อเซิร์ฟเวอร์ไม่ได้ เกมนี้จึงเป็นการฝึกที่ไม่นับแต้ม",
+  "vi": "Không kết nối được máy chủ nên đây là trận tập không tính điểm"
+ },
+ "Cancel": {
+  "id": "Batal",
+  "th": "ยกเลิก",
+  "vi": "Hủy"
+ },
+ "Cat": {
+  "id": "Kucing",
+  "th": "แมว",
+  "vi": "Mèo"
+ },
+ "Cats vs Hamsters 1:1 bubble battle": {
+  "id": "Duel gelembung 1:1 Kucing vs Hamster",
+  "th": "ศึกฟองสบู่ 1:1 แมว vs แฮมสเตอร์",
+  "vi": "Đại chiến bong bóng 1:1 Mèo vs Hamster"
+ },
+ "Cats vs Hamsters bubble battle": {
+  "id": "Duel gelembung Kucing vs Hamster",
+  "th": "แมว vs แฮมสเตอร์ ศึกฟองสบู่",
+  "vi": "Mèo đấu Hamster trong bong bóng"
+ },
+ "Change your nickname once. Your first change is free!": {
+  "id": "Ganti nama panggilan sekali. Ganti pertama gratis!",
+  "th": "เปลี่ยนชื่อเล่นได้ 1 ครั้ง ครั้งแรกฟรี!",
+  "vi": "Đổi biệt danh 1 lần. Lần đầu miễn phí!"
+ },
+ "Cheating or stalling": {
+  "id": "Curang atau mengulur waktu",
+  "th": "โกงหรือถ่วงเวลา",
+  "vi": "Gian lận hoặc câu giờ"
+ },
+ "Checked in!": {
+  "id": "Sudah absen!",
+  "th": "เช็กอินแล้ว!",
+  "vi": "Đã điểm danh!"
+ },
+ "Choose a reason": {
+  "id": "Pilih alasan",
+  "th": "เลือกเหตุผล",
+  "vi": "Chọn lý do"
+ },
+ "Claim": {
+  "id": "Ambil",
+  "th": "รับ",
+  "vi": "Nhận"
+ },
+ "Claim & ": {
+  "id": "Ambil & ",
+  "th": "รับรางวัลแล้ว ",
+  "vi": "Nhận thưởng & "
+ },
+ "Claim 💰+{0}": {
+  "id": "Ambil 💰+{0}",
+  "th": "รับ 💰+{0}",
+  "vi": "Nhận 💰+{0}"
+ },
+ "Close": {
+  "id": "Tutup",
+  "th": "ปิด",
+  "vi": "Đóng"
+ },
+ "Code applied! You and your friend both got +30 pts 🎁": {
+  "id": "Kode dipakai! Kamu dan temanmu sama-sama dapat +30 poin 🎁",
+  "th": "ใช้รหัสแล้ว! คุณและเพื่อนได้ +30 แต้มทั้งคู่ 🎁",
+  "vi": "Đã dùng mã! Bạn và bạn bè đều được +30 điểm 🎁"
+ },
+ "Code {0} · we both get +30 🎁": {
+  "id": "Kode {0} · kita sama-sama +30 🎁",
+  "th": "รหัส {0} · ได้ +30 ทั้งคู่ 🎁",
+  "vi": "Mã {0} · cả hai được +30 🎁"
+ },
+ "Come back tomorrow for 💰 +{0}": {
+  "id": "Kembali besok untuk 💰 +{0}",
+  "th": "พรุ่งนี้กลับมารับ 💰 +{0}",
+  "vi": "Mai quay lại nhận 💰 +{0}"
+ },
+ "Connecting to server…": {
+  "id": "Menghubungkan ke server…",
+  "th": "กำลังเชื่อมต่อเซิร์ฟเวอร์…",
+  "vi": "Đang kết nối máy chủ…"
+ },
+ "Consumable: 1 = one random match. If equipped when a match starts, one is used: you change character and your opponent's turn gets shorter": {
+  "id": "Habis pakai: 1 = satu laga acak. Jika dipakai saat laga mulai, 1 terpakai: karaktermu berubah dan giliran lawan jadi lebih singkat",
+  "th": "ใช้แล้วหมด: 1 ตัว = 1 แมตช์สุ่ม ถ้าใส่ไว้ตอนเริ่มแมตช์จะใช้ 1 ตัว: ตัวละครเปลี่ยน และเวลาตาของคู่แข่งสั้นลง",
+  "vi": "Tiêu hao: 1 = một trận ngẫu nhiên. Nếu đang trang bị khi trận bắt đầu, dùng 1: đổi nhân vật và lượt của đối thủ ngắn lại"
+ },
+ "Continue with Google": {
+  "id": "Lanjut dengan Google",
+  "th": "ดำเนินการต่อด้วย Google",
+  "vi": "Tiếp tục với Google"
+ },
+ "Could not connect": {
+  "id": "Tidak bisa terhubung",
+  "th": "เชื่อมต่อไม่ได้",
+  "vi": "Không kết nối được"
+ },
+ "Could not connect to the server: {0}": {
+  "id": "Tidak bisa terhubung ke server: {0}",
+  "th": "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้: {0}",
+  "vi": "Không kết nối được máy chủ: {0}"
+ },
+ "Could not delete your account": {
+  "id": "Tidak bisa menghapus akun",
+  "th": "ลบบัญชีไม่ได้",
+  "vi": "Không xóa được tài khoản"
+ },
+ "Could not get your Google account": {
+  "id": "Tidak bisa mengambil akun Google",
+  "th": "ไม่สามารถรับบัญชี Google ได้",
+  "vi": "Không lấy được tài khoản Google"
+ },
+ "Could not start the AI battle": {
+  "id": "Tidak bisa memulai laga AI",
+  "th": "เริ่มการแข่งกับ AI ไม่ได้",
+  "vi": "Không thể bắt đầu trận với AI"
+ },
+ "Creating a room…": {
+  "id": "Membuat ruang…",
+  "th": "กำลังสร้างห้อง…",
+  "vi": "Đang tạo phòng…"
+ },
+ "DAY {0}": {
+  "id": "HARI {0}",
+  "th": "วันที่ {0}",
+  "vi": "NGÀY {0}"
+ },
+ "Decline": {
+  "id": "Tolak",
+  "th": "ปฏิเสธ",
+  "vi": "Từ chối"
+ },
+ "Delete": {
+  "id": "Hapus",
+  "th": "ลบ",
+  "vi": "Xóa"
+ },
+ "Delete account": {
+  "id": "Hapus akun",
+  "th": "ลบบัญชี",
+  "vi": "Xóa tài khoản"
+ },
+ "Delete your account?": {
+  "id": "Hapus akunmu?",
+  "th": "ลบบัญชีจริงไหม?",
+  "vi": "Xóa tài khoản thật sao?"
+ },
+ "Don't show this popup (turn it back on in Friends)": {
+  "id": "Jangan tampilkan popup ini (nyalakan lagi di Teman)",
+  "th": "ไม่ต้องแสดงป๊อปอัปนี้ (เปิดใหม่ได้ที่เพื่อน)",
+  "vi": "Không hiện popup này (bật lại trong Bạn bè)"
+ },
+ "D{0}": {
+  "id": "H{0}",
+  "th": "D{0}",
+  "vi": "N{0}"
+ },
+ "Empty…": {
+  "id": "Kosong…",
+  "th": "ว่าง…",
+  "vi": "Trống…"
+ },
+ "Enable Google sign-in in the Firebase console and add a fresh google-services.json.": {
+  "id": "Aktifkan login Google di konsol Firebase dan tambahkan google-services.json baru.",
+  "th": "เปิดการเข้าสู่ระบบ Google ในคอนโซล Firebase และเพิ่ม google-services.json ใหม่",
+  "vi": "Bật đăng nhập Google trong Firebase console và thêm google-services.json mới."
+ },
+ "Equip": {
+  "id": "Pakai",
+  "th": "ใส่",
+  "vi": "Trang bị"
+ },
+ "Equip for free": {
+  "id": "Pakai gratis",
+  "th": "ใส่ฟรี",
+  "vi": "Trang bị miễn phí"
+ },
+ "Find by nickname": {
+  "id": "Cari lewat nama panggilan",
+  "th": "ค้นหาด้วยชื่อเล่น",
+  "vi": "Tìm theo biệt danh"
+ },
+ "Finish like this and get 💰 {0}!": {
+  "id": "Selesai begini dapat 💰 {0}!",
+  "th": "จบแบบนี้รับ 💰 {0}!",
+  "vi": "Giữ vậy đến cuối để nhận 💰 {0}!"
+ },
+ "Free Hamster perks": {
+  "id": "Keistimewaan Hamster Merdeka",
+  "th": "สิทธิพิเศษแฮมสเตอร์อิสระ",
+  "vi": "Đặc quyền Hamster Độc lập"
+ },
+ "Free starter pack!": {
+  "id": "Paket awal gratis!",
+  "th": "แพ็กเริ่มต้นฟรี!",
+  "vi": "Gói khởi đầu miễn phí!"
+ },
+ "Friend": {
+  "id": "Teman",
+  "th": "เพื่อน",
+  "vi": "Bạn bè"
+ },
+ "Friend's code": {
+  "id": "Kode teman",
+  "th": "รหัสเพื่อน",
+  "vi": "Mã của bạn bè"
+ },
+ "Friends": {
+  "id": "Teman",
+  "th": "เพื่อน",
+  "vi": "Bạn bè"
+ },
+ "Friends invited: {0}": {
+  "id": "Teman diundang: {0}",
+  "th": "ชวนเพื่อนแล้ว: {0}",
+  "vi": "Đã mời: {0} bạn"
+ },
+ "Friends sent you points!": {
+  "id": "Teman mengirimimu poin!",
+  "th": "เพื่อนส่งแต้มมาให้!",
+  "vi": "Bạn bè gửi điểm cho bạn!"
+ },
+ "Game over!": {
+  "id": "Laga selesai!",
+  "th": "จบเกม!",
+  "vi": "Hết trận!"
+ },
+ "Gift all ({0})": {
+  "id": "Beri semua ({0})",
+  "th": "ให้ทั้งหมด ({0})",
+  "vi": "Tặng tất cả ({0})"
+ },
+ "Gift {0} pts to 3 friends": {
+  "id": "Beri {0} poin ke 3 teman",
+  "th": "ให้ {0} แต้มแก่เพื่อน 3 คน",
+  "vi": "Tặng {0} điểm cho 3 bạn"
+ },
+ "Google sign-in failed (code {0}{1})": {
+  "id": "Gagal masuk Google (kode {0}{1})",
+  "th": "เข้าสู่ระบบ Google ไม่สำเร็จ (รหัส {0}{1})",
+  "vi": "Đăng nhập Google thất bại (mã {0}{1})"
+ },
+ "Google sign-in failed: {0}": {
+  "id": "Gagal masuk Google: {0}",
+  "th": "เข้าสู่ระบบ Google ไม่สำเร็จ: {0}",
+  "vi": "Đăng nhập Google thất bại: {0}"
+ },
+ "Google sign-in failed: {0}: {1}": {
+  "id": "Gagal masuk Google: {0}: {1}",
+  "th": "เข้าสู่ระบบ Google ไม่สำเร็จ: {0}: {1}",
+  "vi": "Đăng nhập Google thất bại: {0}: {1}"
+ },
+ "Got it!": {
+  "id": "Siap!",
+  "th": "รับแล้ว!",
+  "vi": "Đã nhận!"
+ },
+ "Hamster": {
+  "id": "Hamster",
+  "th": "แฮมสเตอร์",
+  "vi": "Hamster"
+ },
+ "Hamsters came out of hiding one by one.\nThe 🎆 Independence Festival lasted all night!": {
+  "id": "Satu per satu hamster keluar dari persembunyian.\n🎆 Pesta Kemerdekaan berlangsung semalaman!",
+  "th": "แฮมสเตอร์ออกมาจากที่ซ่อนทีละตัว\n🎆 เทศกาลอิสรภาพจัดกันทั้งคืน!",
+  "vi": "Từng chú hamster rời chỗ trốn bước ra.\n🎆 Lễ hội Độc lập kéo dài suốt đêm!"
+ },
+ "Harassment or spam": {
+  "id": "Pelecehan atau spam",
+  "th": "ก่อกวนหรือสแปม",
+  "vi": "Quấy rối hoặc spam"
+ },
+ "High above the clouds lies the great Cat Kingdom.\nLittle hamsters lived there too, alongside the cats.": {
+  "id": "Jauh di atas awan ada Kerajaan Kucing yang megah.\nHamster-hamster kecil juga tinggal di sana bersama para kucing.",
+  "th": "เหนือเมฆสูงลิบมีอาณาจักรแมวอันยิ่งใหญ่\nแฮมสเตอร์ตัวน้อยก็อาศัยอยู่ที่นั่นกับแมวด้วย",
+  "vi": "Trên những tầng mây cao là Vương quốc Mèo rộng lớn.\nNhững chú hamster nhỏ cũng sống ở đó cùng loài mèo."
+ },
+ "Higher ranks get sparklier badges ✨": {
+  "id": "Pangkat makin tinggi, lencana makin berkilau ✨",
+  "th": "ระดับสูงขึ้น ตราก็ยิ่งวิบวับ ✨",
+  "vi": "Hạng càng cao, huy hiệu càng lấp lánh ✨"
+ },
+ "How to play": {
+  "id": "Cara bermain",
+  "th": "วิธีเล่น",
+  "vi": "Cách chơi"
+ },
+ "I beat {0} in Bubble: Cats vs Hamsters! 🏆 Wanna try?": {
+  "id": "Aku mengalahkan {0} di Bubble: Kucing vs Hamster! 🏆 Mau coba?",
+  "th": "ฉันชนะ {0} ใน Bubble: แมว vs แฮมสเตอร์! 🏆 ลองเล่นไหม?",
+  "vi": "Mình đã thắng {0} trong Bubble: Mèo vs Hamster! 🏆 Thử không?"
+ },
+ "Inappropriate nickname": {
+  "id": "Nama panggilan tidak pantas",
+  "th": "ชื่อเล่นไม่เหมาะสม",
+  "vi": "Biệt danh không phù hợp"
+ },
+ "Invite code {0} applied! You and your friend both got +30 pts 🎁": {
+  "id": "Kode undangan {0} dipakai! Kamu dan temanmu sama-sama dapat +30 poin 🎁",
+  "th": "ใช้รหัสเชิญ {0} แล้ว! คุณและเพื่อนได้ +30 แต้มทั้งคู่ 🎁",
+  "vi": "Đã dùng mã mời {0}! Bạn và bạn bè đều được +30 điểm 🎁"
+ },
+ "Just {0} more pts to get back to {1}!": {
+  "id": "Tinggal {0} poin lagi untuk kembali ke {1}!",
+  "th": "อีกแค่ {0} แต้มก็กลับไป {1} ได้!",
+  "vi": "Chỉ cần thêm {0} điểm để về lại {1}!"
+ },
+ "Keep playing": {
+  "id": "Lanjut main",
+  "th": "เล่นต่อ",
+  "vi": "Chơi tiếp"
+ },
+ "Land": {
+  "id": "Lahan",
+  "th": "ดินแดน",
+  "vi": "Vùng đất"
+ },
+ "Land harvest 💰 +{0}": {
+  "id": "Panen lahan 💰 +{0}",
+  "th": "เก็บเกี่ยวดินแดน 💰 +{0}",
+  "vi": "Thu hoạch vùng đất 💰 +{0}"
+ },
+ "Later": {
+  "id": "Nanti",
+  "th": "ไว้ทีหลัง",
+  "vi": "Để sau"
+ },
+ "Leave": {
+  "id": "Keluar",
+  "th": "ออก",
+  "vi": "Rời"
+ },
+ "Leave the game?": {
+  "id": "Keluar dari laga?",
+  "th": "ออกจากเกมไหม?",
+  "vi": "Rời trận?"
+ },
+ "Leaving now counts as a forfeit (-{0} pts).": {
+  "id": "Keluar sekarang dihitung menyerah (-{0} poin).",
+  "th": "ออกตอนนี้นับเป็นยอมแพ้ (-{0} แต้ม)",
+  "vi": "Rời bây giờ sẽ tính là bỏ cuộc (-{0} điểm)."
+ },
+ "Leaving now counts as a loss ({0} pts).": {
+  "id": "Keluar sekarang dihitung kalah ({0} poin).",
+  "th": "ออกตอนนี้นับเป็นแพ้ ({0} แต้ม)",
+  "vi": "Rời bây giờ sẽ tính là thua ({0} điểm)."
+ },
+ "Leaving now counts as a loss.": {
+  "id": "Keluar sekarang dihitung kalah.",
+  "th": "ออกตอนนี้นับเป็นแพ้",
+  "vi": "Rời bây giờ sẽ tính là thua."
+ },
+ "Let's climb back! 💪": {
+  "id": "Ayo naik lagi! 💪",
+  "th": "ไต่กลับขึ้นไปกัน! 💪",
+  "vi": "Leo lại thôi! 💪"
+ },
+ "Let's go": {
+  "id": "Ayo mulai",
+  "th": "ไปกันเลย",
+  "vi": "Bắt đầu thôi"
+ },
+ "Little Hamster": {
+  "id": "Hamster Kecil",
+  "th": "แฮมสเตอร์ตัวน้อย",
+  "vi": "Hamster Nhỏ"
+ },
+ "Little hamster, beat the cats, collect points,\nand win back 🌈 our own land!": {
+  "id": "Hamster kecil, kalahkan kucing, kumpulkan poin,\ndan rebut kembali 🌈 lahan kita!",
+  "th": "แฮมสเตอร์น้อยเอ๋ย เอาชนะแมว สะสมแต้ม\nแล้วชิง 🌈 ดินแดนของเรากลับมา!",
+  "vi": "Hamster nhỏ ơi, hãy đánh bại mèo, gom điểm\nvà giành lại 🌈 vùng đất của chúng ta!"
+ },
+ "Loading…": {
+  "id": "Memuat…",
+  "th": "กำลังโหลด…",
+  "vi": "Đang tải…"
+ },
+ "Lobby": {
+  "id": "Lobi",
+  "th": "ล็อบบี้",
+  "vi": "Sảnh"
+ },
+ "Looking for an opponent": {
+  "id": "Mencari lawan",
+  "th": "กำลังหาคู่แข่ง",
+  "vi": "Đang tìm đối thủ"
+ },
+ "Matching failed: {0}": {
+  "id": "Gagal mencari lawan: {0}",
+  "th": "จับคู่ไม่สำเร็จ: {0}",
+  "vi": "Ghép trận thất bại: {0}"
+ },
+ "Me": {
+  "id": "Aku",
+  "th": "ฉัน",
+  "vi": "Tôi"
+ },
+ "Miss a day and it restarts at day 1 · Day 7 adds a 💖 potion!": {
+  "id": "Bolos sehari, mulai lagi dari hari 1 · Hari 7 dapat 💖 ramuan!",
+  "th": "ขาดวันเดียวจะเริ่มวันที่ 1 ใหม่ · วันที่ 7 ได้ 💖 ยาด้วย!",
+  "vi": "Bỏ một ngày là về lại ngày 1 · Ngày 7 thêm 💖 thuốc!"
+ },
+ "Mission complete!": {
+  "id": "Misi selesai!",
+  "th": "ภารกิจสำเร็จ!",
+  "vi": "Hoàn thành nhiệm vụ!"
+ },
+ "My friends": {
+  "id": "Temanku",
+  "th": "เพื่อนของฉัน",
+  "vi": "Bạn bè của tôi"
+ },
+ "My score ": {
+  "id": "Skorku ",
+  "th": "คะแนน ",
+  "vi": "Điểm "
+ },
+ "New to bubble battles? Learn by playing along!\nFinish it for 💰 +{0} and a 💖 revive potion!": {
+  "id": "Baru main duel gelembung? Belajar sambil main!\nSelesaikan untuk dapat 💰 +{0} dan 💖 ramuan hidup!",
+  "th": "เพิ่งเคยเล่นศึกฟองสบู่? เรียนรู้ด้วยการเล่นตาม!\nเล่นจบรับ 💰 +{0} และ 💖 ยาชุบชีวิต!",
+  "vi": "Mới chơi đại chiến bong bóng? Vừa chơi vừa học nhé!\nHoàn thành để nhận 💰 +{0} và 💖 thuốc hồi sinh!"
+ },
+ "Next ›": {
+  "id": "Lanjut ›",
+  "th": "ถัดไป ›",
+  "vi": "Tiếp ›"
+ },
+ "Next ▶": {
+  "id": "Lanjut ▶",
+  "th": "ถัดไป ▶",
+  "vi": "Tiếp ▶"
+ },
+ "Nickname": {
+  "id": "Nama panggilan",
+  "th": "ชื่อเล่น",
+  "vi": "Biệt danh"
+ },
+ "No battles yet. Try a random match or a friend battle!": {
+  "id": "Belum ada laga. Coba laga acak atau tanding teman!",
+  "th": "ยังไม่มีการแข่ง ลองจับคู่สุ่มหรือแข่งกับเพื่อนสิ!",
+  "vi": "Chưa có trận nào. Thử trận ngẫu nhiên hoặc đấu bạn bè nhé!"
+ },
+ "No bonus": {
+  "id": "Tanpa bonus",
+  "th": "ไม่มีโบนัส",
+  "vi": "Không có thưởng"
+ },
+ "No effect on winning. 💰 Lucky, 📜 Check-in and 🔥 Fire Hamsters give shop-point bonuses": {
+  "id": "Tidak memengaruhi menang. Hamster 💰 Hoki, 📜 Absen, dan 🔥 Api memberi bonus poin toko",
+  "th": "ไม่มีผลต่อการชนะ แฮมสเตอร์ 💰 นำโชค 📜 เช็กอิน และ 🔥 ไฟ ให้โบนัสแต้มร้านค้า",
+  "vi": "Không ảnh hưởng thắng thua. Hamster 💰 May mắn, 📜 Điểm danh và 🔥 Lửa cho thưởng điểm cửa hàng"
+ },
+ "No friends yet. Tap +Friend on a recent opponent or search by nickname": {
+  "id": "Belum punya teman. Ketuk +Teman di lawan terbaru atau cari lewat nama panggilan",
+  "th": "ยังไม่มีเพื่อน แตะ +เพื่อน ที่คู่แข่งล่าสุดหรือค้นหาด้วยชื่อเล่น",
+  "vi": "Chưa có bạn nào. Nhấn +Bạn ở đối thủ gần đây hoặc tìm theo biệt danh"
+ },
+ "No one with that nickname (type it exactly)": {
+  "id": "Tak ada yang memakai nama itu (ketik persis)",
+  "th": "ไม่มีใครใช้ชื่อเล่นนี้ (พิมพ์ให้ตรงทุกตัว)",
+  "vi": "Không có ai với biệt danh đó (gõ chính xác)"
+ },
+ "No opponent found, so you'll face 🤖 AI (Hard)": {
+  "id": "Lawan tak ditemukan, jadi kamu lawan 🤖 AI (Sulit)",
+  "th": "ไม่เจอคู่แข่ง จะได้เจอ 🤖 AI (ยาก)",
+  "vi": "Không tìm thấy đối thủ nên bạn sẽ đấu 🤖 AI (Khó)"
+ },
+ "No opponent in {0}s? You'll face 🤖 AI (Hard)": {
+  "id": "Tak ada lawan dalam {0} dtk? Kamu akan lawan 🤖 AI (Sulit)",
+  "th": "ไม่มีคู่แข่งใน {0} วิ? จะเจอ 🤖 AI (ยาก)",
+  "vi": "Không có đối thủ trong {0}s? Bạn sẽ đấu 🤖 AI (Khó)"
+ },
+ "No thanks (skip)": {
+  "id": "Tidak usah (lewati)",
+  "th": "ไม่เป็นไร (ข้าม)",
+  "vi": "Thôi (bỏ qua)"
+ },
+ "Now {0} · rank bonus +{1}%": {
+  "id": "Sekarang {0} · bonus pangkat +{1}%",
+  "th": "ตอนนี้ {0} · โบนัสระดับ +{1}%",
+  "vi": "Hiện là {0} · thưởng hạng +{1}%"
+ },
+ "Off": {
+  "id": "Mati",
+  "th": "ปิด",
+  "vi": "Tắt"
+ },
+ "Offline": {
+  "id": "Offline",
+  "th": "ออฟไลน์",
+  "vi": "Offline"
+ },
+ "On": {
+  "id": "Aktif",
+  "th": "เปิด",
+  "vi": "Bật"
+ },
+ "On your turn, bring a popped (empty) bubble back with 1 critter.\nUp to {0} per game (1 in random matches) · 1 used each time · online only": {
+  "id": "Di giliranmu, kembalikan gelembung yang pecah (kosong) dengan 1 hewan.\nMaks {0} per laga (1 di laga acak) · 1 terpakai tiap kali · hanya online",
+  "th": "ในตาของคุณ ทำให้ฟองที่แตก (ว่าง) กลับมาพร้อม 1 ตัว\nสูงสุด {0} ครั้งต่อเกม (จับคู่สุ่ม 1 ครั้ง) · ใช้ครั้งละ 1 · เฉพาะออนไลน์",
+  "vi": "Đến lượt, đưa bong bóng đã vỡ (trống) trở lại với 1 con.\nTối đa {0} lần mỗi trận (1 lần ở trận ngẫu nhiên) · mỗi lần dùng 1 · chỉ online"
+ },
+ "One by one, lights came on in the little houses…\nThis is now 🏡 '{0} Village'.": {
+  "id": "Satu per satu lampu menyala di rumah-rumah kecil…\nKini inilah 🏡 'Desa {0}'.",
+  "th": "ไฟในบ้านหลังน้อยค่อยๆ สว่างขึ้นทีละหลัง…\nที่นี่คือ 🏡 'หมู่บ้าน{0}' แล้ว",
+  "vi": "Từng ngọn đèn sáng lên trong những ngôi nhà nhỏ…\nNơi đây giờ là 🏡 'Làng {0}'."
+ },
+ "One day, the hamsters cried out:\n\"We want a land of our own! Independence!\"": {
+  "id": "Suatu hari, para hamster berseru:\n\"Kami ingin lahan sendiri! Merdeka!\"",
+  "th": "วันหนึ่ง เหล่าแฮมสเตอร์ตะโกนขึ้น:\n\"เราอยากมีดินแดนของตัวเอง! อิสรภาพ!\"",
+  "vi": "Một ngày nọ, bầy hamster hô vang:\n\"Chúng tôi muốn có vùng đất riêng! Độc lập!\""
+ },
+ "One-time · no ads between games (optional reward ads stay)": {
+  "id": "Sekali bayar · tanpa iklan antar laga (iklan hadiah opsional tetap ada)",
+  "th": "ครั้งเดียว · ไม่มีโฆษณาระหว่างเกม (โฆษณารับรางวัลแบบเลือกได้ยังอยู่)",
+  "vi": "Một lần · không quảng cáo giữa các trận (quảng cáo nhận thưởng tùy chọn vẫn còn)"
+ },
+ "Online": {
+  "id": "Online",
+  "th": "ออนไลน์",
+  "vi": "Online"
+ },
+ "Online play opens in builds with the server config (GoogleService-Info.plist). Enjoy AI practice for now!": {
+  "id": "Mode online terbuka di build dengan konfigurasi server (GoogleService-Info.plist). Main latihan AI dulu ya!",
+  "th": "โหมดออนไลน์จะเปิดในบิลด์ที่มีการตั้งค่าเซิร์ฟเวอร์ (GoogleService-Info.plist) ตอนนี้ฝึกกับ AI ไปก่อนนะ!",
+  "vi": "Chơi online mở ở bản build có cấu hình máy chủ (GoogleService-Info.plist). Giờ hãy luyện với AI nhé!"
+ },
+ "Online play opens once Firebase (google-services.json) is added and the app is rebuilt.\nEnjoy AI practice for now!": {
+  "id": "Mode online terbuka setelah Firebase (google-services.json) ditambahkan dan aplikasi dibangun ulang.\nMain latihan AI dulu ya!",
+  "th": "โหมดออนไลน์จะเปิดเมื่อเพิ่ม Firebase (google-services.json) และบิลด์แอปใหม่\nตอนนี้ฝึกกับ AI ไปก่อนนะ!",
+  "vi": "Chơi online sẽ mở khi thêm Firebase (google-services.json) và build lại app.\nGiờ hãy luyện với AI nhé!"
+ },
+ "Opponent": {
+  "id": "Lawan",
+  "th": "คู่แข่ง",
+  "vi": "Đối thủ"
+ },
+ "Opponent is thinking…": {
+  "id": "Lawan sedang berpikir…",
+  "th": "คู่แข่งกำลังคิด…",
+  "vi": "Đối thủ đang suy nghĩ…"
+ },
+ "Opponents only see your nickname, not your Google name": {
+  "id": "Lawan hanya melihat nama panggilan, bukan nama Google",
+  "th": "คู่แข่งจะเห็นแค่ชื่อเล่น ไม่เห็นชื่อ Google",
+  "vi": "Đối thủ chỉ thấy biệt danh, không thấy tên Google"
+ },
+ "Opponents only see your nickname, not your account name": {
+  "id": "Lawan hanya melihat nama panggilan, bukan nama akun",
+  "th": "คู่แข่งจะเห็นแค่ชื่อเล่น ไม่เห็นชื่อบัญชี",
+  "vi": "Đối thủ chỉ thấy biệt danh, không thấy tên tài khoản"
+ },
+ "Other": {
+  "id": "Lainnya",
+  "th": "อื่นๆ",
+  "vi": "Khác"
+ },
+ "Owned: {0}": {
+  "id": "Punya: {0}",
+  "th": "มี {0}",
+  "vi": "Có: {0}"
+ },
+ "POP!": {
+  "id": "POP!",
+  "th": "ป๊อป!",
+  "vi": "BỤP!"
+ },
+ "Panda bonus 💰 +{0}": {
+  "id": "Bonus panda 💰 +{0}",
+  "th": "โบนัสแพนด้า 💰 +{0}",
+  "vi": "Thưởng gấu trúc 💰 +{0}"
+ },
+ "Payment complete! 💰 +{0} shop points 🎉": {
+  "id": "Pembayaran selesai! 💰 +{0} poin toko 🎉",
+  "th": "ชำระเงินเสร็จ! 💰 +{0} แต้มร้านค้า 🎉",
+  "vi": "Thanh toán xong! 💰 +{0} điểm cửa hàng 🎉"
+ },
+ "Play 1 random match": {
+  "id": "Main 1 laga acak",
+  "th": "เล่นจับคู่สุ่ม 1 เกม",
+  "vi": "Chơi 1 trận ngẫu nhiên"
+ },
+ "Play 3 battles": {
+  "id": "Main 3 laga",
+  "th": "เล่น 3 เกม",
+  "vi": "Chơi 3 trận"
+ },
+ "Play Bubble: Cats vs Hamsters with me! 🐱🐹\nMy referral code: {0}\n{1}": {
+  "id": "Main Bubble: Kucing vs Hamster bareng aku! 🐱🐹\nKode referalku: {0}\n{1}",
+  "th": "มาเล่น Bubble: แมว vs แฮมสเตอร์ กับฉัน! 🐱🐹\nรหัสแนะนำของฉัน: {0}\n{1}",
+  "vi": "Chơi Bubble: Mèo vs Hamster với mình nhé! 🐱🐹\nMã giới thiệu của mình: {0}\n{1}"
+ },
+ "Play again": {
+  "id": "Main lagi",
+  "th": "เล่นอีกตา",
+  "vi": "Chơi lại"
+ },
+ "Play any character's song you own in the lobby. Tap to listen!": {
+  "id": "Putar lagu karakter milikmu di lobi. Ketuk untuk dengar!",
+  "th": "เปิดเพลงของตัวละครที่มีในล็อบบี้ได้ แตะเพื่อฟัง!",
+  "vi": "Phát nhạc của nhân vật bạn có ở sảnh. Chạm để nghe!"
+ },
+ "Practice buddy": {
+  "id": "Teman latihan",
+  "th": "เพื่อนซ้อม",
+  "vi": "Bạn tập"
+ },
+ "Purchased points go to 💰 shop points. They're for the shop only and don't count toward your rank or leaderboard score.": {
+  "id": "Poin yang dibeli masuk ke 💰 poin toko. Hanya untuk toko, tidak dihitung ke pangkat atau skor peringkat.",
+  "th": "แต้มที่ซื้อจะเข้า 💰 แต้มร้านค้า ใช้ได้แค่ในร้านค้า ไม่นับรวมระดับหรือคะแนนในกระดานอันดับ",
+  "vi": "Điểm mua sẽ vào 💰 điểm cửa hàng. Chỉ dùng trong cửa hàng, không tính vào hạng hay điểm xếp hạng."
+ },
+ "Purchases are only available in the Play Store version": {
+  "id": "Pembelian hanya ada di versi Play Store",
+  "th": "ซื้อได้เฉพาะเวอร์ชัน Play Store",
+  "vi": "Chỉ mua được trên bản Play Store"
+ },
+ "Purchases restored": {
+  "id": "Pembelian dipulihkan",
+  "th": "กู้คืนการซื้อแล้ว",
+  "vi": "Đã khôi phục giao dịch"
+ },
+ "Ranked by points won in battles this week (from Monday 00:00 KST). Everyone restarts at 0 each week!": {
+  "id": "Diurutkan dari poin yang didapat di laga minggu ini (sejak Senin 00:00 KST). Semua mulai dari 0 tiap minggu!",
+  "th": "จัดอันดับตามแต้มที่ได้จากการแข่งสัปดาห์นี้ (ตั้งแต่จันทร์ 00:00 เวลาเกาหลี) ทุกคนเริ่มจาก 0 ใหม่ทุกสัปดาห์!",
+  "vi": "Xếp theo điểm thắng được trong tuần (từ 00:00 thứ Hai giờ Hàn Quốc). Mọi người về 0 mỗi tuần!"
+ },
+ "Rankings & ranks": {
+  "id": "Peringkat & pangkat",
+  "th": "อันดับและระดับ",
+  "vi": "Xếp hạng & hạng"
+ },
+ "Reach the TOP 100 for a reward (needs more than 0 pts this week)": {
+  "id": "Masuk TOP 100 untuk hadiah (butuh lebih dari 0 poin minggu ini)",
+  "th": "ติด TOP 100 เพื่อรับรางวัล (ต้องมีแต้มสัปดาห์นี้มากกว่า 0)",
+  "vi": "Vào TOP 100 để nhận thưởng (cần hơn 0 điểm tuần này)"
+ },
+ "Reminder before the weekly ranking ends (Sunday evening)": {
+  "id": "Pengingat sebelum peringkat mingguan berakhir (Minggu malam)",
+  "th": "เตือนก่อนอันดับประจำสัปดาห์ปิด (เย็นวันอาทิตย์)",
+  "vi": "Nhắc trước khi xếp hạng tuần kết thúc (tối Chủ nhật)"
+ },
+ "Remove": {
+  "id": "Hapus",
+  "th": "ลบ",
+  "vi": "Hủy"
+ },
+ "Remove friend": {
+  "id": "Hapus teman",
+  "th": "ลบเพื่อน",
+  "vi": "Hủy kết bạn"
+ },
+ "Remove friend?": {
+  "id": "Hapus teman?",
+  "th": "ลบเพื่อนไหม?",
+  "vi": "Hủy kết bạn?"
+ },
+ "Rename Ticket": {
+  "id": "Tiket Ganti Nama",
+  "th": "ตั๋วเปลี่ยนชื่อ",
+  "vi": "Vé đổi tên"
+ },
+ "Report": {
+  "id": "Laporkan",
+  "th": "รายงาน",
+  "vi": "Báo cáo"
+ },
+ "Restore purchases": {
+  "id": "Pulihkan pembelian",
+  "th": "กู้คืนการซื้อ",
+  "vi": "Khôi phục giao dịch"
+ },
+ "Retry": {
+  "id": "Coba lagi",
+  "th": "ลองใหม่",
+  "vi": "Thử lại"
+ },
+ "Revive Potion": {
+  "id": "Ramuan Hidup",
+  "th": "ยาชุบชีวิต",
+  "vi": "Thuốc hồi sinh"
+ },
+ "Revived!": {
+  "id": "Hidup lagi!",
+  "th": "ฟื้นแล้ว!",
+  "vi": "Đã hồi sinh!"
+ },
+ "Right in the middle of the Cat Kingdom,\n{0} planted the 🚩 flag with a THUD!": {
+  "id": "Tepat di tengah Kerajaan Kucing,\n{0} menancapkan 🚩 bendera, JLEB!",
+  "th": "กลางอาณาจักรแมว\n{0} ปัก 🚩 ธงลงไป ปึก!",
+  "vi": "Ngay giữa Vương quốc Mèo,\n{0} cắm 🚩 lá cờ xuống, PHẬP!"
+ },
+ "Save": {
+  "id": "Simpan",
+  "th": "บันทึก",
+  "vi": "Lưu"
+ },
+ "Send a link, play 1:1 · Win +{0} · Lose -{1}": {
+  "id": "Kirim link, main 1:1 · Menang +{0} · Kalah -{1}",
+  "th": "ส่งลิงก์ เล่น 1:1 · ชนะ +{0} · แพ้ -{1}",
+  "vi": "Gửi link, đấu 1:1 · Thắng +{0} · Thua -{1}"
+ },
+ "Send this link to a friend": {
+  "id": "Kirim link ini ke teman",
+  "th": "ส่งลิงก์นี้ให้เพื่อน",
+  "vi": "Gửi link này cho bạn bè"
+ },
+ "Sending…": {
+  "id": "Mengirim…",
+  "th": "กำลังส่ง…",
+  "vi": "Đang gửi…"
+ },
+ "Sent": {
+  "id": "Terkirim",
+  "th": "ส่งแล้ว",
+  "vi": "Đã gửi"
+ },
+ "Server error ({0})": {
+  "id": "Kesalahan server ({0})",
+  "th": "เซิร์ฟเวอร์ผิดพลาด ({0})",
+  "vi": "Lỗi máy chủ ({0})"
+ },
+ "Set {0}": {
+  "id": "Set {0}",
+  "th": "ชุดที่ {0}",
+  "vi": "Bộ {0}"
+ },
+ "Share": {
+  "id": "Bagikan",
+  "th": "แชร์",
+  "vi": "Chia sẻ"
+ },
+ "Shocking news reached the Cat Palace.\n\"A little hamster collected… 100,000 points?!\"": {
+  "id": "Kabar mengejutkan sampai ke Istana Kucing.\n\"Seekor hamster kecil mengumpulkan… 100.000 poin?!\"",
+  "th": "ข่าวช็อกถึงวังแมว\n\"แฮมสเตอร์ตัวน้อยสะสมได้… 100,000 แต้ม?!\"",
+  "vi": "Tin sốc truyền đến Cung điện Mèo.\n\"Một chú hamster nhỏ đã gom được… 100.000 điểm?!\""
+ },
+ "Shop & characters": {
+  "id": "Toko & karakter",
+  "th": "ร้านค้าและตัวละคร",
+  "vi": "Cửa hàng & nhân vật"
+ },
+ "Sign in to earn points in AI battles too": {
+  "id": "Masuk untuk dapat poin juga di laga AI",
+  "th": "เข้าสู่ระบบเพื่อรับแต้มจากการแข่งกับ AI ด้วย",
+  "vi": "Đăng nhập để nhận điểm cả khi đấu AI"
+ },
+ "Sign in to save\nyour score and record": {
+  "id": "Masuk untuk menyimpan\nskor dan rekormu",
+  "th": "เข้าสู่ระบบเพื่อบันทึก\nคะแนนและสถิติ",
+  "vi": "Đăng nhập để lưu\nđiểm và thành tích"
+ },
+ "Sign in to start the battle with your friend ⚔️": {
+  "id": "Masuk untuk mulai tanding dengan teman ⚔️",
+  "th": "เข้าสู่ระบบเพื่อเริ่มแข่งกับเพื่อน ⚔️",
+  "vi": "Đăng nhập để đấu với bạn bè ⚔️"
+ },
+ "Sign in with Google to save\nyour score and record": {
+  "id": "Masuk dengan Google untuk menyimpan\nskor dan rekormu",
+  "th": "เข้าสู่ระบบด้วย Google เพื่อบันทึก\nคะแนนและสถิติ",
+  "vi": "Đăng nhập Google để lưu\nđiểm và thành tích"
+ },
+ "Sign out": {
+  "id": "Keluar",
+  "th": "ออกจากระบบ",
+  "vi": "Đăng xuất"
+ },
+ "Skip ›": {
+  "id": "Lewati ›",
+  "th": "ข้าม ›",
+  "vi": "Bỏ qua ›"
+ },
+ "Skip ▶▶": {
+  "id": "Lewati ▶▶",
+  "th": "ข้าม ▶▶",
+  "vi": "Bỏ qua ▶▶"
+ },
+ "So close…": {
+  "id": "Nyaris…",
+  "th": "เกือบแล้ว…",
+  "vi": "Tiếc quá…"
+ },
+ "Something went wrong": {
+  "id": "Terjadi kesalahan",
+  "th": "เกิดข้อผิดพลาด",
+  "vi": "Có lỗi xảy ra"
+ },
+ "Start!": {
+  "id": "Mulai!",
+  "th": "เริ่ม!",
+  "vi": "Bắt đầu!"
+ },
+ "Sunday reminder before it ends": {
+  "id": "Pengingat Minggu sebelum berakhir",
+  "th": "เตือนวันอาทิตย์ก่อนปิด",
+  "vi": "Nhắc vào Chủ nhật trước khi kết thúc"
+ },
+ "Switched back to the default character": {
+  "id": "Kembali ke karakter bawaan",
+  "th": "กลับไปใช้ตัวละครพื้นฐานแล้ว",
+  "vi": "Đã đổi về nhân vật mặc định"
+ },
+ "Tap anywhere to close": {
+  "id": "Ketuk di mana saja untuk menutup",
+  "th": "แตะที่ใดก็ได้เพื่อปิด",
+  "vi": "Chạm bất kỳ đâu để đóng"
+ },
+ "Tap one to switch": {
+  "id": "Ketuk untuk ganti",
+  "th": "แตะเพื่อเปลี่ยน",
+  "vi": "Chạm để đổi"
+ },
+ "The Cat King tipped his crown.\n\"…Well played, little one. This land is yours.\"": {
+  "id": "Raja Kucing mengangkat mahkotanya.\n\"…Hebat, si kecil. Lahan ini milikmu.\"",
+  "th": "ราชาแมวถอดมงกุฎคำนับ\n\"…เก่งมาก เจ้าตัวน้อย ดินแดนนี้เป็นของเจ้า\"",
+  "vi": "Vua Mèo ngả mũ miện.\n\"…Giỏi lắm, nhóc. Vùng đất này là của ngươi.\""
+ },
+ "The Cat Kingdom was shocked!\nAnd so the 💥 bubble battle between cats and hamsters began.": {
+  "id": "Kerajaan Kucing terkejut!\nMaka dimulailah 💥 duel gelembung antara kucing dan hamster.",
+  "th": "อาณาจักรแมวตกตะลึง!\nศึก 💥 ฟองสบู่ระหว่างแมวกับแฮมสเตอร์จึงเริ่มขึ้น",
+  "vi": "Vương quốc Mèo bàng hoàng!\nVà thế là trận 💥 chiến bong bóng giữa mèo và hamster bắt đầu."
+ },
+ "The server is not responding. Check your connection and try again.": {
+  "id": "Server tidak merespons. Cek koneksi lalu coba lagi.",
+  "th": "เซิร์ฟเวอร์ไม่ตอบสนอง ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+  "vi": "Máy chủ không phản hồi. Kiểm tra kết nối rồi thử lại."
+ },
+ "Their time": {
+  "id": "Waktu lawan",
+  "th": "เวลาคู่แข่ง",
+  "vi": "Giờ đối thủ"
+ },
+ "They'll be removed from friends, neither of you can send friend or battle requests, and you won't be matched. Their nickname is hidden in rankings.": {
+  "id": "Dia akan dihapus dari teman, kalian tak bisa saling kirim permintaan teman atau tantangan, dan tak akan dipasangkan. Nama panggilannya disembunyikan di peringkat.",
+  "th": "เขาจะถูกลบจากเพื่อน ทั้งสองฝ่ายส่งคำขอเป็นเพื่อนหรือท้าแข่งไม่ได้ และจะไม่ถูกจับคู่กัน ชื่อเล่นของเขาจะถูกซ่อนในอันดับ",
+  "vi": "Họ sẽ bị xóa khỏi bạn bè, hai bên không thể gửi lời mời kết bạn hay thách đấu, và sẽ không bị ghép trận. Biệt danh của họ bị ẩn trên bảng xếp hạng."
+ },
+ "This practice game will end.": {
+  "id": "Laga latihan ini akan berakhir.",
+  "th": "เกมฝึกนี้จะจบลง",
+  "vi": "Trận tập này sẽ kết thúc."
+ },
+ "This week ": {
+  "id": "Minggu ini ",
+  "th": "สัปดาห์นี้ ",
+  "vi": "Tuần này "
+ },
+ "Turn off": {
+  "id": "Matikan",
+  "th": "ปิด",
+  "vi": "Tắt"
+ },
+ "Turn on": {
+  "id": "Nyalakan",
+  "th": "เปิด",
+  "vi": "Bật"
+ },
+ "Unblock": {
+  "id": "Buka blokir",
+  "th": "ปลดบล็อก",
+  "vi": "Bỏ chặn"
+ },
+ "Unblocked": {
+  "id": "Blokir dibuka",
+  "th": "ปลดบล็อกแล้ว",
+  "vi": "Đã bỏ chặn"
+ },
+ "Unequip": {
+  "id": "Lepas",
+  "th": "ถอด",
+  "vi": "Tháo"
+ },
+ "Unknown": {
+  "id": "Tidak diketahui",
+  "th": "ไม่ทราบ",
+  "vi": "Không rõ"
+ },
+ "Up to 1000 pts": {
+  "id": "Hingga 1000 poin",
+  "th": "ไม่เกิน 1000 แต้ม",
+  "vi": "Đến 1000 điểm"
+ },
+ "Up to 12 characters": {
+  "id": "Maksimal 12 karakter",
+  "th": "ไม่เกิน 12 ตัวอักษร",
+  "vi": "Tối đa 12 ký tự"
+ },
+ "Up to {0} friends · You can only challenge 🟢 online friends (app open)": {
+  "id": "Maks {0} teman · Hanya bisa menantang teman yang 🟢 online (aplikasi terbuka)",
+  "th": "เพื่อนได้สูงสุด {0} คน · ท้าได้เฉพาะเพื่อนที่ 🟢 ออนไลน์ (เปิดแอปอยู่)",
+  "vi": "Tối đa {0} bạn · Chỉ thách đấu được bạn 🟢 đang online (đang mở app)"
+ },
+ "Uses 💰 {0} shop points + {1} score\nScore left: {2}": {
+  "id": "Pakai 💰 {0} poin toko + {1} skor\nSisa skor: {2}",
+  "th": "ใช้ 💰 {0} แต้มร้านค้า + คะแนน {1}\nคะแนนเหลือ: {2}",
+  "vi": "Dùng 💰 {0} điểm cửa hàng + {1} điểm hạng\nĐiểm còn: {2}"
+ },
+ "Victory!": {
+  "id": "Menang!",
+  "th": "ชนะ!",
+  "vi": "Chiến thắng!"
+ },
+ "Victory! You know the basics!": {
+  "id": "Menang! Kamu sudah paham dasarnya!",
+  "th": "ชนะ! คุณรู้พื้นฐานแล้ว!",
+  "vi": "Chiến thắng! Bạn đã nắm cơ bản!"
+ },
+ "Waiting for payment approval. Points arrive once it's approved": {
+  "id": "Menunggu persetujuan pembayaran. Poin masuk setelah disetujui",
+  "th": "รอการอนุมัติชำระเงิน แต้มจะเข้าเมื่ออนุมัติแล้ว",
+  "vi": "Đang chờ duyệt thanh toán. Điểm sẽ vào khi được duyệt"
+ },
+ "Waiting for them to accept": {
+  "id": "Menunggu dia menerima",
+  "th": "รอให้เขาตอบรับ",
+  "vi": "Đang chờ họ chấp nhận"
+ },
+ "Waiting for your friend": {
+  "id": "Menunggu temanmu",
+  "th": "รอเพื่อนอยู่",
+  "vi": "Đang chờ bạn bè"
+ },
+ "Watch an ad to get\n{0} of your lost points back": {
+  "id": "Tonton iklan untuk dapat\n{0} poin yang hilang kembali",
+  "th": "ดูโฆษณาเพื่อรับ\nแต้มที่เสียไป {0} คืน",
+  "vi": "Xem quảng cáo để lấy lại\n{0} điểm đã mất"
+ },
+ "Watch now": {
+  "id": "Tonton",
+  "th": "ดูเลย",
+  "vi": "Xem ngay"
+ },
+ "Watch the ending again": {
+  "id": "Tonton ending lagi",
+  "th": "ดูฉากจบอีกครั้ง",
+  "vi": "Xem lại đoạn kết"
+ },
+ "Watch to the end to get your points back": {
+  "id": "Tonton sampai habis untuk dapat poin kembali",
+  "th": "ดูจนจบเพื่อรับแต้มคืน",
+  "vi": "Xem đến hết để lấy lại điểm"
+ },
+ "Ways to play": {
+  "id": "Cara bermain",
+  "th": "วิธีแข่ง",
+  "vi": "Các cách chơi"
+ },
+ "Welcome back! This account was deleted before, so you start from 0 pts.": {
+  "id": "Selamat datang kembali! Akun ini pernah dihapus, jadi kamu mulai dari 0 poin.",
+  "th": "ยินดีต้อนรับกลับ! บัญชีนี้เคยถูกลบ จึงเริ่มจาก 0 แต้ม",
+  "vi": "Chào mừng trở lại! Tài khoản này từng bị xóa nên bạn bắt đầu từ 0 điểm."
+ },
+ "When a friend enters your code, you both get +30 pts!": {
+  "id": "Saat teman memasukkan kodemu, kalian sama-sama dapat +30 poin!",
+  "th": "เมื่อเพื่อนใส่รหัสของคุณ ได้ +30 แต้มทั้งคู่!",
+  "vi": "Khi bạn bè nhập mã của bạn, cả hai được +30 điểm!"
+ },
+ "When on, winning a random match triples your points! One is used only when you win — lose and you keep it (Not used in AI battles)": {
+  "id": "Saat aktif, menang laga acak dapat poin 3 kali lipat! Terpakai 1 hanya saat menang — kalah tetap utuh (Tidak dipakai di laga AI)",
+  "th": "เมื่อเปิดไว้ ชนะจับคู่สุ่มได้แต้ม 3 เท่า! ใช้ 1 อันเฉพาะตอนชนะ แพ้ก็ไม่เสีย (ไม่ใช้ในการแข่งกับ AI)",
+  "vi": "Khi bật, thắng trận ngẫu nhiên được gấp 3 điểm! Chỉ dùng 1 cái khi thắng — thua thì giữ lại (Không dùng khi đấu AI)"
+ },
+ "Where to add? Tap a glowing bubble": {
+  "id": "Tambah ke mana? Ketuk gelembung yang bersinar",
+  "th": "บวกที่ไหนดี? แตะฟองที่เรืองแสง",
+  "vi": "Cộng vào đâu? Chạm bong bóng phát sáng"
+ },
+ "Win +{0} · Lose -{1}": {
+  "id": "Menang +{0} · Kalah -{1}",
+  "th": "ชนะ +{0} · แพ้ -{1}",
+  "vi": "Thắng +{0} · Thua -{1}"
+ },
+ "Win +{0} · Lose -{1}\nOnly {2} scored games per friend per day": {
+  "id": "Menang +{0} · Kalah -{1}\nHanya {2} laga berpoin per teman per hari",
+  "th": "ชนะ +{0} · แพ้ -{1}\nนับแต้มได้แค่ {2} เกมต่อเพื่อนต่อวัน",
+  "vi": "Thắng +{0} · Thua -{1}\nChỉ {2} trận tính điểm mỗi bạn mỗi ngày"
+ },
+ "Win 2 battles": {
+  "id": "Menang 2 laga",
+  "th": "ชนะ 2 เกม",
+  "vi": "Thắng 2 trận"
+ },
+ "Yay! 💕": {
+  "id": "Asyik! 💕",
+  "th": "เย้! 💕",
+  "vi": "Yay! 💕"
+ },
+ "You already gifted all your friends today": {
+  "id": "Hari ini kamu sudah memberi hadiah ke semua teman",
+  "th": "วันนี้คุณให้ของขวัญเพื่อนครบทุกคนแล้ว",
+  "vi": "Hôm nay bạn đã tặng quà hết bạn bè rồi"
+ },
+ "You forfeited": {
+  "id": "Kamu menyerah",
+  "th": "คุณยอมแพ้",
+  "vi": "Bạn đã bỏ cuộc"
+ },
+ "You popped all their bubbles!": {
+  "id": "Kamu memecahkan semua gelembungnya!",
+  "th": "คุณทำฟองเขาแตกหมดแล้ว!",
+  "vi": "Bạn đã làm vỡ hết bong bóng của họ!"
+ },
+ "You ran out of time": {
+  "id": "Waktumu habis",
+  "th": "คุณหมดเวลา",
+  "vi": "Bạn hết giờ"
+ },
+ "You reached {0}!": {
+  "id": "Kamu mencapai {0}!",
+  "th": "คุณถึงระดับ {0} แล้ว!",
+  "vi": "Bạn đã lên {0}!"
+ },
+ "You start with {0} pts. Climb the ranks in random matches and AI battles!": {
+  "id": "Kamu mulai dengan {0} poin. Naik pangkat lewat laga acak dan laga AI!",
+  "th": "คุณเริ่มด้วย {0} แต้ม ไต่ระดับในจับคู่สุ่มและแข่ง AI!",
+  "vi": "Bạn bắt đầu với {0} điểm. Leo hạng qua trận ngẫu nhiên và đấu AI!"
+ },
+ "You were #{0} last week! Here are 💰 {1} shop points 🎉": {
+  "id": "Minggu lalu kamu #{0}! Ini 💰 {1} poin toko 🎉",
+  "th": "สัปดาห์ที่แล้วคุณได้อันดับ #{0}! รับ 💰 {1} แต้มร้านค้าไปเลย 🎉",
+  "vi": "Tuần trước bạn hạng #{0}! Nhận 💰 {1} điểm cửa hàng 🎉"
+ },
+ "You win! 🎉": {
+  "id": "Kamu menang! 🎉",
+  "th": "คุณชนะ! 🎉",
+  "vi": "Bạn thắng! 🎉"
+ },
+ "Your account was deleted. Thanks for playing 🐾": {
+  "id": "Akunmu sudah dihapus. Terima kasih sudah bermain 🐾",
+  "th": "ลบบัญชีแล้ว ขอบคุณที่เล่นนะ 🐾",
+  "vi": "Đã xóa tài khoản. Cảm ơn bạn đã chơi 🐾"
+ },
+ "Your friend didn't come, so the room was closed": {
+  "id": "Temanmu tidak datang, jadi ruang ditutup",
+  "th": "เพื่อนไม่มา ห้องจึงถูกปิด",
+  "vi": "Bạn bè không vào nên phòng đã đóng"
+ },
+ "Your opponent left": {
+  "id": "Lawan keluar",
+  "th": "คู่แข่งออกไปแล้ว",
+  "vi": "Đối thủ đã rời đi"
+ },
+ "Your opponent never joined, so the battle was cancelled. No points changed": {
+  "id": "Lawan tidak masuk, jadi laga dibatalkan. Poin tidak berubah",
+  "th": "คู่แข่งไม่เข้ามา การแข่งจึงถูกยกเลิก แต้มไม่เปลี่ยน",
+  "vi": "Đối thủ không vào nên trận bị hủy. Điểm không đổi"
+ },
+ "Your opponent ran out of time": {
+  "id": "Waktu lawan habis",
+  "th": "คู่แข่งหมดเวลา",
+  "vi": "Đối thủ hết giờ"
+ },
+ "Your rank went down": {
+  "id": "Pangkatmu turun",
+  "th": "ระดับของคุณลดลง",
+  "vi": "Hạng của bạn bị giảm"
+ },
+ "Your score {0} · Top rank! 💎": {
+  "id": "Skormu {0} · Pangkat tertinggi! 💎",
+  "th": "คะแนน {0} · ระดับสูงสุด! 💎",
+  "vi": "Điểm {0} · Hạng cao nhất! 💎"
+ },
+ "Your score {0} · {1} pts to {2}!": {
+  "id": "Skormu {0} · {1} poin lagi ke {2}!",
+  "th": "คะแนน {0} · อีก {1} แต้มถึง {2}!",
+  "vi": "Điểm {0} · còn {1} điểm tới {2}!"
+ },
+ "Your score, rank, record, potions and animal friends will be gone for good.\nAny game in progress counts as a forfeit.\n\nSigning in again with the same Google account starts fresh at 1000 pts.": {
+  "id": "Skor, pangkat, rekor, ramuan, dan teman hewanmu akan hilang selamanya.\nLaga yang sedang berjalan dihitung menyerah.\n\nMasuk lagi dengan akun Google yang sama akan mulai dari 1000 poin.",
+  "th": "คะแนน ระดับ สถิติ ยา และเพื่อนสัตว์ของคุณจะหายไปถาวร\nเกมที่กำลังเล่นจะนับเป็นการยอมแพ้\n\nถ้าเข้าสู่ระบบด้วยบัญชี Google เดิมอีกครั้ง จะเริ่มใหม่ที่ 1000 แต้ม",
+  "vi": "Điểm, hạng, thành tích, thuốc và bạn thú của bạn sẽ mất vĩnh viễn.\nTrận đang chơi sẽ tính là bỏ cuộc.\n\nĐăng nhập lại bằng cùng tài khoản Google sẽ bắt đầu lại từ 1000 điểm."
+ },
+ "Your score, rank, record, potions and animal friends will be gone for good.\nAny game in progress counts as a forfeit.\n\nSigning in again with the same account starts fresh at 0 pts.": {
+  "id": "Skor, pangkat, rekor, ramuan, dan teman hewanmu akan hilang selamanya.\nLaga yang sedang berjalan dihitung menyerah.\n\nMasuk lagi dengan akun yang sama akan mulai dari 0 poin.",
+  "th": "คะแนน ระดับ สถิติ ยา และเพื่อนสัตว์ของคุณจะหายไปถาวร\nเกมที่กำลังเล่นจะนับเป็นการยอมแพ้\n\nถ้าเข้าสู่ระบบด้วยบัญชีเดิมอีกครั้ง จะเริ่มใหม่ที่ 0 แต้ม",
+  "vi": "Điểm, hạng, thành tích, thuốc và bạn thú của bạn sẽ mất vĩnh viễn.\nTrận đang chơi sẽ tính là bỏ cuộc.\n\nĐăng nhập lại bằng cùng tài khoản sẽ bắt đầu lại từ 0 điểm."
+ },
+ "Your time": {
+  "id": "Waktuku",
+  "th": "เวลาของฉัน",
+  "vi": "Giờ của tôi"
+ },
+ "Your turn! Pick one of your bubbles": {
+  "id": "Giliranmu! Pilih satu gelembungmu",
+  "th": "ตาคุณแล้ว! เลือกฟองของคุณ 1 ฟอง",
+  "vi": "Lượt bạn! Chọn một bong bóng của bạn"
+ },
+ "back to lobby": {
+  "id": "kembali ke lobi",
+  "th": "กลับล็อบบี้",
+  "vi": "về sảnh"
+ },
+ "e.g. a Diamond player winning a random match gets 30 + 30% (9) = 39 pts": {
+  "id": "mis. pemain Berlian menang laga acak dapat 30 + 30% (9) = 39 poin",
+  "th": "เช่น ผู้เล่นระดับเพชรชนะจับคู่สุ่มได้ 30 + 30% (9) = 39 แต้ม",
+  "vi": "VD: người hạng Kim cương thắng trận ngẫu nhiên được 30 + 30% (9) = 39 điểm"
+ },
+ "pts": {
+  "id": "poin",
+  "th": "แต้ม",
+  "vi": "điểm"
+ },
+ "s": {
+  "id": "dtk",
+  "th": "วิ",
+  "vi": "s"
+ },
+ "visit the shop": {
+  "id": "kunjungi toko",
+  "th": "ไปดูร้านค้า",
+  "vi": "ghé cửa hàng"
+ },
+ "x3 Score Booster": {
+  "id": "Booster Skor x3",
+  "th": "บูสเตอร์คะแนน x3",
+  "vi": "Booster điểm x3"
+ },
+ "x3 booster": {
+  "id": "booster x3",
+  "th": "บูสเตอร์ x3",
+  "vi": "booster x3"
+ },
+ "x3 booster off": {
+  "id": "Booster x3 mati",
+  "th": "ปิดบูสเตอร์ x3 แล้ว",
+  "vi": "Đã tắt booster x3"
+ },
+ "x3 booster on! One is used next game": {
+  "id": "Booster x3 aktif! Terpakai 1 di laga berikutnya",
+  "th": "เปิดบูสเตอร์ x3! จะใช้ 1 อันในเกมถัดไป",
+  "vi": "Đã bật booster x3! Dùng 1 cái ở trận sau"
+ },
+ "your character": {
+  "id": "karaktermu",
+  "th": "ตัวละครของคุณ",
+  "vi": "nhân vật của bạn"
+ },
+ "{0} and {1} more": {
+  "id": "{0} dan {1} lainnya",
+  "th": "{0} และอีก {1} คน",
+  "vi": "{0} và {1} người khác"
+ },
+ "{0} declined your battle request": {
+  "id": "{0} menolak tantanganmu",
+  "th": "{0} ปฏิเสธคำท้าของคุณ",
+  "vi": "{0} đã từ chối lời thách đấu"
+ },
+ "{0} didn't answer": {
+  "id": "{0} tidak menjawab",
+  "th": "{0} ไม่ตอบ",
+  "vi": "{0} không trả lời"
+ },
+ "{0} equipped!": {
+  "id": "{0} dipakai!",
+  "th": "ใส่ {0} แล้ว!",
+  "vi": "Đã trang bị {0}!"
+ },
+ "{0} more to go": {
+  "id": "Kurang {0} lagi",
+  "th": "อีก {0}",
+  "vi": "Còn {0} nữa"
+ },
+ "{0} pts": {
+  "id": "{0} poin",
+  "th": "{0} แต้ม",
+  "vi": "{0} điểm"
+ },
+ "{0} sent you +{1} pts.\nGo grab them!": {
+  "id": "{0} mengirimimu +{1} poin.\nAyo ambil!",
+  "th": "{0} ส่ง +{1} แต้มให้คุณ\nไปรับเลย!",
+  "vi": "{0} đã gửi bạn +{1} điểm.\nNhận ngay nào!"
+ },
+ "{0} wants a 1:1 battle": {
+  "id": "{0} ingin tanding 1:1",
+  "th": "{0} อยากแข่ง 1:1",
+  "vi": "{0} muốn đấu 1:1"
+ },
+ "{0} will be removed from your friends": {
+  "id": "{0} akan dihapus dari temanmu",
+  "th": "{0} จะถูกลบออกจากเพื่อน",
+  "vi": "{0} sẽ bị xóa khỏi bạn bè"
+ },
+ "{0} · {1}": {
+  "id": "{0} · {1}",
+  "th": "{0} · {1}",
+  "vi": "{0} · {1}"
+ },
+ "{0} – {1} pts": {
+  "id": "{0} – {1} poin",
+  "th": "{0} – {1} แต้ม",
+  "vi": "{0} – {1} điểm"
+ },
+ "{0}+ pts": {
+  "id": "{0}+ poin",
+  "th": "{0}+ แต้ม",
+  "vi": "{0}+ điểm"
+ },
+ "{0}: split {1} → {2}, {3} ✂️ (split -1, {4} left)": {
+  "id": "{0}: belah {1} → {2}, {3} ✂️ (belah -1, sisa {4})",
+  "th": "{0}: แยก {1} → {2}, {3} ✂️ (แยก -1, เหลือ {4})",
+  "vi": "{0}: chia {1} → {2}, {3} ✂️ (chia -1, còn {4})"
+ },
+ "{0}: {1} ({2}) attacks their {3}": {
+  "id": "{0}: {1} ({2}) menyerang {3} lawan",
+  "th": "{0}: {1} ({2}) โจมตี {3} ของคู่แข่ง",
+  "vi": "{0}: {1} ({2}) tấn công {3} của đối thủ"
+ },
+ "{0}: {1} ({2}) boosts own {3}": {
+  "id": "{0}: {1} ({2}) memperkuat {3} sendiri",
+  "th": "{0}: {1} ({2}) เสริม {3} ของตัวเอง",
+  "vi": "{0}: {1} ({2}) tăng cường {3} của mình"
+ },
+ "{0}: 💖 revived {1} with a potion!": {
+  "id": "{0}: 💖 menghidupkan {1} dengan ramuan!",
+  "th": "{0}: 💖 ชุบชีวิต {1} ด้วยยา!",
+  "vi": "{0}: 💖 hồi sinh {1} bằng thuốc!"
+ },
+ "{0}W {1}L": {
+  "id": "{0}M {1}K",
+  "th": "ชนะ {0} แพ้ {1}",
+  "vi": "{0}T {1}B"
+ },
+ "{0}W {1}L · 💖 {2} · 💰 {3}": {
+  "id": "{0}M {1}K · 💖 {2} · 💰 {3}",
+  "th": "ชนะ {0} แพ้ {1} · 💖 {2} · 💰 {3}",
+  "vi": "{0}T {1}B · 💖 {2} · 💰 {3}"
+ },
+ "{0}d {1}h": {
+  "id": "{0} hr {1} j",
+  "th": "{0} วัน {1} ชม.",
+  "vi": "{0} ngày {1} giờ"
+ },
+ "{0}h {1}m": {
+  "id": "{0} j {1} m",
+  "th": "{0} ชม. {1} นาที",
+  "vi": "{0} giờ {1} phút"
+ },
+ "{0}m": {
+  "id": "{0} m",
+  "th": "{0} นาที",
+  "vi": "{0} phút"
+ },
+ "{0}s": {
+  "id": "{0} dtk",
+  "th": "{0} วิ",
+  "vi": "{0}s"
+ },
+ "×{0}": {
+  "id": "×{0}",
+  "th": "×{0}",
+  "vi": "×{0}"
+ },
+ "— None": {
+  "id": "— Tidak",
+  "th": "— ไม่มี",
+  "vi": "— Không"
+ },
+ "• A bubble with 5 or more critters goes 💥 POP! and drops to 0.\n\n": {
+  "id": "• Gelembung berisi 5 hewan atau lebih akan 💥 POP! dan jadi 0.\n\n",
+  "th": "• ฟองที่มี 5 ตัวขึ้นไปจะ 💥 ป๊อป! แล้วเหลือ 0\n\n",
+  "vi": "• Bong bóng có từ 5 con trở lên sẽ 💥 BỤP! và về 0.\n\n"
+ },
+ "• An empty bubble can’t be attacked or boosted. Only a split revives it!\n": {
+  "id": "• Gelembung kosong tak bisa diserang atau diperkuat. Hanya belah yang bisa menghidupkannya!\n",
+  "th": "• ฟองว่างโจมตีหรือเสริมไม่ได้ ฟื้นได้ด้วยการแยกเท่านั้น!\n",
+  "vi": "• Bong bóng trống không thể bị tấn công hay tăng cường. Chỉ chia mới hồi sinh được!\n"
+ },
+ "• Cats and hamsters each start with 2 bubbles (sets) holding 1 critter. Cats go first!\n\n": {
+  "id": "• Kucing dan hamster masing-masing mulai dengan 2 gelembung (set) berisi 1 hewan. Kucing jalan duluan!\n\n",
+  "th": "• แมวและแฮมสเตอร์เริ่มด้วยฟองคนละ 2 ฟอง (ชุด) ฟองละ 1 ตัว แมวเริ่มก่อน!\n\n",
+  "vi": "• Mèo và hamster mỗi bên có 2 bong bóng (bộ), mỗi cái 1 con. Mèo đi trước!\n\n"
+ },
+ "• Lose both bubbles and you lose.\n\n": {
+  "id": "• Kedua gelembung habis berarti kalah.\n\n",
+  "th": "• ฟองหมดทั้ง 2 ฟองคือแพ้\n\n",
+  "vi": "• Mất cả 2 bong bóng là thua.\n\n"
+ },
+ "• On your turn, pick one of your bubbles. Add its critter count\n": {
+  "id": "• Di giliranmu, pilih satu gelembungmu. Tambahkan jumlah hewannya\n",
+  "th": "• ในตาของคุณ เลือกฟองของคุณ 1 ฟอง แล้วเอาจำนวนตัวในนั้นไปบวก\n",
+  "vi": "• Đến lượt, chọn một bong bóng của bạn. Cộng số con trong đó\n"
+ },
+ "• Online turns last {0}s. Run out of time and you lose.\n": {
+  "id": "• Giliran online {0} dtk. Waktu habis berarti kalah.\n",
+  "th": "• ออนไลน์ตาละ {0} วินาที หมดเวลาคือแพ้\n",
+  "vi": "• Mỗi lượt online {0} giây. Hết giờ là thua.\n"
+ },
+ "• Ranks: Dirt (to 1000) → Copper (1001) → Silver (1401) → Gold (2001) → Ruby (4001) → Sapphire (7001) → Diamond (10001) → Pink Diamond (50001)": {
+  "id": "• Pangkat: Tanah (s.d. 1000) → Tembaga (1001) → Perak (1401) → Emas (2001) → Rubi (4001) → Safir (7001) → Berlian (10001) → Berlian Pink (50001)",
+  "th": "• ระดับ: ดิน (ถึง 1000) → ทองแดง (1001) → เงิน (1401) → ทอง (2001) → ทับทิม (4001) → ไพลิน (7001) → เพชร (10001) → เพชรชมพู (50001)",
+  "vi": "• Hạng: Đất (đến 1000) → Đồng (1001) → Bạc (1401) → Vàng (2001) → Hồng ngọc (4001) → Lam ngọc (7001) → Kim cương (10001) → Kim cương hồng (50001)"
+ },
+ "• 💖 Revive potions (shop) bring a popped bubble back with 1 critter. Up to 3 per game (1 in random matches)!\n\n": {
+  "id": "• 💖 Ramuan hidup (toko) mengembalikan gelembung yang pecah dengan 1 hewan. Maks 3 per laga (1 di laga acak)!\n\n",
+  "th": "• 💖 ยาชุบชีวิต (ร้านค้า) ทำให้ฟองที่แตกกลับมาพร้อม 1 ตัว ใช้ได้สูงสุด 3 ครั้งต่อเกม (จับคู่สุ่ม 1 ครั้ง)!\n\n",
+  "vi": "• 💖 Thuốc hồi sinh (cửa hàng) đưa bong bóng đã vỡ trở lại với 1 con. Tối đa 3 lần mỗi trận (1 lần ở trận ngẫu nhiên)!\n\n"
+ },
+ "…but beyond the clouds, other Cat Kingdoms\nheard the news too. 👀": {
+  "id": "…tapi di balik awan, Kerajaan Kucing lainnya\njuga mendengar kabar ini. 👀",
+  "th": "…แต่ไกลออกไปหลังเมฆ อาณาจักรแมวอื่นๆ\nก็ได้ยินข่าวนี้เหมือนกัน 👀",
+  "vi": "…nhưng bên kia những đám mây, các Vương quốc Mèo khác\ncũng đã nghe tin. 👀"
+ },
+ "‹ Back": {
+  "id": "‹ Kembali",
+  "th": "‹ ย้อนกลับ",
+  "vi": "‹ Trước"
+ },
+ "← Leave": {
+  "id": "← Keluar",
+  "th": "← ออก",
+  "vi": "← Rời"
+ },
+ "← Lobby": {
+  "id": "← Lobi",
+  "th": "← ล็อบบี้",
+  "vi": "← Sảnh"
+ },
+ "⏰ First 7 days only · {0}d {1}h left": {
+  "id": "⏰ Hanya 7 hari pertama · sisa {0} hr {1} j",
+  "th": "⏰ เฉพาะ 7 วันแรก · เหลือ {0} วัน {1} ชม.",
+  "vi": "⏰ Chỉ 7 ngày đầu · còn {0} ngày {1} giờ"
+ },
+ "⏰ First 7 days only · {0}h {1}m left!": {
+  "id": "⏰ Hanya 7 hari pertama · sisa {0} j {1} m!",
+  "th": "⏰ เฉพาะ 7 วันแรก · เหลือ {0} ชม. {1} นาที!",
+  "vi": "⏰ Chỉ 7 ngày đầu · còn {0} giờ {1} phút!"
+ },
+ "⏰ Time Hamsters (consumable): shorten your opponent's turn in random matches (1 per game)": {
+  "id": "⏰ Hamster Waktu (habis pakai): memperpendek giliran lawan di laga acak (1 per laga)",
+  "th": "⏰ แฮมสเตอร์นาฬิกา (ใช้แล้วหมด): ทำให้ตาของคู่แข่งสั้นลงในจับคู่สุ่ม (เกมละ 1)",
+  "vi": "⏰ Hamster đồng hồ (tiêu hao): rút ngắn lượt đối thủ ở trận ngẫu nhiên (1 mỗi trận)"
+ },
+ "⏰ Your rival used {0}!\nYour turn is {1}s": {
+  "id": "⏰ Lawan memakai {0}!\nGiliranmu {1} dtk",
+  "th": "⏰ คู่แข่งใช้ {0}!\nตาของคุณเหลือ {1} วิ",
+  "vi": "⏰ Đối thủ dùng {0}!\nLượt của bạn còn {1}s"
+ },
+ "⏰ {0} used!\nYour rival's turn is {1}s": {
+  "id": "⏰ {0} dipakai!\nGiliran lawan {1} dtk",
+  "th": "⏰ ใช้ {0} แล้ว!\nตาของคู่แข่งเหลือ {1} วิ",
+  "vi": "⏰ Đã dùng {0}!\nLượt đối thủ còn {1}s"
+ },
+ "⏱ Online turns are 20s. Run out of time and you lose!": {
+  "id": "⏱ Giliran online 20 dtk. Waktu habis berarti kalah!",
+  "th": "⏱ ออนไลน์ตาละ 20 วิ หมดเวลาคือแพ้!",
+  "vi": "⏱ Mỗi lượt online 20s. Hết giờ là thua!"
+ },
+ "⏱ Online turns are {0}s. Run out of time and you lose!": {
+  "id": "⏱ Giliran online {0} dtk. Waktu habis berarti kalah!",
+  "th": "⏱ ออนไลน์ตาละ {0} วิ หมดเวลาคือแพ้!",
+  "vi": "⏱ Mỗi lượt online {0}s. Hết giờ là thua!"
+ },
+ "⏱ Your rival used a {0}! Your turn is {1}s": {
+  "id": "⏱ Lawan memakai {0}! Giliranmu {1} dtk",
+  "th": "⏱ คู่แข่งใช้ {0}! ตาของคุณเหลือ {1} วิ",
+  "vi": "⏱ Đối thủ dùng {0}! Lượt của bạn còn {1}s"
+ },
+ "⏳ Ends in {0}": {
+  "id": "⏳ Berakhir dalam {0}",
+  "th": "⏳ ปิดในอีก {0}",
+  "vi": "⏳ Kết thúc sau {0}"
+ },
+ "☃️ Snow piles up on hit bubbles, then shakes off (look only)": {
+  "id": "☃️ Salju menumpuk di gelembung yang kena lalu rontok (tampilan saja)",
+  "th": "☃️ หิมะกองบนฟองที่โดน แล้วสะบัดหลุด (แค่หน้าตา)",
+  "vi": "☃️ Tuyết phủ lên bong bóng trúng đòn rồi rũ xuống (chỉ ngoại hình)"
+ },
+ "⚔️ Attacking adds to their bubble. They attack you the same way": {
+  "id": "⚔️ Menyerang berarti menambah ke gelembung lawan. Lawan juga menyerangmu begitu",
+  "th": "⚔️ โจมตีคือการบวกเข้าฟองของเขา เขาก็โจมตีคุณแบบเดียวกัน",
+  "vi": "⚔️ Tấn công là cộng vào bong bóng của họ. Họ cũng tấn công bạn như vậy"
+ },
+ "⚔️ Battle": {
+  "id": "⚔️ Tanding",
+  "th": "⚔️ แข่ง",
+  "vi": "⚔️ Đấu"
+ },
+ "⚔️ Battle request!": {
+  "id": "⚔️ Tantangan tanding!",
+  "th": "⚔️ คำท้าแข่ง!",
+  "vi": "⚔️ Lời thách đấu!"
+ },
+ "⚔️ Match found!": {
+  "id": "⚔️ Lawan ditemukan!",
+  "th": "⚔️ เจอคู่แข่งแล้ว!",
+  "vi": "⚔️ Đã tìm thấy đối thủ!"
+ },
+ "⚔️ Recent battles": {
+  "id": "⚔️ Laga terbaru",
+  "th": "⚔️ การแข่งล่าสุด",
+  "vi": "⚔️ Trận gần đây"
+ },
+ "⚠️ Your rank will drop from {0} to {1}": {
+  "id": "⚠️ Pangkatmu akan turun dari {0} ke {1}",
+  "th": "⚠️ ระดับของคุณจะลดจาก {0} เป็น {1}",
+  "vi": "⚠️ Hạng của bạn sẽ tụt từ {0} xuống {1}"
+ },
+ "✂️ No splits left": {
+  "id": "✂️ Belah sudah habis",
+  "th": "✂️ แยกครบแล้ว",
+  "vi": "✂️ Hết lượt chia"
+ },
+ "✂️ Split ({0} + {1}) · {2} left": {
+  "id": "✂️ Belah ({0} + {1}) · sisa {2}",
+  "th": "✂️ แยก ({0} + {1}) · เหลือ {2}",
+  "vi": "✂️ Chia ({0} + {1}) · còn {2}"
+ },
+ "✂️ Split: only when your bubble is even (2 or 4) and the other is empty, halve it. Up to {0} per game!": {
+  "id": "✂️ Belah: hanya saat gelembung genap (2 atau 4) dan yang lain kosong, bagi dua. Maks {0} per laga!",
+  "th": "✂️ แยก: เฉพาะตอนฟองเป็นจำนวนคู่ (2 หรือ 4) และอีกฟองว่าง แบ่งครึ่ง สูงสุด {0} ครั้งต่อเกม!",
+  "vi": "✂️ Chia: chỉ khi bong bóng là số chẵn (2 hoặc 4) và cái kia trống, chia đôi. Tối đa {0} lần mỗi trận!"
+ },
+ "✂️ You can split only when the bubble is even (2 or 4) and the other is empty. Up to {0} per game!\n👆 Tap the ✂️ Split button below": {
+  "id": "✂️ Belah hanya bisa saat gelembung genap (2 atau 4) dan yang lain kosong. Maks {0} per laga!\n👆 Ketuk tombol ✂️ Belah di bawah",
+  "th": "✂️ แยกได้เฉพาะตอนฟองเป็นจำนวนคู่ (2 หรือ 4) และอีกฟองว่าง สูงสุด {0} ครั้งต่อเกม!\n👆 แตะปุ่ม ✂️ แยก ด้านล่าง",
+  "vi": "✂️ Chỉ chia được khi bong bóng là số chẵn (2 hoặc 4) và cái kia trống. Tối đa {0} lần mỗi trận!\n👆 Nhấn nút ✂️ Chia bên dưới"
+ },
+ "✅ Ads removed · no full-screen ads": {
+  "id": "✅ Iklan dihapus · tanpa iklan layar penuh",
+  "th": "✅ ลบโฆษณาแล้ว · ไม่มีโฆษณาเต็มจอ",
+  "vi": "✅ Đã gỡ quảng cáo · không có quảng cáo toàn màn hình"
+ },
+ "✅ Equipped": {
+  "id": "✅ Dipakai",
+  "th": "✅ ใส่อยู่",
+  "vi": "✅ Đang dùng"
+ },
+ "✅ Link copied": {
+  "id": "✅ Link disalin",
+  "th": "✅ คัดลอกลิงก์แล้ว",
+  "vi": "✅ Đã sao chép link"
+ },
+ "✅ Reward already claimed": {
+  "id": "✅ Hadiah sudah diambil",
+  "th": "✅ รับรางวัลไปแล้ว",
+  "vi": "✅ Đã nhận thưởng"
+ },
+ "✅ See you tomorrow!": {
+  "id": "✅ Sampai besok!",
+  "th": "✅ พรุ่งนี้เจอกัน!",
+  "vi": "✅ Mai gặp lại!"
+ },
+ "✏️ Change nickname": {
+  "id": "✏️ Ganti nama panggilan",
+  "th": "✏️ เปลี่ยนชื่อเล่น",
+  "vi": "✏️ Đổi biệt danh"
+ },
+ "✏️ Nickname changed!": {
+  "id": "✏️ Nama panggilan diganti!",
+  "th": "✏️ เปลี่ยนชื่อเล่นแล้ว!",
+  "vi": "✏️ Đã đổi biệt danh!"
+ },
+ "✏️ Rename Ticket": {
+  "id": "✏️ Tiket Ganti Nama",
+  "th": "✏️ ตั๋วเปลี่ยนชื่อ",
+  "vi": "✏️ Vé đổi tên"
+ },
+ "✏️ Uses 1 rename ticket (you have {0})": {
+  "id": "✏️ Pakai 1 tiket ganti nama (punya {0})",
+  "th": "✏️ ใช้ตั๋วเปลี่ยนชื่อ 1 ใบ (มี {0} ใบ)",
+  "vi": "✏️ Dùng 1 vé đổi tên (bạn có {0})"
+ },
+ "✏️ You need a rename ticket · {0} pts in the shop": {
+  "id": "✏️ Perlu tiket ganti nama · {0} poin di toko",
+  "th": "✏️ ต้องใช้ตั๋วเปลี่ยนชื่อ · {0} แต้มในร้านค้า",
+  "vi": "✏️ Cần vé đổi tên · {0} điểm trong cửa hàng"
+ },
+ "✓ Works": {
+  "id": "✓ Berlaku",
+  "th": "✓ มีผล",
+  "vi": "✓ Có hiệu lực"
+ },
+ "✨ Hit bubbles get a shiny gold coat (look only)": {
+  "id": "✨ Gelembung yang kena dilapisi emas berkilau (tampilan saja)",
+  "th": "✨ ฟองที่โดนจะเคลือบทองวาววับ (แค่หน้าตา)",
+  "vi": "✨ Bong bóng trúng đòn được phủ vàng óng (chỉ ngoại hình)"
+ },
+ "✨ Includes rank bonus +{0}": {
+  "id": "✨ Termasuk bonus pangkat +{0}",
+  "th": "✨ รวมโบนัสระดับ +{0}",
+  "vi": "✨ Gồm thưởng hạng +{0}"
+ },
+ "✨ Permanent skin · no effect": {
+  "id": "✨ Skin permanen · tanpa efek",
+  "th": "✨ สกินถาวร · ไม่มีผล",
+  "vi": "✨ Skin vĩnh viễn · không có hiệu ứng"
+ },
+ "✨ Permanent skin · ❄️ Icy timer, snow rain when you win (no effect on winning)": {
+  "id": "✨ Skin permanen · ❄️ Timer es, hujan salju saat menang (tak memengaruhi menang)",
+  "th": "✨ สกินถาวร · ❄️ นาฬิกาน้ำแข็ง ฝนหิมะเมื่อชนะ (ไม่มีผลต่อการชนะ)",
+  "vi": "✨ Skin vĩnh viễn · ❄️ Đồng hồ băng, mưa tuyết khi thắng (không ảnh hưởng thắng thua)"
+ },
+ "✨ Permanent skin · 🌙 Night-sky timer, moons and stars rain when you win (no effect on winning)": {
+  "id": "✨ Skin permanen · 🌙 Timer langit malam, hujan bulan dan bintang saat menang (tak memengaruhi menang)",
+  "th": "✨ สกินถาวร · 🌙 นาฬิกาท้องฟ้ายามค่ำ ฝนดาวและพระจันทร์เมื่อชนะ (ไม่มีผลต่อการชนะ)",
+  "vi": "✨ Skin vĩnh viễn · 🌙 Đồng hồ trời đêm, mưa trăng sao khi thắng (không ảnh hưởng thắng thua)"
+ },
+ "✨ Permanent skin · 🏆 Golden timer, gold fireworks when you win (no effect on winning)": {
+  "id": "✨ Skin permanen · 🏆 Timer emas, kembang api emas saat menang (tak memengaruhi menang)",
+  "th": "✨ สกินถาวร · 🏆 นาฬิกาทอง พลุทองเมื่อชนะ (ไม่มีผลต่อการชนะ)",
+  "vi": "✨ Skin vĩnh viễn · 🏆 Đồng hồ vàng, pháo hoa vàng khi thắng (không ảnh hưởng thắng thua)"
+ },
+ "✨ Permanent skin · 💗 Heart timer, heart rain when you win (no effect on winning)": {
+  "id": "✨ Skin permanen · 💗 Timer hati, hujan hati saat menang (tak memengaruhi menang)",
+  "th": "✨ สกินถาวร · 💗 นาฬิกาหัวใจ ฝนหัวใจเมื่อชนะ (ไม่มีผลต่อการชนะ)",
+  "vi": "✨ Skin vĩnh viễn · 💗 Đồng hồ trái tim, mưa tim khi thắng (không ảnh hưởng thắng thua)"
+ },
+ "✨ Skins (yours forever)": {
+  "id": "✨ Skin (milikmu selamanya)",
+  "th": "✨ สกิน (เป็นของคุณตลอดไป)",
+  "vi": "✨ Skin (của bạn mãi mãi)"
+ },
+ "✨ Skins are yours forever! 💰 Lucky · 📜 Check-in · 🔥 Fire Hamsters give point bonuses, 🚩 Streak Hamster wears win-streak ribbons": {
+  "id": "✨ Skin milikmu selamanya! Hamster 💰 Hoki · 📜 Absen · 🔥 Api memberi bonus poin, 🚩 Hamster Beruntun memakai pita beruntun",
+  "th": "✨ สกินเป็นของคุณตลอดไป! แฮมสเตอร์ 💰 นำโชค · 📜 เช็กอิน · 🔥 ไฟ ให้โบนัสแต้ม 🚩 แฮมสเตอร์ชนะรวดได้ริบบิ้นชนะรวด",
+  "vi": "✨ Skin là của bạn mãi mãi! Hamster 💰 May mắn · 📜 Điểm danh · 🔥 Lửa cho thưởng điểm, 🚩 Hamster chuỗi thắng đeo ruy băng chuỗi thắng"
+ },
+ "✨ Where do items work?": {
+  "id": "✨ Item berlaku di mana?",
+  "th": "✨ ไอเทมใช้ได้ที่ไหน?",
+  "vi": "✨ Vật phẩm dùng ở đâu?"
+ },
+ "✨ Your {0}: rival's turn is {1}s": {
+  "id": "✨ {0} milikmu: giliran lawan {1} dtk",
+  "th": "✨ {0} ของคุณ: ตาของคู่แข่งเหลือ {1} วิ",
+  "vi": "✨ {0} của bạn: lượt đối thủ còn {1}s"
+ },
+ "❄️ Hit bubbles freeze over, then shatter! (look only)": {
+  "id": "❄️ Gelembung yang kena membeku lalu pecah! (tampilan saja)",
+  "th": "❄️ ฟองที่โดนจะแข็งเป็นน้ำแข็งแล้วแตก! (แค่หน้าตา)",
+  "vi": "❄️ Bong bóng trúng đòn đóng băng rồi vỡ vụn! (chỉ ngoại hình)"
+ },
+ "🌈 'Free Hamster' title · flag on the ranking": {
+  "id": "🌈 Gelar 'Hamster Merdeka' · bendera di peringkat",
+  "th": "🌈 ฉายา 'แฮมสเตอร์อิสระ' · ธงในกระดานอันดับ",
+  "vi": "🌈 Danh hiệu 'Hamster Độc lập' · cờ trên bảng xếp hạng"
+ },
+ "🌈 Back to my village": {
+  "id": "🌈 Kembali ke desaku",
+  "th": "🌈 กลับหมู่บ้านของฉัน",
+  "vi": "🌈 Về làng của tôi"
+ },
+ "🌈 Free Hamster": {
+  "id": "🌈 Hamster Merdeka",
+  "th": "🌈 แฮมสเตอร์อิสระ",
+  "vi": "🌈 Hamster Độc lập"
+ },
+ "🌈 Land": {
+  "id": "🌈 Lahan",
+  "th": "🌈 ดินแดน",
+  "vi": "🌈 Vùng đất"
+ },
+ "🌈 Ours!": {
+  "id": "🌈 Milik kita!",
+  "th": "🌈 ของเรา!",
+  "vi": "🌈 Của ta!"
+ },
+ "🌈 Rainbow blessing!\n· 💰 +{0} per win (max {1} a day · today {2}/{3})\n· Rivals see \"A Diamond-only Unicorn appears!\"\n· Rainbow name on the leaderboard · rainbow & star fireworks when you win\n· Not for sale: free from 💎 Diamond ({4} pts)\n· Random & scored friend matches": {
+  "id": "🌈 Berkah pelangi!\n· 💰 +{0} per menang (maks {1} sehari · hari ini {2}/{3})\n· Lawan melihat \"Unicorn khusus Berlian muncul!\"\n· Nama pelangi di papan peringkat · kembang api pelangi & bintang saat menang\n· Tidak dijual: gratis mulai 💎 Berlian ({4} poin)\n· Laga acak & tanding teman berpoin",
+  "th": "🌈 พรสายรุ้ง!\n· 💰 +{0} ต่อการชนะ (สูงสุด {1} ต่อวัน · วันนี้ {2}/{3})\n· คู่แข่งจะเห็น \"ยูนิคอร์นเฉพาะระดับเพชรปรากฏ!\"\n· ชื่อสีรุ้งในกระดานอันดับ · พลุรุ้งและดาวเมื่อชนะ\n· ไม่ขาย: ฟรีตั้งแต่ 💎 เพชร ({4} แต้ม)\n· จับคู่สุ่มและแข่งเพื่อนแบบนับแต้ม",
+  "vi": "🌈 Phước lành cầu vồng!\n· 💰 +{0} mỗi trận thắng (tối đa {1} mỗi ngày · hôm nay {2}/{3})\n· Đối thủ thấy \"Kỳ lân chỉ dành cho Kim cương xuất hiện!\"\n· Tên cầu vồng trên bảng xếp hạng · pháo hoa cầu vồng & sao khi thắng\n· Không bán: miễn phí từ 💎 Kim cương ({4} điểm)\n· Trận ngẫu nhiên & đấu bạn bè tính điểm"
+ },
+ "🌈 Rainbow blessing: win = 💰+{0}": {
+  "id": "🌈 Berkah pelangi: menang = 💰+{0}",
+  "th": "🌈 พรสายรุ้ง: ชนะ = 💰+{0}",
+  "vi": "🌈 Phước lành cầu vồng: thắng = 💰+{0}"
+ },
+ "🌈 Rainbow rings and stardust swirl on hit bubbles (look only)": {
+  "id": "🌈 Cincin pelangi dan debu bintang berputar di gelembung yang kena (tampilan saja)",
+  "th": "🌈 วงแหวนสายรุ้งและผงดาวหมุนบนฟองที่โดน (แค่หน้าตา)",
+  "vi": "🌈 Vòng cầu vồng và bụi sao xoáy trên bong bóng trúng đòn (chỉ ngoại hình)"
+ },
+ "🌈 We have our own land! Hamster independence!": {
+  "id": "🌈 Kita punya lahan sendiri! Hamster merdeka!",
+  "th": "🌈 เรามีดินแดนของเราแล้ว! แฮมสเตอร์ได้อิสรภาพ!",
+  "vi": "🌈 Ta đã có vùng đất riêng! Hamster độc lập!"
+ },
+ "🌾 Land harvest: 💰 +{0} every check-in": {
+  "id": "🌾 Panen lahan: 💰 +{0} tiap absen",
+  "th": "🌾 เก็บเกี่ยวดินแดน: 💰 +{0} ทุกครั้งที่เช็กอิน",
+  "vi": "🌾 Thu hoạch vùng đất: 💰 +{0} mỗi lần điểm danh"
+ },
+ "🌾 💰 +{0} harvest every check-in · 🚩 rainbow flag on attacks · 🏳️ battle entrance": {
+  "id": "🌾 💰 +{0} panen tiap absen · 🚩 bendera pelangi saat menyerang · 🏳️ pintu masuk laga",
+  "th": "🌾 💰 +{0} ทุกครั้งที่เช็กอิน · 🚩 ธงสายรุ้งเมื่อโจมตี · 🏳️ ฉากเข้าแข่ง",
+  "vi": "🌾 💰 +{0} mỗi lần điểm danh · 🚩 cờ cầu vồng khi tấn công · 🏳️ màn ra sân"
+ },
+ "🎀 {0} in a row": {
+  "id": "🎀 {0} beruntun",
+  "th": "🎀 ชนะรวด {0}",
+  "vi": "🎀 {0} liên tiếp"
+ },
+ "🎁 +{0}% bonus on points earned": {
+  "id": "🎁 Bonus +{0}% dari poin yang didapat",
+  "th": "🎁 โบนัส +{0}% จากแต้มที่ได้",
+  "vi": "🎁 Thưởng +{0}% điểm kiếm được"
+ },
+ "🎁 Claim all 3 for a +{0} pts bonus": {
+  "id": "🎁 Ambil ketiganya untuk bonus +{0} poin",
+  "th": "🎁 รับครบ 3 อย่างได้โบนัส +{0} แต้ม",
+  "vi": "🎁 Nhận đủ cả 3 để được thưởng +{0} điểm"
+ },
+ "🎁 First purchase x2! Your first top-up is doubled": {
+  "id": "🎁 Pembelian pertama x2! Isi ulang pertama dilipatgandakan",
+  "th": "🎁 ซื้อครั้งแรก x2! เติมครั้งแรกได้สองเท่า",
+  "vi": "🎁 Lần mua đầu x2! Lần nạp đầu được gấp đôi"
+ },
+ "🎁 Free! Turn your character into a hamster.\nNo effect and never used up (look only, in every battle)": {
+  "id": "🎁 Gratis! Ubah karaktermu jadi hamster.\nTanpa efek dan tak pernah habis (tampilan saja, di semua laga)",
+  "th": "🎁 ฟรี! เปลี่ยนตัวละครเป็นแฮมสเตอร์\nไม่มีผลและไม่หมด (แค่หน้าตา ทุกการแข่ง)",
+  "vi": "🎁 Miễn phí! Biến nhân vật thành hamster.\nKhông có hiệu ứng, không bao giờ hết (chỉ ngoại hình, mọi trận)"
+ },
+ "🎁 Friends sent you points!": {
+  "id": "🎁 Teman mengirimimu poin!",
+  "th": "🎁 เพื่อนส่งแต้มมาให้!",
+  "vi": "🎁 Bạn bè gửi điểm cho bạn!"
+ },
+ "🎁 Gave {0} pts to {1} friends!": {
+  "id": "🎁 Memberi {0} poin ke {1} teman!",
+  "th": "🎁 ให้ {0} แต้มแก่เพื่อน {1} คน!",
+  "vi": "🎁 Đã tặng {0} điểm cho {1} bạn!"
+ },
+ "🎁 Gave {0} {1} pts!": {
+  "id": "🎁 Memberi {0} {1} poin!",
+  "th": "🎁 ให้ {0} {1} แต้มแล้ว!",
+  "vi": "🎁 Đã tặng {0} {1} điểm!"
+ },
+ "🎁 Invite friends": {
+  "id": "🎁 Undang teman",
+  "th": "🎁 ชวนเพื่อน",
+  "vi": "🎁 Mời bạn bè"
+ },
+ "🎁 Once a day, give each friend +{0} pts (goes to them)": {
+  "id": "🎁 Sekali sehari, beri tiap teman +{0} poin (masuk ke mereka)",
+  "th": "🎁 วันละครั้ง ให้เพื่อนแต่ละคน +{0} แต้ม (เข้าที่เพื่อน)",
+  "vi": "🎁 Mỗi ngày một lần, tặng mỗi bạn +{0} điểm (vào tài khoản của họ)"
+ },
+ "🎁 Rank bonus: wins (random match & AI battle) earn extra points based on your rank. ": {
+  "id": "🎁 Bonus pangkat: menang (laga acak & laga AI) dapat poin ekstra sesuai pangkat. ",
+  "th": "🎁 โบนัสระดับ: ชนะ (จับคู่สุ่มและแข่ง AI) ได้แต้มเพิ่มตามระดับ ",
+  "vi": "🎁 Thưởng hạng: thắng (trận ngẫu nhiên & đấu AI) được thêm điểm theo hạng. "
+ },
+ "🎁 Reward: 💰 +{0} · 💖 +1": {
+  "id": "🎁 Hadiah: 💰 +{0} · 💖 +1",
+  "th": "🎁 รางวัล: 💰 +{0} · 💖 +1",
+  "vi": "🎁 Thưởng: 💰 +{0} · 💖 +1"
+ },
+ "🎁 Rewards arrive Monday 00:05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100": {
+  "id": "🎁 Hadiah tiba Senin 00:05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
+  "th": "🎁 รางวัลมาถึงวันจันทร์ 00:05 (เวลาเกาหลี) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
+  "vi": "🎁 Thưởng phát lúc 00:05 thứ Hai (giờ Hàn) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100"
+ },
+ "🎁 Show a popup for friend gifts": {
+  "id": "🎁 Tampilkan popup hadiah teman",
+  "th": "🎁 แสดงป๊อปอัปเมื่อได้ของขวัญจากเพื่อน",
+  "vi": "🎁 Hiện popup khi có quà từ bạn bè"
+ },
+ "🎁 Starter pack! 🚀 {0} ×3 boosters are on, plus 💖 {1} revive potions. Win a random match for triple points!": {
+  "id": "🎁 Paket awal! 🚀 {0} booster x3 aktif, plus 💖 {1} ramuan hidup. Menangkan laga acak untuk poin 3 kali lipat!",
+  "th": "🎁 แพ็กเริ่มต้น! 🚀 เปิดบูสเตอร์ x3 {0} อัน พร้อม 💖 ยาชุบชีวิต {1} ขวด ชนะแมตช์สุ่มรับแต้ม 3 เท่า!",
+  "vi": "🎁 Gói khởi đầu! 🚀 Bật {0} booster x3, kèm 💖 {1} thuốc hồi sinh. Thắng trận ngẫu nhiên để nhận gấp 3 điểm!"
+ },
+ "🎁 This account already got its starter pack": {
+  "id": "🎁 Akun ini sudah menerima paket awal",
+  "th": "🎁 บัญชีนี้รับแพ็กเริ่มต้นไปแล้ว",
+  "vi": "🎁 Tài khoản này đã nhận gói khởi đầu"
+ },
+ "🎁 You got {0} pts from friends!": {
+  "id": "🎁 Dapat {0} poin dari teman!",
+  "th": "🎁 ได้ {0} แต้มจากเพื่อน!",
+  "vi": "🎁 Nhận {0} điểm từ bạn bè!"
+ },
+ "🎁 You still have a free change": {
+  "id": "🎁 Kamu masih punya ganti gratis",
+  "th": "🎁 คุณยังเปลี่ยนฟรีได้",
+  "vi": "🎁 Bạn vẫn còn 1 lần đổi miễn phí"
+ },
+ "🎁 Your first change is free!": {
+  "id": "🎁 Ganti pertama gratis!",
+  "th": "🎁 เปลี่ยนครั้งแรกฟรี!",
+  "vi": "🎁 Lần đổi đầu tiên miễn phí!"
+ },
+ "🎁 {0} friend gifts · +{1} pts": {
+  "id": "🎁 {0} hadiah teman · +{1} poin",
+  "th": "🎁 ของขวัญจากเพื่อน {0} รายการ · +{1} แต้ม",
+  "vi": "🎁 {0} quà từ bạn bè · +{1} điểm"
+ },
+ "🎉 7-day streak! Tomorrow starts again at day 1": {
+  "id": "🎉 Beruntun 7 hari! Besok mulai lagi dari hari 1",
+  "th": "🎉 ต่อเนื่อง 7 วัน! พรุ่งนี้เริ่มวันที่ 1 ใหม่",
+  "vi": "🎉 Chuỗi 7 ngày! Mai bắt đầu lại từ ngày 1"
+ },
+ "🎉 All done! You got the +{0} pts bonus": {
+  "id": "🎉 Selesai! Kamu dapat bonus +{0} poin",
+  "th": "🎉 ครบแล้ว! ได้โบนัส +{0} แต้ม",
+  "vi": "🎉 Xong hết! Bạn nhận thưởng +{0} điểm"
+ },
+ "🎉 All of today's missions done! Bonus +{0} pts": {
+  "id": "🎉 Semua misi hari ini selesai! Bonus +{0} poin",
+  "th": "🎉 ทำภารกิจวันนี้ครบแล้ว! โบนัส +{0} แต้ม",
+  "vi": "🎉 Xong hết nhiệm vụ hôm nay! Thưởng +{0} điểm"
+ },
+ "🎉 Rank up! 🎉": {
+  "id": "🎉 Naik pangkat! 🎉",
+  "th": "🎉 เลื่อนระดับ! 🎉",
+  "vi": "🎉 Lên hạng! 🎉"
+ },
+ "🎉 Welcome to Bubble!": {
+  "id": "🎉 Selamat datang di Bubble!",
+  "th": "🎉 ยินดีต้อนรับสู่ Bubble!",
+  "vi": "🎉 Chào mừng đến với Bubble!"
+ },
+ "🎉 You and {0} are now friends!": {
+  "id": "🎉 Kamu dan {0} sekarang berteman!",
+  "th": "🎉 คุณกับ {0} เป็นเพื่อนกันแล้ว!",
+  "vi": "🎉 Bạn và {0} đã là bạn bè!"
+ },
+ "🎓 1-minute tutorial": {
+  "id": "🎓 Tutorial 1 menit",
+  "th": "🎓 บทสอน 1 นาที",
+  "vi": "🎓 Hướng dẫn 1 phút"
+ },
+ "🎓 Shop tour": {
+  "id": "🎓 Tur toko",
+  "th": "🎓 ทัวร์ร้านค้า",
+  "vi": "🎓 Tham quan cửa hàng"
+ },
+ "🎓 Tutorial done! You also got a 💖 revive potion": {
+  "id": "🎓 Tutorial selesai! Kamu juga dapat 💖 ramuan hidup",
+  "th": "🎓 จบบทสอนแล้ว! ได้ 💖 ยาชุบชีวิตด้วย",
+  "vi": "🎓 Xong hướng dẫn! Bạn còn nhận 💖 thuốc hồi sinh"
+ },
+ "🎓 Tutorial {0}/{1}": {
+  "id": "🎓 Tutorial {0}/{1}",
+  "th": "🎓 บทสอน {0}/{1}",
+  "vi": "🎓 Hướng dẫn {0}/{1}"
+ },
+ "🎖 Your rank goes up with your score. Higher ranks earn bonus points on every win!": {
+  "id": "🎖 Pangkat naik seiring skor. Pangkat tinggi dapat bonus poin tiap menang!",
+  "th": "🎖 ระดับจะขึ้นตามคะแนน ระดับสูงได้แต้มโบนัสทุกครั้งที่ชนะ!",
+  "vi": "🎖 Hạng tăng theo điểm. Hạng cao được thưởng điểm mỗi trận thắng!"
+ },
+ "🎮 Play the tutorial": {
+  "id": "🎮 Main tutorial",
+  "th": "🎮 เล่นบทสอน",
+  "vi": "🎮 Chơi hướng dẫn"
+ },
+ "🎮 Tutorial": {
+  "id": "🎮 Tutorial",
+  "th": "🎮 บทสอน",
+  "vi": "🎮 Hướng dẫn"
+ },
+ "🎯 Today's missions": {
+  "id": "🎯 Misi hari ini",
+  "th": "🎯 ภารกิจวันนี้",
+  "vi": "🎯 Nhiệm vụ hôm nay"
+ },
+ "🎲  Random Match": {
+  "id": "🎲  Laga Acak",
+  "th": "🎲  จับคู่สุ่ม",
+  "vi": "🎲  Ghép trận ngẫu nhiên"
+ },
+ "🎲 Random": {
+  "id": "🎲 Acak",
+  "th": "🎲 สุ่ม",
+  "vi": "🎲 Ngẫu nhiên"
+ },
+ "🎲 Random Match: 1:1 with a stranger anywhere in the world! Win +{0}, lose -{1}": {
+  "id": "🎲 Laga Acak: 1:1 dengan orang asing di seluruh dunia! Menang +{0}, kalah -{1}",
+  "th": "🎲 จับคู่สุ่ม: 1:1 กับคนแปลกหน้าทั่วโลก! ชนะ +{0} แพ้ -{1}",
+  "vi": "🎲 Ghép ngẫu nhiên: 1:1 với người lạ khắp thế giới! Thắng +{0}, thua -{1}"
+ },
+ "🎲 Random match": {
+  "id": "🎲 Laga acak",
+  "th": "🎲 จับคู่สุ่ม",
+  "vi": "🎲 Ghép ngẫu nhiên"
+ },
+ "🎵 Lobby music": {
+  "id": "🎵 Musik lobi",
+  "th": "🎵 เพลงล็อบบี้",
+  "vi": "🎵 Nhạc sảnh"
+ },
+ "🎵 Playing in lobby · back to default": {
+  "id": "🎵 Diputar di lobi · kembali ke bawaan",
+  "th": "🎵 กำลังเล่นในล็อบบี้ · กลับเป็นค่าเริ่มต้น",
+  "vi": "🎵 Đang phát ở sảnh · về mặc định"
+ },
+ "🎵 Use this song in the lobby": {
+  "id": "🎵 Pakai lagu ini di lobi",
+  "th": "🎵 ใช้เพลงนี้ในล็อบบี้",
+  "vi": "🎵 Dùng nhạc này ở sảnh"
+ },
+ "🏅 Ranks": {
+  "id": "🏅 Pangkat",
+  "th": "🏅 ระดับ",
+  "vi": "🏅 Các hạng"
+ },
+ "🏆 All-time": {
+  "id": "🏆 Sepanjang masa",
+  "th": "🏆 ตลอดกาล",
+  "vi": "🏆 Mọi thời đại"
+ },
+ "🏆 Last week's TOP 3": {
+  "id": "🏆 TOP 3 minggu lalu",
+  "th": "🏆 TOP 3 สัปดาห์ที่แล้ว",
+  "vi": "🏆 TOP 3 tuần trước"
+ },
+ "🏆 Leaderboard": {
+  "id": "🏆 Peringkat",
+  "th": "🏆 อันดับ",
+  "vi": "🏆 Xếp hạng"
+ },
+ "🏆 Ranked by total score (your rank points)": {
+  "id": "🏆 Diurutkan berdasarkan skor total (poin pangkatmu)",
+  "th": "🏆 จัดอันดับตามคะแนนรวม (แต้มระดับของคุณ)",
+  "vi": "🏆 Xếp theo tổng điểm (điểm hạng của bạn)"
+ },
+ "🏆 Weekly ranking reward!": {
+  "id": "🏆 Hadiah peringkat mingguan!",
+  "th": "🏆 รางวัลอันดับประจำสัปดาห์!",
+  "vi": "🏆 Thưởng xếp hạng tuần!"
+ },
+ "🏆 Won": {
+  "id": "🏆 Menang",
+  "th": "🏆 ชนะ",
+  "vi": "🏆 Thắng"
+ },
+ "🏆 {0} wins": {
+  "id": "🏆 {0} kemenangan",
+  "th": "🏆 ชนะ {0} ครั้ง",
+  "vi": "🏆 {0} trận thắng"
+ },
+ "🏠 Default lobby song": {
+  "id": "🏠 Lagu lobi bawaan",
+  "th": "🏠 เพลงล็อบบี้พื้นฐาน",
+  "vi": "🏠 Nhạc sảnh mặc định"
+ },
+ "🏡 {0} Village": {
+  "id": "🏡 Desa {0}",
+  "th": "🏡 หมู่บ้าน{0}",
+  "vi": "🏡 Làng {0}"
+ },
+ "🏰 Not free yet": {
+  "id": "🏰 Belum merdeka",
+  "th": "🏰 ยังไม่อิสระ",
+  "vi": "🏰 Chưa độc lập"
+ },
+ "🏳️ Rainbow card & flag when a battle starts": {
+  "id": "🏳️ Kartu & bendera pelangi saat laga dimulai",
+  "th": "🏳️ การ์ดและธงสายรุ้งเมื่อเริ่มแข่ง",
+  "vi": "🏳️ Thẻ & cờ cầu vồng khi trận bắt đầu"
+ },
+ "🐉 💰 +{0} every time you pop a rival bubble\n(max {1} a day · today {2}/{3}) · permanent": {
+  "id": "🐉 💰 +{0} tiap memecahkan gelembung lawan\n(maks {1} sehari · hari ini {2}/{3}) · permanen",
+  "th": "🐉 💰 +{0} ทุกครั้งที่ทำฟองคู่แข่งแตก\n(สูงสุด {1} ต่อวัน · วันนี้ {2}/{3}) · ถาวร",
+  "vi": "🐉 💰 +{0} mỗi lần làm vỡ bong bóng đối thủ\n(tối đa {1} mỗi ngày · hôm nay {2}/{3}) · vĩnh viễn"
+ },
+ "🐧 Attacks ride a red sled — snow spray, ice shards and an icy crash\nWin: sled parade in a snowstorm · no effect on winning": {
+  "id": "🐧 Serangan naik kereta salju merah — semburan salju, pecahan es, dan tabrakan beku\nMenang: parade kereta di badai salju · tak memengaruhi menang",
+  "th": "🐧 โจมตีด้วยเลื่อนสีแดง — หิมะฟุ้ง เศษน้ำแข็ง และชนแบบเยือกแข็ง\nชนะ: ขบวนเลื่อนกลางพายุหิมะ · ไม่มีผลต่อการชนะ",
+  "vi": "🐧 Tấn công bằng xe trượt đỏ — tuyết tung, mảnh băng và cú va băng giá\nThắng: diễu hành xe trượt trong bão tuyết · không ảnh hưởng thắng thua"
+ },
+ "🐰 {0} in a row · {1} wins = 💰+{2}": {
+  "id": "🐰 {0} beruntun · {1} menang = 💰+{2}",
+  "th": "🐰 ชนะรวด {0} · ชนะ {1} = 💰+{2}",
+  "vi": "🐰 {0} liên tiếp · {1} trận = 💰+{2}"
+ },
+ "🐱 Basic cat": {
+  "id": "🐱 Kucing dasar",
+  "th": "🐱 แมวพื้นฐาน",
+  "vi": "🐱 Mèo cơ bản"
+ },
+ "🐹 Hamster": {
+  "id": "🐹 Hamster",
+  "th": "🐹 แฮมสเตอร์",
+  "vi": "🐹 Hamster"
+ },
+ "🐹 Let's go!": {
+  "id": "🐹 Ayo!",
+  "th": "🐹 ไปกันเลย!",
+  "vi": "🐹 Đi thôi!"
+ },
+ "🐾 Animal Friends": {
+  "id": "🐾 Teman Hewan",
+  "th": "🐾 เพื่อนสัตว์",
+  "vi": "🐾 Bạn thú"
+ },
+ "🐾 Animals": {
+  "id": "🐾 Hewan",
+  "th": "🐾 สัตว์",
+  "vi": "🐾 Thú"
+ },
+ "🐾 Change character": {
+  "id": "🐾 Ganti karakter",
+  "th": "🐾 เปลี่ยนตัวละคร",
+  "vi": "🐾 Đổi nhân vật"
+ },
+ "🐾 Consumable animals": {
+  "id": "🐾 Hewan habis pakai",
+  "th": "🐾 สัตว์แบบใช้แล้วหมด",
+  "vi": "🐾 Thú tiêu hao"
+ },
+ "🐾 Hit bubbles get claw marks (look only)": {
+  "id": "🐾 Gelembung yang kena dapat bekas cakaran (tampilan saja)",
+  "th": "🐾 ฟองที่โดนจะมีรอยข่วน (แค่หน้าตา)",
+  "vi": "🐾 Bong bóng trúng đòn có vết cào (chỉ ngoại hình)"
+ },
+ "👀 Look only": {
+  "id": "👀 Tampilan saja",
+  "th": "👀 แค่หน้าตา",
+  "vi": "👀 Chỉ ngoại hình"
+ },
+ "👆 Now tap a rival bubble! Your count gets added (1+2=3)": {
+  "id": "👆 Sekarang ketuk gelembung lawan! Jumlahmu ditambahkan (1+2=3)",
+  "th": "👆 แตะฟองคู่แข่งเลย! จำนวนของคุณจะถูกบวกเข้าไป (1+2=3)",
+  "vi": "👆 Giờ chạm bong bóng đối thủ! Số của bạn được cộng vào (1+2=3)"
+ },
+ "👆 Tap their bubble with 3! 3+4=7, 5 or more = 💥 POP!": {
+  "id": "👆 Ketuk gelembung lawan berisi 3! 3+4=7, 5 atau lebih = 💥 POP!",
+  "th": "👆 แตะฟองเขาที่มี 3! 3+4=7 ตั้งแต่ 5 ขึ้นไป = 💥 ป๊อป!",
+  "vi": "👆 Chạm bong bóng có 3 của họ! 3+4=7, từ 5 trở lên = 💥 BỤP!"
+ },
+ "👆 Tap their bubble with 4! 4+1=5 💥 POP! Pop them all to win!": {
+  "id": "👆 Ketuk gelembung lawan berisi 4! 4+1=5 💥 POP! Pecahkan semua untuk menang!",
+  "th": "👆 แตะฟองเขาที่มี 4! 4+1=5 💥 ป๊อป! ทำแตกหมดเพื่อชนะ!",
+  "vi": "👆 Chạm bong bóng có 4 của họ! 4+1=5 💥 BỤP! Làm vỡ hết để thắng!"
+ },
+ "👆 Tap where the finger points": {
+  "id": "👆 Ketuk yang ditunjuk jari",
+  "th": "👆 แตะตรงที่นิ้วชี้",
+  "vi": "👆 Chạm vào chỗ ngón tay chỉ"
+ },
+ "👆 Tap your bubble with 2 to pick it": {
+  "id": "👆 Ketuk gelembungmu yang berisi 2",
+  "th": "👆 แตะฟองของคุณที่มี 2 เพื่อเลือก",
+  "vi": "👆 Chạm bong bóng có 2 của bạn để chọn"
+ },
+ "👆 Tap your character in the lobby to switch to one you own": {
+  "id": "👆 Ketuk karaktermu di lobi untuk ganti ke yang kamu punya",
+  "th": "👆 แตะตัวละครในล็อบบี้เพื่อเปลี่ยนเป็นตัวที่มี",
+  "vi": "👆 Chạm nhân vật ở sảnh để đổi sang nhân vật bạn có"
+ },
+ "👈 Your rank": {
+  "id": "👈 Pangkatmu",
+  "th": "👈 ระดับของคุณ",
+  "vi": "👈 Hạng của bạn"
+ },
+ "👫  Battle a Friend": {
+  "id": "👫  Tanding dengan Teman",
+  "th": "👫  แข่งกับเพื่อน",
+  "vi": "👫  Đấu với bạn bè"
+ },
+ "👫 Battle a Friend: send a link, they tap it, and you're 1:1! (+{0} / -{1})": {
+  "id": "👫 Tanding Teman: kirim link, teman mengetuknya, langsung 1:1! (+{0} / -{1})",
+  "th": "👫 แข่งกับเพื่อน: ส่งลิงก์ เพื่อนแตะ แล้วแข่ง 1:1 เลย! (+{0} / -{1})",
+  "vi": "👫 Đấu bạn bè: gửi link, bạn nhấn vào là đấu 1:1! (+{0} / -{1})"
+ },
+ "👫 Friend": {
+  "id": "👫 Teman",
+  "th": "👫 เพื่อน",
+  "vi": "👫 Bạn bè"
+ },
+ "👫 Friend battle": {
+  "id": "👫 Tanding teman",
+  "th": "👫 แข่งกับเพื่อน",
+  "vi": "👫 Đấu bạn bè"
+ },
+ "👫 Friend battle!": {
+  "id": "👫 Tanding teman!",
+  "th": "👫 แข่งกับเพื่อน!",
+  "vi": "👫 Đấu bạn bè!"
+ },
+ "💎 Owned": {
+  "id": "💎 Dimiliki",
+  "th": "💎 มีแล้ว",
+  "vi": "💎 Đã có"
+ },
+ "💎 Unlocked": {
+  "id": "💎 Terbuka",
+  "th": "💎 ปลดล็อกแล้ว",
+  "vi": "💎 Đã mở khóa"
+ },
+ "💔 Lost": {
+  "id": "💔 Kalah",
+  "th": "💔 แพ้",
+  "vi": "💔 Thua"
+ },
+ "💕 Hit bubbles blush and float hearts (look only)": {
+  "id": "💕 Gelembung yang kena merona dan muncul hati (tampilan saja)",
+  "th": "💕 ฟองที่โดนจะแก้มแดงและมีหัวใจลอย (แค่หน้าตา)",
+  "vi": "💕 Bong bóng trúng đòn ửng hồng và bay tim (chỉ ngoại hình)"
+ },
+ "💖 Potion": {
+  "id": "💖 Ramuan",
+  "th": "💖 ยา",
+  "vi": "💖 Thuốc"
+ },
+ "💖 Revive Potion": {
+  "id": "💖 Ramuan Hidup",
+  "th": "💖 ยาชุบชีวิต",
+  "vi": "💖 Thuốc hồi sinh"
+ },
+ "💖 Revive potion: a consumable you buy in the shop. Each use spends one and brings a popped bubble back with 1. Up to {0} per game (1 in random matches)": {
+  "id": "💖 Ramuan hidup: barang habis pakai dari toko. Tiap pakai menghabiskan satu dan mengembalikan gelembung pecah dengan 1. Maks {0} per laga (1 di laga acak)",
+  "th": "💖 ยาชุบชีวิต: ของใช้แล้วหมดที่ซื้อในร้านค้า ใช้ครั้งละ 1 ทำให้ฟองที่แตกกลับมาพร้อม 1 สูงสุด {0} ครั้งต่อเกม (จับคู่สุ่ม 1 ครั้ง)",
+  "vi": "💖 Thuốc hồi sinh: vật phẩm tiêu hao mua ở cửa hàng. Mỗi lần dùng 1 chai để đưa bong bóng đã vỡ trở lại với 1. Tối đa {0} lần mỗi trận (1 ở trận ngẫu nhiên)"
+ },
+ "💖 Revive potions · 🚀 x3 boosters · ✏️ rename tickets, bought with 💰 shop points or score": {
+  "id": "💖 Ramuan hidup · 🚀 booster x3 · ✏️ tiket ganti nama, dibeli dengan 💰 poin toko atau skor",
+  "th": "💖 ยาชุบชีวิต · 🚀 บูสเตอร์ x3 · ✏️ ตั๋วเปลี่ยนชื่อ ซื้อด้วย 💰 แต้มร้านค้าหรือคะแนน",
+  "vi": "💖 Thuốc hồi sinh · 🚀 booster x3 · ✏️ vé đổi tên, mua bằng 💰 điểm cửa hàng hoặc điểm hạng"
+ },
+ "💖 Revive {0} · {1} left": {
+  "id": "💖 Hidupkan {0} · sisa {1}",
+  "th": "💖 ชุบชีวิต {0} · เหลือ {1}",
+  "vi": "💖 Hồi sinh {0} · còn {1}"
+ },
+ "💝 gave you +{0}": {
+  "id": "💝 memberimu +{0}",
+  "th": "💝 ให้คุณ +{0}",
+  "vi": "💝 tặng bạn +{0}"
+ },
+ "💡 Warm up against the Easy AI, then try a Random Match when you're ready!": {
+  "id": "💡 Pemanasan lawan AI Mudah, lalu coba Laga Acak saat siap!",
+  "th": "💡 อุ่นเครื่องกับ AI ง่ายก่อน พร้อมแล้วค่อยลองจับคู่สุ่ม!",
+  "vi": "💡 Khởi động với AI Dễ, sẵn sàng rồi thử trận ngẫu nhiên!"
+ },
+ "💥 5 or more = POP! Lose both bubbles and you lose": {
+  "id": "💥 5 atau lebih = POP! Kedua gelembung habis berarti kalah",
+  "th": "💥 5 ขึ้นไป = ป๊อป! ฟองหมดทั้ง 2 คือแพ้",
+  "vi": "💥 Từ 5 trở lên = BỤP! Mất cả 2 bong bóng là thua"
+ },
+ "💥 Oops, they popped your bubble!\n👆 Pick your remaining bubble with 2": {
+  "id": "💥 Waduh, gelembungmu dipecahkan!\n👆 Pilih gelembungmu yang tersisa berisi 2",
+  "th": "💥 แย่แล้ว เขาทำฟองคุณแตก!\n👆 เลือกฟองที่เหลือของคุณที่มี 2",
+  "vi": "💥 Ôi, họ làm vỡ bong bóng của bạn!\n👆 Chọn bong bóng còn lại có 2"
+ },
+ "💥 POP!": {
+  "id": "💥 POP!",
+  "th": "💥 ป๊อป!",
+  "vi": "💥 BỤP!"
+ },
+ "💧 A splash of water when you split · water-drop fireworks when you win · no effect on winning": {
+  "id": "💧 Cipratan air saat belah · kembang api tetes air saat menang · tak memengaruhi menang",
+  "th": "💧 น้ำกระเซ็นเมื่อแยก · พลุหยดน้ำเมื่อชนะ · ไม่มีผลต่อการชนะ",
+  "vi": "💧 Té nước khi chia · pháo hoa giọt nước khi thắng · không ảnh hưởng thắng thua"
+ },
+ "💧 Hit bubbles get a splash of water (look only)": {
+  "id": "💧 Gelembung yang kena terciprat air (tampilan saja)",
+  "th": "💧 ฟองที่โดนจะมีน้ำกระเซ็น (แค่หน้าตา)",
+  "vi": "💧 Bong bóng trúng đòn bị té nước (chỉ ngoại hình)"
+ },
+ "💬 Send link": {
+  "id": "💬 Kirim link",
+  "th": "💬 ส่งลิงก์",
+  "vi": "💬 Gửi link"
+ },
+ "💮 Hit bubbles get a red check-in stamp (look only)": {
+  "id": "💮 Gelembung yang kena dapat cap absen merah (tampilan saja)",
+  "th": "💮 ฟองที่โดนจะถูกประทับตราเช็กอินสีแดง (แค่หน้าตา)",
+  "vi": "💮 Bong bóng trúng đòn được đóng dấu điểm danh đỏ (chỉ ngoại hình)"
+ },
+ "💰 +{0} this game from {1}": {
+  "id": "💰 +{0} di laga ini dari {1}",
+  "th": "💰 +{0} ในเกมนี้จาก {1}",
+  "vi": "💰 +{0} trận này từ {1}"
+ },
+ "💰 Each attack has a {0}% chance to give +1 shop point\n(max {1} a day · today {2}/{3}) · permanent": {
+  "id": "💰 Tiap serangan berpeluang {0}% memberi +1 poin toko\n(maks {1} sehari · hari ini {2}/{3}) · permanen",
+  "th": "💰 ทุกการโจมตีมีโอกาส {0}% ได้ +1 แต้มร้านค้า\n(สูงสุด {1} ต่อวัน · วันนี้ {2}/{3}) · ถาวร",
+  "vi": "💰 Mỗi đòn tấn công có {0}% cơ hội được +1 điểm cửa hàng\n(tối đa {1} mỗi ngày · hôm nay {2}/{3}) · vĩnh viễn"
+ },
+ "💰 Get points": {
+  "id": "💰 Isi poin",
+  "th": "💰 เติมแต้ม",
+  "vi": "💰 Nạp điểm"
+ },
+ "💰 Shop points are spent first, then your score (your rank can drop if your score does)": {
+  "id": "💰 Poin toko dipakai dulu, lalu skormu (pangkat bisa turun jika skor turun)",
+  "th": "💰 ใช้แต้มร้านค้าก่อน แล้วค่อยใช้คะแนน (ถ้าคะแนนลด ระดับอาจลดด้วย)",
+  "vi": "💰 Dùng điểm cửa hàng trước, rồi mới đến điểm hạng (điểm giảm thì hạng có thể tụt)"
+ },
+ "💰 Total this game +{0}": {
+  "id": "💰 Total laga ini +{0}",
+  "th": "💰 รวมเกมนี้ +{0}",
+  "vi": "💰 Tổng trận này +{0}"
+ },
+ "💰 shop points added — spend them in the shop": {
+  "id": "💰 poin toko ditambahkan — belanjakan di toko",
+  "th": "เพิ่ม 💰 แต้มร้านค้าแล้ว — ใช้ได้ในร้านค้า",
+  "vi": "Đã cộng 💰 điểm cửa hàng — dùng trong cửa hàng"
+ },
+ "📅 Daily check-in": {
+  "id": "📅 Absen harian",
+  "th": "📅 เช็กอินรายวัน",
+  "vi": "📅 Điểm danh hằng ngày"
+ },
+ "📅 The weekly ranking restarts at 0 every week! Monday 00:05 (KST) the TOP 100 get 💰 · #1 1000 · #2 700 · #3 500": {
+  "id": "📅 Peringkat mingguan mulai dari 0 tiap minggu! Senin 00:05 (KST) TOP 100 dapat 💰 · #1 1000 · #2 700 · #3 500",
+  "th": "📅 อันดับประจำสัปดาห์เริ่มจาก 0 ใหม่ทุกสัปดาห์! วันจันทร์ 00:05 (เวลาเกาหลี) TOP 100 ได้ 💰 · #1 1000 · #2 700 · #3 500",
+  "vi": "📅 Xếp hạng tuần bắt đầu lại từ 0 mỗi tuần! 00:05 thứ Hai (giờ Hàn) TOP 100 nhận 💰 · #1 1000 · #2 700 · #3 500"
+ },
+ "📅 This week ": {
+  "id": "📅 Minggu ini ",
+  "th": "📅 สัปดาห์นี้ ",
+  "vi": "📅 Tuần này "
+ },
+ "📅 Weekly": {
+  "id": "📅 Mingguan",
+  "th": "📅 รายสัปดาห์",
+  "vi": "📅 Tuần"
+ },
+ "📅 Weekly ranking": {
+  "id": "📅 Peringkat mingguan",
+  "th": "📅 อันดับประจำสัปดาห์",
+  "vi": "📅 Xếp hạng tuần"
+ },
+ "📈 Wins raise your score and your spot on the lobby 🏆 all-time leaderboard (updates every minute)": {
+  "id": "📈 Menang menaikkan skor dan posisimu di 🏆 peringkat sepanjang masa di lobi (diperbarui tiap menit)",
+  "th": "📈 ชนะแล้วคะแนนเพิ่ม อันดับใน 🏆 กระดานตลอดกาลในล็อบบี้ก็ขึ้น (อัปเดตทุกนาที)",
+  "vi": "📈 Thắng sẽ tăng điểm và thứ hạng trên 🏆 bảng mọi thời đại ở sảnh (cập nhật mỗi phút)"
+ },
+ "📍 My rank: #{0}": {
+  "id": "📍 Peringkatku: #{0}",
+  "th": "📍 อันดับของฉัน: #{0}",
+  "vi": "📍 Hạng của tôi: #{0}"
+ },
+ "📍 My rank: #{0} · {1}": {
+  "id": "📍 Peringkatku: #{0} · {1}",
+  "th": "📍 อันดับของฉัน: #{0} · {1}",
+  "vi": "📍 Hạng của tôi: #{0} · {1}"
+ },
+ "📍 No battles yet this week. Play one to get on the board!": {
+  "id": "📍 Belum ada laga minggu ini. Main satu untuk masuk papan!",
+  "th": "📍 สัปดาห์นี้ยังไม่ได้แข่ง เล่นสักตาเพื่อขึ้นกระดาน!",
+  "vi": "📍 Tuần này chưa đấu trận nào. Chơi một trận để lên bảng!"
+ },
+ "📖 How to play": {
+  "id": "📖 Cara bermain",
+  "th": "📖 วิธีเล่น",
+  "vi": "📖 Cách chơi"
+ },
+ "📖 See each character's details in the shop": {
+  "id": "📖 Lihat detail karakter di toko",
+  "th": "📖 ดูรายละเอียดตัวละครในร้านค้า",
+  "vi": "📖 Xem chi tiết nhân vật trong cửa hàng"
+ },
+ "📜 Check in while equipped for 💰 +{0} more (once a day) · permanent": {
+  "id": "📜 Absen saat dipakai dapat 💰 +{0} lagi (sekali sehari) · permanen",
+  "th": "📜 เช็กอินขณะใส่อยู่ ได้ 💰 +{0} เพิ่ม (วันละครั้ง) · ถาวร",
+  "vi": "📜 Điểm danh khi đang trang bị được thêm 💰 +{0} (mỗi ngày một lần) · vĩnh viễn"
+ },
+ "📜 Story": {
+  "id": "📜 Cerita",
+  "th": "📜 เรื่องราว",
+  "vi": "📜 Câu chuyện"
+ },
+ "📣 Share my win": {
+  "id": "📣 Pamerkan kemenangan",
+  "th": "📣 อวดชัยชนะ",
+  "vi": "📣 Khoe chiến thắng"
+ },
+ "📨 Friend request sent to {0}": {
+  "id": "📨 Permintaan teman terkirim ke {0}",
+  "th": "📨 ส่งคำขอเป็นเพื่อนถึง {0} แล้ว",
+  "vi": "📨 Đã gửi lời mời kết bạn tới {0}"
+ },
+ "📨 Friend requests": {
+  "id": "📨 Permintaan teman",
+  "th": "📨 คำขอเป็นเพื่อน",
+  "vi": "📨 Lời mời kết bạn"
+ },
+ "📺 All used today (more tomorrow!)": {
+  "id": "📺 Hari ini sudah habis (besok ada lagi!)",
+  "th": "📺 วันนี้ใช้ครบแล้ว (พรุ่งนี้มีอีก!)",
+  "vi": "📺 Hôm nay đã dùng hết (mai có thêm!)"
+ },
+ "📺 Checking your ad reward… points coming soon": {
+  "id": "📺 Memeriksa hadiah iklan… poin segera datang",
+  "th": "📺 กำลังตรวจรางวัลโฆษณา… แต้มจะมาเร็วๆ นี้",
+  "vi": "📺 Đang kiểm tra thưởng quảng cáo… điểm sắp tới"
+ },
+ "📺 Checking… your 💖 potion arrives soon": {
+  "id": "📺 Memeriksa… 💖 ramuan segera datang",
+  "th": "📺 กำลังตรวจสอบ… 💖 ยาจะมาเร็วๆ นี้",
+  "vi": "📺 Đang kiểm tra… 💖 thuốc sắp tới"
+ },
+ "📺 Watch ad for 1 ({0}/{1})": {
+  "id": "📺 Tonton iklan dapat 1 ({0}/{1})",
+  "th": "📺 ดูโฆษณารับ 1 ({0}/{1})",
+  "vi": "📺 Xem quảng cáo nhận 1 ({0}/{1})"
+ },
+ "📺 Watch an ad on the way out to get {0} pts back": {
+  "id": "📺 Tonton iklan saat keluar untuk dapat {0} poin kembali",
+  "th": "📺 ดูโฆษณาตอนออกเพื่อรับ {0} แต้มคืน",
+  "vi": "📺 Xem quảng cáo khi rời để lấy lại {0} điểm"
+ },
+ "🔄 Updates every minute · tap a name for their card": {
+  "id": "🔄 Diperbarui tiap menit · ketuk nama untuk lihat kartunya",
+  "th": "🔄 อัปเดตทุกนาที · แตะชื่อเพื่อดูการ์ด",
+  "vi": "🔄 Cập nhật mỗi phút · chạm tên để xem thẻ"
+ },
+ "🔒 Ad privacy settings": {
+  "id": "🔒 Pengaturan privasi iklan",
+  "th": "🔒 ตั้งค่าความเป็นส่วนตัวของโฆษณา",
+  "vi": "🔒 Cài đặt quyền riêng tư quảng cáo"
+ },
+ "🔒 Shop": {
+  "id": "🔒 Toko",
+  "th": "🔒 ร้านค้า",
+  "vi": "🔒 Cửa hàng"
+ },
+ "🔒 {0} pts to go": {
+  "id": "🔒 Kurang {0} poin",
+  "th": "🔒 อีก {0} แต้ม",
+  "vi": "🔒 Còn {0} điểm"
+ },
+ "🔔 Test notification sent": {
+  "id": "🔔 Notifikasi uji terkirim",
+  "th": "🔔 ส่งการแจ้งเตือนทดสอบแล้ว",
+  "vi": "🔔 Đã gửi thông báo thử"
+ },
+ "🔗 Copy invite link": {
+  "id": "🔗 Salin link undangan",
+  "th": "🔗 คัดลอกลิงก์เชิญ",
+  "vi": "🔗 Sao chép link mời"
+ },
+ "🔗 Copy link": {
+  "id": "🔗 Salin link",
+  "th": "🔗 คัดลอกลิงก์",
+  "vi": "🔗 Sao chép link"
+ },
+ "🔥 Hit bubbles catch fire and smoke (look only)": {
+  "id": "🔥 Gelembung yang kena terbakar dan berasap (tampilan saja)",
+  "th": "🔥 ฟองที่โดนจะติดไฟและมีควัน (แค่หน้าตา)",
+  "vi": "🔥 Bong bóng trúng đòn bốc cháy và bốc khói (chỉ ngoại hình)"
+ },
+ "🔥 Your Streak Hamster is on 5+ wins! Win = 💰+{0}": {
+  "id": "🔥 Hamster Beruntun-mu sudah 5+ menang! Menang = 💰+{0}",
+  "th": "🔥 แฮมสเตอร์ชนะรวดของคุณชนะ 5+ ครั้งแล้ว! ชนะ = 💰+{0}",
+  "vi": "🔥 Hamster chuỗi thắng của bạn đã thắng 5+ trận! Thắng = 💰+{0}"
+ },
+ "🔥 Your bunny is on 5+ wins! Win = 💰+{0}": {
+  "id": "🔥 Kelincimu sudah 5+ menang! Menang = 💰+{0}",
+  "th": "🔥 กระต่ายของคุณชนะ 5+ ครั้งแล้ว! ชนะ = 💰+{0}",
+  "vi": "🔥 Thỏ của bạn đã thắng 5+ trận! Thắng = 💰+{0}"
+ },
+ "🔥 Your rival's Streak Bunny is on a 5+ win streak!": {
+  "id": "🔥 Kelinci Beruntun lawan sedang 5+ menang beruntun!",
+  "th": "🔥 กระต่ายชนะรวดของคู่แข่งชนะติดกัน 5+ ครั้ง!",
+  "vi": "🔥 Thỏ chuỗi thắng của đối thủ đang thắng 5+ trận liền!"
+ },
+ "🔥 Your rival's Streak Hamster is on a 5+ win streak!": {
+  "id": "🔥 Hamster Beruntun lawan sedang 5+ menang beruntun!",
+  "th": "🔥 แฮมสเตอร์ชนะรวดของคู่แข่งชนะติดกัน 5+ ครั้ง!",
+  "vi": "🔥 Hamster chuỗi thắng của đối thủ đang thắng 5+ trận liền!"
+ },
+ "🗓 Freed on {0}": {
+  "id": "🗓 Merdeka pada {0}",
+  "th": "🗓 ได้อิสรภาพเมื่อ {0}",
+  "vi": "🗓 Độc lập ngày {0}"
+ },
+ "😤 Popped again, but it's fine! They only have one bubble of 4.\n👆 Pick your bubble with 1": {
+  "id": "😤 Pecah lagi, tapi tak apa! Lawan cuma punya satu gelembung berisi 4.\n👆 Pilih gelembungmu yang berisi 1",
+  "th": "😤 แตกอีกแล้ว แต่ไม่เป็นไร! เขาเหลือฟองเดียวที่มี 4\n👆 เลือกฟองของคุณที่มี 1",
+  "vi": "😤 Lại vỡ, nhưng không sao! Họ chỉ còn một bong bóng có 4.\n👆 Chọn bong bóng có 1 của bạn"
+ },
+ "😮 They attacked back! Your bubble grew to 1+3=4.\n👆 Pick your bubble with 4": {
+  "id": "😮 Lawan balas menyerang! Gelembungmu jadi 1+3=4.\n👆 Pilih gelembungmu yang berisi 4",
+  "th": "😮 เขาโจมตีกลับ! ฟองของคุณกลายเป็น 1+3=4\n👆 เลือกฟองของคุณที่มี 4",
+  "vi": "😮 Họ đánh trả! Bong bóng của bạn thành 1+3=4.\n👆 Chọn bong bóng có 4 của bạn"
+ },
+ "😱 Popped again! A 💖 revive potion brings it back with 1.\nPotions are consumables bought in the shop, used up when you drink one (this one is for practice!)\n👆 Tap the 💖 button below": {
+  "id": "😱 Pecah lagi! 💖 Ramuan hidup mengembalikannya dengan 1.\nRamuan dibeli di toko dan habis saat diminum (yang ini untuk latihan!)\n👆 Ketuk tombol 💖 di bawah",
+  "th": "😱 แตกอีกแล้ว! 💖 ยาชุบชีวิตทำให้กลับมาพร้อม 1\nยาเป็นของใช้แล้วหมดที่ซื้อในร้านค้า ดื่มแล้วหมด (ขวดนี้ไว้ฝึก!)\n👆 แตะปุ่ม 💖 ด้านล่าง",
+  "vi": "😱 Lại vỡ rồi! 💖 Thuốc hồi sinh đưa nó trở lại với 1.\nThuốc là vật phẩm tiêu hao mua ở cửa hàng, dùng là hết (chai này để tập!)\n👆 Nhấn nút 💖 bên dưới"
+ },
+ "🚀 3 × ×3 boosters + 💖 3 revive potions (once per account)": {
+  "id": "🚀 3 booster x3 + 💖 3 ramuan hidup (sekali per akun)",
+  "th": "🚀 บูสเตอร์ x3 จำนวน 3 อัน + 💖 ยาชุบชีวิต 3 ขวด (บัญชีละครั้ง)",
+  "vi": "🚀 3 booster x3 + 💖 3 thuốc hồi sinh (mỗi tài khoản một lần)"
+ },
+ "🚀 x3 Booster": {
+  "id": "🚀 Booster x3",
+  "th": "🚀 บูสเตอร์ x3",
+  "vi": "🚀 Booster x3"
+ },
+ "🚀 x3 booster applied!": {
+  "id": "🚀 Booster x3 dipakai!",
+  "th": "🚀 ใช้บูสเตอร์ x3 แล้ว!",
+  "vi": "🚀 Đã áp dụng booster x3!"
+ },
+ "🚩 4 in a row! One more win = 💰+{0}": {
+  "id": "🚩 4 beruntun! Menang sekali lagi = 💰+{0}",
+  "th": "🚩 ชนะรวด 4! ชนะอีก 1 = 💰+{0}",
+  "vi": "🚩 Thắng 4 liên tiếp! Thêm 1 trận = 💰+{0}"
+ },
+ "🚩 A \"Win\" flag gets planted on hit bubbles (look only)": {
+  "id": "🚩 Bendera \"Menang\" ditancap di gelembung yang kena (tampilan saja)",
+  "th": "🚩 ปักธง \"ชนะ\" บนฟองที่โดน (แค่หน้าตา)",
+  "vi": "🚩 Cắm cờ \"Thắng\" lên bong bóng trúng đòn (chỉ ngoại hình)"
+ },
+ "🚩 A Free Hamster enters!": {
+  "id": "🚩 Hamster Merdeka masuk!",
+  "th": "🚩 แฮมสเตอร์อิสระมาแล้ว!",
+  "vi": "🚩 Hamster Độc lập ra sân!"
+ },
+ "🚩 Free Hamster vs Free Hamster!": {
+  "id": "🚩 Hamster Merdeka vs Hamster Merdeka!",
+  "th": "🚩 แฮมสเตอร์อิสระ vs แฮมสเตอร์อิสระ!",
+  "vi": "🚩 Hamster Độc lập vs Hamster Độc lập!"
+ },
+ "🚩 Rainbow flag on bubbles you hit": {
+  "id": "🚩 Bendera pelangi di gelembung yang kamu serang",
+  "th": "🚩 ธงสายรุ้งบนฟองที่คุณโจมตี",
+  "vi": "🚩 Cờ cầu vồng trên bong bóng bạn đánh trúng"
+ },
+ "🚩 Report": {
+  "id": "🚩 Laporkan",
+  "th": "🚩 รายงาน",
+  "vi": "🚩 Báo cáo"
+ },
+ "🚩 Report received. We'll review it within 24 hours. Tap 🚫 Block to stop seeing this player": {
+  "id": "🚩 Laporan diterima. Akan ditinjau dalam 24 jam. Ketuk 🚫 Blokir agar tak bertemu pemain ini",
+  "th": "🚩 รับเรื่องรายงานแล้ว จะตรวจสอบภายใน 24 ชม. แตะ 🚫 บล็อก เพื่อไม่ให้เจอผู้เล่นนี้",
+  "vi": "🚩 Đã nhận báo cáo. Sẽ xem xét trong 24 giờ. Nhấn 🚫 Chặn để không gặp người này"
+ },
+ "🚩 Report {0}": {
+  "id": "🚩 Laporkan {0}",
+  "th": "🚩 รายงาน {0}",
+  "vi": "🚩 Báo cáo {0}"
+ },
+ "🚩 Report · 🚫 Block": {
+  "id": "🚩 Laporkan · 🚫 Blokir",
+  "th": "🚩 รายงาน · 🚫 บล็อก",
+  "vi": "🚩 Báo cáo · 🚫 Chặn"
+ },
+ "🚩 Win streaks pay 💰!\n· 3 wins +{0} · 5 wins +{1} · from 6, +{2} per win\n· A loss resets the streak (3 again = +{3} again)\n· Max {4} a day (today {5}/{6})\n· A ribbon per win with the Streak Hamster, golden at 5\n· Random, scored friend & AI matches · streak {7}": {
+  "id": "🚩 Menang beruntun dapat 💰!\n· 3 menang +{0} · 5 menang +{1} · mulai 6, +{2} per menang\n· Kalah mengulang beruntun (3 lagi = +{3} lagi)\n· Maks {4} sehari (hari ini {5}/{6})\n· Pita per menang dengan Hamster Beruntun, emas di 5\n· Laga acak, teman berpoin & AI · beruntun {7}",
+  "th": "🚩 ชนะติดต่อกันได้ 💰!\n· 3 ชนะ +{0} · 5 ชนะ +{1} · ตั้งแต่ 6 ได้ +{2} ต่อการชนะ\n· แพ้แล้วนับใหม่ (ครบ 3 อีกครั้ง = +{3} อีก)\n· สูงสุด {4} ต่อวัน (วันนี้ {5}/{6})\n· ได้ริบบิ้นทุกครั้งที่ชนะด้วยแฮมสเตอร์ชนะรวด เป็นสีทองที่ 5\n· จับคู่สุ่ม แข่งเพื่อนแบบนับแต้ม และ AI · ชนะรวด {7}",
+  "vi": "🚩 Thắng liên tiếp có 💰!\n· 3 trận +{0} · 5 trận +{1} · từ 6, +{2} mỗi trận\n· Thua là chuỗi về 0 (đủ 3 lại = +{3} lại)\n· Tối đa {4} mỗi ngày (hôm nay {5}/{6})\n· Mỗi trận thắng với Hamster chuỗi thắng được 1 ruy băng, vàng ở trận 5\n· Trận ngẫu nhiên, bạn bè tính điểm & AI · chuỗi {7}"
+ },
+ "🚩 Win streaks pay 💰!\n· 3 wins +{0} · 5 wins +{1} · from 6, +{2} per win\n· A loss resets the streak (3 again = +{3} again)\n· Max {4} a day (today {5}/{6})\n· A ribbon per win with the rabbit, golden at 5\n· Random, scored friend & AI matches · streak {7}": {
+  "id": "🚩 Menang beruntun dapat 💰!\n· 3 menang +{0} · 5 menang +{1} · mulai 6, +{2} per menang\n· Kalah mengulang beruntun (3 lagi = +{3} lagi)\n· Maks {4} sehari (hari ini {5}/{6})\n· Pita per menang dengan kelinci, emas di 5\n· Laga acak, teman berpoin & AI · beruntun {7}",
+  "th": "🚩 ชนะติดต่อกันได้ 💰!\n· 3 ชนะ +{0} · 5 ชนะ +{1} · ตั้งแต่ 6 ได้ +{2} ต่อการชนะ\n· แพ้แล้วนับใหม่ (ครบ 3 อีกครั้ง = +{3} อีก)\n· สูงสุด {4} ต่อวัน (วันนี้ {5}/{6})\n· ได้ริบบิ้นทุกครั้งที่ชนะด้วยกระต่าย เป็นสีทองที่ 5\n· จับคู่สุ่ม แข่งเพื่อนแบบนับแต้ม และ AI · ชนะรวด {7}",
+  "vi": "🚩 Thắng liên tiếp có 💰!\n· 3 trận +{0} · 5 trận +{1} · từ 6, +{2} mỗi trận\n· Thua là chuỗi về 0 (đủ 3 lại = +{3} lại)\n· Tối đa {4} mỗi ngày (hôm nay {5}/{6})\n· Mỗi trận thắng với thỏ được 1 ruy băng, vàng ở trận 5\n· Trận ngẫu nhiên, bạn bè tính điểm & AI · chuỗi {7}"
+ },
+ "🚩 You've met a Free Hamster!": {
+  "id": "🚩 Kamu bertemu Hamster Merdeka!",
+  "th": "🚩 คุณเจอแฮมสเตอร์อิสระ!",
+  "vi": "🚩 Bạn gặp một Hamster Độc lập!"
+ },
+ "🚩 {0} in a row! 3 wins = 💰+{1}": {
+  "id": "🚩 {0} beruntun! 3 menang = 💰+{1}",
+  "th": "🚩 ชนะรวด {0}! ชนะ 3 = 💰+{1}",
+  "vi": "🚩 Thắng {0} liên tiếp! 3 trận = 💰+{1}"
+ },
+ "🚩 {0} in a row! Today's streak rewards are maxed (💰{1})": {
+  "id": "🚩 {0} beruntun! Hadiah beruntun hari ini sudah maksimal (💰{1})",
+  "th": "🚩 ชนะรวด {0}! รางวัลชนะรวดวันนี้เต็มแล้ว (💰{1})",
+  "vi": "🚩 Thắng {0} liên tiếp! Thưởng chuỗi hôm nay đã đầy (💰{1})"
+ },
+ "🚩 {0}-win streak reward 💰+{1}!": {
+  "id": "🚩 Hadiah {0} menang beruntun 💰+{1}!",
+  "th": "🚩 รางวัลชนะรวด {0} ครั้ง 💰+{1}!",
+  "vi": "🚩 Thưởng chuỗi {0} trận thắng 💰+{1}!"
+ },
+ "🚫 Block": {
+  "id": "🚫 Blokir",
+  "th": "🚫 บล็อก",
+  "vi": "🚫 Chặn"
+ },
+ "🚫 Blocked player": {
+  "id": "🚫 Pemain diblokir",
+  "th": "🚫 ผู้เล่นที่บล็อก",
+  "vi": "🚫 Người chơi đã chặn"
+ },
+ "🚫 Blocked players": {
+  "id": "🚫 Pemain diblokir",
+  "th": "🚫 ผู้เล่นที่บล็อก",
+  "vi": "🚫 Người chơi đã chặn"
+ },
+ "🚫 Blocked {0}. You won't be matched or receive requests from them (unblock in Friends)": {
+  "id": "🚫 {0} diblokir. Kamu tak akan dipasangkan atau menerima permintaan darinya (buka blokir di Teman)",
+  "th": "🚫 บล็อก {0} แล้ว จะไม่ถูกจับคู่หรือได้รับคำขอจากเขา (ปลดบล็อกได้ที่เพื่อน)",
+  "vi": "🚫 Đã chặn {0}. Sẽ không ghép trận hay nhận lời mời từ họ (bỏ chặn trong Bạn bè)"
+ },
+ "🚫 Remove ads": {
+  "id": "🚫 Hapus iklan",
+  "th": "🚫 ลบโฆษณา",
+  "vi": "🚫 Gỡ quảng cáo"
+ },
+ "🛒 Go to shop": {
+  "id": "🛒 Ke toko",
+  "th": "🛒 ไปร้านค้า",
+  "vi": "🛒 Tới cửa hàng"
+ },
+ "🛒 Shop": {
+  "id": "🛒 Toko",
+  "th": "🛒 ร้านค้า",
+  "vi": "🛒 Cửa hàng"
+ },
+ "🛠 Updated {0} (score {1} · 💰 {2} · 💖 {3})": {
+  "id": "🛠 {0} diperbarui (skor {1} · 💰 {2} · 💖 {3})",
+  "th": "🛠 อัปเดต {0} แล้ว (คะแนน {1} · 💰 {2} · 💖 {3})",
+  "vi": "🛠 Đã cập nhật {0} (điểm {1} · 💰 {2} · 💖 {3})"
+ },
+ "🟢 Challenge online players to a 1:1 · Win +{0} · Lose -{1} ({2} scored games per person per day)": {
+  "id": "🟢 Tantang pemain online 1:1 · Menang +{0} · Kalah -{1} ({2} laga berpoin per orang per hari)",
+  "th": "🟢 ท้าผู้เล่นออนไลน์แบบ 1:1 · ชนะ +{0} · แพ้ -{1} (นับแต้ม {2} เกมต่อคนต่อวัน)",
+  "vi": "🟢 Thách đấu 1:1 người đang online · Thắng +{0} · Thua -{1} ({2} trận tính điểm mỗi người mỗi ngày)"
+ },
+ "🟢 {0} online": {
+  "id": "🟢 {0} online",
+  "th": "🟢 ออนไลน์ {0} คน",
+  "vi": "🟢 {0} đang online"
+ },
+ "🤔 Their turn now! They attack you too…": {
+  "id": "🤔 Giliran lawan! Dia juga menyerangmu…",
+  "th": "🤔 ตาเขาแล้ว! เขาก็โจมตีคุณเหมือนกัน…",
+  "vi": "🤔 Đến lượt họ! Họ cũng tấn công bạn…"
+ },
+ "🤖 AI": {
+  "id": "🤖 AI",
+  "th": "🤖 AI",
+  "vi": "🤖 AI"
+ },
+ "🤖 AI Battle": {
+  "id": "🤖 Laga AI",
+  "th": "🤖 แข่งกับ AI",
+  "vi": "🤖 Đấu với AI"
+ },
+ "🤖 AI Battle: pick {0} and play anytime! Sign in to earn points too": {
+  "id": "🤖 Laga AI: pilih {0} dan main kapan saja! Masuk untuk dapat poin juga",
+  "th": "🤖 แข่งกับ AI: เลือก {0} แล้วเล่นได้ทุกเมื่อ! เข้าสู่ระบบเพื่อรับแต้มด้วย",
+  "vi": "🤖 Đấu AI: chọn {0} và chơi bất cứ lúc nào! Đăng nhập để nhận điểm nữa"
+ },
+ "🤖 AI and 👫 friend battles don't use boosters or animals, so you won't lose any!": {
+  "id": "🤖 Laga AI dan 👫 tanding teman tidak memakai booster atau hewan, jadi tak ada yang hilang!",
+  "th": "🤖 แข่ง AI และ 👫 แข่งกับเพื่อนไม่ใช้บูสเตอร์หรือสัตว์ เลยไม่เสียอะไร!",
+  "vi": "🤖 Đấu AI và 👫 đấu bạn bè không dùng booster hay thú, nên bạn không mất gì!"
+ },
+ "🤖 AI battle": {
+  "id": "🤖 Laga AI",
+  "th": "🤖 แข่งกับ AI",
+  "vi": "🤖 Đấu AI"
+ },
+ "🤖 Practice with AI": {
+  "id": "🤖 Latihan dengan AI",
+  "th": "🤖 ฝึกกับ AI",
+  "vi": "🤖 Luyện với AI"
+ },
+ "🤝 Friendly match (you've played today's {0} scored games with this friend)": {
+  "id": "🤝 Laga persahabatan (sudah {0} laga berpoin dengan teman ini hari ini)",
+  "th": "🤝 แมตช์มิตรภาพ (วันนี้เล่นนับแต้มกับเพื่อนคนนี้ครบ {0} เกมแล้ว)",
+  "vi": "🤝 Trận giao hữu (hôm nay đã đủ {0} trận tính điểm với bạn này)"
+ },
+ "🦄 A Diamond-only Unicorn Hamster appears!": {
+  "id": "🦄 Hamster Unicorn khusus Berlian muncul!",
+  "th": "🦄 แฮมสเตอร์ยูนิคอร์นเฉพาะระดับเพชรปรากฏ!",
+  "vi": "🦄 Hamster Kỳ lân chỉ dành cho Kim cương xuất hiện!"
+ },
+ "🦄 A Diamond-only Unicorn appears!": {
+  "id": "🦄 Unicorn khusus Berlian muncul!",
+  "th": "🦄 ยูนิคอร์นเฉพาะระดับเพชรปรากฏ!",
+  "vi": "🦄 Kỳ lân chỉ dành cho Kim cương xuất hiện!"
+ },
+ "🦄 Rainbow blessing 💰+{0}!": {
+  "id": "🦄 Berkah pelangi 💰+{0}!",
+  "th": "🦄 พรสายรุ้ง 💰+{0}!",
+  "vi": "🦄 Phước lành cầu vồng 💰+{0}!"
+ },
+ "🦄 The Unicorn Hamster isn't for sale. Reach Diamond rank to get it free!": {
+  "id": "🦄 Hamster Unicorn tidak dijual. Capai pangkat Berlian untuk dapat gratis!",
+  "th": "🦄 แฮมสเตอร์ยูนิคอร์นไม่ขาย ถึงระดับเพชรแล้วได้ฟรี!",
+  "vi": "🦄 Hamster Kỳ lân không bán. Lên hạng Kim cương để nhận miễn phí!"
+ },
+ "🧧 Hit bubbles get a red 福 stamp! (look only)": {
+  "id": "🧧 Gelembung yang kena dapat cap 福 merah! (tampilan saja)",
+  "th": "🧧 ฟองที่โดนจะถูกประทับตรา 福 สีแดง! (แค่หน้าตา)",
+  "vi": "🧧 Bong bóng trúng đòn được đóng dấu 福 đỏ! (chỉ ngoại hình)"
+ }
+}

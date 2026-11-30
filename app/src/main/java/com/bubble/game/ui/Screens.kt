@@ -1411,6 +1411,8 @@ private fun GameScreenBody(vm: AppViewModel) {
     var landAt by remember { mutableLongStateOf(0L) }
     val centers = remember { mutableStateMapOf<String, androidx.compose.ui.geometry.Offset>() }
     var layerOrigin by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
+    // 방울 원 반지름(px) — 맞는 효과를 방울 크기에 맞춤
+    val radii = remember { mutableStateMapOf<String, Float>() }
     val shake = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     var firedShot by remember { mutableStateOf(live.lastShot?.id) }
@@ -1438,6 +1440,7 @@ private fun GameScreenBody(vm: AppViewModel) {
             from = a - layerOrigin, to = b - layerOrigin,
             side = side, skin = if (side == pre.mySide) pre.mySkin else pre.opponentSkin,
             power = power, attack = toOpp, boom = !split && targetCount + power >= GameLogic.EXPLODE_AT, split = split,
+            toRadius = radii["$targetSide$to"] ?: 0f, toIndex = to,
         )
         landAt = System.currentTimeMillis() + SHOT_FLY_MS
         com.bubble.game.audio.Music.sfx(
@@ -1582,6 +1585,7 @@ private fun GameScreenBody(vm: AppViewModel) {
                         onClick = if (target) ({ shoot(sel!!, true, i) }) else null,
                         modifier = Modifier.onGloballyPositioned { c ->
                             centers["$opp$i"] = c.positionInRoot() + androidx.compose.ui.geometry.Offset(c.size.width / 2f, c.size.height / 2f)
+                            radii["$opp$i"] = minOf(c.size.width, c.size.height) / 2f * 0.92f
                         },
                     )
                 }
@@ -1615,6 +1619,7 @@ private fun GameScreenBody(vm: AppViewModel) {
                         explodeKey = g.explosion?.takeIf { it.side == me && it.index == i }?.id,
                         modifier = Modifier.onGloballyPositioned { c ->
                             centers["$me$i"] = c.positionInRoot() + androidx.compose.ui.geometry.Offset(c.size.width / 2f, c.size.height / 2f)
+                            radii["$me$i"] = minOf(c.size.width, c.size.height) / 2f * 0.92f
                         },
                         onClick = when {
                             boostTarget -> ({ shoot(sel!!, false, i) })
@@ -1734,6 +1739,12 @@ zh = "💖 复活${GameLogic.setName(reviveTarget ?: 0)} · 剩 ${g.board.revive
                 }
             },
             onDone = { s -> shots.remove(s) },
+            target = { s ->
+                val targetSide = if (s.attack) s.side.opponent else s.side
+                val i = s.toIndex
+                if (i < 0) null
+                else centers["$targetSide$i"]?.let { (it - layerOrigin) to (radii["$targetSide$i"] ?: s.toRadius) }
+            },
         )
         marks.forEach { m -> androidx.compose.runtime.key(m.key) { HitMarkFx(m) { marks.remove(it) } } }
         // 🎓 튜토리얼 손가락 안내

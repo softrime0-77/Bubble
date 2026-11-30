@@ -353,6 +353,10 @@ data class FlyingShot(
     val boom: Boolean,
     /** 분할: 가위로 싹둑 자른 절반이 옆 방울로 날아감 */
     val split: Boolean = false,
+    /** 맞을 방울의 반지름(px). 0이면 날아가는 방울 크기로 대신함 */
+    val toRadius: Float = 0f,
+    /** 맞을 방울 번호 (-1이면 [to] 고정) */
+    val toIndex: Int = -1,
 )
 
 const val SHOT_FLY_MS = 520L
@@ -360,16 +364,26 @@ private const val SHOT_IMPACT_MS = 750
 
 /** 날아가는 방울들. [onImpact]는 부딪히는 순간, [onDone]은 효과가 끝났을 때. */
 @Composable
-fun ShotLayer(shots: List<FlyingShot>, onImpact: (FlyingShot) -> Unit, onDone: (FlyingShot) -> Unit) {
+fun ShotLayer(
+    shots: List<FlyingShot>,
+    onImpact: (FlyingShot) -> Unit,
+    onDone: (FlyingShot) -> Unit,
+    /** 맞을 방울의 지금 자리 · 반지름. 날아가는 동안 화면 배치가 바뀌어도 방울 한가운데에 맞게 */
+    target: (FlyingShot) -> Pair<Offset, Float>? = { null },
+) {
     Box(Modifier.fillMaxSize()) {
         shots.forEach { s ->
-            androidx.compose.runtime.key(s.key) { ShotFx(s, onImpact, onDone) }
+            androidx.compose.runtime.key(s.key) { ShotFx(s, target, onImpact, onDone) }
         }
     }
 }
 
 @Composable
-private fun ShotFx(s: FlyingShot, onImpact: (FlyingShot) -> Unit, onDone: (FlyingShot) -> Unit) {
+private fun ShotFx(s0: FlyingShot, target: (FlyingShot) -> Pair<Offset, Float>?, onImpact: (FlyingShot) -> Unit, onDone: (FlyingShot) -> Unit) {
+    // 맞을 방울의 지금 자리로 맞춤 (차례 안내 글이 바뀌며 방울 줄이 움직여도 어긋나지 않게)
+    val live = target(s0)
+    val s = if (live != null) s0.copy(to = live.first, toRadius = live.second) else s0
+    val latest by androidx.compose.runtime.rememberUpdatedState(s)
     val theme = remember(s.side, s.skin) { fxTheme(s.side, s.skin) }
     val fly = remember { Animatable(0f) }
     val hit = remember { Animatable(0f) }
@@ -378,9 +392,9 @@ private fun ShotFx(s: FlyingShot, onImpact: (FlyingShot) -> Unit, onDone: (Flyin
     LaunchedEffect(Unit) {
         // 살짝 뒤로 당겼다가 쓩 날아감
         fly.animateTo(1f, tween(SHOT_FLY_MS.toInt(), easing = CubicBezierEasing(0.45f, -0.25f, 0.75f, 1f)))
-        onImpact(s)
+        onImpact(latest)
         hit.animateTo(1f, tween(SHOT_IMPACT_MS, easing = FastOutSlowInEasing))
-        onDone(s)
+        onDone(s0)
     }
     val d = s.to - s.from
     val len = sqrt(d.x * d.x + d.y * d.y).coerceAtLeast(1f)
@@ -470,7 +484,10 @@ private fun ShotFx(s: FlyingShot, onImpact: (FlyingShot) -> Unit, onDone: (Flyin
                 drawCircle(Color.White.copy(alpha = 0.9f), orbPx * 0.12f, head + Offset(-orbPx * 0.28f, -orbPx * 0.3f))
             }
         } else {
-            burst(s.to, orbPx * (1.5f + s.power * 0.08f) * (if (s.boom) 1.2f else 1f), hit.value, theme, ps, rays = if (s.boom) 18 else 12)
+            // 맞은 방울 크기에 맞춘 터짐: 고리가 방울 안쪽에서 시작해 테두리를 지나 살짝 밖까지 퍼짐
+            val br = if (s.toRadius > 0f) s.toRadius * (if (s.boom) 1.05f else 0.9f)
+            else orbPx * (1.5f + s.power * 0.08f) * (if (s.boom) 1.2f else 1f)
+            burst(s.to, br, hit.value, theme, ps, rays = if (s.boom) 18 else 12)
         }
     }
     // ✂️ 가위가 휙 지나감

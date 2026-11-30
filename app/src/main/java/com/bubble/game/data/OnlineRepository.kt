@@ -175,6 +175,8 @@ data class Social(
     val incoming: List<SocialPlayer> = emptyList(),
     val outgoing: Set<String> = emptySet(),
     val recent: List<RecentGame> = emptyList(),
+    /** 🚫 내가 차단한 사람들 (차단 해제용) */
+    val blocked: List<SocialPlayer> = emptyList(),
     val max: Int = OnlineRepository.MAX_FRIENDS,
     /** 🎁 친구 선물 점수 (하루 한 번, 친구에게 적립) */
     val giftPoints: Int = OnlineRepository.GIFT_POINTS,
@@ -470,6 +472,7 @@ class OnlineRepository(context: Context) {
             incoming = (r["incoming"] as? List<*>).players(),
             outgoing = (r["outgoing"] as? List<*>).orEmpty().filterIsInstance<String>().toSet(),
             recent = recent,
+            blocked = (r["blocked"] as? List<*>).players(),
             max = (r["max"] as? Number)?.toInt() ?: MAX_FRIENDS,
             giftPoints = (r["giftPoints"] as? Number)?.toInt() ?: GIFT_POINTS,
             pendingGifts = (r["pendingGifts"] as? List<*>).orEmpty().mapNotNull { m ->
@@ -498,6 +501,20 @@ class OnlineRepository(context: Context) {
 
     suspend fun removeFriend(uid: String) {
         call("removeFriend", mapOf("uid" to uid))
+    }
+
+    /** 🚩 신고 (reason: name · cheat · abuse · other — 서버 social.ts REPORT_REASONS) */
+    suspend fun reportPlayer(uid: String, reason: String, gameId: String? = null) {
+        call("reportPlayer", mapOf("uid" to uid, "reason" to reason, "gameId" to gameId))
+    }
+
+    /** 🚫 차단: 친구·요청이 끊기고, 서로 요청을 못 보내고, 랜덤 매칭에서 만나지 않음 */
+    suspend fun blockPlayer(uid: String) {
+        call("blockPlayer", mapOf("uid" to uid))
+    }
+
+    suspend fun unblockPlayer(uid: String) {
+        call("unblockPlayer", mapOf("uid" to uid))
     }
 
     /** 닉네임(정확히)으로 찾기 */

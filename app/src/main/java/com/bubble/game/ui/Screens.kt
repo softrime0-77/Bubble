@@ -376,7 +376,21 @@ private fun LobbyScreen(vm: AppViewModel) {
     }
     var tutorialAsked by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var cardOf by remember { mutableStateOf<RankedPlayer?>(null) }
-    cardOf?.let { c -> PlayerCardDialog(c, me = c.uid == ui.profile?.uid) { cardOf = null } }
+    cardOf?.let { c ->
+        val mine = c.uid == ui.profile?.uid
+        PlayerCardDialog(
+            c, me = mine,
+            actions = {
+                // 🚩 신고 · 🚫 차단 (내 카드에는 없음)
+                if (!mine) PlayerActionsMenu(
+                    vm, c.uid, c.name,
+                    label = com.bubble.game.i18n.tr("🚩 신고 · 🚫 차단", "🚩 Report · 🚫 Block", zh = "🚩 举报 · 🚫 屏蔽", es = "🚩 Denunciar · 🚫 Bloquear",
+                        fr = "🚩 Signaler · 🚫 Bloquer", de = "🚩 Melden · 🚫 Blockieren", pt = "🚩 Denunciar · 🚫 Bloquear", ru = "🚩 Жалоба · 🚫 Блок", ja = "🚩 通報 · 🚫 ブロック"),
+                    onBlocked = { cardOf = null },
+                )
+            },
+        ) { cardOf = null }
+    }
 
     Column(
         Modifier
@@ -958,7 +972,7 @@ private fun LastWeekPodium(top: List<com.bubble.game.data.RankRow>, myUid: Strin
                     if (r != null) {
                         Text(listOf("🥇", "🥈", "🥉")[i], fontSize = if (i == 0) 30.sp else 24.sp)
                         Text(
-                            (if (r.land) "🌈 " else "") + r.name + if (r.uid == myUid) tr(" (나)", " (me)", zh = " (我)", ja = " (自分)") else "",
+                            (if (r.land) "🌈 " else "") + Blocked.shown(r.uid, r.name) + if (r.uid == myUid) tr(" (나)", " (me)", zh = " (我)", ja = " (自分)") else "",
                             fontWeight = FontWeight.Black, fontSize = if (i == 0) 14.sp else 13.sp, color = Ui.text,
                             maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
                         )

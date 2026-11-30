@@ -97,7 +97,7 @@ private fun PersonRow(
         Text(Country.flag(p.country), fontSize = 15.sp)
         Spacer(Modifier.width(6.dp))
         Column(Modifier.weight(1f)) {
-            Text(p.name, fontWeight = FontWeight.Bold, color = Ui.text, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 14.sp)
+            Text(Blocked.shown(p.uid, p.name), fontWeight = FontWeight.Bold, color = Ui.text, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 14.sp)
             Text(
                 listOfNotNull(sub, p.score?.let { "$it" + tr("점", " pts", zh = "分", ja = "点") }, onlineText(p.online)).joinToString(" · "),
                 fontSize = 11.sp, color = if (sub != null) subColor else Ui.text.copy(alpha = 0.6f), maxLines = 1,
@@ -167,12 +167,14 @@ fun SocialCard(vm: AppViewModel, ui: LobbyUi) {
                         sub = if (g.won) tr("🏆 승", "🏆 Won", zh = "🏆 胜", es = "🏆 Ganó", ja = "🏆 勝ち") else tr("💔 패", "💔 Lost", zh = "💔 负", es = "💔 Perdió", ja = "💔 負け"),
                         subColor = if (g.won) Ui.accent else Ui.danger,
                     ) {
-                        if (!g.gone && !p.friend) {
+                        val blocked = p.uid in Blocked.ids
+                        if (!g.gone && !p.friend && !blocked) {
                             val requested = p.requested || p.uid in social.outgoing
                             Pill(if (requested) tr("요청됨", "Sent", zh = "已申请", es = "Enviada", ja = "申請済み") else tr("+친구", "+Friend", zh = "+好友", es = "+Amigo", ja = "+友だち"),
                                 enabled = !requested && !ui.socialBusy, color = Ui.primary) { vm.addFriend(p) }
                         }
-                        Pill(battleLabel(), enabled = p.online && !g.gone) { vm.challenge(p) }
+                        if (!blocked) Pill(battleLabel(), enabled = p.online && !g.gone) { vm.challenge(p) }
+                        if (!g.gone) PlayerActionsMenu(vm, p.uid, p.name, gameId = g.gameId.ifBlank { null })
                     }
                 }
             }
@@ -261,6 +263,7 @@ private fun FriendsDialog(vm: AppViewModel, ui: LobbyUi, onDismiss: () -> Unit) 
                                 p.requested -> Pill(tr("요청됨", "Sent", zh = "已申请", es = "Enviada", ja = "申請済み"), enabled = false) {}
                                 else -> Pill(tr("+친구", "+Friend", zh = "+好友", es = "+Amigo", ja = "+友だち"), enabled = !ui.socialBusy, color = Ui.primary) { vm.addFriend(p) }
                             }
+                            PlayerActionsMenu(vm, p.uid, p.name)
                         }
                     }
                 }
@@ -273,6 +276,7 @@ private fun FriendsDialog(vm: AppViewModel, ui: LobbyUi, onDismiss: () -> Unit) 
                         PersonRow(p) {
                             Pill(tr("수락", "Accept", zh = "接受", es = "Aceptar", ja = "承認"), enabled = !ui.socialBusy, color = online) { vm.respondFriend(p, true) }
                             Pill(tr("거절", "Decline", zh = "拒绝", es = "Rechazar", ja = "拒否"), enabled = !ui.socialBusy, color = offline) { vm.respondFriend(p, false) }
+                            PlayerActionsMenu(vm, p.uid, p.name)
                         }
                     }
                 }
@@ -317,10 +321,23 @@ private fun FriendsDialog(vm: AppViewModel, ui: LobbyUi, onDismiss: () -> Unit) 
                     ) {
                         Pill(if (p.giftedToday) "🎁 ✓" else "🎁 +$pts", enabled = !p.giftedToday && !ui.socialBusy, color = Color(0xFFE59A1A)) { vm.giftFriend(p) }
                         Pill(battleLabel(), enabled = p.online) { onDismiss(); vm.challenge(p) }
-                        Text(
-                            "⋯", fontSize = 18.sp, color = Ui.text.copy(alpha = 0.6f),
-                            modifier = Modifier.clickable { removing = p }.padding(horizontal = 6.dp),
+                        PlayerActionsMenu(
+                            vm, p.uid, p.name,
+                            extra = listOf(ExtraAction(tr("친구 끊기", "Remove friend", zh = "删除好友", es = "Eliminar amigo", ja = "友だち解除")) { removing = p }),
                         )
+                    }
+                }
+                // 🚫 차단한 사람 (해제 가능)
+                val blockedList = social?.blocked.orEmpty()
+                if (blockedList.isNotEmpty()) {
+                    Spacer(Modifier.height(12.dp))
+                    Text(Blocked.blockedName() + tr(" 목록", "s", zh = "", es = "s", ja = ""), fontWeight = FontWeight.Bold, color = Ui.text)
+                    blockedList.forEach { p ->
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                            Text(p.name, fontWeight = FontWeight.Bold, color = Ui.text.copy(alpha = 0.7f), maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                            Pill(tr("차단 해제", "Unblock", zh = "解除屏蔽", es = "Desbloquear", fr = "Débloquer", de = "Aufheben", pt = "Desbloquear", ru = "Разблокировать", ja = "解除"),
+                                enabled = !ui.socialBusy, color = offline) { vm.unblockPlayer(p.uid) }
+                        }
                     }
                 }
                 Spacer(Modifier.height(10.dp))

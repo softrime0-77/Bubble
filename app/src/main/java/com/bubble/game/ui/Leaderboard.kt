@@ -165,7 +165,7 @@ fun RankingRow(p: RankedPlayer, me: Boolean, onClick: () -> Unit) {
                 )
             }
             Text(Country.flag(p.country), fontSize = if (first) 18.sp else 16.sp, modifier = Modifier.width(26.dp))
-            val name = (if (p.land) "🌈 " else "") + p.name + if (me) tr(" (나)", " (me)", zh = " (我)", hi = " (मैं)", es = " (yo)", fr = " (moi)", ar = " (أنا)", de = " (ich)", pt = " (eu)", ru = " (я)", ja = " (自分)") else ""
+            val name = (if (p.land) "🌈 " else "") + Blocked.shown(p.uid, p.name) + if (me) tr(" (나)", " (me)", zh = " (我)", hi = " (मैं)", es = " (yo)", fr = " (moi)", ar = " (أنا)", de = " (ich)", pt = " (eu)", ru = " (я)", ja = " (自分)") else ""
             if (first) {
                 // 금빛 그라데이션 글자가 흐르듯 움직임
                 val x = goldShift * 600f
@@ -381,7 +381,7 @@ private fun DrawScope.twinkleStar(c: Offset, r: Float, color: Color) {
 
 /** 랭킹 줄을 누르면 뜨는 작은 카드: 캐릭터 · 전체 닉네임 · 나라 · 계급 · 점수 · 전적. 순위가 높을수록 화려하게. */
 @Composable
-fun PlayerCardDialog(p: RankedPlayer, me: Boolean, onDismiss: () -> Unit) {
+fun PlayerCardDialog(p: RankedPlayer, me: Boolean, actions: @Composable () -> Unit = {}, onDismiss: () -> Unit) {
     val level = rankFxLevel(p.position)
     val tc = tierColor(p.position)
     val t = rememberInfiniteTransition(label = "card")
@@ -422,7 +422,7 @@ fun PlayerCardDialog(p: RankedPlayer, me: Boolean, onDismiss: () -> Unit) {
             Canvas(Modifier.fillMaxSize().alpha(shown)) {
                 cardBackdrop(fx, p.position, stars, motes, confetti)
             }
-            CardBody(p, me, fx, Modifier.scale(0.6f + 0.4f * pop.value).alpha(shown), onDismiss)
+            CardBody(p, me, fx, Modifier.scale(0.6f + 0.4f * pop.value).alpha(shown), actions, onDismiss)
         }
     }
 }
@@ -522,7 +522,7 @@ private fun DrawScope.cardBackdrop(
 }
 
 @Composable
-private fun CardBody(p: RankedPlayer, me: Boolean, fx: FxCard, modifier: Modifier, onDismiss: () -> Unit) {
+private fun CardBody(p: RankedPlayer, me: Boolean, fx: FxCard, modifier: Modifier, actions: @Composable () -> Unit, onDismiss: () -> Unit) {
     val level = fx.level
     val bg = when (p.position) {
         1 -> listOf(Color(0xFFFFFDF0), Color(0xFFFFEDB0), Color(0xFFFFD970))
@@ -576,7 +576,7 @@ private fun CardBody(p: RankedPlayer, me: Boolean, fx: FxCard, modifier: Modifie
             CardCritter(p, me, fx)
             Spacer(Modifier.height(6.dp))
             // 닉네임 전체 (잘리지 않게 줄바꿈)
-            val name = (if (p.land) "🌈 " else "") + p.name + if (me) tr(" (나)", " (me)", zh = " (我)", es = " (yo)", fr = " (moi)", de = " (ich)", pt = " (eu)", ru = " (я)", ja = " (自分)") else ""
+            val name = (if (p.land) "🌈 " else "") + Blocked.shown(p.uid, p.name) + if (me) tr(" (나)", " (me)", zh = " (我)", es = " (yo)", fr = " (moi)", de = " (ich)", pt = " (eu)", ru = " (я)", ja = " (自分)") else ""
             if (p.position == 1) {
                 val x = fx.shine * 400f
                 Text(
@@ -627,7 +627,9 @@ private fun CardBody(p: RankedPlayer, me: Boolean, fx: FxCard, modifier: Modifie
                     fontSize = 14.sp, color = Ui.text.copy(alpha = 0.7f),
                 )
             }
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(8.dp))
+            actions()
+            Spacer(Modifier.height(6.dp))
             Box(
                 Modifier
                     .fillMaxWidth()

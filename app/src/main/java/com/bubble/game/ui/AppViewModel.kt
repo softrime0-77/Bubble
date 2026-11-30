@@ -851,7 +851,7 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
         if (_lobby.value.profile == null && uid == null) return
         if (socialJob?.isActive == true) return
         socialJob = viewModelScope.launch {
-            runCatching { repo.social() }.onSuccess { s -> _lobby.update { it.copy(social = s) } }
+            runCatching { repo.social() }.onSuccess { s -> Blocked.set(s); _lobby.update { it.copy(social = s) } }
         }
     }
 
@@ -863,7 +863,7 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
             try {
                 val r = block()
                 done?.invoke(r)?.let { msg -> _lobby.update { it.copy(info = msg) } }
-                runCatching { repo.social() }.onSuccess { s -> _lobby.update { it.copy(social = s) } }
+                runCatching { repo.social() }.onSuccess { s -> Blocked.set(s); _lobby.update { it.copy(social = s) } }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -888,6 +888,42 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
     }) { repo.friendRespond(p.uid, accept); null }
 
     fun removeFriend(p: SocialPlayer) = socialAction { repo.removeFriend(p.uid); null }
+
+    /** 🚩 신고 (App Store·Play 사용자 생성 콘텐츠 정책: 닉네임) */
+    fun reportPlayer(uid: String, reason: ReportReason, gameId: String? = null) {
+        viewModelScope.launch {
+            val msg = try {
+                repo.reportPlayer(uid, reason.id, gameId)
+                tr("🚩 신고가 접수됐어요. 운영자가 24시간 안에 확인할게요. 이 사람을 차단하려면 🚫 차단을 눌러 주세요",
+                    "🚩 Report received. We'll review it within 24 hours. Tap 🚫 Block to stop seeing this player",
+                    zh = "🚩 举报已提交，我们会在 24 小时内处理。要屏蔽此玩家请点 🚫 屏蔽", es = "🚩 Denuncia recibida. La revisaremos en 24 horas",
+                    fr = "🚩 Signalement reçu. Nous le traiterons sous 24 h", de = "🚩 Meldung erhalten. Wir prüfen sie innerhalb von 24 Stunden",
+                    pt = "🚩 Denúncia recebida. Vamos analisar em até 24 horas", ru = "🚩 Жалоба получена. Мы рассмотрим её в течение 24 часов",
+                    ja = "🚩 通報を受け付けました。24時間以内に確認します")
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                e.message
+            }
+            _lobby.update { it.copy(info = msg) }
+        }
+    }
+
+    /** 🚫 차단 */
+    fun blockPlayer(uid: String, name: String) = socialAction({
+        tr("🚫 ${name}님을 차단했어요. 서로 만나거나 요청을 보낼 수 없어요 (친구 창에서 해제)",
+            "🚫 Blocked $name. You won't be matched or receive requests from them (unblock in Friends)",
+            zh = "🚫 已屏蔽 $name。你们不会再匹配或收到请求（可在好友中解除）", es = "🚫 Bloqueaste a $name. No os emparejaremos (desbloquea en Amigos)",
+            fr = "🚫 $name est bloqué. Vous ne serez plus mis en relation (débloquer dans Amis)",
+            de = "🚫 $name blockiert. Ihr werdet nicht mehr zusammen gematcht (in Freunde aufheben)",
+            pt = "🚫 $name bloqueado. Vocês não serão pareados (desbloqueie em Amigos)",
+            ru = "🚫 $name заблокирован. Вас больше не сведут в матче (разблокировать в «Друзья»)",
+            ja = "🚫 ${name}さんをブロックしました。マッチングや申請は届きません（友だち画面で解除）")
+    }) { repo.blockPlayer(uid); null }
+
+    fun unblockPlayer(uid: String) = socialAction({
+        tr("차단을 해제했어요", "Unblocked", zh = "已解除屏蔽", es = "Desbloqueado", fr = "Débloqué", de = "Blockierung aufgehoben", pt = "Desbloqueado", ru = "Разблокировано", ja = "ブロックを解除しました")
+    }) { repo.unblockPlayer(uid); null }
 
     /** 🎁 친구 한 명에게 점수 선물 (하루 한 번, 친구 점수 +3 · 내 점수는 그대로) */
     fun giftFriend(p: SocialPlayer) = socialAction({

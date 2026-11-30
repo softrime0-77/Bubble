@@ -116,6 +116,10 @@ Jump into a random match and face an anonymous player 1:1. It's quick to learn, 
 - 홍보 영상: `promo/promo.mp4` (24초, 1080×1920) → YouTube에 공개/일부 공개로 올려 URL 입력
 - 다시 만들기: `./gradlew testDebugUnitTest --tests '*StoreAssetsTest' --tests '*ScreenshotTest'` (환경변수 `STORE_ASSET_DIR`, `SCREENSHOT_DIR`)
 
+## App Store 이미지 (`docs/store/`)
+- `iphone_63_ko/1_*.png` ~ `8_*.png` — iPhone 6.3인치(Dynamic Island 중형) 스크린샷 1206×2622 · `tools/appstore/shots.py`
+- `appstore_header/header_5244x2950.png`, `header_3840x1646.png` — 제품 페이지 헤더 · `tools/appstore/header.py`
+
 ## 개인정보처리방침 · 이용약관 URL
 https://softrime0-77.github.io/Bubble/privacy.html
 https://softrime0-77.github.io/Bubble/terms.html

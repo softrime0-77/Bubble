@@ -20,8 +20,8 @@ import { CHECKIN_COINS, CHECKIN_POTION_DAY, MISSIONS, completesAll, dailyMission
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { getMessaging } from "firebase-admin/messaging";
 import { cleanLang, pushMessage, pushPlan } from "./push";
-import { dayKey, friendDeltas, isRated, pairKey, roomJoinable, roomTtl, FRIEND_ROOM_TTL_MS } from "./friend";
-import { cleanDays, giftTargets, GIFT_POINTS, canChallenge, CHALLENGE_TTL_MS, cleanMap, cleanRecent, incomingOverflow, isOnline, isUid, MAX_FRIENDS, ONLINE_WINDOW_MS, pushRecent, blockedEither, blockedOverflow, cleanReason } from "./social";
+import { dayKey, friendDeltas, isRated, notEntered, pairKey, roomJoinable, roomTtl, shouldAbort, someoneMissing, FRIEND_ROOM_TTL_MS } from "./friend";
+import { cleanDays, cleanPendingGifts, pendingTotal, giftTargets, GIFT_POINTS, canChallenge, CHALLENGE_TTL_MS, cleanMap, cleanRecent, incomingOverflow, isOnline, isUid, MAX_FRIENDS, ONLINE_WINDOW_MS, pushRecent, blockedEither, blockedOverflow, cleanReason } from "./social";
 import { applyMove, Board, decodeMove, encodeMove, isLegal, MAX_SPLITS, opponent, Side, winner } from "./game";
 
 initializeApp();
@@ -119,6 +119,10 @@ interface Game {
   hamStreak?: number;
   moveNo: number;
   turnStartedAt: number;
+  createdAt?: number;
+  /** 친구 대전: 각자 게임에 들어왔는지 (false면 아직 안 들어옴 → 그 사람 시계는 안 감) */
+  catIn?: boolean;
+  hamIn?: boolean;
 }
 
 function sideOf(g: Game, uid: string): Side | null {
@@ -178,6 +182,18 @@ function winRewards(winner: DocumentSnapshot, skin: string | null | undefined) {
   const user: Record<string, unknown> = { ...r.user, ...u.user };
   if (coins > 0) user.coins = FieldValue.increment(coins);
   return { user, rabbitCoins: r.coins, rabbitStreak: r.streak, unicornCoins: u.coins };
+}
+
+/**
+ * 친구 대전에서 한 사람이 끝내 안 들어왔을 때: 아무도 이기거나 지지 않고 취소 (점수 변화 없음).
+ * 점수 걸린 판이었으면 오늘의 판 수(하루 5판)도 돌려줌.
+ */
+function abortFriendGame(tx: Transaction, gameRef: DocumentReference, game: Game) {
+  tx.update(gameRef, { status: "finished", winner: null, reason: "abort", catDelta: 0, hamDelta: 0 });
+  if (game.rated) {
+    const day = dayKey(game.createdAt ?? game.turnStartedAt);
+    tx.set(db.collection("friendPairs").doc(`${pairKey(game.catUid, game.hamUid)}_${day}`), { rated: FieldValue.increment(-1) }, { merge: true });
+  }
 }
 
 /**
@@ -344,6 +360,8 @@ function boostSpend(winner: DocumentSnapshot, used: boolean): Record<string, unk
 
 /** 지금 차례인 사람이 제한 시간을 넘겼는지 (서버 시계 기준) */
 function isLate(game: Game): boolean {
+  // 친구 대전에서 아직 들어오지 않은 사람은 시간 초과로 지지 않음 (대신 FRIEND_ENTER_MS 뒤 대전 취소)
+  if (notEntered(game, game.turn)) return false;
   const limit = (game.turn === "CAT" ? game.catTurnMs : game.hamTurnMs) ?? TURN_LIMIT_MS;
   return Date.now() - game.turnStartedAt > limit + TIMEOUT_GRACE_MS;
 }
@@ -728,6 +746,11 @@ export const forfeit = onCall(async (req) => {
   await db.runTransaction(async (tx) => {
     const { ref, game, side } = await loadGame(tx, gameId, uid);
     if (game.status !== "playing") return;
+    // 친구가 아직 안 들어왔는데 나가면 기권이 아니라 취소 (점수 변화 없음)
+    if (someoneMissing(game)) {
+      abortFriendGame(tx, ref, game);
+      return;
+    }
     const players = await readPlayers(tx, game);
     finishGame(tx, ref, game, opponent(side), "forfeit", players);
   });
@@ -741,6 +764,11 @@ export const claimTimeout = onCall(async (req) => {
   const won = await db.runTransaction(async (tx) => {
     const { ref, game, side } = await loadGame(tx, gameId, uid);
     if (game.status !== "playing") return false;
+    // 친구 대전에서 한 사람이 끝내 안 들어옴 → 승패 없이 취소
+    if (shouldAbort(game, Date.now())) {
+      abortFriendGame(tx, ref, game);
+      return false;
+    }
     // 온라인: 상대 차례가 시간 초과면 내가 승리 / AI 대전: 내 차례가 시간 초과면 AI 승리
     const lateSide = game.vsAi ? side : opponent(side);
     if (game.turn !== lateSide || !isLate(game)) return false;
@@ -1391,7 +1419,21 @@ export const pollFriendRoom = onCall(async (req) => {
   return db.runTransaction(async (tx) => {
     const r = await tx.get(ref);
     if (!r.exists || r.get("host") !== uid) return { gameId: null, expired: true };
-    if (r.get("status") === "matched") return { gameId: r.get("gameId") as string, expired: false };
+    if (r.get("status") === "matched") {
+      const gameId = r.get("gameId") as string;
+      // 방장이 게임 번호를 받은 순간 = 게임에 들어옴. 방장 차례였으면 지금부터 시간을 잼
+      const gameRef = db.collection("games").doc(gameId);
+      const g = await tx.get(gameRef);
+      const game = g.data() as Game | undefined;
+      const hostSide = game ? sideOf(game, uid) : null;
+      if (game && hostSide && game.status === "playing" && notEntered(game, hostSide)) {
+        tx.update(gameRef, {
+          [hostSide === "CAT" ? "catIn" : "hamIn"]: true,
+          ...(game.turn === hostSide ? { turnStartedAt: Date.now() } : {}),
+        });
+      }
+      return { gameId, expired: false };
+    }
     // 대전 요청을 상대가 거절함
     if (r.get("status") === "declined") {
       tx.delete(ref);
@@ -1491,6 +1533,9 @@ export const joinFriendRoom = onCall(async (req) => {
       moveNo: 0,
       turnStartedAt: now,
       createdAt: now,
+      // 들어온 사람(나)은 바로 시작, 방장은 다음 확인 신호 때 들어온 것으로 표시
+      catIn: iAmCat,
+      hamIn: !iAmCat,
     });
     if (rated) tx.set(pairRef, { rated: FieldValue.increment(1), at: now }, { merge: true });
     if (myCountry && myProfile.get("country") !== myCountry) tx.update(myProfile.ref, { country: myCountry });
@@ -1569,11 +1614,34 @@ export const getSocial = onCall({ invoker: "public" }, async (req) => {
   const blockedList = Object.keys(blocked)
     .sort((a, b) => blocked[b] - blocked[a])
     .map((id) => ({ uid: id, name: cards.get(id)?.name ?? "Player", score: null, country: null, online: false }));
-  return { friends: friendList, incoming: incomingList, outgoing: Object.keys(outgoing), recent: recentList, blocked: blockedList, max: MAX_FRIENDS, giftPoints: GIFT_POINTS };
+  const pending = cleanPendingGifts(s.get("pendingGifts"));
+  const pendingGifts = Object.entries(pending)
+    .sort(([, a], [, b]) => b.at - a.at)
+    .map(([id, g]) => ({ uid: id, name: cards.get(id)?.name ?? g.name, points: g.points }));
+  return { friends: friendList, incoming: incomingList, outgoing: Object.keys(outgoing), recent: recentList, blocked: blockedList, max: MAX_FRIENDS, giftPoints: GIFT_POINTS, pendingGifts };
 });
 
 /**
- * 🎁 친구에게 점수 선물: 친구 한 명당 하루(한국 시간) 한 번, 친구 점수 +10 (내 점수는 그대로).
+ * 🎁 친구가 준 선물 받기: 쌓여 있는 선물 점수를 모두 내 점수에 더하고 비움.
+ * 돌려주는 값: 받은 점수 합계 · 준 친구 수
+ */
+export const claimGifts = onCall({ invoker: "public" }, async (req) => {
+  const uid = requireUser(req);
+  return db.runTransaction(async (tx) => {
+    const userRef = db.collection("users").doc(uid);
+    const [s, u] = await Promise.all([tx.get(socialRef(uid)), tx.get(userRef)]);
+    const pending = cleanPendingGifts(s.get("pendingGifts"));
+    const total = pendingTotal(pending);
+    const count = Object.keys(pending).length;
+    if (count === 0 || !u.exists) return { points: 0, count: 0 };
+    tx.update(userRef, { score: FieldValue.increment(total) });
+    tx.set(socialRef(uid), { pendingGifts: FieldValue.delete() }, { merge: true });
+    return { points: total, count };
+  });
+});
+
+/**
+ * 🎁 친구에게 점수 선물: 친구 한 명당 하루(한국 시간) 한 번, 친구에게 +10을 받을 선물로 쌓음 (친구가 받기를 누르면 점수에 들어감 · 내 점수는 그대로).
  * uid를 주면 그 친구만, all: true면 오늘 아직 안 준 친구 모두에게. 돌려주는 값: 선물한 친구 수
  */
 export const giftFriend = onCall({ invoker: "public" }, async (req) => {
@@ -1592,9 +1660,14 @@ export const giftFriend = onCall({ invoker: "public" }, async (req) => {
     }
     const users = await Promise.all(targets.map((t) => tx.get(db.collection("users").doc(t))));
     const alive = users.filter((u) => u.exists);
+    // 바로 점수에 넣지 않고 받을 선물로 쌓아 둠 → 친구가 앱에서 '받기'를 눌러야 점수가 오름 (claimGifts)
+    const myName = typeof meUser.get("name") === "string" ? meUser.get("name") as string : "Player";
+    const now = Date.now();
     for (const u of alive) {
-      tx.update(u.ref, { score: FieldValue.increment(GIFT_POINTS) });
-      tx.set(socialRef(u.id), { gotDay: { [uid]: today } }, { merge: true });
+      tx.set(socialRef(u.id), {
+        gotDay: { [uid]: today },
+        pendingGifts: { [uid]: { name: myName, points: FieldValue.increment(GIFT_POINTS), at: now } },
+      }, { merge: true });
     }
     tx.set(socialRef(uid), { gaveDay: Object.fromEntries(alive.map((u) => [u.id, today])) }, { merge: true });
     // 🎯 일일 미션 "친구 3명에게 선물하기" 진행도 (선물한 친구 수만큼)
@@ -2103,11 +2176,13 @@ export const testWeeklyPush = onCall({ invoker: "public" }, async (req) => {
 
 // ======================= 🎁 스타터팩 =======================
 
-/** 🎁 스타터팩: ×3 부스터 개수 (앱 STARTER_BOOSTS와 같게) */
+/** 🎁 스타터팩: ×3 부스터 개수 */
 const STARTER_BOOSTS = 3;
+/** 🎁 스타터팩: 💖 부활물약 개수 */
+const STARTER_POTIONS = 3;
 
 /**
- * 🎁 스타터팩 받기: ×3 부스터 3개 무료 (켜 둔 상태로). 구글 계정(이메일)당 딱 한 번.
+ * 🎁 스타터팩 받기: ×3 부스터 3개 (켜 둔 상태로) + 💖 부활물약 3개 무료. 구글 계정(이메일)당 딱 한 번.
  * 탈퇴 후 재가입해도 다시 못 받게 starterPacks/{이메일 해시}로 기록 (서버 전용).
  */
 export const claimStarterPack = onCall({ invoker: "public" }, async (req) => {
@@ -2123,10 +2198,13 @@ export const claimStarterPack = onCall({ invoker: "public" }, async (req) => {
     if (u.get("starterPack") === true || mark.exists) {
       // 이미 받은 계정 (탈퇴 후 재가입 등): 버튼이 다시 안 뜨게 표시만 (오류를 던지면 이 기록도 안 남아서 돌려줌)
       if (u.get("starterPack") !== true) tx.update(ref, { starterPack: true });
-      return { boosts: 0, already: true };
+      return { boosts: 0, potions: 0, already: true };
     }
     tx.set(markRef, { at: Date.now() });
-    tx.update(ref, { starterPack: true, boosts: FieldValue.increment(STARTER_BOOSTS), boostOn: true });
-    return { boosts: STARTER_BOOSTS };
+    tx.update(ref, {
+      starterPack: true, boosts: FieldValue.increment(STARTER_BOOSTS), boostOn: true,
+      potions: FieldValue.increment(STARTER_POTIONS),
+    });
+    return { boosts: STARTER_BOOSTS, potions: STARTER_POTIONS };
   });
 });

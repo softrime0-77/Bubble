@@ -184,6 +184,10 @@ data class LobbyUi(
     val pushOn: Boolean = false,
     /** 👥 친구 · 받은 친구 요청 · 최근 대전 5판 (null이면 아직 못 불러옴) */
     val social: Social? = null,
+    /** 🎁 친구 선물 팝업을 띄울지 (설정에서 켜고 끔) */
+    val giftPopupOn: Boolean = true,
+    /** 이번 접속에서 선물 팝업을 이미 닫았는지 (닫으면 다음 접속 때 다시 뜸) */
+    val giftPopupClosed: Boolean = false,
     /** 친구 찾기 결과 (null이면 아직 안 찾음) */
     val search: List<SocialPlayer>? = null,
     val socialBusy: Boolean = false,
@@ -230,6 +234,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // ---------- 📜 프롤로그 (처음 실행할 때 한 번, 로비에서 다시 보기) ----------
 
     private val prefs = app.getSharedPreferences("bubble_prefs", android.content.Context.MODE_PRIVATE)
+    init {
+        _lobby.update { it.copy(giftPopupOn = prefs.getBoolean("giftPopupOn", true)) }
+    }
+
     private val _prologue = MutableStateFlow(!prefs.getBoolean("prologueSeen", false))
     val prologue: StateFlow<Boolean> = _prologue.asStateFlow()
 
@@ -887,6 +895,23 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
             zh = "🎁 已送给 ${p.name} ${OnlineRepository.GIFT_POINTS} 分！", es = "🎁 ¡Regalaste ${OnlineRepository.GIFT_POINTS} pts a ${p.name}!", ja = "🎁 ${p.name}さんに${OnlineRepository.GIFT_POINTS}点をプレゼントしました！")
     }) { repo.giftFriend(p.uid); null }
 
+    /** 🎁 친구들이 준 선물 모두 받기 (팝업 · 친구 목록의 받기 버튼) */
+    fun claimGifts() = socialAction({ n ->
+        val pts = n?.toIntOrNull() ?: 0
+        _lobby.update { it.copy(giftPopupClosed = true) }
+        if (pts <= 0) null
+        else tr("🎁 친구 선물 ${pts}점을 받았어요!", "🎁 You got $pts pts from friends!", zh = "🎁 收到好友礼物 $pts 分！", es = "🎁 ¡Recibiste $pts pts de tus amigos!", ja = "🎁 友だちから${pts}点を受け取りました！")
+    }) { repo.claimGifts().toString() }
+
+    /** 선물 팝업 닫기 (선물은 그대로 남아 친구 목록에서 받을 수 있음) */
+    fun closeGiftPopup() = _lobby.update { it.copy(giftPopupClosed = true) }
+
+    /** 🎁 선물 팝업 켜기/끄기 (이 기기에 저장) */
+    fun setGiftPopup(on: Boolean) {
+        prefs.edit().putBoolean("giftPopupOn", on).apply()
+        _lobby.update { it.copy(giftPopupOn = on) }
+    }
+
     /** 🎁 오늘 아직 안 준 친구 모두에게 선물 */
     fun giftAllFriends() = socialAction({ n ->
         val c = n?.toIntOrNull() ?: 0
@@ -1189,29 +1214,29 @@ zh = "无法连接服务器，本局为不计分练习", hi = "सर्वर �
 
     fun dismissCheckin() = _lobby.update { it.copy(checkin = null) }
 
-    /** 🎁 스타터팩 받기 (×3 부스터 3개, 구글 계정당 한 번) */
+    /** 🎁 스타터팩 받기 (×3 부스터 3개 + 💖 부활물약 3개, 구글 계정당 한 번) */
     fun claimStarterPack() {
         if (_lobby.value.shopBusy) return
         _lobby.update { it.copy(shopBusy = true, error = null, info = null) }
         viewModelScope.launch {
             try {
-                val n = repo.claimStarterPack()
+                val (n, p) = repo.claimStarterPack()
                 if (n > 0) com.bubble.game.audio.Music.sfx(com.bubble.game.audio.Music.Sfx.BUY)
                 _lobby.update {
                     it.copy(
                         shopBusy = false,
                         info = if (n > 0) tr(
-                            "🎁 스타터팩 도착! 🚀 ×3 부스터 ${n}개가 켜졌어요. 랜덤 매칭에서 이기면 점수 3배!",
-                            "🎁 Starter pack! 🚀 $n ×3 boosters are on. Win a random match for triple points!",
-                            zh = "🎁 新手礼包到啦！🚀 ×3 加成 ${n} 个已开启，随机匹配获胜得 3 倍分数！",
-                            hi = "🎁 स्टार्टर पैक! 🚀 $n ×3 बूस्टर चालू। रैंडम मैच जीतो, तिगुने अंक!",
-                            es = "🎁 ¡Pack de inicio! 🚀 $n potenciadores ×3 activados. ¡Gana una partida aleatoria y triplica los puntos!",
-                            fr = "🎁 Pack de départ ! 🚀 $n boosts ×3 activés. Gagne un match aléatoire pour tripler tes points !",
-                            ar = "🎁 حزمة البداية! 🚀 تم تفعيل $n معززات ×3. اربح مباراة عشوائية لتحصل على 3 أضعاف النقاط!",
-                            de = "🎁 Starterpaket! 🚀 $n ×3-Booster aktiv. Gewinne ein Zufallsduell für dreifache Punkte!",
-                            pt = "🎁 Pacote inicial! 🚀 $n boosters ×3 ativados. Vença uma partida aleatória e triplique os pontos!",
-                            ru = "🎁 Стартовый набор! 🚀 $n бустеров ×3 включены. Победа в случайном бою — тройные очки!",
-                            ja = "🎁 スターターパック到着！🚀 ×3ブースター${n}個がオン。ランダムマッチで勝つと点数3倍！",
+                            "🎁 스타터팩 도착! 🚀 ×3 부스터 ${n}개가 켜졌고 💖 부활물약 ${p}개도 받았어요. 랜덤 매칭에서 이기면 점수 3배!",
+                            "🎁 Starter pack! 🚀 $n ×3 boosters are on, plus 💖 $p revive potions. Win a random match for triple points!",
+                            zh = "🎁 新手礼包到啦！🚀 ×3 加成 ${n} 个已开启，还有 💖 复活药水 ${p} 瓶。随机匹配获胜得 3 倍分数！",
+                            hi = "🎁 स्टार्टर पैक! 🚀 $n ×3 बूस्टर चालू, साथ में 💖 $p रिवाइव पोशन। रैंडम मैच जीतो, तिगुने अंक!",
+                            es = "🎁 ¡Pack de inicio! 🚀 $n potenciadores ×3 activados y 💖 $p pociones de revivir. ¡Gana una partida aleatoria y triplica los puntos!",
+                            fr = "🎁 Pack de départ ! 🚀 $n boosts ×3 activés et 💖 $p potions de résurrection. Gagne un match aléatoire pour tripler tes points !",
+                            ar = "🎁 حزمة البداية! 🚀 تم تفعيل $n معززات ×3 مع 💖 $p جرعات إحياء. اربح مباراة عشوائية لتحصل على 3 أضعاف النقاط!",
+                            de = "🎁 Starterpaket! 🚀 $n ×3-Booster aktiv, dazu 💖 $p Wiederbelebungstränke. Gewinne ein Zufallsduell für dreifache Punkte!",
+                            pt = "🎁 Pacote inicial! 🚀 $n boosters ×3 ativados e 💖 $p poções de reviver. Vença uma partida aleatória e triplique os pontos!",
+                            ru = "🎁 Стартовый набор! 🚀 $n бустеров ×3 включены, плюс 💖 $p зелья оживления. Победа в случайном бою — тройные очки!",
+                            ja = "🎁 スターターパック到着！🚀 ×3ブースター${n}個がオン、💖 復活薬${p}個も入りました。ランダムマッチで勝つと点数3倍！",
                         ) else tr("🎁 이 계정은 이미 스타터팩을 받았어요", "🎁 This account already got its starter pack",
                             zh = "🎁 此账号已领取过新手礼包", es = "🎁 Esta cuenta ya recibió su pack de inicio", ja = "🎁 このアカウントはスターターパックを受け取り済みです"),
                     )

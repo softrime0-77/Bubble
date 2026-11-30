@@ -308,6 +308,15 @@ fun BubbleApp(vm: AppViewModel) {
                 }
             }
         }
+        // 🎁 친구가 준 선물: 여러 명이 줬어도 팝업은 하나 (설정에서 끄면 친구 목록에서만 받기)
+        val gifts = lobby.social?.pendingGifts.orEmpty()
+        val prologueOn by vm.prologue.collectAsState()
+        if (screen == Screen.Lobby && lobby.giftPopupOn && !lobby.giftPopupClosed && gifts.isNotEmpty() &&
+            lobby.challenges.none { it.expiresAt > System.currentTimeMillis() } &&
+            lobby.welcome == null && !lobby.landEnding && !prologueOn && lobby.rankUpScore == null
+        ) {
+            GiftPopup(gifts, busy = lobby.socialBusy, onClaim = vm::claimGifts, onClose = vm::closeGiftPopup, onTurnOff = { vm.setGiftPopup(false) })
+        }
         val rankUp = lobby.rankUpScore
         if (rankUp != null && screen == Screen.Lobby) RankUpCelebration(rankUp, onDismiss = vm::dismissRankUp)
         lobby.rankDown?.let { (from, score) ->
@@ -1748,6 +1757,9 @@ zh = "💖 复活${GameLogic.setName(reviveTarget ?: 0)} · 剩 ${g.board.revive
             val rewarded = vm.lobby.collectAsState().value.profile?.tutorialDone == true
             val canShop = vm.lobby.collectAsState().value.profile != null
             if (showDone) TutorialDone(alreadyRewarded = rewarded, canShop = canShop, onClaim = { toShop -> vm.finishTutorial(true, toShop) })
+        } else if (g.finished && g.reason == "abort") {
+            // 친구가 끝내 안 들어와 승패 없이 취소된 판
+            AbortOverlay(onLobby = { vm.leaveGame() })
         } else if (g.finished && g.winner != null) {
             val activity = LocalContext.current as Activity
             val rewardedReady by AdManager.rewardedReady.collectAsState()
@@ -2007,6 +2019,39 @@ zh = "📺 离开时看个广告，可拿回 ${rewardOffer} 分", hi = "📺 ब
                         colors = ButtonDefaults.buttonColors(containerColor = Ui.primary),
                     ) { Text(tr("로비로", "Lobby", zh = "大厅", hi = "लॉबी", es = "Sala", fr = "Accueil", ar = "الردهة", de = "Lobby", pt = "Lobby", ru = "Лобби", ja = "ロビー")) }
                 }
+            }
+        }
+    }
+}
+
+/** 친구 대전에서 한 사람이 끝내 안 들어와 승패 없이 취소된 판 */
+@Composable
+private fun AbortOverlay(onLobby: () -> Unit) {
+    Box(Modifier.fillMaxSize().background(Color(0x88302040)), contentAlignment = Alignment.Center) {
+        Card(
+            shape = RoundedCornerShape(32.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.White),
+            modifier = Modifier.padding(32.dp),
+        ) {
+            Column(Modifier.padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    tr("대전 취소", "Battle cancelled", zh = "对战已取消", es = "Batalla cancelada", fr = "Duel annulé", de = "Duell abgebrochen", pt = "Batalha cancelada", ru = "Бой отменён", ja = "対戦キャンセル"),
+                    fontSize = 28.sp, fontWeight = FontWeight.Black, color = Ui.text,
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    tr("상대가 들어오지 않아 대전을 취소했어요. 점수는 그대로예요", "Your opponent never joined, so the battle was cancelled. No points changed",
+                        zh = "对手没有进入，对战已取消，分数不变", es = "Tu rival no entró, así que se canceló. Sin cambios de puntos",
+                        fr = "Ton adversaire n’est pas venu, le duel est annulé. Aucun point changé", de = "Dein Gegner kam nicht, das Duell wurde abgebrochen. Keine Punkte verändert",
+                        pt = "Seu rival não entrou, a batalha foi cancelada. Pontos sem mudança", ru = "Соперник не зашёл, бой отменён. Очки не изменились",
+                        ja = "相手が入ってこなかったので対戦をキャンセルしました。点数は変わりません"),
+                    color = Ui.text.copy(alpha = 0.7f), textAlign = TextAlign.Center,
+                )
+                Spacer(Modifier.height(16.dp))
+                Button(
+                    onClick = onLobby, shape = RoundedCornerShape(18.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Ui.primary),
+                ) { Text(tr("로비로", "Lobby", zh = "大厅", hi = "लॉबी", es = "Sala", fr = "Accueil", ar = "الردهة", de = "Lobby", pt = "Lobby", ru = "Лобби", ja = "ロビー")) }
             }
         }
     }
@@ -2955,7 +3000,7 @@ private fun LanguageMenu() {
 }
 
 /** 친구 초대 카드: 내 추천 코드 공유 + 친구 코드 입력. */
-/** 로비: 🎁 스타터팩 (×3 부스터 3개, 구글 계정당 한 번). 받으면 사라짐 */
+/** 로비: 🎁 스타터팩 (×3 부스터 3개 + 💖 부활물약 3개, 구글 계정당 한 번). 받으면 사라짐 */
 @Composable
 private fun StarterPackCard(vm: AppViewModel, busy: Boolean) {
     val t = rememberInfiniteTransition(label = "starter")
@@ -2980,12 +3025,12 @@ private fun StarterPackCard(vm: AppViewModel, busy: Boolean) {
                     fontWeight = FontWeight.Black, fontSize = 17.sp, color = Ui.text,
                 )
                 Text(
-                    tr("🚀 ×3 부스터 3개 · 랜덤 매칭에서 이기면 점수 3배 (계정당 한 번)", "🚀 3 × ×3 boosters · triple points on random-match wins (once per account)",
-                        zh = "🚀 ×3 加成 3 个 · 随机匹配获胜得 3 倍分（每个账号一次）", hi = "🚀 3 ×3 बूस्टर · रैंडम मैच जीत पर तिगुने अंक (एक खाते में एक बार)",
-                        es = "🚀 3 potenciadores ×3 · puntos triples al ganar partidas aleatorias (una vez por cuenta)", fr = "🚀 3 boosts ×3 · points triplés en match aléatoire (une fois par compte)",
-                        ar = "🚀 3 معززات ×3 · نقاط مضاعفة 3 مرات عند الفوز بالمباريات العشوائية (مرة لكل حساب)", de = "🚀 3 ×3-Booster · dreifache Punkte bei Zufallssiegen (einmal pro Konto)",
-                        pt = "🚀 3 boosters ×3 · pontos triplos ao vencer partidas aleatórias (uma vez por conta)", ru = "🚀 3 бустера ×3 · тройные очки за победы в случайных боях (один раз на аккаунт)",
-                        ja = "🚀 ×3ブースター3個 · ランダムマッチの勝利で点数3倍（アカウントごとに1回）"),
+                    tr("🚀 ×3 부스터 3개 + 💖 부활물약 3개 (계정당 한 번)", "🚀 3 × ×3 boosters + 💖 3 revive potions (once per account)",
+                        zh = "🚀 ×3 加成 3 个 + 💖 复活药水 3 瓶（每个账号一次）", hi = "🚀 3 ×3 बूस्टर + 💖 3 रिवाइव पोशन (एक खाते में एक बार)",
+                        es = "🚀 3 potenciadores ×3 + 💖 3 pociones de revivir (una vez por cuenta)", fr = "🚀 3 boosts ×3 + 💖 3 potions de résurrection (une fois par compte)",
+                        ar = "🚀 3 معززات ×3 + 💖 3 جرعات إحياء (مرة لكل حساب)", de = "🚀 3 ×3-Booster + 💖 3 Wiederbelebungstränke (einmal pro Konto)",
+                        pt = "🚀 3 boosters ×3 + 💖 3 poções de reviver (uma vez por conta)", ru = "🚀 3 бустера ×3 + 💖 3 зелья оживления (один раз на аккаунт)",
+                        ja = "🚀 ×3ブースター3個 + 💖 復活薬3個（アカウントごとに1回）"),
                     fontSize = 12.sp, color = Ui.text.copy(alpha = 0.8f), lineHeight = 16.sp,
                 )
             }

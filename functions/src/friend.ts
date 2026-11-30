@@ -46,3 +46,28 @@ export function roomJoinable(
 export function roomTtl(room: { ttlMs?: unknown }): number {
   return typeof room.ttlMs === "number" && room.ttlMs > 0 ? Math.min(room.ttlMs, FRIEND_ROOM_TTL_MS) : FRIEND_ROOM_TTL_MS;
 }
+
+/**
+ * 친구 대전이 만들어진 뒤 두 사람이 다 들어올 때까지 기다리는 최대 시간.
+ * 이 안에 한 사람이 안 들어오면 아무도 이기거나 지지 않고 대전이 취소됨 (점수 변화 없음).
+ */
+export const FRIEND_ENTER_MS = 30_000;
+
+type EnterState = { vsFriend?: unknown; catIn?: unknown; hamIn?: unknown };
+
+/** 친구 대전에서 [side]가 아직 게임 화면에 안 들어왔는지 (필드가 없으면 예전 게임 = 들어온 것으로 봄) */
+export function notEntered(game: EnterState, side: "CAT" | "HAMSTER"): boolean {
+  if (game.vsFriend !== true) return false;
+  return (side === "CAT" ? game.catIn : game.hamIn) === false;
+}
+
+/** 한 사람이라도 아직 안 들어왔는지 */
+export function someoneMissing(game: EnterState): boolean {
+  return notEntered(game, "CAT") || notEntered(game, "HAMSTER");
+}
+
+/** 한 사람이 끝내 안 들어와서 대전을 취소해야 하는지 */
+export function shouldAbort(game: EnterState & { createdAt?: unknown }, now: number): boolean {
+  const created = typeof game.createdAt === "number" ? game.createdAt : 0;
+  return someoneMissing(game) && now - created > FRIEND_ENTER_MS;
+}

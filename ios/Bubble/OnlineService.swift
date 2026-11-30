@@ -244,6 +244,12 @@ final class OnlineService: ObservableObject {
     /// 친구 찾기 결과 (nil이면 아직 안 찾음)
     @Published var search: [SocialPlayer]? = nil
     @Published var socialBusy = false
+    /// 🎁 친구 선물 팝업을 띄울지 (이 기기에 저장, 친구 창에서 켜고 끔)
+    @Published var giftPopupOn = UserDefaults.standard.object(forKey: "gift_popup_on") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(giftPopupOn, forKey: "gift_popup_on") }
+    }
+    /// 이번 접속에서 선물 팝업을 닫았는지 (닫으면 다음 접속 때 다시 뜸)
+    @Published var giftPopupClosed = false
     /// ⚔️ 나에게 온 대전 요청들
     @Published var challenges: [IncomingChallenge] = []
     /// 이미 수락/거절한 대전 요청
@@ -623,27 +629,29 @@ final class OnlineService: ObservableObject {
         }
     }
 
-    /// 🎁 스타터팩 받기 (×3 부스터 3개, 구글 계정당 한 번)
+    /// 🎁 스타터팩 받기 (×3 부스터 3개 + 💖 부활물약 3개, 구글 계정당 한 번)
     func claimStarterPack() async {
         var n = 0
+        var p = 0
         await shopAction("") {
             let r = try await call("claimStarterPack")
             n = Self.int(r["boosts"]) ?? 0
+            p = Self.int(r["potions"]) ?? 0
         }
         guard error == nil else { return }
         if n > 0 {
             Music.shared.sfx(.buy)
-            show(tr("🎁 스타터팩 도착! 🚀 ×3 부스터 \(n)개가 켜졌어요. 랜덤 매칭에서 이기면 점수 3배!",
-                    "🎁 Starter pack! 🚀 \(n) ×3 boosters are on. Win a random match for triple points!",
-                    zh: "🎁 新手礼包到啦！🚀 ×3 加成 \(n) 个已开启，随机匹配获胜得 3 倍分数！",
-                    hi: "🎁 स्टार्टर पैक! 🚀 \(n) ×3 बूस्टर चालू। रैंडम मैच जीतो, तिगुने अंक!",
-                    es: "🎁 ¡Pack de inicio! 🚀 \(n) potenciadores ×3 activados. ¡Gana una partida aleatoria y triplica los puntos!",
-                    fr: "🎁 Pack de départ ! 🚀 \(n) boosts ×3 activés. Gagne un match aléatoire pour tripler tes points !",
-                    ar: "🎁 حزمة البداية! 🚀 تم تفعيل \(n) معززات ×3. اربح مباراة عشوائية لتحصل على 3 أضعاف النقاط!",
-                    de: "🎁 Starterpaket! 🚀 \(n) ×3-Booster aktiv. Gewinne ein Zufallsduell für dreifache Punkte!",
-                    pt: "🎁 Pacote inicial! 🚀 \(n) boosters ×3 ativados. Vença uma partida aleatória e triplique os pontos!",
-                    ru: "🎁 Стартовый набор! 🚀 \(n) бустеров ×3 включены. Победа в случайном бою — тройные очки!",
-                    ja: "🎁 スターターパック到着！🚀 ×3ブースター\(n)個がオン。ランダムマッチで勝つと点数3倍！"))
+            show(tr("🎁 스타터팩 도착! 🚀 ×3 부스터 \(n)개가 켜졌고 💖 부활물약 \(p)개도 받았어요. 랜덤 매칭에서 이기면 점수 3배!",
+                    "🎁 Starter pack! 🚀 \(n) ×3 boosters are on, plus 💖 \(p) revive potions. Win a random match for triple points!",
+                    zh: "🎁 新手礼包到啦！🚀 ×3 加成 \(n) 个已开启，还有 💖 复活药水 \(p) 瓶。随机匹配获胜得 3 倍分数！",
+                    hi: "🎁 स्टार्टर पैक! 🚀 \(n) ×3 बूस्टर चालू, साथ में 💖 \(p) रिवाइव पोशन। रैंडम मैच जीतो, तिगुने अंक!",
+                    es: "🎁 ¡Pack de inicio! 🚀 \(n) potenciadores ×3 activados y 💖 \(p) pociones de revivir. ¡Gana una partida aleatoria y triplica los puntos!",
+                    fr: "🎁 Pack de départ ! 🚀 \(n) boosts ×3 activés et 💖 \(p) potions de résurrection. Gagne un match aléatoire pour tripler tes points !",
+                    ar: "🎁 حزمة البداية! 🚀 تم تفعيل \(n) معززات ×3 مع 💖 \(p) جرعات إحياء. اربح مباراة عشوائية لتحصل على 3 أضعاف النقاط!",
+                    de: "🎁 Starterpaket! 🚀 \(n) ×3-Booster aktiv, dazu 💖 \(p) Wiederbelebungstränke. Gewinne ein Zufallsduell für dreifache Punkte!",
+                    pt: "🎁 Pacote inicial! 🚀 \(n) boosters ×3 ativados e 💖 \(p) poções de reviver. Vença uma partida aleatória e triplique os pontos!",
+                    ru: "🎁 Стартовый набор! 🚀 \(n) бустеров ×3 включены, плюс 💖 \(p) зелья оживления. Победа в случайном бою — тройные очки!",
+                    ja: "🎁 スターターパック到着！🚀 ×3ブースター\(n)個がオン、💖 復活薬\(p)個も入りました。ランダムマッチで勝つと点数3倍！"))
         } else {
             show(tr("🎁 이 계정은 이미 스타터팩을 받았어요", "🎁 This account already got its starter pack",
                     zh: "🎁 此账号已领取过新手礼包", es: "🎁 Esta cuenta ya recibió su pack de inicio", ja: "🎁 このアカウントはスターターパックを受け取り済みです"))

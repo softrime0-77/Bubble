@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cleanDays, giftTargets, canChallenge, cleanRecent, incomingOverflow, isOnline, isUid, MAX_INCOMING, ONLINE_WINDOW_MS, pushRecent, RECENT_SIZE } from "../src/social";
+import { cleanDays, cleanPendingGifts, pendingTotal, giftTargets, canChallenge, cleanRecent, incomingOverflow, isOnline, isUid, MAX_INCOMING, ONLINE_WINDOW_MS, pushRecent, RECENT_SIZE } from "../src/social";
 
 const e = (n: number) => ({ gameId: `g${n}`, uid: `u${n}`, name: `P${n}`, won: n % 2 === 0, at: n });
 
@@ -82,4 +82,19 @@ test("blockedOverflow drops the oldest when the list is full", () => {
   assert.deepEqual(blockedOverflow(full, "new"), ["u0"]);
   assert.deepEqual(blockedOverflow({ a: 1 }, "b"), []);
   assert.deepEqual(blockedOverflow(full, "u5"), []);
+});
+
+test("받을 선물: 이상한 값은 버리고 합계를 셈", () => {
+  const m = cleanPendingGifts({
+    a: { name: "토끼", points: 10, at: 5 },
+    b: { name: "곰", points: 20, at: 7 },
+    c: { name: "X", points: 0 },
+    d: { points: -5 },
+    e: "oops",
+    f: { points: 10 },
+  });
+  assert.deepEqual(Object.keys(m).sort(), ["a", "b", "f"]);
+  assert.equal(m.f.name, "Player");
+  assert.equal(pendingTotal(m), 40);
+  assert.deepEqual(cleanPendingGifts(null), {});
 });

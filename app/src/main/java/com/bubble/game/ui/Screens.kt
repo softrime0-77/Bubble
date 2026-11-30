@@ -3315,7 +3315,8 @@ private fun markDesc(a: Animal): String = when (a) {
     Animal.PANDA -> tr("💮 공격하면 맞은 방울에 빨간 출석 도장 쾅 (모습만)", "💮 Hit bubbles get a red check-in stamp (look only)", ja = "💮 攻撃した泡に赤い出席スタンプ（見た目だけ）", zh = "💮 被打的泡泡盖上红色签到章（仅外观）")
     Animal.DRAGON -> tr("🔥 공격하면 맞은 방울에 불꽃 화르륵, 연기 모락 (모습만)", "🔥 Hit bubbles catch fire and smoke (look only)", ja = "🔥 攻撃した泡にほのおボウッ（見た目だけ）", zh = "🔥 被打的泡泡着火冒烟（仅外观）")
     Animal.RABBIT -> tr("🚩 공격하면 맞은 방울에 Win 깃발이 콕! (모습만)", "🚩 A \"Win\" flag gets planted on hit bubbles (look only)", ja = "🚩 攻撃した泡に「Win」の旗がグサッ（見た目だけ）", zh = "🚩 被打的泡泡插上 Win 小旗（仅外观）")
-    Animal.KNIGHT, Animal.MORPH -> tr("🌻 공격하면 맞은 방울에 해바라기씨가 톡톡 (모습만)", "🌻 Sunflower seeds pop onto hit bubbles (look only)", ja = "🌻 攻撃した泡にひまわりの種がポン（見た目だけ）", zh = "🌻 被打的泡泡蹦出葵花籽（仅外观）")
+    Animal.KNIGHT -> tr("⚔️ 공격하면 맞은 방울을 칼로 쓱! 베고 불꽃이 번쩍 (모습만)", "⚔️ Hit bubbles get a swift sword slash and sparks (look only)", ja = "⚔️ 攻撃した泡を剣でスパッ！火花がキラリ（見た目だけ）", zh = "⚔️ 被打的泡泡被剑唰地一斩，火花四溅（仅外观）")
+    Animal.MORPH -> tr("🍃 공격하면 맞은 방울에 나뭇잎이 팔랑 붙었다가 펑! (모습만)", "🍃 Leaves flutter onto hit bubbles, then poof! (look only)", ja = "🍃 攻撃した泡に葉っぱがひらり、そしてポン！（見た目だけ）", zh = "🍃 被打的泡泡粘上树叶，然后砰！（仅外观）")
     Animal.UNICORN -> tr("🌈 공격하면 맞은 방울에 무지개 고리와 별가루 반짝 (모습만)", "🌈 Rainbow rings and stardust swirl on hit bubbles (look only)", ja = "🌈 攻撃した泡に虹の輪と星くず（見た目だけ）", zh = "🌈 被打的泡泡环绕彩虹和星尘（仅外观）")
     else -> ""
 }

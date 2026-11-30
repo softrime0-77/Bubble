@@ -34,7 +34,7 @@ import kotlin.random.Random
  * 눈송이 얼음 · 황금 코팅 · 핑크 하트 · 까망 발톱 · 복냥이 福 도장 · 문어 먹물 · 펭귄 눈 ·
  * 판다 발도장 · 아기 용 불꽃 · 토끼 발자국 · 유니콘 별가루 · 기본 고양이 발도장 · 기본 햄스터 해바라기씨
  */
-enum class MarkKind { ICE, GOLD, HEART, CLAW, STAMP, INK, SNOW, BAMBOO, FIRE, HOP, MAGIC, PAW, SEED, SPLASH, CHECK, FLAG }
+enum class MarkKind { ICE, GOLD, HEART, CLAW, STAMP, INK, SNOW, BAMBOO, FIRE, HOP, MAGIC, PAW, SEED, SPLASH, CHECK, FLAG, SLASH, LEAF }
 
 fun markKind(skin: Animal?, side: Side): MarkKind = when (skin) {
     Animal.SNOW_HAMSTER -> MarkKind.ICE
@@ -48,6 +48,8 @@ fun markKind(skin: Animal?, side: Side): MarkKind = when (skin) {
     Animal.DRAGON -> MarkKind.FIRE
     Animal.RABBIT -> MarkKind.FLAG      // 🚩 연승 햄스터: Win 깃발 꽂기
     Animal.UNICORN -> MarkKind.MAGIC
+    Animal.KNIGHT -> MarkKind.SLASH     // 🛡️ 기사 햄스터: 칼로 쓱 베기
+    Animal.MORPH -> MarkKind.LEAF       // 🎭 변신 햄스터: 나뭇잎 위장 → 펑!
     Animal.HAMSTER -> MarkKind.SEED
     else -> if (com.bubble.game.game.SideLook.of(side) == Side.CAT) MarkKind.PAW else MarkKind.SEED
 }
@@ -332,6 +334,88 @@ private fun DrawScope.drawMark(kind: MarkKind, c: Offset, r: Float, p: Float, s:
                 drawCircle(Color(0xFFBCAAA4).copy(alpha = 0.6f * (1f - q)), (3f + w * 3f) * density, Offset(base.x + (u - 0.5f) * r * q, base.y - q * r * 0.15f))
             }
         }
+        // 🛡️ 은빛 칼날이 쓱-싹! 휘어진 칼 궤적 → 빛나는 X자 베인 자국 → 칼끝에서 불꽃이 튐
+        MarkKind.SLASH -> {
+            // 두 번 벰: 왼쪽 위→오른쪽 아래 (쓱), 조금 뒤 오른쪽 위→왼쪽 아래 (싹)
+            val cuts = listOf(
+                Triple(Offset(c.x - r * 0.95f, c.y - r * 0.75f), Offset(c.x + r * 0.95f, c.y + r * 0.75f), 0f),
+                Triple(Offset(c.x + r * 0.8f, c.y - r * 0.85f), Offset(c.x - r * 0.7f, c.y + r * 0.8f), 0.16f),
+            )
+            cuts.forEachIndexed { k, (st, en, t0) ->
+                if (p < t0) return@forEachIndexed
+                val lp = p - t0
+                val cut = (lp / 0.12f).coerceIn(0f, 1f)
+                val e = Offset(st.x + (en.x - st.x) * cut, st.y + (en.y - st.y) * cut)
+                val mid = Offset((st.x + en.x) / 2, (st.y + en.y) / 2)
+                // 칼이 지나간 초승달 잔상 (바깥으로 불룩)
+                if (lp < 0.3f) {
+                    val q = lp / 0.3f
+                    val nx = -(en.y - st.y) * 0.35f
+                    val ny = (en.x - st.x) * 0.35f
+                    val sgn = if (k == 0) 1f else -1f
+                    val arc = Path().apply {
+                        moveTo(st.x, st.y)
+                        quadraticTo(mid.x + nx * sgn, mid.y + ny * sgn, e.x, e.y)
+                        quadraticTo(mid.x + nx * sgn * 0.3f, mid.y + ny * sgn * 0.3f, st.x, st.y)
+                        close()
+                    }
+                    drawPath(arc, Brush.linearGradient(listOf(Color(0x00B3D4FF), Color(0xDDE3F0FF), Color.White), st, e), alpha = 1f - q)
+                }
+                val fade = a * (1f - ((p - 0.7f) / 0.3f).coerceIn(0f, 1f))
+                // 베인 자국: 넓은 파란 빛 + 하얀 심 + 가운데 어두운 틈
+                drawLine(Color(0xFF6FA8FF).copy(alpha = 0.45f * fade), st, e, 18.dp.toPx(), StrokeCap.Round)
+                drawLine(Color.White.copy(alpha = fade), st, e, 6.dp.toPx(), StrokeCap.Round)
+                drawLine(Color(0xFF5B6B9A).copy(alpha = 0.55f * fade), st, e, 1.5f.dp.toPx(), StrokeCap.Round)
+                // 칼끝 불꽃 (베는 동안 칼끝을 따라, 끝나면 끝점에서 튐)
+                val tip = if (cut < 1f) e else en
+                val q = ((lp - 0.04f) / 0.4f).coerceIn(0f, 1f)
+                if (q in 0.001f..0.999f) s.take(7).forEach { (u, v, w) ->
+                    val dirX = (en.x - st.x) / r
+                    val dirY = (en.y - st.y) / r
+                    val ang = kotlin.math.atan2(dirY, dirX) + (u - 0.5f) * 2.0f
+                    val d = r * (0.1f + q * (0.4f + v * 0.5f))
+                    star(Offset(tip.x + cos(ang) * d, tip.y + sin(ang) * d), (3f + 4f * w) * (1f - q) * density, (if (w > 0.5f) Color(0xFFFFE082) else Color(0xFFE3F0FF)).copy(alpha = 1f - q))
+                }
+            }
+            // 번쩍! 두 번째 칼이 지나간 뒤 가운데 큰 반짝
+            if (p in 0.26f..0.56f) {
+                val q = (p - 0.26f) / 0.3f
+                star(c, r * 0.5f * sin(q * PI.toFloat()), Color.White.copy(alpha = 0.95f))
+            }
+        }
+        // 🎭 나뭇잎이 팔랑팔랑 붙어 위장했다가 펑! 연기와 함께 흩어짐
+        MarkKind.LEAF -> {
+            val poof = 0.6f
+            val cols = listOf(Color(0xFF7CB342), Color(0xFF9CCC65), Color(0xFFA1887F), Color(0xFFC9B98A), Color(0xFF6E8B4E))
+            s.take(8).forEachIndexed { i, (u, v, w) ->
+                val ang = u * tau
+                val home = Offset(c.x + cos(ang) * r * (0.25f + v * 0.5f), c.y + sin(ang) * r * (0.25f + v * 0.5f))
+                val pos: Offset
+                val al: Float
+                if (p < poof) {
+                    val q = ((p / 0.32f) - i * 0.06f).coerceIn(0f, 1f)
+                    val ease = 1f - (1f - q) * (1f - q)
+                    val from = Offset(home.x + (u - 0.5f) * r * 1.6f, home.y - r * 1.3f)
+                    pos = Offset(from.x + (home.x - from.x) * ease + sin(q * 9f + i) * r * 0.08f * (1f - q), from.y + (home.y - from.y) * ease)
+                    al = q
+                } else {
+                    val q = (p - poof) / (1f - poof)
+                    pos = Offset(home.x + cos(ang) * r * 0.9f * q, home.y + sin(ang) * r * 0.9f * q - r * 0.3f * q)
+                    al = 1f - q
+                }
+                rotate(w * 360f + sin(p * 18f + i) * 18f, pos) { leaf(pos, r * (0.2f + w * 0.08f), cols[i % cols.size].copy(alpha = al)) }
+            }
+            // 펑! 하얀 연기
+            if (p > poof) {
+                val q = (p - poof) / (1f - poof)
+                s.take(6).forEach { (u, v, _) ->
+                    val ang = u * tau
+                    val d = r * (0.2f + q * 0.55f)
+                    drawCircle(Color.White.copy(alpha = 0.75f * (1f - q)), r * (0.22f + v * 0.15f) * (0.6f + q), Offset(c.x + cos(ang) * d, c.y + sin(ang) * d))
+                }
+                drawCircle(Color.White.copy(alpha = 0.8f * (1f - q)), r * (0.3f + q * 0.5f), c, style = Stroke(3.dp.toPx()))
+            }
+        }
         // 🐱 분홍 발바닥 도장
         MarkKind.PAW -> paw(Offset(c.x, c.y + r * 0.1f), r * 0.5f * (if (p < 0.12f) 1.4f - 0.4f * p / 0.12f else 1f), Color(0xFFFF8FB8).copy(alpha = 0.85f * a))
         // 🐹 해바라기씨 톡톡
@@ -344,6 +428,18 @@ private fun DrawScope.drawMark(kind: MarkKind, c: Offset, r: Float, p: Float, s:
             }
         }
     }
+}
+
+/** 🍃 나뭇잎 하나 (가운데 잎맥) */
+private fun DrawScope.leaf(c: Offset, len: Float, color: Color) {
+    val path = Path().apply {
+        moveTo(c.x, c.y - len)
+        quadraticTo(c.x + len * 0.7f, c.y, c.x, c.y + len)
+        quadraticTo(c.x - len * 0.7f, c.y, c.x, c.y - len)
+        close()
+    }
+    drawPath(path, color)
+    drawLine(Color(0xFF3E5A2A).copy(alpha = color.alpha * 0.6f), Offset(c.x, c.y - len * 0.8f), Offset(c.x, c.y + len * 1.15f), 1.5f.dp.toPx(), StrokeCap.Round)
 }
 
 private fun DrawScope.star(c: Offset, r: Float, color: Color) {

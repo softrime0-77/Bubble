@@ -107,6 +107,8 @@ object Music {
         MARK_BAMBOO(R.raw.sfx_mark_bamboo, 0.85f),
         MARK_FIRE(R.raw.sfx_mark_fire, 0.85f),
         MARK_HOP(R.raw.sfx_mark_hop, 0.85f),
+        MARK_SLASH(R.raw.sfx_mark_slash, 0.85f),
+        MARK_LEAF(R.raw.sfx_mark_leaf, 0.85f),
         MARK_MAGIC(R.raw.sfx_mark_magic, 0.8f),
         WIN(R.raw.sfx_win, 1.0f),
         LOSE(R.raw.sfx_lose, 0.9f),
@@ -227,6 +229,8 @@ object Music {
         com.bubble.game.ui.MarkKind.SPLASH -> Sfx.MARK_INK
         com.bubble.game.ui.MarkKind.CHECK -> Sfx.MARK_STAMP
         com.bubble.game.ui.MarkKind.FLAG -> Sfx.MARK_HOP
+        com.bubble.game.ui.MarkKind.SLASH -> Sfx.MARK_SLASH
+        com.bubble.game.ui.MarkKind.LEAF -> Sfx.MARK_LEAF
         com.bubble.game.ui.MarkKind.PAW, com.bubble.game.ui.MarkKind.SEED -> Sfx.HIT
     }
 

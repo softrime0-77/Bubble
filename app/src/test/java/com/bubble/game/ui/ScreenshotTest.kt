@@ -621,6 +621,30 @@ class ScreenshotTest {
         shot("hit_marks", 520)
     }
 
+    /** ⚔️ 기사 칼 베기 · 🍃 변신 나뭇잎 흔적: 시간에 따라 몇 장 */
+    @Test
+    @Config(sdk = [34], qualifiers = "w400dp-h400dp-xxhdpi")
+    fun hitMarksKnightMorph() {
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color(0xFFF6EEFF))) {
+                val d = androidx.compose.ui.platform.LocalDensity.current
+                listOf(MarkKind.SLASH, MarkKind.LEAF).forEachIndexed { i, k ->
+                    val cx = with(d) { (100 + i * 200).dp.toPx() }
+                    val cy = with(d) { 200.dp.toPx() }
+                    androidx.compose.foundation.Canvas(androidx.compose.ui.Modifier.fillMaxSize()) {
+                        drawCircle(androidx.compose.ui.graphics.Color(0xFFE9D8FF), 62.dp.toPx(), androidx.compose.ui.geometry.Offset(cx, cy))
+                    }
+                    HitMarkFx(HitMark(i.toLong() + 1, androidx.compose.ui.geometry.Offset(cx, cy), k)) {}
+                }
+            }
+        }
+        shot("marks_km_1", 120)
+        shot("marks_km_2", 250)
+        shot("marks_km_3", 500)
+        shot("marks_km_4", 300)
+    }
+
     /** 🎓 튜토리얼: 첫 단계 안내, 상대 반격 뒤, 분할·물약 단계, 끝 화면 */
     @Test
     fun tutorial() {

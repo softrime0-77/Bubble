@@ -9,7 +9,7 @@ private func msin(_ x: CGFloat) -> CGFloat { CGFloat(sin(Double(x))) }
 private func clamp(_ x: CGFloat) -> CGFloat { min(1, max(0, x)) }
 
 enum MarkKind: CaseIterable {
-    case ice, gold, heart, claw, stamp, ink, snow, bamboo, fire, hop, magic, paw, seed, splash, check, flag
+    case ice, gold, heart, claw, stamp, ink, snow, bamboo, fire, hop, magic, paw, seed, splash, check, flag, slash, leaf
 
     static func of(_ skin: Animal?, _ side: Side) -> MarkKind {
         switch skin {
@@ -24,6 +24,8 @@ enum MarkKind: CaseIterable {
         case .dragon: return .fire
         case .rabbit: return .flag      // 🚩 연승 햄스터: Win 깃발
         case .unicorn: return .magic
+        case .knight: return .slash     // 🛡️ 기사 햄스터: 칼로 쓱 베기
+        case .morph: return .leaf       // 🎭 변신 햄스터: 나뭇잎 위장 → 펑!
         case .hamster: return .seed
         default: return SideLook.of(side) == .cat ? .paw : .seed
         }
@@ -48,6 +50,8 @@ enum MarkKind: CaseIterable {
         case .splash: return .markInk
         case .check: return .markStamp
         case .flag: return .markHop
+        case .slash: return .markSlash
+        case .leaf: return .markLeaf
         }
     }
 }
@@ -104,6 +108,8 @@ struct HitMarkFx: View {
         case .splash: splash(&ctx, c, r, p, a)
         case .check: check(&ctx, c, r, p)
         case .flag: flag(&ctx, c, r, p, a)
+        case .slash: slash(&ctx, c, r, p, a)
+        case .leaf: leaves(&ctx, c, r, p)
         }
         if mark.landFlag { landFlag(&ctx, c, r, p) }
     }
@@ -447,6 +453,112 @@ struct HitMarkFx: View {
         }
     }
 
+    // 🛡️ 은빛 칼날이 쓱-싹! 휘어진 칼 궤적 → 빛나는 X자 베인 자국 → 칼끝에서 불꽃이 튐
+    private func slash(_ ctx: inout GraphicsContext, _ c: CGPoint, _ r: CGFloat, _ p: CGFloat, _ a: Double) {
+        let cuts: [(CGPoint, CGPoint, CGFloat)] = [
+            (CGPoint(x: c.x - r * 0.95, y: c.y - r * 0.75), CGPoint(x: c.x + r * 0.95, y: c.y + r * 0.75), 0),
+            (CGPoint(x: c.x + r * 0.8, y: c.y - r * 0.85), CGPoint(x: c.x - r * 0.7, y: c.y + r * 0.8), 0.16),
+        ]
+        let fade = a * Double(1 - clamp((p - 0.7) / 0.3))
+        for (k, cutDef) in cuts.enumerated() {
+            let (st, en, t0) = cutDef
+            if p < t0 { continue }
+            let lp = p - t0
+            let cut = clamp(lp / 0.12)
+            let e = CGPoint(x: st.x + (en.x - st.x) * cut, y: st.y + (en.y - st.y) * cut)
+            let mid = CGPoint(x: (st.x + en.x) / 2, y: (st.y + en.y) / 2)
+            // 칼이 지나간 초승달 잔상
+            if lp < 0.3 {
+                let q = Double(lp / 0.3)
+                let sgn: CGFloat = k == 0 ? 1 : -1
+                let nx = -(en.y - st.y) * 0.35 * sgn
+                let ny = (en.x - st.x) * 0.35 * sgn
+                var arc = Path()
+                arc.move(to: st)
+                arc.addQuadCurve(to: e, control: CGPoint(x: mid.x + nx, y: mid.y + ny))
+                arc.addQuadCurve(to: st, control: CGPoint(x: mid.x + nx * 0.3, y: mid.y + ny * 0.3))
+                arc.closeSubpath()
+                let grad = Gradient(colors: [Color(hex: 0xB3D4FF, alpha: 0), Color(hex: 0xE3F0FF, alpha: 0.87 * (1 - q)), Color.white.opacity(1 - q)])
+                ctx.fill(arc, with: .linearGradient(grad, startPoint: st, endPoint: e))
+            }
+            // 베인 자국: 넓은 파란 빛 + 하얀 심 + 가운데 어두운 틈
+            line(&ctx, st, e, Color(hex: 0x6FA8FF).opacity(0.45 * fade), 18)
+            line(&ctx, st, e, Color.white.opacity(fade), 6)
+            line(&ctx, st, e, Color(hex: 0x5B6B9A).opacity(0.55 * fade), 1.5)
+            // 칼끝 불꽃
+            let tip = cut < 1 ? e : en
+            let q = clamp((lp - 0.04) / 0.4)
+            if q > 0.001 && q < 0.999 {
+                let base = CGFloat(atan2(Double(en.y - st.y), Double(en.x - st.x)))
+                for (u, v, w) in seeds.prefix(7) {
+                    let ang = base + (u - 0.5) * 2.0
+                    let d = r * (0.1 + q * (0.4 + v * 0.5))
+                    let col: Color = w > 0.5 ? Color(hex: 0xFFE082) : Color(hex: 0xE3F0FF)
+                    let pt = CGPoint(x: tip.x + mcos(ang) * d, y: tip.y + msin(ang) * d)
+                    star(&ctx, pt, (3 + 4 * w) * (1 - q), col.opacity(Double(1 - q)))
+                }
+            }
+        }
+        // 번쩍! 두 번째 칼이 지나간 뒤 가운데 큰 반짝
+        if p >= 0.26 && p <= 0.56 {
+            let q = (p - 0.26) / 0.3
+            star(&ctx, c, r * 0.5 * msin(q * .pi), Color.white.opacity(0.95))
+        }
+    }
+
+    /// 🍃 나뭇잎 하나 (가운데 잎맥)
+    private func leafShape(_ ctx: inout GraphicsContext, _ len: CGFloat, _ color: Color, _ alpha: Double) {
+        var path = Path()
+        path.move(to: CGPoint(x: 0, y: -len))
+        path.addQuadCurve(to: CGPoint(x: 0, y: len), control: CGPoint(x: len * 0.7, y: 0))
+        path.addQuadCurve(to: CGPoint(x: 0, y: -len), control: CGPoint(x: -len * 0.7, y: 0))
+        ctx.fill(path, with: .color(color.opacity(alpha)))
+        line(&ctx, CGPoint(x: 0, y: -len * 0.8), CGPoint(x: 0, y: len * 1.15), Color(hex: 0x3E5A2A).opacity(alpha * 0.6), 1.5)
+    }
+
+    // 🎭 나뭇잎이 팔랑팔랑 붙어 위장했다가 펑! 연기와 함께 흩어짐
+    private func leaves(_ ctx: inout GraphicsContext, _ c: CGPoint, _ r: CGFloat, _ p: CGFloat) {
+        let poof: CGFloat = 0.6
+        let cols: [Color] = [Color(hex: 0x7CB342), Color(hex: 0x9CCC65), Color(hex: 0xA1887F), Color(hex: 0xC9B98A), Color(hex: 0x6E8B4E)]
+        for (i, s) in seeds.prefix(8).enumerated() {
+            let (u, v, w) = s
+            let ang = u * 2 * .pi
+            let rad = r * (0.25 + v * 0.5)
+            let home = CGPoint(x: c.x + mcos(ang) * rad, y: c.y + msin(ang) * rad)
+            var pos = home
+            var al: CGFloat = 1
+            if p < poof {
+                let q = clamp(p / 0.32 - CGFloat(i) * 0.06)
+                let ease = 1 - (1 - q) * (1 - q)
+                let from = CGPoint(x: home.x + (u - 0.5) * r * 1.6, y: home.y - r * 1.3)
+                let wob = msin(q * 9 + CGFloat(i)) * r * 0.08 * (1 - q)
+                pos = CGPoint(x: from.x + (home.x - from.x) * ease + wob, y: from.y + (home.y - from.y) * ease)
+                al = q
+            } else {
+                let q = (p - poof) / (1 - poof)
+                pos = CGPoint(x: home.x + mcos(ang) * r * 0.9 * q, y: home.y + msin(ang) * r * 0.9 * q - r * 0.3 * q)
+                al = 1 - q
+            }
+            let deg = Double(w * 360 + msin(p * 18 + CGFloat(i)) * 18)
+            var g = ctx
+            g.translateBy(x: pos.x, y: pos.y)
+            g.rotate(by: .degrees(deg))
+            leafShape(&g, r * (0.2 + w * 0.08), cols[i % cols.count], Double(al))
+        }
+        // 펑! 하얀 연기
+        if p > poof {
+            let q = (p - poof) / (1 - poof)
+            for (u, v, _) in seeds.prefix(6) {
+                let ang = u * 2 * .pi
+                let d = r * (0.2 + q * 0.55)
+                let pr = r * (0.22 + v * 0.15) * (0.6 + q)
+                let pt = CGPoint(x: c.x + mcos(ang) * d, y: c.y + msin(ang) * d)
+                ctx.fill(circle(pt, pr), with: .color(Color.white.opacity(Double(0.75 * (1 - q)))))
+            }
+            ctx.stroke(circle(c, r * (0.3 + q * 0.5)), with: .color(Color.white.opacity(Double(0.8 * (1 - q)))), lineWidth: 3)
+        }
+    }
+
     // 🐹 해바라기씨 톡톡
     private func seed(_ ctx: inout GraphicsContext, _ c: CGPoint, _ r: CGFloat, _ p: CGFloat, _ a: Double) {
         for (i, s) in seeds.prefix(5).enumerated() {
@@ -474,7 +586,8 @@ func markDesc(_ a: Animal) -> String {
     case .panda: return tr("💮 공격하면 맞은 방울에 빨간 출석 도장 쾅 (모습만)", "💮 Hit bubbles get a red check-in stamp (look only)", zh: "💮 被打的泡泡盖上红色签到章（仅外观）", ja: "💮 攻撃した泡に赤い出席スタンプ（見た目だけ）")
     case .dragon: return tr("🔥 공격하면 맞은 방울에 불꽃 화르륵, 연기 모락 (모습만)", "🔥 Hit bubbles catch fire and smoke (look only)", zh: "🔥 被打的泡泡着火冒烟（仅外观）", ja: "🔥 攻撃した泡にほのおボウッ（見た目だけ）")
     case .rabbit: return tr("🚩 공격하면 맞은 방울에 Win 깃발이 콕! (모습만)", "🚩 A \"Win\" flag gets planted on hit bubbles (look only)", zh: "🚩 被打的泡泡插上 Win 小旗（仅外观）", ja: "🚩 攻撃した泡に「Win」の旗がグサッ（見た目だけ）")
-    case .knight, .morph: return tr("🌻 공격하면 맞은 방울에 해바라기씨가 톡톡 (모습만)", "🌻 Sunflower seeds pop onto hit bubbles (look only)", zh: "🌻 被打的泡泡蹦出葵花籽（仅外观）", ja: "🌻 攻撃した泡にひまわりの種がポン（見た目だけ）")
+    case .knight: return tr("⚔️ 공격하면 맞은 방울을 칼로 쓱! 베고 불꽃이 번쩍 (모습만)", "⚔️ Hit bubbles get a swift sword slash and sparks (look only)", zh: "⚔️ 被打的泡泡被剑唰地一斩，火花四溅（仅外观）", ja: "⚔️ 攻撃した泡を剣でスパッ！火花がキラリ（見た目だけ）")
+    case .morph: return tr("🍃 공격하면 맞은 방울에 나뭇잎이 팔랑 붙었다가 펑! (모습만)", "🍃 Leaves flutter onto hit bubbles, then poof! (look only)", zh: "🍃 被打的泡泡粘上树叶，然后砰！（仅外观）", ja: "🍃 攻撃した泡に葉っぱがひらり、そしてポン！（見た目だけ）")
     case .unicorn: return tr("🌈 공격하면 맞은 방울에 무지개 고리와 별가루 반짝 (모습만)", "🌈 Rainbow rings and stardust swirl on hit bubbles (look only)", zh: "🌈 被打的泡泡环绕彩虹和星尘（仅外观）", ja: "🌈 攻撃した泡に虹の輪と星くず（見た目だけ）")
     default: return ""
     }

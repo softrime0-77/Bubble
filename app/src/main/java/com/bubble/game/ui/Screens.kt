@@ -1748,6 +1748,9 @@ zh = "💖 复活${GameLogic.setName(reviveTarget ?: 0)} · 剩 ${g.board.revive
             val rewarded = vm.lobby.collectAsState().value.profile?.tutorialDone == true
             val canShop = vm.lobby.collectAsState().value.profile != null
             if (showDone) TutorialDone(alreadyRewarded = rewarded, canShop = canShop, onClaim = { toShop -> vm.finishTutorial(true, toShop) })
+        } else if (g.finished && g.reason == "abort") {
+            // 친구가 끝내 안 들어와 승패 없이 취소된 판
+            AbortOverlay(onLobby = { vm.leaveGame() })
         } else if (g.finished && g.winner != null) {
             val activity = LocalContext.current as Activity
             val rewardedReady by AdManager.rewardedReady.collectAsState()
@@ -2007,6 +2010,39 @@ zh = "📺 离开时看个广告，可拿回 ${rewardOffer} 分", hi = "📺 ब
                         colors = ButtonDefaults.buttonColors(containerColor = Ui.primary),
                     ) { Text(tr("로비로", "Lobby", zh = "大厅", hi = "लॉबी", es = "Sala", fr = "Accueil", ar = "الردهة", de = "Lobby", pt = "Lobby", ru = "Лобби", ja = "ロビー")) }
                 }
+            }
+        }
+    }
+}
+
+/** 친구 대전에서 한 사람이 끝내 안 들어와 승패 없이 취소된 판 */
+@Composable
+private fun AbortOverlay(onLobby: () -> Unit) {
+    Box(Modifier.fillMaxSize().background(Color(0x88302040)), contentAlignment = Alignment.Center) {
+        Card(
+            shape = RoundedCornerShape(32.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.White),
+            modifier = Modifier.padding(32.dp),
+        ) {
+            Column(Modifier.padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    tr("대전 취소", "Battle cancelled", zh = "对战已取消", es = "Batalla cancelada", fr = "Duel annulé", de = "Duell abgebrochen", pt = "Batalha cancelada", ru = "Бой отменён", ja = "対戦キャンセル"),
+                    fontSize = 28.sp, fontWeight = FontWeight.Black, color = Ui.text,
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    tr("상대가 들어오지 않아 대전을 취소했어요. 점수는 그대로예요", "Your opponent never joined, so the battle was cancelled. No points changed",
+                        zh = "对手没有进入，对战已取消，分数不变", es = "Tu rival no entró, así que se canceló. Sin cambios de puntos",
+                        fr = "Ton adversaire n’est pas venu, le duel est annulé. Aucun point changé", de = "Dein Gegner kam nicht, das Duell wurde abgebrochen. Keine Punkte verändert",
+                        pt = "Seu rival não entrou, a batalha foi cancelada. Pontos sem mudança", ru = "Соперник не зашёл, бой отменён. Очки не изменились",
+                        ja = "相手が入ってこなかったので対戦をキャンセルしました。点数は変わりません"),
+                    color = Ui.text.copy(alpha = 0.7f), textAlign = TextAlign.Center,
+                )
+                Spacer(Modifier.height(16.dp))
+                Button(
+                    onClick = onLobby, shape = RoundedCornerShape(18.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Ui.primary),
+                ) { Text(tr("로비로", "Lobby", zh = "大厅", hi = "लॉबी", es = "Sala", fr = "Accueil", ar = "الردهة", de = "Lobby", pt = "Lobby", ru = "Лобби", ja = "ロビー")) }
             }
         }
     }

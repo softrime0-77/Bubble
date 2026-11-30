@@ -170,6 +170,8 @@ struct GameView<M: GameModel>: View {
                                  canShop: onTutorialShop != nil && OnlineService.shared.profile != nil) { toShop in finishTutorial(true, toShop: toShop) }
                         .transition(.opacity)
                 }
+            } else if game.finished, game.reason == "abort" {
+                AbortOverlay(onLobby: onLeave)
             } else if game.finished, let w = game.winner {
                 resultOverlay(w)
             }
@@ -637,6 +639,35 @@ struct ResultOverlay: View {
         case "forfeit": return won ? t("상대가 나갔어요") : t("기권했어요")
         case "timeout": return won ? t("상대가 시간을 넘겼어요") : t("시간을 넘겼어요")
         default: return won ? t("상대 방울을 모두 터뜨렸어요!") : t("내 방울이 모두 터졌어요")
+        }
+    }
+}
+
+/// 친구 대전에서 한 사람이 끝내 안 들어와 승패 없이 취소된 판
+struct AbortOverlay: View {
+    let onLobby: () -> Void
+
+    var body: some View {
+        ZStack {
+            Color(red: 0x30 / 255, green: 0x20 / 255, blue: 0x40 / 255).opacity(0.53).ignoresSafeArea()
+            VStack(spacing: 10) {
+                Text(tr("대전 취소", "Battle cancelled", zh: "对战已取消", es: "Batalla cancelada", fr: "Duel annulé", de: "Duell abgebrochen", pt: "Batalha cancelada", ru: "Бой отменён", ja: "対戦キャンセル"))
+                    .font(.system(size: 28, weight: .black)).foregroundColor(UiColor.text)
+                Text(tr("상대가 들어오지 않아 대전을 취소했어요. 점수는 그대로예요", "Your opponent never joined, so the battle was cancelled. No points changed",
+                        zh: "对手没有进入，对战已取消，分数不变", es: "Tu rival no entró, así que se canceló. Sin cambios de puntos",
+                        fr: "Ton adversaire n’est pas venu, le duel est annulé. Aucun point changé", de: "Dein Gegner kam nicht, das Duell wurde abgebrochen. Keine Punkte verändert",
+                        pt: "Seu rival não entrou, a batalha foi cancelada. Pontos sem mudança", ru: "Соперник не зашёл, бой отменён. Очки не изменились",
+                        ja: "相手が入ってこなかったので対戦をキャンセルしました。点数は変わりません"))
+                    .foregroundColor(UiColor.text.opacity(0.7)).multilineTextAlignment(.center)
+                Button(t("로비로"), action: onLobby)
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 18).padding(.vertical, 10)
+                    .background(Capsule().fill(UiColor.primary))
+                    .padding(.top, 6)
+            }
+            .padding(28)
+            .background(RoundedRectangle(cornerRadius: 32).fill(.white))
+            .padding(32)
         }
     }
 }

@@ -41,3 +41,18 @@ test("challenge rooms use their own shorter ttl", () => {
   assert.equal(roomJoinable({ status: "waiting", createdAt: now - 61_000, heartbeat: now, ttlMs: 60_000 }, now), false);
   assert.equal(roomJoinable({ status: "waiting", createdAt: now - 30_000, heartbeat: now, ttlMs: 60_000 }, now), true);
 });
+
+test("friend game waits for both players before anyone can time out", async () => {
+  const { notEntered, shouldAbort, someoneMissing, FRIEND_ENTER_MS } = await import("../src/friend");
+  const game = { vsFriend: true, catIn: true, hamIn: false, createdAt: 1_000 };
+  assert.equal(notEntered(game, "HAMSTER"), true);
+  assert.equal(notEntered(game, "CAT"), false);
+  assert.equal(someoneMissing(game), true);
+  assert.equal(shouldAbort(game, 1_000 + FRIEND_ENTER_MS), false);
+  assert.equal(shouldAbort(game, 1_001 + FRIEND_ENTER_MS), true);
+  // 둘 다 들어오면 취소 없음
+  assert.equal(shouldAbort({ ...game, hamIn: true }, 1_000_000), false);
+  // 예전 게임(필드 없음)·랜덤 매칭은 그대로
+  assert.equal(someoneMissing({ vsFriend: true }), false);
+  assert.equal(notEntered({ catIn: false, hamIn: false }, "CAT"), false);
+});

@@ -1,12 +1,13 @@
 // 친구 목록 · 최근 대전 상대 · 접속 표시 · 대전 요청. 순수 함수만 모아 테스트하기 쉽게 분리.
 // 저장 위치: social/{uid} (서버 전용)
 //   recent:   최근 대전 5판 [{ gameId, uid, name, won, at }] (새 판이 앞)
-//   friends:  { 친구uid: 맺은 시각 }        (최대 10명)
+//   friends:  { 친구uid: 맺은 시각 }        (최대 30명)
 //   incoming: { 보낸사람uid: 받은 시각 }    (나에게 온 친구 요청)
 //   outgoing: { 받는사람uid: 보낸 시각 }    (내가 보낸 친구 요청)
+//   pendingGifts: { 준사람uid: { name, points, at } }  (아직 '받기'를 안 누른 친구 선물)
 
 /** 최대 친구 수 */
-export const MAX_FRIENDS = 10;
+export const MAX_FRIENDS = 30;
 /** 받은 친구 요청은 이만큼까지만 쌓임 (넘으면 오래된 요청부터 밀려남) */
 export const MAX_INCOMING = 50;
 /** 보여주는 최근 대전 수 */
@@ -80,8 +81,8 @@ export function isUid(v: unknown): v is string {
   return typeof v === "string" && /^[A-Za-z0-9]{1,128}$/.test(v);
 }
 
-/** 🎁 친구 선물: 친구 한 명에게 하루(한국 시간) 한 번, 친구 점수 +10 (내 점수는 그대로) */
-export const GIFT_POINTS = 10;
+/** 🎁 친구 선물: 친구 한 명에게 하루(한국 시간) 한 번, 친구가 '받기'를 누르면 +3 (내 점수는 그대로) */
+export const GIFT_POINTS = 3;
 
 /** { uid: "YYYY-MM-DD" } 맵을 믿을 수 있는 모양으로 (선물한 날 기록) */
 export function cleanDays(m: unknown): Record<string, string> {
@@ -93,7 +94,57 @@ export function cleanDays(m: unknown): Record<string, string> {
   return out;
 }
 
+export interface PendingGift { name: string; points: number; at: number }
+
+/** 받을 선물 맵을 믿을 수 있는 모양으로 (점수가 0 이하인 것은 버림) */
+export function cleanPendingGifts(m: unknown): Record<string, PendingGift> {
+  const out: Record<string, PendingGift> = {};
+  if (m === null || typeof m !== "object") return out;
+  for (const [k, v] of Object.entries(m as Record<string, unknown>)) {
+    if (v === null || typeof v !== "object") continue;
+    const g = v as Record<string, unknown>;
+    const points = typeof g.points === "number" && Number.isFinite(g.points) ? Math.floor(g.points) : 0;
+    if (points <= 0) continue;
+    out[k] = { name: typeof g.name === "string" ? g.name : "Player", points, at: typeof g.at === "number" ? g.at : 0 };
+  }
+  return out;
+}
+
+/** 받을 선물 점수 합계 */
+export function pendingTotal(m: Record<string, PendingGift>): number {
+  return Object.values(m).reduce((a, g) => a + g.points, 0);
+}
+
 /** 오늘 선물할 수 있는 친구들 (친구이고, 오늘 아직 안 준 사람) */
 export function giftTargets(friends: Record<string, number>, gave: Record<string, string>, today: string, only?: string): string[] {
   return Object.keys(friends).filter((f) => (only === undefined || f === only) && gave[f] !== today);
+}
+
+// ======================= 🚩 신고 · 🚫 차단 =======================
+// 저장 위치: social/{uid}.blocked = { 차단한uid: 시각 }, reports/{신고자uid_대상uid} (서버 전용)
+// 차단하면: 친구·친구 요청이 끊기고, 서로 친구 요청·대전 요청을 못 보내고, 랜덤 매칭에서 만나지 않음.
+// 앱은 랭킹·최근 대전에서 차단한 사람의 닉네임을 가림.
+
+/** 한 사람이 차단할 수 있는 최대 인원 */
+export const MAX_BLOCKED = 200;
+
+/** 신고 사유 (앱의 신고 메뉴와 같아야 함) */
+export const REPORT_REASONS = ["name", "cheat", "abuse", "other"] as const;
+export type ReportReason = (typeof REPORT_REASONS)[number];
+
+/** 신고 사유 검사: 모르는 값이면 null */
+export function cleanReason(v: unknown): ReportReason | null {
+  return typeof v === "string" && (REPORT_REASONS as readonly string[]).includes(v) ? (v as ReportReason) : null;
+}
+
+/** 두 사람 중 한쪽이라도 상대를 차단했는지 */
+export function blockedEither(aUid: string, aBlocked: Record<string, number>, bUid: string, bBlocked: Record<string, number>): boolean {
+  return bUid in aBlocked || aUid in bBlocked;
+}
+
+/** 차단 목록에 넣을 때 밀려날(가장 오래된) 차단들 */
+export function blockedOverflow(blocked: Record<string, number>, adding: string): string[] {
+  const keys = Object.keys(blocked).filter((k) => k !== adding);
+  if (keys.length < MAX_BLOCKED) return [];
+  return keys.sort((a, b) => blocked[a] - blocked[b]).slice(0, keys.length - MAX_BLOCKED + 1);
 }

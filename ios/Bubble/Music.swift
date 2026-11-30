@@ -269,8 +269,8 @@ struct LobbyMusicButton: View {
     var body: some View {
         let on = music.lobbyChoice == animal.rawValue
         Button { music.chooseLobby(on ? nil : animal.rawValue) } label: {
-            Text(on ? tr("🎵 로비에서 재생 중 · 기본 곡으로", "🎵 Playing in lobby · back to default", zh: "🎵 大厅播放中 · 换回默认", ja: "🎵 ロビーで再生中 · いつもの曲に戻す")
-                    : tr("🎵 이 캐릭터 음악을 로비에서 듣기", "🎵 Use this song in the lobby", zh: "🎵 在大厅播放这首", ja: "🎵 この曲をロビーで流す"))
+            Text(on ? tr("🎵 로비에서 재생 중 · 기본 곡으로", "🎵 Playing in lobby · back to default", zh: "🎵 大厅播放中 · 换回默认", ja: "🎵 ロビーで再生中 · いつもの曲に戻す", th: "🎵 กำลังเล่นในล็อบบี้ · กลับเป็นค่าเริ่มต้น", vi: "🎵 Đang phát ở sảnh · về mặc định", id: "🎵 Diputar di lobi · kembali ke bawaan")
+                    : tr("🎵 이 캐릭터 음악을 로비에서 듣기", "🎵 Use this song in the lobby", zh: "🎵 在大厅播放这首", ja: "🎵 この曲をロビーで流す", th: "🎵 ใช้เพลงนี้ในล็อบบี้", vi: "🎵 Dùng nhạc này ở sảnh", id: "🎵 Pakai lagu ini di lobi"))
                 .font(.system(size: 13, weight: .bold))
                 .foregroundColor(on ? UiColor.primaryDark : UiColor.accent)
         }
@@ -286,8 +286,8 @@ struct MusicPickerSheet: View {
 
     private var options: [(String?, String)] {
         var list: [(String?, String)] = [
-            (nil, tr("🏠 기본 로비 곡", "🏠 Default lobby song", zh: "🏠 默认大厅音乐", ja: "🏠 いつものロビー曲")),
-            ("CAT", tr("🐱 기본 고양이", "🐱 Basic cat", zh: "🐱 基础猫咪", ja: "🐱 ふつうのネコ")),
+            (nil, tr("🏠 기본 로비 곡", "🏠 Default lobby song", zh: "🏠 默认大厅音乐", ja: "🏠 いつものロビー曲", th: "🏠 เพลงล็อบบี้พื้นฐาน", vi: "🏠 Nhạc sảnh mặc định", id: "🏠 Lagu lobi bawaan")),
+            ("CAT", tr("🐱 기본 고양이", "🐱 Basic cat", zh: "🐱 基础猫咪", ja: "🐱 ふつうのネコ", th: "🐱 แมวพื้นฐาน", vi: "🐱 Mèo cơ bản", id: "🐱 Kucing dasar")),
             (Animal.hamster.rawValue, "🐹 " + Animal.hamster.label),
         ]
         for a in Animal.allCases where (a.cosmetic && !a.retired) || a.rankOnly { list.append((a.rawValue, a.label)) }
@@ -295,9 +295,9 @@ struct MusicPickerSheet: View {
     }
 
     var body: some View {
-        sheetFrame(title: tr("🎵 로비 음악", "🎵 Lobby music", zh: "🎵 大厅音乐", ja: "🎵 ロビーの音楽"), onClose: onClose) {
+        sheetFrame(title: tr("🎵 로비 음악", "🎵 Lobby music", zh: "🎵 大厅音乐", ja: "🎵 ロビーの音楽", th: "🎵 เพลงล็อบบี้", vi: "🎵 Nhạc sảnh", id: "🎵 Musik lobi"), onClose: onClose) {
             Text(tr("산 캐릭터의 음악을 로비에서 들을 수 있어요. 눌러서 바로 들어 보세요!", "Play any character's song you own in the lobby. Tap to listen!",
-                    zh: "可以在大厅播放已拥有角色的音乐，点一下就能听！", ja: "買ったキャラの曲をロビーで流せるよ。タップですぐ聞ける！"))
+                    zh: "可以在大厅播放已拥有角色的音乐，点一下就能听！", ja: "買ったキャラの曲をロビーで流せるよ。タップですぐ聞ける！", th: "เปิดเพลงของตัวละครที่มีในล็อบบี้ได้ แตะเพื่อฟัง!", vi: "Phát nhạc của nhân vật bạn có ở sảnh. Chạm để nghe!", id: "Putar lagu karakter milikmu di lobi. Ketuk untuk dengar!"))
                 .font(.system(size: 13)).foregroundColor(UiColor.text.opacity(0.7))
             ForEach(Array(options.enumerated()), id: \.offset) { _, opt in
                 row(opt.0, opt.1)
@@ -314,7 +314,7 @@ struct MusicPickerSheet: View {
                 Text(label).font(.system(size: 15, weight: on ? .black : .regular))
                     .foregroundColor(unlocked ? UiColor.text : UiColor.text.opacity(0.4))
                 Spacer()
-                Text(on ? "▶" : unlocked ? "" : tr("🔒 상점", "🔒 Shop", zh: "🔒 商店", ja: "🔒 ショップ"))
+                Text(on ? "▶" : unlocked ? "" : tr("🔒 상점", "🔒 Shop", zh: "🔒 商店", ja: "🔒 ショップ", th: "🔒 ร้านค้า", vi: "🔒 Cửa hàng", id: "🔒 Toko"))
                     .font(.system(size: 13, weight: .bold)).foregroundColor(on ? UiColor.primaryDark : UiColor.text.opacity(0.45))
             }
             .padding(.horizontal, 10).padding(.vertical, 9)

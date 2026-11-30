@@ -18,6 +18,7 @@ import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.firestore.DocumentSnapshot
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
 import com.google.firebase.functions.FirebaseFunctions
@@ -177,10 +178,19 @@ data class Social(
     val incoming: List<SocialPlayer> = emptyList(),
     val outgoing: Set<String> = emptySet(),
     val recent: List<RecentGame> = emptyList(),
+    /** 🚫 내가 차단한 사람들 (차단 해제용) */
+    val blocked: List<SocialPlayer> = emptyList(),
     val max: Int = OnlineRepository.MAX_FRIENDS,
     /** 🎁 친구 선물 점수 (하루 한 번, 친구에게 적립) */
     val giftPoints: Int = OnlineRepository.GIFT_POINTS,
-)
+    /** 🎁 친구들이 준, 아직 '받기'를 안 누른 선물 (준 사람마다 한 줄) */
+    val pendingGifts: List<PendingGift> = emptyList(),
+) {
+    val pendingTotal: Int get() = pendingGifts.sumOf { it.points }
+}
+
+/** 🎁 친구가 준 선물 (받기를 눌러야 점수에 들어감) */
+data class PendingGift(val uid: String, val name: String, val points: Int)
 
 /** ⚔️ 나에게 온 대전 요청 (expiresAt까지 수락할 수 있음) */
 data class IncomingChallenge(val code: String, val fromUid: String, val fromName: String, val fromScore: Int?, val expiresAt: Long)
@@ -352,8 +362,11 @@ class OnlineRepository(context: Context) {
 
     /** 🛠 관리자: 점수 · 💰 · 💖 를 넣은 값으로 바꿈 */
     /** 🎁 스타터팩 받기 → 받은 부스터 수 (이미 받은 계정이면 0) */
-    suspend fun claimStarterPack(): Int =
-        (call("claimStarterPack")["boosts"] as? Number)?.toInt() ?: 0
+    /** 🎁 스타터팩 받기 → (받은 ×3 부스터 수, 받은 💖 부활물약 수). 이미 받았으면 (0, 0) */
+    suspend fun claimStarterPack(): Pair<Int, Int> {
+        val r = call("claimStarterPack")
+        return ((r["boosts"] as? Number)?.toInt() ?: 0) to ((r["potions"] as? Number)?.toInt() ?: 0)
+    }
 
     /** 🛠 관리자: 🔔 주간 랭킹 알림을 지금 나에게만 보내 보기 */
     suspend fun testWeeklyPush() {
@@ -471,10 +484,20 @@ class OnlineRepository(context: Context) {
             incoming = (r["incoming"] as? List<*>).players(),
             outgoing = (r["outgoing"] as? List<*>).orEmpty().filterIsInstance<String>().toSet(),
             recent = recent,
+            blocked = (r["blocked"] as? List<*>).players(),
             max = (r["max"] as? Number)?.toInt() ?: MAX_FRIENDS,
             giftPoints = (r["giftPoints"] as? Number)?.toInt() ?: GIFT_POINTS,
+            pendingGifts = (r["pendingGifts"] as? List<*>).orEmpty().mapNotNull { m ->
+                val row = m as? Map<*, *> ?: return@mapNotNull null
+                val pts = (row["points"] as? Number)?.toInt() ?: 0
+                if (pts <= 0) null else PendingGift(row["uid"] as? String ?: "", row["name"] as? String ?: "Player", pts)
+            },
         )
     }
+
+    /** 🎁 친구가 준 선물 모두 받기 → 받은 점수 합계 */
+    suspend fun claimGifts(): Int =
+        (call("claimGifts")["points"] as? Number)?.toInt() ?: 0
 
     /** 친구 요청 → "sent"(보냄) 또는 "friends"(상대도 요청해 둬서 바로 친구) */
     suspend fun friendRequest(uid: String): String =
@@ -490,6 +513,20 @@ class OnlineRepository(context: Context) {
 
     suspend fun removeFriend(uid: String) {
         call("removeFriend", mapOf("uid" to uid))
+    }
+
+    /** 🚩 신고 (reason: name · cheat · abuse · other — 서버 social.ts REPORT_REASONS) */
+    suspend fun reportPlayer(uid: String, reason: String, gameId: String? = null) {
+        call("reportPlayer", mapOf("uid" to uid, "reason" to reason, "gameId" to gameId))
+    }
+
+    /** 🚫 차단: 친구·요청이 끊기고, 서로 요청을 못 보내고, 랜덤 매칭에서 만나지 않음 */
+    suspend fun blockPlayer(uid: String) {
+        call("blockPlayer", mapOf("uid" to uid))
+    }
+
+    suspend fun unblockPlayer(uid: String) {
+        call("unblockPlayer", mapOf("uid" to uid))
     }
 
     /** 닉네임(정확히)으로 찾기 */
@@ -556,6 +593,23 @@ class OnlineRepository(context: Context) {
         awaitClose { reg.remove() }
     }
 
+    /** 👋 대전 중 이모지 보내기 (0~3). 참가자·쿨타임 확인은 firestore.rules가 함 */
+    suspend fun sendEmote(gameId: String, uid: String, emote: Int) {
+        games.document(gameId).collection("emotes").document(uid)
+            .set(mapOf("e" to emote, "at" to FieldValue.serverTimestamp())).await()
+    }
+
+    /** 상대가 보낸 이모지: (번호, 서버 시각 ms). 아직 안 보냈으면 null */
+    fun emoteFlow(gameId: String, uid: String): Flow<Pair<Int, Long>?> = callbackFlow {
+        val reg = games.document(gameId).collection("emotes").document(uid).addSnapshotListener { s, _ ->
+            if (s == null || s.metadata.hasPendingWrites()) return@addSnapshotListener
+            val e = s.getLong("e")?.toInt()
+            val at = s.getTimestamp("at")?.toDate()?.time
+            trySend(if (e != null && at != null) e to at else null)
+        }
+        awaitClose { reg.remove() }
+    }
+
     suspend fun submitMove(gameId: String, move: Move) {
         call("submitMove", mapOf("gameId" to gameId, "move" to move.encode()))
     }
@@ -597,7 +651,7 @@ class OnlineRepository(context: Context) {
     /** 점수가 걸린 AI 대전 시작 (판과 AI의 수는 서버가 처리). */
     suspend fun startAiGame(level: AiLevel, country: String?): String =
         call("startAiGame", mapOf("level" to level.name, "country" to country))["gameId"] as? String
-            ?: throw ServerException(tr("AI 대전을 시작하지 못했어요", "Could not start the AI battle", zh = "无法开始 AI 对战", hi = "AI मुकाबला शुरू नहीं हो सका", es = "No se pudo iniciar la batalla contra la IA", fr = "Impossible de lancer le combat contre l’IA", ar = "تعذّر بدء معركة الذكاء الاصطناعي", de = "KI-Duell konnte nicht gestartet werden", pt = "Não foi possível iniciar a batalha contra a IA", ru = "Не удалось начать бой с ИИ", ja = "AI対戦を開始できませんでした"))
+            ?: throw ServerException(tr("AI 대전을 시작하지 못했어요", "Could not start the AI battle", zh = "无法开始 AI 对战", hi = "AI मुकाबला शुरू नहीं हो सका", es = "No se pudo iniciar la batalla contra la IA", fr = "Impossible de lancer le combat contre l’IA", ar = "تعذّر بدء معركة الذكاء الاصطناعي", de = "KI-Duell konnte nicht gestartet werden", pt = "Não foi possível iniciar a batalha contra a IA", ru = "Не удалось начать бой с ИИ", ja = "AI対戦を開始できませんでした", th = "เริ่มการแข่งกับ AI ไม่ได้", vi = "Không thể bắt đầu trận với AI", id = "Tidak bisa memulai laga AI"))
 
     /** 오늘 출석 보상 받기 → (며칠째, 받은 💰, 물약 받았는지) */
     /** 출석 보상 → (며칠째, 💰, 💖 물약, 🐼 판다 보너스) */
@@ -648,13 +702,13 @@ class OnlineRepository(context: Context) {
             // 서버는 오류 문구를 한국어(message)와 영어(details.en)로 함께 보냄
             val en = (e.details as? Map<*, *>)?.get("en") as? String
             val msg = if (Lang.isKo || en == null) e.message else en
-            throw ServerException(msg ?: tr("서버 오류 (${e.code})", "Server error (${e.code})", zh = "服务器错误（${e.code}）", hi = "सर्वर त्रुटि (${e.code})", es = "Error del servidor (${e.code})", fr = "Erreur serveur (${e.code})", ar = "خطأ في الخادم (${e.code})", de = "Serverfehler (${e.code})", pt = "Erro do servidor (${e.code})", ru = "Ошибка сервера (${e.code})", ja = "サーバーエラー（${e.code}）"))
+            throw ServerException(msg ?: tr("서버 오류 (${e.code})", "Server error (${e.code})", zh = "服务器错误（${e.code}）", hi = "सर्वर त्रुटि (${e.code})", es = "Error del servidor (${e.code})", fr = "Erreur serveur (${e.code})", ar = "خطأ في الخادم (${e.code})", de = "Serverfehler (${e.code})", pt = "Erro do servidor (${e.code})", ru = "Ошибка сервера (${e.code})", ja = "サーバーエラー（${e.code}）", th = "เซิร์ฟเวอร์ผิดพลาด (${e.code})", vi = "Lỗi máy chủ (${e.code})", id = "Kesalahan server (${e.code})"))
         }
     }
 
     private fun DocumentSnapshot.toProfile() = Profile(
         uid = id,
-        name = getString("name") ?: tr("익명", "Anonymous", zh = "匿名", hi = "गुमनाम", es = "Anónimo", fr = "Anonyme", ar = "مجهول", de = "Anonym", pt = "Anônimo", ru = "Аноним", ja = "匿名"),
+        name = getString("name") ?: tr("익명", "Anonymous", zh = "匿名", hi = "गुमनाम", es = "Anónimo", fr = "Anonyme", ar = "مجهول", de = "Anonym", pt = "Anônimo", ru = "Аноним", ja = "匿名", th = "ไม่ระบุชื่อ", vi = "Ẩn danh", id = "Anonim"),
         score = (getLong("score") ?: START_SCORE.toLong()).toInt(),
         wins = (getLong("wins") ?: 0).toInt(),
         losses = (getLong("losses") ?: 0).toInt(),
@@ -739,8 +793,8 @@ class OnlineRepository(context: Context) {
             id = id,
             catUid = getString("catUid") ?: "",
             hamUid = getString("hamUid") ?: "",
-            catName = getString("catName") ?: tr("고양이", "Cat", zh = "猫咪", hi = "बिल्ली", es = "Gato", fr = "Chat", ar = "قطة", de = "Katze", pt = "Gato", ru = "Котик", ja = "ネコ"),
-            hamName = getString("hamName") ?: tr("햄스터", "Hamster", zh = "仓鼠", hi = "हैम्स्टर", es = "Hámster", fr = "Hamster", ar = "هامستر", de = "Hamster", pt = "Hamster", ru = "Хомяк", ja = "ハムスター"),
+            catName = getString("catName") ?: tr("고양이", "Cat", zh = "猫咪", hi = "बिल्ली", es = "Gato", fr = "Chat", ar = "قطة", de = "Katze", pt = "Gato", ru = "Котик", ja = "ネコ", th = "แมว", vi = "Mèo", id = "Kucing"),
+            hamName = getString("hamName") ?: tr("햄스터", "Hamster", zh = "仓鼠", hi = "हैम्स्टर", es = "Hámster", fr = "Hamster", ar = "هامستر", de = "Hamster", pt = "Hamster", ru = "Хомяк", ja = "ハムスター", th = "แฮมสเตอร์", vi = "Hamster", id = "Hamster"),
             catScore = (getLong("catScore") ?: 0).toInt(),
             hamScore = (getLong("hamScore") ?: 0).toInt(),
             board = Board(
@@ -820,8 +874,8 @@ class OnlineRepository(context: Context) {
         /** 친구를 기다리는 최대 시간 (서버 FRIEND_ROOM_TTL_MS와 같게) */
         const val FRIEND_WAIT_MS = 10 * 60_000L
         /** 👥 친구 최대 수 · 대전 요청 유효 시간 (서버 social.ts와 같게) */
-        const val MAX_FRIENDS = 10
-        const val GIFT_POINTS = 10
+        const val MAX_FRIENDS = 30
+        const val GIFT_POINTS = 3
         const val CHALLENGE_TTL_MS = 60_000L
         /** 출석 7일 보상 💰 (functions/src/rewards.ts CHECKIN_COINS와 같게). 7일째는 💖도 */
         val CHECKIN_COINS = listOf(20, 20, 30, 30, 50, 50, 100)

@@ -29,14 +29,14 @@ enum class Rank(
     /** 순서: zh, hi, es, fr, ar, de, pt, ru, ja */
     private val others: List<String>
         get() = when (this) {
-            DIRT -> listOf("泥土", "मिट्टी", "Tierra", "Terre", "تراب", "Erde", "Terra", "Земля", "土")
-            COPPER -> listOf("铜", "कॉपर", "Cobre", "Cuivre", "نحاس", "Kupfer", "Cobre", "Медь", "銅")
-            SILVER -> listOf("银", "सिल्वर", "Plata", "Argent", "فضة", "Silber", "Prata", "Серебро", "銀")
-            GOLD -> listOf("金", "गोल्ड", "Oro", "Or", "ذهب", "Gold", "Ouro", "Золото", "金")
-            RUBY -> listOf("红宝石", "रूबी", "Rubí", "Rubis", "ياقوت أحمر", "Rubin", "Rubi", "Рубин", "ルビー")
-            SAPPHIRE -> listOf("蓝宝石", "नीलम", "Zafiro", "Saphir", "ياقوت أزرق", "Saphir", "Safira", "Сапфир", "サファイア")
-            DIAMOND -> listOf("钻石", "डायमंड", "Diamante", "Diamant", "ماس", "Diamant", "Diamante", "Алмаз", "ダイヤ")
-            PINK_DIAMOND -> listOf("粉钻", "पिंक डायमंड", "Diamante rosa", "Diamant rose", "ماس وردي", "Pinker Diamant", "Diamante rosa", "Розовый алмаз", "ピンクダイヤ")
+            DIRT -> listOf("泥土", "मिट्टी", "Tierra", "Terre", "تراب", "Erde", "Terra", "Земля", "土", "ดิน", "Đất", "Tanah")
+            COPPER -> listOf("铜", "कॉपर", "Cobre", "Cuivre", "نحاس", "Kupfer", "Cobre", "Медь", "銅", "ทองแดง", "Đồng", "Tembaga")
+            SILVER -> listOf("银", "सिल्वर", "Plata", "Argent", "فضة", "Silber", "Prata", "Серебро", "銀", "เงิน", "Bạc", "Perak")
+            GOLD -> listOf("金", "गोल्ड", "Oro", "Or", "ذهب", "Gold", "Ouro", "Золото", "金", "ทอง", "Vàng", "Emas")
+            RUBY -> listOf("红宝石", "रूबी", "Rubí", "Rubis", "ياقوت أحمر", "Rubin", "Rubi", "Рубин", "ルビー", "ทับทิม", "Hồng ngọc", "Rubi")
+            SAPPHIRE -> listOf("蓝宝石", "नीलम", "Zafiro", "Saphir", "ياقوت أزرق", "Saphir", "Safira", "Сапфир", "サファイア", "ไพลิน", "Lam ngọc", "Safir")
+            DIAMOND -> listOf("钻石", "डायमंड", "Diamante", "Diamant", "ماس", "Diamant", "Diamante", "Алмаз", "ダイヤ", "เพชร", "Kim cương", "Berlian")
+            PINK_DIAMOND -> listOf("粉钻", "पिंक डायमंड", "Diamante rosa", "Diamant rose", "ماس وردي", "Pinker Diamant", "Diamante rosa", "Розовый алмаз", "ピンクダイヤ", "เพชรชมพู", "Kim cương hồng", "Berlian Pink")
         }
 
     val label: String get() = Lang.pick(listOf(ko, en) + others)
@@ -114,23 +114,23 @@ enum class Animal(
     /** 순서: zh, hi, es, fr, ar, de, pt, ru, ja */
     private val others: List<String>
         get() = when (this) {
-            SHEEP -> listOf("中时间仓鼠", "मध्यम टाइम हैम्स्टर", "Hámster del tiempo mediano", "Hamster du temps moyen", "هامستر الوقت المتوسط", "Mittlerer Zeithamster", "Hamster do tempo médio", "Средний хомяк времени", "ちゅうくらいのとけいハムスター")
-            DOG -> listOf("小时间仓鼠", "छोटा टाइम हैम्स्टर", "Hámster del tiempo pequeño", "Petit hamster du temps", "هامستر الوقت الصغير", "Kleiner Zeithamster", "Hamster do tempo pequeno", "Маленький хомяк времени", "ちいさなとけいハムスター")
-            GIRAFFE -> listOf("大时间仓鼠", "बड़ा टाइम हैम्स्टर", "Hámster del tiempo grande", "Grand hamster du temps", "هامستر الوقت الكبير", "Großer Zeithamster", "Hamster do tempo grande", "Большой хомяк времени", "おおきなとけいハムスター")
-            HAMSTER -> listOf("仓鼠", "हैम्स्टर", "Hámster", "Hamster", "هامستر", "Hamster", "Hamster", "Хомяк", "ハムスター")
-            PINK_CAT -> listOf("粉红仓鼠", "गुलाबी हैम्स्टर", "Hámster rosa", "Hamster rose", "هامستر وردي", "Pinker Hamster", "Hamster rosa", "Розовый хомяк", "ピンクハムスター")
-            BLACK_CAT -> listOf("小黑仓鼠", "काला हैम्स्टर", "Hámster negro", "Hamster noir", "هامستر أسود", "Schwarzer Hamster", "Hamster preto", "Чёрный хомяк", "くろハムスター")
-            SNOW_HAMSTER -> listOf("雪花仓鼠", "स्नो हैम्स्टर", "Hámster nieve", "Hamster neige", "هامستر الثلج", "Schneehamster", "Hamster neve", "Снежный хомяк", "ゆきハムスター")
-            GOLD_HAMSTER -> listOf("黄金仓鼠", "गोल्डन हैम्स्टर", "Hámster dorado", "Hamster doré", "هامستر ذهبي", "Goldhamster", "Hamster dourado", "Золотой хомяк", "きんハムスター")
-            LUCKY_CAT -> listOf("招财仓鼠", "लकी हैम्स्टर", "Hámster de la suerte", "Hamster porte-bonheur", "هامستر الحظ", "Glückshamster", "Hamster da sorte", "Хомяк удачи", "まねきハムスター")
-            OCTOPUS -> listOf("水仓鼠", "पानी हैम्स्टर", "Hámster de agua", "Hamster d’eau", "هامستر الماء", "Wasserhamster", "Hamster d’água", "Водяной хомяк", "みずハムスター")
-            PENGUIN -> listOf("企鹅", "पेंगुइन", "Pingüino", "Pingouin", "بطريق", "Pinguin", "Pinguim", "Пингвин", "ペンギン")
-            PANDA -> listOf("签到仓鼠", "हाज़िरी हैम्स्टर", "Hámster asistente", "Hamster de présence", "هامستر الحضور", "Check-in-Hamster", "Hamster da presença", "Хомяк-отметка", "しゅっせきハムスター")
-            DRAGON -> listOf("火焰仓鼠", "आग हैम्स्टर", "Hámster de fuego", "Hamster de feu", "هامستر النار", "Feuerhamster", "Hamster de fogo", "Огненный хомяк", "ほのおハムスター")
-            RABBIT -> listOf("连胜仓鼠", "जीत हैम्स्टर", "Hámster racha", "Hamster série", "هامستر الانتصارات", "Siegeshamster", "Hamster da sequência", "Хомяк-серия", "れんしょうハムスター")
-            KNIGHT -> listOf("骑士仓鼠", "नाइट हैम्स्टर", "Hámster caballero", "Hamster chevalier", "هامستر الفارس", "Ritterhamster", "Hamster cavaleiro", "Хомяк-рыцарь", "きしハムスター")
-            MORPH -> listOf("变身仓鼠", "रूप बदलू हैम्स्टर", "Hámster cambiaformas", "Hamster métamorphe", "هامستر المتحوّل", "Verwandlungshamster", "Hamster transformista", "Хомяк-оборотень", "へんしんハムスター")
-            UNICORN -> listOf("独角兽仓鼠", "यूनिकॉर्न हैम्स्टर", "Hámster unicornio", "Hamster licorne", "هامستر وحيد القرن", "Einhorn-Hamster", "Hamster unicórnio", "Хомяк-единорог", "ユニコーンハムスター")
+            SHEEP -> listOf("中时间仓鼠", "मध्यम टाइम हैम्स्टर", "Hámster del tiempo mediano", "Hamster du temps moyen", "هامستر الوقت المتوسط", "Mittlerer Zeithamster", "Hamster do tempo médio", "Средний хомяк времени", "ちゅうくらいのとけいハムスター", "แฮมสเตอร์นาฬิกากลาง", "Hamster đồng hồ vừa", "Hamster Waktu Sedang")
+            DOG -> listOf("小时间仓鼠", "छोटा टाइम हैम्स्टर", "Hámster del tiempo pequeño", "Petit hamster du temps", "هامستر الوقت الصغير", "Kleiner Zeithamster", "Hamster do tempo pequeno", "Маленький хомяк времени", "ちいさなとけいハムスター", "แฮมสเตอร์นาฬิกาเล็ก", "Hamster đồng hồ nhỏ", "Hamster Waktu Kecil")
+            GIRAFFE -> listOf("大时间仓鼠", "बड़ा टाइम हैम्स्टर", "Hámster del tiempo grande", "Grand hamster du temps", "هامستر الوقت الكبير", "Großer Zeithamster", "Hamster do tempo grande", "Большой хомяк времени", "おおきなとけいハムスター", "แฮมสเตอร์นาฬิกาใหญ่", "Hamster đồng hồ lớn", "Hamster Waktu Besar")
+            HAMSTER -> listOf("仓鼠", "हैम्स्टर", "Hámster", "Hamster", "هامستر", "Hamster", "Hamster", "Хомяк", "ハムスター", "แฮมสเตอร์", "Hamster", "Hamster")
+            PINK_CAT -> listOf("粉红仓鼠", "गुलाबी हैम्स्टर", "Hámster rosa", "Hamster rose", "هامستر وردي", "Pinker Hamster", "Hamster rosa", "Розовый хомяк", "ピンクハムスター", "แฮมสเตอร์ชมพู", "Hamster hồng", "Hamster Pink")
+            BLACK_CAT -> listOf("小黑仓鼠", "काला हैम्स्टर", "Hámster negro", "Hamster noir", "هامستر أسود", "Schwarzer Hamster", "Hamster preto", "Чёрный хомяк", "くろハムスター", "แฮมสเตอร์ดำ", "Hamster đen", "Hamster Hitam")
+            SNOW_HAMSTER -> listOf("雪花仓鼠", "स्नो हैम्स्टर", "Hámster nieve", "Hamster neige", "هامستر الثلج", "Schneehamster", "Hamster neve", "Снежный хомяк", "ゆきハムスター", "แฮมสเตอร์หิมะ", "Hamster tuyết", "Hamster Salju")
+            GOLD_HAMSTER -> listOf("黄金仓鼠", "गोल्डन हैम्स्टर", "Hámster dorado", "Hamster doré", "هامستر ذهبي", "Goldhamster", "Hamster dourado", "Золотой хомяк", "きんハムスター", "แฮมสเตอร์ทองคำ", "Hamster vàng", "Hamster Emas")
+            LUCKY_CAT -> listOf("招财仓鼠", "लकी हैम्स्टर", "Hámster de la suerte", "Hamster porte-bonheur", "هامستر الحظ", "Glückshamster", "Hamster da sorte", "Хомяк удачи", "まねきハムスター", "แฮมสเตอร์นำโชค", "Hamster may mắn", "Hamster Hoki")
+            OCTOPUS -> listOf("水仓鼠", "पानी हैम्स्टर", "Hámster de agua", "Hamster d’eau", "هامستر الماء", "Wasserhamster", "Hamster d’água", "Водяной хомяк", "みずハムスター", "แฮมสเตอร์น้ำ", "Hamster nước", "Hamster Air")
+            PENGUIN -> listOf("企鹅", "पेंगुइन", "Pingüino", "Pingouin", "بطريق", "Pinguin", "Pinguim", "Пингвин", "ペンギン", "เพนกวิน", "Chim cánh cụt", "Penguin")
+            PANDA -> listOf("签到仓鼠", "हाज़िरी हैम्स्टर", "Hámster asistente", "Hamster de présence", "هامستر الحضور", "Check-in-Hamster", "Hamster da presença", "Хомяк-отметка", "しゅっせきハムスター", "แฮมสเตอร์เช็กอิน", "Hamster điểm danh", "Hamster Absen")
+            DRAGON -> listOf("火焰仓鼠", "आग हैम्स्टर", "Hámster de fuego", "Hamster de feu", "هامستر النار", "Feuerhamster", "Hamster de fogo", "Огненный хомяк", "ほのおハムスター", "แฮมสเตอร์ไฟ", "Hamster lửa", "Hamster Api")
+            RABBIT -> listOf("连胜仓鼠", "जीत हैम्स्टर", "Hámster racha", "Hamster série", "هامستر الانتصارات", "Siegeshamster", "Hamster da sequência", "Хомяк-серия", "れんしょうハムスター", "แฮมสเตอร์ชนะรวด", "Hamster chuỗi thắng", "Hamster Beruntun")
+            KNIGHT -> listOf("骑士仓鼠", "नाइट हैम्स्टर", "Hámster caballero", "Hamster chevalier", "هامستر الفارس", "Ritterhamster", "Hamster cavaleiro", "Хомяк-рыцарь", "きしハムスター", "แฮมสเตอร์อัศวิน", "Hamster hiệp sĩ", "Hamster Ksatria")
+            MORPH -> listOf("变身仓鼠", "रूप बदलू हैम्स्टर", "Hámster cambiaformas", "Hamster métamorphe", "هامستر المتحوّل", "Verwandlungshamster", "Hamster transformista", "Хомяк-оборотень", "へんしんハムスター", "แฮมสเตอร์แปลงร่าง", "Hamster biến hình", "Hamster Berubah")
+            UNICORN -> listOf("独角兽仓鼠", "यूनिकॉर्न हैम्स्टर", "Hámster unicornio", "Hamster licorne", "هامستر وحيد القرن", "Einhorn-Hamster", "Hamster unicórnio", "Хомяк-единорог", "ユニコーンハムスター", "แฮมสเตอร์ยูนิคอร์น", "Hamster kỳ lân", "Hamster Unicorn")
         }
 
     val label: String get() = Lang.pick(listOf(ko, en) + others)

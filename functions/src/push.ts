@@ -1,7 +1,7 @@
 // 📅 주간 랭킹 마감 전 푸시 (일요일 저녁) — 순수 함수 (테스트용으로 분리)
 import { weeklyCoins } from "./rewards";
 
-export const PUSH_LANGS = ["ko", "en", "zh", "hi", "es", "fr", "ar", "de", "pt", "ru", "ja"] as const;
+export const PUSH_LANGS = ["ko", "en", "zh", "hi", "es", "fr", "ar", "de", "pt", "ru", "ja", "th", "vi", "id"] as const;
 export type PushLang = typeof PUSH_LANGS[number];
 
 export function cleanLang(v: unknown): PushLang {
@@ -133,6 +133,27 @@ const T: Record<PushLang, Texts> = {
     top100: (p, h) => ({ title: `🎁 いま${p.rank}位 · 💰${p.coins}もらえるよ`, body: `10位まであと+${p.gap}点！締め切り${h}時間前、もう1戦？🫧` }),
     nearMiss: (p) => ({ title: `😿 おしい！いま${p.rank}位`, body: `100位まであと+${p.gap}点だけ。1勝で💰${p.goalCoins}！` }),
     played: (p, h) => ({ title: `⏰ 週間ランキング締め切り${h}時間前！`, body: `今週は${signed(p.pts)}点。来週はみんな0点から再スタート 🐹` }),
+  },
+  th: {
+    top3: (p, h) => ({ title: `${medal(p.rank)} คุณยังรักษาอันดับ #${p.rank} ประจำสัปดาห์!`, body: `เหลืออีก ${h} ชม. รักษาไว้แบบนี้รับ 💰${p.coins}! คู่แข่งไล่มาแล้ว 🔥` }),
+    top10: (p) => ({ title: `🏆 ตอนนี้คุณอันดับ #${p.rank} · 💰${p.coins} อยู่ในมือ!`, body: `อีก +${p.gap} แต้มถึง #3! อีก 1–2 เกมลุ้น 💰${p.goalCoins}` }),
+    top100: (p, h) => ({ title: `🎁 ตอนนี้คุณอันดับ #${p.rank} · รับ 💰${p.coins} ได้`, body: `อีก +${p.gap} แต้มถึง TOP 10! เหลือ ${h} ชม. เล่นอีกตาไหม? 🫧` }),
+    nearMiss: (p) => ({ title: `😿 เกือบแล้ว! คุณอันดับ #${p.rank}`, body: `อีกแค่ +${p.gap} แต้มถึง TOP 100 ชนะ 1 ครั้ง = 💰${p.goalCoins}!` }),
+    played: (p, h) => ({ title: `⏰ อันดับประจำสัปดาห์จะปิดในอีก ${h} ชม.!`, body: `สัปดาห์นี้ ${signed(p.pts)} แต้ม สัปดาห์หน้าทุกคนเริ่มจาก 0 ใหม่ 🐹` }),
+  },
+  vi: {
+    top3: (p, h) => ({ title: `${medal(p.rank)} Bạn đang giữ hạng #${p.rank} tuần này!`, body: `Còn ${h} giờ. Giữ vậy để nhận 💰${p.coins}! Đối thủ đang bám sát 🔥` }),
+    top10: (p) => ({ title: `🏆 Bạn đang hạng #${p.rank} · chắc chắn 💰${p.coins}!`, body: `Còn +${p.gap} điểm tới #3! Một hai trận để nhận 💰${p.goalCoins}` }),
+    top100: (p, h) => ({ title: `🎁 Bạn đang hạng #${p.rank} · nhận được 💰${p.coins}`, body: `Còn +${p.gap} điểm vào TOP 10! Còn ${h} giờ, thêm một trận? 🫧` }),
+    nearMiss: (p) => ({ title: `😿 Suýt nữa! Bạn đang hạng #${p.rank}`, body: `Chỉ còn +${p.gap} điểm vào TOP 100. Thắng 1 trận = 💰${p.goalCoins}!` }),
+    played: (p, h) => ({ title: `⏰ Xếp hạng tuần kết thúc sau ${h} giờ!`, body: `Tuần này ${signed(p.pts)} điểm. Tuần sau mọi người bắt đầu lại từ 0 🐹` }),
+  },
+  id: {
+    top3: (p, h) => ({ title: `${medal(p.rank)} Kamu bertahan di #${p.rank} minggu ini!`, body: `Sisa ${h} jam. Bertahan begini dapat 💰${p.coins}! Lawan mulai mengejar 🔥` }),
+    top10: (p) => ({ title: `🏆 Kamu #${p.rank} · 💰${p.coins} sudah aman!`, body: `+${p.gap} poin lagi ke #3! Satu dua laga untuk 💰${p.goalCoins}` }),
+    top100: (p, h) => ({ title: `🎁 Kamu #${p.rank} · bisa dapat 💰${p.coins}`, body: `+${p.gap} poin lagi ke TOP 10! Sisa ${h} jam, satu laga lagi? 🫧` }),
+    nearMiss: (p) => ({ title: `😿 Nyaris! Kamu #${p.rank}`, body: `Tinggal +${p.gap} poin ke TOP 100. Satu kemenangan = 💰${p.goalCoins}!` }),
+    played: (p, h) => ({ title: `⏰ Peringkat mingguan berakhir dalam ${h} jam!`, body: `${signed(p.pts)} poin minggu ini. Minggu depan semua mulai dari 0 🐹` }),
   },
 };
 

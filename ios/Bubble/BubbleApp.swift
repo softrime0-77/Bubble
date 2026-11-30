@@ -124,6 +124,14 @@ struct RootView: View {
                 ChallengePopup(c: c, onAccept: { acceptChallenge(c) }, onDecline: { online.declineChallenge(c) })
                     .id(c.code)
                     .transition(.opacity)
+            } else if screen.key == "lobby", online.giftPopupOn, !online.giftPopupClosed, online.welcome == nil,
+                      let gifts = online.social?.pendingGifts, !gifts.isEmpty {
+                // 🎁 친구가 준 선물 (여러 명이 줬어도 팝업은 하나)
+                GiftPopup(gifts: gifts, busy: online.socialBusy,
+                          onClaim: { Task { await online.claimGifts() } },
+                          onClose: { online.giftPopupClosed = true },
+                          onTurnOff: { online.giftPopupOn = false })
+                    .transition(.opacity)
             } else if let m = online.mission, screen.key == "lobby" {
                 MissionCelebration(label: m.label, coins: m.coins) { online.mission = nil }
                     .transition(.opacity)
@@ -257,7 +265,7 @@ struct RootView: View {
                         online.show(tr("친구가 오지 않아 대전방을 닫았어요", "Your friend didn't come, so the room was closed",
                                        zh: "朋友没有来，房间已关闭", es: "Tu amigo no llegó, así que se cerró la sala",
                                        fr: "Ton ami n’est pas venu, la salle est fermée", de: "Dein Freund kam nicht, der Raum wurde geschlossen",
-                                       pt: "Seu amigo não veio, a sala foi fechada", ru: "Друг не пришёл, комната закрыта", ja: "友だちが来なかったのでルームを閉じました"))
+                                       pt: "Seu amigo não veio, a sala foi fechada", ru: "Друг не пришёл, комната закрыта", ja: "友だちが来なかったのでルームを閉じました", th: "เพื่อนไม่มา ห้องจึงถูกปิด", vi: "Bạn bè không vào nên phòng đã đóng", id: "Temanmu tidak datang, jadi ruang ditutup"))
                         screen = .lobby
                         return
                     }
@@ -296,8 +304,8 @@ struct RootView: View {
                         if !st.expired { await online.cancelFriendRoom(c) }
                         code = nil
                         online.show(st.declined
-                                    ? tr("\(p.name)님이 대전을 거절했어요", "\(p.name) declined your battle request", zh: "\(p.name) 拒绝了对战请求", es: "\(p.name) rechazó tu desafío", ja: "\(p.name)さんが対戦を断りました")
-                                    : tr("\(p.name)님이 응답하지 않았어요", "\(p.name) didn't answer", zh: "\(p.name) 没有回应", es: "\(p.name) no respondió", ja: "\(p.name)さんから返事がありませんでした"))
+                                    ? tr("\(p.name)님이 대전을 거절했어요", "\(p.name) declined your battle request", zh: "\(p.name) 拒绝了对战请求", es: "\(p.name) rechazó tu desafío", ja: "\(p.name)さんが対戦を断りました", th: "\(p.name) ปฏิเสธคำท้าของคุณ", vi: "\(p.name) đã từ chối lời thách đấu", id: "\(p.name) menolak tantanganmu")
+                                    : tr("\(p.name)님이 응답하지 않았어요", "\(p.name) didn't answer", zh: "\(p.name) 没有回应", es: "\(p.name) no respondió", ja: "\(p.name)さんから返事がありませんでした", th: "\(p.name) ไม่ตอบ", vi: "\(p.name) không trả lời", id: "\(p.name) tidak menjawab"))
                         screen = .lobby
                         return
                     }

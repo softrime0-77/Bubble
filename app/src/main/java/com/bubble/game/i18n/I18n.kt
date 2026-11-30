@@ -7,14 +7,14 @@ import androidx.compose.runtime.setValue
 import java.util.Locale
 
 /**
- * 화면 언어. 한국어 + 세계에서 많이 쓰는 언어 10개.
+ * 화면 언어. 한국어 + 세계에서 많이 쓰는 언어 10개 + 동남아 3개(태국어 · 베트남어 · 인도네시아어).
  * - 처음에는 기기 언어를 따르고, 목록에 없으면 영어.
  * - 로비의 언어 메뉴에서 바꾸면 저장되어 다음 실행에도 유지됩니다.
  * Compose 상태라서 바꾸는 즉시 화면이 다시 그려집니다.
  */
 object Lang {
     /** 순서가 [pick]에 넘기는 목록 순서와 같아야 합니다. */
-    enum class Code(val label: String, val tag: String, val rtl: Boolean = false) {
+    enum class Code(val label: String, val tag: String, val rtl: Boolean = false, private val short: String? = null) {
         KO("한국어", "ko"),
         EN("English", "en"),
         ZH("中文", "zh"),
@@ -26,6 +26,13 @@ object Lang {
         PT("Português", "pt"),
         RU("Русский", "ru"),
         JA("日本語", "ja"),
+        TH("ไทย", "th"),
+        VI("Tiếng Việt", "vi", short = "Việt"),
+        ID("Bahasa Indonesia", "id", short = "Indonesia"),
+        ;
+
+        /** 로비 왼쪽 위 언어 칩에 쓰는 짧은 이름 (메뉴 목록은 [label]) */
+        val chip: String get() = short ?: label
     }
 
     private const val PREFS = "bubble_prefs"
@@ -37,7 +44,8 @@ object Lang {
     val isKo: Boolean get() = current == Code.KO
 
     fun detect(): Code {
-        val lang = Locale.getDefault().language
+        // 자바는 인도네시아어를 예전 코드 "in"으로 돌려주기도 함
+        val lang = Locale.getDefault().language.let { if (it == "in") "id" else it }
         return Code.entries.firstOrNull { it.tag == lang } ?: Code.EN
     }
 
@@ -58,7 +66,7 @@ object Lang {
         com.bubble.game.push.Push.syncAsync(context)
     }
 
-    /** [names]는 [Code] 순서(ko, en, zh, hi, es, fr, ar, de, pt, ru, ja)의 목록. 없으면 영어. */
+    /** [names]는 [Code] 순서(ko, en, zh, hi, es, fr, ar, de, pt, ru, ja, th, vi, id)의 목록. 없으면 영어. */
     fun pick(names: List<String>): String = names.getOrNull(current.ordinal) ?: names[1]
 
     /** 테스트용 */
@@ -80,6 +88,9 @@ fun tr(
     pt: String = en,
     ru: String = en,
     ja: String = en,
+    th: String = en,
+    vi: String = en,
+    id: String = en,
 ): String = when (Lang.current) {
     Lang.Code.KO -> ko
     Lang.Code.EN -> en
@@ -92,4 +103,7 @@ fun tr(
     Lang.Code.PT -> pt
     Lang.Code.RU -> ru
     Lang.Code.JA -> ja
+    Lang.Code.TH -> th
+    Lang.Code.VI -> vi
+    Lang.Code.ID -> id
 }

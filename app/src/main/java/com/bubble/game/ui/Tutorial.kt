@@ -80,20 +80,20 @@ object TutorialScript {
 
     /** 단계별 안내 문구: (방울 고르기 전, 고른 뒤) */
     fun text(step: Int, selected: Boolean): String = when (step) {
-        0 -> if (!selected) tr("👆 내 방울(2마리)을 콕 눌러 골라요", "👆 Tap your bubble with 2 to pick it", ja = "👆 自分のバブル(2匹)をタップして選ぼう", zh = "👆 点一下自己的泡泡（2只）选中它")
-        else tr("👆 이제 상대 방울을 콕! 내 방울 수만큼 더해져요 (1+2=3)", "👆 Now tap a rival bubble! Your count gets added (1+2=3)", ja = "👆 相手のバブルをタップ！数が足されるよ (1+2=3)", zh = "👆 点对手的泡泡！会加上你的数量（1+2=3）")
-        1 -> if (!selected) tr("😮 상대도 공격했어요! 내 방울이 1+3=4로 커졌어요.\n👆 4마리 방울을 골라요", "😮 They attacked back! Your bubble grew to 1+3=4.\n👆 Pick your bubble with 4", ja = "😮 相手も攻撃してきた！自分のバブルが1+3=4に。\n👆 4匹のバブルを選んで", zh = "😮 对手也攻击了！你的泡泡变成 1+3=4。\n👆 选4只的泡泡")
-        else tr("👆 상대 3마리 방울을 콕! 3+4=7, 5 이상이면 💥 펑!", "👆 Tap their bubble with 3! 3+4=7, 5 or more = 💥 POP!", ja = "👆 相手の3匹のバブルをタップ！3+4=7、5以上で💥パン！", zh = "👆 点对手3只的泡泡！3+4=7，达到5就💥砰！")
-        2 -> if (!selected) tr("💥 앗, 상대가 내 방울을 터뜨렸어요!\n👆 남은 2마리 방울을 골라요", "💥 Oops, they popped your bubble!\n👆 Pick your remaining bubble with 2", ja = "💥 あっ、自分のバブルが割られた！\n👆 残った2匹のバブルを選んで", zh = "💥 哎呀，你的泡泡被打爆了！\n👆 选剩下的2只泡泡")
-        else tr("✂️ 분할은 남은 방울이 짝수(2·4마리)이고 다른 방울이 비었을 때만 돼요. 한 판에 ${com.bubble.game.game.GameLogic.MAX_SPLITS}번까지!\n👆 아래 ✂️ 분할하기 버튼을 눌러요", "✂️ You can split only when the bubble is even (2 or 4) and the other is empty. Up to ${com.bubble.game.game.GameLogic.MAX_SPLITS} per game!\n👆 Tap the ✂️ Split button below", ja = "✂️ 分割できるのは残りが偶数(2·4匹)で、もう片方が空の時だけ。1試合${com.bubble.game.game.GameLogic.MAX_SPLITS}回まで！\n👆 下の✂️分割ボタンをタップ", zh = "✂️ 只有剩下的泡泡是偶数（2或4只）且另一个为空时才能分裂，每局最多${com.bubble.game.game.GameLogic.MAX_SPLITS}次！\n👆 点下面的 ✂️ 分裂按钮")
-        3 -> tr("😱 또 터졌어요! 💖 부활물약이면 터진 방울을 1마리로 살려요.\n물약은 상점에서 사는 소모품이라 쓰면 1개 없어져요 (지금은 연습용!)\n👆 아래 💖 버튼을 눌러요", "😱 Popped again! A 💖 revive potion brings it back with 1.\nPotions are consumables bought in the shop, used up when you drink one (this one is for practice!)\n👆 Tap the 💖 button below", ja = "😱 また割られた！💖 復活薬で1匹に戻せるよ。\n復活薬はショップで買う消耗品で、使うと1個なくなるよ（今は練習用！）\n👆 下の💖ボタンをタップ", zh = "😱 又被打爆了！💖 复活药水能让它以1只复活。\n药水是在商店购买的消耗品，用一次少一个（这次是练习用的！）\n👆 点下面的 💖 按钮")
-        4 -> if (!selected) tr("😤 또 터졌지만 괜찮아요! 상대도 4마리 하나뿐.\n👆 남은 1마리 방울을 골라요", "😤 Popped again, but it's fine! They only have one bubble of 4.\n👆 Pick your bubble with 1", ja = "😤 また割られたけど大丈夫！相手も4匹のバブル1つだけ。\n👆 残った1匹のバブルを選んで", zh = "😤 又被打爆了，没关系！对手也只剩一个4只的泡泡。\n👆 选剩下的1只泡泡")
-        else tr("👆 상대 4마리 방울을 콕! 4+1=5 💥 펑! 다 터뜨리면 승리!", "👆 Tap their bubble with 4! 4+1=5 💥 POP! Pop them all to win!", ja = "👆 相手の4匹のバブルをタップ！4+1=5 💥パン！全部割れば勝ち！", zh = "👆 点对手4只的泡泡！4+1=5 💥砰！全部打爆就赢了！")
+        0 -> if (!selected) tr("👆 내 방울(2마리)을 콕 눌러 골라요", "👆 Tap your bubble with 2 to pick it", ja = "👆 自分のバブル(2匹)をタップして選ぼう", zh = "👆 点一下自己的泡泡（2只）选中它", th = "👆 แตะฟองของคุณที่มี 2 เพื่อเลือก", vi = "👆 Chạm bong bóng có 2 của bạn để chọn", id = "👆 Ketuk gelembungmu yang berisi 2")
+        else tr("👆 이제 상대 방울을 콕! 내 방울 수만큼 더해져요 (1+2=3)", "👆 Now tap a rival bubble! Your count gets added (1+2=3)", ja = "👆 相手のバブルをタップ！数が足されるよ (1+2=3)", zh = "👆 点对手的泡泡！会加上你的数量（1+2=3）", th = "👆 แตะฟองคู่แข่งเลย! จำนวนของคุณจะถูกบวกเข้าไป (1+2=3)", vi = "👆 Giờ chạm bong bóng đối thủ! Số của bạn được cộng vào (1+2=3)", id = "👆 Sekarang ketuk gelembung lawan! Jumlahmu ditambahkan (1+2=3)")
+        1 -> if (!selected) tr("😮 상대도 공격했어요! 내 방울이 1+3=4로 커졌어요.\n👆 4마리 방울을 골라요", "😮 They attacked back! Your bubble grew to 1+3=4.\n👆 Pick your bubble with 4", ja = "😮 相手も攻撃してきた！自分のバブルが1+3=4に。\n👆 4匹のバブルを選んで", zh = "😮 对手也攻击了！你的泡泡变成 1+3=4。\n👆 选4只的泡泡", th = "😮 เขาโจมตีกลับ! ฟองของคุณกลายเป็น 1+3=4\n👆 เลือกฟองของคุณที่มี 4", vi = "😮 Họ đánh trả! Bong bóng của bạn thành 1+3=4.\n👆 Chọn bong bóng có 4 của bạn", id = "😮 Lawan balas menyerang! Gelembungmu jadi 1+3=4.\n👆 Pilih gelembungmu yang berisi 4")
+        else tr("👆 상대 3마리 방울을 콕! 3+4=7, 5 이상이면 💥 펑!", "👆 Tap their bubble with 3! 3+4=7, 5 or more = 💥 POP!", ja = "👆 相手の3匹のバブルをタップ！3+4=7、5以上で💥パン！", zh = "👆 点对手3只的泡泡！3+4=7，达到5就💥砰！", th = "👆 แตะฟองเขาที่มี 3! 3+4=7 ตั้งแต่ 5 ขึ้นไป = 💥 ป๊อป!", vi = "👆 Chạm bong bóng có 3 của họ! 3+4=7, từ 5 trở lên = 💥 BỤP!", id = "👆 Ketuk gelembung lawan berisi 3! 3+4=7, 5 atau lebih = 💥 POP!")
+        2 -> if (!selected) tr("💥 앗, 상대가 내 방울을 터뜨렸어요!\n👆 남은 2마리 방울을 골라요", "💥 Oops, they popped your bubble!\n👆 Pick your remaining bubble with 2", ja = "💥 あっ、自分のバブルが割られた！\n👆 残った2匹のバブルを選んで", zh = "💥 哎呀，你的泡泡被打爆了！\n👆 选剩下的2只泡泡", th = "💥 แย่แล้ว เขาทำฟองคุณแตก!\n👆 เลือกฟองที่เหลือของคุณที่มี 2", vi = "💥 Ôi, họ làm vỡ bong bóng của bạn!\n👆 Chọn bong bóng còn lại có 2", id = "💥 Waduh, gelembungmu dipecahkan!\n👆 Pilih gelembungmu yang tersisa berisi 2")
+        else tr("✂️ 분할은 남은 방울이 짝수(2·4마리)이고 다른 방울이 비었을 때만 돼요. 한 판에 ${com.bubble.game.game.GameLogic.MAX_SPLITS}번까지!\n👆 아래 ✂️ 분할하기 버튼을 눌러요", "✂️ You can split only when the bubble is even (2 or 4) and the other is empty. Up to ${com.bubble.game.game.GameLogic.MAX_SPLITS} per game!\n👆 Tap the ✂️ Split button below", ja = "✂️ 分割できるのは残りが偶数(2·4匹)で、もう片方が空の時だけ。1試合${com.bubble.game.game.GameLogic.MAX_SPLITS}回まで！\n👆 下の✂️分割ボタンをタップ", zh = "✂️ 只有剩下的泡泡是偶数（2或4只）且另一个为空时才能分裂，每局最多${com.bubble.game.game.GameLogic.MAX_SPLITS}次！\n👆 点下面的 ✂️ 分裂按钮", th = "✂️ แยกได้เฉพาะตอนฟองเป็นจำนวนคู่ (2 หรือ 4) และอีกฟองว่าง สูงสุด ${com.bubble.game.game.GameLogic.MAX_SPLITS} ครั้งต่อเกม!\n👆 แตะปุ่ม ✂️ แยก ด้านล่าง", vi = "✂️ Chỉ chia được khi bong bóng là số chẵn (2 hoặc 4) và cái kia trống. Tối đa ${com.bubble.game.game.GameLogic.MAX_SPLITS} lần mỗi trận!\n👆 Nhấn nút ✂️ Chia bên dưới", id = "✂️ Belah hanya bisa saat gelembung genap (2 atau 4) dan yang lain kosong. Maks ${com.bubble.game.game.GameLogic.MAX_SPLITS} per laga!\n👆 Ketuk tombol ✂️ Belah di bawah")
+        3 -> tr("😱 또 터졌어요! 💖 부활물약이면 터진 방울을 1마리로 살려요.\n물약은 상점에서 사는 소모품이라 쓰면 1개 없어져요 (지금은 연습용!)\n👆 아래 💖 버튼을 눌러요", "😱 Popped again! A 💖 revive potion brings it back with 1.\nPotions are consumables bought in the shop, used up when you drink one (this one is for practice!)\n👆 Tap the 💖 button below", ja = "😱 また割られた！💖 復活薬で1匹に戻せるよ。\n復活薬はショップで買う消耗品で、使うと1個なくなるよ（今は練習用！）\n👆 下の💖ボタンをタップ", zh = "😱 又被打爆了！💖 复活药水能让它以1只复活。\n药水是在商店购买的消耗品，用一次少一个（这次是练习用的！）\n👆 点下面的 💖 按钮", th = "😱 แตกอีกแล้ว! 💖 ยาชุบชีวิตทำให้กลับมาพร้อม 1\nยาเป็นของใช้แล้วหมดที่ซื้อในร้านค้า ดื่มแล้วหมด (ขวดนี้ไว้ฝึก!)\n👆 แตะปุ่ม 💖 ด้านล่าง", vi = "😱 Lại vỡ rồi! 💖 Thuốc hồi sinh đưa nó trở lại với 1.\nThuốc là vật phẩm tiêu hao mua ở cửa hàng, dùng là hết (chai này để tập!)\n👆 Nhấn nút 💖 bên dưới", id = "😱 Pecah lagi! 💖 Ramuan hidup mengembalikannya dengan 1.\nRamuan dibeli di toko dan habis saat diminum (yang ini untuk latihan!)\n👆 Ketuk tombol 💖 di bawah")
+        4 -> if (!selected) tr("😤 또 터졌지만 괜찮아요! 상대도 4마리 하나뿐.\n👆 남은 1마리 방울을 골라요", "😤 Popped again, but it's fine! They only have one bubble of 4.\n👆 Pick your bubble with 1", ja = "😤 また割られたけど大丈夫！相手も4匹のバブル1つだけ。\n👆 残った1匹のバブルを選んで", zh = "😤 又被打爆了，没关系！对手也只剩一个4只的泡泡。\n👆 选剩下的1只泡泡", th = "😤 แตกอีกแล้ว แต่ไม่เป็นไร! เขาเหลือฟองเดียวที่มี 4\n👆 เลือกฟองของคุณที่มี 1", vi = "😤 Lại vỡ, nhưng không sao! Họ chỉ còn một bong bóng có 4.\n👆 Chọn bong bóng có 1 của bạn", id = "😤 Pecah lagi, tapi tak apa! Lawan cuma punya satu gelembung berisi 4.\n👆 Pilih gelembungmu yang berisi 1")
+        else tr("👆 상대 4마리 방울을 콕! 4+1=5 💥 펑! 다 터뜨리면 승리!", "👆 Tap their bubble with 4! 4+1=5 💥 POP! Pop them all to win!", ja = "👆 相手の4匹のバブルをタップ！4+1=5 💥パン！全部割れば勝ち！", zh = "👆 点对手4只的泡泡！4+1=5 💥砰！全部打爆就赢了！", th = "👆 แตะฟองเขาที่มี 4! 4+1=5 💥 ป๊อป! ทำแตกหมดเพื่อชนะ!", vi = "👆 Chạm bong bóng có 4 của họ! 4+1=5 💥 BỤP! Làm vỡ hết để thắng!", id = "👆 Ketuk gelembung lawan berisi 4! 4+1=5 💥 POP! Pecahkan semua untuk menang!")
         else -> ""
     }
 
     /** 상대 차례에 보여 줄 말 */
-    fun opponentText(): String = tr("🤔 이번엔 상대 차례! 상대도 나를 공격해요…", "🤔 Their turn now! They attack you too…", ja = "🤔 今度は相手の番！相手も攻撃してくるよ…", zh = "🤔 轮到对手了！对手也会攻击你…")
+    fun opponentText(): String = tr("🤔 이번엔 상대 차례! 상대도 나를 공격해요…", "🤔 Their turn now! They attack you too…", ja = "🤔 今度は相手の番！相手も攻撃してくるよ…", zh = "🤔 轮到对手了！对手也会攻击你…", th = "🤔 ตาเขาแล้ว! เขาก็โจมตีคุณเหมือนกัน…", vi = "🤔 Đến lượt họ! Họ cũng tấn công bạn…", id = "🤔 Giliran lawan! Dia juga menyerangmu…")
 }
 
 /**
@@ -143,7 +143,7 @@ fun TutorialGuide(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                tr("🎓 튜토리얼 ${step + 1}/${TutorialScript.moves.size}", "🎓 Tutorial ${step + 1}/${TutorialScript.moves.size}", ja = "🎓 チュートリアル ${step + 1}/${TutorialScript.moves.size}", zh = "🎓 教程 ${step + 1}/${TutorialScript.moves.size}"),
+                tr("🎓 튜토리얼 ${step + 1}/${TutorialScript.moves.size}", "🎓 Tutorial ${step + 1}/${TutorialScript.moves.size}", ja = "🎓 チュートリアル ${step + 1}/${TutorialScript.moves.size}", zh = "🎓 教程 ${step + 1}/${TutorialScript.moves.size}", th = "🎓 บทสอน ${step + 1}/${TutorialScript.moves.size}", vi = "🎓 Hướng dẫn ${step + 1}/${TutorialScript.moves.size}", id = "🎓 Tutorial ${step + 1}/${TutorialScript.moves.size}"),
                 fontSize = 13.sp, fontWeight = FontWeight.Black, color = Color.White,
                 modifier = Modifier.background(Ui.accent, RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 4.dp),
             )
@@ -157,7 +157,7 @@ fun TutorialGuide(
             )
         }
         Text(
-            tr("건너뛰기 ›", "Skip ›", ja = "スキップ ›", zh = "跳过 ›"),
+            tr("건너뛰기 ›", "Skip ›", ja = "スキップ ›", zh = "跳过 ›", th = "ข้าม ›", vi = "Bỏ qua ›", id = "Lewati ›"),
             fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Ui.text.copy(alpha = 0.7f),
             modifier = Modifier
                 .align(Alignment.TopEnd)
@@ -175,75 +175,75 @@ private class TutorialPage(val emoji: String, val title: String, val lines: List
 
 private fun tutorialPages(): List<TutorialPage> = listOf(
     TutorialPage(
-        "🎉", tr("승리! 기본은 끝!", "Victory! You know the basics!", ja = "勝利！基本はばっちり！", zh = "胜利！基础学会了！"),
+        "🎉", tr("승리! 기본은 끝!", "Victory! You know the basics!", ja = "勝利！基本はばっちり！", zh = "胜利！基础学会了！", th = "ชนะ! คุณรู้พื้นฐานแล้ว!", vi = "Chiến thắng! Bạn đã nắm cơ bản!", id = "Menang! Kamu sudah paham dasarnya!"),
         listOf(
             tr("⚔️ 공격하면 상대 방울에 더해져요. 상대도 똑같이 나를 공격해요",
                 "⚔️ Attacking adds to their bubble. They attack you the same way",
-                ja = "⚔️ 攻撃すると相手のバブルに足される。相手も同じように攻撃してくるよ", zh = "⚔️ 攻击会加到对手的泡泡上，对手也会这样攻击你"),
+                ja = "⚔️ 攻撃すると相手のバブルに足される。相手も同じように攻撃してくるよ", zh = "⚔️ 攻击会加到对手的泡泡上，对手也会这样攻击你", th = "⚔️ โจมตีคือการบวกเข้าฟองของเขา เขาก็โจมตีคุณแบบเดียวกัน", vi = "⚔️ Tấn công là cộng vào bong bóng của họ. Họ cũng tấn công bạn như vậy", id = "⚔️ Menyerang berarti menambah ke gelembung lawan. Lawan juga menyerangmu begitu"),
             tr("💥 5마리 이상이 되면 펑! 방울 2개가 다 터지면 져요",
                 "💥 5 or more = POP! Lose both bubbles and you lose",
-                ja = "💥 5匹以上でパン！バブルが2つとも割れたら負け", zh = "💥 达到5只就砰！两个泡泡都破了就输了"),
+                ja = "💥 5匹以上でパン！バブルが2つとも割れたら負け", zh = "💥 达到5只就砰！两个泡泡都破了就输了", th = "💥 5 ขึ้นไป = ป๊อป! ฟองหมดทั้ง 2 คือแพ้", vi = "💥 Từ 5 trở lên = BỤP! Mất cả 2 bong bóng là thua", id = "💥 5 atau lebih = POP! Kedua gelembung habis berarti kalah"),
             tr("✂️ 분할: 남은 방울이 짝수(2·4마리)이고 다른 방울이 0일 때만 반으로 나눠요. 한 판에 ${com.bubble.game.game.GameLogic.MAX_SPLITS}번까지!",
                 "✂️ Split: only when your bubble is even (2 or 4) and the other is empty, halve it. Up to ${com.bubble.game.game.GameLogic.MAX_SPLITS} per game!",
-                ja = "✂️ 分割：残りが偶数(2·4匹)で、もう片方が0の時だけ半分に。1試合${com.bubble.game.game.GameLogic.MAX_SPLITS}回まで！", zh = "✂️ 分裂：只有剩下的泡泡是偶数（2或4只）且另一个为0时才能对半分，每局最多${com.bubble.game.game.GameLogic.MAX_SPLITS}次！"),
+                ja = "✂️ 分割：残りが偶数(2·4匹)で、もう片方が0の時だけ半分に。1試合${com.bubble.game.game.GameLogic.MAX_SPLITS}回まで！", zh = "✂️ 分裂：只有剩下的泡泡是偶数（2或4只）且另一个为0时才能对半分，每局最多${com.bubble.game.game.GameLogic.MAX_SPLITS}次！", th = "✂️ แยก: เฉพาะตอนฟองเป็นจำนวนคู่ (2 หรือ 4) และอีกฟองว่าง แบ่งครึ่ง สูงสุด ${com.bubble.game.game.GameLogic.MAX_SPLITS} ครั้งต่อเกม!", vi = "✂️ Chia: chỉ khi bong bóng là số chẵn (2 hoặc 4) và cái kia trống, chia đôi. Tối đa ${com.bubble.game.game.GameLogic.MAX_SPLITS} lần mỗi trận!", id = "✂️ Belah: hanya saat gelembung genap (2 atau 4) dan yang lain kosong, bagi dua. Maks ${com.bubble.game.game.GameLogic.MAX_SPLITS} per laga!"),
             tr("💖 부활물약: 상점에서 사는 소모품이에요. 쓸 때마다 1개씩 없어지고, 터진 방울을 1마리로 살려요. 한 판 최대 ${com.bubble.game.game.Shop.MAX_REVIVES_PER_GAME}번 (랜덤 매칭 1번)",
                 "💖 Revive potion: a consumable you buy in the shop. Each use spends one and brings a popped bubble back with 1. Up to ${com.bubble.game.game.Shop.MAX_REVIVES_PER_GAME} per game (1 in random matches)",
-                ja = "💖 復活薬：ショップで買う消耗品。使うたびに1個減り、割れたバブルを1匹で復活。1試合最大${com.bubble.game.game.Shop.MAX_REVIVES_PER_GAME}回（ランダムは1回）", zh = "💖 复活药水：在商店购买的消耗品，每用一次少一个，让破掉的泡泡以1只复活。每局最多${com.bubble.game.game.Shop.MAX_REVIVES_PER_GAME}次（随机匹配1次）"),
+                ja = "💖 復活薬：ショップで買う消耗品。使うたびに1個減り、割れたバブルを1匹で復活。1試合最大${com.bubble.game.game.Shop.MAX_REVIVES_PER_GAME}回（ランダムは1回）", zh = "💖 复活药水：在商店购买的消耗品，每用一次少一个，让破掉的泡泡以1只复活。每局最多${com.bubble.game.game.Shop.MAX_REVIVES_PER_GAME}次（随机匹配1次）", th = "💖 ยาชุบชีวิต: ของใช้แล้วหมดที่ซื้อในร้านค้า ใช้ครั้งละ 1 ทำให้ฟองที่แตกกลับมาพร้อม 1 สูงสุด ${com.bubble.game.game.Shop.MAX_REVIVES_PER_GAME} ครั้งต่อเกม (จับคู่สุ่ม 1 ครั้ง)", vi = "💖 Thuốc hồi sinh: vật phẩm tiêu hao mua ở cửa hàng. Mỗi lần dùng 1 chai để đưa bong bóng đã vỡ trở lại với 1. Tối đa ${com.bubble.game.game.Shop.MAX_REVIVES_PER_GAME} lần mỗi trận (1 ở trận ngẫu nhiên)", id = "💖 Ramuan hidup: barang habis pakai dari toko. Tiap pakai menghabiskan satu dan mengembalikan gelembung pecah dengan 1. Maks ${com.bubble.game.game.Shop.MAX_REVIVES_PER_GAME} per laga (1 di laga acak)"),
             tr("⏱ 온라인 대전은 한 턴 ${com.bubble.game.data.OnlineRepository.TURN_LIMIT_MS / 1000}초! 시간을 넘기면 패배예요",
                 "⏱ Online turns are ${com.bubble.game.data.OnlineRepository.TURN_LIMIT_MS / 1000}s. Run out of time and you lose!",
-                ja = "⏱ オンライン対戦は1ターン${com.bubble.game.data.OnlineRepository.TURN_LIMIT_MS / 1000}秒！時間切れで負け", zh = "⏱ 在线对战每回合${com.bubble.game.data.OnlineRepository.TURN_LIMIT_MS / 1000}秒，超时判负！"),
+                ja = "⏱ オンライン対戦は1ターン${com.bubble.game.data.OnlineRepository.TURN_LIMIT_MS / 1000}秒！時間切れで負け", zh = "⏱ 在线对战每回合${com.bubble.game.data.OnlineRepository.TURN_LIMIT_MS / 1000}秒，超时判负！", th = "⏱ ออนไลน์ตาละ ${com.bubble.game.data.OnlineRepository.TURN_LIMIT_MS / 1000} วิ หมดเวลาคือแพ้!", vi = "⏱ Mỗi lượt online ${com.bubble.game.data.OnlineRepository.TURN_LIMIT_MS / 1000}s. Hết giờ là thua!", id = "⏱ Giliran online ${com.bubble.game.data.OnlineRepository.TURN_LIMIT_MS / 1000} dtk. Waktu habis berarti kalah!"),
         ),
     ),
     TutorialPage(
-        "🎮", tr("이렇게 대전해요", "Ways to play", ja = "対戦のしかた", zh = "对战方式"),
+        "🎮", tr("이렇게 대전해요", "Ways to play", ja = "対戦のしかた", zh = "对战方式", th = "วิธีแข่ง", vi = "Các cách chơi", id = "Cara bermain"),
         listOf(
             tr("🎲 랜덤 매칭: 전 세계의 모르는 상대와 1:1! 이기면 +${com.bubble.game.data.OnlineRepository.WIN_POINTS}점, 지면 -${com.bubble.game.data.OnlineRepository.LOSE_POINTS}점",
                 "🎲 Random Match: 1:1 with a stranger anywhere in the world! Win +${com.bubble.game.data.OnlineRepository.WIN_POINTS}, lose -${com.bubble.game.data.OnlineRepository.LOSE_POINTS}",
-                ja = "🎲 ランダムマッチ：世界のだれかと1対1！勝ち +${com.bubble.game.data.OnlineRepository.WIN_POINTS}点、負け -${com.bubble.game.data.OnlineRepository.LOSE_POINTS}点", zh = "🎲 随机匹配：和世界各地的陌生人 1:1！胜 +${com.bubble.game.data.OnlineRepository.WIN_POINTS}，负 -${com.bubble.game.data.OnlineRepository.LOSE_POINTS}"),
+                ja = "🎲 ランダムマッチ：世界のだれかと1対1！勝ち +${com.bubble.game.data.OnlineRepository.WIN_POINTS}点、負け -${com.bubble.game.data.OnlineRepository.LOSE_POINTS}点", zh = "🎲 随机匹配：和世界各地的陌生人 1:1！胜 +${com.bubble.game.data.OnlineRepository.WIN_POINTS}，负 -${com.bubble.game.data.OnlineRepository.LOSE_POINTS}", th = "🎲 จับคู่สุ่ม: 1:1 กับคนแปลกหน้าทั่วโลก! ชนะ +${com.bubble.game.data.OnlineRepository.WIN_POINTS} แพ้ -${com.bubble.game.data.OnlineRepository.LOSE_POINTS}", vi = "🎲 Ghép ngẫu nhiên: 1:1 với người lạ khắp thế giới! Thắng +${com.bubble.game.data.OnlineRepository.WIN_POINTS}, thua -${com.bubble.game.data.OnlineRepository.LOSE_POINTS}", id = "🎲 Laga Acak: 1:1 dengan orang asing di seluruh dunia! Menang +${com.bubble.game.data.OnlineRepository.WIN_POINTS}, kalah -${com.bubble.game.data.OnlineRepository.LOSE_POINTS}"),
             tr("👫 친구와 대전: 링크를 보내면 친구가 눌러 바로 1:1! (+${com.bubble.game.data.OnlineRepository.FRIEND_WIN_POINTS} / -${com.bubble.game.data.OnlineRepository.FRIEND_LOSE_POINTS}점)",
                 "👫 Battle a Friend: send a link, they tap it, and you're 1:1! (+${com.bubble.game.data.OnlineRepository.FRIEND_WIN_POINTS} / -${com.bubble.game.data.OnlineRepository.FRIEND_LOSE_POINTS})",
-                ja = "👫 友だちと対戦：リンクを送ればタップですぐ1対1！（+${com.bubble.game.data.OnlineRepository.FRIEND_WIN_POINTS} / -${com.bubble.game.data.OnlineRepository.FRIEND_LOSE_POINTS}点）", zh = "👫 好友对战：发送链接，好友点开马上 1:1！（+${com.bubble.game.data.OnlineRepository.FRIEND_WIN_POINTS} / -${com.bubble.game.data.OnlineRepository.FRIEND_LOSE_POINTS}）"),
+                ja = "👫 友だちと対戦：リンクを送ればタップですぐ1対1！（+${com.bubble.game.data.OnlineRepository.FRIEND_WIN_POINTS} / -${com.bubble.game.data.OnlineRepository.FRIEND_LOSE_POINTS}点）", zh = "👫 好友对战：发送链接，好友点开马上 1:1！（+${com.bubble.game.data.OnlineRepository.FRIEND_WIN_POINTS} / -${com.bubble.game.data.OnlineRepository.FRIEND_LOSE_POINTS}）", th = "👫 แข่งกับเพื่อน: ส่งลิงก์ เพื่อนแตะ แล้วแข่ง 1:1 เลย! (+${com.bubble.game.data.OnlineRepository.FRIEND_WIN_POINTS} / -${com.bubble.game.data.OnlineRepository.FRIEND_LOSE_POINTS})", vi = "👫 Đấu bạn bè: gửi link, bạn nhấn vào là đấu 1:1! (+${com.bubble.game.data.OnlineRepository.FRIEND_WIN_POINTS} / -${com.bubble.game.data.OnlineRepository.FRIEND_LOSE_POINTS})", id = "👫 Tanding Teman: kirim link, teman mengetuknya, langsung 1:1! (+${com.bubble.game.data.OnlineRepository.FRIEND_WIN_POINTS} / -${com.bubble.game.data.OnlineRepository.FRIEND_LOSE_POINTS})"),
             tr("🤖 AI 대전: ${com.bubble.game.game.AiLevel.entries.joinToString(" · ") { it.label }} 중에 골라 언제든! 로그인하면 점수도 걸려요",
                 "🤖 AI Battle: pick ${com.bubble.game.game.AiLevel.entries.joinToString(" · ") { it.label }} and play anytime! Sign in to earn points too",
-                ja = "🤖 AI対戦：${com.bubble.game.game.AiLevel.entries.joinToString(" · ") { it.label }} から選んでいつでも！ログインすればポイントも", zh = "🤖 AI 对战：从 ${com.bubble.game.game.AiLevel.entries.joinToString(" · ") { it.label }} 中选择，随时开打！登录后还能得分"),
+                ja = "🤖 AI対戦：${com.bubble.game.game.AiLevel.entries.joinToString(" · ") { it.label }} から選んでいつでも！ログインすればポイントも", zh = "🤖 AI 对战：从 ${com.bubble.game.game.AiLevel.entries.joinToString(" · ") { it.label }} 中选择，随时开打！登录后还能得分", th = "🤖 แข่งกับ AI: เลือก ${com.bubble.game.game.AiLevel.entries.joinToString(" · ") { it.label }} แล้วเล่นได้ทุกเมื่อ! เข้าสู่ระบบเพื่อรับแต้มด้วย", vi = "🤖 Đấu AI: chọn ${com.bubble.game.game.AiLevel.entries.joinToString(" · ") { it.label }} và chơi bất cứ lúc nào! Đăng nhập để nhận điểm nữa", id = "🤖 Laga AI: pilih ${com.bubble.game.game.AiLevel.entries.joinToString(" · ") { it.label }} dan main kapan saja! Masuk untuk dapat poin juga"),
             tr("💡 처음엔 AI 쉬움으로 연습하고, 자신 있으면 랜덤 매칭에 도전해 보세요!",
                 "💡 Warm up against the Easy AI, then try a Random Match when you're ready!",
-                ja = "💡 まずはAIのやさしいで練習して、自信がついたらランダムマッチへ！", zh = "💡 先和简单 AI 练习，有信心了再挑战随机匹配！"),
+                ja = "💡 まずはAIのやさしいで練習して、自信がついたらランダムマッチへ！", zh = "💡 先和简单 AI 练习，有信心了再挑战随机匹配！", th = "💡 อุ่นเครื่องกับ AI ง่ายก่อน พร้อมแล้วค่อยลองจับคู่สุ่ม!", vi = "💡 Khởi động với AI Dễ, sẵn sàng rồi thử trận ngẫu nhiên!", id = "💡 Pemanasan lawan AI Mudah, lalu coba Laga Acak saat siap!"),
         ),
     ),
     TutorialPage(
-        "🏆", tr("랭킹과 계급", "Rankings & ranks", ja = "ランキングとランク", zh = "排行榜与等级"),
+        "🏆", tr("랭킹과 계급", "Rankings & ranks", ja = "ランキングとランク", zh = "排行榜与等级", th = "อันดับและระดับ", vi = "Xếp hạng & hạng", id = "Peringkat & pangkat"),
         listOf(
             tr("📈 이기면 점수가 올라 로비의 🏆 누적 랭킹에 올라가요 (1분마다 갱신)",
                 "📈 Wins raise your score and your spot on the lobby 🏆 all-time leaderboard (updates every minute)",
-                ja = "📈 勝つとスコアが上がり、ロビーの🏆累計ランキングに載るよ（1分ごとに更新）", zh = "📈 获胜会提升分数，登上大厅的 🏆 累计排行榜（每分钟更新）"),
+                ja = "📈 勝つとスコアが上がり、ロビーの🏆累計ランキングに載るよ（1分ごとに更新）", zh = "📈 获胜会提升分数，登上大厅的 🏆 累计排行榜（每分钟更新）", th = "📈 ชนะแล้วคะแนนเพิ่ม อันดับใน 🏆 กระดานตลอดกาลในล็อบบี้ก็ขึ้น (อัปเดตทุกนาที)", vi = "📈 Thắng sẽ tăng điểm và thứ hạng trên 🏆 bảng mọi thời đại ở sảnh (cập nhật mỗi phút)", id = "📈 Menang menaikkan skor dan posisimu di 🏆 peringkat sepanjang masa di lobi (diperbarui tiap menit)"),
             tr("📅 주간 랭킹은 매주 0점부터! 월요일 0시 5분에 TOP 100에게 💰 보상 · 1위 1000 · 2위 700 · 3위 500",
                 "📅 The weekly ranking restarts at 0 every week! Monday 00:05 (KST) the TOP 100 get 💰 · #1 1000 · #2 700 · #3 500",
-                ja = "📅 週間ランキングは毎週0点から！月曜0時5分（韓国時間）にTOP100へ💰 · 1位1000 · 2位700 · 3位500", zh = "📅 每周排行每周从 0 分开始！周一 0:05（韩国时间）TOP 100 获得 💰 · 第1名 1000 · 第2名 700 · 第3名 500"),
+                ja = "📅 週間ランキングは毎週0点から！月曜0時5分（韓国時間）にTOP100へ💰 · 1位1000 · 2位700 · 3位500", zh = "📅 每周排行每周从 0 分开始！周一 0:05（韩国时间）TOP 100 获得 💰 · 第1名 1000 · 第2名 700 · 第3名 500", th = "📅 อันดับประจำสัปดาห์เริ่มจาก 0 ใหม่ทุกสัปดาห์! วันจันทร์ 00:05 (เวลาเกาหลี) TOP 100 ได้ 💰 · #1 1000 · #2 700 · #3 500", vi = "📅 Xếp hạng tuần bắt đầu lại từ 0 mỗi tuần! 00:05 thứ Hai (giờ Hàn) TOP 100 nhận 💰 · #1 1000 · #2 700 · #3 500", id = "📅 Peringkat mingguan mulai dari 0 tiap minggu! Senin 00:05 (KST) TOP 100 dapat 💰 · #1 1000 · #2 700 · #3 500"),
             tr("🎖 점수에 따라 계급이 올라가요. 계급이 높을수록 이길 때 보너스 점수가 더 붙어요!",
                 "🎖 Your rank goes up with your score. Higher ranks earn bonus points on every win!",
-                ja = "🎖 スコアでランクが上がる。ランクが高いほど勝った時のボーナスが増えるよ！", zh = "🎖 分数越高等级越高，等级越高获胜时的奖励分越多！"),
+                ja = "🎖 スコアでランクが上がる。ランクが高いほど勝った時のボーナスが増えるよ！", zh = "🎖 分数越高等级越高，等级越高获胜时的奖励分越多！", th = "🎖 ระดับจะขึ้นตามคะแนน ระดับสูงได้แต้มโบนัสทุกครั้งที่ชนะ!", vi = "🎖 Hạng tăng theo điểm. Hạng cao được thưởng điểm mỗi trận thắng!", id = "🎖 Pangkat naik seiring skor. Pangkat tinggi dapat bonus poin tiap menang!"),
             com.bubble.game.game.Rank.entries.joinToString(" → ") { it.emoji },
         ),
     ),
     TutorialPage(
-        "🛒", tr("상점과 캐릭터", "Shop & characters", ja = "ショップとキャラ", zh = "商店与角色"),
+        "🛒", tr("상점과 캐릭터", "Shop & characters", ja = "ショップとキャラ", zh = "商店与角色", th = "ร้านค้าและตัวละคร", vi = "Cửa hàng & nhân vật", id = "Toko & karakter"),
         listOf(
             tr("💖 부활물약 · 🚀 ×3 부스터 · ✏️ 닉네임 변경권을 💰 상점 포인트나 점수로 사요",
                 "💖 Revive potions · 🚀 x3 boosters · ✏️ rename tickets, bought with 💰 shop points or score",
-                ja = "💖 復活薬 · 🚀 ×3ブースター · ✏️ ニックネーム変更券を💰ポイントやスコアで買えるよ", zh = "💖 复活药水 · 🚀 ×3 加成 · ✏️ 改名券，可用 💰 商店积分或分数购买"),
+                ja = "💖 復活薬 · 🚀 ×3ブースター · ✏️ ニックネーム変更券を💰ポイントやスコアで買えるよ", zh = "💖 复活药水 · 🚀 ×3 加成 · ✏️ 改名券，可用 💰 商店积分或分数购买", th = "💖 ยาชุบชีวิต · 🚀 บูสเตอร์ x3 · ✏️ ตั๋วเปลี่ยนชื่อ ซื้อด้วย 💰 แต้มร้านค้าหรือคะแนน", vi = "💖 Thuốc hồi sinh · 🚀 booster x3 · ✏️ vé đổi tên, mua bằng 💰 điểm cửa hàng hoặc điểm hạng", id = "💖 Ramuan hidup · 🚀 booster x3 · ✏️ tiket ganti nama, dibeli dengan 💰 poin toko atau skor"),
             tr("⏰ 시계 햄스터(소모품): 랜덤 매칭에서 상대의 턴 시간을 줄여요 (1판에 1개)",
                 "⏰ Time Hamsters (consumable): shorten your opponent's turn in random matches (1 per game)",
-                ja = "⏰ とけいハムスター（消耗品）：ランダムマッチで相手のターン時間を短く（1試合1個）", zh = "⏰ 时间仓鼠（消耗品）：随机匹配中缩短对手的回合时间（每局1个）"),
+                ja = "⏰ とけいハムスター（消耗品）：ランダムマッチで相手のターン時間を短く（1試合1個）", zh = "⏰ 时间仓鼠（消耗品）：随机匹配中缩短对手的回合时间（每局1个）", th = "⏰ แฮมสเตอร์นาฬิกา (ใช้แล้วหมด): ทำให้ตาของคู่แข่งสั้นลงในจับคู่สุ่ม (เกมละ 1)", vi = "⏰ Hamster đồng hồ (tiêu hao): rút ngắn lượt đối thủ ở trận ngẫu nhiên (1 mỗi trận)", id = "⏰ Hamster Waktu (habis pakai): memperpendek giliran lawan di laga acak (1 per laga)"),
             tr("✨ 스킨은 한 번 사면 계속! 💰 복햄이 · 📜 출석 햄스터 · 🔥 불꽃 햄스터는 포인트 보너스, 🚩 연승 햄스터는 연승 리본",
                 "✨ Skins are yours forever! 💰 Lucky · 📜 Check-in · 🔥 Fire Hamsters give point bonuses, 🚩 Streak Hamster wears win-streak ribbons",
-                ja = "✨ スキンは買い切り！💰 まねきハムスター · 📜 しゅっせきハムスター · 🔥 ほのおハムスターはポイントボーナス、🚩 れんしょうハムスターは連勝リボン", zh = "✨ 皮肤买一次永久拥有！💰 招财仓鼠 · 📜 签到仓鼠 · 🔥 火焰仓鼠有积分奖励，🚩 连胜仓鼠戴连胜丝带"),
+                ja = "✨ スキンは買い切り！💰 まねきハムスター · 📜 しゅっせきハムスター · 🔥 ほのおハムスターはポイントボーナス、🚩 れんしょうハムスターは連勝リボン", zh = "✨ 皮肤买一次永久拥有！💰 招财仓鼠 · 📜 签到仓鼠 · 🔥 火焰仓鼠有积分奖励，🚩 连胜仓鼠戴连胜丝带", th = "✨ สกินเป็นของคุณตลอดไป! แฮมสเตอร์ 💰 นำโชค · 📜 เช็กอิน · 🔥 ไฟ ให้โบนัสแต้ม 🚩 แฮมสเตอร์ชนะรวดได้ริบบิ้นชนะรวด", vi = "✨ Skin là của bạn mãi mãi! Hamster 💰 May mắn · 📜 Điểm danh · 🔥 Lửa cho thưởng điểm, 🚩 Hamster chuỗi thắng đeo ruy băng chuỗi thắng", id = "✨ Skin milikmu selamanya! Hamster 💰 Hoki · 📜 Absen · 🔥 Api memberi bonus poin, 🚩 Hamster Beruntun memakai pita beruntun"),
             tr("🦄 유니콘 햄스터는 팔지 않아요. 다이아 계급이 되면 무료!",
                 "🦄 The Unicorn Hamster isn't for sale. Reach Diamond rank to get it free!",
-                ja = "🦄 ユニコーンハムスターは非売品。ダイヤランクになれば無料！", zh = "🦄 独角兽仓鼠不出售，达到钻石等级即可免费获得！"),
+                ja = "🦄 ユニコーンハムスターは非売品。ダイヤランクになれば無料！", zh = "🦄 独角兽仓鼠不出售，达到钻石等级即可免费获得！", th = "🦄 แฮมสเตอร์ยูนิคอร์นไม่ขาย ถึงระดับเพชรแล้วได้ฟรี!", vi = "🦄 Hamster Kỳ lân không bán. Lên hạng Kim cương để nhận miễn phí!", id = "🦄 Hamster Unicorn tidak dijual. Capai pangkat Berlian untuk dapat gratis!"),
             tr("👆 산 캐릭터는 로비에서 내 캐릭터를 눌러 바로 바꿔요",
                 "👆 Tap your character in the lobby to switch to one you own",
-                ja = "👆 買ったキャラはロビーで自分のキャラをタップしてすぐ変更", zh = "👆 在大厅点你的角色即可换成已拥有的角色"),
+                ja = "👆 買ったキャラはロビーで自分のキャラをタップしてすぐ変更", zh = "👆 在大厅点你的角色即可换成已拥有的角色", th = "👆 แตะตัวละครในล็อบบี้เพื่อเปลี่ยนเป็นตัวที่มี", vi = "👆 Chạm nhân vật ở sảnh để đổi sang nhân vật bạn có", id = "👆 Ketuk karaktermu di lobi untuk ganti ke yang kamu punya"),
         ),
         art = {
             Row(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
@@ -308,7 +308,7 @@ fun TutorialDone(alreadyRewarded: Boolean = false, canShop: Boolean = true, onCl
                                 .clickable { page-- }
                                 .padding(vertical = 12.dp),
                             contentAlignment = Alignment.Center,
-                        ) { Text(tr("‹ 이전", "‹ Back", ja = "‹ 戻る", zh = "‹ 上一页"), color = Ui.text, fontWeight = FontWeight.Bold, fontSize = 15.sp) }
+                        ) { Text(tr("‹ 이전", "‹ Back", ja = "‹ 戻る", zh = "‹ 上一页", th = "‹ ย้อนกลับ", vi = "‹ Trước", id = "‹ Kembali"), color = Ui.text, fontWeight = FontWeight.Bold, fontSize = 15.sp) }
                     }
                     Box(
                         Modifier
@@ -317,24 +317,24 @@ fun TutorialDone(alreadyRewarded: Boolean = false, canShop: Boolean = true, onCl
                             .clickable { page++ }
                             .padding(vertical = 12.dp),
                         contentAlignment = Alignment.Center,
-                    ) { Text(tr("다음 ›", "Next ›", ja = "次へ ›", zh = "下一页 ›"), color = Color.White, fontWeight = FontWeight.Black, fontSize = 16.sp) }
+                    ) { Text(tr("다음 ›", "Next ›", ja = "次へ ›", zh = "下一页 ›", th = "ถัดไป ›", vi = "Tiếp ›", id = "Lanjut ›"), color = Color.White, fontWeight = FontWeight.Black, fontSize = 16.sp) }
                 }
             } else {
                 if (alreadyRewarded) {
                     // 이미 보상을 받은 계정: 보상 버튼은 비활성
                     Text(
-                        tr("✅ 보상은 이미 받았어요", "✅ Reward already claimed", ja = "✅ 報酬は受け取り済み", zh = "✅ 奖励已领取"),
+                        tr("✅ 보상은 이미 받았어요", "✅ Reward already claimed", ja = "✅ 報酬は受け取り済み", zh = "✅ 奖励已领取", th = "✅ รับรางวัลไปแล้ว", vi = "✅ Đã nhận thưởng", id = "✅ Hadiah sudah diambil"),
                         fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Ui.text.copy(alpha = 0.45f), textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth().background(Color(0x14000000), RoundedCornerShape(50)).padding(vertical = 12.dp),
                     )
                 } else {
                     Text(
-                        tr("🎁 보상: 💰 +${TutorialScript.COINS} · 💖 +1", "🎁 Reward: 💰 +${TutorialScript.COINS} · 💖 +1", ja = "🎁 報酬：💰 +${TutorialScript.COINS} · 💖 +1", zh = "🎁 奖励：💰 +${TutorialScript.COINS} · 💖 +1"),
+                        tr("🎁 보상: 💰 +${TutorialScript.COINS} · 💖 +1", "🎁 Reward: 💰 +${TutorialScript.COINS} · 💖 +1", ja = "🎁 報酬：💰 +${TutorialScript.COINS} · 💖 +1", zh = "🎁 奖励：💰 +${TutorialScript.COINS} · 💖 +1", th = "🎁 รางวัล: 💰 +${TutorialScript.COINS} · 💖 +1", vi = "🎁 Thưởng: 💰 +${TutorialScript.COINS} · 💖 +1", id = "🎁 Hadiah: 💰 +${TutorialScript.COINS} · 💖 +1"),
                         fontSize = (16 * glow).sp, fontWeight = FontWeight.Black, color = Color(0xFFC88A00),
                     )
                 }
                 Spacer(Modifier.height(8.dp))
-                val claim = if (alreadyRewarded) "" else tr("보상 받고 ", "Claim & ", ja = "報酬を受け取って", zh = "领取奖励并")
+                val claim = if (alreadyRewarded) "" else tr("보상 받고 ", "Claim & ", ja = "報酬を受け取って", zh = "领取奖励并", th = "รับรางวัลแล้ว ", vi = "Nhận thưởng & ", id = "Ambil & ")
                 if (canShop) {
                     Box(
                         Modifier
@@ -345,7 +345,7 @@ fun TutorialDone(alreadyRewarded: Boolean = false, canShop: Boolean = true, onCl
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            "🛒 " + claim + tr("상점 들어가 보기", "visit the shop", ja = "ショップをのぞく", zh = "逛逛商店"),
+                            "🛒 " + claim + tr("상점 들어가 보기", "visit the shop", ja = "ショップをのぞく", zh = "逛逛商店", th = "ไปดูร้านค้า", vi = "ghé cửa hàng", id = "kunjungi toko"),
                             color = Color.White, fontWeight = FontWeight.Black, fontSize = 16.sp,
                         )
                     }
@@ -363,7 +363,7 @@ fun TutorialDone(alreadyRewarded: Boolean = false, canShop: Boolean = true, onCl
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        claim + tr("로비로", "back to lobby", ja = "ロビーへ", zh = "返回大厅"),
+                        claim + tr("로비로", "back to lobby", ja = "ロビーへ", zh = "返回大厅", th = "กลับล็อบบี้", vi = "về sảnh", id = "kembali ke lobi"),
                         color = if (canShop) Ui.text else Color.White, fontWeight = FontWeight.Black, fontSize = 15.sp,
                     )
                 }
@@ -382,23 +382,23 @@ fun ShopTourCard(onDismiss: () -> Unit) {
             .background(Brush.verticalGradient(listOf(Color(0xFFFFF4D6), Color(0xFFF6EEFF))), RoundedCornerShape(20.dp))
             .padding(14.dp),
     ) {
-        Text(tr("🎓 상점 둘러보기", "🎓 Shop tour", ja = "🎓 ショップ案内", zh = "🎓 商店导览"), fontWeight = FontWeight.Black, fontSize = 18.sp, color = Ui.primaryDark)
+        Text(tr("🎓 상점 둘러보기", "🎓 Shop tour", ja = "🎓 ショップ案内", zh = "🎓 商店导览", th = "🎓 ทัวร์ร้านค้า", vi = "🎓 Tham quan cửa hàng", id = "🎓 Tur toko"), fontWeight = FontWeight.Black, fontSize = 18.sp, color = Ui.primaryDark)
         Spacer(Modifier.height(6.dp))
         listOf(
             tr("1️⃣ 위쪽: 💖 부활물약 · ✏️ 닉네임 변경권 · 🚀 ×3 부스터", "1️⃣ Up top: 💖 revive potions · ✏️ rename tickets · 🚀 x3 boosters",
-                ja = "1️⃣ 上：💖 復活薬 · ✏️ ニックネーム変更券 · 🚀 ×3ブースター", zh = "1️⃣ 上方：💖 复活药水 · ✏️ 改名券 · 🚀 ×3 加成"),
+                ja = "1️⃣ 上：💖 復活薬 · ✏️ ニックネーム変更券 · 🚀 ×3ブースター", zh = "1️⃣ 上方：💖 复活药水 · ✏️ 改名券 · 🚀 ×3 加成", th = "1️⃣ ด้านบน: 💖 ยาชุบชีวิต · ✏️ ตั๋วเปลี่ยนชื่อ · 🚀 บูสเตอร์ x3", vi = "1️⃣ Phía trên: 💖 thuốc hồi sinh · ✏️ vé đổi tên · 🚀 booster x3", id = "1️⃣ Di atas: 💖 ramuan hidup · ✏️ tiket ganti nama · 🚀 booster x3"),
             tr("2️⃣ 아래로 내리면 캐릭터들! 🐹 햄스터는 무료, ✨ 스킨은 한 번 사면 계속", "2️⃣ Scroll down for characters! 🐹 Hamster is free, ✨ skins are yours forever",
-                ja = "2️⃣ 下にスクロールするとキャラ！🐹 ハムスターは無料、✨ スキンは買い切り", zh = "2️⃣ 往下滑就是角色！🐹 仓鼠免费，✨ 皮肤买一次永久拥有"),
+                ja = "2️⃣ 下にスクロールするとキャラ！🐹 ハムスターは無料、✨ スキンは買い切り", zh = "2️⃣ 往下滑就是角色！🐹 仓鼠免费，✨ 皮肤买一次永久拥有", th = "2️⃣ เลื่อนลงดูตัวละคร! 🐹 แฮมสเตอร์ฟรี ✨ สกินเป็นของคุณตลอดไป", vi = "2️⃣ Cuộn xuống để xem nhân vật! 🐹 Hamster miễn phí, ✨ skin là của bạn mãi mãi", id = "2️⃣ Gulir ke bawah untuk karakter! 🐹 Hamster gratis, ✨ skin milikmu selamanya"),
             tr("3️⃣ 카드마다 능력(💰 보너스·리본 등)과 맞은 방울에 남는 흔적이 적혀 있어요", "3️⃣ Each card lists its power (💰 bonuses, ribbons…) and the mark it leaves on bubbles",
-                ja = "3️⃣ カードごとに能力（💰ボーナス・リボンなど）と残る跡が書いてあるよ", zh = "3️⃣ 每张卡片都写着能力（💰 奖励、丝带等）和留在泡泡上的痕迹"),
+                ja = "3️⃣ カードごとに能力（💰ボーナス・リボンなど）と残る跡が書いてあるよ", zh = "3️⃣ 每张卡片都写着能力（💰 奖励、丝带等）和留在泡泡上的痕迹", th = "3️⃣ การ์ดแต่ละใบบอกพลัง (โบนัส 💰 ริบบิ้น…) และรอยที่ทิ้งไว้บนฟอง", vi = "3️⃣ Mỗi thẻ ghi sức mạnh (thưởng 💰, ruy băng…) và dấu để lại trên bong bóng", id = "3️⃣ Tiap kartu menjelaskan kekuatannya (bonus 💰, pita…) dan tanda yang ditinggalkan di gelembung"),
             tr("4️⃣ ⏰ 시계 햄스터는 랜덤 매칭에서 상대 턴을 줄여요", "4️⃣ ⏰ Time Hamsters shorten your opponent's turn in random matches",
-                ja = "4️⃣ ⏰ とけいハムスターはランダムマッチで相手のターンを短く", zh = "4️⃣ ⏰ 时间仓鼠在随机匹配中缩短对手回合"),
+                ja = "4️⃣ ⏰ とけいハムスターはランダムマッチで相手のターンを短く", zh = "4️⃣ ⏰ 时间仓鼠在随机匹配中缩短对手回合", th = "4️⃣ ⏰ แฮมสเตอร์นาฬิกาทำให้ตาของคู่แข่งสั้นลงในจับคู่สุ่ม", vi = "4️⃣ ⏰ Hamster đồng hồ rút ngắn lượt đối thủ ở trận ngẫu nhiên", id = "4️⃣ ⏰ Hamster Waktu memperpendek giliran lawan di laga acak"),
             tr("5️⃣ 산 캐릭터는 로비에서 내 캐릭터를 눌러 바꿀 수 있어요", "5️⃣ Tap your character in the lobby to switch to one you own",
-                ja = "5️⃣ 買ったキャラはロビーで自分のキャラをタップして変更", zh = "5️⃣ 在大厅点你的角色即可更换已拥有的角色"),
+                ja = "5️⃣ 買ったキャラはロビーで自分のキャラをタップして変更", zh = "5️⃣ 在大厅点你的角色即可更换已拥有的角色", th = "5️⃣ แตะตัวละครในล็อบบี้เพื่อเปลี่ยนเป็นตัวที่มี", vi = "5️⃣ Chạm nhân vật ở sảnh để đổi sang nhân vật bạn có", id = "5️⃣ Ketuk karaktermu di lobi untuk ganti ke yang kamu punya"),
         ).forEach { Text(it, fontSize = 13.sp, color = Ui.text, lineHeight = 18.sp, modifier = Modifier.padding(vertical = 2.dp)) }
         Spacer(Modifier.height(6.dp))
         Text(
-            tr("알겠어요!", "Got it!", ja = "わかった！", zh = "知道了！"),
+            tr("알겠어요!", "Got it!", ja = "わかった！", zh = "知道了！", th = "รับแล้ว!", vi = "Đã nhận!", id = "Siap!"),
             color = Color.White, fontWeight = FontWeight.Black, fontSize = 15.sp, textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()
@@ -414,17 +414,17 @@ fun ShopTourCard(onDismiss: () -> Unit) {
 fun TutorialPrompt(onStart: () -> Unit, onLater: () -> Unit) {
     AlertDialog(
         onDismissRequest = onLater,
-        title = { Text(tr("🎓 1분 튜토리얼", "🎓 1-minute tutorial", ja = "🎓 1分チュートリアル", zh = "🎓 1分钟教程"), fontWeight = FontWeight.Black, fontSize = 22.sp) },
+        title = { Text(tr("🎓 1분 튜토리얼", "🎓 1-minute tutorial", ja = "🎓 1分チュートリアル", zh = "🎓 1分钟教程", th = "🎓 บทสอน 1 นาที", vi = "🎓 Hướng dẫn 1 phút", id = "🎓 Tutorial 1 menit"), fontWeight = FontWeight.Black, fontSize = 22.sp) },
         text = {
             Text(
                 tr("방울 대전, 처음이세요? 따라 하면서 금방 배워요!\n끝까지 하면 💰 +${TutorialScript.COINS} · 💖 부활물약 +1 선물!",
                     "New to bubble battles? Learn by playing along!\nFinish it for 💰 +${TutorialScript.COINS} and a 💖 revive potion!",
                     ja = "バブル対戦は初めて？やりながらすぐ覚えられるよ！\n最後までやると 💰 +${TutorialScript.COINS} と 💖 復活薬をプレゼント！",
-                    zh = "第一次玩泡泡对战？跟着做马上就会！\n完成可得 💰 +${TutorialScript.COINS} 和 💖 复活药水！"),
+                    zh = "第一次玩泡泡对战？跟着做马上就会！\n完成可得 💰 +${TutorialScript.COINS} 和 💖 复活药水！", th = "เพิ่งเคยเล่นศึกฟองสบู่? เรียนรู้ด้วยการเล่นตาม!\nเล่นจบรับ 💰 +${TutorialScript.COINS} และ 💖 ยาชุบชีวิต!", vi = "Mới chơi đại chiến bong bóng? Vừa chơi vừa học nhé!\nHoàn thành để nhận 💰 +${TutorialScript.COINS} và 💖 thuốc hồi sinh!", id = "Baru main duel gelembung? Belajar sambil main!\nSelesaikan untuk dapat 💰 +${TutorialScript.COINS} dan 💖 ramuan hidup!"),
                 fontSize = 15.sp, color = Ui.text,
             )
         },
-        confirmButton = { TextButton(onClick = onStart) { Text(tr("시작하기!", "Start!", ja = "はじめる！", zh = "开始！"), fontWeight = FontWeight.Black, color = Ui.primaryDark) } },
-        dismissButton = { TextButton(onClick = onLater) { Text(tr("나중에", "Later", ja = "あとで", zh = "以后再说"), color = Ui.text.copy(alpha = 0.6f)) } },
+        confirmButton = { TextButton(onClick = onStart) { Text(tr("시작하기!", "Start!", ja = "はじめる！", zh = "开始！", th = "เริ่ม!", vi = "Bắt đầu!", id = "Mulai!"), fontWeight = FontWeight.Black, color = Ui.primaryDark) } },
+        dismissButton = { TextButton(onClick = onLater) { Text(tr("나중에", "Later", ja = "あとで", zh = "以后再说", th = "ไว้ทีหลัง", vi = "Để sau", id = "Nanti"), color = Ui.text.copy(alpha = 0.6f)) } },
     )
 }

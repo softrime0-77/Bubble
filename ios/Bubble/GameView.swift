@@ -15,6 +15,8 @@ struct GameView<M: GameModel>: View {
     /// 날아가는 방울들, 방울 가운데 위치, 화면 흔들림, 내 방울이 날아가는 중인 시각
     @State private var shots: [FlyingShot] = []
     @State private var centers: [String: CGPoint] = [:]
+    /// 방울 원 반지름 (맞는 효과를 방울 크기에 맞춤)
+    @State private var radii: [String: CGFloat] = [:]
     @State private var shakes: CGFloat = 0
     @State private var inFlightUntil = Date.distantPast
     /// 💰 복냥이 동전
@@ -38,21 +40,21 @@ struct GameView<M: GameModel>: View {
                zh: "\n输入我的邀请码 \(c)，我们各得 +30 分 🎁", es: "\nUsa mi código \(c) y ambos ganamos +30 pts 🎁",
                fr: "\nAvec mon code \(c), on gagne +30 pts chacun 🎁", de: "\nMit meinem Code \(c) bekommen wir beide +30 Pkt 🎁",
                pt: "\nUse meu código \(c) e nós dois ganhamos +30 pts 🎁", ru: "\nВведи мой код \(c) — получим по +30 очк. 🎁",
-               ja: "\n招待コード \(c) を入れると2人とも +30点 🎁")
+               ja: "\n招待コード \(c) を入れると2人とも +30点 🎁", th: "\nใช้รหัสของฉัน \(c) แล้วเราได้ +30 แต้มทั้งคู่ 🎁", vi: "\nDùng mã \(c) của mình, cả hai được +30 điểm 🎁", id: "\nPakai kodeku \(c), kita sama-sama dapat +30 poin 🎁")
         } ?? ""
         let message = tr("Bubble 냥햄대전에서 \(opp)을(를) 이겼어! 🏆 너도 한 판 해볼래?", "I beat \(opp) in Bubble: Cats vs Hamsters! 🏆 Wanna try?",
                          zh: "我在 Bubble 猫咪大战仓鼠里赢了 \(opp)！🏆 你也来一局？", es: "¡Le gané a \(opp) en Bubble! 🏆 ¿Te animas?",
                          fr: "J’ai battu \(opp) dans Bubble ! 🏆 Tu tentes ?", de: "Ich habe \(opp) in Bubble besiegt! 🏆 Probierst du’s?",
                          pt: "Venci \(opp) no Bubble! 🏆 Bora jogar?", ru: "Я победил \(opp) в Bubble! 🏆 Сыграешь?",
-                         ja: "Bubble で \(opp) に勝ったよ！🏆 一緒にやろう？") + codeLine + "\n" + link
+                         ja: "Bubble で \(opp) に勝ったよ！🏆 一緒にやろう？", th: "ฉันชนะ \(opp) ใน Bubble: แมว vs แฮมสเตอร์! 🏆 ลองเล่นไหม?", vi: "Mình đã thắng \(opp) trong Bubble: Mèo vs Hamster! 🏆 Thử không?", id: "Aku mengalahkan \(opp) di Bubble: Kucing vs Hamster! 🏆 Mau coba?") + codeLine + "\n" + link
         let footer = code.map { c in
             tr("추천 코드 \(c) · 둘 다 +30점 🎁", "Code \(c) · we both get +30 🎁", zh: "邀请码 \(c) · 双方各 +30 🎁", es: "Código \(c) · ambos +30 🎁",
                fr: "Code \(c) · +30 pour nous deux 🎁", de: "Code \(c) · beide +30 🎁", pt: "Código \(c) · os dois +30 🎁", ru: "Код \(c) · обоим +30 🎁",
-               ja: "招待コード \(c) · 2人とも+30 🎁")
+               ja: "招待コード \(c) · 2人とも+30 🎁", th: "รหัส \(c) · ได้ +30 ทั้งคู่ 🎁", vi: "Mã \(c) · cả hai được +30 🎁", id: "Kode \(c) · kita sama-sama +30 🎁")
         } ?? tr("고양이 vs 햄스터 1:1 방울 대결", "Cats vs Hamsters 1:1 bubble battle", zh: "猫咪 vs 仓鼠 1:1 泡泡对决", es: "Gatos vs Hámsteres 1:1",
-                fr: "Chats contre Hamsters 1:1", de: "Katzen gegen Hamster 1:1", pt: "Gatos vs Hamsters 1:1", ru: "Котики против хомяков 1:1", ja: "ネコ vs ハムスター 1対1")
+                fr: "Chats contre Hamsters 1:1", de: "Katzen gegen Hamster 1:1", pt: "Gatos vs Hamsters 1:1", ru: "Котики против хомяков 1:1", ja: "ネコ vs ハムスター 1対1", th: "ศึกฟองสบู่ 1:1 แมว vs แฮมสเตอร์", vi: "Đại chiến bong bóng 1:1 Mèo vs Hamster", id: "Duel gelembung 1:1 Kucing vs Hamster")
         return WinShare(
-            title: tr("승리!", "Victory!", zh: "胜利！", es: "¡Victoria!", fr: "Victoire !", de: "Sieg!", pt: "Vitória!", ru: "Победа!", ja: "勝利！"),
+            title: tr("승리!", "Victory!", zh: "胜利！", es: "¡Victoria!", fr: "Victoire !", de: "Sieg!", pt: "Vitória!", ru: "Победа!", ja: "勝利！", th: "ชนะ!", vi: "Chiến thắng!", id: "Menang!"),
             matchLine: "\(game.myName) vs \(opp)",
             scoreLine: gain + "\(rank.emoji) \(rank.label)",
             side: game.mySide,
@@ -93,6 +95,11 @@ struct GameView<M: GameModel>: View {
                     Button(t("← 나가기")) { if game.finished { onLeave() } else { confirmLeave = true } }
                         .foregroundColor(UiColor.text)
                     Spacer()
+                    // 👋 이모지 (사람끼리 온라인 대전만)
+                    if game.canEmote && !game.finished {
+                        EmoteButton(myTurn: game.turn == game.mySide, muted: game.emotesMuted,
+                                    onSend: { game.sendEmote($0) }, onToggleMute: { game.toggleEmoteMute() })
+                    }
                     MusicToggle()
                 }
                 .padding(.horizontal, 16)
@@ -103,6 +110,11 @@ struct GameView<M: GameModel>: View {
                     ReviveCounter(left: game.board.revivesLeft(opp))
                     if oppLook == .rabbit { RibbonBadge(n: game.opponentRibbons) }
                 }
+                // 💬 말풍선은 이름표 줄에 끼지 않고 위에 겹쳐 뜸 (이름표 · 글자가 줄어들지 않게)
+                .overlay(alignment: .bottomTrailing) {
+                    EmoteBubble(show: game.opponentEmote, mine: false).fixedSize().offset(y: 40)
+                }
+                .zIndex(1)
                 .padding(.top, 6)
 
                 // 방울 크기는 남는 공간에 맞춤 (화면이 짧거나 안내가 두 줄이어도 아래 버튼이 잘리지 않게)
@@ -147,6 +159,10 @@ struct GameView<M: GameModel>: View {
                             .background(Capsule().fill(UiColor.gold.opacity(0.6)))
                     }
                 }
+                .overlay(alignment: .topTrailing) {
+                    EmoteBubble(show: game.myEmote, mine: true).fixedSize().offset(y: -40)
+                }
+                .zIndex(1)
                 .padding(.top, 16)
 
                 splitButton
@@ -156,7 +172,7 @@ struct GameView<M: GameModel>: View {
             .padding(.vertical, 12)
             .modifier(ShakeEffect(animatableData: shakes))
 
-            ForEach(shots) { ShotFx(shot: $0) }
+            ForEach(shots) { s in ShotFx(shot: s, live: liveTarget(s)) }
             ForEach(marks) { HitMarkFx(mark: $0) }
             ForEach(coins) { CoinPopFx(pop: $0) }
             ForEach(revives) { ReviveFx(burst: $0) }
@@ -171,12 +187,15 @@ struct GameView<M: GameModel>: View {
                                  canShop: onTutorialShop != nil && OnlineService.shared.profile != nil) { toShop in finishTutorial(true, toShop: toShop) }
                         .transition(.opacity)
                 }
+            } else if game.finished, game.reason == "abort" {
+                AbortOverlay(onLobby: onLeave)
             } else if game.finished, let w = game.winner {
                 resultOverlay(w)
             }
         }
         .coordinateSpace(name: "game")
         .onPreferenceChange(BubbleCentersKey.self) { centers = $0 }
+        .onPreferenceChange(BubbleRadiiKey.self) { radii = $0 }
         // 🎵 게임 곡: 내 캐릭터별 (서버 대전은 캐릭터가 조금 늦게 정해지므로 바뀌면 다시)
         .onAppear { Music.shared.play(Music.gameTrack(myLook, .hamster)) }
         .onChange(of: Music.gameTrack(myLook, .hamster)) { track in Music.shared.play(track) }
@@ -219,12 +238,12 @@ struct GameView<M: GameModel>: View {
             Text(!game.isOnline ? t("연습 게임이 끝나요.")
                  : game.isAi ? tr("지금 나가면 패배로 처리돼요.", "Leaving now counts as a loss.", zh: "现在离开将判负。", es: "Salir ahora cuenta como derrota.",
                                 fr: "Partir maintenant compte comme une défaite.", de: "Jetzt zu gehen zählt als Niederlage.",
-                                pt: "Sair agora conta como derrota.", ru: "Выход сейчас — поражение.", ja: "今退出すると負けになります。")
+                                pt: "Sair agora conta como derrota.", ru: "Выход сейчас — поражение.", ja: "今退出すると負けになります。", th: "ออกตอนนี้นับเป็นแพ้", vi: "Rời bây giờ sẽ tính là thua.", id: "Keluar sekarang dihitung kalah.")
                  : tr("지금 나가면 기권패로 처리돼요 (-\(Shop.losePoints)점).", "Leaving now counts as a forfeit (-\(Shop.losePoints) pts).",
                       zh: "现在离开将判为弃权（-\(Shop.losePoints) 分）。", es: "Salir ahora cuenta como abandono (-\(Shop.losePoints) pts).",
                       fr: "Partir maintenant compte comme un abandon (-\(Shop.losePoints) pts).", de: "Jetzt zu gehen zählt als Aufgabe (-\(Shop.losePoints) Pkt).",
                       pt: "Sair agora conta como desistência (-\(Shop.losePoints) pts).", ru: "Выход сейчас — техническое поражение (-\(Shop.losePoints) очк.).",
-                      ja: "今退出すると棄権負けになります（-\(Shop.losePoints)点）。"))
+                      ja: "今退出すると棄権負けになります（-\(Shop.losePoints)点）。", th: "ออกตอนนี้นับเป็นยอมแพ้ (-\(Shop.losePoints) แต้ม)", vi: "Rời bây giờ sẽ tính là bỏ cuộc (-\(Shop.losePoints) điểm).", id: "Keluar sekarang dihitung menyerah (-\(Shop.losePoints) poin)."))
         }
     }
 
@@ -247,8 +266,10 @@ struct GameView<M: GameModel>: View {
         let count = game.board.sets(side)[from]
         let power = split ? count / 2 : count
         guard power > 0 else { return }
+        let key = "\(target)\(to)"
         let shot = FlyingShot(from: a, to: b, side: side, skin: side == me ? myLook : oppLook, power: power,
-                              attack: toOpponent, boom: !split && game.board.sets(target)[to] + power >= GameLogic.explodeAt, split: split)
+                              attack: toOpponent, boom: !split && game.board.sets(target)[to] + power >= GameLogic.explodeAt, split: split,
+                              toRadius: radii[key] ?? 0, toKey: key)
         shots.append(shot)
         Music.shared.sfx(split ? Music.splitSfx(side == me ? myLook : oppLook) : .shoot)
         DispatchQueue.main.asyncAfter(deadline: .now() + FlyingShot.flySec) {
@@ -258,7 +279,7 @@ struct GameView<M: GameModel>: View {
             } else if shot.attack && !shot.split {
                 // 상대 방울에 캐릭터 흔적 (얼음·하트·발톱… 모습만)
                 // 🚩 독립 햄스터면 무지개 깃발도 꽂힘
-                let m = HitMark(at: b, kind: MarkKind.of(shot.skin, side), landFlag: side == me ? game.myLand : game.opponentLand)
+                let m = HitMark(at: centers[key] ?? b, kind: MarkKind.of(shot.skin, side), landFlag: side == me ? game.myLand : game.opponentLand)
                 marks.append(m)
                 Music.shared.sfx(m.kind.sfx)
                 DispatchQueue.main.asyncAfter(deadline: .now() + HitMark.sec + 0.05) { marks.removeAll { $0.id == m.id } }
@@ -316,7 +337,19 @@ struct GameView<M: GameModel>: View {
     }
 
     private func centerReader(_ side: Side, _ i: Int) -> some View {
-        centerReader("\(side)\(i)")
+        let key = "\(side)\(i)"
+        return GeometryReader { geo in
+            let f = geo.frame(in: .named("game"))
+            Color.clear
+                .preference(key: BubbleCentersKey.self, value: [key: CGPoint(x: f.midX, y: f.midY)])
+                .preference(key: BubbleRadiiKey.self, value: [key: min(f.width, f.height) / 2 * 0.92])
+        }
+    }
+
+    /// 날아가는 방울이 맞을 방울의 지금 가운데 · 반지름
+    private func liveTarget(_ s: FlyingShot) -> (CGPoint, CGFloat)? {
+        guard let c = centers[s.toKey] else { return nil }
+        return (c, radii[s.toKey] ?? s.toRadius)
     }
 
     /// 🎓 튜토리얼 손가락이 가리킬 자리 (방울 · "split" · "revive" 버튼)
@@ -403,7 +436,7 @@ struct GameView<M: GameModel>: View {
                           zh: "✂️ 分裂 (\(power / 2) + \(power / 2)) · 剩 \(left) 次", es: "✂️ Dividir (\(power / 2) + \(power / 2)) · quedan \(left)",
                           fr: "✂️ Diviser (\(power / 2) + \(power / 2)) · \(left) restantes", de: "✂️ Teilen (\(power / 2) + \(power / 2)) · noch \(left)",
                           pt: "✂️ Dividir (\(power / 2) + \(power / 2)) · restam \(left)", ru: "✂️ Разделить (\(power / 2) + \(power / 2)) · осталось \(left)",
-                          ja: "✂️ 分割 (\(power / 2) + \(power / 2)) · 残り\(left)回")
+                          ja: "✂️ 分割 (\(power / 2) + \(power / 2)) · 残り\(left)回", th: "✂️ แยก (\(power / 2) + \(power / 2)) · เหลือ \(left)", vi: "✂️ Chia (\(power / 2) + \(power / 2)) · còn \(left)", id: "✂️ Belah (\(power / 2) + \(power / 2)) · sisa \(left)")
                      : t("✂️ 분할 횟수를 모두 썼어요"))
                     .font(.system(size: 15, weight: .bold))
                     .foregroundColor(.white)
@@ -484,11 +517,11 @@ struct ResultOverlay: View {
     @ViewBuilder private var coinSummary: some View {
         let bonus = won ? rabbitCoins + unicornCoins : 0
         if gameCoins > 0 {
-            let who = skin?.label ?? tr("내 캐릭터", "your character", zh: "我的角色", es: "tu personaje", fr: "ton perso", de: "deinem Charakter", pt: "seu personagem", ru: "персонаж", ja: "キャラ")
+            let who = skin?.label ?? tr("내 캐릭터", "your character", zh: "我的角色", es: "tu personaje", fr: "ton perso", de: "deinem Charakter", pt: "seu personagem", ru: "персонаж", ja: "キャラ", th: "ตัวละครของคุณ", vi: "nhân vật của bạn", id: "karaktermu")
             let n = gameCoins
             Text(tr("💰 이번 판 \(who) 효과로 +\(n)", "💰 +\(n) this game from \(who)", zh: "💰 本局 \(who) 效果 +\(n)", es: "💰 +\(n) en esta partida con \(who)",
                     fr: "💰 +\(n) cette partie grâce à \(who)", de: "💰 +\(n) in dieser Partie durch \(who)", pt: "💰 +\(n) nesta partida com \(who)",
-                    ru: "💰 +\(n) за партию: \(who)", ja: "💰 この対戦で\(who)の効果 +\(n)"))
+                    ru: "💰 +\(n) за партию: \(who)", ja: "💰 この対戦で\(who)の効果 +\(n)", th: "💰 +\(n) ในเกมนี้จาก \(who)", vi: "💰 +\(n) trận này từ \(who)", id: "💰 +\(n) di laga ini dari \(who)"))
                 .font(.system(size: 16, weight: .black)).multilineTextAlignment(.center).foregroundColor(Color(hex: 0xC77700))
                 .padding(.horizontal, 12).padding(.vertical, 6)
                 .background(RoundedRectangle(cornerRadius: 14).fill(Color(hex: 0xFFF3C4)))
@@ -498,7 +531,7 @@ struct ResultOverlay: View {
             let total = gameCoins + bonus
             Text(tr("💰 이번 판 총 +\(total)", "💰 Total this game +\(total)", zh: "💰 本局合计 +\(total)", es: "💰 Total de la partida +\(total)",
                     fr: "💰 Total de la partie +\(total)", de: "💰 Gesamt in dieser Partie +\(total)", pt: "💰 Total da partida +\(total)",
-                    ru: "💰 Всего за партию +\(total)", ja: "💰 この対戦の合計 +\(total)"))
+                    ru: "💰 Всего за партию +\(total)", ja: "💰 この対戦の合計 +\(total)", th: "💰 รวมเกมนี้ +\(total)", vi: "💰 Tổng trận này +\(total)", id: "💰 Total laga ini +\(total)"))
                 .font(.system(size: 18, weight: .black)).foregroundColor(Color(hex: 0xC77700)).padding(.top, 4)
         }
     }
@@ -508,7 +541,7 @@ struct ResultOverlay: View {
         let c = unicornCoins
         let text = tr("🦄 무지개 축복 💰+\(c)!", "🦄 Rainbow blessing 💰+\(c)!", zh: "🦄 彩虹祝福 💰+\(c)！", es: "🦄 ¡Bendición arcoíris 💰+\(c)!",
                       fr: "🦄 Bénédiction arc-en-ciel 💰+\(c) !", de: "🦄 Regenbogensegen 💰+\(c)!", pt: "🦄 Bênção arco-íris 💰+\(c)!",
-                      ru: "🦄 Радужное благословение 💰+\(c)!", ja: "🦄 にじの祝福 💰+\(c)！")
+                      ru: "🦄 Радужное благословение 💰+\(c)!", ja: "🦄 にじの祝福 💰+\(c)！", th: "🦄 พรสายรุ้ง 💰+\(c)!", vi: "🦄 Phước lành cầu vồng 💰+\(c)!", id: "🦄 Berkah pelangi 💰+\(c)!")
         return RainbowText(text: text, size: 17)
             .padding(.horizontal, 12).padding(.vertical, 6)
             .background(RoundedRectangle(cornerRadius: 14).fill(Color(hex: 0xF6EEFF)))
@@ -523,21 +556,21 @@ struct ResultOverlay: View {
         if c > 0 {
             text = tr("🚩 \(n)연승 보상 💰+\(c)!", "🚩 \(n)-win streak reward 💰+\(c)!", zh: "🚩 \(n)连胜奖励 💰+\(c)！",
                       es: "🚩 ¡Premio por \(n) seguidas 💰+\(c)!", fr: "🚩 Récompense \(n) victoires 💰+\(c) !", de: "🚩 \(n) Siege in Folge 💰+\(c)!",
-                      pt: "🚩 Prêmio por \(n) seguidas 💰+\(c)!", ru: "🚩 Награда за \(n) побед подряд 💰+\(c)!", ja: "🚩 \(n)連勝ボーナス 💰+\(c)！")
+                      pt: "🚩 Prêmio por \(n) seguidas 💰+\(c)!", ru: "🚩 Награда за \(n) побед подряд 💰+\(c)!", ja: "🚩 \(n)連勝ボーナス 💰+\(c)！", th: "🚩 รางวัลชนะรวด \(n) ครั้ง 💰+\(c)!", vi: "🚩 Thưởng chuỗi \(n) trận thắng 💰+\(c)!", id: "🚩 Hadiah \(n) menang beruntun 💰+\(c)!")
         } else if n < 3 {
             let a = Shop.rabbit3Coins
             text = tr("🚩 \(n)연승! 3연승이면 💰+\(a)", "🚩 \(n) in a row! 3 wins = 💰+\(a)", zh: "🚩 \(n)连胜！3连胜 💰+\(a)",
                       es: "🚩 ¡\(n) seguidas! 3 = 💰+\(a)", fr: "🚩 \(n) d’affilée ! 3 = 💰+\(a)", de: "🚩 \(n) in Folge! 3 = 💰+\(a)",
-                      pt: "🚩 \(n) seguidas! 3 = 💰+\(a)", ru: "🚩 \(n) подряд! 3 = 💰+\(a)", ja: "🚩 \(n)連勝！3連勝で 💰+\(a)")
+                      pt: "🚩 \(n) seguidas! 3 = 💰+\(a)", ru: "🚩 \(n) подряд! 3 = 💰+\(a)", ja: "🚩 \(n)連勝！3連勝で 💰+\(a)", th: "🚩 ชนะรวด \(n)! ชนะ 3 = 💰+\(a)", vi: "🚩 Thắng \(n) liên tiếp! 3 trận = 💰+\(a)", id: "🚩 \(n) beruntun! 3 menang = 💰+\(a)")
         } else if n == 4 {
             let b = Shop.rabbit5Coins
             text = tr("🚩 4연승! 한 번 더 이기면 💰+\(b)", "🚩 4 in a row! One more win = 💰+\(b)", zh: "🚩 4连胜！再赢一次 💰+\(b)",
                       es: "🚩 ¡4 seguidas! Una más = 💰+\(b)", fr: "🚩 4 d’affilée ! Encore une = 💰+\(b)", de: "🚩 4 in Folge! Noch einer = 💰+\(b)",
-                      pt: "🚩 4 seguidas! Mais uma = 💰+\(b)", ru: "🚩 4 подряд! Ещё одна = 💰+\(b)", ja: "🚩 4連勝！あと1勝で 💰+\(b)")
+                      pt: "🚩 4 seguidas! Mais uma = 💰+\(b)", ru: "🚩 4 подряд! Ещё одна = 💰+\(b)", ja: "🚩 4連勝！あと1勝で 💰+\(b)", th: "🚩 ชนะรวด 4! ชนะอีก 1 = 💰+\(b)", vi: "🚩 Thắng 4 liên tiếp! Thêm 1 trận = 💰+\(b)", id: "🚩 4 beruntun! Menang sekali lagi = 💰+\(b)")
         } else {
             text = tr("🚩 \(n)연승! 오늘 연승 보상은 다 받았어요 (최대 💰\(Shop.rabbitDailyMax))", "🚩 \(n) in a row! Today's streak rewards are maxed (💰\(Shop.rabbitDailyMax))",
                       zh: "🚩 \(n)连胜！今天的连胜奖励已领满", es: "🚩 ¡\(n) seguidas! Premios de hoy al máximo", fr: "🚩 \(n) d’affilée ! Récompenses du jour au max",
-                      de: "🚩 \(n) in Folge! Tagesmaximum erreicht", pt: "🚩 \(n) seguidas! Prêmios de hoje no máximo", ru: "🚩 \(n) подряд! Лимит наград на сегодня", ja: "🚩 \(n)連勝！今日の連勝ボーナスは上限です")
+                      de: "🚩 \(n) in Folge! Tagesmaximum erreicht", pt: "🚩 \(n) seguidas! Prêmios de hoje no máximo", ru: "🚩 \(n) подряд! Лимит наград на сегодня", ja: "🚩 \(n)連勝！今日の連勝ボーナスは上限です", th: "🚩 ชนะรวด \(n)! รางวัลชนะรวดวันนี้เต็มแล้ว (💰\(Shop.rabbitDailyMax))", vi: "🚩 Thắng \(n) liên tiếp! Thưởng chuỗi hôm nay đã đầy (💰\(Shop.rabbitDailyMax))", id: "🚩 \(n) beruntun! Hadiah beruntun hari ini sudah maksimal (💰\(Shop.rabbitDailyMax))")
         }
         return Text(text)
             .font(.system(size: c > 0 ? 17 : 14, weight: .black)).multilineTextAlignment(.center)
@@ -550,7 +583,7 @@ struct ResultOverlay: View {
 
     private func ribbonText(_ n: Int) -> String {
         tr("🎀 \(n)연승", "🎀 \(n) in a row", zh: "🎀 \(n)连胜", es: "🎀 \(n) seguidas", fr: "🎀 \(n) d’affilée",
-           de: "🎀 \(n) in Folge", pt: "🎀 \(n) seguidas", ru: "🎀 \(n) подряд", ja: "🎀 \(n)連勝")
+           de: "🎀 \(n) in Folge", pt: "🎀 \(n) seguidas", ru: "🎀 \(n) подряд", ja: "🎀 \(n)連勝", th: "🎀 ชนะรวด \(n)", vi: "🎀 \(n) liên tiếp", id: "🎀 \(n) beruntun")
     }
 
     var body: some View {
@@ -588,7 +621,7 @@ struct ResultOverlay: View {
                     if bonus > 0 {
                         Text(tr("✨ 계급 보너스 +\(bonus)점 포함", "✨ Includes rank bonus +\(bonus)", zh: "✨ 含等级奖励 +\(bonus)",
                                 es: "✨ Incluye bonus de rango +\(bonus)", fr: "✨ Bonus de rang inclus +\(bonus)", de: "✨ Inkl. Rangbonus +\(bonus)",
-                                pt: "✨ Inclui bônus de rank +\(bonus)", ru: "✨ С бонусом ранга +\(bonus)", ja: "✨ ランクボーナス +\(bonus) 込み"))
+                                pt: "✨ Inclui bônus de rank +\(bonus)", ru: "✨ С бонусом ранга +\(bonus)", ja: "✨ ランクボーナス +\(bonus) 込み", th: "✨ รวมโบนัสระดับ +\(bonus)", vi: "✨ Gồm thưởng hạng +\(bonus)", id: "✨ Termasuk bonus pangkat +\(bonus)"))
                             .font(.system(size: 14, weight: .bold)).foregroundColor(Color(hex: 0xD08A00))
                     }
                     if !won && shield {
@@ -611,7 +644,7 @@ struct ResultOverlay: View {
                                 de: "🤝 Freundschaftsspiel (die \(Shop.friendRatedPerDay) gewerteten Partien mit diesem Freund sind heute gespielt)",
                                 pt: "🤝 Amistoso (as \(Shop.friendRatedPerDay) partidas com pontos de hoje com este amigo já foram jogadas)",
                                 ru: "🤝 Товарищеский матч (сегодняшние \(Shop.friendRatedPerDay) игр на очки с этим другом сыграны)",
-                                ja: "🤝 フレンドリーマッチ（今日はこの友だちとの点数付き\(Shop.friendRatedPerDay)戦を終えました）"))
+                                ja: "🤝 フレンドリーマッチ（今日はこの友だちとの点数付き\(Shop.friendRatedPerDay)戦を終えました）", th: "🤝 แมตช์มิตรภาพ (วันนี้เล่นนับแต้มกับเพื่อนคนนี้ครบ \(Shop.friendRatedPerDay) เกมแล้ว)", vi: "🤝 Trận giao hữu (hôm nay đã đủ \(Shop.friendRatedPerDay) trận tính điểm với bạn này)", id: "🤝 Laga persahabatan (sudah \(Shop.friendRatedPerDay) laga berpoin dengan teman ini hari ini)"))
                             .font(.system(size: 13, weight: .bold)).foregroundColor(UiColor.text.opacity(0.75)).multilineTextAlignment(.center)
                     }
                     if boosted, (delta ?? 0) > 0 {
@@ -649,6 +682,43 @@ struct ResultOverlay: View {
         case "timeout": return won ? t("상대가 시간을 넘겼어요") : t("시간을 넘겼어요")
         default: return won ? t("상대 방울을 모두 터뜨렸어요!") : t("내 방울이 모두 터졌어요")
         }
+    }
+}
+
+/// 친구 대전에서 한 사람이 끝내 안 들어와 승패 없이 취소된 판
+struct AbortOverlay: View {
+    let onLobby: () -> Void
+
+    var body: some View {
+        ZStack {
+            Color(red: 0x30 / 255, green: 0x20 / 255, blue: 0x40 / 255).opacity(0.53).ignoresSafeArea()
+            VStack(spacing: 10) {
+                Text(tr("대전 취소", "Battle cancelled", zh: "对战已取消", es: "Batalla cancelada", fr: "Duel annulé", de: "Duell abgebrochen", pt: "Batalha cancelada", ru: "Бой отменён", ja: "対戦キャンセル", th: "ยกเลิกการแข่ง", vi: "Đã hủy trận", id: "Laga dibatalkan"))
+                    .font(.system(size: 28, weight: .black)).foregroundColor(UiColor.text)
+                Text(tr("상대가 들어오지 않아 대전을 취소했어요. 점수는 그대로예요", "Your opponent never joined, so the battle was cancelled. No points changed",
+                        zh: "对手没有进入，对战已取消，分数不变", es: "Tu rival no entró, así que se canceló. Sin cambios de puntos",
+                        fr: "Ton adversaire n’est pas venu, le duel est annulé. Aucun point changé", de: "Dein Gegner kam nicht, das Duell wurde abgebrochen. Keine Punkte verändert",
+                        pt: "Seu rival não entrou, a batalha foi cancelada. Pontos sem mudança", ru: "Соперник не зашёл, бой отменён. Очки не изменились",
+                        ja: "相手が入ってこなかったので対戦をキャンセルしました。点数は変わりません", th: "คู่แข่งไม่เข้ามา การแข่งจึงถูกยกเลิก แต้มไม่เปลี่ยน", vi: "Đối thủ không vào nên trận bị hủy. Điểm không đổi", id: "Lawan tidak masuk, jadi laga dibatalkan. Poin tidak berubah"))
+                    .foregroundColor(UiColor.text.opacity(0.7)).multilineTextAlignment(.center)
+                Button(t("로비로"), action: onLobby)
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 18).padding(.vertical, 10)
+                    .background(Capsule().fill(UiColor.primary))
+                    .padding(.top, 6)
+            }
+            .padding(28)
+            .background(RoundedRectangle(cornerRadius: 32).fill(.white))
+            .padding(32)
+        }
+    }
+}
+
+/// 방울 원 반지름 (맞는 효과 크기)
+private struct BubbleRadiiKey: PreferenceKey {
+    static let defaultValue: [String: CGFloat] = [:]
+    static func reduce(value: inout [String: CGFloat], nextValue: () -> [String: CGFloat]) {
+        value.merge(nextValue()) { $1 }
     }
 }
 

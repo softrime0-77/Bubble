@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cleanDays, giftTargets, canChallenge, cleanRecent, incomingOverflow, isOnline, isUid, MAX_INCOMING, ONLINE_WINDOW_MS, pushRecent, RECENT_SIZE } from "../src/social";
+import { cleanDays, cleanPendingGifts, pendingTotal, giftTargets, canChallenge, cleanRecent, incomingOverflow, isOnline, isUid, MAX_INCOMING, ONLINE_WINDOW_MS, pushRecent, RECENT_SIZE } from "../src/social";
 
 const e = (n: number) => ({ gameId: `g${n}`, uid: `u${n}`, name: `P${n}`, won: n % 2 === 0, at: n });
 
@@ -59,4 +59,42 @@ test("gift once per friend per day", () => {
   assert.deepEqual(giftTargets(friends, gave, "2026-11-28", "c"), ["c"]);
   assert.deepEqual(giftTargets(friends, gave, "2026-11-28", "stranger"), []);
   assert.deepEqual(cleanDays({ a: "x", b: 3 }), { a: "x" });
+});
+
+import { blockedEither, blockedOverflow, cleanReason, MAX_BLOCKED } from "../src/social";
+
+test("blockedEither: either side blocking stops the pair", () => {
+  assert.equal(blockedEither("a", { b: 1 }, "b", {}), true);
+  assert.equal(blockedEither("a", {}, "b", { a: 1 }), true);
+  assert.equal(blockedEither("a", { c: 1 }, "b", { d: 1 }), false);
+});
+
+test("cleanReason accepts only known reasons", () => {
+  assert.equal(cleanReason("name"), "name");
+  assert.equal(cleanReason("cheat"), "cheat");
+  assert.equal(cleanReason("spam!"), null);
+  assert.equal(cleanReason(3), null);
+});
+
+test("blockedOverflow drops the oldest when the list is full", () => {
+  const full: Record<string, number> = {};
+  for (let i = 0; i < MAX_BLOCKED; i++) full[`u${i}`] = i;
+  assert.deepEqual(blockedOverflow(full, "new"), ["u0"]);
+  assert.deepEqual(blockedOverflow({ a: 1 }, "b"), []);
+  assert.deepEqual(blockedOverflow(full, "u5"), []);
+});
+
+test("받을 선물: 이상한 값은 버리고 합계를 셈", () => {
+  const m = cleanPendingGifts({
+    a: { name: "토끼", points: 10, at: 5 },
+    b: { name: "곰", points: 20, at: 7 },
+    c: { name: "X", points: 0 },
+    d: { points: -5 },
+    e: "oops",
+    f: { points: 10 },
+  });
+  assert.deepEqual(Object.keys(m).sort(), ["a", "b", "f"]);
+  assert.equal(m.f.name, "Player");
+  assert.equal(pendingTotal(m), 40);
+  assert.deepEqual(cleanPendingGifts(null), {});
 });

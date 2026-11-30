@@ -17,3 +17,13 @@ test("nickname is trimmed to 12 characters", () => {
   assert.equal(cleanName("   "), null);
   assert.equal(cleanName(3), null);
 });
+
+import { isBadName } from "../src/catalog";
+
+test("isBadName catches profanity even with spaces or symbols", () => {
+  assert.equal(isBadName("시 발"), true);
+  assert.equal(isBadName("F.u.c.k123"), true);
+  assert.equal(isBadName("ㅅㅂ"), true);
+  assert.equal(isBadName("햄찌왕"), false);
+  assert.equal(isBadName("BubbleCat"), false);
+});

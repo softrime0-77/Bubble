@@ -1,0 +1,4 @@
+<resources>
+    <!-- 인도네시아어: 안드로이드는 예전 코드 "in"을 씀 -->
+    <string name="app_name">Bubble Kucing vs Hamster</string>
+</resources>

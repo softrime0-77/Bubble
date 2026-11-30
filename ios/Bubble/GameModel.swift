@@ -55,6 +55,23 @@ protocol GameModel: ObservableObject {
     /// 🎓 튜토리얼 단계 (서버 대전은 항상 nil)
     var tutorial: Int? { get }
     func play(_ move: Move)
+    /// 👋 이모지를 주고받을 수 있는 판 (사람끼리 온라인 대전)
+    var canEmote: Bool { get }
+    var myEmote: EmoteShow? { get }
+    var opponentEmote: EmoteShow? { get }
+    var emotesMuted: Bool { get }
+    func sendEmote(_ e: Emote)
+    func toggleEmoteMute()
+}
+
+/// 로컬 연습 · 튜토리얼은 이모지 없음
+extension GameModel {
+    var canEmote: Bool { false }
+    var myEmote: EmoteShow? { nil }
+    var opponentEmote: EmoteShow? { nil }
+    var emotesMuted: Bool { false }
+    func sendEmote(_ e: Emote) {}
+    func toggleEmoteMute() {}
 }
 
 /// [side]가 [from] 방울로 (상대 or 자기) [to] 방울을 침. [id]가 바뀔 때마다 한 번 날림.

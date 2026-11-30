@@ -889,7 +889,7 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
 
     fun removeFriend(p: SocialPlayer) = socialAction { repo.removeFriend(p.uid); null }
 
-    /** 🎁 친구 한 명에게 점수 선물 (하루 한 번, 친구 점수 +10 · 내 점수는 그대로) */
+    /** 🎁 친구 한 명에게 점수 선물 (하루 한 번, 친구 점수 +3 · 내 점수는 그대로) */
     fun giftFriend(p: SocialPlayer) = socialAction({
         tr("🎁 ${p.name}님에게 ${OnlineRepository.GIFT_POINTS}점을 선물했어요!", "🎁 Gave ${p.name} ${OnlineRepository.GIFT_POINTS} pts!",
             zh = "🎁 已送给 ${p.name} ${OnlineRepository.GIFT_POINTS} 分！", es = "🎁 ¡Regalaste ${OnlineRepository.GIFT_POINTS} pts a ${p.name}!", ja = "🎁 ${p.name}さんに${OnlineRepository.GIFT_POINTS}点をプレゼントしました！")

@@ -81,8 +81,8 @@ export function isUid(v: unknown): v is string {
   return typeof v === "string" && /^[A-Za-z0-9]{1,128}$/.test(v);
 }
 
-/** 🎁 친구 선물: 친구 한 명에게 하루(한국 시간) 한 번, 친구가 '받기'를 누르면 +10 (내 점수는 그대로) */
-export const GIFT_POINTS = 10;
+/** 🎁 친구 선물: 친구 한 명에게 하루(한국 시간) 한 번, 친구가 '받기'를 누르면 +3 (내 점수는 그대로) */
+export const GIFT_POINTS = 3;
 
 /** { uid: "YYYY-MM-DD" } 맵을 믿을 수 있는 모양으로 (선물한 날 기록) */
 export function cleanDays(m: unknown): Record<string, string> {

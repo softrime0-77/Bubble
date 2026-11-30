@@ -8,7 +8,7 @@ import SwiftUI
 /// 서버 social.ts와 같게
 enum SocialRules {
     static let maxFriends = 30
-    static let giftPoints = 10
+    static let giftPoints = 3
     static let challengeWait: TimeInterval = 60
     static let missionAllBonus = 30
     /// 미션 순서 (서버 rewards.ts MISSION_IDS와 같아야 함)
@@ -181,7 +181,7 @@ extension OnlineService {
         }
     }
 
-    /// 🎁 친구 한 명에게 하루 한 번 점수 +10 (친구에게 적립, 내 점수는 그대로)
+    /// 🎁 친구 한 명에게 하루 한 번 점수 +3 (친구에게 적립, 내 점수는 그대로)
     func giftFriend(_ p: SocialPlayer) async {
         await socialAction {
             _ = try await call("giftFriend", ["uid": p.uid])

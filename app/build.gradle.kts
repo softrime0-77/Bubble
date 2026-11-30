@@ -126,3 +126,24 @@ dependencies {
     testImplementation("androidx.compose.ui:ui-test-junit4")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
+
+// Robolectric이 테스트 도중에 안드로이드 라이브러리(android-all, 약 150MB)를 Maven에서 직접 받다가
+// 다운로드가 끊기면 테스트가 무더기로 실패함 (CI #119). Gradle이 미리 받아(캐시됨) 폴더에 두고,
+// Robolectric은 오프라인으로 그 폴더만 보게 함. robolectric 버전을 올리면 아래 버전도 같이 바꿀 것.
+// 같은 라이브러리의 두 버전이라 한 묶음에 넣으면 Gradle이 새 버전 하나만 남김 → 버전마다 따로
+val robolectricJars34: Configuration by configurations.creating
+val robolectricJars35: Configuration by configurations.creating
+dependencies {
+    robolectricJars34("org.robolectric:android-all-instrumented:14-robolectric-10818077-i7")
+    robolectricJars35("org.robolectric:android-all-instrumented:15-robolectric-12650502-i7")
+}
+val robolectricDir = layout.buildDirectory.dir("robolectric-jars")
+val copyRobolectricJars by tasks.registering(Copy::class) {
+    from(robolectricJars34, robolectricJars35)
+    into(robolectricDir)
+}
+tasks.withType<Test>().configureEach {
+    dependsOn(copyRobolectricJars)
+    systemProperty("robolectric.offline", "true")
+    systemProperty("robolectric.dependency.dir", robolectricDir.get().asFile.absolutePath)
+}

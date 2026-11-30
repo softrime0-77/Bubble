@@ -1560,7 +1560,7 @@ private fun GameScreenBody(vm: AppViewModel) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PlayerTag(opp, g.opponentName, g.opponentScore?.let { tr("${it}점", "${it} pts", zh = "${it} 分", hi = "${it} अंक", es = "${it} pts", fr = "${it} pts", ar = "${it} نقطة", de = "${it} Pkt", pt = "${it} pts", ru = "${it} очк.", ja = "${it}点", th = "${it} แต้ม", vi = "${it} điểm", id = "${it} poin") }, active = g.turn == opp && !g.finished, skin = g.opponentSkin, modifier = Modifier.weight(1f, fill = false), country = g.opponentCountry, score = if (g.aiLevel == null) g.opponentScore else null)
                 Spacer(Modifier.width(8.dp))
-                SplitCounter(g.board.splitsLeft(opp))
+                SplitCounter(g.board.splitsLeft(opp), compact = g.board.revivesLeft(opp) > 0 || g.opponentSkin == Animal.RABBIT)
                 ReviveCounter(g.board.revivesLeft(opp))
                 if (g.opponentSkin == Animal.RABBIT) RibbonBadge(g.opponentRibbons)
             }
@@ -1638,15 +1638,15 @@ private fun GameScreenBody(vm: AppViewModel) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PlayerTag(me, if (g.myName == tr("나", "Me", zh = "我", hi = "मैं", es = "Yo", fr = "Moi", ar = "أنا", de = "Ich", pt = "Eu", ru = "Я", ja = "自分", th = "ฉัน", vi = "Tôi", id = "Aku")) tr("나", "Me", zh = "我", hi = "मैं", es = "Yo", fr = "Moi", ar = "أنا", de = "Ich", pt = "Eu", ru = "Я", ja = "自分", th = "ฉัน", vi = "Tôi", id = "Aku") else g.myName + tr(" (나)", " (me)", zh = " (我)", hi = " (मैं)", es = " (yo)", fr = " (moi)", ar = " (أنا)", de = " (ich)", pt = " (eu)", ru = " (я)", ja = " (自分)", th = " (ฉัน)", vi = " (tôi)", id = " (aku)"), null, active = g.myTurn, skin = g.mySkin, modifier = Modifier.weight(1f, fill = false), country = g.myCountry, score = g.myScore)
                 Spacer(Modifier.width(8.dp))
-                SplitCounter(g.board.splitsLeft(me))
+                SplitCounter(g.board.splitsLeft(me), compact = g.board.revivesLeft(me) > 0 || g.myBoost || g.mySkin == Animal.RABBIT)
                 ReviveCounter(g.board.revivesLeft(me))
                 if (g.mySkin == Animal.RABBIT) RibbonBadge(g.myRibbons)
                 if (g.myBoost) {
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(4.dp))
                     Text(
-                        "🚀x3", fontWeight = FontWeight.Black, fontSize = 14.sp, color = Color.White,
+                        "🚀x3", fontWeight = FontWeight.Black, fontSize = 14.sp, color = Color.White, maxLines = 1, softWrap = false,
                         modifier = Modifier.background(Brush.horizontalGradient(listOf(Ui.primary, Ui.accent)), RoundedCornerShape(50))
-                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                            .padding(horizontal = 7.dp, vertical = 4.dp),
                     )
                 }
             }
@@ -1910,7 +1910,10 @@ private fun PlayerTag(
             )
             if (score != null || extra != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (score != null) RankBadge(score)
+                    // 점수 글이 없으면 배지가 남은 폭에 맞게 글자를 줄임 (좁을 때 "Kim c…"처럼 잘리지 않게)
+                    if (score != null) {
+                        if (extra == null) BoxWithConstraints { RankBadge(score, fitWidth = maxWidth) } else RankBadge(score)
+                    }
                     if (extra != null) Text(" $extra", color = Ui.primaryDark, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                 }
             }
@@ -2155,7 +2158,8 @@ private fun winCard(g: GameUi, refCode: String?): ShareCard.Win {
 
 /** 남은 분할 횟수. 줄어들면 "-1"이 떠오르며 사라집니다. */
 @Composable
-private fun SplitCounter(left: Int) {
+/** [compact]: 옆에 💖 · 🚀 · 🎀가 같이 붙어 줄이 좁을 때는 "1/3" 글자를 빼고 점(●●○)만 (이름표가 "Sl…"로 줄어들지 않게) */
+private fun SplitCounter(left: Int, compact: Boolean = false) {
     var previous by remember { mutableStateOf(left) }
     val drop = remember { Animatable(1f) }
     val bump = remember { Animatable(1f) }
@@ -2180,11 +2184,11 @@ private fun SplitCounter(left: Int) {
                     if (left == 0) Color(0xFFE0E0E0) else Ui.accent.copy(alpha = 0.18f),
                     RoundedCornerShape(50),
                 )
-                .padding(horizontal = 10.dp, vertical = 4.dp),
+                .padding(horizontal = if (compact) 8.dp else 10.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text("✂️", fontSize = 14.sp)
-            Spacer(Modifier.width(4.dp))
+            Spacer(Modifier.width(if (compact) 2.dp else 4.dp))
             repeat(GameLogic.MAX_SPLITS) { i ->
                 Box(
                     Modifier
@@ -2193,6 +2197,7 @@ private fun SplitCounter(left: Int) {
                         .background(if (i < left) Ui.accent else Color(0xFFBDBDBD), RoundedCornerShape(50)),
                 )
             }
+            if (!compact) {
             Spacer(Modifier.width(5.dp))
             Text(
                 "$left/${GameLogic.MAX_SPLITS}",
@@ -2200,6 +2205,7 @@ private fun SplitCounter(left: Int) {
                 fontWeight = FontWeight.Black, fontSize = 14.sp,
                 color = if (left == 0) Color(0xFF9E9E9E) else Ui.accent,
             )
+            }
         }
         if (drop.value < 1f) {
             Text(
@@ -2903,7 +2909,7 @@ private fun PotionArt(modifier: Modifier) {
 @Composable
 private fun ReviveCounter(left: Int) {
     if (left <= 0) return
-    Spacer(Modifier.width(6.dp))
+    Spacer(Modifier.width(4.dp))
     Text(
         "💖×$left",
         fontWeight = FontWeight.Black, fontSize = 14.sp, color = Color(0xFFE0457B),

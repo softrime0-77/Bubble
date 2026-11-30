@@ -106,7 +106,7 @@ struct GameView<M: GameModel>: View {
 
                 HStack(spacing: 8) {
                     PlayerTag(side: opp, name: game.opponentName, active: game.turn == opp && !game.finished, skin: oppLook)
-                    SplitCounter(left: game.board.splitsLeft(opp))
+                    SplitCounter(left: game.board.splitsLeft(opp), compact: game.board.revivesLeft(opp) > 0 || oppLook == .rabbit)
                     ReviveCounter(left: game.board.revivesLeft(opp))
                     if oppLook == .rabbit { RibbonBadge(n: game.opponentRibbons) }
                 }
@@ -150,7 +150,7 @@ struct GameView<M: GameModel>: View {
 
                 HStack(spacing: 8) {
                     PlayerTag(side: me, name: game.myName, active: game.myTurn, skin: myLook)
-                    SplitCounter(left: game.board.splitsLeft(me))
+                    SplitCounter(left: game.board.splitsLeft(me), compact: game.board.revivesLeft(me) > 0 || game.myBoost || myLook == .rabbit)
                     ReviveCounter(left: game.board.revivesLeft(me))
                     if myLook == .rabbit { RibbonBadge(n: game.myRibbons) }
                     if game.myBoost {

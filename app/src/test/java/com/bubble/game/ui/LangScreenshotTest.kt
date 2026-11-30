@@ -418,6 +418,18 @@ class LangScreenshotTest(private val lang: Lang.Code) {
         shot("tutorial_done", 300)
     }
 
+    /** 🎓 튜토리얼 끝 화면 2쪽 "이렇게 대전해요" (💬 이모지 안내 포함) */
+    @Test
+    fun tutorialWaysToPlay() {
+        rule.mainClock.autoAdvance = false
+        rule.setContent { TutorialDone(alreadyRewarded = true) {} }
+        rule.mainClock.advanceTimeBy(500)
+        rule.onAllNodesWithText("›", substring = true).fetchSemanticsNodes().let {
+            rule.onAllNodesWithText("›", substring = true)[it.size - 1].performClick()
+        }
+        shot("tutorial_ways", 600)
+    }
+
     @Test
     fun shopTour() {
         rule.mainClock.autoAdvance = false

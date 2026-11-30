@@ -805,7 +805,7 @@ class OnlineRepository(context: Context) {
         /** 친구를 기다리는 최대 시간 (서버 FRIEND_ROOM_TTL_MS와 같게) */
         const val FRIEND_WAIT_MS = 10 * 60_000L
         /** 👥 친구 최대 수 · 대전 요청 유효 시간 (서버 social.ts와 같게) */
-        const val MAX_FRIENDS = 10
+        const val MAX_FRIENDS = 30
         const val GIFT_POINTS = 10
         const val CHALLENGE_TTL_MS = 60_000L
         /** 출석 7일 보상 💰 (functions/src/rewards.ts CHECKIN_COINS와 같게). 7일째는 💖도 */

@@ -1,13 +1,13 @@
 import BubbleCore
 import SwiftUI
 
-// 👥 친구(최대 10명) · 최근 대전 5판 · 온라인 표시 · ⚔️ 대전 요청 · 🎁 친구 선물
+// 👥 친구(최대 30명) · 최근 대전 5판 · 온라인 표시 · ⚔️ 대전 요청 · 🎁 친구 선물
 // 서버: functions/src/index.ts getSocial · friendRequest · friendRespond · removeFriend · findPlayer ·
 //       challengePlayer · declineChallenge · giftFriend (안드로이드 Social.kt와 같은 기능)
 
 /// 서버 social.ts와 같게
 enum SocialRules {
-    static let maxFriends = 10
+    static let maxFriends = 30
     static let giftPoints = 10
     static let challengeWait: TimeInterval = 60
     static let missionAllBonus = 30

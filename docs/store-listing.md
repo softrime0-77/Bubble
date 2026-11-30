@@ -40,7 +40,7 @@ Bubble 냥햄대전
 • ×3 점수 부스터: 다음 랜덤 매칭에서 얻는 점수가 3배!
 
 👫 친구와 함께
-• 친구 최대 10명, 온라인 친구에게 바로 1:1 대전 요청
+• 친구 최대 30명, 온라인 친구에게 바로 1:1 대전 요청
 • 초대 링크로 친구 대전, 친구를 초대하면 둘 다 +30점
 
 🤖 AI 대전
@@ -95,7 +95,7 @@ Jump into a random match and face an anonymous player 1:1. It's quick to learn, 
 • ×3 score booster: triple points on your next random match!
 
 👫 Play with friends
-• Up to 10 friends; send online friends a 1:1 battle request
+• Up to 30 friends; send online friends a 1:1 battle request
 • Battle friends with an invite link; both of you get +30 points for an invite
 
 🤖 AI battles

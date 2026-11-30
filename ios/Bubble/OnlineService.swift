@@ -244,6 +244,12 @@ final class OnlineService: ObservableObject {
     /// 친구 찾기 결과 (nil이면 아직 안 찾음)
     @Published var search: [SocialPlayer]? = nil
     @Published var socialBusy = false
+    /// 🎁 친구 선물 팝업을 띄울지 (이 기기에 저장, 친구 창에서 켜고 끔)
+    @Published var giftPopupOn = UserDefaults.standard.object(forKey: "gift_popup_on") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(giftPopupOn, forKey: "gift_popup_on") }
+    }
+    /// 이번 접속에서 선물 팝업을 닫았는지 (닫으면 다음 접속 때 다시 뜸)
+    @Published var giftPopupClosed = false
     /// ⚔️ 나에게 온 대전 요청들
     @Published var challenges: [IncomingChallenge] = []
     /// 이미 수락/거절한 대전 요청

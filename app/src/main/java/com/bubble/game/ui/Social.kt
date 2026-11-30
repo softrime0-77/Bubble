@@ -52,6 +52,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.bubble.game.data.Country
 import com.bubble.game.data.IncomingChallenge
 import com.bubble.game.data.OnlineRepository
+import com.bubble.game.data.PendingGift
 import com.bubble.game.data.SocialPlayer
 import com.bubble.game.i18n.tr
 import kotlinx.coroutines.delay
@@ -217,6 +218,26 @@ private fun FriendsDialog(vm: AppViewModel, ui: LobbyUi, onDismiss: () -> Unit) 
                     TextButton(onClick = onDismiss) { Text("✕", fontSize = 18.sp, color = Ui.text) }
                 }
 
+                // 🎁 친구가 준 선물 받기 + 선물 팝업 켜기/끄기
+                val gifts = social?.pendingGifts.orEmpty()
+                if (gifts.isNotEmpty()) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            tr("🎁 친구 선물 ${gifts.size}개 · +${social!!.pendingTotal}점", "🎁 ${gifts.size} friend gifts · +${social!!.pendingTotal} pts",
+                                zh = "🎁 好友礼物 ${gifts.size} 个 · +${social.pendingTotal} 分", es = "🎁 ${gifts.size} regalos · +${social.pendingTotal} pts", ja = "🎁 友だちのプレゼント ${gifts.size}件 · +${social.pendingTotal}点"),
+                            fontWeight = FontWeight.Bold, color = Ui.primaryDark, modifier = Modifier.weight(1f),
+                        )
+                        Pill(tr("받기", "Claim", zh = "领取", es = "Recibir", ja = "受け取る"), enabled = !ui.socialBusy, color = Color(0xFFE59A1A)) { vm.claimGifts() }
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        tr("🎁 선물 받으면 팝업 띄우기", "🎁 Show a popup for friend gifts", zh = "🎁 收到礼物时弹窗提醒", es = "🎁 Avisar con ventana al recibir regalos", ja = "🎁 プレゼントが届いたらポップアップ"),
+                        fontSize = 13.sp, color = Ui.text, modifier = Modifier.weight(1f),
+                    )
+                    androidx.compose.material3.Switch(checked = ui.giftPopupOn, onCheckedChange = vm::setGiftPopup)
+                }
+
                 // 닉네임으로 찾기
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(
@@ -313,6 +334,37 @@ private fun FriendsDialog(vm: AppViewModel, ui: LobbyUi, onDismiss: () -> Unit) 
             }
         }
     }
+}
+
+/** 🎁 친구가 포인트를 줬어요 팝업 (여러 명이 줬어도 하나로 모아서) */
+@Composable
+fun GiftPopup(gifts: List<PendingGift>, busy: Boolean, onClaim: () -> Unit, onClose: () -> Unit, onTurnOff: () -> Unit) {
+    val total = gifts.sumOf { it.points }
+    val who = gifts.first().name.let { first ->
+        if (gifts.size == 1) tr("${first}님이", "$first", zh = first, es = first, ja = "${first}さんが")
+        else tr("${first}님 외 ${gifts.size - 1}명이", "$first and ${gifts.size - 1} more", zh = "$first 等 ${gifts.size} 人", es = "$first y ${gifts.size - 1} más", ja = "${first}さんほか${gifts.size - 1}人が")
+    }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(tr("🎁 친구가 포인트를 줬어요!", "🎁 Friends sent you points!", zh = "🎁 好友送你积分了！", es = "🎁 ¡Tus amigos te enviaron puntos!", ja = "🎁 友だちがポイントをくれました！"), fontWeight = FontWeight.Black) },
+        text = {
+            Column {
+                Text(
+                    tr("$who +${total}점을 줬어요\n어서 받으러 가요!", "$who sent you +$total pts.\nGo grab them!",
+                        zh = "$who 送了你 +$total 分\n快去领取吧！", es = "$who te enviaron +$total pts.\n¡Ve a recogerlos!", ja = "${who}+${total}点をくれました\nさっそく受け取ろう！"),
+                    fontSize = 16.sp, lineHeight = 22.sp,
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    tr("팝업 그만 보기 (친구 목록에서 다시 켤 수 있어요)", "Don't show this popup (turn it back on in Friends)",
+                        zh = "不再弹出（可在好友列表重新开启）", es = "No mostrar más (actívalo en Amigos)", ja = "ポップアップを表示しない（友だち画面で戻せます）"),
+                    fontSize = 12.sp, color = Ui.text.copy(alpha = 0.6f), modifier = Modifier.clickable(onClick = onTurnOff),
+                )
+            }
+        },
+        confirmButton = { TextButton(onClick = onClaim, enabled = !busy) { Text(tr("받기", "Claim", zh = "领取", es = "Recibir", ja = "受け取る"), fontWeight = FontWeight.Black) } },
+        dismissButton = { TextButton(onClick = onClose) { Text(tr("나중에", "Later", zh = "稍后", es = "Luego", ja = "あとで")) } },
+    )
 }
 
 /** ⚔️ 받은 대전 요청 팝업 (남은 시간이 지나면 저절로 사라짐) */

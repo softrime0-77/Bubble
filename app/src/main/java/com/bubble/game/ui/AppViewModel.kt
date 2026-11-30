@@ -184,6 +184,10 @@ data class LobbyUi(
     val pushOn: Boolean = false,
     /** 👥 친구 · 받은 친구 요청 · 최근 대전 5판 (null이면 아직 못 불러옴) */
     val social: Social? = null,
+    /** 🎁 친구 선물 팝업을 띄울지 (설정에서 켜고 끔) */
+    val giftPopupOn: Boolean = true,
+    /** 이번 접속에서 선물 팝업을 이미 닫았는지 (닫으면 다음 접속 때 다시 뜸) */
+    val giftPopupClosed: Boolean = false,
     /** 친구 찾기 결과 (null이면 아직 안 찾음) */
     val search: List<SocialPlayer>? = null,
     val socialBusy: Boolean = false,
@@ -230,6 +234,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // ---------- 📜 프롤로그 (처음 실행할 때 한 번, 로비에서 다시 보기) ----------
 
     private val prefs = app.getSharedPreferences("bubble_prefs", android.content.Context.MODE_PRIVATE)
+    init {
+        _lobby.update { it.copy(giftPopupOn = prefs.getBoolean("giftPopupOn", true)) }
+    }
+
     private val _prologue = MutableStateFlow(!prefs.getBoolean("prologueSeen", false))
     val prologue: StateFlow<Boolean> = _prologue.asStateFlow()
 
@@ -886,6 +894,23 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
         tr("🎁 ${p.name}님에게 ${OnlineRepository.GIFT_POINTS}점을 선물했어요!", "🎁 Gave ${p.name} ${OnlineRepository.GIFT_POINTS} pts!",
             zh = "🎁 已送给 ${p.name} ${OnlineRepository.GIFT_POINTS} 分！", es = "🎁 ¡Regalaste ${OnlineRepository.GIFT_POINTS} pts a ${p.name}!", ja = "🎁 ${p.name}さんに${OnlineRepository.GIFT_POINTS}点をプレゼントしました！")
     }) { repo.giftFriend(p.uid); null }
+
+    /** 🎁 친구들이 준 선물 모두 받기 (팝업 · 친구 목록의 받기 버튼) */
+    fun claimGifts() = socialAction({ n ->
+        val pts = n?.toIntOrNull() ?: 0
+        _lobby.update { it.copy(giftPopupClosed = true) }
+        if (pts <= 0) null
+        else tr("🎁 친구 선물 ${pts}점을 받았어요!", "🎁 You got $pts pts from friends!", zh = "🎁 收到好友礼物 $pts 分！", es = "🎁 ¡Recibiste $pts pts de tus amigos!", ja = "🎁 友だちから${pts}点を受け取りました！")
+    }) { repo.claimGifts().toString() }
+
+    /** 선물 팝업 닫기 (선물은 그대로 남아 친구 목록에서 받을 수 있음) */
+    fun closeGiftPopup() = _lobby.update { it.copy(giftPopupClosed = true) }
+
+    /** 🎁 선물 팝업 켜기/끄기 (이 기기에 저장) */
+    fun setGiftPopup(on: Boolean) {
+        prefs.edit().putBoolean("giftPopupOn", on).apply()
+        _lobby.update { it.copy(giftPopupOn = on) }
+    }
 
     /** 🎁 오늘 아직 안 준 친구 모두에게 선물 */
     fun giftAllFriends() = socialAction({ n ->

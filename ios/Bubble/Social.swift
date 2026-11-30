@@ -68,6 +68,17 @@ struct SocialInfo: Equatable {
     var recent: [RecentGame] = []
     var max = SocialRules.maxFriends
     var giftPoints = SocialRules.giftPoints
+    /// 🎁 친구들이 준, 아직 '받기'를 안 누른 선물 (준 사람마다 하나)
+    var pendingGifts: [PendingGift] = []
+    var pendingTotal: Int { pendingGifts.reduce(0) { $0 + $1.points } }
+}
+
+/// 🎁 친구가 준 선물 (받기를 눌러야 점수에 들어감)
+struct PendingGift: Identifiable, Equatable {
+    var id: String { uid }
+    let uid: String
+    let name: String
+    let points: Int
 }
 
 /// ⚔️ 나에게 온 대전 요청 (expiresAt까지 수락할 수 있음)
@@ -105,8 +116,23 @@ extension OnlineService {
             outgoing: Set(((r["outgoing"] as? [Any]) ?? []).compactMap { $0 as? String }),
             recent: recent,
             max: num(r["max"]) ?? SocialRules.maxFriends,
-            giftPoints: num(r["giftPoints"]) ?? SocialRules.giftPoints
+            giftPoints: num(r["giftPoints"]) ?? SocialRules.giftPoints,
+            pendingGifts: ((r["pendingGifts"] as? [Any]) ?? []).compactMap { x in
+                guard let m = x as? [String: Any], let pts = num(m["points"]), pts > 0 else { return nil }
+                return PendingGift(uid: m["uid"] as? String ?? UUID().uuidString, name: m["name"] as? String ?? "Player", points: pts)
+            }
         )
+    }
+
+    /// 🎁 친구들이 준 선물 모두 받기 (팝업 · 친구 창의 받기 버튼)
+    func claimGifts() async {
+        await socialAction {
+            let r = try await call("claimGifts")
+            giftPopupClosed = true
+            let p = num(r["points"]) ?? 0
+            if p <= 0 { return nil }
+            return tr("🎁 친구 선물 \(p)점을 받았어요!", "🎁 You got \(p) pts from friends!", zh: "🎁 收到好友礼物 \(p) 分！", es: "🎁 ¡Recibiste \(p) pts de tus amigos!", ja: "🎁 友だちから\(p)点を受け取りました！")
+        }
     }
 
     /// 친구 일 하나 하고 목록 새로고침. block이 돌려준 문장을 안내로 보여줌
@@ -350,6 +376,23 @@ struct FriendsSheet: View {
                     Button("✕", action: onClose).font(.system(size: 18)).foregroundColor(UiColor.text)
                 }
 
+                // 🎁 친구가 준 선물 받기 + 선물 팝업 켜기/끄기
+                if let gifts = social?.pendingGifts, !gifts.isEmpty {
+                    HStack {
+                        Text(tr("🎁 친구 선물 \(gifts.count)개 · +\(social?.pendingTotal ?? 0)점", "🎁 \(gifts.count) friend gifts · +\(social?.pendingTotal ?? 0) pts",
+                                zh: "🎁 好友礼物 \(gifts.count) 个 · +\(social?.pendingTotal ?? 0) 分", es: "🎁 \(gifts.count) regalos · +\(social?.pendingTotal ?? 0) pts", ja: "🎁 友だちのプレゼント \(gifts.count)件 · +\(social?.pendingTotal ?? 0)点"))
+                            .font(.system(size: 15, weight: .bold)).foregroundColor(UiColor.accent)
+                        Spacer()
+                        Pill(text: tr("받기", "Claim", zh: "领取", es: "Recibir", ja: "受け取る"), enabled: !online.socialBusy, color: Color(red: 0.9, green: 0.6, blue: 0.1)) {
+                            Task { await online.claimGifts() }
+                        }
+                    }
+                }
+                Toggle(isOn: $online.giftPopupOn) {
+                    Text(tr("🎁 선물 받으면 팝업 띄우기", "🎁 Show a popup for friend gifts", zh: "🎁 收到礼物时弹窗提醒", es: "🎁 Avisar con ventana al recibir regalos", ja: "🎁 プレゼントが届いたらポップアップ"))
+                        .font(.system(size: 13)).foregroundColor(UiColor.text)
+                }
+
                 // 닉네임으로 찾기
                 HStack {
                     TextField(tr("닉네임으로 찾기", "Find by nickname", zh: "按昵称查找", es: "Buscar por apodo", ja: "ニックネームで探す"), text: $query)
@@ -450,6 +493,54 @@ struct FriendsSheet: View {
             Button(t("취소"), role: .cancel) { removing = nil }
         } message: {
             Text(removing.map { p in tr("\(p.name)님을 친구 목록에서 지워요", "\(p.name) will be removed from your friends", zh: "将 \(p.name) 从好友中删除", es: "\(p.name) se eliminará de tus amigos", ja: "\(p.name)さんを友だちから外します") } ?? "")
+        }
+    }
+}
+
+/// 🎁 친구가 포인트를 줬어요 팝업 (여러 명이 줬어도 하나로 모아서)
+struct GiftPopup: View {
+    let gifts: [PendingGift]
+    let busy: Bool
+    let onClaim: () -> Void
+    let onClose: () -> Void
+    let onTurnOff: () -> Void
+
+    var body: some View {
+        let total = gifts.reduce(0) { $0 + $1.points }
+        let first = gifts.first?.name ?? "Player"
+        let who = gifts.count == 1
+            ? tr("\(first)님이", first, zh: first, es: first, ja: "\(first)さんが")
+            : tr("\(first)님 외 \(gifts.count - 1)명이", "\(first) and \(gifts.count - 1) more", zh: "\(first) 等 \(gifts.count) 人", es: "\(first) y \(gifts.count - 1) más", ja: "\(first)さんほか\(gifts.count - 1)人が")
+        ZStack {
+            Color.black.opacity(0.35).ignoresSafeArea().onTapGesture(perform: onClose)
+            VStack(spacing: 10) {
+                Text("🎁").font(.system(size: 44))
+                Text(tr("친구가 포인트를 줬어요!", "Friends sent you points!", zh: "好友送你积分了！", es: "¡Tus amigos te enviaron puntos!", ja: "友だちがポイントをくれました！"))
+                    .font(.system(size: 22, weight: .black)).foregroundColor(UiColor.text)
+                Text(tr("\(who) +\(total)점을 줬어요\n어서 받으러 가요!", "\(who) sent you +\(total) pts.\nGo grab them!",
+                        zh: "\(who) 送了你 +\(total) 分\n快去领取吧！", es: "\(who) te enviaron +\(total) pts.\n¡Ve a recogerlos!", ja: "\(who)+\(total)点をくれました\nさっそく受け取ろう！"))
+                    .font(.system(size: 15, weight: .bold)).foregroundColor(UiColor.text).multilineTextAlignment(.center)
+                HStack(spacing: 12) {
+                    Button(action: onClose) {
+                        Text(tr("나중에", "Later", zh: "稍后", es: "Luego", ja: "あとで")).font(.system(size: 15, weight: .bold)).foregroundColor(UiColor.text)
+                            .padding(.horizontal, 22).padding(.vertical, 10).overlay(Capsule().stroke(UiColor.text.opacity(0.4)))
+                    }
+                    Button(action: onClaim) {
+                        Text(tr("받기", "Claim", zh: "领取", es: "Recibir", ja: "受け取る")).font(.system(size: 15, weight: .black)).foregroundColor(.white)
+                            .padding(.horizontal, 26).padding(.vertical, 10).background(Capsule().fill(UiColor.accent))
+                    }
+                    .disabled(busy)
+                }
+                .padding(.top, 4)
+                Button(action: onTurnOff) {
+                    Text(tr("팝업 그만 보기 (친구 창에서 다시 켤 수 있어요)", "Don't show this popup (turn it back on in Friends)",
+                            zh: "不再弹出（可在好友列表重新开启）", es: "No mostrar más (actívalo en Amigos)", ja: "ポップアップを表示しない（友だち画面で戻せます）"))
+                        .font(.system(size: 12)).foregroundColor(UiColor.text.opacity(0.6))
+                }
+            }
+            .padding(22)
+            .background(RoundedRectangle(cornerRadius: 24).fill(.white))
+            .padding(28)
         }
     }
 }

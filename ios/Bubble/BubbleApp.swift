@@ -124,6 +124,14 @@ struct RootView: View {
                 ChallengePopup(c: c, onAccept: { acceptChallenge(c) }, onDecline: { online.declineChallenge(c) })
                     .id(c.code)
                     .transition(.opacity)
+            } else if screen.key == "lobby", online.giftPopupOn, !online.giftPopupClosed, online.welcome == nil,
+                      let gifts = online.social?.pendingGifts, !gifts.isEmpty {
+                // 🎁 친구가 준 선물 (여러 명이 줬어도 팝업은 하나)
+                GiftPopup(gifts: gifts, busy: online.socialBusy,
+                          onClaim: { Task { await online.claimGifts() } },
+                          onClose: { online.giftPopupClosed = true },
+                          onTurnOff: { online.giftPopupOn = false })
+                    .transition(.opacity)
             } else if let m = online.mission, screen.key == "lobby" {
                 MissionCelebration(label: m.label, coins: m.coins) { online.mission = nil }
                     .transition(.opacity)

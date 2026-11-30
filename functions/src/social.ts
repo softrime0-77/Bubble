@@ -4,6 +4,7 @@
 //   friends:  { 친구uid: 맺은 시각 }        (최대 30명)
 //   incoming: { 보낸사람uid: 받은 시각 }    (나에게 온 친구 요청)
 //   outgoing: { 받는사람uid: 보낸 시각 }    (내가 보낸 친구 요청)
+//   pendingGifts: { 준사람uid: { name, points, at } }  (아직 '받기'를 안 누른 친구 선물)
 
 /** 최대 친구 수 */
 export const MAX_FRIENDS = 30;
@@ -80,7 +81,7 @@ export function isUid(v: unknown): v is string {
   return typeof v === "string" && /^[A-Za-z0-9]{1,128}$/.test(v);
 }
 
-/** 🎁 친구 선물: 친구 한 명에게 하루(한국 시간) 한 번, 친구 점수 +10 (내 점수는 그대로) */
+/** 🎁 친구 선물: 친구 한 명에게 하루(한국 시간) 한 번, 친구가 '받기'를 누르면 +10 (내 점수는 그대로) */
 export const GIFT_POINTS = 10;
 
 /** { uid: "YYYY-MM-DD" } 맵을 믿을 수 있는 모양으로 (선물한 날 기록) */
@@ -91,6 +92,27 @@ export function cleanDays(m: unknown): Record<string, string> {
     if (typeof v === "string") out[k] = v;
   }
   return out;
+}
+
+export interface PendingGift { name: string; points: number; at: number }
+
+/** 받을 선물 맵을 믿을 수 있는 모양으로 (점수가 0 이하인 것은 버림) */
+export function cleanPendingGifts(m: unknown): Record<string, PendingGift> {
+  const out: Record<string, PendingGift> = {};
+  if (m === null || typeof m !== "object") return out;
+  for (const [k, v] of Object.entries(m as Record<string, unknown>)) {
+    if (v === null || typeof v !== "object") continue;
+    const g = v as Record<string, unknown>;
+    const points = typeof g.points === "number" && Number.isFinite(g.points) ? Math.floor(g.points) : 0;
+    if (points <= 0) continue;
+    out[k] = { name: typeof g.name === "string" ? g.name : "Player", points, at: typeof g.at === "number" ? g.at : 0 };
+  }
+  return out;
+}
+
+/** 받을 선물 점수 합계 */
+export function pendingTotal(m: Record<string, PendingGift>): number {
+  return Object.values(m).reduce((a, g) => a + g.points, 0);
 }
 
 /** 오늘 선물할 수 있는 친구들 (친구이고, 오늘 아직 안 준 사람) */

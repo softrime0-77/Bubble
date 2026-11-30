@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   COSMETIC_SKINS, DRAGON_DAILY_MAX, dragonCoins, isCosmetic, isRankSkin, lookSkin, PANDA_CHECKIN_BONUS, pandaEquipped, RANK_SKINS,
   RABBIT_DAILY_MAX, rabbitCoins, UNICORN_DAILY_MAX, unicornCoins,
+  knightShield, morphPool, morphPick,
 } from "../src/catalog";
 
 test("new characters prices", () => {
@@ -59,4 +60,28 @@ test("unicorn rainbow blessing: +3 per win, daily max 30", () => {
   assert.equal(unicornCoins(27), 3);
   assert.equal(unicornCoins(29), 1);
   assert.equal(unicornCoins(UNICORN_DAILY_MAX), 0);
+});
+
+test("knight shield: only the knight's first loss of the day", () => {
+  assert.equal(COSMETIC_SKINS.KNIGHT, 1000);
+  assert.equal(knightShield("KNIGHT", -10, undefined, "2026-12-01"), true);
+  assert.equal(knightShield("KNIGHT", -10, "2026-11-30", "2026-12-01"), true);
+  // 오늘 이미 썼으면 안 막음
+  assert.equal(knightShield("KNIGHT", -10, "2026-12-01", "2026-12-01"), false);
+  // 잃을 점수가 없으면(0점) 방패를 아낌
+  assert.equal(knightShield("KNIGHT", 0, undefined, "2026-12-01"), false);
+  assert.equal(knightShield("RABBIT", -10, undefined, "2026-12-01"), false);
+  assert.equal(knightShield(null, -10, undefined, "2026-12-01"), false);
+});
+
+test("morph: picks from itself + owned skins (+ unicorn at diamond)", () => {
+  assert.equal(COSMETIC_SKINS.MORPH, 2000);
+  assert.deepEqual(morphPool(["MORPH"], 1000), ["MORPH"]);
+  assert.deepEqual(morphPool(["MORPH", "DRAGON", "KNIGHT", "PENGUIN", "BOGUS"], 1000), ["MORPH", "DRAGON", "KNIGHT"]);
+  assert.deepEqual(morphPool(["MORPH", "RABBIT"], 10001), ["MORPH", "RABBIT", "UNICORN"]);
+  assert.deepEqual(morphPool(undefined, 0), ["MORPH"]);
+  const owned = ["MORPH", "DRAGON", "LUCKY_CAT"];
+  assert.equal(morphPick(owned, 0, 0), "MORPH");
+  assert.equal(morphPick(owned, 0, 0.5), "DRAGON");
+  assert.equal(morphPick(owned, 0, 0.9999), "LUCKY_CAT");
 });

@@ -70,6 +70,7 @@ struct GameView<M: GameModel>: View {
                              online: game.isOnline, bonus: game.scoreBonus, boosted: game.myBoost, friendly: game.friendlyMatch, rewardOffer: rewardOffer,
                              rabbitStreak: game.rabbitStreak, ribbonsBefore: game.myRibbons,
                              rabbitCoins: game.rabbitCoins, unicornCoins: game.unicornCoins, gameCoins: game.gameCoins,
+                             shield: game.myShield,
                              share: won ? winShare : nil,
                              onLobby: onLeave, onAgain: onAgain)
     }
@@ -505,6 +506,8 @@ struct ResultOverlay: View {
     var rabbitCoins = 0
     var unicornCoins = 0
     var gameCoins = 0
+    /// 🛡️ 기사의 방패로 점수를 지켰는지
+    var shield = false
     /// 이겼으면 승리 공유 카드
     var share: WinShare? = nil
     let onLobby: () -> Void
@@ -620,6 +623,14 @@ struct ResultOverlay: View {
                                 es: "✨ Incluye bonus de rango +\(bonus)", fr: "✨ Bonus de rang inclus +\(bonus)", de: "✨ Inkl. Rangbonus +\(bonus)",
                                 pt: "✨ Inclui bônus de rank +\(bonus)", ru: "✨ С бонусом ранга +\(bonus)", ja: "✨ ランクボーナス +\(bonus) 込み", th: "✨ รวมโบนัสระดับ +\(bonus)", vi: "✨ Gồm thưởng hạng +\(bonus)", id: "✨ Termasuk bonus pangkat +\(bonus)"))
                             .font(.system(size: 14, weight: .bold)).foregroundColor(Color(hex: 0xD08A00))
+                    }
+                    if !won && shield {
+                        Text(tr("🛡️ 기사의 방패! 오늘 첫 패배라 점수를 지켰어요", "🛡️ Knight's shield! First loss today — no points lost",
+                                zh: "🛡️ 骑士之盾！今天第一次输，分数保住了", es: "🛡️ ¡Escudo de caballero! Primera derrota de hoy: sin perder puntos",
+                                fr: "🛡️ Bouclier du chevalier ! 1re défaite du jour : aucun point perdu", de: "🛡️ Ritterschild! Erste Niederlage heute – keine Punkte verloren",
+                                pt: "🛡️ Escudo do cavaleiro! 1ª derrota de hoje: sem perder pontos", ru: "🛡️ Щит рыцаря! Первое поражение сегодня — очки сохранены",
+                                ja: "🛡️ 騎士の盾！今日最初の負けなので点数を守ったよ"))
+                            .font(.system(size: 15, weight: .black)).multilineTextAlignment(.center).foregroundColor(Color(hex: 0x4F6FB8))
                     }
                     if won && rabbitStreak > 0 { rabbitResult }
                     if won && unicornCoins > 0 { unicornResult }

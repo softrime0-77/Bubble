@@ -135,6 +135,10 @@ export const COSMETIC_SKINS: Record<string, number> = {
   DRAGON: 700,
   // 🐰 연승 토끼: 연승할수록 리본이 늘어남 (최대 5개)
   RABBIT: 600,
+  // 🛡️ 기사 햄스터: 하루 첫 패배(랜덤 매칭·점수 걸린 친구 대전)는 점수가 안 깎임
+  KNIGHT: 1000,
+  // 🎭 변신 햄스터: 판마다 가진 캐릭터 중 하나로 랜덤 변신 (그 캐릭터의 대전 효과도 같이)
+  MORPH: 2000,
 };
 
 /** 계급 캐릭터: 팔지 않고, 점수가 이 이상이면 장착 가능 (🦄 유니콘 = 다이아 이상) */
@@ -172,6 +176,36 @@ export function rabbitCoins(streak: number, todayCoins: number): number {
 /** 이번에 아기 용이 받을 💰 (오늘 이미 받은 [todayCoins] 기준, 하루 최대를 넘지 않게) */
 export function dragonCoins(todayCoins: number): number {
   return Math.max(0, Math.min(DRAGON_POP_COINS, DRAGON_DAILY_MAX - todayCoins));
+}
+
+/** 🛡️ 기사 햄스터 */
+export const KNIGHT_SKIN = "KNIGHT";
+
+/**
+ * 🛡️ 기사의 방패: 이 판을 [skin]으로 져서 점수가 깎일 때, 오늘 아직 안 썼으면 막아 줌.
+ * [shieldDay]는 마지막으로 방패를 쓴 날 (dayKey).
+ */
+export function knightShield(skin: unknown, lostPoints: number, shieldDay: unknown, today: string): boolean {
+  return skin === KNIGHT_SKIN && lostPoints < 0 && shieldDay !== today;
+}
+
+/** 🎭 변신 햄스터 */
+export const MORPH_SKIN = "MORPH";
+
+/**
+ * 🎭 이번 판에 변신할 캐릭터 후보: 변신 햄스터 자신 + 가진 유료 스킨 + 계급이 되는 계급 캐릭터.
+ * 그 캐릭터의 효과(복햄이·불꽃·연승·유니콘·기사)가 그대로 적용돼요. 🐼 출석 효과는 장착 기준이라 안 됨.
+ */
+export function morphPool(ownedSkins: unknown, score: number): string[] {
+  const owned = Array.isArray(ownedSkins) ? ownedSkins.filter((s): s is string => isCosmetic(s) && s !== MORPH_SKIN) : [];
+  const rank = Object.keys(RANK_SKINS).filter((k) => score >= RANK_SKINS[k]);
+  return [MORPH_SKIN, ...new Set([...owned, ...rank])];
+}
+
+/** 후보 중 하나를 고름 ([rand]는 0 이상 1 미만) */
+export function morphPick(ownedSkins: unknown, score: number, rand: number): string {
+  const pool = morphPool(ownedSkins, score);
+  return pool[Math.min(pool.length - 1, Math.floor(rand * pool.length))];
 }
 
 /** 🎓 튜토리얼 완료 보상 (계정당 한 번) */

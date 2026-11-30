@@ -107,6 +107,8 @@ object Music {
         MARK_BAMBOO(R.raw.sfx_mark_bamboo, 0.85f),
         MARK_FIRE(R.raw.sfx_mark_fire, 0.85f),
         MARK_HOP(R.raw.sfx_mark_hop, 0.85f),
+        MARK_SLASH(R.raw.sfx_mark_slash, 0.85f),
+        MARK_LEAF(R.raw.sfx_mark_leaf, 0.85f),
         MARK_MAGIC(R.raw.sfx_mark_magic, 0.8f),
         WIN(R.raw.sfx_win, 1.0f),
         LOSE(R.raw.sfx_lose, 0.9f),
@@ -206,7 +208,7 @@ object Music {
         Animal.UNICORN, Animal.PINK_CAT -> Sfx.SPLIT_MAGIC
         Animal.PANDA -> Sfx.SPLIT_BAMBOO
         Animal.RABBIT -> Sfx.SPLIT_BOING
-        Animal.LUCKY_CAT, Animal.GOLD_HAMSTER -> Sfx.SPLIT_GOLD
+        Animal.LUCKY_CAT, Animal.GOLD_HAMSTER, Animal.KNIGHT -> Sfx.SPLIT_GOLD
         else -> Sfx.SPLIT
     }
 
@@ -227,6 +229,8 @@ object Music {
         com.bubble.game.ui.MarkKind.SPLASH -> Sfx.MARK_INK
         com.bubble.game.ui.MarkKind.CHECK -> Sfx.MARK_STAMP
         com.bubble.game.ui.MarkKind.FLAG -> Sfx.MARK_HOP
+        com.bubble.game.ui.MarkKind.SLASH -> Sfx.MARK_SLASH
+        com.bubble.game.ui.MarkKind.LEAF -> Sfx.MARK_LEAF
         com.bubble.game.ui.MarkKind.PAW, com.bubble.game.ui.MarkKind.SEED -> Sfx.HIT
     }
 
@@ -251,6 +255,8 @@ object Music {
         Animal.DRAGON -> R.raw.bgm_dragon
         Animal.RABBIT -> R.raw.bgm_rabbit
         Animal.UNICORN -> R.raw.bgm_unicorn
+        Animal.KNIGHT -> R.raw.bgm_knight
+        Animal.MORPH -> R.raw.bgm_morph
         Animal.HAMSTER -> R.raw.bgm_hamster
         else -> if (side == Side.CAT) R.raw.bgm_cat else R.raw.bgm_hamster
     }

@@ -308,6 +308,15 @@ fun BubbleApp(vm: AppViewModel) {
                 }
             }
         }
+        // 🎁 친구가 준 선물: 여러 명이 줬어도 팝업은 하나 (설정에서 끄면 친구 목록에서만 받기)
+        val gifts = lobby.social?.pendingGifts.orEmpty()
+        val prologueOn by vm.prologue.collectAsState()
+        if (screen == Screen.Lobby && lobby.giftPopupOn && !lobby.giftPopupClosed && gifts.isNotEmpty() &&
+            lobby.challenges.none { it.expiresAt > System.currentTimeMillis() } &&
+            lobby.welcome == null && !lobby.landEnding && !prologueOn && lobby.rankUpScore == null
+        ) {
+            GiftPopup(gifts, busy = lobby.socialBusy, onClaim = vm::claimGifts, onClose = vm::closeGiftPopup, onTurnOff = { vm.setGiftPopup(false) })
+        }
         val rankUp = lobby.rankUpScore
         if (rankUp != null && screen == Screen.Lobby) RankUpCelebration(rankUp, onDismiss = vm::dismissRankUp)
         lobby.rankDown?.let { (from, score) ->

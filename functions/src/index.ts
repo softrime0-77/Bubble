@@ -21,7 +21,7 @@ import { onSchedule } from "firebase-functions/v2/scheduler";
 import { getMessaging } from "firebase-admin/messaging";
 import { cleanLang, pushMessage, pushPlan } from "./push";
 import { dayKey, friendDeltas, isRated, notEntered, pairKey, roomJoinable, roomTtl, shouldAbort, someoneMissing, FRIEND_ROOM_TTL_MS } from "./friend";
-import { cleanDays, giftTargets, GIFT_POINTS, canChallenge, CHALLENGE_TTL_MS, cleanMap, cleanRecent, incomingOverflow, isOnline, isUid, MAX_FRIENDS, ONLINE_WINDOW_MS, pushRecent } from "./social";
+import { cleanDays, cleanPendingGifts, pendingTotal, giftTargets, GIFT_POINTS, canChallenge, CHALLENGE_TTL_MS, cleanMap, cleanRecent, incomingOverflow, isOnline, isUid, MAX_FRIENDS, ONLINE_WINDOW_MS, pushRecent } from "./social";
 import { applyMove, Board, decodeMove, encodeMove, isLegal, MAX_SPLITS, opponent, Side, winner } from "./game";
 
 initializeApp();
@@ -1602,11 +1602,34 @@ export const getSocial = onCall({ invoker: "public" }, async (req) => {
       online: c?.online ?? false, friend: r.uid in friends, requested: r.uid in outgoing, gone: c === undefined,
     };
   });
-  return { friends: friendList, incoming: incomingList, outgoing: Object.keys(outgoing), recent: recentList, max: MAX_FRIENDS, giftPoints: GIFT_POINTS };
+  const pending = cleanPendingGifts(s.get("pendingGifts"));
+  const pendingGifts = Object.entries(pending)
+    .sort(([, a], [, b]) => b.at - a.at)
+    .map(([id, g]) => ({ uid: id, name: cards.get(id)?.name ?? g.name, points: g.points }));
+  return { friends: friendList, incoming: incomingList, outgoing: Object.keys(outgoing), recent: recentList, max: MAX_FRIENDS, giftPoints: GIFT_POINTS, pendingGifts };
 });
 
 /**
- * 🎁 친구에게 점수 선물: 친구 한 명당 하루(한국 시간) 한 번, 친구 점수 +10 (내 점수는 그대로).
+ * 🎁 친구가 준 선물 받기: 쌓여 있는 선물 점수를 모두 내 점수에 더하고 비움.
+ * 돌려주는 값: 받은 점수 합계 · 준 친구 수
+ */
+export const claimGifts = onCall({ invoker: "public" }, async (req) => {
+  const uid = requireUser(req);
+  return db.runTransaction(async (tx) => {
+    const userRef = db.collection("users").doc(uid);
+    const [s, u] = await Promise.all([tx.get(socialRef(uid)), tx.get(userRef)]);
+    const pending = cleanPendingGifts(s.get("pendingGifts"));
+    const total = pendingTotal(pending);
+    const count = Object.keys(pending).length;
+    if (count === 0 || !u.exists) return { points: 0, count: 0 };
+    tx.update(userRef, { score: FieldValue.increment(total) });
+    tx.set(socialRef(uid), { pendingGifts: FieldValue.delete() }, { merge: true });
+    return { points: total, count };
+  });
+});
+
+/**
+ * 🎁 친구에게 점수 선물: 친구 한 명당 하루(한국 시간) 한 번, 친구에게 +10을 받을 선물로 쌓음 (친구가 받기를 누르면 점수에 들어감 · 내 점수는 그대로).
  * uid를 주면 그 친구만, all: true면 오늘 아직 안 준 친구 모두에게. 돌려주는 값: 선물한 친구 수
  */
 export const giftFriend = onCall({ invoker: "public" }, async (req) => {
@@ -1625,9 +1648,14 @@ export const giftFriend = onCall({ invoker: "public" }, async (req) => {
     }
     const users = await Promise.all(targets.map((t) => tx.get(db.collection("users").doc(t))));
     const alive = users.filter((u) => u.exists);
+    // 바로 점수에 넣지 않고 받을 선물로 쌓아 둠 → 친구가 앱에서 '받기'를 눌러야 점수가 오름 (claimGifts)
+    const myName = typeof meUser.get("name") === "string" ? meUser.get("name") as string : "Player";
+    const now = Date.now();
     for (const u of alive) {
-      tx.update(u.ref, { score: FieldValue.increment(GIFT_POINTS) });
-      tx.set(socialRef(u.id), { gotDay: { [uid]: today } }, { merge: true });
+      tx.set(socialRef(u.id), {
+        gotDay: { [uid]: today },
+        pendingGifts: { [uid]: { name: myName, points: FieldValue.increment(GIFT_POINTS), at: now } },
+      }, { merge: true });
     }
     tx.set(socialRef(uid), { gaveDay: Object.fromEntries(alive.map((u) => [u.id, today])) }, { merge: true });
     // 🎯 일일 미션 "친구 3명에게 선물하기" 진행도 (선물한 친구 수만큼)

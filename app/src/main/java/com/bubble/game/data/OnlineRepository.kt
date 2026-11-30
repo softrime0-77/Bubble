@@ -178,7 +178,14 @@ data class Social(
     val max: Int = OnlineRepository.MAX_FRIENDS,
     /** 🎁 친구 선물 점수 (하루 한 번, 친구에게 적립) */
     val giftPoints: Int = OnlineRepository.GIFT_POINTS,
-)
+    /** 🎁 친구들이 준, 아직 '받기'를 안 누른 선물 (준 사람마다 한 줄) */
+    val pendingGifts: List<PendingGift> = emptyList(),
+) {
+    val pendingTotal: Int get() = pendingGifts.sumOf { it.points }
+}
+
+/** 🎁 친구가 준 선물 (받기를 눌러야 점수에 들어감) */
+data class PendingGift(val uid: String, val name: String, val points: Int)
 
 /** ⚔️ 나에게 온 대전 요청 (expiresAt까지 수락할 수 있음) */
 data class IncomingChallenge(val code: String, val fromUid: String, val fromName: String, val fromScore: Int?, val expiresAt: Long)
@@ -465,8 +472,17 @@ class OnlineRepository(context: Context) {
             recent = recent,
             max = (r["max"] as? Number)?.toInt() ?: MAX_FRIENDS,
             giftPoints = (r["giftPoints"] as? Number)?.toInt() ?: GIFT_POINTS,
+            pendingGifts = (r["pendingGifts"] as? List<*>).orEmpty().mapNotNull { m ->
+                val row = m as? Map<*, *> ?: return@mapNotNull null
+                val pts = (row["points"] as? Number)?.toInt() ?: 0
+                if (pts <= 0) null else PendingGift(row["uid"] as? String ?: "", row["name"] as? String ?: "Player", pts)
+            },
         )
     }
+
+    /** 🎁 친구가 준 선물 모두 받기 → 받은 점수 합계 */
+    suspend fun claimGifts(): Int =
+        (call("claimGifts")["points"] as? Number)?.toInt() ?: 0
 
     /** 친구 요청 → "sent"(보냄) 또는 "friends"(상대도 요청해 둬서 바로 친구) */
     suspend fun friendRequest(uid: String): String =
@@ -805,7 +821,7 @@ class OnlineRepository(context: Context) {
         /** 친구를 기다리는 최대 시간 (서버 FRIEND_ROOM_TTL_MS와 같게) */
         const val FRIEND_WAIT_MS = 10 * 60_000L
         /** 👥 친구 최대 수 · 대전 요청 유효 시간 (서버 social.ts와 같게) */
-        const val MAX_FRIENDS = 10
+        const val MAX_FRIENDS = 30
         const val GIFT_POINTS = 10
         const val CHALLENGE_TTL_MS = 60_000L
         /** 출석 7일 보상 💰 (functions/src/rewards.ts CHECKIN_COINS와 같게). 7일째는 💖도 */

@@ -1641,7 +1641,7 @@ export const claimGifts = onCall({ invoker: "public" }, async (req) => {
 });
 
 /**
- * 🎁 친구에게 점수 선물: 친구 한 명당 하루(한국 시간) 한 번, 친구에게 +10을 받을 선물로 쌓음 (친구가 받기를 누르면 점수에 들어감 · 내 점수는 그대로).
+ * 🎁 친구에게 점수 선물: 친구 한 명당 하루(한국 시간) 한 번, 친구에게 +3을 받을 선물로 쌓음 (친구가 받기를 누르면 점수에 들어감 · 내 점수는 그대로).
  * uid를 주면 그 친구만, all: true면 오늘 아직 안 준 친구 모두에게. 돌려주는 값: 선물한 친구 수
  */
 export const giftFriend = onCall({ invoker: "public" }, async (req) => {

@@ -28,7 +28,7 @@ export const MISSIONS: Record<string, { goal: number; field: "mPlay" | "mWin" | 
   PLAY3: { goal: 3, field: "mPlay", coins: 20 },
   WIN2: { goal: 2, field: "mWin", coins: 30 },
   RANDOM1: { goal: 1, field: "mRandom", coins: 20 },
-  // 🎁 친구 3명에게 10점 선물하기
+  // 🎁 친구 3명에게 3점 선물하기
   GIFT3: { goal: 3, field: "mGift", coins: 20 },
 };
 

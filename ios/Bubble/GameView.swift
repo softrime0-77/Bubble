@@ -15,6 +15,8 @@ struct GameView<M: GameModel>: View {
     /// 날아가는 방울들, 방울 가운데 위치, 화면 흔들림, 내 방울이 날아가는 중인 시각
     @State private var shots: [FlyingShot] = []
     @State private var centers: [String: CGPoint] = [:]
+    /// 방울 원 반지름 (맞는 효과를 방울 크기에 맞춤)
+    @State private var radii: [String: CGFloat] = [:]
     @State private var shakes: CGFloat = 0
     @State private var inFlightUntil = Date.distantPast
     /// 💰 복냥이 동전
@@ -169,7 +171,7 @@ struct GameView<M: GameModel>: View {
             .padding(.vertical, 12)
             .modifier(ShakeEffect(animatableData: shakes))
 
-            ForEach(shots) { ShotFx(shot: $0) }
+            ForEach(shots) { s in ShotFx(shot: s, live: liveTarget(s)) }
             ForEach(marks) { HitMarkFx(mark: $0) }
             ForEach(coins) { CoinPopFx(pop: $0) }
             ForEach(revives) { ReviveFx(burst: $0) }
@@ -192,6 +194,7 @@ struct GameView<M: GameModel>: View {
         }
         .coordinateSpace(name: "game")
         .onPreferenceChange(BubbleCentersKey.self) { centers = $0 }
+        .onPreferenceChange(BubbleRadiiKey.self) { radii = $0 }
         // 🎵 게임 곡: 내 캐릭터별 (서버 대전은 캐릭터가 조금 늦게 정해지므로 바뀌면 다시)
         .onAppear { Music.shared.play(Music.gameTrack(myLook, .hamster)) }
         .onChange(of: Music.gameTrack(myLook, .hamster)) { track in Music.shared.play(track) }
@@ -262,8 +265,10 @@ struct GameView<M: GameModel>: View {
         let count = game.board.sets(side)[from]
         let power = split ? count / 2 : count
         guard power > 0 else { return }
+        let key = "\(target)\(to)"
         let shot = FlyingShot(from: a, to: b, side: side, skin: side == me ? myLook : oppLook, power: power,
-                              attack: toOpponent, boom: !split && game.board.sets(target)[to] + power >= GameLogic.explodeAt, split: split)
+                              attack: toOpponent, boom: !split && game.board.sets(target)[to] + power >= GameLogic.explodeAt, split: split,
+                              toRadius: radii[key] ?? 0, toKey: key)
         shots.append(shot)
         Music.shared.sfx(split ? Music.splitSfx(side == me ? myLook : oppLook) : .shoot)
         DispatchQueue.main.asyncAfter(deadline: .now() + FlyingShot.flySec) {
@@ -273,7 +278,7 @@ struct GameView<M: GameModel>: View {
             } else if shot.attack && !shot.split {
                 // 상대 방울에 캐릭터 흔적 (얼음·하트·발톱… 모습만)
                 // 🚩 독립 햄스터면 무지개 깃발도 꽂힘
-                let m = HitMark(at: b, kind: MarkKind.of(shot.skin, side), landFlag: side == me ? game.myLand : game.opponentLand)
+                let m = HitMark(at: centers[key] ?? b, kind: MarkKind.of(shot.skin, side), landFlag: side == me ? game.myLand : game.opponentLand)
                 marks.append(m)
                 Music.shared.sfx(m.kind.sfx)
                 DispatchQueue.main.asyncAfter(deadline: .now() + HitMark.sec + 0.05) { marks.removeAll { $0.id == m.id } }
@@ -331,7 +336,19 @@ struct GameView<M: GameModel>: View {
     }
 
     private func centerReader(_ side: Side, _ i: Int) -> some View {
-        centerReader("\(side)\(i)")
+        let key = "\(side)\(i)"
+        return GeometryReader { geo in
+            let f = geo.frame(in: .named("game"))
+            Color.clear
+                .preference(key: BubbleCentersKey.self, value: [key: CGPoint(x: f.midX, y: f.midY)])
+                .preference(key: BubbleRadiiKey.self, value: [key: min(f.width, f.height) / 2 * 0.92])
+        }
+    }
+
+    /// 날아가는 방울이 맞을 방울의 지금 가운데 · 반지름
+    private func liveTarget(_ s: FlyingShot) -> (CGPoint, CGFloat)? {
+        guard let c = centers[s.toKey] else { return nil }
+        return (c, radii[s.toKey] ?? s.toRadius)
     }
 
     /// 🎓 튜토리얼 손가락이 가리킬 자리 (방울 · "split" · "revive" 버튼)
@@ -683,6 +700,14 @@ struct AbortOverlay: View {
             .background(RoundedRectangle(cornerRadius: 32).fill(.white))
             .padding(32)
         }
+    }
+}
+
+/// 방울 원 반지름 (맞는 효과 크기)
+private struct BubbleRadiiKey: PreferenceKey {
+    static let defaultValue: [String: CGFloat] = [:]
+    static func reduce(value: inout [String: CGFloat], nextValue: () -> [String: CGFloat]) {
+        value.merge(nextValue()) { $1 }
     }
 }
 

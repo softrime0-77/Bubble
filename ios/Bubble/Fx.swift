@@ -345,7 +345,7 @@ struct SelectedSparkles: View {
 struct FlyingShot: Identifiable, Equatable {
     let id = UUID()
     let from: CGPoint
-    let to: CGPoint
+    var to: CGPoint
     let side: Side
     let skin: Animal?
     let power: Int
@@ -355,6 +355,10 @@ struct FlyingShot: Identifiable, Equatable {
     let boom: Bool
     /// 분할: 가위로 싹둑 자른 절반이 옆 방울로 날아감
     var split: Bool = false
+    /// 맞을 방울 원의 반지름. 0이면 날아가는 방울 크기로 대신함
+    var toRadius: CGFloat = 0
+    /// 맞을 방울 자리 이름 ("\(side)\(번호)") — 날아가는 동안 화면 배치가 바뀌어도 지금 자리를 다시 찾음
+    var toKey: String = ""
     let start = Date()
 
     static let flySec = 0.52
@@ -386,7 +390,17 @@ struct FlyingShot: Identifiable, Equatable {
 
 /// 날아가는 방울 하나: 반짝이 꼬리를 남기며 휘어서 날아가 부딪힘
 struct ShotFx: View {
-    let shot: FlyingShot
+    private let shot: FlyingShot
+
+    /// [live]: 맞을 방울의 지금 가운데 · 반지름 (차례 안내 글이 바뀌며 방울 줄이 움직여도 한가운데에 맞게)
+    init(shot: FlyingShot, live: (CGPoint, CGFloat)? = nil) {
+        var s = shot
+        if let live {
+            s.to = live.0
+            if live.1 > 0 { s.toRadius = live.1 }
+        }
+        self.shot = s
+    }
 
     private static let trail = fxParts(22, seed: 5)
 
@@ -469,7 +483,10 @@ struct ShotFx: View {
 
     private static func drawImpact(_ ctx: inout GraphicsContext, _ shot: FlyingShot, _ theme: FxTheme, _ h: CGFloat) {
         let ps = fxParts(14 + shot.power * 3 + (shot.boom ? 8 : 0), seed: UInt64(shot.power * 7 + 3))
-        let radius: CGFloat = shot.orb * (1.5 + CGFloat(shot.power) * 0.08) * (shot.boom ? 1.2 : 1)
+        // 맞은 방울 크기에 맞춤: 고리가 방울 안쪽에서 시작해 테두리를 지나 살짝 밖까지 퍼짐
+        let radius: CGFloat = shot.toRadius > 0
+            ? shot.toRadius * (shot.boom ? 1.05 : 0.9)
+            : shot.orb * (1.5 + CGFloat(shot.power) * 0.08) * (shot.boom ? 1.2 : 1)
         drawBurst(&ctx, shot.to, radius, h, theme, ps, rays: shot.boom ? 18 : 12)
     }
 

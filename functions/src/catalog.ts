@@ -21,6 +21,26 @@ export function cleanName(raw: unknown): string | null {
   return n.length > 0 ? n : null;
 }
 
+/**
+ * 🚫 닉네임 금칙어 (App Store 1.2: 부적절한 사용자 콘텐츠 거르기).
+ * 공백·기호·숫자를 빼고 소문자로 바꾼 뒤 포함 여부로 봄. 더 걸러야 할 말은 여기에 추가.
+ */
+const BAD_WORDS = [
+  // 한국어
+  "시발", "씨발", "씨바", "시바", "ㅅㅂ", "ㅆㅂ", "병신", "븅신", "ㅂㅅ", "좆", "존나", "졸라", "개새", "새끼", "ㅅㄲ", "지랄", "ㅈㄹ",
+  "미친놈", "미친년", "닥쳐", "꺼져", "엠창", "느금", "니애미", "니미", "애미", "애비", "보지", "자지", "섹스", "성기", "강간", "창녀", "걸레",
+  "장애인", "애자", "틀딱", "한남", "김치녀", "된장녀", "일베", "운영자", "관리자",
+  // English
+  "fuck", "fuk", "shit", "bitch", "cunt", "dick", "cock", "pussy", "asshole", "bastard", "slut", "whore", "nigg", "fag", "retard",
+  "rape", "porn", "sex", "nazi", "hitler", "admin", "moderator",
+];
+
+/** 닉네임에 금칙어가 들어 있는지 */
+export function isBadName(name: string): boolean {
+  const n = name.toLowerCase().normalize("NFC").replace(/[\s\d_.\-~!@#$%^&*()+=[\]{}|\\:;"'<>,?/·•♡♥★☆]/g, "");
+  return BAD_WORDS.some((w) => n.includes(w));
+}
+
 /** 이번 닉네임 변경이 무료인지 / 변경권을 쓰는지 / 못 바꾸는지 */
 export function renameCost(freeUsed: unknown, tickets: unknown): "free" | "ticket" | "none" {
   if (freeUsed !== true) return "free";

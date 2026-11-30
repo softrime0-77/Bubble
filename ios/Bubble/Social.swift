@@ -66,6 +66,8 @@ struct SocialInfo: Equatable {
     var incoming: [SocialPlayer] = []
     var outgoing: Set<String> = []
     var recent: [RecentGame] = []
+    /// 🚫 내가 차단한 사람들 (차단 해제용)
+    var blocked: [SocialPlayer] = []
     var max = SocialRules.maxFriends
     var giftPoints = SocialRules.giftPoints
 }
@@ -104,6 +106,7 @@ extension OnlineService {
             incoming: players("incoming"),
             outgoing: Set(((r["outgoing"] as? [Any]) ?? []).compactMap { $0 as? String }),
             recent: recent,
+            blocked: players("blocked"),
             max: num(r["max"]) ?? SocialRules.maxFriends,
             giftPoints: num(r["giftPoints"]) ?? SocialRules.giftPoints
         )
@@ -246,7 +249,7 @@ private struct PersonRow<Actions: View>: View {
             Circle().fill(p.online ? onlineGreen : offlineGray).frame(width: 10, height: 10)
             Text(flag(p.country)).font(.system(size: 15))
             VStack(alignment: .leading, spacing: 1) {
-                Text(p.name).font(.system(size: 14, weight: .bold)).foregroundColor(UiColor.text).lineLimit(1)
+                Text(OnlineService.shared.shownName(p.uid, p.name)).font(.system(size: 14, weight: .bold)).foregroundColor(UiColor.text).lineLimit(1)
                 Text([sub, p.score.map { "\($0)" + tr("점", " pts", zh: "分", ja: "点") }, onlineText(p.online)].compactMap { $0 }.joined(separator: " · "))
                     .font(.system(size: 11)).foregroundColor(sub != nil ? subColor : UiColor.text.opacity(0.6)).lineLimit(1)
             }
@@ -304,13 +307,19 @@ struct SocialCard: View {
                     PersonRow(p: p,
                               sub: g.won ? tr("🏆 승", "🏆 Won", zh: "🏆 胜", es: "🏆 Ganó", ja: "🏆 勝ち") : tr("💔 패", "💔 Lost", zh: "💔 负", es: "💔 Perdió", ja: "💔 負け"),
                               subColor: g.won ? UiColor.accent : UiColor.danger) {
-                        if !g.gone && !p.friend {
+                        let blocked = online.blockedIds.contains(p.uid)
+                        if !g.gone && !p.friend && !blocked {
                             let requested = p.requested || social.outgoing.contains(p.uid)
                             Pill(text: requested ? sentText() : friendPlus(), enabled: !requested && !online.socialBusy, color: UiColor.primary) {
                                 Task { await online.addFriend(p) }
                             }
                         }
-                        Pill(text: battleLabel(), enabled: p.online && !g.gone) { onChallenge(p) }
+                        if !blocked {
+                            Pill(text: battleLabel(), enabled: p.online && !g.gone) { onChallenge(p) }
+                        }
+                        if !g.gone {
+                            PlayerActionsMenu(uid: p.uid, name: p.name, gameId: g.gameId)
+                        }
                     }
                 }
             } else {
@@ -375,6 +384,7 @@ struct FriendsSheet: View {
                             } else {
                                 Pill(text: friendPlus(), enabled: !online.socialBusy, color: UiColor.primary) { Task { await online.addFriend(p) } }
                             }
+                            PlayerActionsMenu(uid: p.uid, name: p.name)
                         }
                     }
                 }
@@ -391,6 +401,7 @@ struct FriendsSheet: View {
                             Pill(text: tr("거절", "Decline", zh: "拒绝", es: "Rechazar", ja: "拒否"), enabled: !online.socialBusy, color: offlineGray) {
                                 Task { await online.respondFriend(p, accept: false) }
                             }
+                            PlayerActionsMenu(uid: p.uid, name: p.name)
                         }
                     }
                 }
@@ -426,8 +437,28 @@ struct FriendsSheet: View {
                             Task { await online.giftFriend(p) }
                         }
                         Pill(text: battleLabel(), enabled: p.online) { onChallenge(p) }
-                        Button { removing = p } label: { Text("⋯").font(.system(size: 18)).foregroundColor(UiColor.text.opacity(0.6)) }
-                            .buttonStyle(.plain)
+                        PlayerActionsMenu(uid: p.uid, name: p.name, extra: {
+                            Button(role: .destructive) { removing = p } label: {
+                                Label(tr("친구 끊기", "Remove friend", zh: "删除好友", es: "Eliminar amigo", ja: "友だち解除"), systemImage: "person.badge.minus")
+                            }
+                        })
+                    }
+                }
+                // 🚫 차단한 사람 (해제 가능)
+                if let blocked = social?.blocked, !blocked.isEmpty {
+                    Text(tr("🚫 차단한 플레이어", "🚫 Blocked players", zh: "🚫 已屏蔽的玩家", es: "🚫 Jugadores bloqueados", fr: "🚫 Joueurs bloqués",
+                            de: "🚫 Blockierte Spieler", pt: "🚫 Jogadores bloqueados", ru: "🚫 Заблокированные", ja: "🚫 ブロックしたプレイヤー"))
+                        .font(.system(size: 15, weight: .bold)).foregroundColor(UiColor.text).padding(.top, 6)
+                    ForEach(blocked) { p in
+                        HStack {
+                            Text(p.name).font(.system(size: 14, weight: .bold)).foregroundColor(UiColor.text.opacity(0.7)).lineLimit(1)
+                            Spacer()
+                            Pill(text: tr("차단 해제", "Unblock", zh: "解除屏蔽", es: "Desbloquear", fr: "Débloquer", de: "Aufheben", pt: "Desbloquear", ru: "Разблокировать", ja: "解除"),
+                                 enabled: !online.socialBusy, color: offlineGray) {
+                                Task { await online.unblockPlayer(uid: p.uid) }
+                            }
+                        }
+                        .padding(.vertical, 4)
                     }
                 }
                 Text(tr("친구는 \(SocialRules.maxFriends)명까지 · 🟢 온라인 친구에게만 대전을 신청할 수 있어요 (앱을 켜 둔 친구)",

@@ -60,3 +60,26 @@ test("gift once per friend per day", () => {
   assert.deepEqual(giftTargets(friends, gave, "2026-11-28", "stranger"), []);
   assert.deepEqual(cleanDays({ a: "x", b: 3 }), { a: "x" });
 });
+
+import { blockedEither, blockedOverflow, cleanReason, MAX_BLOCKED } from "../src/social";
+
+test("blockedEither: either side blocking stops the pair", () => {
+  assert.equal(blockedEither("a", { b: 1 }, "b", {}), true);
+  assert.equal(blockedEither("a", {}, "b", { a: 1 }), true);
+  assert.equal(blockedEither("a", { c: 1 }, "b", { d: 1 }), false);
+});
+
+test("cleanReason accepts only known reasons", () => {
+  assert.equal(cleanReason("name"), "name");
+  assert.equal(cleanReason("cheat"), "cheat");
+  assert.equal(cleanReason("spam!"), null);
+  assert.equal(cleanReason(3), null);
+});
+
+test("blockedOverflow drops the oldest when the list is full", () => {
+  const full: Record<string, number> = {};
+  for (let i = 0; i < MAX_BLOCKED; i++) full[`u${i}`] = i;
+  assert.deepEqual(blockedOverflow(full, "new"), ["u0"]);
+  assert.deepEqual(blockedOverflow({ a: 1 }, "b"), []);
+  assert.deepEqual(blockedOverflow(full, "u5"), []);
+});

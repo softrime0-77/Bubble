@@ -18,6 +18,7 @@ import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.firestore.DocumentSnapshot
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
 import com.google.firebase.functions.FirebaseFunctions
@@ -577,6 +578,23 @@ class OnlineRepository(context: Context) {
     fun gameFlow(id: String): Flow<OnlineGame?> = callbackFlow {
         val reg = games.document(id).addSnapshotListener { s, _ ->
             if (s != null) trySend(s.takeIf { it.exists() }?.toGame())
+        }
+        awaitClose { reg.remove() }
+    }
+
+    /** 👋 대전 중 이모지 보내기 (0~3). 참가자·쿨타임 확인은 firestore.rules가 함 */
+    suspend fun sendEmote(gameId: String, uid: String, emote: Int) {
+        games.document(gameId).collection("emotes").document(uid)
+            .set(mapOf("e" to emote, "at" to FieldValue.serverTimestamp())).await()
+    }
+
+    /** 상대가 보낸 이모지: (번호, 서버 시각 ms). 아직 안 보냈으면 null */
+    fun emoteFlow(gameId: String, uid: String): Flow<Pair<Int, Long>?> = callbackFlow {
+        val reg = games.document(gameId).collection("emotes").document(uid).addSnapshotListener { s, _ ->
+            if (s == null || s.metadata.hasPendingWrites()) return@addSnapshotListener
+            val e = s.getLong("e")?.toInt()
+            val at = s.getTimestamp("at")?.toDate()?.time
+            trySend(if (e != null && at != null) e to at else null)
         }
         awaitClose { reg.remove() }
     }

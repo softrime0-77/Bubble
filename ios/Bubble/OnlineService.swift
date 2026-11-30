@@ -890,6 +890,21 @@ final class OnlineService: ObservableObject {
         }
     }
 
+    /// 👋 대전 중 이모지 보내기 (0~3). 참가자·쿨타임 확인은 firestore.rules가 함
+    func sendEmote(gameId: String, uid: String, emote: Int) async throws {
+        try await db.collection("games").document(gameId).collection("emotes").document(uid)
+            .setData(["e": emote, "at": FieldValue.serverTimestamp()])
+    }
+
+    /// 상대가 보낸 이모지: (번호, 서버 시각)
+    func listenEmotes(gameId: String, uid: String, _ onChange: @escaping (Int, Date) -> Void) -> ListenerRegistration {
+        db.collection("games").document(gameId).collection("emotes").document(uid).addSnapshotListener { snap, _ in
+            guard let snap, !snap.metadata.hasPendingWrites, let d = snap.data(),
+                  let e = Self.int(d["e"]), let at = (d["at"] as? Timestamp)?.dateValue() else { return }
+            Task { @MainActor in onChange(e, at) }
+        }
+    }
+
     // MARK: 변환
 
     private static func int(_ v: Any?) -> Int? { (v as? NSNumber)?.intValue }

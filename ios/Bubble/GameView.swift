@@ -92,6 +92,11 @@ struct GameView<M: GameModel>: View {
                     Button(t("← 나가기")) { if game.finished { onLeave() } else { confirmLeave = true } }
                         .foregroundColor(UiColor.text)
                     Spacer()
+                    // 👋 이모지 (사람끼리 온라인 대전만)
+                    if game.canEmote && !game.finished {
+                        EmoteButton(myTurn: game.turn == game.mySide, muted: game.emotesMuted,
+                                    onSend: { game.sendEmote($0) }, onToggleMute: { game.toggleEmoteMute() })
+                    }
                     MusicToggle()
                 }
                 .padding(.horizontal, 16)
@@ -101,6 +106,7 @@ struct GameView<M: GameModel>: View {
                     SplitCounter(left: game.board.splitsLeft(opp))
                     ReviveCounter(left: game.board.revivesLeft(opp))
                     if oppLook == .rabbit { RibbonBadge(n: game.opponentRibbons) }
+                    EmoteBubble(show: game.opponentEmote, mine: false)
                 }
                 .padding(.top, 6)
 
@@ -145,6 +151,7 @@ struct GameView<M: GameModel>: View {
                             .padding(.horizontal, 8).padding(.vertical, 4)
                             .background(Capsule().fill(UiColor.gold.opacity(0.6)))
                     }
+                    EmoteBubble(show: game.myEmote, mine: true)
                 }
                 .padding(.top, 16)
 

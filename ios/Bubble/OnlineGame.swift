@@ -49,6 +49,15 @@ final class OnlineGame: GameModel {
     /// 친구 대전 / 그중 점수가 걸린 판
     @Published private(set) var isFriend = false
     @Published private(set) var friendRated = false
+    /// 👋 이모지
+    @Published private(set) var canEmote = false
+    @Published private(set) var myEmote: EmoteShow? = nil
+    @Published private(set) var opponentEmote: EmoteShow? = nil
+    @Published private(set) var emotesMuted = false
+    private var emoteListener: ListenerRegistration?
+    private var lastEmoteSent = Date.distantPast
+    private var lastEmoteAt: Date? = nil
+    private var firstEmote = true
 
     private var lastMove = -1
     /// 상대 방울이 날아가는 동안 들어온 서버 상태 (부딪힌 뒤에 반영)
@@ -147,6 +156,14 @@ final class OnlineGame: GameModel {
         myBoost = g.boost(side)
         isFriend = g.vsFriend
         friendRated = g.rated
+        canEmote = g.vsAi == nil && !g.finished
+        // 👋 상대 이모지 듣기 (사람끼리 대전만, 한 번)
+        if emoteListener == nil && g.vsAi == nil {
+            let oppUid = side == .cat ? g.hamUid : g.catUid
+            emoteListener = OnlineService.shared.listenEmotes(gameId: gameId, uid: oppUid) { [weak self] e, at in
+                self?.receiveEmote(e, at: at)
+            }
+        }
         // AI 대전은 내 차례에만 시간 제한
         let timed = !(g.vsAi != nil && g.turn != side)
         turnSec = g.turnMs(g.turn) / 1000
@@ -170,6 +187,31 @@ final class OnlineGame: GameModel {
         }
     }
 
+    private func receiveEmote(_ i: Int, at: Date) {
+        // 들어오기 전에 보낸 오래된 이모지는 띄우지 않음
+        let fresh = !firstEmote || Date().timeIntervalSince(at) < 10
+        firstEmote = false
+        guard at != lastEmoteAt else { return }
+        lastEmoteAt = at
+        guard fresh, let e = Emote(rawValue: i), !emotesMuted, !finished else { return }
+        opponentEmote = EmoteShow(emote: e)
+        Music.shared.sfx(.select)
+    }
+
+    /// 👋 이모지 보내기: 내 말풍선은 바로 띄우고, 서버에는 조용히 보냄
+    func sendEmote(_ e: Emote) {
+        guard canEmote, !finished, Date().timeIntervalSince(lastEmoteSent) >= Emote.cooldown else { return }
+        lastEmoteSent = Date()
+        myEmote = EmoteShow(emote: e)
+        let id = gameId, uid = myUid
+        Task { try? await OnlineService.shared.sendEmote(gameId: id, uid: uid, emote: e.rawValue) }
+    }
+
+    func toggleEmoteMute() {
+        emotesMuted.toggle()
+        if emotesMuted { opponentEmote = nil }
+    }
+
     /// 나가기: 진행 중이면 기권
     func leave() {
         if !finished {
@@ -182,6 +224,8 @@ final class OnlineGame: GameModel {
     func stop() {
         listener?.remove()
         listener = nil
+        emoteListener?.remove()
+        emoteListener = nil
         timerTask?.cancel()
     }
 }

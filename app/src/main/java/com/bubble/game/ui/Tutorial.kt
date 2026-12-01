@@ -243,6 +243,7 @@ private fun Spotlight(center: Offset, radius: Float, focusKey: String) {
             }
         }
         // 원을 감싼 네모 밖 네 조각만 터치를 막음 (Compose는 위에 있는 뷰가 터치를 다 가져가므로 구멍 자리는 비워 둠)
+        // offset을 pointerInput보다 먼저 둬야 터치 영역도 같이 옮겨짐
         val miss = Modifier.pointerInput(Unit) {
             detectTapGestures {
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -254,10 +255,10 @@ private fun Spotlight(center: Offset, radius: Float, focusKey: String) {
         val top = (center.y - radius).coerceIn(0f, h)
         val bottom = (center.y + radius).coerceIn(0f, h)
         with(density) {
-            Box(miss.offset { IntOffset(0, 0) }.size(w.toDp(), top.toDp()))
-            Box(miss.offset { IntOffset(0, bottom.toInt()) }.size(w.toDp(), (h - bottom).toDp()))
-            Box(miss.offset { IntOffset(0, top.toInt()) }.size(left.toDp(), (bottom - top).toDp()))
-            Box(miss.offset { IntOffset(right.toInt(), top.toInt()) }.size((w - right).toDp(), (bottom - top).toDp()))
+            Box(Modifier.offset { IntOffset(0, 0) }.size(w.toDp(), top.toDp()).then(miss))
+            Box(Modifier.offset { IntOffset(0, bottom.toInt()) }.size(w.toDp(), (h - bottom).toDp()).then(miss))
+            Box(Modifier.offset { IntOffset(0, top.toInt()) }.size(left.toDp(), (bottom - top).toDp()).then(miss))
+            Box(Modifier.offset { IntOffset(right.toInt(), top.toInt()) }.size((w - right).toDp(), (bottom - top).toDp()).then(miss))
         }
     }
 }

@@ -182,7 +182,7 @@ struct GameView<M: GameModel>: View {
 
             // 🎓 튜토리얼 손가락 안내
             if let step = game.tutorial, !game.finished, Date() >= inFlightUntil {
-                TutorialGuide(step: step, mySide: me, myTurn: game.myTurn, selected: game.selected, centers: centers, onSkip: { finishTutorial(false) }, greet: game.tutorialGreet)
+                TutorialGuide(step: step, mySide: me, myTurn: game.myTurn, selected: game.selected, centers: centers, radii: radii, onSkip: { finishTutorial(false) }, greet: game.tutorialGreet)
             }
             if game.finished, game.tutorial != nil {
                 if showTutorialDone {
@@ -359,7 +359,10 @@ struct GameView<M: GameModel>: View {
     private func centerReader(_ key: String) -> some View {
         GeometryReader { geo in
             let f = geo.frame(in: .named("game"))
-            Color.clear.preference(key: BubbleCentersKey.self, value: [key: CGPoint(x: f.midX, y: f.midY)])
+            Color.clear
+                .preference(key: BubbleCentersKey.self, value: [key: CGPoint(x: f.midX, y: f.midY)])
+                // 🔦 튜토리얼 동그라미 크기 (버튼을 감싸게)
+                .preference(key: BubbleRadiiKey.self, value: [key: max(f.width, f.height) / 2])
         }
     }
 

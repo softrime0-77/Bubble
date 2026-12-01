@@ -1,5 +1,6 @@
 import BubbleCore
 import SwiftUI
+import UIKit
 
 /// 🎓 첫 접속 튜토리얼 (안드로이드 ui/Tutorial.kt와 같은 판·순서·문구).
 /// 정해진 판에서 손가락 안내를 따라 5수를 둬요. 내가 두면 상대(연습 친구)도 정해진 수로 공격해요.
@@ -72,9 +73,13 @@ struct TutorialGuide: View {
     let myTurn: Bool
     let selected: Int?
     let centers: [String: CGPoint]
+    /// 강조할 자리의 반지름 (방울 원 · 버튼 크기)
+    var radii: [String: CGFloat] = [:]
     let onSkip: () -> Void
     /// 첫 단계: 💬 버튼을 가리키며 👋 인사 안내
     var greet = false
+    /// 다른 곳을 누를 때마다 늘어나서 동그라미가 다시 조여 옴
+    @State private var misses = 0
 
     private var picked: Bool {
         switch TutorialScript.moves[step] {
@@ -102,6 +107,13 @@ struct TutorialGuide: View {
         // 인사 단계가 1번, 방울 단계는 2번부터
         let n = greet ? 1 : step + 2
         return AnyView(ZStack(alignment: .topTrailing) {
+            // 🔦 화면 밖에서 빠르게 줄어들며 눌러야 할 곳에 동그라미 (다른 곳을 누르면 다시)
+            if let key, let c = centers[key] {
+                Spotlight(center: c, radius: (radii[key] ?? 40) + (isButton ? 10 : 16), focusKey: key, replay: misses) {
+                    misses += 1
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                }
+            }
             if let key, let c = centers[key] {
                 TimelineView(.animation) { tl in
                     let bob = CGFloat(0.5 + 0.5 * sin(tl.date.timeIntervalSinceReferenceDate * 5))
@@ -132,6 +144,97 @@ struct TutorialGuide: View {
             // 오른쪽 위 💬 · 🔊 버튼을 가리지 않게 그 왼쪽에
             .padding(.top, 4).padding(.trailing, 124)
         })
+    }
+}
+
+/// 🔦 눌러야 할 곳만 동그랗게 밝히고 나머지는 어둡게.
+/// 화면을 다 덮는 큰 원에서 빠르게 조여 들어와 [center]에 멈춤.
+/// 원 안을 누르면 아래 버튼·방울로 그대로 전달되고, 원 밖을 누르면 막고 [onMiss] (다시 조여 옴).
+private struct Spotlight: View {
+    let center: CGPoint
+    let radius: CGFloat
+    /// 바뀌면 (다음 단계) 다시 화면 밖에서 조여 옴
+    let focusKey: String
+    /// 늘어나면 (다른 곳을 누름) 다시 조여 옴
+    let replay: Int
+    let onMiss: () -> Void
+    @State private var progress: CGFloat = 0
+
+    var body: some View {
+        GeometryReader { geo in
+            // 안전 영역까지 덮으므로 "game" 좌표(방울 위치)를 이 뷰 좌표로 옮김
+            let o = geo.frame(in: .named("game")).origin
+            let c = CGPoint(x: center.x - o.x, y: center.y - o.y)
+            let far = hypot(geo.size.width, geo.size.height) + 40
+            ZStack {
+                SpotlightHole(center: c, radius: radius, far: far, progress: progress)
+                    .fill(Color(hex: 0x302040, alpha: 0.55), style: FillStyle(eoFill: true))
+                SpotlightRing(center: c, radius: radius, far: far, progress: progress)
+                    .stroke(UiColor.gold, lineWidth: 4)
+                    .shadow(color: UiColor.gold.opacity(0.8), radius: 8)
+                // 멈춘 뒤엔 숨 쉬듯 퍼지는 고리
+                TimelineView(.animation) { tl in
+                    let t = CGFloat(tl.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1.2) / 1.2)
+                    Circle().stroke(Color.white.opacity(Double(1 - t) * 0.8), lineWidth: 3)
+                        .frame(width: (radius + t * 18) * 2, height: (radius + t * 18) * 2)
+                        .position(c)
+                        .opacity(progress >= 1 ? 1 : 0)
+                }
+                .allowsHitTesting(false)
+            }
+            // 원 밖만 터치를 받음 (원 안은 아래로 통과)
+            .contentShape(SpotlightHole(center: c, radius: radius, far: far, progress: 1), eoFill: true)
+            .onTapGesture { onMiss() }
+        }
+        .ignoresSafeArea()
+        .onAppear(perform: focus)
+        .onChange(of: focusKey) { _ in focus() }
+        .onChange(of: replay) { _ in focus() }
+    }
+
+    private func focus() {
+        var t = Transaction()
+        t.disablesAnimations = true
+        withTransaction(t) { progress = 0 }
+        DispatchQueue.main.async {
+            withAnimation(.easeOut(duration: 0.45)) { progress = 1 }
+        }
+    }
+}
+
+/// 화면 전체 − 원 (even-odd로 채우면 원만 뚫림)
+private struct SpotlightHole: Shape {
+    let center: CGPoint
+    let radius: CGFloat
+    let far: CGFloat
+    var progress: CGFloat
+    var animatableData: CGFloat {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        let r = far + (radius - far) * progress
+        var p = Path(rect.insetBy(dx: -far, dy: -far))
+        p.addEllipse(in: CGRect(x: center.x - r, y: center.y - r, width: r * 2, height: r * 2))
+        return p
+    }
+}
+
+/// 조여 오는 원 테두리
+private struct SpotlightRing: Shape {
+    let center: CGPoint
+    let radius: CGFloat
+    let far: CGFloat
+    var progress: CGFloat
+    var animatableData: CGFloat {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        let r = far + (radius - far) * progress
+        return Path(ellipseIn: CGRect(x: center.x - r, y: center.y - r, width: r * 2, height: r * 2))
     }
 }
 

@@ -1,5 +1,19 @@
 package com.bubble.game.ui
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -117,6 +131,8 @@ fun TutorialGuide(
     onSkip: () -> Unit,
     /** 첫 단계: 💬 버튼을 가리키며 👋 인사 안내 */
     greet: Boolean = false,
+    /** 강조할 자리의 반지름(px): 방울 원 · 버튼 크기 */
+    radii: Map<String, Float> = emptyMap(),
 ) {
     if (step !in TutorialScript.moves.indices) return
     val m = TutorialScript.moves[step]
@@ -136,6 +152,12 @@ fun TutorialGuide(
     val bob by t.animateFloat(0f, 1f, infiniteRepeatable(tween(600), RepeatMode.Reverse), label = "bob")
     val density = LocalDensity.current
     Box(Modifier.fillMaxSize()) {
+        // 🔦 화면 밖에서 빠르게 줄어들며 눌러야 할 곳에 동그라미 (다른 곳을 누르면 다시)
+        target?.let { k -> centers[k]?.let { k to it } }?.let { (k, c) ->
+            val isButton = k == "split" || k == "revive" || k == "emote"
+            val r = (radii[k] ?: with(density) { 40.dp.toPx() }) + with(density) { (if (isButton) 10 else 16).dp.toPx() }
+            Spotlight(c - layerOrigin, r, k)
+        }
         target?.let { centers[it] }?.let { c ->
             val p = c - layerOrigin
             // 버튼은 작으니 손가락을 조금 더 가까이
@@ -179,6 +201,65 @@ fun TutorialGuide(
                 .clickable(onClick = onSkip)
                 .padding(horizontal = 12.dp, vertical = 6.dp),
         )
+    }
+}
+
+/**
+ * 🔦 눌러야 할 곳만 동그랗게 밝히고 나머지는 어둡게 (iOS Tutorial.swift의 Spotlight와 같음).
+ * 화면을 다 덮는 큰 원에서 빠르게 조여 들어와 [center]에 멈춤.
+ * 원 밖을 누르면 막고 다시 조여 옴. 원 안(을 감싼 네모)은 아래 방울·버튼으로 그대로 전달.
+ */
+@Composable
+private fun Spotlight(center: Offset, radius: Float, focusKey: String) {
+    var misses by remember { mutableIntStateOf(0) }
+    val progress = remember { Animatable(0f) }
+    val haptic = LocalHapticFeedback.current
+    LaunchedEffect(focusKey, misses) {
+        progress.snapTo(0f)
+        progress.animateTo(1f, tween(450, easing = FastOutSlowInEasing))
+    }
+    val breathe by rememberInfiniteTransition(label = "spot").animateFloat(
+        0f, 1f, infiniteRepeatable(tween(1200, easing = LinearEasing), RepeatMode.Restart), label = "breathe",
+    )
+    val density = LocalDensity.current
+    val gold = Ui.gold
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val w = constraints.maxWidth.toFloat()
+        val h = constraints.maxHeight.toFloat()
+        val far = kotlin.math.hypot(w, h) + 40f
+        Canvas(Modifier.fillMaxSize()) {
+            val r = far + (radius - far) * progress.value
+            val hole = Path().apply {
+                fillType = PathFillType.EvenOdd
+                addRect(Rect(-far, -far, size.width + far, size.height + far))
+                addOval(Rect(center, r))
+            }
+            drawPath(hole, Color(0x8C302040))
+            drawCircle(gold.copy(alpha = 0.45f), r + 3.dp.toPx(), center, style = Stroke(8.dp.toPx()))
+            drawCircle(gold, r, center, style = Stroke(4.dp.toPx()))
+            // 멈춘 뒤엔 숨 쉬듯 퍼지는 고리
+            if (progress.value >= 1f) {
+                drawCircle(Color.White.copy(alpha = (1f - breathe) * 0.8f), radius + breathe * 18.dp.toPx(), center, style = Stroke(3.dp.toPx()))
+            }
+        }
+        // 원을 감싼 네모 밖 네 조각만 터치를 막음 (Compose는 위에 있는 뷰가 터치를 다 가져가므로 구멍 자리는 비워 둠)
+        // offset을 pointerInput보다 먼저 둬야 터치 영역도 같이 옮겨짐
+        val miss = Modifier.pointerInput(Unit) {
+            detectTapGestures {
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                misses++
+            }
+        }
+        val left = (center.x - radius).coerceIn(0f, w)
+        val right = (center.x + radius).coerceIn(0f, w)
+        val top = (center.y - radius).coerceIn(0f, h)
+        val bottom = (center.y + radius).coerceIn(0f, h)
+        with(density) {
+            Box(Modifier.offset { IntOffset(0, 0) }.size(w.toDp(), top.toDp()).then(miss))
+            Box(Modifier.offset { IntOffset(0, bottom.toInt()) }.size(w.toDp(), (h - bottom).toDp()).then(miss))
+            Box(Modifier.offset { IntOffset(0, top.toInt()) }.size(left.toDp(), (bottom - top).toDp()).then(miss))
+            Box(Modifier.offset { IntOffset(right.toInt(), top.toInt()) }.size((w - right).toDp(), (bottom - top).toDp()).then(miss))
+        }
     }
 }
 

@@ -88,6 +88,8 @@ struct WeeklyReward: Equatable {
     var rank: Int
     var coins: Int
     var seen: Bool
+    /// 순위 보상이 아니라 참여 보상(💰50, 대전 1판 이상)
+    var play: Bool = false
 }
 
 /// 📅 주간 랭킹: TOP 100 + 내 순위 · 이번 주가 끝나는 시각
@@ -991,7 +993,7 @@ final class OnlineService: ObservableObject {
             potionAdDay: d["potionAdDay"] as? String,
             potionAds: int(d["potionAds"]) ?? 0,
             weeklyReward: (d["weeklyReward"] as? [String: Any]).map { w in
-                WeeklyReward(week: w["week"] as? String ?? "", rank: int(w["rank"]) ?? 0, coins: int(w["coins"]) ?? 0, seen: w["seen"] as? Bool ?? false)
+                WeeklyReward(week: w["week"] as? String ?? "", rank: int(w["rank"]) ?? 0, coins: int(w["coins"]) ?? 0, seen: w["seen"] as? Bool ?? false, play: w["play"] as? Bool ?? false)
             },
             land: d["land"] as? Bool ?? false,
             landAt: int(d["landAt"]).map { Date(timeIntervalSince1970: Double($0) / 1000) },

@@ -87,6 +87,21 @@ export function weeklyCoins(rank: number): number {
   return 0;
 }
 
+/** 🎁 주간 랭킹 참여 보상: 순위 보상을 못 받아도 그 주에 랜덤 매칭·점수 걸린 친구 대전을 1판 이상 했으면 💰50 */
+export const WEEKLY_PLAY_COINS = 50;
+export const WEEKLY_PLAY_MIN_BATTLES = 1;
+
+/**
+ * 지난주 주간 랭킹에서 받을 💰. [battles]는 그 주 랜덤 매칭·점수 걸린 친구 대전 판수(승+패, AI 대전은 안 셈).
+ * TOP 100이면서 점수가 0보다 많으면 순위 보상, 아니면 대전을 했을 때 참여 보상.
+ */
+export function weeklyReward(rank: number, pts: number, battles: number): { coins: number; play: boolean } {
+  const ranked = pts > 0 ? weeklyCoins(rank) : 0;
+  if (ranked > 0) return { coins: ranked, play: false };
+  if (battles >= WEEKLY_PLAY_MIN_BATTLES) return { coins: WEEKLY_PLAY_COINS, play: true };
+  return { coins: 0, play: false };
+}
+
 /** 주 표시 (한국 시간, ISO 주): 예 "2026-W47" */
 export function weekKey(now: number): string {
   const d = new Date(Date.parse(`${dayKey(now)}T00:00:00Z`));

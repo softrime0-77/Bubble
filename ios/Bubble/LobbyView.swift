@@ -300,12 +300,21 @@ struct LobbyView: View {
             Button(tr("받았어요!", "Got it!", zh: "收到！", es: "¡Genial!", fr: "Super !", de: "Danke!", pt: "Valeu!", ru: "Ура!", ja: "受け取った！", th: "รับแล้ว!", vi: "Đã nhận!", id: "Siap!")) { online.ackWeeklyReward() }
         } message: {
             let w = online.profile?.weeklyReward
-            Text(tr("지난주 \(w?.rank ?? 0)위! 💰 상점 포인트 \(w?.coins ?? 0)점을 드렸어요 🎉",
-                    "You were #\(w?.rank ?? 0) last week! Here are 💰 \(w?.coins ?? 0) shop points 🎉",
-                    zh: "上周第 \(w?.rank ?? 0) 名！获得 💰 \(w?.coins ?? 0) 商店积分 🎉", es: "¡Quedaste #\(w?.rank ?? 0) la semana pasada! Toma 💰 \(w?.coins ?? 0) 🎉",
-                    fr: "Tu étais #\(w?.rank ?? 0) ! 💰 \(w?.coins ?? 0) points 🎉", de: "Letzte Woche Platz \(w?.rank ?? 0)! 💰 \(w?.coins ?? 0) 🎉",
-                    pt: "Você foi #\(w?.rank ?? 0)! 💰 \(w?.coins ?? 0) pontos 🎉", ru: "На прошлой неделе #\(w?.rank ?? 0)! 💰 \(w?.coins ?? 0) 🎉",
-                    ja: "先週は\(w?.rank ?? 0)位！💰 \(w?.coins ?? 0) をプレゼント 🎉", th: "สัปดาห์ที่แล้วคุณได้อันดับ #\(w?.rank ?? 0)! รับ 💰 \(w?.coins ?? 0) แต้มร้านค้าไปเลย 🎉", vi: "Tuần trước bạn hạng #\(w?.rank ?? 0)! Nhận 💰 \(w?.coins ?? 0) điểm cửa hàng 🎉", id: "Minggu lalu kamu #\(w?.rank ?? 0)! Ini 💰 \(w?.coins ?? 0) poin toko 🎉"))
+            let c = w?.coins ?? 0
+            if w?.play == true {
+                Text(tr("지난주 주간 랭킹 참여 보상! 💰 상점 포인트 \(c)점을 드렸어요 🎉", "Thanks for playing in last week's ranking! Here are 💰 \(c) shop points 🎉",
+                        zh: "上周排行参与奖励！获得 💰 \(c) 商店积分 🎉", es: "¡Premio por participar la semana pasada! Toma 💰 \(c) puntos 🎉",
+                        fr: "Merci d'avoir joué la semaine dernière ! 💰 \(c) points 🎉", de: "Teilnahmebelohnung für letzte Woche! 💰 \(c) Shop-Punkte 🎉",
+                        pt: "Prêmio por participar na semana passada! 💰 \(c) pontos 🎉", ru: "Награда за участие на прошлой неделе! 💰 \(c) очков 🎉",
+                        ja: "先週のランキング参加報酬！💰 ショップポイント \(c) をプレゼント 🎉", th: "รางวัลเข้าร่วมอันดับสัปดาห์ที่แล้ว! รับ 💰 \(c) แต้มร้านค้า 🎉", vi: "Thưởng tham gia xếp hạng tuần trước! Nhận 💰 \(c) điểm cửa hàng 🎉", id: "Hadiah ikut peringkat minggu lalu! Ini 💰 \(c) poin toko 🎉"))
+            } else {
+                Text(tr("지난주 \(w?.rank ?? 0)위! 💰 상점 포인트 \(w?.coins ?? 0)점을 드렸어요 🎉",
+                        "You were #\(w?.rank ?? 0) last week! Here are 💰 \(w?.coins ?? 0) shop points 🎉",
+                        zh: "上周第 \(w?.rank ?? 0) 名！获得 💰 \(w?.coins ?? 0) 商店积分 🎉", es: "¡Quedaste #\(w?.rank ?? 0) la semana pasada! Toma 💰 \(w?.coins ?? 0) 🎉",
+                        fr: "Tu étais #\(w?.rank ?? 0) ! 💰 \(w?.coins ?? 0) points 🎉", de: "Letzte Woche Platz \(w?.rank ?? 0)! 💰 \(w?.coins ?? 0) 🎉",
+                        pt: "Você foi #\(w?.rank ?? 0)! 💰 \(w?.coins ?? 0) pontos 🎉", ru: "На прошлой неделе #\(w?.rank ?? 0)! 💰 \(w?.coins ?? 0) 🎉",
+                        ja: "先週は\(w?.rank ?? 0)位！💰 \(w?.coins ?? 0) をプレゼント 🎉", th: "สัปดาห์ที่แล้วคุณได้อันดับ #\(w?.rank ?? 0)! รับ 💰 \(w?.coins ?? 0) แต้มร้านค้าไปเลย 🎉", vi: "Tuần trước bạn hạng #\(w?.rank ?? 0)! Nhận 💰 \(w?.coins ?? 0) điểm cửa hàng 🎉", id: "Minggu lalu kamu #\(w?.rank ?? 0)! Ini 💰 \(w?.coins ?? 0) poin toko 🎉"))
+            }
         }
         // 처음 실행이면 📜 프롤로그를 먼저 보고 환영 안내
         .alert(t("🎉 가입을 환영해요!"), isPresented: Binding(get: { online.welcome != nil && !story.showPrologue }, set: { if !$0 { online.welcome = nil } })) {

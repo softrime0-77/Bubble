@@ -124,7 +124,8 @@ data class Profile(
 }
 
 /** 주간 랭킹 보상 안내 */
-data class WeeklyReward(val week: String, val rank: Int, val coins: Int, val seen: Boolean)
+/** [play]: 순위 보상이 아니라 참여 보상(💰50, 대전 1판 이상) */
+data class WeeklyReward(val week: String, val rank: Int, val coins: Int, val seen: Boolean, val play: Boolean = false)
 
 /** 랭킹 한 줄 (내 주변 순위 · 주간 랭킹) */
 data class RankRow(
@@ -780,6 +781,7 @@ class OnlineRepository(context: Context) {
                 rank = (w["rank"] as? Number)?.toInt() ?: 0,
                 coins = (w["coins"] as? Number)?.toInt() ?: 0,
                 seen = w["seen"] == true,
+                play = w["play"] == true,
             )
         },
     )

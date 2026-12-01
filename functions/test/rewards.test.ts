@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { completesAll, dailyMissions, MISSION_IDS, missionProgress, nextStreak, potionAdsToday, prevDay, weekEndsAt, weekKey, weeklyCoins } from "../src/rewards";
+import { completesAll, dailyMissions, MISSION_IDS, missionProgress, nextStreak, potionAdsToday, prevDay, weekEndsAt, weekKey, weeklyCoins, weeklyReward } from "../src/rewards";
 
 test("prevDay crosses month and year", () => {
   assert.equal(prevDay("2026-03-01"), "2026-02-28");
@@ -25,6 +25,19 @@ test("mission progress resets on a new day", () => {
 
 test("weekly ranking coins", () => {
   assert.deepEqual([1, 2, 3, 4, 10, 11, 100, 101].map(weeklyCoins), [1000, 700, 500, 300, 300, 100, 100, 0]);
+});
+
+test("weekly participation reward: 1+ real battle gets 50 when no rank reward", () => {
+  // 순위 보상이 있으면 그대로
+  assert.deepEqual(weeklyReward(1, 30, 5), { coins: 1000, play: false });
+  assert.deepEqual(weeklyReward(100, 3, 1), { coins: 100, play: false });
+  // TOP 100 밖 · 점수 0 이하 → 대전 1판 이상이면 50
+  assert.deepEqual(weeklyReward(101, 3, 1), { coins: 50, play: true });
+  assert.deepEqual(weeklyReward(5, 0, 2), { coins: 50, play: true });
+  assert.deepEqual(weeklyReward(50, -12, 1), { coins: 50, play: true });
+  // AI 대전만 했으면(승패 0) 없음
+  assert.deepEqual(weeklyReward(150, 6, 0), { coins: 0, play: false });
+  assert.deepEqual(weeklyReward(3, -3, 0), { coins: 0, play: false });
 });
 
 test("weekKey uses ISO weeks in Korean time", () => {

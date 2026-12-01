@@ -804,15 +804,15 @@ struct WeeklyRankingView: View {
                     ja: "今週（韓国時間の月曜0時から）対戦で得た点数の順位。毎週0点から再スタート！", th: "จัดอันดับตามแต้มที่ได้จากการแข่งสัปดาห์นี้ (ตั้งแต่จันทร์ 00:00 เวลาเกาหลี) ทุกคนเริ่มจาก 0 ใหม่ทุกสัปดาห์!", vi: "Xếp theo điểm thắng được trong tuần (từ 00:00 thứ Hai giờ Hàn Quốc). Mọi người về 0 mỗi tuần!", id: "Diurutkan dari poin yang didapat di laga minggu ini (sejak Senin 00:00 KST). Semua mulai dari 0 tiap minggu!"))
                 .font(.system(size: 12)).foregroundColor(UiColor.text.opacity(0.8))
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Text(tr("🎁 보상은 월요일 0시 5분에 들어와요 · 1위 💰1000 · 2위 700 · 3위 500 · 4~10위 300 · 11~100위 100",
-                    "🎁 Rewards arrive Monday 00:05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
-                    zh: "🎁 奖励在周一 0:05（韩国时间）发放 · 第1名 💰1000 · 第2名 700 · 第3名 500 · 4–10名 300 · 11–100名 100",
-                    es: "🎁 Los premios llegan el lunes 00:05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
-                    fr: "🎁 Récompenses lundi 00h05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
-                    de: "🎁 Belohnung Montag 0:05 Uhr (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
-                    pt: "🎁 Prêmios chegam segunda 00h05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
-                    ru: "🎁 Награды в пн в 00:05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100",
-                    ja: "🎁 報酬は月曜0時5分に届くよ · 1位💰1000 · 2位700 · 3位500 · 4〜10位300 · 11〜100位100", th: "🎁 รางวัลมาถึงวันจันทร์ 00:05 (เวลาเกาหลี) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100", vi: "🎁 Thưởng phát lúc 00:05 thứ Hai (giờ Hàn) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100", id: "🎁 Hadiah tiba Senin 00:05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100"))
+            Text(tr("🎁 보상은 월요일 0시 5분에 들어와요 · 1위 💰1000 · 2위 700 · 3위 500 · 4~10위 300 · 11~100위 100 · 그 밖에 대전 1판 이상 50",
+                    "🎁 Rewards arrive Monday 00:05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · Everyone else with 1+ battle 50",
+                    zh: "🎁 奖励在周一 0:05（韩国时间）发放 · 第1名 💰1000 · 第2名 700 · 第3名 500 · 4–10名 300 · 11–100名 100 · 其他对战 1 局以上 50",
+                    es: "🎁 Los premios llegan el lunes 00:05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · Resto con 1+ batalla 50",
+                    fr: "🎁 Récompenses lundi 00h05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · Les autres avec 1+ combat 50",
+                    de: "🎁 Belohnung Montag 0:05 Uhr (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · Alle anderen ab 1 Duell 50",
+                    pt: "🎁 Prêmios chegam segunda 00h05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · Demais com 1+ batalha 50",
+                    ru: "🎁 Награды в пн в 00:05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · Остальным за 1+ бой 50",
+                    ja: "🎁 報酬は月曜0時5分に届くよ · 1位💰1000 · 2位700 · 3位500 · 4〜10位300 · 11〜100位100 · それ以外も対戦1回以上で50", th: "🎁 รางวัลมาถึงวันจันทร์ 00:05 (เวลาเกาหลี) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · คนอื่นที่แข่ง 1 ครั้งขึ้นไป 50", vi: "🎁 Thưởng phát lúc 00:05 thứ Hai (giờ Hàn) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · Người khác chơi 1+ trận 50", id: "🎁 Hadiah tiba Senin 00:05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · Lainnya dengan 1+ laga 50"))
                 .font(.system(size: 11)).foregroundColor(UiColor.text.opacity(0.7))
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let w {
@@ -851,10 +851,10 @@ struct WeeklyRankingView: View {
                 Text(w.myCoins > 0
                      ? tr("이대로 끝나면 💰 \(w.myCoins) 받아요!", "Finish like this and get 💰 \(w.myCoins)!", zh: "保持这样就能获得 💰 \(w.myCoins)！", es: "¡Si terminas así, ganas 💰 \(w.myCoins)!", fr: "Finis comme ça et gagne 💰 \(w.myCoins) !",
                           de: "So ins Ziel: 💰 \(w.myCoins)!", pt: "Terminando assim, ganha 💰 \(w.myCoins)!", ru: "Так держать — получите 💰 \(w.myCoins)!", ja: "このままなら💰 \(w.myCoins)もらえる！", th: "จบแบบนี้รับ 💰 \(w.myCoins)!", vi: "Giữ vậy đến cuối để nhận 💰 \(w.myCoins)!", id: "Selesai begini dapat 💰 \(w.myCoins)!")
-                     : tr("TOP 100에 들면 보상을 받아요 (이번 주 점수가 0점보다 많아야 해요)", "Reach the TOP 100 for a reward (needs more than 0 pts this week)",
-                          zh: "进入 TOP 100 即可获得奖励（本周分数需大于 0）", es: "Entra en el TOP 100 para un premio (más de 0 pts esta semana)", fr: "Entre dans le TOP 100 pour une récompense (plus de 0 pt cette semaine)",
-                          de: "TOP 100 für eine Belohnung (mehr als 0 Pkt diese Woche)", pt: "Entre no TOP 100 para ganhar (mais de 0 pts na semana)", ru: "Войдите в ТОП-100 ради награды (больше 0 очков за неделю)",
-                          ja: "TOP100に入ると報酬（今週の点数が0点より多いこと）", th: "ติด TOP 100 เพื่อรับรางวัล (ต้องมีแต้มสัปดาห์นี้มากกว่า 0)", vi: "Vào TOP 100 để nhận thưởng (cần hơn 0 điểm tuần này)", id: "Masuk TOP 100 untuk hadiah (butuh lebih dari 0 poin minggu ini)"))
+                     : tr("랜덤 매칭이나 점수 걸린 친구 대전을 1판만 해도 💰50! TOP 100(이번 주 0점 초과)이면 더 많이 받아요", "Play 1 random or ranked friend battle for 💰50! Reach the TOP 100 (over 0 pts) for more",
+                          zh: "随机匹配或计分好友对战打 1 局就有 💰50！进入 TOP 100（本周分数大于 0）奖励更多", es: "¡Juega 1 batalla aleatoria o con amigos por puntos y gana 💰50! En el TOP 100 (más de 0 pts) ganas más", fr: "Fais 1 combat aléatoire ou entre amis avec points pour 💰50 ! Dans le TOP 100 (plus de 0 pt), c'est plus",
+                          de: "1 Zufalls- oder Freundesduell um Punkte = 💰50! In den TOP 100 (über 0 Pkt) gibt's mehr", pt: "Jogue 1 batalha aleatória ou com amigo valendo pontos e ganhe 💰50! No TOP 100 (mais de 0 pts) ganha mais", ru: "Сыграйте 1 случайный бой или бой с другом на очки — 💰50! В ТОП-100 (больше 0 очков) — больше",
+                          ja: "ランダムマッチかポイントを賭けた友だち対戦を1回で💰50！TOP100（今週0点より多い）ならもっと", th: "แข่งแบบสุ่มหรือแข่งเดิมพันแต้มกับเพื่อน 1 ครั้งรับ 💰50! ติด TOP 100 (แต้มมากกว่า 0) ได้มากกว่า", vi: "Chơi 1 trận ngẫu nhiên hoặc đấu bạn có cược điểm để nhận 💰50! Vào TOP 100 (hơn 0 điểm) nhận nhiều hơn", id: "Main 1 laga acak atau laga teman berpoin dapat 💰50! Masuk TOP 100 (lebih dari 0 poin) dapat lebih"))
                     .font(.system(size: 12)).foregroundColor(UiColor.text.opacity(0.75))
             } else {
                 Text(tr("📍 이번 주 아직 대전 기록이 없어요. 한 판 하고 순위에 올라 보세요!", "📍 No battles yet this week. Play one to get on the board!",

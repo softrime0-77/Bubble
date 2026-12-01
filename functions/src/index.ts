@@ -16,7 +16,7 @@ import { GoogleAuth } from "google-auth-library";
 import { createHash } from "node:crypto";
 import { AiLevel, chooseMove, isAiLevel } from "./ai";
 import { ANIMALS, BOOST_PRICE, cleanCountry, COSMETIC_SKINS, isCosmetic, isFreeSkin, lookSkin, DEFAULT_TURN_MS, POTION_PRICE, winPoints, rankBonus, revivesForGame, splitPayment, turnLimitAgainst, firstBuyBonus, LUCKY_SKIN, luckyRoll, isRankSkin, RANK_SKINS, PANDA_CHECKIN_BONUS, pandaEquipped, DRAGON_SKIN, dragonCoins, RABBIT_MAX_RIBBONS, RABBIT_SKIN, rabbitCoins, UNICORN_SKIN, unicornCoins, TUTORIAL_COINS, TUTORIAL_POTIONS, RANKED_MAX_REVIVES, BUNDLES, bundlePrice, RENAME_PRICE, cleanName, renameCost, adminValue, LAND_PRICE, landCheck, landHarvest, isBadName, knightShield, MORPH_SKIN, morphPick } from "./catalog";
-import { CHECKIN_COINS, CHECKIN_POTION_DAY, MISSIONS, completesAll, dailyMissions, MISSION_ALL_BONUS, missionProgress, nextStreak, POTION_ADS_PER_DAY, potionAdsToday, weekEndsAt, weekKey, weeklyCoins } from "./rewards";
+import { CHECKIN_COINS, CHECKIN_POTION_DAY, MISSIONS, completesAll, dailyMissions, MISSION_ALL_BONUS, missionProgress, nextStreak, POTION_ADS_PER_DAY, potionAdsToday, weekEndsAt, weekKey, weeklyReward } from "./rewards";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { getMessaging } from "firebase-admin/messaging";
 import { cleanLang, pushMessage, pushPlan } from "./push";
@@ -2146,7 +2146,8 @@ export const weeklyRanking = onCall({ invoker: "public" }, async (req) => {
     const pts = (mine.get("pts") as number | undefined) ?? 0;
     const i = top.docs.findIndex((d) => d.id === uid);
     const rank = i >= 0 ? i + 1 : (await rows.where("pts", ">", pts).count().get()).data().count + 1;
-    me = { rank, pts, coins: pts > 0 ? weeklyCoins(rank) : 0 };
+    const battles = ((mine.get("wins") as number | undefined) ?? 0) + ((mine.get("losses") as number | undefined) ?? 0);
+    me = { rank, pts, coins: weeklyReward(rank, pts, battles).coins };
   }
   return {
     week, endsAt: weekEndsAt(now), rows: top.docs.map((d, i) => row(d, i + 1)), me,
@@ -2156,9 +2157,10 @@ export const weeklyRanking = onCall({ invoker: "public" }, async (req) => {
 });
 
 /**
- * 매주 월요일 0시 5분(한국 시간): 지난주 📅 주간 랭킹(그 주에 대전으로 얻은 점수) TOP 100에게 💰 상점 포인트 지급.
- * 1위 1000 · 2위 700 · 3위 500 · 4~10위 300 · 11~100위 100 (그 주 점수가 0 이하면 없음).
- * weeklyRewards/{주}로 한 번만 지급.
+ * 매주 월요일 0시 5분(한국 시간): 지난주 📅 주간 랭킹(그 주에 대전으로 얻은 점수) 보상으로 💰 상점 포인트 지급.
+ * TOP 100: 1위 1000 · 2위 700 · 3위 500 · 4~10위 300 · 11~100위 100 (그 주 점수가 0보다 많아야 함).
+ * 그 밖에 랜덤 매칭·점수 걸린 친구 대전을 1판 이상 한 사람은 참여 보상 50.
+ * weeklyRewards/{주}로 한 번만 돌고, 중간에 멈춰도 다시 돌리면 이어서 줌 (users.weeklyReward.week로 이미 받은 사람은 건너뜀).
  */
 export const weeklyRankingRewards = onSchedule({ schedule: "5 0 * * 1", timeZone: "Asia/Seoul" }, async () => {
   // 지금은 새 주의 월요일 → 보상은 지난주 순위에 대한 것
@@ -2167,28 +2169,52 @@ export const weeklyRankingRewards = onSchedule({ schedule: "5 0 * * 1", timeZone
   try {
     await markRef.create({ at: Date.now(), status: "running" });
   } catch {
-    logger.info("weekly rewards already done", { week });
-    return;
+    const mark = await markRef.get();
+    // 다 끝났거나, 다른 실행이 아직 도는 중(10분 이내)이면 그만
+    if (mark.get("status") === "done" || Date.now() - ((mark.get("at") as number | undefined) ?? 0) < 600_000) {
+      logger.info("weekly rewards already done", { week });
+      return;
+    }
+    await markRef.update({ at: Date.now() });
   }
-  const top = await db.collection("weekly").doc(week).collection("rows").orderBy("pts", "desc").limit(100).get();
-  // 탈퇴한 사람은 건너뜀 (없는 문서에 update하면 일괄 쓰기 전체가 실패)
-  const userSnaps = top.empty ? [] : await db.getAll(...top.docs.map((d) => db.collection("users").doc(d.id)));
-  const batch = db.batch();
+  const rows = db.collection("weekly").doc(week).collection("rows").orderBy("pts", "desc");
+  const PAGE = 400; // 일괄 쓰기 한도(500) 안쪽
+  let rank = 0;
   let count = 0;
-  top.docs.forEach((d, i) => {
-    const rank = i + 1;
-    const pts = (d.get("pts") as number | undefined) ?? 0;
-    const coins = pts > 0 ? weeklyCoins(rank) : 0;
-    if (coins <= 0 || !userSnaps[i]?.exists) return;
-    count++;
-    batch.update(userSnaps[i].ref, {
-      coins: FieldValue.increment(coins),
-      weeklyReward: { week, rank, coins, pts, seen: false },
-    });
-  });
-  batch.update(markRef, { status: "done", count });
-  await batch.commit();
-  logger.info("weekly rewards granted", { week, count });
+  let play = 0;
+  let last: DocumentSnapshot | null = null;
+  for (;;) {
+    const page = await (last ? rows.startAfter(last) : rows).limit(PAGE).get();
+    if (page.empty) break;
+    last = page.docs[page.docs.length - 1];
+    const grants = page.docs.map((d) => {
+      rank++;
+      const pts = (d.get("pts") as number | undefined) ?? 0;
+      const battles = ((d.get("wins") as number | undefined) ?? 0) + ((d.get("losses") as number | undefined) ?? 0);
+      return { uid: d.id, rank, pts, ...weeklyReward(rank, pts, battles) };
+    }).filter((g) => g.coins > 0);
+    if (grants.length > 0) {
+      const userSnaps = await db.getAll(...grants.map((g) => db.collection("users").doc(g.uid)));
+      const batch = db.batch();
+      let n = 0;
+      grants.forEach((g, i) => {
+        const u = userSnaps[i];
+        // 탈퇴한 사람은 건너뜀 (없는 문서에 update하면 일괄 쓰기 전체가 실패) · 이미 받은 사람도 건너뜀
+        if (!u.exists || u.get("weeklyReward.week") === week) return;
+        n++;
+        if (g.play) play++;
+        batch.update(u.ref, {
+          coins: FieldValue.increment(g.coins),
+          weeklyReward: { week, rank: g.rank, coins: g.coins, pts: g.pts, play: g.play, seen: false },
+        });
+      });
+      if (n > 0) await batch.commit();
+      count += n;
+    }
+    if (page.size < PAGE) break;
+  }
+  await markRef.update({ status: "done", count, play });
+  logger.info("weekly rewards granted", { week, count, play });
 });
 
 // ======================= 🔔 푸시 알림 (주간 랭킹 마감 전) =======================

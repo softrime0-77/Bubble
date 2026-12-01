@@ -80,14 +80,19 @@ struct EmoteButton: View {
     let muted: Bool
     let onSend: (Emote) -> Void
     let onToggleMute: () -> Void
+    /// 🎓 튜토리얼: 이 이모지를 반짝여 눌러 보게 함 (💬 버튼도 같이 통통)
+    var highlight: Emote? = nil
     @State private var open = false
     @State private var coolUntil = Date.distantPast
+    @State private var pulse = false
 
     var body: some View {
         Button { open = true } label: {
             Text("💬").font(.system(size: 18))
                 .padding(.horizontal, 10).padding(.vertical, 4)
-                .background(Capsule().fill(.white.opacity(0.75)))
+                .background(Capsule().fill(highlight != nil ? UiColor.gold : .white.opacity(0.75)))
+                .scaleEffect(highlight != nil && pulse ? 1.12 : 1)
+                .onAppear { withAnimation(.easeInOut(duration: 0.5).repeatForever(autoreverses: true)) { pulse = true } }
         }
         .buttonStyle(.plain)
         .popover(isPresented: $open) {
@@ -103,7 +108,9 @@ struct EmoteButton: View {
                 HStack(spacing: 6) {
                     ForEach(Emote.allCases, id: \.rawValue) { e in
                         // ⏰ 빨리빨리는 상대 차례에만
-                        let enabled = !cooling && !(e == .hurry && myTurn)
+                        // 🎓 안내 중이면 고를 이모지만 누를 수 있고 금색 테두리로 반짝
+                        let enabled = !cooling && !(e == .hurry && myTurn) && (highlight == nil || e == highlight)
+                        let lit = e == highlight
                         Button {
                             open = false
                             coolUntil = Date().addingTimeInterval(Emote.cooldown)
@@ -115,6 +122,8 @@ struct EmoteButton: View {
                             }
                             .padding(.horizontal, 8).padding(.vertical, 6)
                             .background(RoundedRectangle(cornerRadius: 14).fill(UiColor.bgTop))
+                            .overlay(RoundedRectangle(cornerRadius: 14).stroke(lit ? UiColor.gold : .clear, lineWidth: 3))
+                            .scaleEffect(lit && pulse ? 1.1 : 1)
                         }
                         .buttonStyle(.plain)
                         .disabled(!enabled)

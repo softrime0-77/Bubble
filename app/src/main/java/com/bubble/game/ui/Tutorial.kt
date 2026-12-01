@@ -92,6 +92,12 @@ object TutorialScript {
         else -> ""
     }
 
+    /** 첫 단계: 💬로 👋 인사하기 */
+    fun greetText(): String = tr("👋 대전 시작! 먼저 상대에게 인사해 볼까요?\n👆 오른쪽 위 💬 버튼을 누르고 👋 안녕!을 골라요", "👋 The battle begins! Say hi to your opponent first.\n👆 Tap 💬 at the top right and pick 👋 Hi!", ja = "👋 対戦スタート！まず相手にあいさつしよう\n👆 右上の💬をタップして👋やあ！を選んでね", zh = "👋 对战开始！先和对手打个招呼吧\n👆 点右上角的 💬，选 👋 你好！", th = "👋 เริ่มแข่งแล้ว! ทักทายคู่แข่งก่อนกัน\n👆 แตะ 💬 มุมขวาบน แล้วเลือก 👋 หวัดดี!", vi = "👋 Trận đấu bắt đầu! Hãy chào đối thủ trước nhé\n👆 Nhấn 💬 góc trên bên phải rồi chọn 👋 Xin chào!", id = "👋 Laga dimulai! Sapa lawanmu dulu, yuk\n👆 Ketuk 💬 di kanan atas lalu pilih 👋 Hai!")
+
+    /** 인사 단계까지 센 전체 단계 수 */
+    val totalSteps: Int get() = moves.size + 1
+
     /** 상대 차례에 보여 줄 말 */
     fun opponentText(): String = tr("🤔 이번엔 상대 차례! 상대도 나를 공격해요…", "🤔 Their turn now! They attack you too…", ja = "🤔 今度は相手の番！相手も攻撃してくるよ…", zh = "🤔 轮到对手了！对手也会攻击你…", th = "🤔 ตาเขาแล้ว! เขาก็โจมตีคุณเหมือนกัน…", vi = "🤔 Đến lượt họ! Họ cũng tấn công bạn…", id = "🤔 Giliran lawan! Dia juga menyerangmu…")
 }
@@ -109,6 +115,8 @@ fun TutorialGuide(
     centers: Map<String, Offset>,
     layerOrigin: Offset,
     onSkip: () -> Unit,
+    /** 첫 단계: 💬 버튼을 가리키며 👋 인사 안내 */
+    greet: Boolean = false,
 ) {
     if (step !in TutorialScript.moves.indices) return
     val m = TutorialScript.moves[step]
@@ -118,6 +126,7 @@ fun TutorialGuide(
         is Move.Revive -> false
     }
     val target: String? = when {
+        greet -> "emote"
         !myTurn -> null
         m is Move.Add -> if (!picked) "$mySide${m.from}" else "${if (m.toOpponent) mySide.opponent else mySide}${m.to}"
         m is Move.Split -> if (!picked) "$mySide${m.from}" else "split"
@@ -130,7 +139,7 @@ fun TutorialGuide(
         target?.let { centers[it] }?.let { c ->
             val p = c - layerOrigin
             // 버튼은 작으니 손가락을 조금 더 가까이
-            val gap = if (target == "split" || target == "revive") 2 else 10
+            val gap = if (target == "split" || target == "revive" || target == "emote") 2 else 10
             Text(
                 "👆", fontSize = 52.sp,
                 modifier = Modifier.offset {
@@ -143,13 +152,15 @@ fun TutorialGuide(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                tr("🎓 튜토리얼 ${step + 1}/${TutorialScript.moves.size}", "🎓 Tutorial ${step + 1}/${TutorialScript.moves.size}", ja = "🎓 チュートリアル ${step + 1}/${TutorialScript.moves.size}", zh = "🎓 教程 ${step + 1}/${TutorialScript.moves.size}", th = "🎓 บทสอน ${step + 1}/${TutorialScript.moves.size}", vi = "🎓 Hướng dẫn ${step + 1}/${TutorialScript.moves.size}", id = "🎓 Tutorial ${step + 1}/${TutorialScript.moves.size}"),
+                // 인사 단계가 1번, 방울 단계는 2번부터
+                (if (greet) 1 else step + 2).let { n -> val total = TutorialScript.totalSteps
+                tr("🎓 튜토리얼 $n/$total", "🎓 Tutorial $n/$total", ja = "🎓 チュートリアル $n/$total", zh = "🎓 教程 $n/$total", th = "🎓 บทสอน $n/$total", vi = "🎓 Hướng dẫn $n/$total", id = "🎓 Tutorial $n/$total") },
                 fontSize = 13.sp, fontWeight = FontWeight.Black, color = Color.White,
                 modifier = Modifier.background(Ui.accent, RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 4.dp),
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                if (myTurn) TutorialScript.text(step, picked) else TutorialScript.opponentText(),
+                if (greet) TutorialScript.greetText() else if (myTurn) TutorialScript.text(step, picked) else TutorialScript.opponentText(),
                 fontSize = 17.sp, fontWeight = FontWeight.Black, color = Ui.text, textAlign = TextAlign.Center,
                 modifier = Modifier
                     .background(Color.White, RoundedCornerShape(18.dp))
@@ -162,7 +173,8 @@ fun TutorialGuide(
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .statusBarsPadding()
-                .padding(top = 22.dp, end = 72.dp)
+                // 오른쪽 위 💬 · 🔊 버튼을 가리지 않게 그 왼쪽에
+                .padding(top = 22.dp, end = 128.dp)
                 .background(Color.White.copy(alpha = 0.8f), RoundedCornerShape(50))
                 .clickable(onClick = onSkip)
                 .padding(horizontal = 12.dp, vertical = 6.dp),

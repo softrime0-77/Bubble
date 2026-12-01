@@ -1549,8 +1549,16 @@ private fun GameScreenBody(vm: AppViewModel) {
                 }
                 Spacer(Modifier.weight(1f))
                 // 👋 이모지 (사람끼리 온라인 대전만)
-                if (g.canEmote && !g.finished) {
-                    EmoteButton(myTurn = g.turn == g.mySide, muted = g.emotesMuted, onSend = vm::sendEmote, onToggleMute = vm::toggleEmoteMute)
+                // 🎓 튜토리얼에서도 보여서 직접 눌러 볼 수 있음 (첫 단계는 👋 안녕을 반짝여 안내)
+                if ((g.canEmote || g.tutorial != null) && !g.finished) {
+                    EmoteButton(
+                        myTurn = g.turn == g.mySide, muted = g.emotesMuted, onSend = vm::sendEmote, onToggleMute = vm::toggleEmoteMute,
+                        highlight = if (g.tutorialGreet) Emote.HI else null,
+                        modifier = Modifier.onGloballyPositioned { c ->
+                            // 🎓 튜토리얼 손가락이 가리킬 자리
+                            centers["emote"] = c.positionInRoot() + androidx.compose.ui.geometry.Offset(c.size.width / 2f, c.size.height / 2f)
+                        },
+                    )
                     Spacer(Modifier.width(8.dp))
                 }
                 MusicToggle()
@@ -1748,7 +1756,7 @@ zh = "💖 复活${GameLogic.setName(reviveTarget ?: 0)} · 剩 ${g.board.revive
         )
         marks.forEach { m -> androidx.compose.runtime.key(m.key) { HitMarkFx(m) { marks.remove(it) } } }
         // 🎓 튜토리얼 손가락 안내
-        g.tutorial?.let { step -> if (!g.finished && !inFlight) TutorialGuide(step, g.mySide, g.myTurn, selected, centers, layerOrigin, onSkip = { vm.finishTutorial(false) }) }
+        g.tutorial?.let { step -> if (!g.finished && !inFlight) TutorialGuide(step, g.mySide, g.myTurn, selected, centers, layerOrigin, onSkip = { vm.finishTutorial(false) }, greet = g.tutorialGreet) }
         coins.forEach { c -> androidx.compose.runtime.key(c.key) { CoinPopFx(c) { coins.remove(it) } } }
         revives.forEach { r -> androidx.compose.runtime.key(r.key) { ReviveFx(r) { revives.remove(it) } } }
 
@@ -1924,6 +1932,7 @@ private fun PlayerTag(
 @Composable
 private fun TurnBanner(g: GameUi, selecting: Boolean) {
     val text = when {
+        g.tutorialGreet -> tr("👋 먼저 💬로 인사해요", "👋 Say hi with 💬 first", ja = "👋 まず💬であいさつ", zh = "👋 先用 💬 打个招呼", th = "👋 ทักทายด้วย 💬 ก่อน", vi = "👋 Chào bằng 💬 trước nhé", id = "👋 Sapa dulu dengan 💬")
         g.finished -> tr("게임 끝!", "Game over!", zh = "游戏结束！", hi = "गेम खत्म!", es = "¡Fin de la partida!", fr = "Partie terminée !", ar = "انتهت المباراة!", de = "Spiel vorbei!", pt = "Fim de jogo!", ru = "Игра окончена!", ja = "ゲーム終了！", th = "จบเกม!", vi = "Hết trận!", id = "Laga selesai!")
         g.busy && g.turn == g.mySide -> tr("보내는 중…", "Sending…", zh = "发送中…", hi = "भेज रहे हैं…", es = "Enviando…", fr = "Envoi…", ar = "جارٍ الإرسال…", de = "Sende…", pt = "Enviando…", ru = "Отправка…", ja = "送信中…", th = "กำลังส่ง…", vi = "Đang gửi…", id = "Mengirim…")
         g.turn != g.mySide -> if (g.aiLevel != null) tr("AI가 생각 중… 🤔", "AI is thinking… 🤔", zh = "AI 正在思考… 🤔", hi = "AI सोच रहा है… 🤔", es = "La IA está pensando… 🤔", fr = "L’IA réfléchit… 🤔", ar = "الذكاء الاصطناعي يفكّر… 🤔", de = "Die KI denkt nach… 🤔", pt = "A IA está pensando… 🤔", ru = "ИИ думает… 🤔", ja = "AIが考え中… 🤔", th = "AI กำลังคิด… 🤔", vi = "AI đang suy nghĩ… 🤔", id = "AI sedang berpikir… 🤔") else tr("상대가 고민 중이에요…", "Opponent is thinking…", zh = "对手正在思考…", hi = "विरोधी सोच रहा है…", es = "El rival está pensando…", fr = "L’adversaire réfléchit…", ar = "الخصم يفكّر…", de = "Der Gegner denkt nach…", pt = "O rival está pensando…", ru = "Соперник думает…", ja = "相手が考え中…", th = "คู่แข่งกำลังคิด…", vi = "Đối thủ đang suy nghĩ…", id = "Lawan sedang berpikir…")

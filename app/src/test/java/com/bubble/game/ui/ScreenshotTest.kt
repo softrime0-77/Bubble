@@ -5,6 +5,8 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.test.core.app.ApplicationProvider
@@ -653,6 +655,16 @@ class ScreenshotTest {
         rule.setContent { BubbleApp(vm) }
         vm.startTutorial()
         rule.mainClock.advanceTimeBy(900)
+        // 👋 첫 단계: 손가락이 💬 버튼을 가리킴 → 메뉴에서 👋 안녕이 반짝 → 보내면 연습 친구가 👋로 답함
+        shot("tutorial_greet", 300)
+        rule.onAllNodesWithText("💬").onFirst().performClick()
+        repeat(5) { rule.mainClock.advanceTimeBy(200); org.robolectric.shadows.ShadowLooper.idleMainLooper() }
+        shot("tutorial_greet_menu", 300)
+        rule.onAllNodesWithText("👋").onFirst().performClick()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper(1_500, java.util.concurrent.TimeUnit.MILLISECONDS)
+        rule.mainClock.advanceTimeBy(600)
+        shot("tutorial_greet_reply", 300)
+        rule.mainClock.advanceTimeBy(2_500)
         shot("tutorial_1", 300)
         // 내가 두면 상대도 정해진 수로 반격 (1.7초 뒤)
         TutorialScript.moves.forEachIndexed { i, m ->

@@ -156,6 +156,8 @@ data class GameUi(
     val opponentEmote: EmoteShow? = null,
     /** 🔇 상대 이모지 끄기 (이번 판만) */
     val emotesMuted: Boolean = false,
+    /** 🎓 튜토리얼 첫 단계: 💬로 상대에게 👋 인사하기 (보내면 연습 친구가 답하고 방울 안내로 넘어감) */
+    val tutorialGreet: Boolean = false,
 ) {
     /** 서버에서 진행하는 점수 걸린 AI 대전 */
     val scoredAi: Boolean get() = online && aiLevel != null
@@ -1415,6 +1417,7 @@ zh = "📺 正在确认广告奖励… 分数马上返还", hi = "📺 विज
             myName = _lobby.value.profile?.name ?: tr("나", "Me", ja = "自分", zh = "我", th = "ฉัน", vi = "Tôi", id = "Aku"),
             opponentName = tr("연습 친구", "Practice buddy", ja = "れんしゅう相手", zh = "练习伙伴", th = "เพื่อนซ้อม", vi = "Bạn tập", id = "Teman latihan"),
             tutorial = 0,
+            tutorialGreet = true,
         )
         _screen.value = Screen.Game
     }
@@ -1423,7 +1426,7 @@ zh = "📺 正在确认广告奖励… 分数马上返还", hi = "📺 विज
         val g = _game.value
         val step = g.tutorial ?: return
         if (step !in TutorialScript.moves.indices || !g.myTurn) return
-        if (move != TutorialScript.moves[step]) {
+        if (g.tutorialGreet || move != TutorialScript.moves[step]) {
             _game.update { it.copy(notice = tr("👆 손가락이 가리키는 곳을 눌러 주세요", "👆 Tap where the finger points", ja = "👆 指がさしているところをタップしてね", zh = "👆 请点手指指着的地方", th = "👆 แตะตรงที่นิ้วชี้", vi = "👆 Chạm vào chỗ ngón tay chỉ", id = "👆 Ketuk yang ditunjuk jari")) }
             return
         }
@@ -1516,6 +1519,21 @@ zh = "📺 正在确认广告奖励… 分数马上返还", hi = "📺 विज
     /** 👋 이모지 보내기: 내 말풍선은 바로 띄우고, 서버에는 조용히 보냄 */
     fun sendEmote(e: Emote) {
         val g = _game.value
+        // 🎓 튜토리얼: 서버 없이 화면에만. 첫 인사면 연습 친구가 👋로 답하고 방울 안내로 넘어감
+        if (g.tutorial != null) {
+            if (System.currentTimeMillis() - lastEmoteSentAt < Emote.COOLDOWN_MS) return
+            lastEmoteSentAt = System.currentTimeMillis()
+            _game.update { it.copy(myEmote = EmoteShow(e, System.nanoTime())) }
+            if (g.tutorialGreet) {
+                viewModelScope.launch {
+                    delay(1_200)
+                    if (_game.value.tutorial == null) return@launch
+                    _game.update { it.copy(opponentEmote = EmoteShow(Emote.HI, System.nanoTime()), tutorialGreet = false) }
+                    com.bubble.game.audio.Music.sfx(com.bubble.game.audio.Music.Sfx.SELECT)
+                }
+            }
+            return
+        }
         val id = onlineGameId ?: return
         val me = uid ?: return
         if (!g.canEmote || g.finished) return

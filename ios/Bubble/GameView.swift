@@ -98,7 +98,10 @@ struct GameView<M: GameModel>: View {
                     // 👋 이모지 (사람끼리 온라인 대전만)
                     if game.canEmote && !game.finished {
                         EmoteButton(myTurn: game.turn == game.mySide, muted: game.emotesMuted,
-                                    onSend: { game.sendEmote($0) }, onToggleMute: { game.toggleEmoteMute() })
+                                    onSend: { game.sendEmote($0) }, onToggleMute: { game.toggleEmoteMute() },
+                                    highlight: game.tutorialGreet ? .hi : nil)
+                            // 🎓 튜토리얼 손가락이 가리킬 자리
+                            .background(centerReader("emote"))
                     }
                     MusicToggle()
                 }
@@ -179,7 +182,7 @@ struct GameView<M: GameModel>: View {
 
             // 🎓 튜토리얼 손가락 안내
             if let step = game.tutorial, !game.finished, Date() >= inFlightUntil {
-                TutorialGuide(step: step, mySide: me, myTurn: game.myTurn, selected: game.selected, centers: centers, onSkip: { finishTutorial(false) })
+                TutorialGuide(step: step, mySide: me, myTurn: game.myTurn, selected: game.selected, centers: centers, onSkip: { finishTutorial(false) }, greet: game.tutorialGreet)
             }
             if game.finished, game.tutorial != nil {
                 if showTutorialDone {
@@ -406,7 +409,9 @@ struct GameView<M: GameModel>: View {
 
     private var turnBanner: some View {
         let text: String
-        if game.finished {
+        if game.tutorialGreet {
+            text = tr("👋 먼저 💬로 인사해요", "👋 Say hi with 💬 first", zh: "👋 先用 💬 打个招呼", ja: "👋 まず💬であいさつ", th: "👋 ทักทายด้วย 💬 ก่อน", vi: "👋 Chào bằng 💬 trước nhé", id: "👋 Sapa dulu dengan 💬")
+        } else if game.finished {
             text = t("게임 끝!")
         } else if game.turn != me {
             text = game.isAi ? t("AI가 생각 중… 🤔") : t("상대가 고민 중이에요…")

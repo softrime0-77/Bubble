@@ -198,9 +198,12 @@ struct RankingRowView: View {
             Text(flag(p.country)).font(.system(size: first ? 18 : 16)).frame(width: 24)
             nameText(time)
             Spacer(minLength: 4)
-            RankBadge(score: p.score)
+            RankBadge(score: p.score).layoutPriority(1)
+            // 점수는 한 줄로 끝까지 보이게 (자리가 모자라면 닉네임이 먼저 줄어들고, 그래도 모자라면 글자를 살짝 줄임)
             Text(p.weekPts.map(weekPtsText) ?? pts(p.score)).font(.system(size: first ? 16 : 15, weight: .black))
                 .foregroundColor(first ? Color(hex: 0xC77700) : UiColor.primaryDark)
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .layoutPriority(2)
         }
         .padding(.horizontal, 8).padding(.vertical, first ? 16 : level >= 8 ? 10 : level >= 1 ? 8 : 5)
         .background(RoundedRectangle(cornerRadius: level >= 1 ? 14 : 10).fill(me ? UiColor.primary.opacity(0.18) : .clear))

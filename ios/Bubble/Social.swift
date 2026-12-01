@@ -253,7 +253,8 @@ private struct Pill: View {
 
     var body: some View {
         Button(action: action) {
-            Text(text).font(.system(size: 12, weight: .bold)).lineLimit(1)
+            // 줄 자리가 모자라도 버튼 글씨가 '…'로 잘리지 않게 (닉네임 쪽이 먼저 줄어듦)
+            Text(text).font(.system(size: 12, weight: .bold)).lineLimit(1).fixedSize()
                 .foregroundColor(enabled ? .white : UiColor.text.opacity(0.45))
                 .padding(.horizontal, 10).padding(.vertical, 5)
                 .background(Capsule().fill(enabled ? color : UiColor.text.opacity(0.08)))
@@ -280,7 +281,7 @@ private struct PersonRow<Actions: View>: View {
                     .font(.system(size: 11)).foregroundColor(sub != nil ? subColor : UiColor.text.opacity(0.6)).lineLimit(1)
             }
             Spacer(minLength: 4)
-            HStack(spacing: 6) { actions() }
+            HStack(spacing: 6) { actions() }.fixedSize().layoutPriority(1)
         }
         .padding(.vertical, 4)
     }

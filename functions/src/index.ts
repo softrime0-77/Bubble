@@ -515,7 +515,7 @@ export const matchmake = onCall(async (req) => {
   // 앱을 끄고 사라진 사람의 대기열 문서 정리 (그사이 바뀌었으면 지우지 않음)
   await Promise.all(stale.slice(0, 10).map((d) => d.ref.delete({ lastUpdateTime: d.updateTime }).catch(() => undefined)));
 
-  // 비슷한 점수끼리 (오래 기다릴수록 범위가 넓어지고 20초 뒤엔 아무나)
+  // 비슷한 점수끼리 (오래 기다릴수록 범위가 넓어지고 5초 뒤엔 아무나)
   const ranked = rankOpponents(
     { id: uid, score: myScore, createdAt: joined.createdAt },
     fresh.map((d) => ({ id: d.id, score: (d.get("score") as number | undefined) ?? START_SCORE, createdAt: d.get("createdAt") as number })),

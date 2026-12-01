@@ -8,8 +8,8 @@ const w = (id: string, score: number, waitedMs: number) => ({ id, score, created
 test("window widens with waiting time and opens after 20 seconds", () => {
   assert.equal(scoreWindow(0), 1000);
   assert.equal(scoreWindow(1_000), 2000);
-  assert.equal(scoreWindow(10_000), 11000);
-  assert.equal(scoreWindow(19_999), 20000);
+  assert.equal(scoreWindow(4_999), 5000);
+  assert.equal(scoreWindow(5_000), Number.POSITIVE_INFINITY);
   assert.equal(scoreWindow(20_000), Number.POSITIVE_INFINITY);
 });
 
@@ -21,9 +21,9 @@ test("picks the closest score within the window", () => {
 
 test("does not match far scores until someone has waited long enough", () => {
   const me = w("me", 1000, 0);
-  assert.equal(pickOpponent(me, [w("far", 8000, 5_000)], now), null);
-  assert.equal(pickOpponent(me, [w("far", 8000, 6_000)], now)?.id, "far"); // 6초: ±7000
-  assert.equal(pickOpponent(me, [w("very far", 50000, 21_000)], now)?.id, "very far");
+  assert.equal(pickOpponent(me, [w("far", 5500, 3_000)], now), null); // 3초: ±4000
+  assert.equal(pickOpponent(me, [w("far", 5500, 4_000)], now)?.id, "far"); // 4초: ±5000
+  assert.equal(pickOpponent(me, [w("very far", 50000, 5_000)], now)?.id, "very far"); // 5초: 아무나
 });
 
 test("never matches yourself", () => {

@@ -1557,6 +1557,7 @@ private fun GameScreenBody(vm: AppViewModel) {
                         modifier = Modifier.onGloballyPositioned { c ->
                             // 🎓 튜토리얼 손가락이 가리킬 자리
                             centers["emote"] = c.positionInRoot() + androidx.compose.ui.geometry.Offset(c.size.width / 2f, c.size.height / 2f)
+                            radii["emote"] = maxOf(c.size.width, c.size.height) / 2f // 🔦 튜토리얼 동그라미 크기
                         },
                     )
                     Spacer(Modifier.width(8.dp))
@@ -1673,6 +1674,7 @@ private fun GameScreenBody(vm: AppViewModel) {
                     modifier = Modifier.padding(top = 10.dp).onGloballyPositioned { c ->
                         // 🎓 튜토리얼 손가락이 가리킬 자리
                         centers["split"] = c.positionInRoot() + androidx.compose.ui.geometry.Offset(c.size.width / 2f, c.size.height / 2f)
+                        radii["split"] = maxOf(c.size.width, c.size.height) / 2f // 🔦 튜토리얼 동그라미 크기
                     },
                 ) {
                     Text(
@@ -1696,6 +1698,7 @@ zh = "✂️ 分裂 (${power / 2} + ${power / 2}) · 剩 ${splitsLeft} 次", hi 
                     shape = RoundedCornerShape(20.dp),
                     modifier = Modifier.padding(top = 8.dp).onGloballyPositioned { c ->
                         centers["revive"] = c.positionInRoot() + androidx.compose.ui.geometry.Offset(c.size.width / 2f, c.size.height / 2f)
+                        radii["revive"] = maxOf(c.size.width, c.size.height) / 2f // 🔦 튜토리얼 동그라미 크기
                     },
                 ) {
                     Text(
@@ -1756,7 +1759,7 @@ zh = "💖 复活${GameLogic.setName(reviveTarget ?: 0)} · 剩 ${g.board.revive
         )
         marks.forEach { m -> androidx.compose.runtime.key(m.key) { HitMarkFx(m) { marks.remove(it) } } }
         // 🎓 튜토리얼 손가락 안내
-        g.tutorial?.let { step -> if (!g.finished && !inFlight) TutorialGuide(step, g.mySide, g.myTurn, selected, centers, layerOrigin, onSkip = { vm.finishTutorial(false) }, greet = g.tutorialGreet) }
+        g.tutorial?.let { step -> if (!g.finished && !inFlight) TutorialGuide(step, g.mySide, g.myTurn, selected, centers, layerOrigin, onSkip = { vm.finishTutorial(false) }, greet = g.tutorialGreet, radii = radii) }
         coins.forEach { c -> androidx.compose.runtime.key(c.key) { CoinPopFx(c) { coins.remove(it) } } }
         revives.forEach { r -> androidx.compose.runtime.key(r.key) { ReviveFx(r) { revives.remove(it) } } }
 

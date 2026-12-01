@@ -66,6 +66,16 @@
     document.getElementById("open").textContent = "Open in the app";
     document.getElementById("play").textContent = "Get it on Google Play";
   }
+  // 아이폰·아이패드는 App Store로 (iPadOS는 Mac처럼 보여서 터치 여부로 구분)
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  if (ios) {
+    var store = document.getElementById("play");
+    store.href = "https://apps.apple.com/app/id6837598177";
+    store.textContent = ko ? "App Store에서 받기" : "Download on the App Store";
+    store.style.background = "#2b2238";
+    // App Store는 추천 코드를 넘겨주지 않음: 설치 후 이 링크를 다시 눌러야 함
+    if (!battle) document.getElementById("hint").textContent = ko ? "앱을 설치한 다음, 이 링크를 다시 눌러 '앱에서 열기'를 해 주세요" : "Install the app, then tap this link again and choose \"Open in the app\"";
+  }
 </script>
 </body>
 </html>

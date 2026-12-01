@@ -141,7 +141,7 @@ data class GameUi(
     val opponentLand: Boolean = false,
     /** 내 점수 (VS 화면의 계급 표시용) */
     val myScore: Int? = null,
-    /** 랜덤 매칭에서 30초 동안 상대가 없어 AI로 넘어온 게임 */
+    /** 랜덤 매칭에서 10초 동안 상대가 없어 AI로 넘어온 게임 */
     val fallbackAi: Boolean = false,
     /** 시작할 때 VS 소개 화면을 띄울지 (직접 고른 AI 대전은 바로 시작) */
     val showIntro: Boolean = true,
@@ -1027,7 +1027,7 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
                 if (gameId != null) {
                     startOnlineGame(gameId)
                 } else {
-                    // 30초 동안 사람 상대가 없으면 AI(어려움)와 대결
+                    // 10초 동안 사람 상대가 없으면 AI(어려움)와 대결
                     startAiGame(AiLevel.HARD, fallback = true)
                 }
             } catch (e: kotlinx.coroutines.CancellationException) {

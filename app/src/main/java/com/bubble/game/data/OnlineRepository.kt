@@ -886,9 +886,9 @@ class OnlineRepository(context: Context) {
          * 랜덤 매칭 중 서버 호출 간격 ("아직 기다리는 중" 신호 + 상대 찾기).
          * 잡히는 건 대기열 문서 실시간 구독으로 바로 알기 때문에 길어도 됨 (서버의 QUEUE_STALE_MS 15초보다 충분히 짧게)
          */
-        private const val MATCH_POLL_MS = 5_000L
+        private const val MATCH_POLL_MS = 3_000L
         /** 이 시간 안에 사람 상대가 없으면 AI(어려움)와 대결 */
-        const val MATCH_TIMEOUT_MS = 30_000L
+        const val MATCH_TIMEOUT_MS = 10_000L
         /** 랭킹 목록에 보여줄 인원 */
         const val LEADERBOARD_SIZE = 100
         /** 친구 대전 점수 (functions/src/friend.ts와 같게) */

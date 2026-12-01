@@ -228,7 +228,7 @@ struct RootView: View {
                 if let id = try await online.findMatch() {
                     openOnline(id, uid: uid, fallback: false)
                 } else {
-                    // 30초 동안 사람 상대가 없으면 AI 어려움 (AI라고 밝힘)
+                    // 10초 동안 사람 상대가 없으면 AI 어려움 (AI라고 밝힘)
                     let id = try await online.startAiGame(.hard)
                     openOnline(id, uid: uid, fallback: true)
                 }

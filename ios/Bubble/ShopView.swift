@@ -426,6 +426,13 @@ struct ShopView: View {
             return tr("✨ 영구 스킨 · 🏆 황금 타이머, 이기면 금가루 폭죽이 팡팡 (승패 영향 없음)", "✨ Permanent skin · 🏆 Golden timer, gold fireworks when you win (no effect on winning)",
                       zh: "✨ 永久皮肤 · 🏆 黄金计时条，获胜时金粉烟花（不影响胜负）", es: "✨ Aspecto permanente · 🏆 Temporizador dorado y fuegos de oro al ganar", fr: "✨ Skin permanent · 🏆 Minuteur doré, feux d’or à la victoire",
                       de: "✨ Dauerhafter Skin · 🏆 Gold-Timer, Goldfeuerwerk beim Sieg", pt: "✨ Skin permanente · 🏆 Timer dourado e fogos de ouro ao vencer", ru: "✨ Навсегда · 🏆 Золотой таймер, золотой салют при победе", ja: "✨ 永久スキン · 🏆 黄金タイマー、勝つと金粉の花火", th: "✨ สกินถาวร · 🏆 นาฬิกาทอง พลุทองเมื่อชนะ (ไม่มีผลต่อการชนะ)", vi: "✨ Skin vĩnh viễn · 🏆 Đồng hồ vàng, pháo hoa vàng khi thắng (không ảnh hưởng thắng thua)", id: "✨ Skin permanen · 🏆 Timer emas, kembang api emas saat menang (tak memengaruhi menang)")
+        case .traitorCat:
+            return tr("✨ 영구 스킨 · 🐱 고양이 왕국을 배신하고 햄스터 독립을 돕는 고양이! 무지개 스카프와 햄스터 배지 (승패 영향 없음)",
+                      "✨ Permanent skin · 🐱 A cat who betrayed the Cat Kingdom to help the hamsters win independence! Rainbow scarf and hamster badge (no effect on winning)",
+                      zh: "✨ 永久皮肤 · 🐱 背叛猫咪王国、帮助仓鼠独立的猫！彩虹围巾和仓鼠徽章（不影响胜负）", es: "✨ Aspecto permanente · 🐱 ¡Un gato que traicionó al Reino Gatuno para ayudar a los hámsteres! (no afecta al resultado)",
+                      fr: "✨ Skin permanent · 🐱 Un chat qui a trahi le Royaume des chats pour aider les hamsters ! (sans effet)", de: "✨ Dauerhafter Skin · 🐱 Eine Katze, die das Katzenreich verraten hat, um den Hamstern zu helfen! (kein Effekt)",
+                      pt: "✨ Skin permanente · 🐱 Um gato que traiu o Reino dos Gatos para ajudar os hamsters! (sem efeito)", ru: "✨ Навсегда · 🐱 Кот, предавший Кошачье королевство ради хомяков! (без эффекта)",
+                      ja: "✨ 永久スキン · 🐱 ネコ王国をうらぎってハムスターの独立を手伝うネコ！にじのスカーフとハムスターバッジ（勝敗に影響なし）")
         case .octopus:
             return tr("💧 분할하면 물보라가 촤악! · 이기면 화면에 물방울 폭죽 · 승패 영향 없음", "💧 A splash of water when you split · water-drop fireworks when you win · no effect on winning",
                       zh: "💧 分裂时水花四溅！· 赢了满屏水滴烟花 · 仅外观", ja: "💧 分割で水しぶきザバッ！· 勝つと水玉の花火 · 見た目だけ", th: "💧 น้ำกระเซ็นเมื่อแยก · พลุหยดน้ำเมื่อชนะ · ไม่มีผลต่อการชนะ", vi: "💧 Té nước khi chia · pháo hoa giọt nước khi thắng · không ảnh hưởng thắng thua", id: "💧 Cipratan air saat belah · kembang api tetes air saat menang · tak memengaruhi menang")
@@ -504,7 +511,7 @@ struct ShopView: View {
 
     /// 스킨 카드 설명: 효과 설명 + 맞은 방울 흔적
     private func skinCardDesc(_ a: Animal, _ p: Profile) -> String {
-        let base: String = [.octopus, .penguin, .panda, .dragon, .rabbit, .knight, .morph, .pinkCat, .blackCat, .snowHamster, .goldHamster].contains(a) ? specialDesc(a, p) : a.lucky ? luckyDesc(p) : tr("✨ 영구 스킨 · 효과 없음", "✨ Permanent skin · no effect", zh: "✨ 永久皮肤 · 无效果", es: "✨ Aspecto permanente · sin efecto",
+        let base: String = [.octopus, .penguin, .panda, .dragon, .rabbit, .knight, .morph, .pinkCat, .blackCat, .snowHamster, .goldHamster, .traitorCat].contains(a) ? specialDesc(a, p) : a.lucky ? luckyDesc(p) : tr("✨ 영구 스킨 · 효과 없음", "✨ Permanent skin · no effect", zh: "✨ 永久皮肤 · 无效果", es: "✨ Aspecto permanente · sin efecto",
                                  fr: "✨ Skin permanent · aucun effet", de: "✨ Dauerhafter Skin · kein Effekt", pt: "✨ Skin permanente · sem efeito",
                                  ru: "✨ Навсегда · без эффекта", ja: "✨ 永久スキン · 効果なし", th: "✨ สกินถาวร · ไม่มีผล", vi: "✨ Skin vĩnh viễn · không có hiệu ứng", id: "✨ Skin permanen · tanpa efek")
         return base + "\n" + markDesc(a)

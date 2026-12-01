@@ -257,6 +257,7 @@ object Music {
         Animal.UNICORN -> R.raw.bgm_unicorn
         Animal.KNIGHT -> R.raw.bgm_knight
         Animal.MORPH -> R.raw.bgm_morph
+        Animal.TRAITOR_CAT -> R.raw.bgm_cat
         Animal.HAMSTER -> R.raw.bgm_hamster
         else -> if (side == Side.CAT) R.raw.bgm_cat else R.raw.bgm_hamster
     }

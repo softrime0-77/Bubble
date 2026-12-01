@@ -44,6 +44,8 @@ public enum Animal: String, CaseIterable, Sendable {
     case blackCat = "BLACK_CAT"
     case snowHamster = "SNOW_HAMSTER"
     case goldHamster = "GOLD_HAMSTER"
+    /// 🐱 배신냥: 고양이 왕국을 배신하고 햄스터 독립을 돕는 고양이 (모습만)
+    case traitorCat = "TRAITOR_CAT"
     /// 💰 복냥이: 한 번 사면 계속. 공격할 때마다 50% 확률로 상점 포인트 +1 (하루 최대 30)
     case luckyCat = "LUCKY_CAT"
     /// 🐙 문어 · 🐧 펭귄: 모습 + 효과만
@@ -70,6 +72,7 @@ public enum Animal: String, CaseIterable, Sendable {
         case .hamster: return 0
         case .pinkCat, .blackCat, .snowHamster: return 300
         case .goldHamster: return 500
+        case .traitorCat: return 200
         case .luckyCat: return 1000
         case .octopus, .penguin: return 400
         case .panda: return 500
@@ -85,11 +88,11 @@ public enum Animal: String, CaseIterable, Sendable {
         case .sheep: return 12
         case .dog: return 15
         case .giraffe: return 8
-        case .hamster, .pinkCat, .blackCat, .snowHamster, .goldHamster, .luckyCat, .octopus, .penguin, .panda, .dragon, .rabbit, .knight, .morph, .unicorn: return Shop.defaultTurnSec
+        case .hamster, .pinkCat, .blackCat, .snowHamster, .goldHamster, .traitorCat, .luckyCat, .octopus, .penguin, .panda, .dragon, .rabbit, .knight, .morph, .unicorn: return Shop.defaultTurnSec
         }
     }
     /// 유료 스킨 (한 번 사면 계속, 모습만)
-    public var cosmetic: Bool { [.pinkCat, .blackCat, .snowHamster, .goldHamster, .luckyCat, .octopus, .penguin, .panda, .dragon, .rabbit, .knight, .morph].contains(self) }
+    public var cosmetic: Bool { [.pinkCat, .blackCat, .snowHamster, .goldHamster, .traitorCat, .luckyCat, .octopus, .penguin, .panda, .dragon, .rabbit, .knight, .morph].contains(self) }
     /// 계급 캐릭터 (팔지 않음): 🦄 유니콘은 다이아(10001점) 이상이면 무료로 장착
     public var rankOnly: Bool { self == .unicorn }
     public var rankMin: Int { self == .unicorn ? 10_001 : 0 }
@@ -98,7 +101,7 @@ public enum Animal: String, CaseIterable, Sendable {
     /// 소모품 동물 (랜덤 매칭 1판에 1개)
     public var consumable: Bool { !free && !cosmetic && !rankOnly }
     /// 그릴 때 고양이 모양인지 (상점 미리보기용). 세계관상 내 캐릭터는 모두 햄스터
-    public var looksLikeCat: Bool { false }
+    public var looksLikeCat: Bool { self == .traitorCat }
     /// 🐧 판매 중단 (상점·캐릭터 목록에서 숨김, 서버도 안 팖)
     public var retired: Bool { self == .penguin }
     /// 무료 캐릭터 (사지 않고 바로 장착, 효과 없음)

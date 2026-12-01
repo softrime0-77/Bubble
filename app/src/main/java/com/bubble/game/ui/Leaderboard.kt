@@ -74,7 +74,7 @@ data class RankedPlayer(
     val score: Int,
     val wins: Int?,
     val losses: Int?,
-    /** 지금 보이는 캐릭터 (null이면 기본 고양이) */
+    /** 지금 보이는 캐릭터 (null이면 기본 햄스터) */
     val look: Animal?,
     /** 🌈 땅을 사서 독립한 햄스터 */
     val land: Boolean = false,
@@ -600,7 +600,7 @@ private fun CardBody(p: RankedPlayer, me: Boolean, fx: FxCard, modifier: Modifie
             )
             Spacer(Modifier.height(2.dp))
             Text(
-                "🐾 " + (p.look?.label ?: if (me) tr("기본 햄스터", "Basic Hamster", zh = "基础仓鼠", es = "Hámster básico", fr = "Hamster de base", de = "Standardhamster", pt = "Hamster básico", ru = "Обычный хомяк", ja = "ふつうのハムスター", th = "แฮมสเตอร์พื้นฐาน", vi = "Hamster cơ bản", id = "Hamster dasar") else tr("기본 고양이", "Basic Cat", zh = "基础猫咪", es = "Gato básico", fr = "Chat de base", de = "Standardkatze", pt = "Gato básico", ru = "Обычный котик", ja = "ふつうのネコ", th = "แมวพื้นฐาน", vi = "Mèo cơ bản", id = "Kucing dasar")),
+                "🐾 " + (p.look?.label ?: tr("기본 햄스터", "Basic Hamster", zh = "基础仓鼠", es = "Hámster básico", fr = "Hamster de base", de = "Standardhamster", pt = "Hamster básico", ru = "Обычный хомяк", ja = "ふつうのハムスター", th = "แฮมสเตอร์พื้นฐาน", vi = "Hamster cơ bản", id = "Hamster dasar")),
                 fontSize = 13.sp, color = Ui.text.copy(alpha = 0.7f),
             )
             // 🌈 독립했는지 (땅을 샀으면 칭호, 아니면 아직 고양이 왕국)
@@ -715,8 +715,8 @@ private fun CardCritter(p: RankedPlayer, me: Boolean, fx: FxCard) {
                 }
             }
         }
-        // 나는 늘 햄스터, 다른 사람은 고양이 (대전 화면과 같은 규칙)
-        Critter(if (me) Side.HAMSTER else Side.CAT, Modifier.size(sz).offset(y = (fx.bob * 4).dp), skin = p.look, happy = true)
+        // 랭킹에서는 장착한 게 없으면 모두 기본 햄스터 (대전 중 고양이/햄스터 보기와 상관없이)
+        Critter(Side.HAMSTER, Modifier.size(sz).offset(y = (fx.bob * 4).dp), skin = p.look ?: Animal.HAMSTER, happy = true)
         if (first) {
             Text("👑", fontSize = 40.sp, modifier = Modifier.align(Alignment.TopCenter).offset(y = (-6 + fx.bob * 3).dp).rotate(fx.bob * 8f))
         }

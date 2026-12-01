@@ -125,6 +125,8 @@ export const COSMETIC_SKINS: Record<string, number> = {
   BLACK_CAT: 300,
   SNOW_HAMSTER: 300,
   GOLD_HAMSTER: 500,
+  // 🐱 배신냥: 고양이 왕국을 배신하고 햄스터 편이 된 고양이 (모습만)
+  TRAITOR_CAT: 200,
   // 💰 복냥이: 한 번 사면 계속. 공격할 때마다 50% 확률로 상점 포인트 +1 (하루 최대 30)
   LUCKY_CAT: 1000,
   // 💧 물햄스터(예전 문어): 모습 + 분할/공격 효과만. 🐧 펭귄은 판매 중단

@@ -191,17 +191,18 @@ firebase deploy --only functions,firestore:rules,firestore:indexes
   앱을 이 링크로 열거나 Play 스토어 링크로 설치하면(Install Referrer) 로그인 후 코드가 **자동으로 입력**됩니다.
 - 코드 입력은 계정당 1번, 자기 코드 불가, 초대 보상은 1인당 최대 100명까지 (서버 `redeemReferral`).
 
-## 인앱 결제 (500점 ₩500 · 1000점 ₩1000 · 2000점 ₩2000)
+## 인앱 결제 (1000점 ₩1,000 · 2000점 ₩2,000 · 3000점 ₩3,000 · 5000점 ₩5,000 · 광고 제거 ₩4,900)
 
 상점 맨 위 **포인트 충전**. 결제로 받은 포인트는 **💰 상점 포인트**(`coins`)로 따로 쌓여 **상점 전용**입니다 — 계급·랭킹 점수(`score`)에는 들어가지 않습니다.
 상점에서 살 때는 상점 포인트를 먼저 쓰고, 모자라면 점수에서 나머지를 씁니다.
- Google Play 결제 → 서버(`verifyPurchase`)가 Google Play Developer API로 영수증을 확인한 뒤에만 점수 지급, 같은 영수증은 한 번만 인정.
+Google Play 결제 → 서버(`verifyPurchase`)가 Google Play Developer API로, App Store 결제 → 서버(`verifyApplePurchase`)가 Apple 서명으로 영수증을 확인한 뒤에만 상점 포인트 지급, 같은 영수증은 한 번만 인정.
+상품 ID는 안드로이드(`BillingManager.kt`)·아이폰(`Store.swift`)·서버(`functions/src/index.ts`의 `PRODUCTS`)가 모두 같습니다.
 
 설정 (한 번만):
 1. Play Console → **수익 창출 설정**에서 판매자(결제) 프로필을 만듭니다.
 2. 결제 라이브러리가 들어간 AAB(v1.10.0 이상)를 테스트 트랙에 올립니다.
 3. Play Console → **수익 창출 → 제품 → 인앱 상품 → 상품 만들기**
-   - 상품 4개를 만듭니다 (ID는 정확히 이 이름). `points_500`은 판매 중단 (Play Console에서 **비활성화**, 서버는 예전 영수증용으로 남겨 둠):
+   - 포인트 상품 4개 + 광고 제거 1개를 만듭니다 (ID는 정확히 이 이름). `points_500`은 판매 중단 (Play Console에서 **비활성화**, 서버는 예전 영수증용으로 남겨 둠):
      | 상품 ID | 이름 예시 | 한국 | 미국 (다른 나라 기준) |
      |---|---|---|---|
      | `points_1000` | 포인트 1000 | ₩1,000 | $0.99 |
@@ -276,7 +277,7 @@ Firebase 설정은 저장소 Secrets의 `GOOGLE_SERVICE_INFO_PLIST`에서 CI가 
 1. **Apple 로그인 켜기**
    - [Apple Developer](https://developer.apple.com/account/resources/identifiers/list) → Identifiers → **+** → App IDs → 번들 ID `com.softrime.bubble` (Explicit) → **Sign In with Apple** 체크
    - Firebase 콘솔 → Authentication → 로그인 방법 → **Apple** 사용 설정 (아이폰 앱만 쓰면 서비스 ID·키 입력 없이 저장해도 됨)
-2. **결제 상품 만들기**: App Store Connect → 앱 → 인앱 구입 → **소모품** 4개 (ID는 정확히 이 이름). `points_500`은 판매 중단 (**판매 가능 여부** 끄기)
+2. **결제 상품 만들기**: App Store Connect → 앱 → 인앱 구입 → **소모품** 4개 + **비소모품** 1개 (ID는 정확히 이 이름). `points_500`은 판매 중단 (**판매 가능 여부** 끄기)
    | 상품 ID | 포인트 | 기준 가격 (미국) | 한국 |
    |---|---|---|---|
    | `points_1000` | 1000 | $0.99 | ₩1,000 근처 단계 |
@@ -285,6 +286,8 @@ Firebase 설정은 저장소 Secrets의 `GOOGLE_SERVICE_INFO_PLIST`에서 CI가 
    | `points_5000` | 5000 | $4.99 | ₩5,000 근처 단계 |
    | `remove_ads` | 광고 제거 | ₩4,900 단계 · **비소모품**으로 만듦 (상점에 "구매 복원" 버튼 있음) |
    서버(`verifyApplePurchase`)는 Apple 서명을 직접 확인하므로 별도 API 키가 필요 없습니다. 테스트는 App Store Connect의 **샌드박스 테스터** 계정으로 합니다.
+   - **처음 만든 상품은 앱 버전과 함께 심사**받아야 합니다 (버전 페이지 → "앱 내 구입 및 구독"에 추가). 이미 **승인됨**인 상품은 다음 버전 제출 때 다시 넣을 필요 없음. 지금 5개 모두 1.0 때 승인됨.
+   - 수수료: [App Store Small Business Program](https://developer.apple.com/app-store/small-business-program/)을 신청해야 30% → 15% (승인 전 매출은 30%)
 3. **광고**: AdMob에 iOS 앱을 추가하고, 전면 광고·보상형 전면 광고 단위를 만든 뒤
    - `ios/project.yml`의 `GADApplicationIdentifier`, `BubbleInterstitialId`, `BubbleRewardedId`에 실제 ID가 들어가 있음 (앱 ca-app-pub-4615819907336992~5224683070)
    - 보상형 광고 단위의 **서버 측 확인** URL에 안드로이드와 같은 `admobSsv` 주소를 넣고, 단위 번호(`/` 뒤 숫자)를 `functions/src/index.ts`의 `REWARDED_AD_UNITS`에 추가

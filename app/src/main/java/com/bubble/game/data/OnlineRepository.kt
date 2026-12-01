@@ -324,7 +324,7 @@ class OnlineRepository(context: Context) {
     fun signOut() = auth.signOut()
 
     /**
-     * 첫 로그인이면 서버가 프로필을 만듭니다 (보통 1000점 · 탈퇴 후 재가입 0점 · 관리자 5000점).
+     * 첫 로그인이면 서버가 프로필을 만듭니다 (보통 1000점 · 탈퇴 후 재가입 0점 · 관리자 1000점).
      * 새로 만들었으면 종류("new" / "returning" / "admin")와 시작 점수, 이미 있으면 null.
      */
     suspend fun ensureProfile(country: String?): Pair<String, Int>? {

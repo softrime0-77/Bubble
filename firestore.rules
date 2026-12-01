@@ -12,7 +12,7 @@ service cloud.firestore {
     // 점수·전적은 서버(Cloud Functions)만 바꿀 수 있음.
     match /users/{uid} {
       allow read: if signedInWithGoogle();
-      // 프로필 생성은 서버(ensureProfile)만: 시작 점수(1000 / 재가입 0 / 관리자 5000)를 서버가 정함
+      // 프로필 생성은 서버(ensureProfile)만: 시작 점수(1000 / 재가입 0 / 관리자 1000)를 서버가 정함
       allow create: if false;
       // 닉네임도 서버(rename)만 바꿈: 첫 변경 무료, 그다음은 변경권 필요
       allow update: if false;

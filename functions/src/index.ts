@@ -1313,9 +1313,9 @@ export const verifyApplePurchase = onCall(async (req) => {
 
 // ======================= 가입 / 관리자 / 동시 접속 =======================
 
-/** 관리자 계정 (가입 시 5000점, 동시 접속자 수 보기) */
+/** 관리자 계정 (가입 시 일반 회원과 같은 1000점, 동시 접속자 수 보기) */
 const ADMIN_EMAILS = ["softrime0@gmail.com"];
-const ADMIN_START_SCORE = 5000;
+const ADMIN_START_SCORE = START_SCORE;
 /** 탈퇴했다가 같은 구글 계정으로 다시 가입하면 시작 점수 */
 const RETURNING_START_SCORE = 0;
 /** 이 시간 안에 신호를 보낸 사용자를 "접속 중"으로 셈 */
@@ -1392,7 +1392,7 @@ export const adminSetPoints = onCall(async (req) => {
 
 /**
  * 첫 로그인 때 프로필 만들기 (서버만 만들 수 있음).
- * 시작 점수: 보통 1000점 · 탈퇴 후 재가입 0점 · 관리자 5000점.
+ * 시작 점수: 보통 1000점 · 탈퇴 후 재가입 0점 · 관리자 1000점.
  * 돌려주는 kind로 앱이 가입 환영 팝업을 띄웁니다 (이미 있으면 null).
  */
 export const ensureProfile = onCall(async (req) => {
@@ -1411,7 +1411,7 @@ export const ensureProfile = onCall(async (req) => {
     const snap = await tx.get(ref);
     if (snap.exists) {
       if (country && snap.get("country") !== country) tx.update(ref, { country });
-      // 관리자는 처음 한 번 5000점까지 채워줌
+      // 관리자는 처음 한 번 시작 점수(1000)까지 채워줌
       if (admin && !snap.get("adminSeeded")) {
         const score = (snap.get("score") as number | undefined) ?? START_SCORE;
         tx.update(ref, { admin: true, adminSeeded: true, score: Math.max(score, ADMIN_START_SCORE) });

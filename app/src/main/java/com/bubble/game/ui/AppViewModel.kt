@@ -1091,16 +1091,16 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
         if (a == Animal.MORPH) {
             return if (mine) tr("🎭 변신… 실패! 이번 판은 그대로예요", "🎭 Transform… fail! Staying as is this time",
                 zh = "🎭 变身……失败！这局保持原样", es = "🎭 Transformación… ¡fallida!", fr = "🎭 Transformation… ratée !",
-                de = "🎭 Verwandlung… misslungen!", pt = "🎭 Transformação… falhou!", ru = "🎭 Превращение… не вышло!", ja = "🎭 へんしん…失敗！今回はそのまま")
+                de = "🎭 Verwandlung… misslungen!", pt = "🎭 Transformação… falhou!", ru = "🎭 Превращение… не вышло!", ja = "🎭 へんしん…失敗！今回はそのまま", th = "🎭 แปลงร่าง… ไม่สำเร็จ! ตานี้เป็นแบบเดิม", vi = "🎭 Biến hình… thất bại! Trận này giữ nguyên", id = "🎭 Berubah… gagal! Kali ini tetap seperti semula")
             else tr("🎭 상대 변신… 실패!", "🎭 Rival's transform… failed!", zh = "🎭 对手变身……失败！", es = "🎭 ¡El rival no logró transformarse!",
-                fr = "🎭 L’adversaire a raté sa transformation !", de = "🎭 Gegner-Verwandlung misslungen!", pt = "🎭 O rival falhou na transformação!", ru = "🎭 Соперник не превратился!", ja = "🎭 相手のへんしん…失敗！")
+                fr = "🎭 L’adversaire a raté sa transformation !", de = "🎭 Gegner-Verwandlung misslungen!", pt = "🎭 O rival falhou na transformação!", ru = "🎭 Соперник не превратился!", ja = "🎭 相手のへんしん…失敗！", th = "🎭 คู่แข่งแปลงร่าง… ไม่สำเร็จ!", vi = "🎭 Đối thủ biến hình… thất bại!", id = "🎭 Lawan berubah… gagal!")
         }
         return if (mine) tr("🎭 펑! ${a.label} 변신! 이제부터 효과도 그대로", "🎭 Poof! You became ${a.label} — its effect is on!",
             zh = "🎭 砰！变身为${a.label}！效果开启", es = "🎭 ¡Puf! Ahora eres ${a.label}, con su efecto", fr = "🎭 Pouf ! Tu deviens ${a.label}, avec son effet",
-            de = "🎭 Puff! Du bist jetzt ${a.label} – mit Effekt", pt = "🎭 Puf! Você virou ${a.label}, com o efeito", ru = "🎭 Пуф! Теперь вы ${a.label} — с эффектом", ja = "🎭 ポン！${a.label}にへんしん！効果もそのまま")
+            de = "🎭 Puff! Du bist jetzt ${a.label} – mit Effekt", pt = "🎭 Puf! Você virou ${a.label}, com o efeito", ru = "🎭 Пуф! Теперь вы ${a.label} — с эффектом", ja = "🎭 ポン！${a.label}にへんしん！効果もそのまま", th = "🎭 ปุ๊บ! คุณกลายเป็น ${a.label} — ได้พลังด้วย!", vi = "🎭 Bùm! Bạn biến thành ${a.label} — hiệu ứng đã bật!", id = "🎭 Puf! Kamu jadi ${a.label} — efeknya aktif!")
         else tr("🎭 펑! 상대 변신 → ${a.label}", "🎭 Poof! Your rival became ${a.label}",
             zh = "🎭 砰！对手变成了${a.label}", es = "🎭 ¡Puf! Tu rival ahora es ${a.label}", fr = "🎭 Pouf ! L’adversaire devient ${a.label}",
-            de = "🎭 Puff! Dein Gegner ist jetzt ${a.label}", pt = "🎭 Puf! O rival virou ${a.label}", ru = "🎭 Пуф! Соперник стал: ${a.label}", ja = "🎭 ポン！相手が${a.label}にへんしん")
+            de = "🎭 Puff! Dein Gegner ist jetzt ${a.label}", pt = "🎭 Puf! O rival virou ${a.label}", ru = "🎭 Пуф! Соперник стал: ${a.label}", ja = "🎭 ポン！相手が${a.label}にへんしん", th = "🎭 ปุ๊บ! คู่แข่งกลายเป็น ${a.label}", vi = "🎭 Bùm! Đối thủ biến thành ${a.label}", id = "🎭 Puf! Lawan jadi ${a.label}")
     }
 
     private fun GameUi.merge(og: OnlineGame, side: Side, lastMove: Int): GameUi {

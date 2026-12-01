@@ -1379,6 +1379,11 @@
   "th": "ตาคุณแล้ว! เลือกฟองของคุณ 1 ฟอง",
   "vi": "Lượt bạn! Chọn một bong bóng của bạn"
  },
+ "already used today (recharges tomorrow)": {
+  "id": "sudah dipakai hari ini (terisi lagi besok)",
+  "th": "วันนี้ใช้ไปแล้ว (พรุ่งนี้ชาร์จใหม่)",
+  "vi": "hôm nay đã dùng (mai nạp lại)"
+ },
  "back to lobby": {
   "id": "kembali ke lobi",
   "th": "กลับล็อบบี้",
@@ -1398,6 +1403,11 @@
   "id": "dtk",
   "th": "วิ",
   "vi": "s"
+ },
+ "shield ready today": {
+  "id": "perisai siap hari ini",
+  "th": "โล่พร้อมใช้วันนี้",
+  "vi": "khiên sẵn sàng hôm nay"
  },
  "visit the shop": {
   "id": "kunjungi toko",
@@ -1674,6 +1684,11 @@
   "th": "⚔️ คำท้าแข่ง!",
   "vi": "⚔️ Lời thách đấu!"
  },
+ "⚔️ Hit bubbles get a swift sword slash and sparks (look only)": {
+  "id": "⚔️ Gelembung yang kena ditebas pedang dan berpercik (tampilan saja)",
+  "th": "⚔️ ฟองที่โดนจะถูกฟันฉับพร้อมประกายไฟ (แค่หน้าตา)",
+  "vi": "⚔️ Bong bóng trúng đòn bị chém một nhát và tóe lửa (chỉ ngoại hình)"
+ },
  "⚔️ Match found!": {
   "id": "⚔️ Lawan ditemukan!",
   "th": "⚔️ เจอคู่แข่งแล้ว!",
@@ -1879,6 +1894,11 @@
   "th": "🌾 💰 +{0} ทุกครั้งที่เช็กอิน · 🚩 ธงสายรุ้งเมื่อโจมตี · 🏳️ ฉากเข้าแข่ง",
   "vi": "🌾 💰 +{0} mỗi lần điểm danh · 🚩 cờ cầu vồng khi tấn công · 🏳️ màn ra sân"
  },
+ "🍃 Leaves flutter onto hit bubbles, then poof! (look only)": {
+  "id": "🍃 Daun beterbangan menempel di gelembung yang kena, lalu puf! (tampilan saja)",
+  "th": "🍃 ใบไม้ปลิวมาติดฟองที่โดน แล้วปุ๊บ! (แค่หน้าตา)",
+  "vi": "🍃 Lá bay dính lên bong bóng trúng đòn rồi bùm! (chỉ ngoại hình)"
+ },
  "🎀 {0} in a row": {
   "id": "🎀 {0} beruntun",
   "th": "🎀 ชนะรวด {0}",
@@ -2033,6 +2053,41 @@
   "id": "🎖 Pangkat naik seiring skor. Pangkat tinggi dapat bonus poin tiap menang!",
   "th": "🎖 ระดับจะขึ้นตามคะแนน ระดับสูงได้แต้มโบนัสทุกครั้งที่ชนะ!",
   "vi": "🎖 Hạng tăng theo điểm. Hạng cao được thưởng điểm mỗi trận thắng!"
+ },
+ "🎭 A random transformation every match!\n· At the start, poof! into one of the characters you own (or stays as itself)\n· That character's match effect works too (Lucky 💰 · Fire 💰 · streak ribbons · knight shield · 💎 Unicorn)\n· 📜 The check-in bonus still needs the Check-in Hamster equipped\n· The more characters you own, the more fun · permanent": {
+  "id": "🎭 Berubah acak tiap laga!\n· Saat mulai, puf! jadi salah satu karakter milikmu (atau tetap seperti semula)\n· Efek laga karakter itu ikut berlaku (Hoki 💰 · Api 💰 · pita beruntun · perisai ksatria · 💎 Unicorn)\n· 📜 Bonus absen tetap perlu memakai Hamster Absen\n· Makin banyak karakter, makin seru · permanen",
+  "th": "🎭 แปลงร่างสุ่มทุกแมตช์!\n· เริ่มแข่งแล้วปุ๊บ! กลายเป็นตัวละครที่คุณมี (หรืออาจเป็นตัวเดิม)\n· ได้พลังของตัวละครนั้นด้วย (นำโชค 💰 · ไฟ 💰 · ริบบิ้นชนะรวด · โล่อัศวิน · 💎 ยูนิคอร์น)\n· 📜 โบนัสเช็กอินยังต้องใส่แฮมสเตอร์เช็กอิน\n· ยิ่งมีตัวละครมาก ยิ่งสนุก · ถาวร",
+  "vi": "🎭 Biến hình ngẫu nhiên mỗi trận!\n· Đầu trận, bùm! thành một nhân vật bạn có (hoặc giữ nguyên)\n· Hiệu ứng trận của nhân vật đó cũng có (May mắn 💰 · Lửa 💰 · ruy băng chuỗi thắng · khiên hiệp sĩ · 💎 Kỳ lân)\n· 📜 Thưởng điểm danh vẫn cần trang bị Hamster điểm danh\n· Càng nhiều nhân vật càng vui · vĩnh viễn"
+ },
+ "🎭 Make your first move and — poof! What will you become?": {
+  "id": "🎭 Jalan pertama dan — puf! Kamu akan jadi apa?",
+  "th": "🎭 เดินตาแรกแล้ว — ปุ๊บ! จะกลายเป็นอะไรนะ?",
+  "vi": "🎭 Đi nước đầu tiên và — bùm! Bạn sẽ biến thành gì?"
+ },
+ "🎭 Poof! You became {0} — its effect is on!": {
+  "id": "🎭 Puf! Kamu jadi {0} — efeknya aktif!",
+  "th": "🎭 ปุ๊บ! คุณกลายเป็น {0} — ได้พลังด้วย!",
+  "vi": "🎭 Bùm! Bạn biến thành {0} — hiệu ứng đã bật!"
+ },
+ "🎭 Poof! Your rival became {0}": {
+  "id": "🎭 Puf! Lawan jadi {0}",
+  "th": "🎭 ปุ๊บ! คู่แข่งกลายเป็น {0}",
+  "vi": "🎭 Bùm! Đối thủ biến thành {0}"
+ },
+ "🎭 Rival's transform… failed!": {
+  "id": "🎭 Lawan berubah… gagal!",
+  "th": "🎭 คู่แข่งแปลงร่าง… ไม่สำเร็จ!",
+  "vi": "🎭 Đối thủ biến hình… thất bại!"
+ },
+ "🎭 Transform… fail! Staying as is this time": {
+  "id": "🎭 Berubah… gagal! Kali ini tetap seperti semula",
+  "th": "🎭 แปลงร่าง… ไม่สำเร็จ! ตานี้เป็นแบบเดิม",
+  "vi": "🎭 Biến hình… thất bại! Trận này giữ nguyên"
+ },
+ "🎭 Your rival is a Morph Hamster! What will it become after its first move?": {
+  "id": "🎭 Lawan adalah Hamster Berubah! Jadi apa setelah jalan pertama?",
+  "th": "🎭 คู่แข่งเป็นแฮมสเตอร์แปลงร่าง! เดินตาแรกแล้วจะกลายเป็นอะไร?",
+  "vi": "🎭 Đối thủ là Hamster biến hình! Sau nước đầu sẽ thành gì?"
  },
  "🎮 Play the tutorial": {
   "id": "🎮 Main tutorial",
@@ -2708,6 +2763,21 @@
   "id": "🛠 {0} diperbarui (skor {1} · 💰 {2} · 💖 {3})",
   "th": "🛠 อัปเดต {0} แล้ว (คะแนน {1} · 💰 {2} · 💖 {3})",
   "vi": "🛠 Đã cập nhật {0} (điểm {1} · 💰 {2} · 💖 {3})"
+ },
+ "🛡️ Knight's shield!\n· Your first loss of the day costs no points (once a day)\n· Random & scored friend matches · {0}\n· No effect on winning · permanent": {
+  "id": "🛡️ Perisai ksatria!\n· Kalah pertama tiap hari tanpa kehilangan poin (sekali sehari)\n· Laga acak & tanding teman berpoin · {0}\n· Tidak memengaruhi menang · permanen",
+  "th": "🛡️ โล่อัศวิน!\n· แพ้ครั้งแรกของวันไม่เสียแต้ม (วันละครั้ง)\n· จับคู่สุ่มและแข่งเพื่อนแบบนับแต้ม · {0}\n· ไม่มีผลต่อการชนะ · ถาวร",
+  "vi": "🛡️ Khiên hiệp sĩ!\n· Thua lần đầu trong ngày không mất điểm (mỗi ngày một lần)\n· Trận ngẫu nhiên & đấu bạn bè tính điểm · {0}\n· Không ảnh hưởng thắng thua · vĩnh viễn"
+ },
+ "🛡️ Knight's shield! First loss today — no points lost": {
+  "id": "🛡️ Perisai ksatria! Kalah pertama hari ini — poin aman",
+  "th": "🛡️ โล่อัศวิน! แพ้ครั้งแรกของวันนี้ — ไม่เสียแต้ม",
+  "vi": "🛡️ Khiên hiệp sĩ! Thua lần đầu hôm nay — không mất điểm"
+ },
+ "🛡️ Knight's shield: today's first loss costs no points": {
+  "id": "🛡️ Perisai ksatria: kalah pertama hari ini tanpa kehilangan poin",
+  "th": "🛡️ โล่อัศวิน: แพ้ครั้งแรกของวันนี้ไม่เสียแต้ม",
+  "vi": "🛡️ Khiên hiệp sĩ: thua lần đầu hôm nay không mất điểm"
  },
  "🟢 Challenge online players to a 1:1 · Win +{0} · Lose -{1} ({2} scored games per person per day)": {
   "id": "🟢 Tantang pemain online 1:1 · Menang +{0} · Kalah -{1} ({2} laga berpoin per orang per hari)",

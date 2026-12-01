@@ -474,9 +474,9 @@ struct ShopView: View {
             let used = p.knightDay == OnlineService.today()
             let st: String = used
                 ? tr("오늘은 이미 막았어요 (내일 다시 충전)", "already used today (recharges tomorrow)", zh: "今天已使用（明天恢复）", es: "ya usado hoy",
-                     fr: "déjà utilisé aujourd’hui", de: "heute schon benutzt", pt: "já usado hoje", ru: "сегодня уже использован", ja: "今日はもう使用済み")
+                     fr: "déjà utilisé aujourd’hui", de: "heute schon benutzt", pt: "já usado hoje", ru: "сегодня уже использован", ja: "今日はもう使用済み", th: "วันนี้ใช้ไปแล้ว (พรุ่งนี้ชาร์จใหม่)", vi: "hôm nay đã dùng (mai nạp lại)", id: "sudah dipakai hari ini (terisi lagi besok)")
                 : tr("오늘 방패 준비 완료", "shield ready today", zh: "今天的盾已就绪", es: "listo hoy",
-                     fr: "prêt aujourd’hui", de: "heute bereit", pt: "pronto hoje", ru: "сегодня готов", ja: "今日の盾は準備OK")
+                     fr: "prêt aujourd’hui", de: "heute bereit", pt: "pronto hoje", ru: "сегодня готов", ja: "今日の盾は準備OK", th: "โล่พร้อมใช้วันนี้", vi: "khiên sẵn sàng hôm nay", id: "perisai siap hari ini")
             return tr("🛡️ 기사의 방패!\n· 하루 첫 패배는 점수가 안 깎여요 (하루 1번)\n· 랜덤 매칭·점수 걸린 친구 대전 · \(st)\n· 이기는 데는 영향 없음 · 영구",
                       "🛡️ Knight's shield!\n· Your first loss of the day costs no points (once a day)\n· Random & scored friend matches · \(st)\n· No effect on winning · permanent",
                       zh: "🛡️ 骑士之盾！\n· 每天第一次输掉不扣分（每天 1 次）\n· 随机匹配、计分好友对战 · \(st)\n· 不影响胜负 · 永久",
@@ -485,7 +485,7 @@ struct ShopView: View {
                       de: "🛡️ Ritterschild!\n· Deine erste Niederlage am Tag kostet keine Punkte (1×/Tag)\n· Zufalls- und gewertete Freundesspiele · \(st)\n· Dauerhaft",
                       pt: "🛡️ Escudo do cavaleiro!\n· Sua primeira derrota do dia não tira pontos (1 por dia)\n· Partidas aleatórias e com amigos valendo pontos · \(st)\n· Permanente",
                       ru: "🛡️ Щит рыцаря!\n· Первое поражение за день без потери очков (1 раз в день)\n· Случайные и рейтинговые матчи с друзьями · \(st)\n· Навсегда",
-                      ja: "🛡️ 騎士の盾！\n· その日最初の負けは点数が減らない（1日1回）\n· ランダムマッチ・点数ありのフレンド戦 · \(st)\n· 勝敗には影響なし · 永久")
+                      ja: "🛡️ 騎士の盾！\n· その日最初の負けは点数が減らない（1日1回）\n· ランダムマッチ・点数ありのフレンド戦 · \(st)\n· 勝敗には影響なし · 永久", th: "🛡️ โล่อัศวิน!\n· แพ้ครั้งแรกของวันไม่เสียแต้ม (วันละครั้ง)\n· จับคู่สุ่มและแข่งเพื่อนแบบนับแต้ม · \(st)\n· ไม่มีผลต่อการชนะ · ถาวร", vi: "🛡️ Khiên hiệp sĩ!\n· Thua lần đầu trong ngày không mất điểm (mỗi ngày một lần)\n· Trận ngẫu nhiên & đấu bạn bè tính điểm · \(st)\n· Không ảnh hưởng thắng thua · vĩnh viễn", id: "🛡️ Perisai ksatria!\n· Kalah pertama tiap hari tanpa kehilangan poin (sekali sehari)\n· Laga acak & tanding teman berpoin · \(st)\n· Tidak memengaruhi menang · permanen")
         case .morph:
             return tr("🎭 판마다 랜덤 변신!\n· 대전이 시작되면 가진 캐릭터 중 하나로 펑! (변신 햄스터 그대로일 수도)\n· 변신한 캐릭터의 대전 효과도 그대로 (복햄이 💰 · 불꽃 💰 · 연승 리본 · 기사 방패 · 💎 유니콘)\n· 📜 출석 보너스는 출석 햄스터를 장착해야 받아요\n· 캐릭터를 많이 가질수록 더 재밌어요 · 영구",
                       "🎭 A random transformation every match!\n· At the start, poof! into one of the characters you own (or stays as itself)\n· That character's match effect works too (Lucky 💰 · Fire 💰 · streak ribbons · knight shield · 💎 Unicorn)\n· 📜 The check-in bonus still needs the Check-in Hamster equipped\n· The more characters you own, the more fun · permanent",
@@ -495,7 +495,7 @@ struct ShopView: View {
                       de: "🎭 Zufällige Verwandlung in jedem Spiel!\n· Zu Beginn: puff! wird er zu einem deiner Charaktere\n· Dessen Spieleffekt gilt auch\n· 📜 Der Check-in-Bonus braucht den Check-in-Hamster\n· Dauerhaft",
                       pt: "🎭 Transformação aleatória a cada partida!\n· No início, puf! vira um dos seus personagens\n· O efeito desse personagem também vale\n· 📜 O bônus de presença exige o Hamster da presença\n· Permanente",
                       ru: "🎭 Случайное превращение в каждом матче!\n· В начале — пуф! — превращается в одного из ваших персонажей\n· Эффект этого персонажа тоже работает\n· 📜 Бонус за вход — только с Хомяком-отметкой\n· Навсегда",
-                      ja: "🎭 毎試合ランダムにへんしん！\n· 対戦が始まると持っているキャラのどれかにポン！（そのままのことも）\n· へんしんしたキャラの対戦効果もそのまま\n· 📜 出席ボーナスは出席ハムスターを装備したときだけ\n· キャラが多いほど楽しい · 永久")
+                      ja: "🎭 毎試合ランダムにへんしん！\n· 対戦が始まると持っているキャラのどれかにポン！（そのままのことも）\n· へんしんしたキャラの対戦効果もそのまま\n· 📜 出席ボーナスは出席ハムスターを装備したときだけ\n· キャラが多いほど楽しい · 永久", th: "🎭 แปลงร่างสุ่มทุกแมตช์!\n· เริ่มแข่งแล้วปุ๊บ! กลายเป็นตัวละครที่คุณมี (หรืออาจเป็นตัวเดิม)\n· ได้พลังของตัวละครนั้นด้วย (นำโชค 💰 · ไฟ 💰 · ริบบิ้นชนะรวด · โล่อัศวิน · 💎 ยูนิคอร์น)\n· 📜 โบนัสเช็กอินยังต้องใส่แฮมสเตอร์เช็กอิน\n· ยิ่งมีตัวละครมาก ยิ่งสนุก · ถาวร", vi: "🎭 Biến hình ngẫu nhiên mỗi trận!\n· Đầu trận, bùm! thành một nhân vật bạn có (hoặc giữ nguyên)\n· Hiệu ứng trận của nhân vật đó cũng có (May mắn 💰 · Lửa 💰 · ruy băng chuỗi thắng · khiên hiệp sĩ · 💎 Kỳ lân)\n· 📜 Thưởng điểm danh vẫn cần trang bị Hamster điểm danh\n· Càng nhiều nhân vật càng vui · vĩnh viễn", id: "🎭 Berubah acak tiap laga!\n· Saat mulai, puf! jadi salah satu karakter milikmu (atau tetap seperti semula)\n· Efek laga karakter itu ikut berlaku (Hoki 💰 · Api 💰 · pita beruntun · perisai ksatria · 💎 Unicorn)\n· 📜 Bonus absen tetap perlu memakai Hamster Absen\n· Makin banyak karakter, makin seru · permanen")
         default:
             return tr("✨ 영구 스킨 · 효과 없음", "✨ Permanent skin · no effect", th: "✨ สกินถาวร · ไม่มีผล", vi: "✨ Skin vĩnh viễn · không có hiệu ứng", id: "✨ Skin permanen · tanpa efek")
         }

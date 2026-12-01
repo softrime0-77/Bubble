@@ -2042,7 +2042,7 @@ private fun ResultOverlay(g: GameUi, refCode: String?, rewardOffer: Int?, onLobb
                                 zh = "🛡️ 骑士之盾！今天第一次输，分数保住了", es = "🛡️ ¡Escudo de caballero! Primera derrota de hoy: sin perder puntos",
                                 fr = "🛡️ Bouclier du chevalier ! 1re défaite du jour : aucun point perdu", de = "🛡️ Ritterschild! Erste Niederlage heute – keine Punkte verloren",
                                 pt = "🛡️ Escudo do cavaleiro! 1ª derrota de hoje: sem perder pontos", ru = "🛡️ Щит рыцаря! Первое поражение сегодня — очки сохранены",
-                                ja = "🛡️ 騎士の盾！今日最初の負けなので点数を守ったよ"),
+                                ja = "🛡️ 騎士の盾！今日最初の負けなので点数を守ったよ", th = "🛡️ โล่อัศวิน! แพ้ครั้งแรกของวันนี้ — ไม่เสียแต้ม", vi = "🛡️ Khiên hiệp sĩ! Thua lần đầu hôm nay — không mất điểm", id = "🛡️ Perisai ksatria! Kalah pertama hari ini — poin aman"),
                             fontSize = 15.sp, fontWeight = FontWeight.Black, color = Color(0xFF4F6FB8), textAlign = TextAlign.Center,
                         )
                     }
@@ -3426,8 +3426,8 @@ private fun markDesc(a: Animal): String = when (a) {
     Animal.PANDA -> tr("💮 공격하면 맞은 방울에 빨간 출석 도장 쾅 (모습만)", "💮 Hit bubbles get a red check-in stamp (look only)", ja = "💮 攻撃した泡に赤い出席スタンプ（見た目だけ）", zh = "💮 被打的泡泡盖上红色签到章（仅外观）", th = "💮 ฟองที่โดนจะถูกประทับตราเช็กอินสีแดง (แค่หน้าตา)", vi = "💮 Bong bóng trúng đòn được đóng dấu điểm danh đỏ (chỉ ngoại hình)", id = "💮 Gelembung yang kena dapat cap absen merah (tampilan saja)")
     Animal.DRAGON -> tr("🔥 공격하면 맞은 방울에 불꽃 화르륵, 연기 모락 (모습만)", "🔥 Hit bubbles catch fire and smoke (look only)", ja = "🔥 攻撃した泡にほのおボウッ（見た目だけ）", zh = "🔥 被打的泡泡着火冒烟（仅外观）", th = "🔥 ฟองที่โดนจะติดไฟและมีควัน (แค่หน้าตา)", vi = "🔥 Bong bóng trúng đòn bốc cháy và bốc khói (chỉ ngoại hình)", id = "🔥 Gelembung yang kena terbakar dan berasap (tampilan saja)")
     Animal.RABBIT -> tr("🚩 공격하면 맞은 방울에 Win 깃발이 콕! (모습만)", "🚩 A \"Win\" flag gets planted on hit bubbles (look only)", ja = "🚩 攻撃した泡に「Win」の旗がグサッ（見た目だけ）", zh = "🚩 被打的泡泡插上 Win 小旗（仅外观）", th = "🚩 ปักธง \"ชนะ\" บนฟองที่โดน (แค่หน้าตา)", vi = "🚩 Cắm cờ \"Thắng\" lên bong bóng trúng đòn (chỉ ngoại hình)", id = "🚩 Bendera \"Menang\" ditancap di gelembung yang kena (tampilan saja)")
-    Animal.KNIGHT -> tr("⚔️ 공격하면 맞은 방울을 칼로 쓱! 베고 불꽃이 번쩍 (모습만)", "⚔️ Hit bubbles get a swift sword slash and sparks (look only)", ja = "⚔️ 攻撃した泡を剣でスパッ！火花がキラリ（見た目だけ）", zh = "⚔️ 被打的泡泡被剑唰地一斩，火花四溅（仅外观）")
-    Animal.MORPH -> tr("🍃 공격하면 맞은 방울에 나뭇잎이 팔랑 붙었다가 펑! (모습만)", "🍃 Leaves flutter onto hit bubbles, then poof! (look only)", ja = "🍃 攻撃した泡に葉っぱがひらり、そしてポン！（見た目だけ）", zh = "🍃 被打的泡泡粘上树叶，然后砰！（仅外观）")
+    Animal.KNIGHT -> tr("⚔️ 공격하면 맞은 방울을 칼로 쓱! 베고 불꽃이 번쩍 (모습만)", "⚔️ Hit bubbles get a swift sword slash and sparks (look only)", ja = "⚔️ 攻撃した泡を剣でスパッ！火花がキラリ（見た目だけ）", zh = "⚔️ 被打的泡泡被剑唰地一斩，火花四溅（仅外观）", th = "⚔️ ฟองที่โดนจะถูกฟันฉับพร้อมประกายไฟ (แค่หน้าตา)", vi = "⚔️ Bong bóng trúng đòn bị chém một nhát và tóe lửa (chỉ ngoại hình)", id = "⚔️ Gelembung yang kena ditebas pedang dan berpercik (tampilan saja)")
+    Animal.MORPH -> tr("🍃 공격하면 맞은 방울에 나뭇잎이 팔랑 붙었다가 펑! (모습만)", "🍃 Leaves flutter onto hit bubbles, then poof! (look only)", ja = "🍃 攻撃した泡に葉っぱがひらり、そしてポン！（見た目だけ）", zh = "🍃 被打的泡泡粘上树叶，然后砰！（仅外观）", th = "🍃 ใบไม้ปลิวมาติดฟองที่โดน แล้วปุ๊บ! (แค่หน้าตา)", vi = "🍃 Lá bay dính lên bong bóng trúng đòn rồi bùm! (chỉ ngoại hình)", id = "🍃 Daun beterbangan menempel di gelembung yang kena, lalu puf! (tampilan saja)")
     Animal.UNICORN -> tr("🌈 공격하면 맞은 방울에 무지개 고리와 별가루 반짝 (모습만)", "🌈 Rainbow rings and stardust swirl on hit bubbles (look only)", ja = "🌈 攻撃した泡に虹の輪と星くず（見た目だけ）", zh = "🌈 被打的泡泡环绕彩虹和星尘（仅外观）", th = "🌈 วงแหวนสายรุ้งและผงดาวหมุนบนฟองที่โดน (แค่หน้าตา)", vi = "🌈 Vòng cầu vồng và bụi sao xoáy trên bong bóng trúng đòn (chỉ ngoại hình)", id = "🌈 Cincin pelangi dan debu bintang berputar di gelembung yang kena (tampilan saja)")
     else -> ""
 }
@@ -3474,7 +3474,7 @@ private fun morphDesc(): String = tr(
     de = "🎭 Zufällige Verwandlung in jedem Spiel!\n· Zu Beginn: puff! wird er zu einem deiner Charaktere\n· Dessen Spieleffekt gilt auch\n· 📜 Der Check-in-Bonus braucht den Check-in-Hamster\n· Dauerhaft",
     pt = "🎭 Transformação aleatória a cada partida!\n· No início, puf! vira um dos seus personagens\n· O efeito desse personagem também vale\n· 📜 O bônus de presença exige o Hamster da presença\n· Permanente",
     ru = "🎭 Случайное превращение в каждом матче!\n· В начале — пуф! — превращается в одного из ваших персонажей\n· Эффект этого персонажа тоже работает\n· 📜 Бонус за вход — только с Хомяком-отметкой\n· Навсегда",
-    ja = "🎭 毎試合ランダムにへんしん！\n· 対戦が始まると持っているキャラのどれかにポン！（そのままのことも）\n· へんしんしたキャラの対戦効果もそのまま\n· 📜 出席ボーナスは出席ハムスターを装備したときだけ\n· キャラが多いほど楽しい · 永久",
+    ja = "🎭 毎試合ランダムにへんしん！\n· 対戦が始まると持っているキャラのどれかにポン！（そのままのことも）\n· へんしんしたキャラの対戦効果もそのまま\n· 📜 出席ボーナスは出席ハムスターを装備したときだけ\n· キャラが多いほど楽しい · 永久", th = "🎭 แปลงร่างสุ่มทุกแมตช์!\n· เริ่มแข่งแล้วปุ๊บ! กลายเป็นตัวละครที่คุณมี (หรืออาจเป็นตัวเดิม)\n· ได้พลังของตัวละครนั้นด้วย (นำโชค 💰 · ไฟ 💰 · ริบบิ้นชนะรวด · โล่อัศวิน · 💎 ยูนิคอร์น)\n· 📜 โบนัสเช็กอินยังต้องใส่แฮมสเตอร์เช็กอิน\n· ยิ่งมีตัวละครมาก ยิ่งสนุก · ถาวร", vi = "🎭 Biến hình ngẫu nhiên mỗi trận!\n· Đầu trận, bùm! thành một nhân vật bạn có (hoặc giữ nguyên)\n· Hiệu ứng trận của nhân vật đó cũng có (May mắn 💰 · Lửa 💰 · ruy băng chuỗi thắng · khiên hiệp sĩ · 💎 Kỳ lân)\n· 📜 Thưởng điểm danh vẫn cần trang bị Hamster điểm danh\n· Càng nhiều nhân vật càng vui · vĩnh viễn", id = "🎭 Berubah acak tiap laga!\n· Saat mulai, puf! jadi salah satu karakter milikmu (atau tetap seperti semula)\n· Efek laga karakter itu ikut berlaku (Hoki 💰 · Api 💰 · pita beruntun · perisai ksatria · 💎 Unicorn)\n· 📜 Bonus absen tetap perlu memakai Hamster Absen\n· Makin banyak karakter, makin seru · permanen",
 )
 
 /** 🐰 연승 토끼 상점 설명: 연승 보상 숫자 + 지금 연승 + 오늘 받은 양 */
@@ -3900,7 +3900,7 @@ private fun VsIntro(g: GameUi, onClose: () -> Unit) {
                 VsNotice(
                     tr("🎭 첫 수를 두면 펑! 무엇으로 변신할까?", "🎭 Make your first move and — poof! What will you become?",
                         zh = "🎭 走完第一步就砰！会变成什么？", es = "🎭 Haz tu primera jugada y ¡puf! ¿En qué te convertirás?", fr = "🎭 Joue ton premier coup et pouf ! Que vas-tu devenir ?",
-                        de = "🎭 Mach deinen ersten Zug – puff! Was wirst du?", pt = "🎭 Faça a primeira jogada e puf! No que vai virar?", ru = "🎭 Сделайте первый ход — пуф! В кого превратитесь?", ja = "🎭 最初の一手でポン！何にへんしんする？"),
+                        de = "🎭 Mach deinen ersten Zug – puff! Was wirst du?", pt = "🎭 Faça a primeira jogada e puf! No que vai virar?", ru = "🎭 Сделайте первый ход — пуф! В кого превратитесь?", ja = "🎭 最初の一手でポン！何にへんしんする？", th = "🎭 เดินตาแรกแล้ว — ปุ๊บ! จะกลายเป็นอะไรนะ?", vi = "🎭 Đi nước đầu tiên và — bùm! Bạn sẽ biến thành gì?", id = "🎭 Jalan pertama dan — puf! Kamu akan jadi apa?"),
                     Color(0xFF6E8B4E),
                 )
             }
@@ -3909,7 +3909,7 @@ private fun VsIntro(g: GameUi, onClose: () -> Unit) {
                 VsNotice(
                     tr("🎭 상대도 변신 햄스터! 무엇으로 변할까?", "🎭 Your rival is a Morph Hamster! What will it become after its first move?",
                         zh = "🎭 对手是变身仓鼠！变成了什么？", es = "🎭 ¡Tu rival es un hámster cambiaformas!", fr = "🎭 L’adversaire est un hamster métamorphe !",
-                        de = "🎭 Dein Gegner ist ein Verwandlungshamster!", pt = "🎭 O rival é um hamster transformista!", ru = "🎭 Соперник — хомяк-оборотень!", ja = "🎭 相手はへんしんハムスター！何になった？"),
+                        de = "🎭 Dein Gegner ist ein Verwandlungshamster!", pt = "🎭 O rival é um hamster transformista!", ru = "🎭 Соперник — хомяк-оборотень!", ja = "🎭 相手はへんしんハムスター！何になった？", th = "🎭 คู่แข่งเป็นแฮมสเตอร์แปลงร่าง! เดินตาแรกแล้วจะกลายเป็นอะไร?", vi = "🎭 Đối thủ là Hamster biến hình! Sau nước đầu sẽ thành gì?", id = "🎭 Lawan adalah Hamster Berubah! Jadi apa setelah jalan pertama?"),
                     Color(0xFF6E8B4E),
                 )
             }
@@ -3920,7 +3920,7 @@ private fun VsIntro(g: GameUi, onClose: () -> Unit) {
                     VsNotice(
                         tr("🛡️ 기사의 방패: 오늘 첫 패배는 점수가 안 깎여요", "🛡️ Knight's shield: today's first loss costs no points",
                             zh = "🛡️ 骑士之盾：今天第一次输不扣分", es = "🛡️ Escudo: tu primera derrota de hoy no resta puntos", fr = "🛡️ Bouclier : ta 1re défaite du jour ne coûte rien",
-                            de = "🛡️ Ritterschild: erste Niederlage heute kostet nichts", pt = "🛡️ Escudo: a 1ª derrota de hoje não tira pontos", ru = "🛡️ Щит: первое поражение сегодня без потерь", ja = "🛡️ 騎士の盾：今日最初の負けは点数が減らない"),
+                            de = "🛡️ Ritterschild: erste Niederlage heute kostet nichts", pt = "🛡️ Escudo: a 1ª derrota de hoje não tira pontos", ru = "🛡️ Щит: первое поражение сегодня без потерь", ja = "🛡️ 騎士の盾：今日最初の負けは点数が減らない", th = "🛡️ โล่อัศวิน: แพ้ครั้งแรกของวันนี้ไม่เสียแต้ม", vi = "🛡️ Khiên hiệp sĩ: thua lần đầu hôm nay không mất điểm", id = "🛡️ Perisai ksatria: kalah pertama hari ini tanpa kehilangan poin"),
                         Color(0xFF6F8FD8),
                     )
                 }

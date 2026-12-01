@@ -634,7 +634,7 @@ struct ResultOverlay: View {
                                 zh: "🛡️ 骑士之盾！今天第一次输，分数保住了", es: "🛡️ ¡Escudo de caballero! Primera derrota de hoy: sin perder puntos",
                                 fr: "🛡️ Bouclier du chevalier ! 1re défaite du jour : aucun point perdu", de: "🛡️ Ritterschild! Erste Niederlage heute – keine Punkte verloren",
                                 pt: "🛡️ Escudo do cavaleiro! 1ª derrota de hoje: sem perder pontos", ru: "🛡️ Щит рыцаря! Первое поражение сегодня — очки сохранены",
-                                ja: "🛡️ 騎士の盾！今日最初の負けなので点数を守ったよ"))
+                                ja: "🛡️ 騎士の盾！今日最初の負けなので点数を守ったよ", th: "🛡️ โล่อัศวิน! แพ้ครั้งแรกของวันนี้ — ไม่เสียแต้ม", vi: "🛡️ Khiên hiệp sĩ! Thua lần đầu hôm nay — không mất điểm", id: "🛡️ Perisai ksatria! Kalah pertama hari ini — poin aman"))
                             .font(.system(size: 15, weight: .black)).multilineTextAlignment(.center).foregroundColor(Color(hex: 0x4F6FB8))
                     }
                     if won && rabbitStreak > 0 { rabbitResult }

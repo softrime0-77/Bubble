@@ -231,7 +231,7 @@
 
 <script>
   // App Store 앱 ID (App Store Connect → 앱 정보 → Apple ID, 숫자). 비어 있으면 버튼이 '곧 출시'로 흐리게 보임
-  const APP_STORE_ID = '';
+  const APP_STORE_ID = '6837598177';
   document.querySelectorAll('.btn.apple').forEach(a => {
     if (APP_STORE_ID) a.href = 'https://apps.apple.com/app/id' + APP_STORE_ID;
     else { a.classList.add('soon'); a.lastChild.textContent = 'App Store · 곧 출시'; a.removeAttribute('href'); }

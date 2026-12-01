@@ -37,6 +37,72 @@ struct BubbleBackground<Content: View>: View {
     }
 }
 
+// MARK: - 🚀 스크롤 성능: 장식 애니메이션 멈추기 · 속도 제한
+
+private struct FxPausedKey: EnvironmentKey { static let defaultValue = false }
+
+extension EnvironmentValues {
+    /// true면 장식 애니메이션([FxTimeline])이 멈춤 (스크롤하는 동안)
+    var fxPaused: Bool {
+        get { self[FxPausedKey.self] }
+        set { self[FxPausedKey.self] = newValue }
+    }
+}
+
+/// 장식용 TimelineView.
+/// 스크롤 중([fxPaused])이거나 화면 밖(active == false)이면 멈추고, fps를 주면 그만큼만 다시 그림.
+/// (ProMotion 아이폰은 초당 120번 그리기 때문에, 화면 밖 랭킹 줄까지 계속 그리면 스크롤이 끊김)
+struct FxTimeline<Content: View>: View {
+    var fps: Double? = nil
+    var active: Bool = true
+    @ViewBuilder let content: (TimelineViewDefaultContext) -> Content
+    @Environment(\.fxPaused) private var fxPaused
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: fps.map { 1 / $0 }, paused: fxPaused || !active)) { tl in
+            content(tl)
+        }
+    }
+}
+
+private struct PauseFxWhileScrolling: ViewModifier {
+    @State private var scrolling = false
+
+    @ViewBuilder func body(content: Content) -> some View {
+        if #available(iOS 18.0, *) {
+            content
+                .onScrollPhaseChange { _, phase in
+                    if scrolling != phase.isScrolling { scrolling = phase.isScrolling }
+                }
+                .environment(\.fxPaused, scrolling)
+        } else {
+            content
+        }
+    }
+}
+
+private struct TrackOnScreen: ViewModifier {
+    @Binding var visible: Bool
+
+    @ViewBuilder func body(content: Content) -> some View {
+        if #available(iOS 18.0, *) {
+            content.onScrollVisibilityChange(threshold: 0.01) { v in
+                if visible != v { visible = v }
+            }
+        } else {
+            content
+        }
+    }
+}
+
+extension View {
+    /// ScrollView에 붙이면: 스크롤하는 동안 안쪽 장식 애니메이션을 멈춤 (iOS 18+)
+    func pauseFxWhileScrolling() -> some View { modifier(PauseFxWhileScrolling()) }
+
+    /// 스크롤 화면 안에 보이는지 (iOS 18+, 그 전에는 늘 true)
+    func trackOnScreen(_ visible: Binding<Bool>) -> some View { modifier(TrackOnScreen(visible: visible)) }
+}
+
 /// 재현 가능한 간단한 난수 (배경 방울 위치용)
 struct SeededRandom {
     private var state: UInt64

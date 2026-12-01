@@ -245,6 +245,8 @@ struct LobbyView: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 16)
         }
+        // 스크롤하는 동안 캐릭터·랭킹 반짝이를 잠깐 멈춰서 부드럽게
+        .pauseFxWhileScrolling()
         .overlay {
             if let c = cardOf {
                 PlayerCardView(p: c, me: c.uid == online.profile?.uid) { cardOf = nil }
@@ -468,7 +470,7 @@ struct LobbyView: View {
 
 struct TitleBanner: View {
     var body: some View {
-        TimelineView(.animation) { tl in
+        FxTimeline { tl in
             let hop = (sin(tl.date.timeIntervalSinceReferenceDate * 2 * .pi / 1.4) + 1) / 2
             HStack(alignment: .bottom, spacing: 6) {
                 Critter(side: .cat).frame(width: 64, height: 64).offset(y: -hop * 10)
@@ -488,7 +490,7 @@ struct TitleBanner: View {
 struct ShopButton: View {
     let action: () -> Void
     var body: some View {
-        TimelineView(.animation) { tl in
+        FxTimeline { tl in
             let bob = sin(tl.date.timeIntervalSinceReferenceDate * 2 * .pi / 1.6) * 3
             Button(action: action) {
                 Text(t("🛒 상점")).font(.system(size: 16, weight: .black)).foregroundColor(UiColor.text)

@@ -141,6 +141,7 @@ struct ShopView: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
         }
+        .pauseFxWhileScrolling()
         .onAppear {
             online.error = nil
             Task { await store.loadProducts() }

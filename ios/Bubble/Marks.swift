@@ -26,6 +26,7 @@ enum MarkKind: CaseIterable {
         case .unicorn: return .magic
         case .knight: return .slash     // 🛡️ 기사 햄스터: 칼로 쓱 베기
         case .morph: return .leaf       // 🎭 변신 햄스터: 나뭇잎 위장 → 펑!
+        case .traitorCat: return .paw   // 🐱 배신냥: 고양이 발도장
         case .hamster: return .seed
         default: return SideLook.of(side) == .cat ? .paw : .seed
         }
@@ -587,6 +588,7 @@ func markDesc(_ a: Animal) -> String {
     case .dragon: return tr("🔥 공격하면 맞은 방울에 불꽃 화르륵, 연기 모락 (모습만)", "🔥 Hit bubbles catch fire and smoke (look only)", zh: "🔥 被打的泡泡着火冒烟（仅外观）", ja: "🔥 攻撃した泡にほのおボウッ（見た目だけ）", th: "🔥 ฟองที่โดนจะติดไฟและมีควัน (แค่หน้าตา)", vi: "🔥 Bong bóng trúng đòn bốc cháy và bốc khói (chỉ ngoại hình)", id: "🔥 Gelembung yang kena terbakar dan berasap (tampilan saja)")
     case .rabbit: return tr("🚩 공격하면 맞은 방울에 Win 깃발이 콕! (모습만)", "🚩 A \"Win\" flag gets planted on hit bubbles (look only)", zh: "🚩 被打的泡泡插上 Win 小旗（仅外观）", ja: "🚩 攻撃した泡に「Win」の旗がグサッ（見た目だけ）", th: "🚩 ปักธง \"ชนะ\" บนฟองที่โดน (แค่หน้าตา)", vi: "🚩 Cắm cờ \"Thắng\" lên bong bóng trúng đòn (chỉ ngoại hình)", id: "🚩 Bendera \"Menang\" ditancap di gelembung yang kena (tampilan saja)")
     case .knight: return tr("⚔️ 공격하면 맞은 방울을 칼로 쓱! 베고 불꽃이 번쩍 (모습만)", "⚔️ Hit bubbles get a swift sword slash and sparks (look only)", zh: "⚔️ 被打的泡泡被剑唰地一斩，火花四溅（仅外观）", ja: "⚔️ 攻撃した泡を剣でスパッ！火花がキラリ（見た目だけ）", th: "⚔️ ฟองที่โดนจะถูกฟันฉับพร้อมประกายไฟ (แค่หน้าตา)", vi: "⚔️ Bong bóng trúng đòn bị chém một nhát và tóe lửa (chỉ ngoại hình)", id: "⚔️ Gelembung yang kena ditebas pedang dan berpercik (tampilan saja)")
+    case .traitorCat: return tr("🐾 공격하면 맞은 방울에 고양이 발도장 콩! (모습만)", "🐾 Hit bubbles get a cat paw print! (look only)", ja: "🐾 攻撃した泡にネコの足あとがポン！（見た目だけ）")
     case .morph: return tr("🍃 공격하면 맞은 방울에 나뭇잎이 팔랑 붙었다가 펑! (모습만)", "🍃 Leaves flutter onto hit bubbles, then poof! (look only)", zh: "🍃 被打的泡泡粘上树叶，然后砰！（仅外观）", ja: "🍃 攻撃した泡に葉っぱがひらり、そしてポン！（見た目だけ）", th: "🍃 ใบไม้ปลิวมาติดฟองที่โดน แล้วปุ๊บ! (แค่หน้าตา)", vi: "🍃 Lá bay dính lên bong bóng trúng đòn rồi bùm! (chỉ ngoại hình)", id: "🍃 Daun beterbangan menempel di gelembung yang kena, lalu puf! (tampilan saja)")
     case .unicorn: return tr("🌈 공격하면 맞은 방울에 무지개 고리와 별가루 반짝 (모습만)", "🌈 Rainbow rings and stardust swirl on hit bubbles (look only)", zh: "🌈 被打的泡泡环绕彩虹和星尘（仅外观）", ja: "🌈 攻撃した泡に虹の輪と星くず（見た目だけ）", th: "🌈 วงแหวนสายรุ้งและผงดาวหมุนบนฟองที่โดน (แค่หน้าตา)", vi: "🌈 Vòng cầu vồng và bụi sao xoáy trên bong bóng trúng đòn (chỉ ngoại hình)", id: "🌈 Cincin pelangi dan debu bintang berputar di gelembung yang kena (tampilan saja)")
     default: return ""

@@ -241,6 +241,7 @@ final class Music: ObservableObject {
         case .unicorn: return "bgm_unicorn"
         case .knight: return "bgm_knight"
         case .morph: return "bgm_morph"
+        case .traitorCat: return "bgm_cat"
         case .hamster: return "bgm_hamster"
         default: return side == .cat ? "bgm_cat" : "bgm_hamster"
         }

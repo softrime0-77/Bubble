@@ -72,6 +72,8 @@ enum class Animal(
     BLACK_CAT("까망 햄스터", "Black Hamster", 300, Shop.DEFAULT_TURN_SEC, cosmetic = true),
     SNOW_HAMSTER("눈송이 햄스터", "Snow Hamster", 300, Shop.DEFAULT_TURN_SEC, cosmetic = true),
     GOLD_HAMSTER("황금 햄스터", "Golden Hamster", 500, Shop.DEFAULT_TURN_SEC, cosmetic = true),
+    /** 🐱 배신냥: 고양이 왕국을 배신하고 햄스터 독립을 돕는 고양이 (무지개 스카프 · 햄스터 배지, 효과 없음) */
+    TRAITOR_CAT("배신냥", "Traitor Cat", 200, Shop.DEFAULT_TURN_SEC, cosmetic = true),
     /** 💰 복냥이: 한 번 사면 계속. 공격할 때마다 50% 확률로 상점 포인트 +1 (하루 최대 30) */
     LUCKY_CAT("복햄이", "Lucky Hamster", 1000, Shop.DEFAULT_TURN_SEC, cosmetic = true),
     /** 🐙 문어: 분할할 때 먹물이 퍽 */
@@ -99,7 +101,7 @@ enum class Animal(
     val lucky: Boolean get() = this == LUCKY_CAT
 
     /** 그릴 때 고양이 모양인지 (상점 미리보기용). 세계관상 내 캐릭터는 모두 햄스터 */
-    val looksLikeCat: Boolean get() = false
+    val looksLikeCat: Boolean get() = this == TRAITOR_CAT
 
     /** 소모품 동물 (랜덤 매칭 1판에 1개, 상대 턴을 줄임) */
     val consumable: Boolean get() = !free && !cosmetic && !rankOnly
@@ -121,6 +123,7 @@ enum class Animal(
             PINK_CAT -> listOf("粉红仓鼠", "गुलाबी हैम्स्टर", "Hámster rosa", "Hamster rose", "هامستر وردي", "Pinker Hamster", "Hamster rosa", "Розовый хомяк", "ピンクハムスター", "แฮมสเตอร์ชมพู", "Hamster hồng", "Hamster Pink")
             BLACK_CAT -> listOf("小黑仓鼠", "काला हैम्स्टर", "Hámster negro", "Hamster noir", "هامستر أسود", "Schwarzer Hamster", "Hamster preto", "Чёрный хомяк", "くろハムスター", "แฮมสเตอร์ดำ", "Hamster đen", "Hamster Hitam")
             SNOW_HAMSTER -> listOf("雪花仓鼠", "स्नो हैम्स्टर", "Hámster nieve", "Hamster neige", "هامستر الثلج", "Schneehamster", "Hamster neve", "Снежный хомяк", "ゆきハムスター", "แฮมสเตอร์หิมะ", "Hamster tuyết", "Hamster Salju")
+            TRAITOR_CAT -> listOf("叛逃猫", "बागी बिल्ली", "Gato traidor", "Chat traître", "القط الخائن", "Verräterkatze", "Gato traidor", "Кот-предатель", "うらぎりネコ", "แมวทรยศ", "Mèo phản bội", "Kucing pembelot")
             GOLD_HAMSTER -> listOf("黄金仓鼠", "गोल्डन हैम्स्टर", "Hámster dorado", "Hamster doré", "هامستر ذهبي", "Goldhamster", "Hamster dourado", "Золотой хомяк", "きんハムスター", "แฮมสเตอร์ทองคำ", "Hamster vàng", "Hamster Emas")
             LUCKY_CAT -> listOf("招财仓鼠", "लकी हैम्स्टर", "Hámster de la suerte", "Hamster porte-bonheur", "هامستر الحظ", "Glückshamster", "Hamster da sorte", "Хомяк удачи", "まねきハムスター", "แฮมสเตอร์นำโชค", "Hamster may mắn", "Hamster Hoki")
             OCTOPUS -> listOf("水仓鼠", "पानी हैम्स्टर", "Hámster de agua", "Hamster d’eau", "هامستر الماء", "Wasserhamster", "Hamster d’água", "Водяной хомяк", "みずハムスター", "แฮมสเตอร์น้ำ", "Hamster nước", "Hamster Air")

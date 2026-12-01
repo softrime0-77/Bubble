@@ -58,7 +58,7 @@ struct Critter: View {
     var body: some View {
         if let art = critterArt(side: side, skin: skin, happy: happy) {
             // 🎨 일러스트 캐릭터: 살랑살랑 흔들리기만
-            TimelineView(.animation) { tl in
+            FxTimeline { tl in
                 let time = tl.date.timeIntervalSinceReferenceDate
                 let swayPeriod = 1.8 + Double(phase * 137 % 400) / 500
                 Image(art).resizable().interpolation(.high).scaledToFit()
@@ -71,7 +71,7 @@ struct Critter: View {
 
     /// 예전처럼 코드로 그리는 캐릭터 (일러스트가 없는 🐧 펭귄)
     private var drawn: some View {
-        TimelineView(.animation) { tl in
+        FxTimeline { tl in
             let time = tl.date.timeIntervalSinceReferenceDate
             let swayPeriod = 1.8 + Double(phase * 137 % 400) / 500
             let sway = sin(time * 2 * .pi / swayPeriod) * 6

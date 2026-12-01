@@ -54,6 +54,9 @@ extension RankRow {
 }
 
 /// 1위 10 → 10위 1 (빛 줄기·반짝이·테두리), 11~30위 0 (반짝이만), 그 밖은 -1 (효과 없음)
+/// 랭킹 줄 반짝이는 천천히 움직이니 초당 30번이면 충분 (120Hz로 다 그리면 스크롤이 버벅임)
+let rankFxFps: Double = 30
+
 func rankFxLevel(_ position: Int) -> Int {
     if (1...10).contains(position) { return 11 - position }
     if (11...30).contains(position) { return 0 }
@@ -132,11 +135,13 @@ struct RankingRowView: View {
 
     private var level: Int { rankFxLevel(p.position) }
     private var first: Bool { p.position == 1 }
+    /// 화면 밖 줄은 반짝이를 멈춤 (TOP 100 줄이 다 같이 움직이면 스크롤이 끊김)
+    @State private var onScreen = true
 
     var body: some View {
         Group {
             if first {
-                TimelineView(.animation) { tl in
+                FxTimeline(fps: rankFxFps, active: onScreen) { tl in
                     row(CGFloat(tl.date.timeIntervalSinceReferenceDate))
                 }
             } else {
@@ -144,6 +149,7 @@ struct RankingRowView: View {
             }
         }
         .padding(.vertical, first ? 12 : level >= 8 ? 6 : level >= 1 ? 3 : 0)
+        .trackOnScreen($onScreen)
     }
 
     private func row(_ time: CGFloat) -> some View {
@@ -169,7 +175,7 @@ struct RankingRowView: View {
                     .shadow(color: .white, radius: 3)
             } else if p.look == .unicorn {
                 // 🦄 유니콘: 닉네임이 무지개색으로 흐름
-                RainbowText(text: name, size: level >= 8 ? 16 : 15, lines: 1)
+                RainbowText(text: name, size: level >= 8 ? 16 : 15, lines: 1, active: onScreen)
             } else {
                 Text(name).font(.system(size: level >= 8 ? 16 : 15, weight: level >= 1 ? .black : .regular))
                     .foregroundColor(UiColor.text).lineLimit(1)
@@ -198,8 +204,8 @@ struct RankingRowView: View {
         }
         .padding(.horizontal, 8).padding(.vertical, first ? 16 : level >= 8 ? 10 : level >= 1 ? 8 : 5)
         .background(RoundedRectangle(cornerRadius: level >= 1 ? 14 : 10).fill(me ? UiColor.primary.opacity(0.18) : .clear))
-        .background(level >= 1 ? AnyView(RowFxView(position: p.position, level: level)) : AnyView(EmptyView()))
-        .overlay(level >= 0 ? AnyView(RowSparkles(position: p.position, level: level).allowsHitTesting(false)) : AnyView(EmptyView()))
+        .background(level >= 1 ? AnyView(RowFxView(position: p.position, level: level, active: onScreen)) : AnyView(EmptyView()))
+        .overlay(level >= 0 ? AnyView(RowSparkles(position: p.position, level: level, active: onScreen).allowsHitTesting(false)) : AnyView(EmptyView()))
         .contentShape(Rectangle())
     }
 }
@@ -208,17 +214,18 @@ struct RankingRowView: View {
 private struct RowFxView: View {
     let position: Int
     let level: Int
+    var active = true
 
     var body: some View {
-        TimelineView(.animation) { tl in
+        FxTimeline(fps: rankFxFps, active: active) { tl in
             let time = CGFloat(tl.date.timeIntervalSinceReferenceDate)
             ZStack {
                 if level >= 8 {
-                    Canvas { ctx, size in drawRays(&ctx, size, time) }
+                    Canvas(rendersAsynchronously: true) { ctx, size in drawRays(&ctx, size, time) }
                         .padding(-120)
                 }
-                Canvas { ctx, size in drawHalo(&ctx, size, time) }.padding(-24)
-                Canvas { ctx, size in drawBody(&ctx, size, time) }
+                Canvas(rendersAsynchronously: true) { ctx, size in drawHalo(&ctx, size, time) }.padding(-24)
+                Canvas(rendersAsynchronously: true) { ctx, size in drawBody(&ctx, size, time) }
             }
         }
         .allowsHitTesting(false)
@@ -316,14 +323,15 @@ private struct RowFxView: View {
 private struct RowSparkles: View {
     let position: Int
     let level: Int
+    var active = true
 
     var body: some View {
         let count = level >= 1 ? 3 + level * 2 + (level == 10 ? 9 : 0) : 3
         let ss = seeds(count, position * 97 + 13)
         let motes = seeds(level >= 1 ? level * 2 - 2 + (level == 10 ? 4 : 0) : 0, position * 31 + 5)
-        return TimelineView(.animation) { tl in
+        return FxTimeline(fps: rankFxFps, active: active) { tl in
             let time = CGFloat(tl.date.timeIntervalSinceReferenceDate)
-            Canvas { ctx, size in
+            Canvas(rendersAsynchronously: true) { ctx, size in
                 drawMotes(&ctx, size, time, motes)
                 draw(&ctx, size, time, ss)
             }
@@ -718,11 +726,12 @@ struct RainbowText: View {
     let text: String
     var size: CGFloat = 17
     var lines: Int = 3
+    var active: Bool = true
 
     private static let colors: [Color] = [Color(hex: 0xE5397A), Color(hex: 0xE07A00), Color(hex: 0x2E9E4F), Color(hex: 0x2B7FD6), Color(hex: 0x7B4BD8), Color(hex: 0xE5397A)]
 
     var body: some View {
-        TimelineView(.animation) { tl in
+        FxTimeline(active: active) { tl in
             let x = CGFloat(tl.date.timeIntervalSinceReferenceDate / 2.4).truncatingRemainder(dividingBy: 1)
             label.foregroundColor(.clear)
                 .overlay(

@@ -42,6 +42,10 @@
                 background:linear-gradient(90deg,transparent,#ffffffaa,transparent); animation:shine 2.6s infinite; }
   @keyframes shine { to { left:130%; } }
   .btn small { font-weight:600; opacity:.9; font-size:13px; }
+  .btn.apple { background:linear-gradient(90deg,#4A3B5C,#2b2238); box-shadow:0 10px 24px #2b223855; }
+  .btn.soon { opacity:.55; pointer-events:none; }
+  .btn svg { width:22px; height:22px; flex:0 0 auto; }
+  .stores { display:flex; flex-wrap:wrap; justify-content:center; }
   .free { margin-top:10px; font-size:13px; opacity:.7; }
   .chips { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:22px; }
   .chip { background:#ffffffcc; border-radius:999px; padding:8px 16px; font-weight:800; font-size:14px; }
@@ -86,6 +90,9 @@
   .chars div { background:#fff; box-shadow:0 6px 18px #7C6CF21f; border-radius:22px; padding:10px 12px 14px; font-size:13px; line-height:1.5; }
   .chars img { width:110px; height:110px; object-fit:contain; margin:0 auto 4px; }
   .chars b { display:block; font-size:15px; margin-bottom:2px; }
+  .chars div { position:relative; }
+  .chars .price { display:inline-block; margin-top:6px; background:#F3EFFF; color:var(--violet); border-radius:999px; padding:2px 10px; font-weight:800; font-size:12px; }
+  .chars .new { position:absolute; top:8px; right:8px; background:var(--pinkDark); color:#fff; border-radius:999px; padding:2px 9px; font-weight:900; font-size:11px; }
 
   /* 기능 */
   .features { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; text-align:left; }
@@ -119,8 +126,12 @@
     <p class="sub">냥냥 vs 햄햄 방울 대전</p>
     <div class="duo"><img src="art/art_ham_happy.webp" alt="햄스터"><span class="vs">VS</span><img src="art/art_cat_idle.webp" alt="고양이"></div>
     <p class="tag">고양이 왕국에서 독립을 선언한 햄스터들의 1:1 두뇌 방울 배틀! · Cats vs Hamsters</p>
-    <p class="free">무료 · 회원가입은 구글 로그인 한 번이면 끝</p>
-    <div class="chips"><span class="chip">🎲 랜덤 매칭</span><span class="chip">👫 친구 대전</span><span class="chip">🤖 AI 대전</span><span class="chip">🏆 주간 랭킹</span><span class="chip">🐹 햄스터 친구 10종+</span><span class="chip">🚩 독립 엔딩</span></div>
+    <div class="stores">
+      <a class="btn play" href="https://play.google.com/store/apps/details?id=com.softrime.bubble" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M5 3l15 9-15 9z"/></svg>Google Play</a>
+      <a class="btn apple" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9s-1.9-.9-3.2-.8c-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8s1.9.8 3.2.8c1.3 0 2.1-1.2 2.9-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.4-3.9zM14 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z"/></svg>App Store</a>
+    </div>
+    <p class="free">무료 · Android · iPhone · 로그인 한 번이면 끝</p>
+    <div class="chips"><span class="chip">🎲 랜덤 매칭</span><span class="chip">👫 친구 대전</span><span class="chip">🤖 AI 대전</span><span class="chip">🏆 주간 랭킹</span><span class="chip">🐹 햄스터 친구 15종+</span><span class="chip">🚩 독립 엔딩</span></div>
   </header>
 
   <section class="reveal">
@@ -161,20 +172,21 @@
 
   <section class="reveal">
     <h2>🐾 귀여운 햄스터 친구들</h2>
-    <p class="lead">모습만 바뀌는 스킨부터 💰를 모아 주는 특별한 친구까지!</p>
+    <p class="lead">모습만 바뀌는 스킨부터 💰를 모아 주는 특별한 친구까지!<br>점수나 💰 상점 포인트로 한 번 사면 계속 함께해요.</p>
     <div class="chars">
-      <div><img src="art/skin_morph_idle.webp" alt="🎭 변신 햄스터" loading="lazy"><b>🎭 변신 햄스터</b>판마다 가진 캐릭터로 랜덤 변신, 효과도 그대로</div>
-      <div><img src="art/skin_knight_idle.webp" alt="🛡️ 기사 햄스터" loading="lazy"><b>🛡️ 기사 햄스터</b>하루 첫 패배는 점수가 안 깎여요</div>
-      <div><img src="art/skin_lucky_cat_idle.webp" alt="💰 복햄이" loading="lazy"><b>💰 복햄이</b>공격할 때마다 50% 확률로 💰 +1</div>
-      <div><img src="art/skin_dragon_idle.webp" alt="🔥 불꽃 햄스터" loading="lazy"><b>🔥 불꽃 햄스터</b>상대 방울을 터뜨리면 💰 +2</div>
-      <div><img src="art/skin_rabbit_idle.webp" alt="🚩 연승 햄스터" loading="lazy"><b>🚩 연승 햄스터</b>연승할수록 Win 깃발이 늘어나요</div>
-      <div><img src="art/skin_panda_idle.webp" alt="💮 출석 햄스터" loading="lazy"><b>💮 출석 햄스터</b>출석하면 💰 +10 더</div>
-      <div><img src="art/skin_octopus_idle.webp" alt="💧 물햄스터" loading="lazy"><b>💧 물햄스터</b>맞은 방울에 물보라, 분할 때 물방울</div>
-      <div><img src="art/skin_unicorn_idle.webp" alt="🦄 유니콘 햄스터" loading="lazy"><b>🦄 유니콘 햄스터</b>다이아 전용! 이길 때마다 무지개 질주</div>
-      <div><img src="art/skin_gold_hamster_idle.webp" alt="🏆 황금 햄스터" loading="lazy"><b>🏆 황금 햄스터</b>이기면 금화 비가 쏟아져요</div>
-      <div><img src="art/skin_snow_hamster_idle.webp" alt="❄️ 눈송이 햄스터" loading="lazy"><b>❄️ 눈송이 햄스터</b>눈송이 펑! 겨울 이펙트</div>
-      <div><img src="art/skin_pink_cat_idle.webp" alt="🌸 핑크 · 까망 햄스터" loading="lazy"><b>🌸 핑크 · 까망 햄스터</b>모습을 바꾸는 귀여운 스킨</div>
-      <div><img src="art/skin_giraffe_idle.webp" alt="⏱ 작은·중간·큰 시계 햄스터" loading="lazy"><b>⏱ 작은·중간·큰 시계 햄스터</b>한 판 동안 상대의 턴 시간을 확 줄여요</div>
+      <div><span class="new">NEW</span><img src="art/skin_knight_idle.webp" alt="🛡️ 기사 햄스터" loading="lazy"><b>🛡️ 기사 햄스터</b>하루 첫 패배는 점수가 안 깎여요<br><span class="price">1000</span></div>
+      <div><span class="new">NEW</span><img src="art/skin_morph_idle.webp" alt="🎭 변신 햄스터" loading="lazy"><b>🎭 변신 햄스터</b>판마다 가진 캐릭터로 랜덤 변신, 효과도 그대로<br><span class="price">2000</span></div>
+      <div><img src="art/skin_lucky_cat_idle.webp" alt="💰 복햄이" loading="lazy"><b>💰 복햄이</b>공격할 때마다 50% 확률로 💰 +1<br><span class="price">1000</span></div>
+      <div><img src="art/skin_dragon_idle.webp" alt="🔥 불꽃 햄스터" loading="lazy"><b>🔥 불꽃 햄스터</b>상대 방울을 터뜨리면 💰 +2<br><span class="price">700</span></div>
+      <div><img src="art/skin_rabbit_idle.webp" alt="🚩 연승 햄스터" loading="lazy"><b>🚩 연승 햄스터</b>연승할수록 Win 깃발이 늘어나요<br><span class="price">600</span></div>
+      <div><img src="art/skin_panda_idle.webp" alt="💮 출석 햄스터" loading="lazy"><b>💮 출석 햄스터</b>출석하면 💰 +10 더<br><span class="price">500</span></div>
+      <div><img src="art/skin_octopus_idle.webp" alt="💧 물햄스터" loading="lazy"><b>💧 물햄스터</b>맞은 방울에 물보라, 분할 때 물방울<br><span class="price">400</span></div>
+      <div><img src="art/skin_unicorn_idle.webp" alt="🦄 유니콘 햄스터" loading="lazy"><b>🦄 유니콘 햄스터</b>이길 때마다 무지개 질주<br><span class="price">💎 다이아 계급 전용</span></div>
+      <div><img src="art/skin_gold_hamster_idle.webp" alt="🏆 황금 햄스터" loading="lazy"><b>🏆 황금 햄스터</b>이기면 금화 비가 쏟아져요<br><span class="price">500</span></div>
+      <div><img src="art/skin_snow_hamster_idle.webp" alt="❄️ 눈송이 햄스터" loading="lazy"><b>❄️ 눈송이 햄스터</b>눈송이 펑! 겨울 이펙트<br><span class="price">300</span></div>
+      <div><img src="art/skin_pink_cat_idle.webp" alt="🌸 핑크 햄스터" loading="lazy"><b>🌸 핑크 햄스터</b>분홍빛 귀여운 스킨<br><span class="price">300</span></div>
+      <div><img src="art/skin_black_cat_idle.webp" alt="🖤 까망 햄스터" loading="lazy"><b>🖤 까망 햄스터</b>까만 털이 매력 포인트<br><span class="price">300</span></div>
+      <div><img src="art/skin_giraffe_idle.webp" alt="⏱ 시계 햄스터" loading="lazy"><b>⏱ 시계 햄스터</b>작은·중간·큰 3종 · 한 판 동안 상대 턴 시간을 15·12·8초로<br><span class="price">20 · 40 · 70 (1판)</span></div>
     </div>
   </section>
 
@@ -196,13 +208,21 @@
       <div><span class="e">🤖</span><b>AI 대전 3단계</b><p>쉬움 · 보통 · 어려움. 연습하면서 점수도 모아요</p></div>
       <div><span class="e">💎</span><b>8단계 계급</b><p>흙부터 핑크다이아까지, 계급마다 반짝이는 배지</p></div>
       <div><span class="e">📅</span><b>출석 · 일일 미션</b><p>매일 들어오면 💰와 💖 부활물약 보상</p></div>
-      <div><span class="e">🌏</span><b>11개 언어</b><p>한국어 · English · 日本語 · 中文 등 전 세계 친구들과</p></div>
+      <div><span class="e">🌏</span><b>14개 언어</b><p>한국어 · English · 日本語 · 中文 등 전 세계 친구들과</p></div>
     </div>
   </section>
 
 
+  <section class="reveal">
+    <h2>🫧 지금 바로 시작하세요!</h2>
+    <p class="lead">무료로 받고, 첫 판부터 전 세계 친구들과 방울 대결!</p>
+    <div class="stores">
+      <a class="btn play" href="https://play.google.com/store/apps/details?id=com.softrime.bubble" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M5 3l15 9-15 9z"/></svg>Google Play</a>
+      <a class="btn apple" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9s-1.9-.9-3.2-.8c-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8s1.9.8 3.2.8c1.3 0 2.1-1.2 2.9-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.4-3.9zM14 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z"/></svg>App Store</a>
+    </div>
+  </section>
+
   <footer>
-    iPhone은 TestFlight 초대로 먼저 만나볼 수 있어요.<br>
     문의 · Contact: <a href="mailto:softrime0@gmail.com">softrime0@gmail.com</a><br>
     <a href="privacy.html">개인정보처리방침 · Privacy</a> · <a href="terms.html">이용약관 · Terms</a>
   </footer>
@@ -210,6 +230,12 @@
 
 
 <script>
+  // App Store 앱 ID (App Store Connect → 앱 정보 → Apple ID, 숫자). 비어 있으면 버튼이 '곧 출시'로 흐리게 보임
+  const APP_STORE_ID = '';
+  document.querySelectorAll('.btn.apple').forEach(a => {
+    if (APP_STORE_ID) a.href = 'https://apps.apple.com/app/id' + APP_STORE_ID;
+    else { a.classList.add('soon'); a.lastChild.textContent = 'App Store · 곧 출시'; a.removeAttribute('href'); }
+  });
   // 비눗방울
   const box = document.querySelector('.bubbles');
   for (let i = 0; i < 14; i++) {

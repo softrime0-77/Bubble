@@ -80,7 +80,7 @@
 
 ## 서버 배포 버튼 (PC 없이)
 
-저장소 **Actions → Deploy server → Run workflow** 한 번이면 서버(Functions + Firestore 규칙)가 배포됩니다. 휴대폰 GitHub 앱에서도 됩니다.
+저장소 **Actions → Deploy server → Run workflow** 한 번이면 서버(Functions + Firestore 규칙·색인)가 배포됩니다. 휴대폰 GitHub 앱에서도 됩니다.
 
 처음 한 번만 설정:
 1. [Google Cloud 콘솔 → IAM → 서비스 계정](https://console.cloud.google.com/iam-admin/serviceaccounts?project=bubble-422ef) → **서비스 계정 만들기** (이름 예: `github-deploy`)
@@ -162,7 +162,7 @@ Cloud Functions는 Firebase **Blaze(종량제) 요금제**가 필요합니다. �
 npm install -g firebase-tools
 firebase login
 cd functions && npm install && cd ..
-firebase deploy --only functions,firestore:rules
+firebase deploy --only functions,firestore:rules,firestore:indexes
 ```
 
 배포가 끝나야 새 앱(1.1.0)에서 매칭과 대전이 동작합니다. 1.0.0 앱은 서버 배포 후 게임 판을 직접 쓰지 못해 더 이상 대전할 수 없습니다.

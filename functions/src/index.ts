@@ -4,14 +4,14 @@
 
 import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
-import { DocumentReference, DocumentSnapshot, FieldPath, FieldValue, getFirestore, Transaction } from "firebase-admin/firestore";
+import { DocumentReference, DocumentSnapshot, FieldPath, FieldValue, getFirestore, QueryDocumentSnapshot, Transaction } from "firebase-admin/firestore";
 import { setGlobalOptions } from "firebase-functions/v2";
 import { CallableRequest, HttpsError, onCall, onRequest } from "firebase-functions/v2/https";
 import { logger } from "firebase-functions";
 import { googleKeyLookup, verifySsv } from "./ssv";
 import { appAccountToken, verifyAppleJws } from "./apple";
 import { normalizeCode, randomCode } from "./referral";
-import { pickOpponent } from "./matching";
+import { MATCH_TRIES, NEAR_LIMIT, OLDEST_LIMIT, rankOpponents } from "./matching";
 import { GoogleAuth } from "google-auth-library";
 import { createHash } from "node:crypto";
 import { AiLevel, chooseMove, isAiLevel } from "./ai";
@@ -460,55 +460,120 @@ function recordRecent(tx: Transaction, gameId: string, game: Game, win: Side, us
 /**
  * 랜덤 매칭. 앱은 상대를 찾을 때까지 몇 초마다 이 함수를 호출합니다(호출 자체가 "아직 기다리는 중" 신호).
  * 기다리는 다른 사람이 있으면 게임을 만들고 gameId를, 없으면 null을 돌려줍니다.
+ * 앱은 기다리는 동안 queue/{내 uid} 문서를 실시간으로 보다가, 다른 사람이 나를 잡으면(status "matched") 바로 들어갑니다.
+ *
+ * 많은 사람이 동시에 기다려도 서로 막히지 않도록 세 단계로 나눕니다.
+ *  ① 내 대기열 문서 하나만 잠그는 트랜잭션: 이미 잡혔으면 그 게임, 아니면 "기다리는 중" 갱신
+ *  ② 후보 찾기: 트랜잭션 밖에서 읽기만 (내 점수 위·아래 가까운 사람 + 가장 오래 기다린 사람)
+ *  ③ 확정: 나와 고른 상대, 두 사람 문서만 잠그는 트랜잭션에서 둘 다 아직 기다리는지 확인하고 게임 생성
  */
 export const matchmake = onCall(async (req) => {
   const uid = requireUser(req);
   const myCountry = cleanCountry((req.data as { country?: unknown } | null)?.country);
-  return db.runTransaction(async (tx) => {
-    const now = Date.now();
-    const meRef = db.collection("queue").doc(uid);
-    const me = await tx.get(meRef);
+  const meRef = db.collection("queue").doc(uid);
 
-    // 이미 매칭됐고 그 게임이 아직 진행 중이면 그대로 돌려줌 (재접속)
+  const [myProfile, mySocial] = await Promise.all([db.collection("users").doc(uid).get(), socialRef(uid).get()]);
+  if (!myProfile.exists) throw err("failed-precondition", "프로필이 없어요", "Profile not found");
+  // 랭킹에 국기를 보여주려고 나라를 프로필에도 저장
+  if (myCountry && myProfile.get("country") !== myCountry) await myProfile.ref.update({ country: myCountry });
+  const myBlocked = cleanMap(mySocial.get("blocked"));
+  const myScore = (myProfile.get("score") as number | undefined) ?? START_SCORE;
+
+  // ① 내 문서만 잠금
+  const joined = await db.runTransaction(async (tx) => {
+    const now = Date.now();
+    const me = await tx.get(meRef);
+    // 이미 매칭됐고 그 게임이 아직 진행 중이면 그대로 돌려줌 (재접속 · 다른 사람이 나를 잡음)
     if (me.exists && me.get("status") === "matched") {
       const g = await tx.get(db.collection("games").doc(me.get("gameId")));
       if (g.exists && g.get("status") === "playing") return { gameId: g.id };
     }
+    const createdAt = me.exists && me.get("status") === "waiting" ? (me.get("createdAt") as number) : now;
+    tx.set(meRef, {
+      status: "waiting",
+      heartbeat: now,
+      createdAt,
+      score: myScore,
+      country: myCountry,
+      blocked: Object.keys(myBlocked).filter(isUid),
+      gameId: null,
+    });
+    return { createdAt };
+  });
+  if ("gameId" in joined) return { gameId: joined.gameId };
 
-    const myBlocked = cleanMap((await tx.get(socialRef(uid))).get("blocked"));
-    const myProfile = await tx.get(db.collection("users").doc(uid));
-    if (!myProfile.exists) throw err("failed-precondition", "프로필이 없어요", "Profile not found");
-    // 랭킹에 국기를 보여주려고 나라를 프로필에도 저장
-    if (myCountry && myProfile.get("country") !== myCountry) tx.update(myProfile.ref, { country: myCountry });
-
-    const waiting = await tx.get(db.collection("queue").where("status", "==", "waiting").limit(100));
+  // ② 후보 찾기 (잠그지 않음)
+  const now = Date.now();
+  const fresh: QueryDocumentSnapshot[] = [];
+  const stale: QueryDocumentSnapshot[] = [];
+  for (const d of await queueCandidates(myScore)) {
+    if (d.id === uid) continue;
+    if (now - ((d.get("heartbeat") as number) ?? 0) >= QUEUE_STALE_MS) stale.push(d);
     // 🚫 내가 차단했거나 나를 차단한 사람과는 매칭하지 않음 (대기열 문서에 각자의 차단 목록을 실어 둠)
-    const fresh = waiting.docs.filter((d) => d.id !== uid && now - ((d.get("heartbeat") as number) ?? 0) < QUEUE_STALE_MS
-      && !blockedEither(uid, myBlocked, d.id, Object.fromEntries(((d.get("blocked") as unknown[] | undefined) ?? []).filter(isUid).map((b) => [b, 1]))));
-    // 비슷한 점수끼리 (오래 기다릴수록 범위가 넓어지고 1분 뒤엔 아무나)
-    const myScore = (myProfile.get("score") as number | undefined) ?? START_SCORE;
-    const myCreatedAt = me.exists && me.get("status") === "waiting" ? (me.get("createdAt") as number) : now;
-    const picked = pickOpponent(
-      { id: uid, score: myScore, createdAt: myCreatedAt },
-      fresh.map((d) => ({ id: d.id, score: (d.get("score") as number | undefined) ?? START_SCORE, createdAt: d.get("createdAt") as number })),
-      now,
-    );
-    const opp = picked ? fresh.find((d) => d.id === picked.id) : undefined;
-    const oppProfile = opp ? await tx.get(db.collection("users").doc(opp.id)) : null;
+    else if (!blockedEither(uid, myBlocked, d.id, Object.fromEntries(((d.get("blocked") as unknown[] | undefined) ?? []).filter(isUid).map((b) => [b, 1])))) fresh.push(d);
+  }
+  // 앱을 끄고 사라진 사람의 대기열 문서 정리 (그사이 바뀌었으면 지우지 않음)
+  await Promise.all(stale.slice(0, 10).map((d) => d.ref.delete({ lastUpdateTime: d.updateTime }).catch(() => undefined)));
 
-    const stillWaiting = me.exists && me.get("status") === "waiting";
-    if (!opp || !oppProfile?.exists) {
-      tx.set(meRef, {
-        status: "waiting",
-        heartbeat: now,
-        createdAt: stillWaiting ? me.get("createdAt") : now,
-        score: myScore,
-        country: myCountry,
-        blocked: Object.keys(myBlocked).filter(isUid),
-        gameId: null,
-      });
-      return { gameId: null };
+  // 비슷한 점수끼리 (오래 기다릴수록 범위가 넓어지고 20초 뒤엔 아무나)
+  const ranked = rankOpponents(
+    { id: uid, score: myScore, createdAt: joined.createdAt },
+    fresh.map((d) => ({ id: d.id, score: (d.get("score") as number | undefined) ?? START_SCORE, createdAt: d.get("createdAt") as number })),
+    now,
+  );
+
+  // ③ 두 사람만 잠그고 확정
+  for (const c of ranked.slice(0, MATCH_TRIES)) {
+    const r = await confirmMatch(uid, c.id, myCountry);
+    if (r === "left") return { gameId: null };
+    if (r) return { gameId: r };
+  }
+  return { gameId: null };
+});
+
+/**
+ * 기다리는 사람 중 상대 후보: 내 점수 바로 위·아래 가까운 사람들 + 가장 오래 기다린 사람들(허용 범위가 넓음).
+ * 대기자가 아무리 많아도 읽는 양이 일정합니다.
+ */
+async function queueCandidates(myScore: number): Promise<QueryDocumentSnapshot[]> {
+  const waiting = db.collection("queue").where("status", "==", "waiting");
+  try {
+    const [above, below, oldest] = await Promise.all([
+      waiting.where("score", ">=", myScore).orderBy("score").limit(NEAR_LIMIT).get(),
+      waiting.where("score", "<", myScore).orderBy("score", "desc").limit(NEAR_LIMIT).get(),
+      waiting.orderBy("createdAt").limit(OLDEST_LIMIT).get(),
+    ]);
+    return [...above.docs, ...below.docs, ...oldest.docs];
+  } catch (e) {
+    // 색인(firestore.indexes.json)이 아직 만들어지는 중이면(배포 직후 몇 분) 예전처럼 100명까지 읽음
+    logger.warn("queue index not ready, falling back", { error: String(e) });
+    return (await waiting.limit(100).get()).docs;
+  }
+}
+
+/**
+ * 나(uid)와 상대(oppId) 두 사람 문서만 잠그고 매칭을 확정합니다.
+ * gameId: 게임을 만들었거나 그사이 다른 사람이 나를 잡음 · null: 상대가 이미 떠남(다음 후보로) · "left": 내가 대기열에서 빠짐
+ */
+async function confirmMatch(uid: string, oppId: string, myCountry: string | null): Promise<string | null | "left"> {
+  return db.runTransaction(async (tx) => {
+    const now = Date.now();
+    const meRef = db.collection("queue").doc(uid);
+    const oppRef = db.collection("queue").doc(oppId);
+    const [me, opp, myProfile, oppProfile] = await Promise.all([
+      tx.get(meRef),
+      tx.get(oppRef),
+      tx.get(db.collection("users").doc(uid)),
+      tx.get(db.collection("users").doc(oppId)),
+    ]);
+    if (!me.exists) return "left";
+    if (me.get("status") === "matched") {
+      const g = await tx.get(db.collection("games").doc(me.get("gameId")));
+      return g.exists && g.get("status") === "playing" ? g.id : "left";
     }
+    if (me.get("status") !== "waiting" || !myProfile.exists) return "left";
+    if (!opp.exists || opp.get("status") !== "waiting" || now - ((opp.get("heartbeat") as number) ?? 0) >= QUEUE_STALE_MS) return null;
+    if (!oppProfile.exists) return null;
 
     const gameRef = db.collection("games").doc();
     const iAmCat = Math.random() < 0.5;
@@ -560,12 +625,13 @@ export const matchmake = onCall(async (req) => {
       turnStartedAt: now,
       createdAt: now,
     });
+    // 상대 앱은 자기 대기열 문서가 "matched"로 바뀌는 걸 실시간으로 보고 바로 들어옴
     const matched = { status: "matched", gameId: gameRef.id, heartbeat: now };
-    tx.set(meRef, { ...matched, createdAt: now });
-    tx.update(opp.ref, matched);
-    return { gameId: gameRef.id };
+    tx.update(meRef, matched);
+    tx.update(oppRef, matched);
+    return gameRef.id;
   });
-});
+}
 
 /** 매칭 취소. */
 export const leaveQueue = onCall(async (req) => {

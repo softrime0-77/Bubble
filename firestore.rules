@@ -27,9 +27,11 @@ service cloud.firestore {
         && request.resource.data.at is int;
     }
 
-    // 매칭 대기열: 서버 전용
+    // 매칭 대기열: 쓰기는 서버 전용. 본인 문서만 읽기 허용
+    // (앱이 기다리는 동안 실시간으로 보다가, 다른 사람이 나를 잡으면(status "matched") 바로 게임에 들어감)
     match /queue/{uid} {
-      allow read, write: if false;
+      allow read: if signedInWithGoogle() && request.auth.uid == uid;
+      allow write: if false;
     }
 
     // 친구 대전방: 쓰기는 서버 전용.

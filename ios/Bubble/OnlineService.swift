@@ -211,7 +211,11 @@ final class OnlineService: ObservableObject {
     static let turnLimitMs = 20_000
     static let timeoutGraceMs = 2_500
     static let matchTimeout: TimeInterval = 30
-    private static let pollInterval: UInt64 = 2_500_000_000
+    /// 랜덤 매칭 중 서버 호출 간격 ("아직 기다리는 중" 신호 + 상대 찾기).
+    /// 잡히는 건 대기열 문서 실시간 구독으로 바로 알기 때문에 길어도 됨 (서버의 QUEUE_STALE_MS 15초보다 충분히 짧게)
+    private static let matchPollInterval: TimeInterval = 5
+    /// 매칭 중 다른 사람이 나를 잡으면 대기열 문서 구독이 여기에 gameId를 넣음
+    private var matchedGameId: String?
 
     /// GoogleService-Info.plist가 있어야 온라인 기능이 켜짐
     let available: Bool
@@ -870,13 +874,31 @@ final class OnlineService: ObservableObject {
     }
 
     /// 랜덤 매칭. 30초 안에 사람이 없으면 nil (→ AI 어려움으로)
+    /// 서버에 "기다리는 중"을 알리고(그때 상대도 찾아봄), 사이사이에는 내 대기열 문서(queue/{uid})를 실시간으로 봄.
+    /// 다른 사람이 나를 잡으면 문서가 "matched"로 바뀌므로 다음 호출을 기다리지 않고 바로 들어감
     func findMatch() async throws -> String? {
         let data: [String: Any] = ["country": Self.deviceCountry]
         let deadline = Date().addingTimeInterval(Self.matchTimeout)
+        matchedGameId = nil
+        var reg: ListenerRegistration?
+        defer { reg?.remove() }
         do {
             while Date() < deadline {
                 if let id = try await call("matchmake", data)["gameId"] as? String { return id }
-                try await Task.sleep(nanoseconds: Self.pollInterval)
+                // 첫 호출로 서버가 내 문서를 "waiting"으로 바꾼 뒤에 구독 (예전 판의 "matched"를 잘못 보지 않게).
+                // 캐시에 남은 옛 문서도 무시하고 서버에서 온 것만 봄. 규칙상 못 읽어도 위의 주기 호출로 매칭됨
+                if reg == nil, let me = uid {
+                    reg = db.collection("queue").document(me).addSnapshotListener { [weak self] snap, _ in
+                        guard let snap, !snap.metadata.isFromCache, snap.get("status") as? String == "matched",
+                              let id = snap.get("gameId") as? String else { return }
+                        Task { @MainActor in self?.matchedGameId = id }
+                    }
+                }
+                let until = min(Date().addingTimeInterval(Self.matchPollInterval), deadline)
+                while Date() < until {
+                    if let id = matchedGameId { return id }
+                    try await Task.sleep(nanoseconds: 200_000_000)
+                }
             }
             if let id = try await call("matchmake", data)["gameId"] as? String { return id }
             _ = try? await call("leaveQueue")

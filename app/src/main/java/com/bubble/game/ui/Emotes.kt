@@ -5,6 +5,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -103,7 +104,15 @@ fun EmoteBubble(show: EmoteShow?, mine: Boolean, modifier: Modifier = Modifier) 
 
 /** 💬 버튼: 누르면 이모지 4개 + 상대 이모지 끄기 */
 @Composable
-fun EmoteButton(myTurn: Boolean, muted: Boolean, onSend: (Emote) -> Unit, onToggleMute: () -> Unit) {
+fun EmoteButton(
+    myTurn: Boolean,
+    muted: Boolean,
+    onSend: (Emote) -> Unit,
+    onToggleMute: () -> Unit,
+    /** 🎓 튜토리얼: 이 이모지를 반짝여 눌러 보게 함 (💬 버튼도 같이 통통) */
+    highlight: Emote? = null,
+    modifier: Modifier = Modifier,
+) {
     var open by remember { mutableStateOf(false) }
     // 보낸 뒤 3초 동안은 흐리게 (도배 방지)
     var coolUntil by remember { mutableStateOf(0L) }
@@ -113,11 +122,17 @@ fun EmoteButton(myTurn: Boolean, muted: Boolean, onSend: (Emote) -> Unit, onTogg
         now = System.currentTimeMillis()
     }
     val cooling = now < coolUntil
-    Box {
+    // 🎓 안내 중이면 💬 버튼과 고를 이모지가 통통 반짝
+    val pulse by androidx.compose.animation.core.rememberInfiniteTransition(label = "emoteHint").animateFloat(
+        1f, 1.12f, androidx.compose.animation.core.infiniteRepeatable(tween(500), androidx.compose.animation.core.RepeatMode.Reverse), label = "pulse",
+    )
+    val hinting = highlight != null
+    Box(modifier) {
         Text(
             "💬", fontSize = 18.sp,
             modifier = Modifier
-                .background(Color.White.copy(alpha = 0.75f), RoundedCornerShape(50))
+                .graphicsLayer { if (hinting && !open) { scaleX = pulse; scaleY = pulse } }
+                .background(if (hinting) Ui.gold else Color.White.copy(alpha = 0.75f), RoundedCornerShape(50))
                 .clickable { open = true }
                 .padding(horizontal = 10.dp, vertical = 4.dp),
         )
@@ -126,12 +141,16 @@ fun EmoteButton(myTurn: Boolean, muted: Boolean, onSend: (Emote) -> Unit, onTogg
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     for (e in Emote.entries) {
                         // ⏰ 빨리빨리는 상대 차례에만
-                        val enabled = !cooling && !(e == Emote.HURRY && myTurn)
+                        // 🎓 안내 중이면 고를 이모지만 누를 수 있고 금색 테두리로 반짝
+                        val enabled = !cooling && !(e == Emote.HURRY && myTurn) && (highlight == null || e == highlight)
+                        val lit = e == highlight
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier
+                                .graphicsLayer { if (lit) { scaleX = pulse; scaleY = pulse } }
                                 .alpha(if (enabled) 1f else 0.35f)
                                 .background(Ui.bgTop, RoundedCornerShape(14.dp))
+                                .border(if (lit) 3.dp else 0.dp, if (lit) Ui.gold else Color.Transparent, RoundedCornerShape(14.dp))
                                 .clickable(enabled = enabled) {
                                     open = false
                                     coolUntil = System.currentTimeMillis() + Emote.COOLDOWN_MS

@@ -172,17 +172,21 @@ struct SetBubbleView: View {
 /// 남은 분할 횟수 ●●○
 struct SplitCounter: View {
     let left: Int
+    /// 옆에 💖 · 🚀 · 🎀가 같이 붙어 줄이 좁을 때는 "1/3" 글자를 빼고 점만 (이름표가 줄어들지 않게)
+    var compact = false
     var body: some View {
         HStack(spacing: 3) {
             Text("✂️").font(.system(size: 14))
             ForEach(0..<GameLogic.maxSplits, id: \.self) { i in
                 Circle().fill(i < left ? UiColor.accent : Color(hex: 0xBDBDBD)).frame(width: 9, height: 9)
             }
-            Text("\(left)/\(GameLogic.maxSplits)")
-                .font(.system(size: 14, weight: .black))
-                .foregroundColor(left == 0 ? Color(hex: 0x9E9E9E) : UiColor.accent)
+            if !compact {
+                Text("\(left)/\(GameLogic.maxSplits)")
+                    .font(.system(size: 14, weight: .black))
+                    .foregroundColor(left == 0 ? Color(hex: 0x9E9E9E) : UiColor.accent)
+            }
         }
-        .padding(.horizontal, 10).padding(.vertical, 4)
+        .padding(.horizontal, compact ? 8 : 10).padding(.vertical, 4)
         .background(Capsule().fill(left == 0 ? Color(hex: 0xE0E0E0) : UiColor.accent.opacity(0.18)))
         .fixedSize()
     }

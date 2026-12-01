@@ -403,6 +403,16 @@ class LangScreenshotTest(private val lang: Lang.Code) {
         rule.setContent { BubbleApp(vm) }
         vm.startTutorial()
         rule.mainClock.advanceTimeBy(900)
+        // 👋 첫 단계: 손가락이 💬 버튼을 가리킴 → 메뉴에서 👋 안녕이 반짝 → 보내면 연습 친구가 👋로 답함
+        shot("tutorial_greet", 300)
+        rule.onAllNodesWithText("💬").onFirst().performClick()
+        repeat(5) { rule.mainClock.advanceTimeBy(200); org.robolectric.shadows.ShadowLooper.idleMainLooper() }
+        shot("tutorial_greet_menu", 300)
+        rule.onAllNodesWithText("👋").onFirst().performClick()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper(1_500, java.util.concurrent.TimeUnit.MILLISECONDS)
+        rule.mainClock.advanceTimeBy(600)
+        shot("tutorial_greet_reply", 300)
+        rule.mainClock.advanceTimeBy(2_500)
         shot("tutorial_1", 300)
         TutorialScript.moves.forEachIndexed { i, m ->
             vm.play(m)
@@ -416,6 +426,18 @@ class LangScreenshotTest(private val lang: Lang.Code) {
             }
         }
         shot("tutorial_done", 300)
+    }
+
+    /** 🎓 튜토리얼 끝 화면 2쪽 "이렇게 대전해요" (💬 이모지 안내 포함) */
+    @Test
+    fun tutorialWaysToPlay() {
+        rule.mainClock.autoAdvance = false
+        rule.setContent { TutorialDone(alreadyRewarded = true) {} }
+        rule.mainClock.advanceTimeBy(500)
+        rule.onAllNodesWithText("›", substring = true).fetchSemanticsNodes().let {
+            rule.onAllNodesWithText("›", substring = true)[it.size - 1].performClick()
+        }
+        shot("tutorial_ways", 600)
     }
 
     @Test

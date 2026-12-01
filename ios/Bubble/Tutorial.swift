@@ -50,6 +50,14 @@ enum TutorialScript {
         }
     }
 
+    /// 첫 단계: 💬로 👋 인사하기
+    static var greetText: String {
+        tr("👋 대전 시작! 먼저 상대에게 인사해 볼까요?\n👆 오른쪽 위 💬 버튼을 누르고 👋 안녕!을 골라요", "👋 The battle begins! Say hi to your opponent first.\n👆 Tap 💬 at the top right and pick 👋 Hi!", zh: "👋 对战开始！先和对手打个招呼吧\n👆 点右上角的 💬，选 👋 你好！", ja: "👋 対戦スタート！まず相手にあいさつしよう\n👆 右上の💬をタップして👋やあ！を選んでね", th: "👋 เริ่มแข่งแล้ว! ทักทายคู่แข่งก่อนกัน\n👆 แตะ 💬 มุมขวาบน แล้วเลือก 👋 หวัดดี!", vi: "👋 Trận đấu bắt đầu! Hãy chào đối thủ trước nhé\n👆 Nhấn 💬 góc trên bên phải rồi chọn 👋 Xin chào!", id: "👋 Laga dimulai! Sapa lawanmu dulu, yuk\n👆 Ketuk 💬 di kanan atas lalu pilih 👋 Hai!")
+    }
+
+    /// 인사 단계까지 센 전체 단계 수
+    static var totalSteps: Int { moves.count + 1 }
+
     /// 상대 차례에 보여 줄 말
     static var opponentText: String {
         tr("🤔 이번엔 상대 차례! 상대도 나를 공격해요…", "🤔 Their turn now! They attack you too…", zh: "🤔 轮到对手了！对手也会攻击你…", ja: "🤔 今度は相手の番！相手も攻撃してくるよ…", th: "🤔 ตาเขาแล้ว! เขาก็โจมตีคุณเหมือนกัน…", vi: "🤔 Đến lượt họ! Họ cũng tấn công bạn…", id: "🤔 Giliran lawan! Dia juga menyerangmu…")
@@ -65,6 +73,8 @@ struct TutorialGuide: View {
     let selected: Int?
     let centers: [String: CGPoint]
     let onSkip: () -> Void
+    /// 첫 단계: 💬 버튼을 가리키며 👋 인사 안내
+    var greet = false
 
     private var picked: Bool {
         switch TutorialScript.moves[step] {
@@ -75,6 +85,7 @@ struct TutorialGuide: View {
     }
 
     private var targetKey: String? {
+        if greet { return "emote" }
         guard myTurn else { return nil }
         switch TutorialScript.moves[step] {
         case let .add(from, toOpp, to): return picked ? "\(toOpp ? mySide.opponent : mySide)\(to)" : "\(mySide)\(from)"
@@ -86,8 +97,10 @@ struct TutorialGuide: View {
     var body: some View {
         guard step < TutorialScript.moves.count else { return AnyView(EmptyView()) }
         let key = targetKey
-        let isButton = key == "split" || key == "revive"
-        let total = TutorialScript.moves.count
+        let isButton = key == "split" || key == "revive" || key == "emote"
+        let total = TutorialScript.totalSteps
+        // 인사 단계가 1번, 방울 단계는 2번부터
+        let n = greet ? 1 : step + 2
         return AnyView(ZStack(alignment: .topTrailing) {
             if let key, let c = centers[key] {
                 TimelineView(.animation) { tl in
@@ -97,11 +110,11 @@ struct TutorialGuide: View {
                 .allowsHitTesting(false)
             }
             VStack(spacing: 6) {
-                Text(tr("🎓 튜토리얼 \(step + 1)/\(total)", "🎓 Tutorial \(step + 1)/\(total)", zh: "🎓 教程 \(step + 1)/\(total)", ja: "🎓 チュートリアル \(step + 1)/\(total)", th: "🎓 บทสอน \(step + 1)/\(total)", vi: "🎓 Hướng dẫn \(step + 1)/\(total)", id: "🎓 Tutorial \(step + 1)/\(total)"))
+                Text(tr("🎓 튜토리얼 \(n)/\(total)", "🎓 Tutorial \(n)/\(total)", zh: "🎓 教程 \(n)/\(total)", ja: "🎓 チュートリアル \(n)/\(total)", th: "🎓 บทสอน \(n)/\(total)", vi: "🎓 Hướng dẫn \(n)/\(total)", id: "🎓 Tutorial \(n)/\(total)"))
                     .font(.system(size: 13, weight: .black)).foregroundColor(.white)
                     .padding(.horizontal, 12).padding(.vertical, 4)
                     .background(Capsule().fill(UiColor.accent))
-                Text(myTurn ? TutorialScript.text(step, selected: picked) : TutorialScript.opponentText)
+                Text(greet ? TutorialScript.greetText : myTurn ? TutorialScript.text(step, selected: picked) : TutorialScript.opponentText)
                     .font(.system(size: 17, weight: .black)).foregroundColor(UiColor.text).multilineTextAlignment(.center)
                     .padding(.horizontal, 16).padding(.vertical, 10)
                     .background(RoundedRectangle(cornerRadius: 18).fill(.white))
@@ -116,7 +129,8 @@ struct TutorialGuide: View {
                     .background(Capsule().fill(.white.opacity(0.8)))
             }
             .buttonStyle(.plain)
-            .padding(.top, 4).padding(.trailing, 72)
+            // 오른쪽 위 💬 · 🔊 버튼을 가리지 않게 그 왼쪽에
+            .padding(.top, 4).padding(.trailing, 124)
         })
     }
 }
@@ -156,6 +170,8 @@ private func tutorialPages() -> [TutorialPage] {
                zh: "👫 好友对战：发送链接，好友点开马上 1:1！（+\(Shop.friendWinPoints) / -\(Shop.friendLosePoints)）", ja: "👫 友だちと対戦：リンクを送ればタップですぐ1対1！（+\(Shop.friendWinPoints) / -\(Shop.friendLosePoints)点）", th: "👫 แข่งกับเพื่อน: ส่งลิงก์ เพื่อนแตะ แล้วแข่ง 1:1 เลย! (+\(Shop.friendWinPoints) / -\(Shop.friendLosePoints))", vi: "👫 Đấu bạn bè: gửi link, bạn nhấn vào là đấu 1:1! (+\(Shop.friendWinPoints) / -\(Shop.friendLosePoints))", id: "👫 Tanding Teman: kirim link, teman mengetuknya, langsung 1:1! (+\(Shop.friendWinPoints) / -\(Shop.friendLosePoints))"),
             tr("🤖 AI 대전: \(levels) 중에 골라 언제든! 로그인하면 점수도 걸려요", "🤖 AI Battle: pick \(levels) and play anytime! Sign in to earn points too",
                zh: "🤖 AI 对战：从 \(levels) 中选择，随时开打！登录后还能得分", ja: "🤖 AI対戦：\(levels) から選んでいつでも！ログインすればポイントも", th: "🤖 แข่งกับ AI: เลือก \(levels) แล้วเล่นได้ทุกเมื่อ! เข้าสู่ระบบเพื่อรับแต้มด้วย", vi: "🤖 Đấu AI: chọn \(levels) và chơi bất cứ lúc nào! Đăng nhập để nhận điểm nữa", id: "🤖 Laga AI: pilih \(levels) dan main kapan saja! Masuk untuk dapat poin juga"),
+            tr("💬 온라인 대전 중엔 오른쪽 위 💬 버튼으로 이모지를 보낼 수 있어요 (👋 안녕 · ⏰ 빨리빨리 · 👍 나이스 · 😱 으악). 상대 이모지는 🔇로 끌 수 있어요", "💬 In online battles, tap 💬 at the top right to send an emote (👋 Hi · ⏰ Hurry · 👍 Nice · 😱 Yikes). Mute your opponent's with 🔇",
+               zh: "💬 在线对战时点右上角 💬 发送表情（👋 你好 · ⏰ 快点 · 👍 漂亮 · 😱 啊啊）。可用 🔇 屏蔽对手的表情", hi: "💬 ऑनलाइन मैच में ऊपर दाईं ओर 💬 दबाकर इमोजी भेजें (👋 नमस्ते · ⏰ जल्दी · 👍 बढ़िया · 😱 अरे)। 🔇 से विरोधी के इमोजी बंद करें", es: "💬 En partidas online, toca 💬 arriba a la derecha para enviar un emoji (👋 Hola · ⏰ Prisa · 👍 Bien · 😱 Ay). Silencia los del rival con 🔇", fr: "💬 En ligne, touche 💬 en haut à droite pour envoyer un émoji (👋 Salut · ⏰ Vite · 👍 Bien joué · 😱 Aïe). Masque ceux de l’adversaire avec 🔇", ar: "💬 في المباريات عبر الإنترنت، اضغط 💬 أعلى اليمين لإرسال رمز (👋 مرحبًا · ⏰ أسرع · 👍 رائع · 😱 يا إلهي). اكتم رموز الخصم بـ 🔇", de: "💬 Online tippst du oben rechts auf 💬, um ein Emoji zu senden (👋 Hallo · ⏰ Schneller · 👍 Stark · 😱 Oh nein). Mit 🔇 blendest du die des Gegners aus", pt: "💬 Online, toque em 💬 no canto superior direito para enviar um emoji (👋 Oi · ⏰ Anda · 👍 Boa · 😱 Ai). Silencie os do rival com 🔇", ru: "💬 В онлайн-боях нажмите 💬 справа вверху, чтобы отправить эмодзи (👋 Привет · ⏰ Быстрее · 👍 Отлично · 😱 Ой). Скрыть эмодзи соперника — 🔇", ja: "💬 オンライン対戦では右上の 💬 でスタンプを送れるよ（👋 やあ · ⏰ はやく · 👍 ナイス · 😱 うわっ）。相手のスタンプは 🔇 で非表示に", th: "💬 ตอนแข่งออนไลน์ แตะ 💬 มุมขวาบนเพื่อส่งอีโมจิ (👋 หวัดดี · ⏰ เร็วๆ · 👍 เยี่ยม · 😱 ว้าย) ปิดอีโมจิของคู่แข่งได้ด้วย 🔇", vi: "💬 Khi đấu online, nhấn 💬 góc trên bên phải để gửi biểu cảm (👋 Chào · ⏰ Nhanh lên · 👍 Hay quá · 😱 Úi). Tắt biểu cảm đối thủ bằng 🔇", id: "💬 Saat laga online, ketuk 💬 di kanan atas untuk kirim emoji (👋 Hai · ⏰ Cepat · 👍 Mantap · 😱 Waduh). Bisukan emoji lawan dengan 🔇"),
             tr("💡 처음엔 AI 쉬움으로 연습하고, 자신 있으면 랜덤 매칭에 도전해 보세요!", "💡 Warm up against the Easy AI, then try a Random Match when you're ready!",
                zh: "💡 先和简单 AI 练习，有信心了再挑战随机匹配！", ja: "💡 まずはAIのやさしいで練習して、自信がついたらランダムマッチへ！", th: "💡 อุ่นเครื่องกับ AI ง่ายก่อน พร้อมแล้วค่อยลองจับคู่สุ่ม!", vi: "💡 Khởi động với AI Dễ, sẵn sàng rồi thử trận ngẫu nhiên!", id: "💡 Pemanasan lawan AI Mudah, lalu coba Laga Acak saat siap!"),
         ]),

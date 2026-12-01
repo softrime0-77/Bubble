@@ -1,6 +1,6 @@
 name: Deploy server
 
-# 서버(Cloud Functions + Firestore 규칙)를 Firebase에 배포합니다.
+# 서버(Cloud Functions + Firestore 규칙·색인)를 Firebase에 배포합니다.
 # Actions 탭 → "Deploy server" → Run workflow 버튼 한 번 (휴대폰 GitHub 앱에서도 됨).
 # 필요한 저장소 Secret:
 #   FIREBASE_SERVICE_ACCOUNT  배포용 서비스 계정 키(JSON) 내용 전체 (README "서버 배포 버튼" 참고)
@@ -43,3 +43,8 @@ jobs:
 
       - name: Deploy functions + Firestore rules
         run: npx --yes firebase-tools@13 deploy --only functions,firestore:rules --project bubble-422ef --non-interactive --force
+
+      # 매칭 대기열 색인(firestore.indexes.json). --force 없이 배포해서 콘솔에서 만든 다른 색인은 지우지 않음.
+      # 색인은 만들어지는 데 몇 분 걸리고, 그동안 매칭은 예전 방식(대기열 100명 읽기)으로 동작함
+      - name: Deploy Firestore indexes
+        run: npx --yes firebase-tools@13 deploy --only firestore:indexes --project bubble-422ef --non-interactive

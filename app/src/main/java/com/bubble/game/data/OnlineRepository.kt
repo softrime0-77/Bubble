@@ -20,17 +20,19 @@ import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
 import com.google.firebase.functions.FirebaseFunctions
 import com.google.firebase.functions.FirebaseFunctionsException
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.random.Random
 
 data class Profile(
@@ -552,18 +554,32 @@ class OnlineRepository(context: Context) {
         call("joinFriendRoom", mapOf("code" to code, "country" to country))["gameId"] as? String ?: throw ServerException("no game")
 
     /**
-     * 랜덤 매칭. 상대를 찾을 때까지 서버에 주기적으로 물어보고, 게임 ID를 돌려줍니다.
+     * 랜덤 매칭. 서버에 "기다리는 중"을 알리고(그때 상대도 찾아봄), 사이사이에는 내 대기열 문서(queue/{uid})를
+     * 실시간으로 봅니다. 다른 사람이 나를 잡으면 문서가 "matched"로 바뀌므로 다음 호출을 기다리지 않고 바로 들어갑니다.
      * [timeoutMs] 안에 상대가 없으면 대기열에서 빠지고 null (→ 앱이 AI 대전으로 넘어감).
      * 코루틴이 취소되면(매칭 취소) 대기열에서 빠집니다.
      */
     suspend fun findMatch(country: String?, timeoutMs: Long = MATCH_TIMEOUT_MS): String? {
         val deadline = System.currentTimeMillis() + timeoutMs
         val data = mapOf("country" to country)
+        val matched = CompletableDeferred<String>()
+        var reg: ListenerRegistration? = null
         try {
             while (System.currentTimeMillis() < deadline) {
                 val gameId = call("matchmake", data)["gameId"] as? String
                 if (gameId != null) return gameId
-                delay(POLL_MS)
+                // 첫 호출로 서버가 내 문서를 "waiting"으로 바꾼 뒤에 구독 (예전 판의 "matched"를 잘못 보지 않게).
+                // 캐시에 남은 옛 문서도 무시하고 서버에서 온 것만 봄. 규칙상 못 읽어도 위의 주기 호출로 매칭됨
+                if (reg == null) {
+                    reg = currentUid?.let { uid ->
+                        db.collection("queue").document(uid).addSnapshotListener { s, _ ->
+                            if (s == null || s.metadata.isFromCache) return@addSnapshotListener
+                            if (s.getString("status") == "matched") s.getString("gameId")?.let { matched.complete(it) }
+                        }
+                    }
+                }
+                val wait = minOf(MATCH_POLL_MS, deadline - System.currentTimeMillis()).coerceAtLeast(0)
+                withTimeoutOrNull(wait) { matched.await() }?.let { return it }
             }
             // 시간이 다 됐으면 마지막으로 한 번 더 확인 (그사이 누가 나를 잡았을 수 있음)
             (call("matchmake", data)["gameId"] as? String)?.let { return it }
@@ -572,6 +588,8 @@ class OnlineRepository(context: Context) {
         } catch (e: CancellationException) {
             withContext(NonCancellable) { runCatching { call("leaveQueue") } }
             throw e
+        } finally {
+            reg?.remove()
         }
     }
 
@@ -844,7 +862,11 @@ class OnlineRepository(context: Context) {
         const val TURN_LIMIT_MS = 20_000L
         /** 서버의 시간 판정 여유(2초)보다 조금 길게 */
         const val TIMEOUT_GRACE_MS = 2_500L
-        private const val POLL_MS = 2_500L
+        /**
+         * 랜덤 매칭 중 서버 호출 간격 ("아직 기다리는 중" 신호 + 상대 찾기).
+         * 잡히는 건 대기열 문서 실시간 구독으로 바로 알기 때문에 길어도 됨 (서버의 QUEUE_STALE_MS 15초보다 충분히 짧게)
+         */
+        private const val MATCH_POLL_MS = 5_000L
         /** 이 시간 안에 사람 상대가 없으면 AI(어려움)와 대결 */
         const val MATCH_TIMEOUT_MS = 30_000L
         /** 랭킹 목록에 보여줄 인원 */

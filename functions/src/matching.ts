@@ -22,22 +22,33 @@ export function scoreWindow(waitMs: number): number {
   return START_WINDOW + Math.floor(Math.max(0, waitMs) / 1000) * WINDOW_PER_SECOND;
 }
 
+/** 상대 후보를 찾을 때 내 점수 위·아래로 각각 읽는 인원 */
+export const NEAR_LIMIT = 20;
+/** 오래 기다린 사람(허용 범위가 넓은 사람)도 놓치지 않도록 따로 읽는 인원 */
+export const OLDEST_LIMIT = 20;
+/** 한 번 호출에서 확정을 시도할 상대 수 (그사이 다른 사람과 잡혔으면 다음 후보로) */
+export const MATCH_TRIES = 3;
+
 /**
- * 나와 매칭할 상대. 두 사람 중 더 오래 기다린 쪽의 범위 안에 있으면 매칭 가능하고,
- * 그중 점수 차가 가장 작은 사람 (같으면 먼저 온 사람).
+ * 매칭 가능한 상대들을 좋은 순서대로: 두 사람 중 더 오래 기다린 쪽의 범위 안에 있어야 하고,
+ * 점수 차가 작은 순 (같으면 먼저 온 사람부터).
  */
-export function pickOpponent(me: Waiter, candidates: Waiter[], now: number): Waiter | null {
-  let best: Waiter | null = null;
-  let bestDiff = Number.POSITIVE_INFINITY;
+export function rankOpponents(me: Waiter, candidates: Waiter[], now: number): Waiter[] {
+  const seen = new Set<string>();
+  const ok: { c: Waiter; diff: number }[] = [];
   for (const c of candidates) {
-    if (c.id === me.id) continue;
+    if (c.id === me.id || seen.has(c.id)) continue;
+    seen.add(c.id);
     const diff = Math.abs(c.score - me.score);
     const allowed = Math.max(scoreWindow(now - me.createdAt), scoreWindow(now - c.createdAt));
     if (diff > allowed) continue;
-    if (diff < bestDiff || (diff === bestDiff && best !== null && c.createdAt < best.createdAt)) {
-      best = c;
-      bestDiff = diff;
-    }
+    ok.push({ c, diff });
   }
-  return best;
+  ok.sort((a, b) => a.diff - b.diff || a.c.createdAt - b.c.createdAt);
+  return ok.map((x) => x.c);
+}
+
+/** 나와 매칭할 가장 좋은 상대 (없으면 null) */
+export function pickOpponent(me: Waiter, candidates: Waiter[], now: number): Waiter | null {
+  return rankOpponents(me, candidates, now)[0] ?? null;
 }

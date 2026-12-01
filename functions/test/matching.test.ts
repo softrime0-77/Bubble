@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { pickOpponent, scoreWindow } from "../src/matching";
+import { pickOpponent, rankOpponents, scoreWindow } from "../src/matching";
 
 const now = 1_000_000;
 const w = (id: string, score: number, waitedMs: number) => ({ id, score, createdAt: now - waitedMs });
@@ -29,4 +29,21 @@ test("does not match far scores until someone has waited long enough", () => {
 test("never matches yourself", () => {
   const me = w("me", 1000, 0);
   assert.equal(pickOpponent(me, [w("me", 1000, 0)], now), null);
+});
+
+test("ranks every eligible opponent, closest first, earlier arrival breaks ties", () => {
+  const me = w("me", 1500, 0);
+  const ranked = rankOpponents(me, [
+    w("far", 9000, 0), // 범위 밖
+    w("late", 1600, 1_000),
+    w("early", 1400, 3_000),
+    w("near", 1520, 0),
+    w("near", 1520, 0), // 같은 사람이 여러 조회에 겹쳐 나와도 한 번만
+  ], now);
+  assert.deepEqual(ranked.map((c) => c.id), ["near", "early", "late"]);
+});
+
+test("a long waiter's wide window lets them be matched with me", () => {
+  const me = w("me", 1000, 0);
+  assert.deepEqual(rankOpponents(me, [w("old", 15000, 20_000)], now).map((c) => c.id), ["old"]);
 });

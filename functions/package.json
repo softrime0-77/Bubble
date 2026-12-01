@@ -8,7 +8,7 @@
   "scripts": {
     "build": "tsc",
     "test": "tsc && node --test lib/test/*.js",
-    "deploy": "firebase deploy --only functions,firestore:rules"
+    "deploy": "firebase deploy --only functions,firestore:rules,firestore:indexes"
   },
   "dependencies": {
     "firebase-admin": "^14.5.1",

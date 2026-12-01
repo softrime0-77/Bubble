@@ -592,7 +592,11 @@ zh = "你的账号已删除。感谢游玩 🐾", hi = "आपका खात�
             try {
                 // 서버가 응답하지 않아도 "접속 중"에 영원히 머물지 않게 30초 제한 (넘기면 오류 + 다시 시도)
                 kotlinx.coroutines.withTimeout(30_000) { repo.ensureProfile(country) }
-                    ?.let { w -> _lobby.update { it.copy(welcome = w) } }
+                    ?.let { w ->
+                        _lobby.update { it.copy(welcome = w) }
+                        // 새로 가입한 계정이면 이 폰에서 전에 봤어도 📜 프롤로그부터 (프롤로그 → 환영 → 튜토리얼)
+                        _prologue.value = true
+                    }
                 // 🔔 이 기기의 알림 토큰(또는 꺼짐)을 서버에 알려줌
                 refreshPush()
                 // 앱이 화면에 있는 동안 45초마다 접속 신호 (친구 목록의 🟢 온라인 표시 · 관리자 접속자 수)

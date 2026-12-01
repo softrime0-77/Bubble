@@ -772,6 +772,8 @@ final class OnlineService: ObservableObject {
                 let r = try await call("ensureProfile", ["name": Self.randomNickname(), "country": Self.deviceCountry])
                 if let kind = r["kind"] as? String {
                     welcome = (kind, (r["score"] as? Int) ?? Self.startScore)
+                    // 새로 가입한 계정이면 이 폰에서 전에 봤어도 📜 프롤로그부터 (프롤로그 → 환영 → 튜토리얼)
+                    StoryState.shared.showPrologue = true
                 }
             } catch {
                 self.error = tr("서버에 연결하지 못했어요: \(error.localizedDescription)", "Could not connect to the server: \(error.localizedDescription)", th: "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้: \(error.localizedDescription)", vi: "Không kết nối được máy chủ: \(error.localizedDescription)", id: "Tidak bisa terhubung ke server: \(error.localizedDescription)")

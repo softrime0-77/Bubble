@@ -110,10 +110,11 @@ final class Music: ObservableObject {
         case coinDragon = "coin_dragon", coinRabbit = "coin_rabbit", coinUnicorn = "coin_unicorn"
         case markIce = "mark_ice", markGold = "mark_gold", markHeart = "mark_heart", markClaw = "mark_claw", markStamp = "mark_stamp"
         case markInk = "mark_ink", markSnow = "mark_snow", markBamboo = "mark_bamboo", markFire = "mark_fire", markHop = "mark_hop", markMagic = "mark_magic"
+        case markSlash = "mark_slash", markLeaf = "mark_leaf"
         var volume: Float {
             switch self {
             case .markGold, .markHeart, .markClaw, .markSnow, .markMagic: return 0.8
-            case .markIce, .markInk, .markBamboo, .markFire, .markHop: return 0.85
+            case .markIce, .markInk, .markBamboo, .markFire, .markHop, .markSlash, .markLeaf: return 0.85
             case .markStamp: return 0.9
             case .select, .tick: return 0.7
             case .shoot: return 0.75
@@ -143,7 +144,7 @@ final class Music: ObservableObject {
         case .unicorn, .pinkCat: return .splitMagic
         case .panda: return .splitBamboo
         case .rabbit: return .splitBoing
-        case .luckyCat, .goldHamster: return .splitGold
+        case .luckyCat, .goldHamster, .knight: return .splitGold
         default: return .split
         }
     }
@@ -238,6 +239,8 @@ final class Music: ObservableObject {
         case .dragon: return "bgm_dragon"
         case .rabbit: return "bgm_rabbit"
         case .unicorn: return "bgm_unicorn"
+        case .knight: return "bgm_knight"
+        case .morph: return "bgm_morph"
         case .hamster: return "bgm_hamster"
         default: return side == .cat ? "bgm_cat" : "bgm_hamster"
         }

@@ -27,6 +27,8 @@ protocol GameModel: ObservableObject {
     var rabbitCoins: Int { get }
     /// 🦄 내가 유니콘으로 이겼을 때 받은 💰
     var unicornCoins: Int { get }
+    /// 🛡️ 내가 기사의 방패로 점수를 지켰는지 (서버 대전만)
+    var myShield: Bool { get }
     /// 이번 판에 내 캐릭터(복냥이·아기 용)로 받은 💰 합계
     var gameCoins: Int { get }
     var deadline: Date? { get }
@@ -60,6 +62,8 @@ protocol GameModel: ObservableObject {
     var emotesMuted: Bool { get }
     func sendEmote(_ e: Emote)
     func toggleEmoteMute()
+    /// 🎓 튜토리얼 첫 단계: 💬로 👋 인사하기
+    var tutorialGreet: Bool { get }
 }
 
 /// 로컬 연습 · 튜토리얼은 이모지 없음
@@ -70,6 +74,7 @@ extension GameModel {
     var emotesMuted: Bool { false }
     func sendEmote(_ e: Emote) {}
     func toggleEmoteMute() {}
+    var tutorialGreet: Bool { false }
 }
 
 /// [side]가 [from] 방울로 (상대 or 자기) [to] 방울을 침. [id]가 바뀔 때마다 한 번 날림.

@@ -337,18 +337,22 @@ fun RankBadge(score: Int, modifier: Modifier = Modifier, large: Boolean = false,
     val glow by t.animateFloat(0.4f, 1f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "glow")
 
     val padH = if (large) 14.dp else 8.dp
-    val label = "${rank.emoji} ${rank.label}"
-    // [fitWidth]가 있으면 계급 이름이 긴 언어(Kim cương hồng · Berlian Pink…)에서 글자를 줄여 배지 안에 다 보이게
+    val fullLabel = "${rank.emoji} ${rank.label}"
+    // [fitWidth]가 있으면 계급 이름이 긴 언어(Kim cương hồng · Berlian Pink…)에서 글자를 줄여 배지 안에 다 보이게.
+    // 가장 작은 글자로도 안 들어가면 이름은 빼고 아이콘만 (단어 중간에서 잘리지 않게)
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     val localDensity = androidx.compose.ui.platform.LocalDensity.current
     val baseSize = if (large) 18f else 12f
-    val fontSize = remember(label, fitWidth, baseSize) {
+    val (label, fontSize) = remember(fullLabel, fitWidth, baseSize) {
         var sz = baseSize
+        var text = fullLabel
         if (fitWidth != null) {
             val avail = with(localDensity) { (fitWidth - padH * 2).toPx() }
-            while (sz > 11f && measurer.measure(label, androidx.compose.ui.text.TextStyle(fontSize = sz.sp, fontWeight = FontWeight.Black)).size.width > avail) sz -= 1f
+            fun width(t: String, size: Float) = measurer.measure(t, androidx.compose.ui.text.TextStyle(fontSize = size.sp, fontWeight = FontWeight.Black)).size.width
+            while (sz > 11f && width(text, sz) > avail) sz -= 1f
+            if (width(text, sz) > avail) { text = rank.emoji; sz = baseSize }
         }
-        sz.sp
+        text to sz.sp
     }
     val padV = if (large) 6.dp else 2.dp
     val textColor = when (rank) {

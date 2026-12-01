@@ -70,6 +70,7 @@ struct GameView<M: GameModel>: View {
                              online: game.isOnline, bonus: game.scoreBonus, boosted: game.myBoost, friendly: game.friendlyMatch, rewardOffer: rewardOffer,
                              rabbitStreak: game.rabbitStreak, ribbonsBefore: game.myRibbons,
                              rabbitCoins: game.rabbitCoins, unicornCoins: game.unicornCoins, gameCoins: game.gameCoins,
+                             shield: game.myShield,
                              share: won ? winShare : nil,
                              onLobby: onLeave, onAgain: onAgain)
     }
@@ -97,7 +98,10 @@ struct GameView<M: GameModel>: View {
                     // 👋 이모지 (사람끼리 온라인 대전만)
                     if game.canEmote && !game.finished {
                         EmoteButton(myTurn: game.turn == game.mySide, muted: game.emotesMuted,
-                                    onSend: { game.sendEmote($0) }, onToggleMute: { game.toggleEmoteMute() })
+                                    onSend: { game.sendEmote($0) }, onToggleMute: { game.toggleEmoteMute() },
+                                    highlight: game.tutorialGreet ? .hi : nil)
+                            // 🎓 튜토리얼 손가락이 가리킬 자리
+                            .background(centerReader("emote"))
                     }
                     MusicToggle()
                 }
@@ -105,7 +109,7 @@ struct GameView<M: GameModel>: View {
 
                 HStack(spacing: 8) {
                     PlayerTag(side: opp, name: game.opponentName, active: game.turn == opp && !game.finished, skin: oppLook)
-                    SplitCounter(left: game.board.splitsLeft(opp))
+                    SplitCounter(left: game.board.splitsLeft(opp), compact: game.board.revivesLeft(opp) > 0 || oppLook == .rabbit)
                     ReviveCounter(left: game.board.revivesLeft(opp))
                     if oppLook == .rabbit { RibbonBadge(n: game.opponentRibbons) }
                 }
@@ -149,7 +153,7 @@ struct GameView<M: GameModel>: View {
 
                 HStack(spacing: 8) {
                     PlayerTag(side: me, name: game.myName, active: game.myTurn, skin: myLook)
-                    SplitCounter(left: game.board.splitsLeft(me))
+                    SplitCounter(left: game.board.splitsLeft(me), compact: game.board.revivesLeft(me) > 0 || game.myBoost || myLook == .rabbit)
                     ReviveCounter(left: game.board.revivesLeft(me))
                     if myLook == .rabbit { RibbonBadge(n: game.myRibbons) }
                     if game.myBoost {
@@ -178,7 +182,7 @@ struct GameView<M: GameModel>: View {
 
             // 🎓 튜토리얼 손가락 안내
             if let step = game.tutorial, !game.finished, Date() >= inFlightUntil {
-                TutorialGuide(step: step, mySide: me, myTurn: game.myTurn, selected: game.selected, centers: centers, onSkip: { finishTutorial(false) })
+                TutorialGuide(step: step, mySide: me, myTurn: game.myTurn, selected: game.selected, centers: centers, onSkip: { finishTutorial(false) }, greet: game.tutorialGreet)
             }
             if game.finished, game.tutorial != nil {
                 if showTutorialDone {
@@ -405,7 +409,9 @@ struct GameView<M: GameModel>: View {
 
     private var turnBanner: some View {
         let text: String
-        if game.finished {
+        if game.tutorialGreet {
+            text = tr("👋 먼저 💬로 인사해요", "👋 Say hi with 💬 first", zh: "👋 先用 💬 打个招呼", ja: "👋 まず💬であいさつ", th: "👋 ทักทายด้วย 💬 ก่อน", vi: "👋 Chào bằng 💬 trước nhé", id: "👋 Sapa dulu dengan 💬")
+        } else if game.finished {
             text = t("게임 끝!")
         } else if game.turn != me {
             text = game.isAi ? t("AI가 생각 중… 🤔") : t("상대가 고민 중이에요…")
@@ -505,6 +511,8 @@ struct ResultOverlay: View {
     var rabbitCoins = 0
     var unicornCoins = 0
     var gameCoins = 0
+    /// 🛡️ 기사의 방패로 점수를 지켰는지
+    var shield = false
     /// 이겼으면 승리 공유 카드
     var share: WinShare? = nil
     let onLobby: () -> Void
@@ -620,6 +628,14 @@ struct ResultOverlay: View {
                                 es: "✨ Incluye bonus de rango +\(bonus)", fr: "✨ Bonus de rang inclus +\(bonus)", de: "✨ Inkl. Rangbonus +\(bonus)",
                                 pt: "✨ Inclui bônus de rank +\(bonus)", ru: "✨ С бонусом ранга +\(bonus)", ja: "✨ ランクボーナス +\(bonus) 込み", th: "✨ รวมโบนัสระดับ +\(bonus)", vi: "✨ Gồm thưởng hạng +\(bonus)", id: "✨ Termasuk bonus pangkat +\(bonus)"))
                             .font(.system(size: 14, weight: .bold)).foregroundColor(Color(hex: 0xD08A00))
+                    }
+                    if !won && shield {
+                        Text(tr("🛡️ 기사의 방패! 오늘 첫 패배라 점수를 지켰어요", "🛡️ Knight's shield! First loss today — no points lost",
+                                zh: "🛡️ 骑士之盾！今天第一次输，分数保住了", es: "🛡️ ¡Escudo de caballero! Primera derrota de hoy: sin perder puntos",
+                                fr: "🛡️ Bouclier du chevalier ! 1re défaite du jour : aucun point perdu", de: "🛡️ Ritterschild! Erste Niederlage heute – keine Punkte verloren",
+                                pt: "🛡️ Escudo do cavaleiro! 1ª derrota de hoje: sem perder pontos", ru: "🛡️ Щит рыцаря! Первое поражение сегодня — очки сохранены",
+                                ja: "🛡️ 騎士の盾！今日最初の負けなので点数を守ったよ", th: "🛡️ โล่อัศวิน! แพ้ครั้งแรกของวันนี้ — ไม่เสียแต้ม", vi: "🛡️ Khiên hiệp sĩ! Thua lần đầu hôm nay — không mất điểm", id: "🛡️ Perisai ksatria! Kalah pertama hari ini — poin aman"))
+                            .font(.system(size: 15, weight: .black)).multilineTextAlignment(.center).foregroundColor(Color(hex: 0x4F6FB8))
                     }
                     if won && rabbitStreak > 0 { rabbitResult }
                     if won && unicornCoins > 0 { unicornResult }

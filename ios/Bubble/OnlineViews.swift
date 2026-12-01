@@ -347,6 +347,7 @@ struct VsIntro: View {
                               pt: "✨ Seu \(a.label): turno do rival \(a.opponentTurnSec) s", ru: "✨ Ваш \(a.label): ход соперника \(a.opponentTurnSec) с",
                               ja: "✨ 自分の\(a.label)効果！相手のターン\(a.opponentTurnSec)秒", th: "✨ \(a.label) ของคุณ: ตาของคู่แข่งเหลือ \(a.opponentTurnSec) วิ", vi: "✨ \(a.label) của bạn: lượt đối thủ còn \(a.opponentTurnSec)s", id: "✨ \(a.label) milikmu: giliran lawan \(a.opponentTurnSec) dtk"), UiColor.accent)
                 }
+                morphKnightNotices
                 rabbitNotices
             }
             .padding(20)
@@ -354,6 +355,29 @@ struct VsIntro: View {
         .onTapGesture(perform: onClose)
         // ⚔️ 매칭 성공 효과음
         .onAppear { Music.shared.sfx(.match) }
+    }
+
+    /// 🎭 변신 결과 · 🛡️ 오늘 기사의 방패가 남았는지
+    @ViewBuilder private var morphKnightNotices: some View {
+        if game.myMorph {
+            notice(tr("🎭 첫 수를 두면 펑! 무엇으로 변신할까?", "🎭 Make your first move and — poof! What will you become?",
+                      zh: "🎭 走完第一步就砰！会变成什么？", es: "🎭 Haz tu primera jugada y ¡puf! ¿En qué te convertirás?", fr: "🎭 Joue ton premier coup et pouf ! Que vas-tu devenir ?",
+                      de: "🎭 Mach deinen ersten Zug – puff! Was wirst du?", pt: "🎭 Faça a primeira jogada e puf! No que vai virar?", ru: "🎭 Сделайте первый ход — пуф! В кого превратитесь?", ja: "🎭 最初の一手でポン！何にへんしんする？", th: "🎭 เดินตาแรกแล้ว — ปุ๊บ! จะกลายเป็นอะไรนะ?", vi: "🎭 Đi nước đầu tiên và — bùm! Bạn sẽ biến thành gì?", id: "🎭 Jalan pertama dan — puf! Kamu akan jadi apa?"),
+                   Color(hex: 0x6E8B4E))
+        }
+        if game.opponentMorph {
+            notice(tr("🎭 상대도 변신 햄스터! 무엇으로 변할까?", "🎭 Your rival is a Morph Hamster! What will it become after its first move?",
+                      zh: "🎭 对手是变身仓鼠！变成了什么？", es: "🎭 ¡Tu rival es un hámster cambiaformas!", fr: "🎭 L’adversaire est un hamster métamorphe !",
+                      de: "🎭 Dein Gegner ist ein Verwandlungshamster!", pt: "🎭 O rival é um hamster transformista!", ru: "🎭 Соперник — хомяк-оборотень!", ja: "🎭 相手はへんしんハムスター！何になった？", th: "🎭 คู่แข่งเป็นแฮมสเตอร์แปลงร่าง! เดินตาแรกแล้วจะกลายเป็นอะไร?", vi: "🎭 Đối thủ là Hamster biến hình! Sau nước đầu sẽ thành gì?", id: "🎭 Lawan adalah Hamster Berubah! Jadi apa setelah jalan pertama?"),
+                   Color(hex: 0x6E8B4E))
+        }
+        if game.mySkin == .knight && game.aiLevel == nil && !game.friendlyMatch
+            && OnlineService.shared.profile?.knightDay != OnlineService.today() {
+            notice(tr("🛡️ 기사의 방패: 오늘 첫 패배는 점수가 안 깎여요", "🛡️ Knight's shield: today's first loss costs no points",
+                      zh: "🛡️ 骑士之盾：今天第一次输不扣分", es: "🛡️ Escudo: tu primera derrota de hoy no resta puntos", fr: "🛡️ Bouclier : ta 1re défaite du jour ne coûte rien",
+                      de: "🛡️ Ritterschild: erste Niederlage heute kostet nichts", pt: "🛡️ Escudo: a 1ª derrota de hoje não tira pontos", ru: "🛡️ Щит: первое поражение сегодня без потерь", ja: "🛡️ 騎士の盾：今日最初の負けは点数が減らない", th: "🛡️ โล่อัศวิน: แพ้ครั้งแรกของวันนี้ไม่เสียแต้ม", vi: "🛡️ Khiên hiệp sĩ: thua lần đầu hôm nay không mất điểm", id: "🛡️ Perisai ksatria: kalah pertama hari ini tanpa kehilangan poin"),
+                   Color(hex: 0x6F8FD8))
+        }
     }
 
     /// 🐰 연승 토끼 알림: 상대가 5연승 이상이면 경고, 내가 토끼면 다음 보상

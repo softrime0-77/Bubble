@@ -1549,8 +1549,16 @@ private fun GameScreenBody(vm: AppViewModel) {
                 }
                 Spacer(Modifier.weight(1f))
                 // 👋 이모지 (사람끼리 온라인 대전만)
-                if (g.canEmote && !g.finished) {
-                    EmoteButton(myTurn = g.turn == g.mySide, muted = g.emotesMuted, onSend = vm::sendEmote, onToggleMute = vm::toggleEmoteMute)
+                // 🎓 튜토리얼에서도 보여서 직접 눌러 볼 수 있음 (첫 단계는 👋 안녕을 반짝여 안내)
+                if ((g.canEmote || g.tutorial != null) && !g.finished) {
+                    EmoteButton(
+                        myTurn = g.turn == g.mySide, muted = g.emotesMuted, onSend = vm::sendEmote, onToggleMute = vm::toggleEmoteMute,
+                        highlight = if (g.tutorialGreet) Emote.HI else null,
+                        modifier = Modifier.onGloballyPositioned { c ->
+                            // 🎓 튜토리얼 손가락이 가리킬 자리
+                            centers["emote"] = c.positionInRoot() + androidx.compose.ui.geometry.Offset(c.size.width / 2f, c.size.height / 2f)
+                        },
+                    )
                     Spacer(Modifier.width(8.dp))
                 }
                 MusicToggle()
@@ -1560,7 +1568,7 @@ private fun GameScreenBody(vm: AppViewModel) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PlayerTag(opp, g.opponentName, g.opponentScore?.let { tr("${it}점", "${it} pts", zh = "${it} 分", hi = "${it} अंक", es = "${it} pts", fr = "${it} pts", ar = "${it} نقطة", de = "${it} Pkt", pt = "${it} pts", ru = "${it} очк.", ja = "${it}点", th = "${it} แต้ม", vi = "${it} điểm", id = "${it} poin") }, active = g.turn == opp && !g.finished, skin = g.opponentSkin, modifier = Modifier.weight(1f, fill = false), country = g.opponentCountry, score = if (g.aiLevel == null) g.opponentScore else null)
                 Spacer(Modifier.width(8.dp))
-                SplitCounter(g.board.splitsLeft(opp))
+                SplitCounter(g.board.splitsLeft(opp), compact = g.board.revivesLeft(opp) > 0 || g.opponentSkin == Animal.RABBIT)
                 ReviveCounter(g.board.revivesLeft(opp))
                 if (g.opponentSkin == Animal.RABBIT) RibbonBadge(g.opponentRibbons)
             }
@@ -1638,15 +1646,15 @@ private fun GameScreenBody(vm: AppViewModel) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PlayerTag(me, if (g.myName == tr("나", "Me", zh = "我", hi = "मैं", es = "Yo", fr = "Moi", ar = "أنا", de = "Ich", pt = "Eu", ru = "Я", ja = "自分", th = "ฉัน", vi = "Tôi", id = "Aku")) tr("나", "Me", zh = "我", hi = "मैं", es = "Yo", fr = "Moi", ar = "أنا", de = "Ich", pt = "Eu", ru = "Я", ja = "自分", th = "ฉัน", vi = "Tôi", id = "Aku") else g.myName + tr(" (나)", " (me)", zh = " (我)", hi = " (मैं)", es = " (yo)", fr = " (moi)", ar = " (أنا)", de = " (ich)", pt = " (eu)", ru = " (я)", ja = " (自分)", th = " (ฉัน)", vi = " (tôi)", id = " (aku)"), null, active = g.myTurn, skin = g.mySkin, modifier = Modifier.weight(1f, fill = false), country = g.myCountry, score = g.myScore)
                 Spacer(Modifier.width(8.dp))
-                SplitCounter(g.board.splitsLeft(me))
+                SplitCounter(g.board.splitsLeft(me), compact = g.board.revivesLeft(me) > 0 || g.myBoost || g.mySkin == Animal.RABBIT)
                 ReviveCounter(g.board.revivesLeft(me))
                 if (g.mySkin == Animal.RABBIT) RibbonBadge(g.myRibbons)
                 if (g.myBoost) {
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(4.dp))
                     Text(
-                        "🚀x3", fontWeight = FontWeight.Black, fontSize = 14.sp, color = Color.White,
+                        "🚀x3", fontWeight = FontWeight.Black, fontSize = 14.sp, color = Color.White, maxLines = 1, softWrap = false,
                         modifier = Modifier.background(Brush.horizontalGradient(listOf(Ui.primary, Ui.accent)), RoundedCornerShape(50))
-                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                            .padding(horizontal = 7.dp, vertical = 4.dp),
                     )
                 }
             }
@@ -1748,7 +1756,7 @@ zh = "💖 复活${GameLogic.setName(reviveTarget ?: 0)} · 剩 ${g.board.revive
         )
         marks.forEach { m -> androidx.compose.runtime.key(m.key) { HitMarkFx(m) { marks.remove(it) } } }
         // 🎓 튜토리얼 손가락 안내
-        g.tutorial?.let { step -> if (!g.finished && !inFlight) TutorialGuide(step, g.mySide, g.myTurn, selected, centers, layerOrigin, onSkip = { vm.finishTutorial(false) }) }
+        g.tutorial?.let { step -> if (!g.finished && !inFlight) TutorialGuide(step, g.mySide, g.myTurn, selected, centers, layerOrigin, onSkip = { vm.finishTutorial(false) }, greet = g.tutorialGreet) }
         coins.forEach { c -> androidx.compose.runtime.key(c.key) { CoinPopFx(c) { coins.remove(it) } } }
         revives.forEach { r -> androidx.compose.runtime.key(r.key) { ReviveFx(r) { revives.remove(it) } } }
 
@@ -1910,7 +1918,10 @@ private fun PlayerTag(
             )
             if (score != null || extra != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (score != null) RankBadge(score)
+                    // 점수 글이 없으면 배지가 남은 폭에 맞게 글자를 줄임 (좁을 때 "Kim c…"처럼 잘리지 않게)
+                    if (score != null) {
+                        if (extra == null) BoxWithConstraints { RankBadge(score, fitWidth = maxWidth) } else RankBadge(score)
+                    }
                     if (extra != null) Text(" $extra", color = Ui.primaryDark, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                 }
             }
@@ -1921,6 +1932,7 @@ private fun PlayerTag(
 @Composable
 private fun TurnBanner(g: GameUi, selecting: Boolean) {
     val text = when {
+        g.tutorialGreet -> tr("👋 먼저 💬로 인사해요", "👋 Say hi with 💬 first", ja = "👋 まず💬であいさつ", zh = "👋 先用 💬 打个招呼", th = "👋 ทักทายด้วย 💬 ก่อน", vi = "👋 Chào bằng 💬 trước nhé", id = "👋 Sapa dulu dengan 💬")
         g.finished -> tr("게임 끝!", "Game over!", zh = "游戏结束！", hi = "गेम खत्म!", es = "¡Fin de la partida!", fr = "Partie terminée !", ar = "انتهت المباراة!", de = "Spiel vorbei!", pt = "Fim de jogo!", ru = "Игра окончена!", ja = "ゲーム終了！", th = "จบเกม!", vi = "Hết trận!", id = "Laga selesai!")
         g.busy && g.turn == g.mySide -> tr("보내는 중…", "Sending…", zh = "发送中…", hi = "भेज रहे हैं…", es = "Enviando…", fr = "Envoi…", ar = "جارٍ الإرسال…", de = "Sende…", pt = "Enviando…", ru = "Отправка…", ja = "送信中…", th = "กำลังส่ง…", vi = "Đang gửi…", id = "Mengirim…")
         g.turn != g.mySide -> if (g.aiLevel != null) tr("AI가 생각 중… 🤔", "AI is thinking… 🤔", zh = "AI 正在思考… 🤔", hi = "AI सोच रहा है… 🤔", es = "La IA está pensando… 🤔", fr = "L’IA réfléchit… 🤔", ar = "الذكاء الاصطناعي يفكّر… 🤔", de = "Die KI denkt nach… 🤔", pt = "A IA está pensando… 🤔", ru = "ИИ думает… 🤔", ja = "AIが考え中… 🤔", th = "AI กำลังคิด… 🤔", vi = "AI đang suy nghĩ… 🤔", id = "AI sedang berpikir… 🤔") else tr("상대가 고민 중이에요…", "Opponent is thinking…", zh = "对手正在思考…", hi = "विरोधी सोच रहा है…", es = "El rival está pensando…", fr = "L’adversaire réfléchit…", ar = "الخصم يفكّر…", de = "Der Gegner denkt nach…", pt = "O rival está pensando…", ru = "Соперник думает…", ja = "相手が考え中…", th = "คู่แข่งกำลังคิด…", vi = "Đối thủ đang suy nghĩ…", id = "Lawan sedang berpikir…")
@@ -2022,6 +2034,16 @@ private fun ResultOverlay(g: GameUi, refCode: String?, rewardOffer: Int?, onLobb
                         Text(
                             tr("✨ 계급 보너스 +${g.scoreBonus}점 포함", "✨ Includes rank bonus +${g.scoreBonus}", zh = "✨ 含等级奖励 +${g.scoreBonus}", hi = "✨ रैंक बोनस +${g.scoreBonus} शामिल", es = "✨ Incluye bonus de rango +${g.scoreBonus}", fr = "✨ Bonus de rang inclus +${g.scoreBonus}", ar = "✨ يشمل مكافأة الرتبة +${g.scoreBonus}", de = "✨ Inkl. Rangbonus +${g.scoreBonus}", pt = "✨ Inclui bônus de rank +${g.scoreBonus}", ru = "✨ С бонусом ранга +${g.scoreBonus}", ja = "✨ ランクボーナス +${g.scoreBonus} 込み", th = "✨ รวมโบนัสระดับ +${g.scoreBonus}", vi = "✨ Gồm thưởng hạng +${g.scoreBonus}", id = "✨ Termasuk bonus pangkat +${g.scoreBonus}"),
                             fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Ui.gold.copy(red = 0.85f, green = 0.6f, blue = 0f),
+                        )
+                    }
+                    if (!won && g.myShield) {
+                        Text(
+                            tr("🛡️ 기사의 방패! 오늘 첫 패배라 점수를 지켰어요", "🛡️ Knight's shield! First loss today — no points lost",
+                                zh = "🛡️ 骑士之盾！今天第一次输，分数保住了", es = "🛡️ ¡Escudo de caballero! Primera derrota de hoy: sin perder puntos",
+                                fr = "🛡️ Bouclier du chevalier ! 1re défaite du jour : aucun point perdu", de = "🛡️ Ritterschild! Erste Niederlage heute – keine Punkte verloren",
+                                pt = "🛡️ Escudo do cavaleiro! 1ª derrota de hoje: sem perder pontos", ru = "🛡️ Щит рыцаря! Первое поражение сегодня — очки сохранены",
+                                ja = "🛡️ 騎士の盾！今日最初の負けなので点数を守ったよ", th = "🛡️ โล่อัศวิน! แพ้ครั้งแรกของวันนี้ — ไม่เสียแต้ม", vi = "🛡️ Khiên hiệp sĩ! Thua lần đầu hôm nay — không mất điểm", id = "🛡️ Perisai ksatria! Kalah pertama hari ini — poin aman"),
+                            fontSize = 15.sp, fontWeight = FontWeight.Black, color = Color(0xFF4F6FB8), textAlign = TextAlign.Center,
                         )
                     }
                     if (won && g.rabbitStreak > 0) RabbitResult(g.rabbitStreak, g.rabbitCoins)
@@ -2145,7 +2167,8 @@ private fun winCard(g: GameUi, refCode: String?): ShareCard.Win {
 
 /** 남은 분할 횟수. 줄어들면 "-1"이 떠오르며 사라집니다. */
 @Composable
-private fun SplitCounter(left: Int) {
+/** [compact]: 옆에 💖 · 🚀 · 🎀가 같이 붙어 줄이 좁을 때는 "1/3" 글자를 빼고 점(●●○)만 (이름표가 "Sl…"로 줄어들지 않게) */
+private fun SplitCounter(left: Int, compact: Boolean = false) {
     var previous by remember { mutableStateOf(left) }
     val drop = remember { Animatable(1f) }
     val bump = remember { Animatable(1f) }
@@ -2170,11 +2193,11 @@ private fun SplitCounter(left: Int) {
                     if (left == 0) Color(0xFFE0E0E0) else Ui.accent.copy(alpha = 0.18f),
                     RoundedCornerShape(50),
                 )
-                .padding(horizontal = 10.dp, vertical = 4.dp),
+                .padding(horizontal = if (compact) 8.dp else 10.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text("✂️", fontSize = 14.sp)
-            Spacer(Modifier.width(4.dp))
+            Spacer(Modifier.width(if (compact) 2.dp else 4.dp))
             repeat(GameLogic.MAX_SPLITS) { i ->
                 Box(
                     Modifier
@@ -2183,6 +2206,7 @@ private fun SplitCounter(left: Int) {
                         .background(if (i < left) Ui.accent else Color(0xFFBDBDBD), RoundedCornerShape(50)),
                 )
             }
+            if (!compact) {
             Spacer(Modifier.width(5.dp))
             Text(
                 "$left/${GameLogic.MAX_SPLITS}",
@@ -2190,6 +2214,7 @@ private fun SplitCounter(left: Int) {
                 fontWeight = FontWeight.Black, fontSize = 14.sp,
                 color = if (left == 0) Color(0xFF9E9E9E) else Ui.accent,
             )
+            }
         }
         if (drop.value < 1f) {
             Text(
@@ -2893,7 +2918,7 @@ private fun PotionArt(modifier: Modifier) {
 @Composable
 private fun ReviveCounter(left: Int) {
     if (left <= 0) return
-    Spacer(Modifier.width(6.dp))
+    Spacer(Modifier.width(4.dp))
     Text(
         "💖×$left",
         fontWeight = FontWeight.Black, fontSize = 14.sp, color = Color(0xFFE0457B),
@@ -3382,6 +3407,8 @@ private fun skinDesc(a: Animal, p: com.bubble.game.data.Profile): String = when 
         zh = "✨ 永久皮肤 · 🏆 黄金计时条，获胜时金粉烟花（不影响胜负）", es = "✨ Aspecto permanente · 🏆 Temporizador dorado y fuegos de oro al ganar", fr = "✨ Skin permanent · 🏆 Minuteur doré, feux d’or à la victoire",
         de = "✨ Dauerhafter Skin · 🏆 Gold-Timer, Goldfeuerwerk beim Sieg", pt = "✨ Skin permanente · 🏆 Timer dourado e fogos de ouro ao vencer", ru = "✨ Навсегда · 🏆 Золотой таймер, золотой салют при победе", ja = "✨ 永久スキン · 🏆 黄金タイマー、勝つと金粉の花火", th = "✨ สกินถาวร · 🏆 นาฬิกาทอง พลุทองเมื่อชนะ (ไม่มีผลต่อการชนะ)", vi = "✨ Skin vĩnh viễn · 🏆 Đồng hồ vàng, pháo hoa vàng khi thắng (không ảnh hưởng thắng thua)", id = "✨ Skin permanen · 🏆 Timer emas, kembang api emas saat menang (tak memengaruhi menang)")
     Animal.RABBIT -> rabbitDesc(p)
+    Animal.KNIGHT -> knightDesc(p)
+    Animal.MORPH -> morphDesc()
     else -> tr("✨ 영구 스킨 · 효과 없음", "✨ Permanent skin · no effect", zh = "✨ 永久皮肤 · 无效果", es = "✨ Aspecto permanente · sin efecto",
         fr = "✨ Skin permanent · aucun effet", de = "✨ Dauerhafter Skin · kein Effekt", pt = "✨ Skin permanente · sem efeito",
         ru = "✨ Навсегда · без эффекта", ja = "✨ 永久スキン · 効果なし", th = "✨ สกินถาวร · ไม่มีผล", vi = "✨ Skin vĩnh viễn · không có hiệu ứng", id = "✨ Skin permanen · tanpa efek")
@@ -3399,6 +3426,8 @@ private fun markDesc(a: Animal): String = when (a) {
     Animal.PANDA -> tr("💮 공격하면 맞은 방울에 빨간 출석 도장 쾅 (모습만)", "💮 Hit bubbles get a red check-in stamp (look only)", ja = "💮 攻撃した泡に赤い出席スタンプ（見た目だけ）", zh = "💮 被打的泡泡盖上红色签到章（仅外观）", th = "💮 ฟองที่โดนจะถูกประทับตราเช็กอินสีแดง (แค่หน้าตา)", vi = "💮 Bong bóng trúng đòn được đóng dấu điểm danh đỏ (chỉ ngoại hình)", id = "💮 Gelembung yang kena dapat cap absen merah (tampilan saja)")
     Animal.DRAGON -> tr("🔥 공격하면 맞은 방울에 불꽃 화르륵, 연기 모락 (모습만)", "🔥 Hit bubbles catch fire and smoke (look only)", ja = "🔥 攻撃した泡にほのおボウッ（見た目だけ）", zh = "🔥 被打的泡泡着火冒烟（仅外观）", th = "🔥 ฟองที่โดนจะติดไฟและมีควัน (แค่หน้าตา)", vi = "🔥 Bong bóng trúng đòn bốc cháy và bốc khói (chỉ ngoại hình)", id = "🔥 Gelembung yang kena terbakar dan berasap (tampilan saja)")
     Animal.RABBIT -> tr("🚩 공격하면 맞은 방울에 Win 깃발이 콕! (모습만)", "🚩 A \"Win\" flag gets planted on hit bubbles (look only)", ja = "🚩 攻撃した泡に「Win」の旗がグサッ（見た目だけ）", zh = "🚩 被打的泡泡插上 Win 小旗（仅外观）", th = "🚩 ปักธง \"ชนะ\" บนฟองที่โดน (แค่หน้าตา)", vi = "🚩 Cắm cờ \"Thắng\" lên bong bóng trúng đòn (chỉ ngoại hình)", id = "🚩 Bendera \"Menang\" ditancap di gelembung yang kena (tampilan saja)")
+    Animal.KNIGHT -> tr("⚔️ 공격하면 맞은 방울을 칼로 쓱! 베고 불꽃이 번쩍 (모습만)", "⚔️ Hit bubbles get a swift sword slash and sparks (look only)", ja = "⚔️ 攻撃した泡を剣でスパッ！火花がキラリ（見た目だけ）", zh = "⚔️ 被打的泡泡被剑唰地一斩，火花四溅（仅外观）", th = "⚔️ ฟองที่โดนจะถูกฟันฉับพร้อมประกายไฟ (แค่หน้าตา)", vi = "⚔️ Bong bóng trúng đòn bị chém một nhát và tóe lửa (chỉ ngoại hình)", id = "⚔️ Gelembung yang kena ditebas pedang dan berpercik (tampilan saja)")
+    Animal.MORPH -> tr("🍃 공격하면 맞은 방울에 나뭇잎이 팔랑 붙었다가 펑! (모습만)", "🍃 Leaves flutter onto hit bubbles, then poof! (look only)", ja = "🍃 攻撃した泡に葉っぱがひらり、そしてポン！（見た目だけ）", zh = "🍃 被打的泡泡粘上树叶，然后砰！（仅外观）", th = "🍃 ใบไม้ปลิวมาติดฟองที่โดน แล้วปุ๊บ! (แค่หน้าตา)", vi = "🍃 Lá bay dính lên bong bóng trúng đòn rồi bùm! (chỉ ngoại hình)", id = "🍃 Daun beterbangan menempel di gelembung yang kena, lalu puf! (tampilan saja)")
     Animal.UNICORN -> tr("🌈 공격하면 맞은 방울에 무지개 고리와 별가루 반짝 (모습만)", "🌈 Rainbow rings and stardust swirl on hit bubbles (look only)", ja = "🌈 攻撃した泡に虹の輪と星くず（見た目だけ）", zh = "🌈 被打的泡泡环绕彩虹和星尘（仅外观）", th = "🌈 วงแหวนสายรุ้งและผงดาวหมุนบนฟองที่โดน (แค่หน้าตา)", vi = "🌈 Vòng cầu vồng và bụi sao xoáy trên bong bóng trúng đòn (chỉ ngoại hình)", id = "🌈 Cincin pelangi dan debu bintang berputar di gelembung yang kena (tampilan saja)")
     else -> ""
 }
@@ -3418,6 +3447,35 @@ private fun unicornDesc(p: com.bubble.game.data.Profile, min: Int): String {
         ru = "🌈 Радужное благословение!\n· 💰 +$c за победу (макс. $mx в день · сегодня $today/$mx)\n· Соперник увидит появление единорога\n· Радужное имя в рейтинге\n· Не продаётся: бесплатно с 💎 Алмаза (${min} очк.)",
         ja = "🌈 にじの祝福！\n· 勝つたびに 💰 +$c（1日最大$mx · 今日 $today/$mx）\n· マッチすると相手に「ダイヤ専用ユニコーン登場！」\n· ランキングで名前が虹色\n· 非売品：💎 ダイヤ（${min}点）から無料で装備", th = "🌈 พรสายรุ้ง!\n· 💰 +${c} ต่อการชนะ (สูงสุด ${mx} ต่อวัน · วันนี้ ${today}/${mx})\n· คู่แข่งจะเห็น \"ยูนิคอร์นเฉพาะระดับเพชรปรากฏ!\"\n· ชื่อสีรุ้งในกระดานอันดับ · พลุรุ้งและดาวเมื่อชนะ\n· ไม่ขาย: ฟรีตั้งแต่ 💎 เพชร (${min} แต้ม)\n· จับคู่สุ่มและแข่งเพื่อนแบบนับแต้ม", vi = "🌈 Phước lành cầu vồng!\n· 💰 +${c} mỗi trận thắng (tối đa ${mx} mỗi ngày · hôm nay ${today}/${mx})\n· Đối thủ thấy \"Kỳ lân chỉ dành cho Kim cương xuất hiện!\"\n· Tên cầu vồng trên bảng xếp hạng · pháo hoa cầu vồng & sao khi thắng\n· Không bán: miễn phí từ 💎 Kim cương (${min} điểm)\n· Trận ngẫu nhiên & đấu bạn bè tính điểm", id = "🌈 Berkah pelangi!\n· 💰 +${c} per menang (maks ${mx} sehari · hari ini ${today}/${mx})\n· Lawan melihat \"Unicorn khusus Berlian muncul!\"\n· Nama pelangi di papan peringkat · kembang api pelangi & bintang saat menang\n· Tidak dijual: gratis mulai 💎 Berlian (${min} poin)\n· Laga acak & tanding teman berpoin")
 }
+
+/** 🛡️ 기사 햄스터 상점 설명: 오늘 방패를 썼는지 */
+private fun knightDesc(p: com.bubble.game.data.Profile): String {
+    val used = p.knightDay == OnlineRepository.today()
+    val ko = if (used) "오늘은 이미 막았어요 (내일 다시 충전)" else "오늘 방패 준비 완료"
+    val en = if (used) "already used today (recharges tomorrow)" else "shield ready today"
+    return tr("🛡️ 기사의 방패!\n· 하루 첫 패배는 점수가 안 깎여요 (하루 1번)\n· 랜덤 매칭·점수 걸린 친구 대전 · $ko\n· 이기는 데는 영향 없음 · 영구",
+        "🛡️ Knight's shield!\n· Your first loss of the day costs no points (once a day)\n· Random & scored friend matches · $en\n· No effect on winning · permanent",
+        zh = "🛡️ 骑士之盾！\n· 每天第一次输掉不扣分（每天 1 次）\n· 随机匹配、计分好友对战 · " + (if (used) "今天已使用（明天恢复）" else "今天的盾已就绪") + "\n· 不影响胜负 · 永久",
+        es = "🛡️ ¡Escudo de caballero!\n· Tu primera derrota del día no resta puntos (1 al día)\n· Partidas aleatorias y con amigos puntuadas · " + (if (used) "ya usado hoy" else "listo hoy") + "\n· Permanente",
+        fr = "🛡️ Bouclier du chevalier !\n· Ta première défaite du jour ne coûte aucun point (1/jour)\n· Parties aléatoires et entre amis classées · " + (if (used) "déjà utilisé aujourd’hui" else "prêt aujourd’hui") + "\n· Permanent",
+        de = "🛡️ Ritterschild!\n· Deine erste Niederlage am Tag kostet keine Punkte (1×/Tag)\n· Zufalls- und gewertete Freundesspiele · " + (if (used) "heute schon benutzt" else "heute bereit") + "\n· Dauerhaft",
+        pt = "🛡️ Escudo do cavaleiro!\n· Sua primeira derrota do dia não tira pontos (1 por dia)\n· Partidas aleatórias e com amigos valendo pontos · " + (if (used) "já usado hoje" else "pronto hoje") + "\n· Permanente",
+        ru = "🛡️ Щит рыцаря!\n· Первое поражение за день без потери очков (1 раз в день)\n· Случайные и рейтинговые матчи с друзьями · " + (if (used) "сегодня уже использован" else "сегодня готов") + "\n· Навсегда",
+        ja = "🛡️ 騎士の盾！\n· その日最初の負けは点数が減らない（1日1回）\n· ランダムマッチ・点数ありのフレンド戦 · " + (if (used) "今日はもう使用済み" else "今日の盾は準備OK") + "\n· 勝敗には影響なし · 永久")
+}
+
+/** 🎭 변신 햄스터 상점 설명 */
+private fun morphDesc(): String = tr(
+    "🎭 판마다 랜덤 변신!\n· 대전이 시작되면 가진 캐릭터 중 하나로 펑! (변신 햄스터 그대로일 수도)\n· 변신한 캐릭터의 대전 효과도 그대로 (복햄이 💰 · 불꽃 💰 · 연승 리본 · 기사 방패 · 💎 유니콘)\n· 📜 출석 보너스는 출석 햄스터를 장착해야 받아요\n· 캐릭터를 많이 가질수록 더 재밌어요 · 영구",
+    "🎭 A random transformation every match!\n· At the start, poof! into one of the characters you own (or stays as itself)\n· That character's match effect works too (Lucky 💰 · Fire 💰 · streak ribbons · knight shield · 💎 Unicorn)\n· 📜 The check-in bonus still needs the Check-in Hamster equipped\n· The more characters you own, the more fun · permanent",
+    zh = "🎭 每局随机变身！\n· 开局时变成你拥有的角色之一（也可能保持原样）\n· 变身角色的对战效果也会生效\n· 📜 签到奖励需要装备签到仓鼠\n· 角色越多越好玩 · 永久",
+    es = "🎭 ¡Transformación aleatoria en cada partida!\n· Al empezar, ¡puf! se convierte en uno de tus personajes\n· El efecto de ese personaje también funciona\n· 📜 El bonus de asistencia requiere el Hámster asistente\n· Permanente",
+    fr = "🎭 Transformation aléatoire à chaque partie !\n· Au début, pouf ! il devient un de tes personnages\n· L’effet de ce personnage s’applique aussi\n· 📜 Le bonus de présence demande le Hamster de présence\n· Permanent",
+    de = "🎭 Zufällige Verwandlung in jedem Spiel!\n· Zu Beginn: puff! wird er zu einem deiner Charaktere\n· Dessen Spieleffekt gilt auch\n· 📜 Der Check-in-Bonus braucht den Check-in-Hamster\n· Dauerhaft",
+    pt = "🎭 Transformação aleatória a cada partida!\n· No início, puf! vira um dos seus personagens\n· O efeito desse personagem também vale\n· 📜 O bônus de presença exige o Hamster da presença\n· Permanente",
+    ru = "🎭 Случайное превращение в каждом матче!\n· В начале — пуф! — превращается в одного из ваших персонажей\n· Эффект этого персонажа тоже работает\n· 📜 Бонус за вход — только с Хомяком-отметкой\n· Навсегда",
+    ja = "🎭 毎試合ランダムにへんしん！\n· 対戦が始まると持っているキャラのどれかにポン！（そのままのことも）\n· へんしんしたキャラの対戦効果もそのまま\n· 📜 出席ボーナスは出席ハムスターを装備したときだけ\n· キャラが多いほど楽しい · 永久", th = "🎭 แปลงร่างสุ่มทุกแมตช์!\n· เริ่มแข่งแล้วปุ๊บ! กลายเป็นตัวละครที่คุณมี (หรืออาจเป็นตัวเดิม)\n· ได้พลังของตัวละครนั้นด้วย (นำโชค 💰 · ไฟ 💰 · ริบบิ้นชนะรวด · โล่อัศวิน · 💎 ยูนิคอร์น)\n· 📜 โบนัสเช็กอินยังต้องใส่แฮมสเตอร์เช็กอิน\n· ยิ่งมีตัวละครมาก ยิ่งสนุก · ถาวร", vi = "🎭 Biến hình ngẫu nhiên mỗi trận!\n· Đầu trận, bùm! thành một nhân vật bạn có (hoặc giữ nguyên)\n· Hiệu ứng trận của nhân vật đó cũng có (May mắn 💰 · Lửa 💰 · ruy băng chuỗi thắng · khiên hiệp sĩ · 💎 Kỳ lân)\n· 📜 Thưởng điểm danh vẫn cần trang bị Hamster điểm danh\n· Càng nhiều nhân vật càng vui · vĩnh viễn", id = "🎭 Berubah acak tiap laga!\n· Saat mulai, puf! jadi salah satu karakter milikmu (atau tetap seperti semula)\n· Efek laga karakter itu ikut berlaku (Hoki 💰 · Api 💰 · pita beruntun · perisai ksatria · 💎 Unicorn)\n· 📜 Bonus absen tetap perlu memakai Hamster Absen\n· Makin banyak karakter, makin seru · permanen",
+)
 
 /** 🐰 연승 토끼 상점 설명: 연승 보상 숫자 + 지금 연승 + 오늘 받은 양 */
 private fun rabbitDesc(p: com.bubble.game.data.Profile): String {
@@ -3835,6 +3893,37 @@ private fun VsIntro(g: GameUi, onClose: () -> Unit) {
                         ja = "✨ 自分の${a.label}効果！相手のターン${a.opponentTurnSec}秒", th = "✨ ${a.label} ของคุณ: ตาของคู่แข่งเหลือ ${a.opponentTurnSec} วิ", vi = "✨ ${a.label} của bạn: lượt đối thủ còn ${a.opponentTurnSec}s", id = "✨ ${a.label} milikmu: giliran lawan ${a.opponentTurnSec} dtk"),
                     Ui.accent,
                 )
+            }
+            // 🎭 변신 햄스터: 이번 판에 무엇으로 변신했는지
+            if (g.myMorph) {
+                Spacer(Modifier.height(10.dp))
+                VsNotice(
+                    tr("🎭 첫 수를 두면 펑! 무엇으로 변신할까?", "🎭 Make your first move and — poof! What will you become?",
+                        zh = "🎭 走完第一步就砰！会变成什么？", es = "🎭 Haz tu primera jugada y ¡puf! ¿En qué te convertirás?", fr = "🎭 Joue ton premier coup et pouf ! Que vas-tu devenir ?",
+                        de = "🎭 Mach deinen ersten Zug – puff! Was wirst du?", pt = "🎭 Faça a primeira jogada e puf! No que vai virar?", ru = "🎭 Сделайте первый ход — пуф! В кого превратитесь?", ja = "🎭 最初の一手でポン！何にへんしんする？", th = "🎭 เดินตาแรกแล้ว — ปุ๊บ! จะกลายเป็นอะไรนะ?", vi = "🎭 Đi nước đầu tiên và — bùm! Bạn sẽ biến thành gì?", id = "🎭 Jalan pertama dan — puf! Kamu akan jadi apa?"),
+                    Color(0xFF6E8B4E),
+                )
+            }
+            if (g.opponentMorph) {
+                Spacer(Modifier.height(10.dp))
+                VsNotice(
+                    tr("🎭 상대도 변신 햄스터! 무엇으로 변할까?", "🎭 Your rival is a Morph Hamster! What will it become after its first move?",
+                        zh = "🎭 对手是变身仓鼠！变成了什么？", es = "🎭 ¡Tu rival es un hámster cambiaformas!", fr = "🎭 L’adversaire est un hamster métamorphe !",
+                        de = "🎭 Dein Gegner ist ein Verwandlungshamster!", pt = "🎭 O rival é um hamster transformista!", ru = "🎭 Соперник — хомяк-оборотень!", ja = "🎭 相手はへんしんハムスター！何になった？", th = "🎭 คู่แข่งเป็นแฮมสเตอร์แปลงร่าง! เดินตาแรกแล้วจะกลายเป็นอะไร?", vi = "🎭 Đối thủ là Hamster biến hình! Sau nước đầu sẽ thành gì?", id = "🎭 Lawan adalah Hamster Berubah! Jadi apa setelah jalan pertama?"),
+                    Color(0xFF6E8B4E),
+                )
+            }
+            // 🛡️ 기사 햄스터: 오늘 방패가 남았는지
+            if (g.mySkin == Animal.KNIGHT && g.online && g.aiLevel == null && (!g.friend || g.friendRated)) {
+                if (g.shieldReady) {
+                    Spacer(Modifier.height(10.dp))
+                    VsNotice(
+                        tr("🛡️ 기사의 방패: 오늘 첫 패배는 점수가 안 깎여요", "🛡️ Knight's shield: today's first loss costs no points",
+                            zh = "🛡️ 骑士之盾：今天第一次输不扣分", es = "🛡️ Escudo: tu primera derrota de hoy no resta puntos", fr = "🛡️ Bouclier : ta 1re défaite du jour ne coûte rien",
+                            de = "🛡️ Ritterschild: erste Niederlage heute kostet nichts", pt = "🛡️ Escudo: a 1ª derrota de hoje não tira pontos", ru = "🛡️ Щит: первое поражение сегодня без потерь", ja = "🛡️ 騎士の盾：今日最初の負けは点数が減らない", th = "🛡️ โล่อัศวิน: แพ้ครั้งแรกของวันนี้ไม่เสียแต้ม", vi = "🛡️ Khiên hiệp sĩ: thua lần đầu hôm nay không mất điểm", id = "🛡️ Perisai ksatria: kalah pertama hari ini tanpa kehilangan poin"),
+                        Color(0xFF6F8FD8),
+                    )
+                }
             }
             // 🦄 유니콘 등장 / 내 무지개 축복
             if (g.opponentSkin == Animal.UNICORN) {

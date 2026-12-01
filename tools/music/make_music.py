@@ -368,6 +368,14 @@ THEMES = {
     "unicorn": dict(bpm=122, key=5, scale=LYDIAN, prog=LYDIAN_PROG, seed=121, lead="bell", lead2="sine", lead_gain=0.13,
                     rhythm=R_BUSY, bass=BASS_4, bass_wave="sine", arp=True, arp_wave="bell", arp_gain=0.06, stabs=[], pad=0.05,
                     echo=0.35, shaker=0.05, kicks=(0, 2)),
+    # 🛡️ 기사 햄스터: 당당한 행진 팡파르 (스네어 행진 + 금관 같은 톱니파)
+    "knight": dict(bpm=126, key=3, scale=MAJOR, prog=[0, 3, 4, 0], seed=141, lead="saw", lead_cut=2600, lead2="square", lead_gain=0.13,
+                   rhythm=R_BUSY, bass=BASS_4, bass_wave="saw", stabs=[(0, 0.5), (2, 0.25), (2.5, 0.25), (3, 0.5)], chord_wave="saw",
+                   snares=(1, 3), kicks=(0, 2), punch=1.2, hat16=True, pad=0.04),
+    # 🎭 변신 햄스터: 살금살금 숨바꼭질 → 펑! (도리안 스윙 + 목탁 + 메아리)
+    "morph": dict(bpm=120, key=0, scale=DORIAN, prog=[0, 3, 1, 4], seed=151, lead="pluck", lead2="bell", lead_gain=0.15,
+                  rhythm=R_BOUNCY, bass=BASS_WALK, bass_wave="sine", stabs=[(1.5, 0.25), (3.5, 0.25)], swing=0.25, wood=1000,
+                  echo=0.3, arp=True, arp_wave="bell", arp_gain=0.05, shaker=0.05, kicks=(0, 2)),
     # 🌈 독립 엔딩: 느리고 따뜻한 승리의 노래 (종소리 + 넓은 화음)
     "ending": dict(bpm=92, key=7, scale=MAJOR, prog=[0, 4, 5, 3], seed=131, lead="bell", lead2="sine", lead_gain=0.14,
                    rhythm=R_CALM, bass=BASS_4, bass_wave="sine", arp=True, arp_wave="bell", arp_gain=0.06, stabs=[], pad=0.06,

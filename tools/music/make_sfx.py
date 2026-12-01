@@ -2,7 +2,8 @@
 Bubble 효과음 생성기 (외부 음원 없이 직접 합성 → 저작권 걱정 없음).
 
 사용법 (numpy, ffmpeg 필요):
-    python3 tools/music/make_sfx.py
+    python3 tools/music/make_sfx.py              # 전부
+    python3 tools/music/make_sfx.py mark_slash   # 이 소리만
 결과:
     app/src/main/res/raw/sfx_*.ogg   (안드로이드)
     ios/Bubble/Music/sfx_*.m4a       (iOS)
@@ -399,9 +400,33 @@ def m_magic():
                (0.15, sparkle(base=2600, count=4), 0.3))
 
 
+def m_slash():
+    """🛡️ 기사: 칼로 쓱! (바람 가르는 소리) + 챙 하는 쇳소리"""
+    n = int(0.16 * SR)
+    t = np.arange(n) / n
+    noise = rng.uniform(-1, 1, n)
+    # 높아졌다 낮아지는 바람 소리 (밴드를 흉내: 원 노이즈 - 부드럽게 한 노이즈)
+    swish = (noise - smooth(noise, 3 + int(10 * t.mean()))) * np.sin(np.pi * t) ** 1.5
+    ring = sum(tone(f, 0.5) * np.exp(-T(0.5) * 9) for f in (2637, 3520, 4186)) / 3
+    return mix((0, swish, 0.8), (0.1, ring, 0.45))
+
+
+def m_leaf():
+    """🎭 변신: 나뭇잎 바스락바스락 + 펑!"""
+    parts = []
+    for i in range(4):
+        n = int(0.05 * SR)
+        x = rng.uniform(-1, 1, n) - smooth(rng.uniform(-1, 1, n), 2)
+        parts.append((i * 0.045, x * np.sin(np.pi * np.arange(n) / n), 0.35))
+    m = int(0.18 * SR)
+    puff = smooth(rng.uniform(-1, 1, m), 12) * np.exp(-np.arange(m) / SR * 22)
+    blip = tone(np.linspace(380, 900, int(0.12 * SR)), 0.12, "tri") * np.exp(-T(0.12) * 18)
+    return mix(*parts, (0.2, puff, 1.0), (0.21, blip, 0.35))
+
+
 SOUNDS = {"mark_ice": m_ice, "mark_gold": m_gold, "mark_heart": m_heart, "mark_claw": m_claw, "mark_stamp": m_stamp,
           "mark_ink": m_ink, "mark_snow": m_snow, "mark_bamboo": m_bamboo, "mark_fire": m_fire, "mark_hop": m_hop,
-          "mark_magic": m_magic, "turn": my_turn, "tick": tick, "checkin": checkin, "mission": mission, "rank_up": rank_up,
+          "mark_magic": m_magic, "mark_slash": m_slash, "mark_leaf": m_leaf, "turn": my_turn, "tick": tick, "checkin": checkin, "mission": mission, "rank_up": rank_up,
           "rank_down": rank_down, "weekly": weekly, "match": match, "buy": buy, "equip": equip, "select": select, "shoot": shoot, "hit": hit, "pop": pop, "split": split,
           "split_ink": split_ink, "split_ice": split_ice, "split_fire": split_fire, "split_magic": split_magic,
           "split_bamboo": split_bamboo, "split_boing": split_boing, "split_gold": split_gold,
@@ -421,11 +446,13 @@ def write_wav(path, x):
         w.writeframes(pcm.tobytes())
 
 
-def main():
+def main(only=None):
     os.makedirs(ANDROID_DIR, exist_ok=True)
     os.makedirs(IOS_DIR, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         for name, fn in SOUNDS.items():
+            if only and name not in only:
+                continue
             wav = os.path.join(tmp, name + ".wav")
             write_wav(wav, fn())
             ogg = os.path.join(ANDROID_DIR, f"sfx_{name}.ogg")
@@ -436,4 +463,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    # python3 tools/music/make_sfx.py mark_slash mark_leaf  → 이 소리만
+    main(sys.argv[1:] or None)

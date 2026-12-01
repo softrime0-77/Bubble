@@ -15,7 +15,7 @@ import { MATCH_TRIES, NEAR_LIMIT, OLDEST_LIMIT, rankOpponents } from "./matching
 import { GoogleAuth } from "google-auth-library";
 import { createHash } from "node:crypto";
 import { AiLevel, chooseMove, isAiLevel } from "./ai";
-import { ANIMALS, BOOST_PRICE, cleanCountry, COSMETIC_SKINS, isCosmetic, isFreeSkin, lookSkin, DEFAULT_TURN_MS, POTION_PRICE, winPoints, rankBonus, revivesForGame, splitPayment, turnLimitAgainst, firstBuyBonus, LUCKY_SKIN, luckyRoll, isRankSkin, RANK_SKINS, PANDA_CHECKIN_BONUS, pandaEquipped, DRAGON_SKIN, dragonCoins, RABBIT_MAX_RIBBONS, RABBIT_SKIN, rabbitCoins, UNICORN_SKIN, unicornCoins, TUTORIAL_COINS, TUTORIAL_POTIONS, RANKED_MAX_REVIVES, BUNDLES, bundlePrice, RENAME_PRICE, cleanName, renameCost, adminValue, LAND_PRICE, landCheck, landHarvest, isBadName } from "./catalog";
+import { ANIMALS, BOOST_PRICE, cleanCountry, COSMETIC_SKINS, isCosmetic, isFreeSkin, lookSkin, DEFAULT_TURN_MS, POTION_PRICE, winPoints, rankBonus, revivesForGame, splitPayment, turnLimitAgainst, firstBuyBonus, LUCKY_SKIN, luckyRoll, isRankSkin, RANK_SKINS, PANDA_CHECKIN_BONUS, pandaEquipped, DRAGON_SKIN, dragonCoins, RABBIT_MAX_RIBBONS, RABBIT_SKIN, rabbitCoins, UNICORN_SKIN, unicornCoins, TUTORIAL_COINS, TUTORIAL_POTIONS, RANKED_MAX_REVIVES, BUNDLES, bundlePrice, RENAME_PRICE, cleanName, renameCost, adminValue, LAND_PRICE, landCheck, landHarvest, isBadName, knightShield, MORPH_SKIN, morphPick } from "./catalog";
 import { CHECKIN_COINS, CHECKIN_POTION_DAY, MISSIONS, completesAll, dailyMissions, MISSION_ALL_BONUS, missionProgress, nextStreak, POTION_ADS_PER_DAY, potionAdsToday, weekEndsAt, weekKey, weeklyCoins } from "./rewards";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { getMessaging } from "firebase-admin/messaging";
@@ -114,6 +114,9 @@ interface Game {
   /** 이번 판에 장착한 캐릭터 (모습, 복냥이 효과 판정에도 씀) */
   catSkin?: string | null;
   hamSkin?: string | null;
+  /** 🎭 변신 햄스터: 첫 수를 두면 변신할 캐릭터 (변신하면 null, catMorphed = true) */
+  catMorphTo?: string | null;
+  hamMorphTo?: string | null;
   /** 🐰 시작할 때의 연승 리본 수 */
   catStreak?: number;
   hamStreak?: number;
@@ -139,6 +142,30 @@ async function loadGame(tx: Transaction, gameId: string, uid: string) {
   const side = sideOf(game, uid);
   if (!side) throw err("permission-denied", "내 게임이 아니에요", "This is not your game");
   return { ref, game, side };
+}
+
+/**
+ * 🎭 변신 햄스터면 이번 판에 변신할 캐릭터를 미리 정해 둠 (가진 캐릭터 중 하나, 그 캐릭터의 효과도 같이).
+ * 실제 변신은 내 첫 수를 둔 뒤에 펑! (submitMove). 변신 햄스터가 아니면 null
+ */
+function morphTarget(profile: DocumentSnapshot): string | null {
+  if (!isMorph(profile)) return null;
+  return morphPick(profile.get("skins"), (profile.get("score") as number | undefined) ?? START_SCORE, Math.random());
+}
+
+/** 🎭 변신 햄스터를 장착하고 들어왔는지 (앱이 "변신!" 연출을 보여줌) */
+function isMorph(profile: DocumentSnapshot): boolean {
+  return lookSkin(profile.get("equipped"), profile.get("skins"), (profile.get("score") as number | undefined) ?? START_SCORE) === MORPH_SKIN;
+}
+
+/**
+ * 🛡️ 기사의 방패: 진 쪽이 기사 햄스터이고 오늘 아직 안 썼으면 잃을 점수를 0으로.
+ * 돌려주는 user 필드는 진 사람 문서에 더함 (오늘 썼다고 표시).
+ */
+function shieldLoss(loser: DocumentSnapshot, skin: string | null | undefined, delta: number) {
+  const today = dayKey(Date.now());
+  if (!knightShield(skin, delta, loser.get("knightDay"), today)) return { delta, used: false, user: {} };
+  return { delta: 0, used: true, user: { knightDay: today } };
 }
 
 /**
@@ -243,14 +270,19 @@ function finishGame(
     // 친구 대전: 이기면 +30, 지면 -10 (계급 보너스·부스터 없음). 하루 제한을 넘긴 판은 점수 없음
     const loserSnap = catWon ? users.ham : users.cat;
     const d = friendDeltas(game.rated === true, score(loserSnap));
-    const catDelta = catWon ? d.win : d.lose;
-    const hamDelta = catWon ? d.lose : d.win;
+    // 🛡️ 점수 걸린 판에서만 방패를 씀
+    const shield = game.rated
+      ? shieldLoss(loserSnap, catWon ? game.hamSkin : game.catSkin, d.lose)
+      : { delta: d.lose, used: false, user: {} };
+    const catDelta = catWon ? d.win : shield.delta;
+    const hamDelta = catWon ? shield.delta : d.win;
     const rabbit = game.rated
       ? winRewards(catWon ? users.cat : users.ham, catWon ? game.catSkin : game.hamSkin)
       : { user: {}, rabbitCoins: 0, rabbitStreak: 0, unicornCoins: 0 };
     tx.update(gameRef, {
       ...extra, status: "finished", winner: win, reason, catDelta, hamDelta, catBonus: 0, hamBonus: 0,
       rabbitCoins: rabbit.rabbitCoins, rabbitStreak: rabbit.rabbitStreak, unicornCoins: rabbit.unicornCoins,
+      catShield: !catWon && shield.used, hamShield: catWon && shield.used,
     });
     recordRecent(tx, gameRef.id, game, win, users);
     if (game.rated) {
@@ -260,13 +292,13 @@ function finishGame(
         ...missionProgress(users.cat.data() ?? {}, today, { play: 1, win: catWon ? 1 : 0, random: 0 }),
         score: FieldValue.increment(catDelta), [catWon ? "wins" : "losses"]: FieldValue.increment(1),
         ...streakField(catWon, game.catSkin),
-        ...(catWon ? rabbit.user : {}),
+        ...(catWon ? rabbit.user : shield.user),
       });
       tx.update(users.ham.ref, {
         ...missionProgress(users.ham.data() ?? {}, today, { play: 1, win: catWon ? 0 : 1, random: 0 }),
         score: FieldValue.increment(hamDelta), [catWon ? "losses" : "wins"]: FieldValue.increment(1),
         ...streakField(!catWon, game.hamSkin),
-        ...(catWon ? {} : rabbit.user),
+        ...(catWon ? shield.user : rabbit.user),
       });
       weeklyPoints(tx, users.cat, catDelta, catWon);
       weeklyPoints(tx, users.ham, hamDelta, !catWon);
@@ -276,14 +308,19 @@ function finishGame(
   // 이긴 쪽은 계급 보너스(구리 5% ~ 다이아 20%)를 더 받음
   const catBonus = catWon ? rankBonus(WIN_POINTS, score(users.cat)) : 0;
   const hamBonus = catWon ? 0 : rankBonus(WIN_POINTS, score(users.ham));
-  const catDelta = catWon ? winPoints(WIN_POINTS, catBonus, game.catBoost === true) : -Math.min(LOSE_POINTS, score(users.cat));
-  const hamDelta = catWon ? -Math.min(LOSE_POINTS, score(users.ham)) : winPoints(WIN_POINTS, hamBonus, game.hamBoost === true);
+  // 🛡️ 기사 햄스터: 진 쪽이 오늘 첫 패배면 점수가 안 깎임
+  const shield = catWon
+    ? shieldLoss(users.ham, game.hamSkin, -Math.min(LOSE_POINTS, score(users.ham)))
+    : shieldLoss(users.cat, game.catSkin, -Math.min(LOSE_POINTS, score(users.cat)));
+  const catDelta = catWon ? winPoints(WIN_POINTS, catBonus, game.catBoost === true) : shield.delta;
+  const hamDelta = catWon ? shield.delta : winPoints(WIN_POINTS, hamBonus, game.hamBoost === true);
   // 🐰 연승 토끼 · 🦄 유니콘 보상 (이긴 쪽만)
   const rabbit = winRewards(catWon ? users.cat : users.ham, catWon ? game.catSkin : game.hamSkin);
   recordRecent(tx, gameRef.id, game, win, users);
   tx.update(gameRef, {
     ...extra, status: "finished", winner: win, reason, catDelta, hamDelta, catBonus, hamBonus,
     rabbitCoins: rabbit.rabbitCoins, rabbitStreak: rabbit.rabbitStreak, unicornCoins: rabbit.unicornCoins,
+    catShield: !catWon && shield.used, hamShield: catWon && shield.used,
   });
   const today = dayKey(Date.now());
   tx.update(users.cat.ref, {
@@ -291,14 +328,14 @@ function finishGame(
     score: FieldValue.increment(catDelta),
     [catWon ? "wins" : "losses"]: FieldValue.increment(1),
     ...streakField(catWon, game.catSkin),
-    ...(catWon ? { ...rabbit.user, ...boostSpend(users.cat, game.catBoost === true) } : {}),
+    ...(catWon ? { ...rabbit.user, ...boostSpend(users.cat, game.catBoost === true) } : shield.user),
   });
   tx.update(users.ham.ref, {
     ...missionProgress(users.ham.data() ?? {}, today, { play: 1, win: catWon ? 0 : 1, random: 1 }),
     score: FieldValue.increment(hamDelta),
     [catWon ? "losses" : "wins"]: FieldValue.increment(1),
     ...streakField(!catWon, game.hamSkin),
-    ...(catWon ? {} : { ...rabbit.user, ...boostSpend(users.ham, game.hamBoost === true) }),
+    ...(catWon ? shield.user : { ...rabbit.user, ...boostSpend(users.ham, game.hamBoost === true) }),
   });
   weeklyPoints(tx, users.cat, catDelta, catWon);
   weeklyPoints(tx, users.ham, hamDelta, !catWon);
@@ -567,6 +604,10 @@ async function confirmMatch(uid: string, oppId: string, myCountry: string | null
       hamLand: ham.get("land") === true,
       catSkin: catAnimal,
       hamSkin: hamAnimal,
+      catMorph: isMorph(cat),
+      hamMorph: isMorph(ham),
+      catMorphTo: morphTarget(cat),
+      hamMorphTo: morphTarget(ham),
       catStreak: ribbons(cat),
       hamStreak: ribbons(ham),
       catBoost,
@@ -673,6 +714,13 @@ export const submitMove = onCall(async (req) => {
       // 이번 판에 캐릭터로 받은 💰 합계 (결과 화면에 보여줌)
       ...((lucky ? 1 : 0) + dragonGot > 0 ? { [side === "CAT" ? "catCoins" : "hamCoins"]: FieldValue.increment((lucky ? 1 : 0) + dragonGot) } : {}),
     };
+    // 🎭 변신 햄스터: 내 첫 수를 두고 나면 펑! 미리 정한 캐릭터로 변신 (다음 수부터 그 캐릭터 효과)
+    const morphTo = side === "CAT" ? game.catMorphTo : game.hamMorphTo;
+    if (mySkin === MORPH_SKIN && morphTo) {
+      Object.assign(update, side === "CAT"
+        ? { catSkin: morphTo, catMorphTo: null, catMorphed: true }
+        : { hamSkin: morphTo, hamMorphTo: null, hamMorphed: true });
+    }
     const win = winner(r.board);
     const players = win ? await readPlayers(tx, game) : null;
     if (move.kind === "revive") tx.update(myRef, { potions: FieldValue.increment(-1) });
@@ -776,6 +824,10 @@ export const startAiGame = onCall(async (req) => {
     // AI 대전은 시간 제한이 없어 동물을 쓰지 않음 (남아 있으면 모습만)
     catSkin: humanIsCat ? aiSkin : null,
     hamSkin: humanIsCat ? null : aiSkin,
+    catMorph: humanIsCat && isMorph(me),
+    hamMorph: !humanIsCat && isMorph(me),
+    catMorphTo: humanIsCat ? morphTarget(me) : null,
+    hamMorphTo: humanIsCat ? null : morphTarget(me),
     catStreak: humanIsCat ? ribbons(me) : 0,
     hamStreak: humanIsCat ? 0 : ribbons(me),
     cat: [1, 1],
@@ -1583,6 +1635,10 @@ export const joinFriendRoom = onCall(async (req) => {
       // 친구 대전: 동물(효과)은 안 쓰고, 무료 캐릭터(햄스터 옷)는 모습만 보여줌
       catSkin: lookSkin(cat.get("equipped"), cat.get("skins"), (cat.get("score") as number | undefined) ?? START_SCORE),
       hamSkin: lookSkin(ham.get("equipped"), ham.get("skins"), (ham.get("score") as number | undefined) ?? START_SCORE),
+      catMorph: isMorph(cat),
+      hamMorph: isMorph(ham),
+      catMorphTo: morphTarget(cat),
+      hamMorphTo: morphTarget(ham),
       catStreak: ribbons(cat),
       hamStreak: ribbons(ham),
       catBoost: false,

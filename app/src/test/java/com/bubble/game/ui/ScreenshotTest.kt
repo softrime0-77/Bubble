@@ -5,6 +5,8 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.test.core.app.ApplicationProvider
@@ -621,6 +623,30 @@ class ScreenshotTest {
         shot("hit_marks", 520)
     }
 
+    /** ⚔️ 기사 칼 베기 · 🍃 변신 나뭇잎 흔적: 시간에 따라 몇 장 */
+    @Test
+    @Config(sdk = [34], qualifiers = "w400dp-h400dp-xxhdpi")
+    fun hitMarksKnightMorph() {
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color(0xFFF6EEFF))) {
+                val d = androidx.compose.ui.platform.LocalDensity.current
+                listOf(MarkKind.SLASH, MarkKind.LEAF).forEachIndexed { i, k ->
+                    val cx = with(d) { (100 + i * 200).dp.toPx() }
+                    val cy = with(d) { 200.dp.toPx() }
+                    androidx.compose.foundation.Canvas(androidx.compose.ui.Modifier.fillMaxSize()) {
+                        drawCircle(androidx.compose.ui.graphics.Color(0xFFE9D8FF), 62.dp.toPx(), androidx.compose.ui.geometry.Offset(cx, cy))
+                    }
+                    HitMarkFx(HitMark(i.toLong() + 1, androidx.compose.ui.geometry.Offset(cx, cy), k)) {}
+                }
+            }
+        }
+        shot("marks_km_1", 120)
+        shot("marks_km_2", 250)
+        shot("marks_km_3", 500)
+        shot("marks_km_4", 300)
+    }
+
     /** 🎓 튜토리얼: 첫 단계 안내, 상대 반격 뒤, 분할·물약 단계, 끝 화면 */
     @Test
     fun tutorial() {
@@ -629,6 +655,16 @@ class ScreenshotTest {
         rule.setContent { BubbleApp(vm) }
         vm.startTutorial()
         rule.mainClock.advanceTimeBy(900)
+        // 👋 첫 단계: 손가락이 💬 버튼을 가리킴 → 메뉴에서 👋 안녕이 반짝 → 보내면 연습 친구가 👋로 답함
+        shot("tutorial_greet", 300)
+        rule.onAllNodesWithText("💬").onFirst().performClick()
+        repeat(5) { rule.mainClock.advanceTimeBy(200); org.robolectric.shadows.ShadowLooper.idleMainLooper() }
+        shot("tutorial_greet_menu", 300)
+        rule.onAllNodesWithText("👋").onFirst().performClick()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper(1_500, java.util.concurrent.TimeUnit.MILLISECONDS)
+        rule.mainClock.advanceTimeBy(600)
+        shot("tutorial_greet_reply", 300)
+        rule.mainClock.advanceTimeBy(2_500)
         shot("tutorial_1", 300)
         // 내가 두면 상대도 정해진 수로 반격 (1.7초 뒤)
         TutorialScript.moves.forEachIndexed { i, m ->
@@ -855,6 +891,47 @@ class ScreenshotTest {
                 reason = "normal", busy = false, showIntro = false, mySkin = com.bubble.game.game.Animal.SNOW_HAMSTER)
         }
         shot("win_snow", 900)
+    }
+
+    /** 🎭 변신 햄스터: 불꽃 햄스터로 변신한 판 + 상대도 변신 햄스터, 🛡️ 방패 안내 */
+    @Test
+    fun vsIntroMorph() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        rule.setContent { BubbleApp(vm) }
+        vm.startAiGame(com.bubble.game.game.AiLevel.HARD)
+        rule.mainClock.advanceTimeBy(800)
+        vm.debugSetGame {
+            it.copy(
+                online = true, aiLevel = null, gameId = "g1", myName = "말랑햄찌42", opponentName = "SleepyCat77",
+                myCountry = "KR", opponentCountry = "JP", myScore = 2300, opponentScore = 2400,
+                mySide = Side.CAT, turn = Side.CAT, busy = false, mySkin = com.bubble.game.game.Animal.MORPH, myMorph = true,
+                opponentSkin = com.bubble.game.game.Animal.MORPH, opponentMorph = true,
+            )
+        }
+        shot("vs_morph", 600)
+        vm.debugSetGame { it.copy(mySkin = com.bubble.game.game.Animal.KNIGHT, myMorph = false, opponentMorph = false, shieldReady = true, opponentSkin = com.bubble.game.game.Animal.MORPH) }
+        shot("vs_knight", 600)
+        // 첫 수 뒤 변신: 대전 화면 맨 위 기록 줄
+        vm.debugSetGame { it.copy(showIntro = false, mySkin = com.bubble.game.game.Animal.DRAGON, myMorph = true, myMorphed = true,
+            log = listOf("🎭 펑! 불꽃 햄스터 변신! 이제부터 효과도 그대로", "고양이: 1번 세트로 상대 2번 세트 공격")) }
+        shot("game_morphed", 600)
+    }
+
+    /** 🛡️ 기사 햄스터: 오늘 첫 패배라 점수를 지킨 결과 화면 */
+    @Test
+    fun loseKnightShield() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        rule.setContent { BubbleApp(vm) }
+        vm.startAiGame(com.bubble.game.game.AiLevel.NORMAL)
+        rule.mainClock.advanceTimeBy(800)
+        vm.debugSetGame {
+            it.copy(board = Board(cat = listOf(0, 0), ham = listOf(2, 0)), mySide = Side.CAT, finished = true, winner = Side.HAMSTER,
+                reason = "normal", busy = false, showIntro = false, online = true, aiLevel = null, mySkin = com.bubble.game.game.Animal.KNIGHT,
+                scoreDelta = 0, myShield = true)
+        }
+        shot("lose_knight_shield", 1500)
     }
 
     @Test

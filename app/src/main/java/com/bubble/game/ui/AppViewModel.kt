@@ -106,6 +106,14 @@ data class GameUi(
     val rabbitCoins: Int = 0,
     /** 🦄 내가 유니콘으로 이겼을 때 받은 💰 */
     val unicornCoins: Int = 0,
+    /** 🛡️ 내가 기사의 방패로 점수를 지켰는지 / 시작할 때 오늘 방패가 남아 있었는지 */
+    val myShield: Boolean = false,
+    val shieldReady: Boolean = false,
+    /** 🎭 변신 햄스터로 들어왔는지 / 첫 수를 두고 변신을 마쳤는지 */
+    val myMorph: Boolean = false,
+    val opponentMorph: Boolean = false,
+    val myMorphed: Boolean = false,
+    val opponentMorphed: Boolean = false,
     /** 이번 판에 내 캐릭터(복냥이·아기 용)로 받은 💰 합계 */
     val gameCoins: Int = 0,
     /** 서버가 수를 거절했을 때 등 잠깐 보여줄 안내 문구. */
@@ -148,6 +156,8 @@ data class GameUi(
     val opponentEmote: EmoteShow? = null,
     /** 🔇 상대 이모지 끄기 (이번 판만) */
     val emotesMuted: Boolean = false,
+    /** 🎓 튜토리얼 첫 단계: 💬로 상대에게 👋 인사하기 (보내면 연습 친구가 답하고 방울 안내로 넘어감) */
+    val tutorialGreet: Boolean = false,
 ) {
     /** 서버에서 진행하는 점수 걸린 AI 대전 */
     val scoredAi: Boolean get() = online && aiLevel != null
@@ -1075,9 +1085,35 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
         }
     }
 
+    /** 🎭 변신 알림 한 줄 ([skin]이 MORPH 그대로면 변신 실패) */
+    private fun morphLine(skin: Animal?, mine: Boolean): String {
+        val a = skin ?: Animal.MORPH
+        if (a == Animal.MORPH) {
+            return if (mine) tr("🎭 변신… 실패! 이번 판은 그대로예요", "🎭 Transform… fail! Staying as is this time",
+                zh = "🎭 变身……失败！这局保持原样", es = "🎭 Transformación… ¡fallida!", fr = "🎭 Transformation… ratée !",
+                de = "🎭 Verwandlung… misslungen!", pt = "🎭 Transformação… falhou!", ru = "🎭 Превращение… не вышло!", ja = "🎭 へんしん…失敗！今回はそのまま", th = "🎭 แปลงร่าง… ไม่สำเร็จ! ตานี้เป็นแบบเดิม", vi = "🎭 Biến hình… thất bại! Trận này giữ nguyên", id = "🎭 Berubah… gagal! Kali ini tetap seperti semula")
+            else tr("🎭 상대 변신… 실패!", "🎭 Rival's transform… failed!", zh = "🎭 对手变身……失败！", es = "🎭 ¡El rival no logró transformarse!",
+                fr = "🎭 L’adversaire a raté sa transformation !", de = "🎭 Gegner-Verwandlung misslungen!", pt = "🎭 O rival falhou na transformação!", ru = "🎭 Соперник не превратился!", ja = "🎭 相手のへんしん…失敗！", th = "🎭 คู่แข่งแปลงร่าง… ไม่สำเร็จ!", vi = "🎭 Đối thủ biến hình… thất bại!", id = "🎭 Lawan berubah… gagal!")
+        }
+        return if (mine) tr("🎭 펑! ${a.label} 변신! 이제부터 효과도 그대로", "🎭 Poof! You became ${a.label} — its effect is on!",
+            zh = "🎭 砰！变身为${a.label}！效果开启", es = "🎭 ¡Puf! Ahora eres ${a.label}, con su efecto", fr = "🎭 Pouf ! Tu deviens ${a.label}, avec son effet",
+            de = "🎭 Puff! Du bist jetzt ${a.label} – mit Effekt", pt = "🎭 Puf! Você virou ${a.label}, com o efeito", ru = "🎭 Пуф! Теперь вы ${a.label} — с эффектом", ja = "🎭 ポン！${a.label}にへんしん！効果もそのまま", th = "🎭 ปุ๊บ! คุณกลายเป็น ${a.label} — ได้พลังด้วย!", vi = "🎭 Bùm! Bạn biến thành ${a.label} — hiệu ứng đã bật!", id = "🎭 Puf! Kamu jadi ${a.label} — efeknya aktif!")
+        else tr("🎭 펑! 상대 변신 → ${a.label}", "🎭 Poof! Your rival became ${a.label}",
+            zh = "🎭 砰！对手变成了${a.label}", es = "🎭 ¡Puf! Tu rival ahora es ${a.label}", fr = "🎭 Pouf ! L’adversaire devient ${a.label}",
+            de = "🎭 Puff! Dein Gegner ist jetzt ${a.label}", pt = "🎭 Puf! O rival virou ${a.label}", ru = "🎭 Пуф! Соперник стал: ${a.label}", ja = "🎭 ポン！相手が${a.label}にへんしん", th = "🎭 ปุ๊บ! คู่แข่งกลายเป็น ${a.label}", vi = "🎭 Bùm! Đối thủ biến thành ${a.label}", id = "🎭 Puf! Lawan jadi ${a.label}")
+    }
+
     private fun GameUi.merge(og: OnlineGame, side: Side, lastMove: Int): GameUi {
         val newMove = og.moveNo != lastMove && og.moveNo > 0
-        val log = if (newMove && og.lastDesc.isNotBlank()) (listOf(og.lastDesc) + log).take(30) else log
+        val moveLog = if (newMove && og.lastDesc.isNotBlank()) (listOf(og.lastDesc) + log).take(30) else log
+        // 🎭 방금 변신했으면 맨 위에 "펑! ○○ 변신!" 한 줄
+        val iMorphed = if (side == Side.CAT) og.catMorphed else og.hamMorphed
+        val theyMorphed = if (side == Side.CAT) og.hamMorphed else og.catMorphed
+        val morphLines = listOfNotNull(
+            if (iMorphed && !myMorphed) morphLine(og.skinOf(side), mine = true) else null,
+            if (theyMorphed && !opponentMorphed) morphLine(og.skinOf(side.opponent), mine = false) else null,
+        )
+        val log = if (morphLines.isEmpty()) moveLog else (morphLines + moveLog).take(30)
         val explosion = if (newMove && og.explodedSide != null) {
             Explosion(og.explodedSide, og.explodedIndex, og.moveNo)
         } else {
@@ -1127,6 +1163,12 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
             rabbitStreak = if (og.winner == side) og.rabbitStreak else 0,
             rabbitCoins = if (og.winner == side) og.rabbitCoins else 0,
             unicornCoins = if (og.winner == side) og.unicornCoins else 0,
+            myShield = if (side == Side.CAT) og.catShield else og.hamShield,
+            shieldReady = _lobby.value.profile?.knightDay != com.bubble.game.data.OnlineRepository.today(),
+            myMorph = if (side == Side.CAT) og.catMorph else og.hamMorph,
+            opponentMorph = if (side == Side.CAT) og.hamMorph else og.catMorph,
+            myMorphed = iMorphed,
+            opponentMorphed = theyMorphed,
             gameCoins = if (side == Side.CAT) og.catCoins else og.hamCoins,
             notice = if (newMove) null else notice,
             busy = false,
@@ -1375,6 +1417,7 @@ zh = "📺 正在确认广告奖励… 分数马上返还", hi = "📺 विज
             myName = _lobby.value.profile?.name ?: tr("나", "Me", ja = "自分", zh = "我", th = "ฉัน", vi = "Tôi", id = "Aku"),
             opponentName = tr("연습 친구", "Practice buddy", ja = "れんしゅう相手", zh = "练习伙伴", th = "เพื่อนซ้อม", vi = "Bạn tập", id = "Teman latihan"),
             tutorial = 0,
+            tutorialGreet = true,
         )
         _screen.value = Screen.Game
     }
@@ -1383,7 +1426,7 @@ zh = "📺 正在确认广告奖励… 分数马上返还", hi = "📺 विज
         val g = _game.value
         val step = g.tutorial ?: return
         if (step !in TutorialScript.moves.indices || !g.myTurn) return
-        if (move != TutorialScript.moves[step]) {
+        if (g.tutorialGreet || move != TutorialScript.moves[step]) {
             _game.update { it.copy(notice = tr("👆 손가락이 가리키는 곳을 눌러 주세요", "👆 Tap where the finger points", ja = "👆 指がさしているところをタップしてね", zh = "👆 请点手指指着的地方", th = "👆 แตะตรงที่นิ้วชี้", vi = "👆 Chạm vào chỗ ngón tay chỉ", id = "👆 Ketuk yang ditunjuk jari")) }
             return
         }
@@ -1476,6 +1519,21 @@ zh = "📺 正在确认广告奖励… 分数马上返还", hi = "📺 विज
     /** 👋 이모지 보내기: 내 말풍선은 바로 띄우고, 서버에는 조용히 보냄 */
     fun sendEmote(e: Emote) {
         val g = _game.value
+        // 🎓 튜토리얼: 서버 없이 화면에만. 첫 인사면 연습 친구가 👋로 답하고 방울 안내로 넘어감
+        if (g.tutorial != null) {
+            if (System.currentTimeMillis() - lastEmoteSentAt < Emote.COOLDOWN_MS) return
+            lastEmoteSentAt = System.currentTimeMillis()
+            _game.update { it.copy(myEmote = EmoteShow(e, System.nanoTime())) }
+            if (g.tutorialGreet) {
+                viewModelScope.launch {
+                    delay(1_200)
+                    if (_game.value.tutorial == null) return@launch
+                    _game.update { it.copy(opponentEmote = EmoteShow(Emote.HI, System.nanoTime()), tutorialGreet = false) }
+                    com.bubble.game.audio.Music.sfx(com.bubble.game.audio.Music.Sfx.SELECT)
+                }
+            }
+            return
+        }
         val id = onlineGameId ?: return
         val me = uid ?: return
         if (!g.canEmote || g.finished) return

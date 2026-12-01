@@ -47,6 +47,8 @@ struct Profile: Equatable {
     /// 🦄 유니콘 무지개 축복으로 오늘 받은 포인트 (unicornDay가 오늘일 때만 유효)
     var unicornDay: String? = nil
     var unicornCoins = 0
+    /// 🛡️ 기사의 방패를 마지막으로 쓴 날 (오늘이면 오늘은 이미 씀)
+    var knightDay: String? = nil
     var winStreak = 0
     /// ✏️ 닉네임: 첫 무료 변경을 썼는지, 가진 변경권 수
     var freeRenameUsed = false
@@ -174,6 +176,14 @@ struct OnlineGameDoc {
     /// 이번 판에 캐릭터(복냥이·아기 용)로 받은 💰 합계
     var catCoins: Int = 0
     var hamCoins: Int = 0
+    /// 🛡️ 이 판에서 기사의 방패로 점수를 지켰는지, 🎭 변신 햄스터로 들어와 변신했는지
+    var catShield: Bool = false
+    var hamShield: Bool = false
+    var catMorph: Bool = false
+    var hamMorph: Bool = false
+    /// 🎭 첫 수를 두고 변신을 마쳤는지 (변신 실패면 skin은 그대로 morph)
+    var catMorphed: Bool = false
+    var hamMorphed: Bool = false
 
     func side(of uid: String) -> Side? { uid == catUid ? .cat : uid == hamUid ? .hamster : nil }
     func name(_ s: Side) -> String { s == .cat ? catName : hamName }
@@ -964,6 +974,7 @@ final class OnlineService: ObservableObject {
             rabbitCoins: int(d["rabbitCoins"]) ?? 0,
             unicornDay: d["unicornDay"] as? String,
             unicornCoins: int(d["unicornCoins"]) ?? 0,
+            knightDay: d["knightDay"] as? String,
             winStreak: int(d["winStreak"]) ?? 0,
             freeRenameUsed: d["freeRenameUsed"] as? Bool ?? false,
             renameTickets: int(d["renameTickets"]) ?? 0,
@@ -1037,7 +1048,13 @@ final class OnlineService: ObservableObject {
             rabbitCoins: int(d["rabbitCoins"]) ?? 0,
             unicornCoins: int(d["unicornCoins"]) ?? 0,
             catCoins: int(d["catCoins"]) ?? 0,
-            hamCoins: int(d["hamCoins"]) ?? 0
+            hamCoins: int(d["hamCoins"]) ?? 0,
+            catShield: d["catShield"] as? Bool ?? false,
+            hamShield: d["hamShield"] as? Bool ?? false,
+            catMorph: d["catMorph"] as? Bool ?? false,
+            hamMorph: d["hamMorph"] as? Bool ?? false,
+            catMorphed: d["catMorphed"] as? Bool ?? false,
+            hamMorphed: d["hamMorphed"] as? Bool ?? false
         )
     }
 

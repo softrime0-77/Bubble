@@ -384,10 +384,13 @@ struct LobbyView: View {
                     Text(tr("\(p.wins)승 \(p.losses)패 · 💖 \(p.potions) · 💰 \(p.coins)", "\(p.wins)W \(p.losses)L · 💖 \(p.potions) · 💰 \(p.coins)",
                             ja: "\(p.wins)勝 \(p.losses)敗 · 💖 \(p.potions) · 💰 \(p.coins)", th: "ชนะ \(p.wins) แพ้ \(p.losses) · 💖 \(p.potions) · 💰 \(p.coins)", vi: "\(p.wins)T \(p.losses)B · 💖 \(p.potions) · 💰 \(p.coins)", id: "\(p.wins)M \(p.losses)K · 💖 \(p.potions) · 💰 \(p.coins)"))
                         .font(.system(size: 13)).foregroundColor(UiColor.text.opacity(0.7))
+                        .lineLimit(1).minimumScaleFactor(0.7)
                 }
-                Spacer()
+                Spacer(minLength: 4)
                 VStack(alignment: .trailing) {
+                    // 점수가 커져도(예: 293,747) 줄바꿈 없이 한 줄 — 좁으면 글자를 줄여서 맞춤
                     Text("\(p.score)").font(.system(size: 26, weight: .black)).foregroundColor(UiColor.primaryDark)
+                        .lineLimit(1).minimumScaleFactor(0.5)
                     Text(t("점")).font(.system(size: 12)).foregroundColor(UiColor.text.opacity(0.7))
                 }
             }

@@ -536,6 +536,13 @@ zh = "Google 登录失败：${e.message}", hi = "Google साइन-इन व�
         }
     }
 
+    /** 로그인 토큰을 새로 받지 못하는 경우: 계정이 지워졌거나(탈퇴·서버 초기화) 사용 중지됨 */
+    private fun authGone(e: Throwable): Boolean = generateSequence(e) { it.cause }.any {
+        it is com.google.firebase.auth.FirebaseAuthInvalidUserException ||
+            (it is com.google.firebase.auth.FirebaseAuthException &&
+                it.errorCode in setOf("ERROR_USER_NOT_FOUND", "ERROR_USER_DISABLED", "ERROR_USER_TOKEN_EXPIRED", "ERROR_INVALID_USER_TOKEN"))
+    }
+
     fun signOut() {
         sessionJob?.cancel()
         sessionJob = null
@@ -662,6 +669,24 @@ zh = "你的账号已删除。感谢游玩 🐾", hi = "आपका खात�
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
+                // 로그인 정보가 서버에 없음(탈퇴·서버 초기화로 계정 삭제, 사용 중지 등) → 로그아웃하고 다시 로그인하게
+                if (authGone(e)) {
+                    signOut()
+                    _lobby.update { it.copy(error = tr("로그인 정보가 만료됐어요. 다시 로그인해 주세요", "Your sign-in has expired. Please sign in again",
+                        zh = "登录已过期，请重新登录", es = "Tu sesión ha caducado. Vuelve a iniciar sesión", fr = "Ta connexion a expiré. Reconnecte-toi",
+                        de = "Deine Anmeldung ist abgelaufen. Bitte melde dich erneut an", pt = "Sua sessão expirou. Entre novamente",
+                        ru = "Срок входа истёк. Войдите снова", ja = "ログインの有効期限が切れました。もう一度ログインしてください",
+                        th = "การเข้าสู่ระบบหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง", vi = "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại", id = "Sesi masuk berakhir. Silakan masuk lagi")) }
+                    return@launch
+                }
+                if (generateSequence(e as Throwable) { it.cause }.any { it is com.google.firebase.FirebaseNetworkException }) {
+                    _lobby.update { it.copy(loading = false, error = tr("인터넷 연결이 불안정해요. 연결을 확인하고 다시 시도해 주세요.", "Your connection is unstable. Check it and try again.",
+                        zh = "网络连接不稳定，请检查后重试", es = "La conexión es inestable. Revísala e inténtalo de nuevo", fr = "Connexion instable. Vérifie-la et réessaie",
+                        de = "Die Verbindung ist instabil. Bitte prüfen und erneut versuchen", pt = "A conexão está instável. Verifique e tente de novo",
+                        ru = "Связь нестабильна. Проверьте подключение и попробуйте снова", ja = "接続が不安定です。確認してからもう一度お試しください",
+                        th = "การเชื่อมต่อไม่เสถียร ตรวจสอบแล้วลองอีกครั้ง", vi = "Kết nối không ổn định. Kiểm tra rồi thử lại", id = "Koneksi tidak stabil. Cek lalu coba lagi")) }
+                    return@launch
+                }
                 _lobby.update { it.copy(loading = false, error = tr(
 "서버에 연결하지 못했어요: ${e.message}",
 "Could not connect to the server: ${e.message}",

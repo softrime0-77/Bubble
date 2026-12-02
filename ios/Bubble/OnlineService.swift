@@ -763,6 +763,17 @@ final class OnlineService: ObservableObject {
         sessionTasks = []
     }
 
+    /// 로그인 토큰을 새로 받지 못하는 경우: 계정이 지워졌거나(탈퇴·서버 초기화) 사용 중지됨
+    /// (FIRAuthErrorDomain: 17011 사용자 없음 · 17005 사용 중지 · 17021 토큰 만료 · 17017 잘못된 토큰)
+    nonisolated static func authGone(_ error: Error) -> Bool {
+        var e: NSError? = error as NSError
+        while let cur = e {
+            if cur.domain == "FIRAuthErrorDomain", [17011, 17005, 17021, 17017].contains(cur.code) { return true }
+            e = cur.userInfo[NSUnderlyingErrorKey] as? NSError
+        }
+        return false
+    }
+
     private func startSession(_ id: String) {
         stopSession()
         uid = id
@@ -776,6 +787,17 @@ final class OnlineService: ObservableObject {
                     StoryState.shared.showPrologue = true
                 }
             } catch {
+                if Self.authGone(error) {
+                    // 로그인 정보가 서버에 없음(탈퇴·서버 초기화로 계정 삭제, 사용 중지 등) → 로그아웃하고 다시 로그인하게
+                    signOut()
+                    self.error = tr("로그인 정보가 만료됐어요. 다시 로그인해 주세요", "Your sign-in has expired. Please sign in again",
+                                    zh: "登录已过期，请重新登录", es: "Tu sesión ha caducado. Vuelve a iniciar sesión", fr: "Ta connexion a expiré. Reconnecte-toi",
+                                    de: "Deine Anmeldung ist abgelaufen. Bitte melde dich erneut an", pt: "Sua sessão expirou. Entre novamente",
+                                    ru: "Срок входа истёк. Войдите снова", ja: "ログインの有効期限が切れました。もう一度ログインしてください",
+                                    th: "การเข้าสู่ระบบหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง", vi: "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại", id: "Sesi masuk berakhir. Silakan masuk lagi")
+                    loading = false
+                    return
+                }
                 self.error = tr("서버에 연결하지 못했어요: \(error.localizedDescription)", "Could not connect to the server: \(error.localizedDescription)", th: "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้: \(error.localizedDescription)", vi: "Không kết nối được máy chủ: \(error.localizedDescription)", id: "Tidak bisa terhubung ke server: \(error.localizedDescription)")
             }
             loading = false

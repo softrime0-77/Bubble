@@ -396,7 +396,8 @@ class OnlineRepository(context: Context) {
      * 다시 전송돼 사용자가 많아지면 읽기 비용이 크게 늘어서, 로비에서 1분마다 새로고침합니다.
      */
     suspend fun leaderboard(): List<Profile> =
-        users.orderBy("score", Query.Direction.DESCENDING).limit(LEADERBOARD_SIZE.toLong())
+        // 동점이면 그 점수에 먼저 도달한 사람(scoreAt 작은 쪽)이 위 (서버 myRanking·주간 랭킹과 같은 규칙)
+        users.orderBy("score", Query.Direction.DESCENDING).orderBy("scoreAt", Query.Direction.ASCENDING).limit(LEADERBOARD_SIZE.toLong())
             .get().await().documents.map { it.toProfile() }
 
     /** 내 순위와 내 위아래 10명 (TOP 100 밖일 때 보여줌) */

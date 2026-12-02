@@ -78,6 +78,14 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const REWARDED_AD_UNITS = ["6715010091", "9985608059"];
 
 /** 구글로 로그인한 사용자만 허용합니다. */
+/**
+ * 미리 깨우기: 하루 한 번 쓰는 보상 함수는 거의 늘 잠들어 있어서(콜드 스타트) 첫 호출이 몇 초 걸림.
+ * 앱이 로비에 들어올 때 { warm: true }로 한 번 불러 서버를 깨워 두면, 버튼을 누를 때 바로 응답함. 아무것도 바꾸지 않음
+ */
+function isWarmup(req: CallableRequest): boolean {
+  return (req.data as { warm?: unknown } | null)?.warm === true;
+}
+
 function requireUser(req: CallableRequest): string {
   const uid = req.auth?.uid;
   if (!uid) throw err("unauthenticated", "로그인이 필요해요", "Please sign in");
@@ -1763,6 +1771,7 @@ export const getSocial = onCall({ invoker: "public" }, async (req) => {
  * 돌려주는 값: 받은 점수 합계 · 준 친구 수
  */
 export const claimGifts = onCall({ invoker: "public" }, async (req) => {
+  if (isWarmup(req)) return { warm: true };
   const uid = requireUser(req);
   return db.runTransaction(async (tx) => {
     const userRef = db.collection("users").doc(uid);
@@ -2047,6 +2056,7 @@ export const rename = onCall(async (req) => {
 /** 오늘 출석 보상 받기 (한국 시간 하루 한 번). 7일 주기, 7일째는 💖 부활물약도 */
 // 첫 배포 때 공개 호출 권한 설정이 실패했던 함수: 배포할 때마다 권한을 확실히 다시 설정하도록 명시
 export const claimDaily = onCall({ invoker: "public" }, async (req) => {
+  if (isWarmup(req)) return { warm: true };
   const uid = requireUser(req);
   const ref = db.collection("users").doc(uid);
   return db.runTransaction(async (tx) => {
@@ -2072,6 +2082,7 @@ export const claimDaily = onCall({ invoker: "public" }, async (req) => {
 /** 일일 미션 보상 받기 */
 // 첫 배포 때 공개 호출 권한 설정이 실패했던 함수: 배포할 때마다 권한을 확실히 다시 설정하도록 명시
 export const claimMission = onCall({ invoker: "public" }, async (req) => {
+  if (isWarmup(req)) return { warm: true };
   const uid = requireUser(req);
   const id = (req.data as { id?: unknown } | null)?.id;
   const m = typeof id === "string" ? MISSIONS[id] : undefined;

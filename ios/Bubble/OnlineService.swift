@@ -788,6 +788,10 @@ final class OnlineService: ObservableObject {
                     // 새로 가입한 계정이면 이 폰에서 전에 봤어도 📜 프롤로그부터 (프롤로그 → 환영 → 튜토리얼)
                     StoryState.shared.showPrologue = true
                 }
+                // 🔥 출석·미션·선물 받기 서버를 미리 깨워 둠 (버튼을 누를 때 바로 받게). 실패해도 무시
+                Task { [weak self] in
+                    for name in ["claimDaily", "claimMission", "claimGifts"] { _ = try? await self?.call(name, ["warm": true]) }
+                }
             } catch {
                 if Self.authGone(error) {
                     // 로그인 정보가 서버에 없음(탈퇴·서버 초기화로 계정 삭제, 사용 중지 등) → 로그아웃하고 다시 로그인하게

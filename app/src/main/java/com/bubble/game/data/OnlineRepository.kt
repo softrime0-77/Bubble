@@ -714,6 +714,11 @@ class OnlineRepository(context: Context) {
         call("equipAnimal", mapOf("animal" to animal?.name))
     }
 
+    /** 🔥 보상 함수 미리 깨우기 (서버는 아무것도 바꾸지 않고 바로 응답). 실패해도 무시 */
+    suspend fun warmUp() {
+        for (name in listOf("claimDaily", "claimMission", "claimGifts")) runCatching { call(name, mapOf("warm" to true)) }
+    }
+
     private suspend fun call(name: String, data: Map<String, Any?> = emptyMap()): Map<*, *> {
         try {
             val result = functions.getHttpsCallable(name).call(data).await()

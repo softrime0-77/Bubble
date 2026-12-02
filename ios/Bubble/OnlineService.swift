@@ -764,11 +764,13 @@ final class OnlineService: ObservableObject {
     }
 
     /// 로그인 토큰을 새로 받지 못하는 경우: 계정이 지워졌거나(탈퇴·서버 초기화) 사용 중지됨
-    /// (FIRAuthErrorDomain: 17011 사용자 없음 · 17005 사용 중지 · 17021 토큰 만료 · 17017 잘못된 토큰)
+    /// (FIRAuthErrorDomain: 17011 사용자 없음 · 17005 사용 중지 · 17021 토큰 만료 · 17017 잘못된 토큰, Functions 16 = unauthenticated)
     nonisolated static func authGone(_ error: Error) -> Bool {
         var e: NSError? = error as NSError
         while let cur = e {
             if cur.domain == "FIRAuthErrorDomain", [17011, 17005, 17021, 17017].contains(cur.code) { return true }
+            // 서버가 "로그인이 필요해요" (토큰 없이 도착)
+            if cur.domain == "com.firebase.functions", cur.code == 16 { return true }
             e = cur.userInfo[NSUnderlyingErrorKey] as? NSError
         }
         return false

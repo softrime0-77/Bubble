@@ -536,9 +536,14 @@ zh = "Google 登录失败：${e.message}", hi = "Google साइन-इन व�
         }
     }
 
-    /** 로그인 토큰을 새로 받지 못하는 경우: 계정이 지워졌거나(탈퇴·서버 초기화) 사용 중지됨 */
+    /**
+     * 로그인 정보가 쓸모없어진 경우: 계정이 지워졌거나(탈퇴·서버 초기화) 사용 중지됨,
+     * 또는 재설치 때 안드로이드 자동 백업이 예전 로그인을 되살렸는데 토큰을 못 받아 서버가 "로그인이 필요해요"(UNAUTHENTICATED)
+     */
     private fun authGone(e: Throwable): Boolean = generateSequence(e) { it.cause }.any {
         it is com.google.firebase.auth.FirebaseAuthInvalidUserException ||
+            (it is com.google.firebase.functions.FirebaseFunctionsException &&
+                it.code == com.google.firebase.functions.FirebaseFunctionsException.Code.UNAUTHENTICATED) ||
             (it is com.google.firebase.auth.FirebaseAuthException &&
                 it.errorCode in setOf("ERROR_USER_NOT_FOUND", "ERROR_USER_DISABLED", "ERROR_USER_TOKEN_EXPIRED", "ERROR_INVALID_USER_TOKEN"))
     }

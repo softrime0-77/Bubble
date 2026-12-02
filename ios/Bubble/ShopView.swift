@@ -332,6 +332,20 @@ struct ShopView: View {
             Task { await store.restore() }
         }
         .font(.system(size: 12)).foregroundColor(UiColor.text.opacity(0.6))
+        .disabled(store.restoring)
+        .opacity(store.restoring ? 0 : 1)
+        .overlay {
+            // 복원 중: App Store 확인이 몇 초 걸릴 수 있어서 진행 표시
+            if store.restoring {
+                HStack(spacing: 6) {
+                    ProgressView().controlSize(.small)
+                    Text(tr("구매 내역 확인 중…", "Checking purchases…", zh: "正在检查购买…", es: "Comprobando compras…", fr: "Vérification des achats…",
+                            de: "Käufe werden geprüft…", pt: "Verificando compras…", ru: "Проверяем покупки…", ja: "購入を確認中…",
+                            th: "กำลังตรวจสอบการซื้อ…", vi: "Đang kiểm tra giao dịch…", id: "Memeriksa pembelian…"))
+                        .font(.system(size: 12)).foregroundColor(UiColor.text.opacity(0.6))
+                }
+            }
+        }
     }
 
     /// 💖 부활물약: 광고 보고 1개 받기 (하루 3번). 시청 확인은 AdMob → 서버
@@ -365,13 +379,15 @@ struct ShopView: View {
             .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 6)
         Text(tr("승패에는 영향이 없어요. 💰 복햄이 · 📜 출석 햄스터 · 🔥 불꽃 햄스터는 상점 포인트 보너스가 있어요",
                 "No effect on winning. 💰 Lucky, 📜 Check-in and 🔥 Fire Hamsters give shop-point bonuses",
-                zh: "不影响胜负。💰 招财猫 · 🐼 熊猫 · 🐉 小龙有商店积分奖励", es: "No afectan al resultado. 💰 Gato, 🐼 Panda y 🐉 Dragón dan puntos de tienda",
-                fr: "Aucun effet sur la victoire. 💰 Chat, 🐼 Panda et 🐉 Dragon donnent des points boutique", de: "Kein Einfluss auf Sieg. 💰 Katze, 🐼 Panda und 🐉 Drache geben Shop-Punkte",
-                pt: "Não afetam a vitória. 💰 Gato, 🐼 Panda e 🐉 Dragão dão pontos da loja", ru: "На победу не влияют. 💰 Котик, 🐼 Панда и 🐉 Дракон дают очки магазина",
-                ja: "勝敗には影響なし。💰 まねきネコ · 🐼 パンダ · 🐉 ドラゴンはポイントボーナスあり", th: "ไม่มีผลต่อการชนะ แฮมสเตอร์ 💰 นำโชค 📜 เช็กอิน และ 🔥 ไฟ ให้โบนัสแต้มร้านค้า", vi: "Không ảnh hưởng thắng thua. Hamster 💰 May mắn, 📜 Điểm danh và 🔥 Lửa cho thưởng điểm cửa hàng", id: "Tidak memengaruhi menang. Hamster 💰 Hoki, 📜 Absen, dan 🔥 Api memberi bonus poin toko"))
+                zh: "不影响胜负。💰 招财猫 · 🐼 熊猫 · 🔥 火焰仓鼠有商店积分奖励", es: "No afectan al resultado. 💰 Gato, 🐼 Panda y 🔥 Hámster de fuego dan puntos de tienda",
+                fr: "Aucun effet sur la victoire. 💰 Chat, 🐼 Panda et 🔥 Hamster de feu donnent des points boutique", de: "Kein Einfluss auf Sieg. 💰 Katze, 🐼 Panda und 🔥 Feuerhamster geben Shop-Punkte",
+                pt: "Não afetam a vitória. 💰 Gato, 🐼 Panda e 🔥 Hamster de fogo dão pontos da loja", ru: "На победу не влияют. 💰 Котик, 🐼 Панда и 🔥 Огненный хомяк дают очки магазина",
+                ja: "勝敗には影響なし。💰 まねきネコ · 🐼 パンダ · 🔥 ほのおハムスターはポイントボーナスあり", th: "ไม่มีผลต่อการชนะ แฮมสเตอร์ 💰 นำโชค 📜 เช็กอิน และ 🔥 ไฟ ให้โบนัสแต้มร้านค้า", vi: "Không ảnh hưởng thắng thua. Hamster 💰 May mắn, 📜 Điểm danh và 🔥 Lửa cho thưởng điểm cửa hàng", id: "Tidak memengaruhi menang. Hamster 💰 Hoki, 📜 Absen, dan 🔥 Api memberi bonus poin toko"))
             .font(.system(size: 12)).foregroundColor(UiColor.text.opacity(0.7))
             .frame(maxWidth: .infinity, alignment: .leading)
-        ForEach(Animal.allCases.filter { $0.cosmetic && !$0.retired }, id: \.self) { a in
+        // 싼 것부터 위로 (같은 가격은 원래 순서), 🦄 계급 캐릭터는 그 아래 맨 밑
+        ForEach(Animal.allCases.filter { $0.cosmetic && !$0.retired }.enumerated()
+                    .sorted { ($0.element.price, $0.offset) < ($1.element.price, $1.offset) }.map(\.element), id: \.self) { a in
             skinCard(a, p)
         }
         ForEach(Animal.allCases.filter { $0.rankOnly }, id: \.self) { a in
@@ -456,15 +472,15 @@ struct ShopView: View {
         case .dragon:
             let today = p.dragonDay == OnlineService.today() ? p.dragonCoins : 0
             let c = Shop.dragonPopCoins, mx = Shop.dragonDailyMax
-            return tr("🐉 상대 방울을 터뜨릴 때마다 💰 +\(c)\n(하루 최대 \(mx) · 오늘 \(today)/\(mx)) · 이기면 불꽃이 활활 · 영구",
-                      "🐉 💰 +\(c) every time you pop a rival bubble\n(max \(mx) a day · today \(today)/\(mx)) · permanent",
-                      zh: "🐉 每次打爆对手泡泡 💰 +\(c)\n（每天最多 \(mx) · 今天 \(today)/\(mx)）· 永久",
-                      es: "🐉 💰 +\(c) cada vez que revientas una burbuja rival\n(máx. \(mx) al día · hoy \(today)/\(mx)) · permanente",
-                      fr: "🐉 💰 +\(c) à chaque bulle adverse éclatée\n(max \(mx) par jour · aujourd’hui \(today)/\(mx)) · permanent",
-                      de: "🐉 💰 +\(c) für jede geplatzte Gegnerblase\n(max. \(mx) pro Tag · heute \(today)/\(mx)) · dauerhaft",
-                      pt: "🐉 💰 +\(c) a cada bolha rival estourada\n(máx. \(mx) por dia · hoje \(today)/\(mx)) · permanente",
-                      ru: "🐉 💰 +\(c) за каждый лопнутый пузырь соперника\n(макс. \(mx) в день · сегодня \(today)/\(mx)) · навсегда",
-                      ja: "🐉 相手の泡を割るたびに 💰 +\(c)\n（1日最大\(mx) · 今日 \(today)/\(mx)）· 永久", th: "🐉 💰 +\(c) ทุกครั้งที่ทำฟองคู่แข่งแตก\n(สูงสุด \(mx) ต่อวัน · วันนี้ \(today)/\(mx)) · ถาวร", vi: "🐉 💰 +\(c) mỗi lần làm vỡ bong bóng đối thủ\n(tối đa \(mx) mỗi ngày · hôm nay \(today)/\(mx)) · vĩnh viễn", id: "🐉 💰 +\(c) tiap memecahkan gelembung lawan\n(maks \(mx) sehari · hari ini \(today)/\(mx)) · permanen")
+            return tr("🔥 상대 방울을 터뜨릴 때마다 💰 +\(c)\n(하루 최대 \(mx) · 오늘 \(today)/\(mx)) · 이기면 불꽃이 활활 · 영구",
+                      "🔥 💰 +\(c) every time you pop a rival bubble\n(max \(mx) a day · today \(today)/\(mx)) · permanent",
+                      zh: "🔥 每次打爆对手泡泡 💰 +\(c)\n（每天最多 \(mx) · 今天 \(today)/\(mx)）· 永久",
+                      es: "🔥 💰 +\(c) cada vez que revientas una burbuja rival\n(máx. \(mx) al día · hoy \(today)/\(mx)) · permanente",
+                      fr: "🔥 💰 +\(c) à chaque bulle adverse éclatée\n(max \(mx) par jour · aujourd’hui \(today)/\(mx)) · permanent",
+                      de: "🔥 💰 +\(c) für jede geplatzte Gegnerblase\n(max. \(mx) pro Tag · heute \(today)/\(mx)) · dauerhaft",
+                      pt: "🔥 💰 +\(c) a cada bolha rival estourada\n(máx. \(mx) por dia · hoje \(today)/\(mx)) · permanente",
+                      ru: "🔥 💰 +\(c) за каждый лопнутый пузырь соперника\n(макс. \(mx) в день · сегодня \(today)/\(mx)) · навсегда",
+                      ja: "🔥 相手の泡を割るたびに 💰 +\(c)\n（1日最大\(mx) · 今日 \(today)/\(mx)）· 永久", th: "🔥 💰 +\(c) ทุกครั้งที่ทำฟองคู่แข่งแตก\n(สูงสุด \(mx) ต่อวัน · วันนี้ \(today)/\(mx)) · ถาวร", vi: "🔥 💰 +\(c) mỗi lần làm vỡ bong bóng đối thủ\n(tối đa \(mx) mỗi ngày · hôm nay \(today)/\(mx)) · vĩnh viễn", id: "🔥 💰 +\(c) tiap memecahkan gelembung lawan\n(maks \(mx) sehari · hari ini \(today)/\(mx)) · permanen")
         case .rabbit:
             let today = p.rabbitDay == OnlineService.today() ? p.rabbitCoins : 0
             let mx = Shop.rabbitDailyMax, n = p.winStreak

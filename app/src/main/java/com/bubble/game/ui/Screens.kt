@@ -2596,14 +2596,15 @@ zh = "在你的回合，让一个破掉（空）的泡泡带着 1 只复活。\n
         Text(
             tr("승패에는 영향이 없어요. 💰 복햄이 · 📜 출석 햄스터 · 🔥 불꽃 햄스터는 상점 포인트 보너스가 있어요",
                 "No effect on winning. 💰 Lucky, 📜 Check-in and 🔥 Fire Hamsters give shop-point bonuses",
-                zh = "不影响胜负。💰 招财猫 · 🐼 熊猫 · 🐉 小龙有商店积分奖励", es = "No afectan al resultado. 💰 Gato, 🐼 Panda y 🐉 Dragón dan puntos de tienda",
-                fr = "Aucun effet sur la victoire. 💰 Chat, 🐼 Panda et 🐉 Dragon donnent des points boutique", de = "Kein Einfluss auf Sieg. 💰 Katze, 🐼 Panda und 🐉 Drache geben Shop-Punkte",
-                pt = "Não afetam a vitória. 💰 Gato, 🐼 Panda e 🐉 Dragão dão pontos da loja", ru = "На победу не влияют. 💰 Котик, 🐼 Панда и 🐉 Дракон дают очки магазина",
-                ja = "勝敗には影響なし。💰 まねきネコ · 🐼 パンダ · 🐉 ドラゴンはポイントボーナスあり", th = "ไม่มีผลต่อการชนะ แฮมสเตอร์ 💰 นำโชค 📜 เช็กอิน และ 🔥 ไฟ ให้โบนัสแต้มร้านค้า", vi = "Không ảnh hưởng thắng thua. Hamster 💰 May mắn, 📜 Điểm danh và 🔥 Lửa cho thưởng điểm cửa hàng", id = "Tidak memengaruhi menang. Hamster 💰 Hoki, 📜 Absen, dan 🔥 Api memberi bonus poin toko"),
+                zh = "不影响胜负。💰 招财猫 · 🐼 熊猫 · 🔥 火焰仓鼠有商店积分奖励", es = "No afectan al resultado. 💰 Gato, 🐼 Panda y 🔥 Hámster de fuego dan puntos de tienda",
+                fr = "Aucun effet sur la victoire. 💰 Chat, 🐼 Panda et 🔥 Hamster de feu donnent des points boutique", de = "Kein Einfluss auf Sieg. 💰 Katze, 🐼 Panda und 🔥 Feuerhamster geben Shop-Punkte",
+                pt = "Não afetam a vitória. 💰 Gato, 🐼 Panda e 🔥 Hamster de fogo dão pontos da loja", ru = "На победу не влияют. 💰 Котик, 🐼 Панда и 🔥 Огненный хомяк дают очки магазина",
+                ja = "勝敗には影響なし。💰 まねきネコ · 🐼 パンダ · 🔥 ほのおハムスターはポイントボーナスあり", th = "ไม่มีผลต่อการชนะ แฮมสเตอร์ 💰 นำโชค 📜 เช็กอิน และ 🔥 ไฟ ให้โบนัสแต้มร้านค้า", vi = "Không ảnh hưởng thắng thua. Hamster 💰 May mắn, 📜 Điểm danh và 🔥 Lửa cho thưởng điểm cửa hàng", id = "Tidak memengaruhi menang. Hamster 💰 Hoki, 📜 Absen, dan 🔥 Api memberi bonus poin toko"),
             fontSize = 12.sp, color = Ui.text.copy(alpha = 0.7f), modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(6.dp))
-        Animal.entries.filter { it.cosmetic && !it.retired }.forEach { a ->
+        // 싼 것부터 위로 (같은 가격은 원래 순서), 🦄 계급 캐릭터는 그 아래 맨 밑
+        Animal.entries.filter { it.cosmetic && !it.retired }.sortedBy { it.price }.forEach { a ->
             val have = a in p.skins
             val on = p.equipped == a
             val side = if (a.looksLikeCat) Side.CAT else Side.HAMSTER
@@ -3393,15 +3394,15 @@ private fun skinDesc(a: Animal, p: com.bubble.game.data.Profile): String = when 
     Animal.DRAGON -> {
         val today = if (p.dragonDay == OnlineRepository.today()) p.dragonCoins else 0
         val mx = Shop.DRAGON_DAILY_MAX
-        tr("🐉 상대 방울을 터뜨릴 때마다 💰 +${Shop.DRAGON_POP_COINS}\n(하루 최대 $mx · 오늘 $today/$mx) · 이기면 불꽃이 활활 · 영구",
-            "🐉 💰 +${Shop.DRAGON_POP_COINS} every time you pop a rival bubble\n(max $mx a day · today $today/$mx) · permanent",
-            zh = "🐉 每次打爆对手泡泡 💰 +${Shop.DRAGON_POP_COINS}\n（每天最多 $mx · 今天 $today/$mx）· 永久",
-            es = "🐉 💰 +${Shop.DRAGON_POP_COINS} cada vez que revientas una burbuja rival\n(máx. $mx al día · hoy $today/$mx) · permanente",
-            fr = "🐉 💰 +${Shop.DRAGON_POP_COINS} à chaque bulle adverse éclatée\n(max $mx par jour · aujourd’hui $today/$mx) · permanent",
-            de = "🐉 💰 +${Shop.DRAGON_POP_COINS} für jede geplatzte Gegnerblase\n(max. $mx pro Tag · heute $today/$mx) · dauerhaft",
-            pt = "🐉 💰 +${Shop.DRAGON_POP_COINS} a cada bolha rival estourada\n(máx. $mx por dia · hoje $today/$mx) · permanente",
-            ru = "🐉 💰 +${Shop.DRAGON_POP_COINS} за каждый лопнутый пузырь соперника\n(макс. $mx в день · сегодня $today/$mx) · навсегда",
-            ja = "🐉 相手の泡を割るたびに 💰 +${Shop.DRAGON_POP_COINS}\n（1日最大$mx · 今日 $today/$mx）· 永久", th = "🐉 💰 +${Shop.DRAGON_POP_COINS} ทุกครั้งที่ทำฟองคู่แข่งแตก\n(สูงสุด ${mx} ต่อวัน · วันนี้ ${today}/${mx}) · ถาวร", vi = "🐉 💰 +${Shop.DRAGON_POP_COINS} mỗi lần làm vỡ bong bóng đối thủ\n(tối đa ${mx} mỗi ngày · hôm nay ${today}/${mx}) · vĩnh viễn", id = "🐉 💰 +${Shop.DRAGON_POP_COINS} tiap memecahkan gelembung lawan\n(maks ${mx} sehari · hari ini ${today}/${mx}) · permanen")
+        tr("🔥 상대 방울을 터뜨릴 때마다 💰 +${Shop.DRAGON_POP_COINS}\n(하루 최대 $mx · 오늘 $today/$mx) · 이기면 불꽃이 활활 · 영구",
+            "🔥 💰 +${Shop.DRAGON_POP_COINS} every time you pop a rival bubble\n(max $mx a day · today $today/$mx) · permanent",
+            zh = "🔥 每次打爆对手泡泡 💰 +${Shop.DRAGON_POP_COINS}\n（每天最多 $mx · 今天 $today/$mx）· 永久",
+            es = "🔥 💰 +${Shop.DRAGON_POP_COINS} cada vez que revientas una burbuja rival\n(máx. $mx al día · hoy $today/$mx) · permanente",
+            fr = "🔥 💰 +${Shop.DRAGON_POP_COINS} à chaque bulle adverse éclatée\n(max $mx par jour · aujourd’hui $today/$mx) · permanent",
+            de = "🔥 💰 +${Shop.DRAGON_POP_COINS} für jede geplatzte Gegnerblase\n(max. $mx pro Tag · heute $today/$mx) · dauerhaft",
+            pt = "🔥 💰 +${Shop.DRAGON_POP_COINS} a cada bolha rival estourada\n(máx. $mx por dia · hoje $today/$mx) · permanente",
+            ru = "🔥 💰 +${Shop.DRAGON_POP_COINS} за каждый лопнутый пузырь соперника\n(макс. $mx в день · сегодня $today/$mx) · навсегда",
+            ja = "🔥 相手の泡を割るたびに 💰 +${Shop.DRAGON_POP_COINS}\n（1日最大$mx · 今日 $today/$mx）· 永久", th = "🔥 💰 +${Shop.DRAGON_POP_COINS} ทุกครั้งที่ทำฟองคู่แข่งแตก\n(สูงสุด ${mx} ต่อวัน · วันนี้ ${today}/${mx}) · ถาวร", vi = "🔥 💰 +${Shop.DRAGON_POP_COINS} mỗi lần làm vỡ bong bóng đối thủ\n(tối đa ${mx} mỗi ngày · hôm nay ${today}/${mx}) · vĩnh viễn", id = "🔥 💰 +${Shop.DRAGON_POP_COINS} tiap memecahkan gelembung lawan\n(maks ${mx} sehari · hari ini ${today}/${mx}) · permanen")
     }
     Animal.PINK_CAT -> tr("✨ 영구 스킨 · 💗 하트 타이머, 이기면 하트 비 (승패 영향 없음)", "✨ Permanent skin · 💗 Heart timer, heart rain when you win (no effect on winning)",
         zh = "✨ 永久皮肤 · 💗 获胜时下起爱心雨（不影响胜负）", es = "✨ Aspecto permanente · 💗 Lluvia de corazones al ganar", fr = "✨ Skin permanent · 💗 Pluie de cœurs à la victoire",

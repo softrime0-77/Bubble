@@ -28,6 +28,17 @@ initializeApp();
 const db = getFirestore();
 
 /** 오류: message는 한국어, details.en은 영어 (앱이 화면 언어에 맞춰 고름) */
+
+/**
+ * 계급 점수 바꾸기 + 바뀐 시각. 랭킹은 점수 높은 순, 동점이면 그 점수에 먼저 도달한 사람(scoreAt 작은 쪽)이 위.
+ * score를 바꾸는 곳은 모두 이걸 씀.
+ */
+function scoreInc(delta: number): { score?: FieldValue; scoreAt?: number } {
+  // 점수가 그대로면(예: 상점 포인트로만 산 경우) 시각도 그대로 둠
+  if (delta === 0) return {};
+  return { score: FieldValue.increment(delta), scoreAt: Date.now() };
+}
+
 function err(code: ConstructorParameters<typeof HttpsError>[0], ko: string, en: string): HttpsError {
   return new HttpsError(code, ko, { en });
 }
@@ -258,7 +269,7 @@ function finishGame(
     // 일일 미션: AI 대전도 "대전 하기"·"이기기"에 들어감
     tx.update(humanSnap.ref, {
       ...missionProgress(humanSnap.data() ?? {}, dayKey(Date.now()), { play: 1, win: humanWon ? 1 : 0, random: 0 }),
-      ...(delta !== 0 ? { score: FieldValue.increment(delta) } : {}),
+      ...(delta !== 0 ? { ...scoreInc(delta) } : {}),
       ...streakField(humanWon, human === "CAT" ? game.catSkin : game.hamSkin),
       ...rabbit.user,
       ...(rabbit.coins > 0 ? { coins: FieldValue.increment(rabbit.coins) } : {}),
@@ -290,13 +301,13 @@ function finishGame(
       const today = dayKey(Date.now());
       tx.update(users.cat.ref, {
         ...missionProgress(users.cat.data() ?? {}, today, { play: 1, win: catWon ? 1 : 0, random: 0 }),
-        score: FieldValue.increment(catDelta), [catWon ? "wins" : "losses"]: FieldValue.increment(1),
+        ...scoreInc(catDelta), [catWon ? "wins" : "losses"]: FieldValue.increment(1),
         ...streakField(catWon, game.catSkin),
         ...(catWon ? rabbit.user : shield.user),
       });
       tx.update(users.ham.ref, {
         ...missionProgress(users.ham.data() ?? {}, today, { play: 1, win: catWon ? 0 : 1, random: 0 }),
-        score: FieldValue.increment(hamDelta), [catWon ? "losses" : "wins"]: FieldValue.increment(1),
+        ...scoreInc(hamDelta), [catWon ? "losses" : "wins"]: FieldValue.increment(1),
         ...streakField(!catWon, game.hamSkin),
         ...(catWon ? shield.user : rabbit.user),
       });
@@ -325,14 +336,14 @@ function finishGame(
   const today = dayKey(Date.now());
   tx.update(users.cat.ref, {
     ...missionProgress(users.cat.data() ?? {}, today, { play: 1, win: catWon ? 1 : 0, random: 1 }),
-    score: FieldValue.increment(catDelta),
+    ...scoreInc(catDelta),
     [catWon ? "wins" : "losses"]: FieldValue.increment(1),
     ...streakField(catWon, game.catSkin),
     ...(catWon ? { ...rabbit.user, ...boostSpend(users.cat, game.catBoost === true) } : shield.user),
   });
   tx.update(users.ham.ref, {
     ...missionProgress(users.ham.data() ?? {}, today, { play: 1, win: catWon ? 0 : 1, random: 1 }),
-    score: FieldValue.increment(hamDelta),
+    ...scoreInc(hamDelta),
     [catWon ? "losses" : "wins"]: FieldValue.increment(1),
     ...streakField(!catWon, game.hamSkin),
     ...(catWon ? shield.user : { ...rabbit.user, ...boostSpend(users.ham, game.hamBoost === true) }),
@@ -356,6 +367,8 @@ function weeklyPoints(tx: Transaction, snap: DocumentSnapshot, delta: number, wo
   const total = ((snap.get("score") as number | undefined) ?? START_SCORE) + delta;
   tx.set(weeklyRowRef(weekKey(Date.now()), snap.id), {
     pts: FieldValue.increment(delta),
+    // 동점이면 이 점수에 먼저 도달한 사람이 위 (ptsAt 오름차순)
+    ptsAt: Date.now(),
     ...(won === null ? {} : { [won ? "wins" : "losses"]: FieldValue.increment(1) }),
     // 랭킹에 바로 보여줄 값 (그 판이 끝났을 때 기준)
     name: (snap.get("name") as string | undefined) ?? "Player",
@@ -970,7 +983,7 @@ export const admobSsv = onRequest(async (req, res) => {
     tx.create(rewardRef, { uid: p.userId, gameId, refund, at: Date.now() });
     if (refund > 0) {
       tx.update(gameRef, { [refundField]: refund });
-      tx.update(db.collection("users").doc(p.userId), { score: FieldValue.increment(refund) });
+      tx.update(db.collection("users").doc(p.userId), { ...scoreInc(refund) });
     }
     return `refunded ${refund}`;
   });
@@ -999,7 +1012,7 @@ export const buyItem = onCall(async (req) => {
       const check = landCheck(u.get("land"), score);
       if (check === "owned") throw err("already-exists", "이미 우리 땅이 있어요", "You already own the land");
       if (check === "short") throw err("failed-precondition", `점수가 부족해요 (${LAND_PRICE}점 필요)`, `Not enough score (${LAND_PRICE} needed)`);
-      tx.update(ref, { score: FieldValue.increment(-LAND_PRICE), land: true, landAt: Date.now() });
+      tx.update(ref, { ...scoreInc(-LAND_PRICE), land: true, landAt: Date.now() });
     });
     logger.info("land bought", { uid });
     return { ok: true };
@@ -1029,19 +1042,19 @@ export const buyItem = onCall(async (req) => {
     tx.update(
       userRef,
       item === "POTION"
-        ? { score: FieldValue.increment(-fromScore), coins: FieldValue.increment(-fromCoins), potions: FieldValue.increment(count) }
+        ? { ...scoreInc(-fromScore), coins: FieldValue.increment(-fromCoins), potions: FieldValue.increment(count) }
         : isCosmetic(item)
         // 유료 스킨: 한 번 사면 계속 (바로 장착)
-        ? { score: FieldValue.increment(-fromScore), coins: FieldValue.increment(-fromCoins), skins: FieldValue.arrayUnion(item), equipped: item }
+        ? { ...scoreInc(-fromScore), coins: FieldValue.increment(-fromCoins), skins: FieldValue.arrayUnion(item), equipped: item }
         : item === "RENAME"
         // ✏️ 닉네임 변경권 1장
-        ? { score: FieldValue.increment(-fromScore), coins: FieldValue.increment(-fromCoins), renameTickets: FieldValue.increment(1) }
+        ? { ...scoreInc(-fromScore), coins: FieldValue.increment(-fromCoins), renameTickets: FieldValue.increment(1) }
         : item === "BOOST"
         // 부스터: 1개 추가하고 바로 켬
-        ? { score: FieldValue.increment(-fromScore), coins: FieldValue.increment(-fromCoins), boosts: FieldValue.increment(1), boostOn: true }
+        ? { ...scoreInc(-fromScore), coins: FieldValue.increment(-fromCoins), boosts: FieldValue.increment(1), boostOn: true }
         : {
           // 동물은 소모품: 1개 추가하고 바로 장착
-          score: FieldValue.increment(-fromScore), coins: FieldValue.increment(-fromCoins),
+          ...scoreInc(-fromScore), coins: FieldValue.increment(-fromCoins),
           [`animals.${item}`]: FieldValue.increment(count), equipped: item,
         },
     );
@@ -1181,9 +1194,9 @@ export const redeemReferral = onCall(async (req) => {
     if (!inv.exists) throw err("not-found", "없는 추천 코드예요", "No such referral code");
     const count = (inv.get("referrals") as number | undefined) ?? 0;
     // 초대받은 사람: 항상 +30 (계정당 한 번) / 초대한 사람: 최대 MAX_REFERRALS명까지 +30
-    tx.update(meRef, { referredBy: inviter, score: FieldValue.increment(REFERRAL_POINTS) });
+    tx.update(meRef, { referredBy: inviter, ...scoreInc(REFERRAL_POINTS) });
     if (count < MAX_REFERRALS) {
-      tx.update(inviterRef, { score: FieldValue.increment(REFERRAL_POINTS), referrals: FieldValue.increment(1) });
+      tx.update(inviterRef, { ...scoreInc(REFERRAL_POINTS), referrals: FieldValue.increment(1) });
     }
   });
   return { ok: true };
@@ -1414,14 +1427,14 @@ export const ensureProfile = onCall(async (req) => {
       // 관리자는 처음 한 번 시작 점수(1000)까지 채워줌
       if (admin && !snap.get("adminSeeded")) {
         const score = (snap.get("score") as number | undefined) ?? START_SCORE;
-        tx.update(ref, { admin: true, adminSeeded: true, score: Math.max(score, ADMIN_START_SCORE) });
+        tx.update(ref, { admin: true, adminSeeded: true, score: Math.max(score, ADMIN_START_SCORE), scoreAt: Date.now() });
       }
       return { kind: null };
     }
     const kind = admin ? "admin" : deletedBefore ? "returning" : "new";
     const score = admin ? ADMIN_START_SCORE : deletedBefore ? RETURNING_START_SCORE : START_SCORE;
     tx.set(ref, {
-      name, score, wins: 0, losses: 0, createdAt: Date.now(),
+      name, score, scoreAt: Date.now(), wins: 0, losses: 0, createdAt: Date.now(),
       ...(country ? { country } : {}),
       ...(admin ? { admin: true, adminSeeded: true } : {}),
     });
@@ -1459,8 +1472,8 @@ export const setBoost = onCall(async (req) => {
 const AROUND_ME = 10;
 
 /**
- * 내 순위와 내 위아래 10명씩. 순서는 점수 높은 순, 같은 점수면 문서 ID 역순
- * (앱의 TOP 100 목록 orderBy("score", desc)와 같은 순서).
+ * 내 순위와 내 위아래 10명씩. 순서는 점수 높은 순, 같은 점수면 그 점수에 먼저 도달한 사람이 위
+ * (앱의 TOP 100 목록 orderBy("score", desc).orderBy("scoreAt")와 같은 순서).
  */
 /** 다른 사람에게 보이는 캐릭터: 스킨(lookSkin) 또는 남아 있는 소모품 동물. 없으면 null(기본 고양이) */
 function shownAnimal(d: DocumentSnapshot): string | null {
@@ -1476,11 +1489,13 @@ export const myRanking = onCall(async (req) => {
   const me = await users.doc(uid).get();
   if (!me.exists) throw err("failed-precondition", "프로필이 없어요", "Profile not found");
   const myScore = (me.get("score") as number | undefined) ?? START_SCORE;
+  const myAt = (me.get("scoreAt") as number | undefined) ?? 0;
+  // 순서: 점수 높은 순 → 동점이면 그 점수에 먼저 도달한 사람(scoreAt 작은 쪽) → 그래도 같으면 문서 ID 순
   const [higher, tiedAhead, aboveSnap, belowSnap] = await Promise.all([
     users.where("score", ">", myScore).count().get(),
-    users.where("score", "==", myScore).where(FieldPath.documentId(), ">", uid).count().get(),
-    users.orderBy("score", "asc").orderBy(FieldPath.documentId(), "asc").startAfter(myScore, uid).limit(AROUND_ME).get(),
-    users.orderBy("score", "desc").orderBy(FieldPath.documentId(), "desc").startAfter(myScore, uid).limit(AROUND_ME).get(),
+    users.where("score", "==", myScore).where("scoreAt", "<", myAt).count().get(),
+    users.orderBy("score", "asc").orderBy("scoreAt", "desc").orderBy(FieldPath.documentId(), "desc").startAfter(myScore, myAt, uid).limit(AROUND_ME).get(),
+    users.orderBy("score", "desc").orderBy("scoreAt", "asc").orderBy(FieldPath.documentId(), "asc").startAfter(myScore, myAt, uid).limit(AROUND_ME).get(),
   ]);
   const rank = higher.data().count + tiedAhead.data().count + 1;
   const row = (d: DocumentSnapshot, r: number) => ({
@@ -1756,7 +1771,7 @@ export const claimGifts = onCall({ invoker: "public" }, async (req) => {
     const total = pendingTotal(pending);
     const count = Object.keys(pending).length;
     if (count === 0 || !u.exists) return { points: 0, count: 0 };
-    tx.update(userRef, { score: FieldValue.increment(total) });
+    tx.update(userRef, { ...scoreInc(total) });
     tx.set(socialRef(uid), { pendingGifts: FieldValue.delete() }, { merge: true });
     return { points: total, count };
   });
@@ -2078,7 +2093,7 @@ export const claimMission = onCall({ invoker: "public" }, async (req) => {
     const bonus = completesAll(todays, claimed, id as string) ? MISSION_ALL_BONUS : 0;
     tx.update(ref, {
       coins: FieldValue.increment(m.coins), mClaimed: FieldValue.arrayUnion(id),
-      ...(bonus > 0 ? { score: FieldValue.increment(bonus) } : {}),
+      ...(bonus > 0 ? { ...scoreInc(bonus) } : {}),
     });
     return { coins: m.coins, bonus };
   });
@@ -2128,9 +2143,9 @@ export const weeklyRanking = onCall({ invoker: "public" }, async (req) => {
   // 🏆 지난주 TOP 3 (이번 주 목록 위에 보여줌)
   const lastWeek = weekKey(now - 7 * 86_400_000);
   const [top, mine, lastTop] = await Promise.all([
-    rows.orderBy("pts", "desc").limit(100).get(),
+    rows.orderBy("pts", "desc").orderBy("ptsAt", "asc").limit(100).get(),
     rows.doc(uid).get(),
-    db.collection("weekly").doc(lastWeek).collection("rows").orderBy("pts", "desc").limit(3).get(),
+    db.collection("weekly").doc(lastWeek).collection("rows").orderBy("pts", "desc").orderBy("ptsAt", "asc").limit(3).get(),
   ]);
   const row = (d: DocumentSnapshot, rank: number) => ({
     uid: d.id, rank, name: (d.get("name") as string | undefined) ?? "Player",
@@ -2145,7 +2160,14 @@ export const weeklyRanking = onCall({ invoker: "public" }, async (req) => {
   if (mine.exists) {
     const pts = (mine.get("pts") as number | undefined) ?? 0;
     const i = top.docs.findIndex((d) => d.id === uid);
-    const rank = i >= 0 ? i + 1 : (await rows.where("pts", ">", pts).count().get()).data().count + 1;
+    const ptsAt = (mine.get("ptsAt") as number | undefined) ?? 0;
+    const rank = i >= 0 ? i + 1 : await (async () => {
+      const [more, tied] = await Promise.all([
+        rows.where("pts", ">", pts).count().get(),
+        rows.where("pts", "==", pts).where("ptsAt", "<", ptsAt).count().get(),
+      ]);
+      return more.data().count + tied.data().count + 1;
+    })();
     const battles = ((mine.get("wins") as number | undefined) ?? 0) + ((mine.get("losses") as number | undefined) ?? 0);
     me = { rank, pts, coins: weeklyReward(rank, pts, battles).coins };
   }
@@ -2177,7 +2199,8 @@ export const weeklyRankingRewards = onSchedule({ schedule: "5 0 * * 1", timeZone
     }
     await markRef.update({ at: Date.now() });
   }
-  const rows = db.collection("weekly").doc(week).collection("rows").orderBy("pts", "desc");
+  // 동점이면 그 점수에 먼저 도달한 사람이 위 (보상도 이 순서)
+  const rows = db.collection("weekly").doc(week).collection("rows").orderBy("pts", "desc").orderBy("ptsAt", "asc");
   const PAGE = 400; // 일괄 쓰기 한도(500) 안쪽
   let rank = 0;
   let count = 0;
@@ -2254,7 +2277,7 @@ export const weeklyEndingPush = onSchedule({ schedule: "0 19 * * 0", timeZone: "
     logger.info("weekly push already sent", { week });
     return;
   }
-  const rows = await db.collection("weekly").doc(week).collection("rows").orderBy("pts", "desc").select("pts").get();
+  const rows = await db.collection("weekly").doc(week).collection("rows").orderBy("pts", "desc").orderBy("ptsAt", "asc").select("pts").get();
   const ids = rows.docs.map((d) => d.id);
   const ranked = rows.docs.map((d) => (d.get("pts") as number | undefined) ?? 0);
   const messages: { uid: string; msg: import("firebase-admin/messaging").TokenMessage }[] = [];
@@ -2306,7 +2329,7 @@ export const testWeeklyPush = onCall({ invoker: "public" }, async (req) => {
   if (!t.exists || typeof token !== "string") throw err("failed-precondition", "이 계정에 알림 토큰이 없어요. 새 앱에서 🔔 알림을 켜 주세요", "No push token for this account");
   if (t.get("on") !== true) throw err("failed-precondition", "🔔 알림이 꺼져 있어요. 주간 탭에서 켜 주세요", "Push is turned off");
   const week = weekKey(Date.now());
-  const rows = await db.collection("weekly").doc(week).collection("rows").orderBy("pts", "desc").select("pts").get();
+  const rows = await db.collection("weekly").doc(week).collection("rows").orderBy("pts", "desc").orderBy("ptsAt", "asc").select("pts").get();
   const i = rows.docs.findIndex((d) => d.id === uid);
   const ranked = rows.docs.map((d) => (d.get("pts") as number | undefined) ?? 0);
   const plan = i >= 0 ? pushPlan(ranked, i) : pushPlan([0], 0);

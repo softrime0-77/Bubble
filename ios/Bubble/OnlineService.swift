@@ -596,7 +596,7 @@ final class OnlineService: ObservableObject {
         if weeklyTab { return await refreshWeekly(force: force) }
         guard uid != nil, force || Date().timeIntervalSince(leaderboardAt) > 10 else { return }
         leaderboardAt = Date()
-        guard let snap = try? await db.collection("users").order(by: "score", descending: true)
+        guard let snap = try? await db.collection("users").order(by: "score", descending: true).order(by: "scoreAt")
             .limit(to: Self.leaderboardSize).getDocuments() else { return }
         leaderboard = snap.documents.compactMap(Self.profile(from:))
         refreshMyRanking()

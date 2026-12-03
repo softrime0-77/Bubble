@@ -54,6 +54,8 @@ struct RootView: View {
     @State private var matchTask: Task<Void, Never>? = nil
     @State private var friendTask: Task<Void, Never>? = nil
     @State private var showVs = false
+    /// 🔁 AI 대전·로비·상점에 있는 동안에도 사람 상대를 찾는 중이면 그 마감 시각
+    @State private var bgMatchUntil: Date? = nil
     @ObservedObject private var ads = Ads.shared
     /// 보상형 광고 안내 중: (uid, gameId, 돌려받는 점수)
     @State private var reward: (uid: String, gameId: String, points: Int)? = nil
@@ -66,7 +68,7 @@ struct RootView: View {
             switch screen {
             case .lobby:
                 LobbyView(onStartAi: startAi, onRandomMatch: startMatching, onFriendBattle: startFriendBattle, onShop: { screen = .shop },
-                          onTutorial: { screen = .local(LocalGame(tutorial: true)) }, onChallenge: startChallenge).transition(.opacity)
+                          onTutorial: { stopBackgroundMatch(); screen = .local(LocalGame(tutorial: true)) }, onChallenge: startChallenge).transition(.opacity)
             case .shop:
                 ShopView(onClose: { online.shopTour = false; screen = .lobby }).transition(.move(edge: .trailing))
             case let .matching(started):
@@ -102,7 +104,9 @@ struct RootView: View {
                     GameView(game: game,
                              onLeave: { leaveOnline(game) },
                              onAgain: againAction(game),
-                             rewardOffer: refundOffer(game))
+                             rewardOffer: refundOffer(game),
+                             searchingUntil: game.isAi ? bgMatchUntil : nil,
+                             onStopSearching: stopBackgroundMatch)
                     if showVs { VsIntro(game: game) { showVs = false }.transition(.opacity) }
                     // ⏱ 시계 햄스터를 썼으면 시작 때 알림 (VS 소개가 있으면 그다음에)
                     TimeHamsterAlerts(mine: game.mySkin, theirs: game.opponentSkin, delay: showVs ? 3.1 : 0.3)
@@ -149,6 +153,14 @@ struct RootView: View {
                     .onAppear { Music.shared.sfx(.rankUp) }
             }
         }
+        // 🔁 로비·상점에서도 뒤에서 사람 상대를 찾는 중이면 아래에 작게 (대전 화면은 위쪽 줄에)
+        .overlay(alignment: .bottom) {
+            if let until = bgMatchUntil, screen.key == "lobby" || screen.key == "shop" {
+                BackgroundMatchChip(until: until, compact: false, onCancel: stopBackgroundMatch)
+                    .background(Capsule().fill(Color.white).shadow(radius: 3))
+                    .padding(.horizontal, 16).padding(.bottom, 10)
+            }
+        }
         // 🌈 독립 엔딩 · 📜 프롤로그 (전체 화면, 가장 위)
         .overlay {
             if online.landEnding, screen.key == "lobby" || screen.key == "shop" {
@@ -191,6 +203,8 @@ struct RootView: View {
             Music.shared.setActive(phase == .active)
             // 👥 앱이 보이는 동안만 친구 목록에 온라인으로 표시
             if phase == .active { online.setActive(true) } else if phase == .background { online.setActive(false) }
+            // 🔁 앱이 내려가면 뒤에서 찾던 매칭은 그만 (잡혀도 들어올 수 없어서 상대만 기다리게 됨)
+            if phase == .background { stopBackgroundMatch() }
             // 🔔 설정에서 알림 허용을 바꾸고 돌아왔을 수 있음
             if phase == .active { Task { await PushService.shared.refreshState() } }
         }
@@ -220,29 +234,84 @@ struct RootView: View {
         }
     }
 
+    /// 랜덤 매칭: 10초 동안 매칭 화면에서 찾고, 없으면 AI(어려움)와 먼저 대결.
+    /// 🔁 그동안에도 (매칭 버튼을 누른 때부터) 10분까지 대기열에 남아 사람 상대를 계속 찾다가,
+    /// 잡히면 AI 대전은 점수 없이 끝내고 바로 사람과의 대전으로 넘어감. 로비·상점에 있어도 마찬가지.
     private func startMatching() {
         guard let uid = online.uid else { return }
-        screen = .matching(Date())
+        // 뒤에서 찾는 중에 다시 누르면 처음부터 새로 (매칭 화면 10초 + 10분)
+        let old = matchTask
+        bgMatchUntil = nil
+        let started = Date()
+        screen = .matching(started)
         matchTask = Task {
+            if let old { old.cancel(); _ = await old.value }
             do {
-                if let id = try await online.findMatch() {
+                if let id = try await online.findMatch(leaveOnTimeout: false) {
                     openOnline(id, uid: uid, fallback: false)
-                } else {
-                    // 10초 동안 사람 상대가 없으면 AI 어려움 (AI라고 밝힘)
-                    let id = try await online.startAiGame(.hard)
-                    openOnline(id, uid: uid, fallback: true)
+                    return
                 }
+                // 10초 동안 사람 상대가 없으면 AI 어려움 (AI라고 밝힘), 그동안에도 뒤에서 계속 찾음
+                let keepLooking = UIApplication.shared.applicationState == .active
+                if !keepLooking { await online.leaveQueue() }
+                let aiId = try await online.startAiGame(.hard)
+                openOnline(aiId, uid: uid, fallback: true)
+                guard keepLooking else { return }
+                let until = started.addingTimeInterval(OnlineService.matchBackground)
+                bgMatchUntil = until
+                let found = try await online.findMatch(timeout: until.timeIntervalSinceNow, poll: OnlineService.matchBackgroundPoll)
+                bgMatchUntil = nil
+                if let found { await switchToHuman(found, uid: uid) }
             } catch is CancellationError {
             } catch {
+                // 취소(그만 찾기·다시 매칭) 중에 난 오류는 화면을 건드리지 않음
+                if Task.isCancelled { await online.leaveQueue(); return }
+                if bgMatchUntil != nil {
+                    // 뒤에서 찾다가 난 오류는 조용히 그만 찾기 (하던 AI 대전은 그대로)
+                    bgMatchUntil = nil
+                    await online.leaveQueue()
+                    return
+                }
+                await online.leaveQueue()
                 online.error = error.localizedDescription
                 screen = .lobby
             }
         }
     }
 
+    /// 🔁 뒤에서 찾던 사람 상대가 잡힘: AI 대전 중이면 점수 없이 끝내고(서버가 확인) 바로 입장.
+    /// 로비·상점에 있었어도 바로 입장 (그 사람은 이미 대전을 시작했으니까).
+    private func switchToHuman(_ id: String, uid: String) async {
+        switch screen {
+        case let .online(g):
+            if g.isAi && !g.finished { _ = try? await online.call("forfeit", ["gameId": g.gameId]) }
+            g.stop()
+        case let .local(g):
+            g.stop()
+        default:
+            break
+        }
+        openOnline(id, uid: uid, fallback: false)
+        online.show(tr("🎉 사람 상대를 찾았어요! AI 대전은 점수 없이 끝났어요", "🎉 Found a real opponent! The AI game ended with no score change",
+                       zh: "🎉 找到真人对手了！AI 对战不计分结束", es: "🎉 ¡Encontramos un rival real! La partida con la IA terminó sin puntos",
+                       fr: "🎉 Un vrai adversaire est là ! La partie contre l’IA s’arrête sans points", de: "🎉 Echter Gegner gefunden! Die KI-Partie endet ohne Punkte",
+                       pt: "🎉 Rival de verdade encontrado! A partida contra a IA terminou sem pontos", ru: "🎉 Найден живой соперник! Игра с ИИ закончилась без очков",
+                       ja: "🎉 人の相手が見つかった！AI対戦は点数なしで終了", th: "🎉 เจอคู่แข่งตัวจริงแล้ว! เกม AI จบแบบไม่นับแต้ม",
+                       vi: "🎉 Đã tìm thấy đối thủ thật! Trận với AI kết thúc không tính điểm", id: "🎉 Lawan sungguhan ditemukan! Laga AI selesai tanpa poin"))
+    }
+
+    /// 🔁 뒤에서 사람 상대 찾기 그만 (대기열에서 빠짐). 하던 대전·화면은 그대로
+    private func stopBackgroundMatch() {
+        guard bgMatchUntil != nil else { return }
+        matchTask?.cancel()
+        matchTask = nil
+        bgMatchUntil = nil
+    }
+
     /// 친구 대전방을 만들고 친구가 링크로 들어올 때까지 기다림 (최대 10분)
     private func startFriendBattle() {
         guard let uid = online.uid, online.profile != nil, friendTask == nil else { return }
+        stopBackgroundMatch()
         screen = .friendWait(nil, Date())
         friendTask = Task {
             var code: String? = nil
@@ -282,6 +351,7 @@ struct RootView: View {
     /// ⚔️ 온라인인 친구·최근 상대에게 1:1 대전 요청 (60초 동안 수락을 기다림)
     private func startChallenge(_ p: SocialPlayer) {
         guard p.online, let uid = online.uid, online.profile != nil, friendTask == nil else { return }
+        stopBackgroundMatch()
         screen = .challengeWait(p.name, Date())
         friendTask = Task {
             var code: String? = nil
@@ -323,6 +393,7 @@ struct RootView: View {
     private func acceptChallenge(_ c: IncomingChallenge) {
         online.dismissChallenge(c)
         guard let uid = online.uid, screen.key == "lobby" else { return }
+        stopBackgroundMatch()
         Task {
             do {
                 let id = try await online.joinFriendRoom(c.code)
@@ -340,6 +411,7 @@ struct RootView: View {
 
     private func joinPendingBattle() {
         guard let code = online.pendingBattle, let uid = online.uid, online.profile != nil, screen.key == "lobby" else { return }
+        stopBackgroundMatch()
         online.pendingBattle = nil
         Task {
             do {
@@ -383,6 +455,7 @@ struct RootView: View {
     private func cancelMatching() {
         matchTask?.cancel()
         matchTask = nil
+        bgMatchUntil = nil
         screen = .lobby
     }
 

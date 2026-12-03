@@ -11,7 +11,7 @@ import { logger } from "firebase-functions";
 import { googleKeyLookup, verifySsv } from "./ssv";
 import { appAccountToken, verifyAppleJws } from "./apple";
 import { normalizeCode, randomCode } from "./referral";
-import { MATCH_TRIES, NEAR_LIMIT, OLDEST_LIMIT, rankOpponents } from "./matching";
+import { MATCH_TRIES, NEAR_LIMIT, OLDEST_LIMIT, canSwitchFromAi, rankOpponents } from "./matching";
 import { GoogleAuth } from "google-auth-library";
 import { createHash } from "node:crypto";
 import { AiLevel, chooseMove, isAiLevel } from "./ai";
@@ -881,6 +881,20 @@ export const forfeit = onCall(async (req) => {
     if (someoneMissing(game)) {
       abortFriendGame(tx, ref, game);
       return;
+    }
+    // 🔁 매칭을 기다리며 하던 AI 대전인데 그사이 사람 상대가 잡혔으면: 기권이 아니라 점수 없이 끝냄
+    if (game.vsAi) {
+      const queue = await tx.get(db.collection("queue").doc(uid));
+      const matchedId = queue.exists ? queue.get("gameId") : null;
+      const matched = typeof matchedId === "string" ? await tx.get(db.collection("games").doc(matchedId)) : null;
+      if (canSwitchFromAi(
+        { id: gameId, vsAi: game.vsAi, status: game.status, createdAt: game.createdAt },
+        queue.exists ? { status: queue.get("status"), gameId: matchedId } : null,
+        matched?.exists ? { id: matched.id, status: matched.get("status"), createdAt: matched.get("createdAt"), vsAi: matched.get("vsAi") } : null,
+      )) {
+        tx.update(ref, { status: "finished", winner: null, reason: "switch", catDelta: 0, hamDelta: 0 });
+        return;
+      }
     }
     const players = await readPlayers(tx, game);
     finishGame(tx, ref, game, opponent(side), "forfeit", players);

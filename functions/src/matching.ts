@@ -8,7 +8,10 @@ export interface Waiter {
   createdAt: number;
 }
 
-/** 이 시간이 지나면 점수와 상관없이 매칭 (앱은 10초가 지나면 AI 대전으로 넘어감) */
+/**
+ * 이 시간이 지나면 점수와 상관없이 매칭.
+ * 앱은 10초가 지나면 AI 대전으로 넘어가지만, 그동안에도 최대 10분까지 대기열에 남아 사람 상대를 계속 찾음.
+ */
 export const ANYONE_AFTER_MS = 5_000;
 
 /** 처음 허용 점수 차 */
@@ -51,4 +54,21 @@ export function rankOpponents(me: Waiter, candidates: Waiter[], now: number): Wa
 /** 나와 매칭할 가장 좋은 상대 (없으면 null) */
 export function pickOpponent(me: Waiter, candidates: Waiter[], now: number): Waiter | null {
   return rankOpponents(me, candidates, now)[0] ?? null;
+}
+
+/**
+ * 🔁 매칭을 기다리며 하던 AI 대전을, 사람 상대가 잡혀서 점수 없이 끝내도 되는지.
+ * 대기열 문서가 "matched"이고, 그 게임이 이 AI 대전과 다른 진행 중인 게임이며, AI 대전보다 나중에 만들어졌을 때만.
+ * (아무 때나 AI 대전을 무효로 만들어 지는 판의 점수를 피하지 못하게)
+ */
+export function canSwitchFromAi(
+  ai: { id: string; vsAi?: unknown; status: string; createdAt?: number },
+  queue: { status?: unknown; gameId?: unknown } | null,
+  matched: { id: string; status: string; createdAt?: number; vsAi?: unknown } | null,
+): boolean {
+  if (!ai.vsAi || ai.status !== "playing") return false;
+  if (!queue || queue.status !== "matched" || typeof queue.gameId !== "string") return false;
+  if (!matched || matched.id !== queue.gameId || matched.id === ai.id) return false;
+  if (matched.vsAi || matched.status !== "playing") return false;
+  return (matched.createdAt ?? 0) >= (ai.createdAt ?? Number.POSITIVE_INFINITY);
 }

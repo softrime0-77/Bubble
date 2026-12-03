@@ -30,6 +30,7 @@ import com.bubble.game.game.Rank
 import com.bubble.game.game.Side
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -211,6 +212,8 @@ data class LobbyUi(
     val challenges: List<IncomingChallenge> = emptyList(),
     /** 🌈 땅을 사서 독립! 엔딩 컷 */
     val landEnding: Boolean = false,
+    /** 🔁 AI 대전·로비에 있는 동안에도 사람 상대를 찾는 중이면 그 마감 시각 (null이면 안 찾음) */
+    val bgMatchUntil: Long? = null,
 )
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {
@@ -779,6 +782,7 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
     /** 방을 만들고 상대가 들어올 때까지 기다림 (링크 초대와 대전 요청이 같이 씀) */
     private fun hostRoom(target: String?, waitMs: Long, create: suspend () -> String) {
         if (_lobby.value.profile == null || friendJob?.isActive == true) return
+        stopBackgroundMatch()
         _screen.value = Screen.FriendWait(null, System.currentTimeMillis(), target, waitMs)
         friendJob = viewModelScope.launch {
             var code: String? = null
@@ -837,6 +841,7 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
     private fun tryJoinPendingBattle() {
         val code = pendingBattle ?: return
         if (_lobby.value.profile == null || joiningBattle || _screen.value != Screen.Lobby) return
+        stopBackgroundMatch()
         pendingBattle = null
         joiningBattle = true
         viewModelScope.launch {
@@ -858,6 +863,8 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
     fun setForeground(fg: Boolean) {
         if (foreground == fg) return
         foreground = fg
+        // 🔁 앱이 내려가면 뒤에서 찾던 매칭은 그만 (잡혀도 들어올 수 없어서 상대만 기다리게 됨)
+        if (!fg) stopBackgroundMatch()
         val id = uid ?: return
         viewModelScope.launch {
             withContext(NonCancellable) {
@@ -992,6 +999,7 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
         dismissedChallenges += c.code
         _lobby.update { ui -> ui.copy(challenges = ui.challenges.filter { it.code != c.code }) }
         if (_screen.value != Screen.Lobby || joiningBattle) return
+        stopBackgroundMatch()
         joiningBattle = true
         viewModelScope.launch {
             try {
@@ -1021,22 +1029,52 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
 
     // ---------- 랜덤 매칭 ----------
 
+    /**
+     * 랜덤 매칭: 10초 동안 매칭 화면에서 찾고, 없으면 AI(어려움)와 먼저 대결.
+     * 🔁 그동안에도 (매칭 버튼을 누른 때부터) 10분까지 대기열에 남아 사람 상대를 계속 찾다가,
+     * 잡히면 AI 대전은 점수 없이 끝내고 바로 사람과의 대전으로 넘어감. 로비·상점에 있어도 마찬가지.
+     */
     fun startMatching() {
         if (_lobby.value.profile == null) return
-        if (matchJob?.isActive == true) return
-        _screen.value = Screen.Matching(System.currentTimeMillis())
+        // 뒤에서 찾는 중에 다시 누르면 처음부터 새로 (매칭 화면 10초 + 10분)
+        val old = matchJob?.takeIf { it.isActive }
+        if (old != null && _lobby.value.bgMatchUntil == null) return
+        val started = System.currentTimeMillis()
+        _screen.value = Screen.Matching(started)
         matchJob = viewModelScope.launch {
+            old?.cancelAndJoin()
             try {
-                val gameId = repo.findMatch(country)
+                val gameId = repo.findMatch(country, leaveOnTimeout = false)
                 if (gameId != null) {
                     startOnlineGame(gameId)
-                } else {
-                    // 10초 동안 사람 상대가 없으면 AI(어려움)와 대결
-                    startAiGame(AiLevel.HARD, fallback = true)
+                    return@launch
                 }
+                // 10초 동안 사람 상대가 없으면 AI(어려움)와 대결, 그동안에도 뒤에서 계속 찾음
+                if (!foreground) {
+                    withContext(NonCancellable) { runCatching { repo.leaveQueue() } }
+                    startAiGame(AiLevel.HARD, fallback = true)
+                    return@launch
+                }
+                val until = started + OnlineRepository.MATCH_BACKGROUND_MS
+                _lobby.update { it.copy(bgMatchUntil = until) }
+                startAiGame(AiLevel.HARD, fallback = true)
+                val found = repo.findMatch(
+                    country,
+                    timeoutMs = (until - System.currentTimeMillis()).coerceAtLeast(0),
+                    pollMs = OnlineRepository.MATCH_BACKGROUND_POLL_MS,
+                )
+                _lobby.update { it.copy(bgMatchUntil = null) }
+                if (found != null) switchToHumanGame(found)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
+                if (_lobby.value.bgMatchUntil != null) {
+                    // 뒤에서 찾다가 난 오류는 조용히 그만 찾기 (하던 AI 대전은 그대로)
+                    _lobby.update { it.copy(bgMatchUntil = null) }
+                    withContext(NonCancellable) { runCatching { repo.leaveQueue() } }
+                    return@launch
+                }
+                withContext(NonCancellable) { runCatching { repo.leaveQueue() } }
                 _lobby.update { it.copy(error = tr("매칭 중 문제가 생겼어요: ${e.message}", "Matching failed: ${e.message}", zh = "匹配失败：${e.message}", hi = "मैचिंग विफल: ${e.message}", es = "Error al emparejar: ${e.message}", fr = "Échec du matchmaking : ${e.message}", ar = "فشلت المطابقة: ${e.message}", de = "Matchmaking fehlgeschlagen: ${e.message}", pt = "Falha no pareamento: ${e.message}", ru = "Ошибка подбора: ${e.message}", ja = "マッチングに失敗しました：${e.message}", th = "จับคู่ไม่สำเร็จ: ${e.message}", vi = "Ghép trận thất bại: ${e.message}", id = "Gagal mencari lawan: ${e.message}")) }
                 _screen.value = Screen.Lobby
             }
@@ -1046,8 +1084,42 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
     fun cancelMatching() {
         matchJob?.cancel()
         matchJob = null
+        _lobby.update { it.copy(bgMatchUntil = null) }
         _screen.value = Screen.Lobby
         tryJoinPendingBattle()
+    }
+
+    /** 🔁 뒤에서 사람 상대 찾기 그만 (대기열에서 빠짐). 하던 AI 대전·화면은 그대로 */
+    fun stopBackgroundMatch() {
+        if (_lobby.value.bgMatchUntil == null) return
+        matchJob?.cancel()
+        matchJob = null
+        _lobby.update { it.copy(bgMatchUntil = null) }
+    }
+
+    /**
+     * 🔁 뒤에서 찾던 사람 상대가 잡힘: 매칭을 기다리며 하던 AI 대전은 점수 없이 끝내고(서버가 확인) 바로 입장.
+     * 로비·상점에 있었어도 바로 입장 (그 사람은 이미 대전을 시작했으니까).
+     */
+    private suspend fun switchToHumanGame(gameId: String) {
+        val g = _game.value
+        val aiId = onlineGameId
+        if (_screen.value == Screen.Game && g.scoredAi && !g.finished && aiId != null) {
+            // 서버: 대기열이 AI 대전보다 나중에 만든 게임으로 잡혀 있으면 기권이 아니라 점수 없이 끝냄
+            withContext(NonCancellable) { repo.forfeit(aiId) }
+        }
+        localTimerJob?.cancel()
+        localTimerJob = null
+        startOnlineGame(gameId)
+        _game.update {
+            it.copy(notice = tr("🎉 사람 상대를 찾았어요! AI 대전은 점수 없이 끝났어요", "🎉 Found a real opponent! The AI game ended with no score change",
+                zh = "🎉 找到真人对手了！AI 对战不计分结束", hi = "🎉 असली विरोधी मिल गया! AI गेम बिना अंकों के खत्म हुआ",
+                es = "🎉 ¡Encontramos un rival real! La partida con la IA terminó sin puntos", fr = "🎉 Un vrai adversaire est là ! La partie contre l’IA s’arrête sans points",
+                ar = "🎉 وجدنا خصمًا حقيقيًا! انتهت مباراة الذكاء الاصطناعي بلا نقاط", de = "🎉 Echter Gegner gefunden! Die KI-Partie endet ohne Punkte",
+                pt = "🎉 Rival de verdade encontrado! A partida contra a IA terminou sem pontos", ru = "🎉 Найден живой соперник! Игра с ИИ закончилась без очков",
+                ja = "🎉 人の相手が見つかった！AI対戦は点数なしで終了", th = "🎉 เจอคู่แข่งตัวจริงแล้ว! เกม AI จบแบบไม่นับแต้ม",
+                vi = "🎉 Đã tìm thấy đối thủ thật! Trận với AI kết thúc không tính điểm", id = "🎉 Lawan sungguhan ditemukan! Laga AI selesai tanpa poin"))
+        }
     }
 
     private fun startOnlineGame(gameId: String, fallbackAi: Boolean = false, showIntro: Boolean = true) {
@@ -1184,6 +1256,7 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
     private var ai: Ai? = null
 
     fun startAiGame(level: AiLevel, fallback: Boolean = false) {
+        // 🔁 뒤에서 사람 상대를 찾는 중이어도 AI 대전은 그대로 (한 판 더 해도 계속 찾고, 잡히면 넘어감)
         // 로그인했으면 점수가 걸린 서버 AI 대전, 아니면 폰 안에서 하는 연습
         if (repo.available && uid != null && _lobby.value.profile != null) {
             gameJob?.cancel()
@@ -1409,6 +1482,7 @@ zh = "📺 正在确认广告奖励… 分数马上返还", hi = "📺 विज
 
     /** 정해진 판에서 손가락 안내를 따라 두는 연습 (상대도 정해진 수로 공격, 점수 없음) */
     fun startTutorial() {
+        stopBackgroundMatch()
         gameJob?.cancel()
         localTimerJob?.cancel()
         onlineGameId = null

@@ -569,10 +569,16 @@ class OnlineRepository(context: Context) {
     /**
      * 랜덤 매칭. 서버에 "기다리는 중"을 알리고(그때 상대도 찾아봄), 사이사이에는 내 대기열 문서(queue/{uid})를
      * 실시간으로 봅니다. 다른 사람이 나를 잡으면 문서가 "matched"로 바뀌므로 다음 호출을 기다리지 않고 바로 들어갑니다.
-     * [timeoutMs] 안에 상대가 없으면 대기열에서 빠지고 null (→ 앱이 AI 대전으로 넘어감).
+     * [timeoutMs] 안에 상대가 없으면 null. [leaveOnTimeout]이면 그때 대기열에서 빠지고, 아니면 대기열에 남겨 둠
+     * (→ 앱이 AI 대전으로 넘어간 뒤에도 [pollMs] 간격으로 계속 찾음).
      * 코루틴이 취소되면(매칭 취소) 대기열에서 빠집니다.
      */
-    suspend fun findMatch(country: String?, timeoutMs: Long = MATCH_TIMEOUT_MS): String? {
+    suspend fun findMatch(
+        country: String?,
+        timeoutMs: Long = MATCH_TIMEOUT_MS,
+        pollMs: Long = MATCH_POLL_MS,
+        leaveOnTimeout: Boolean = true,
+    ): String? {
         val deadline = System.currentTimeMillis() + timeoutMs
         val data = mapOf("country" to country)
         val matched = CompletableDeferred<String>()
@@ -591,12 +597,12 @@ class OnlineRepository(context: Context) {
                         }
                     }
                 }
-                val wait = minOf(MATCH_POLL_MS, deadline - System.currentTimeMillis()).coerceAtLeast(0)
+                val wait = minOf(pollMs, deadline - System.currentTimeMillis()).coerceAtLeast(0)
                 withTimeoutOrNull(wait) { matched.await() }?.let { return it }
             }
             // 시간이 다 됐으면 마지막으로 한 번 더 확인 (그사이 누가 나를 잡았을 수 있음)
             (call("matchmake", data)["gameId"] as? String)?.let { return it }
-            call("leaveQueue")
+            if (leaveOnTimeout) call("leaveQueue")
             return null
         } catch (e: CancellationException) {
             withContext(NonCancellable) { runCatching { call("leaveQueue") } }
@@ -604,6 +610,11 @@ class OnlineRepository(context: Context) {
         } finally {
             reg?.remove()
         }
+    }
+
+    /** 랜덤 매칭 대기열에서 빠지기 */
+    suspend fun leaveQueue() {
+        call("leaveQueue")
     }
 
     fun gameFlow(id: String): Flow<OnlineGame?> = callbackFlow {
@@ -890,6 +901,10 @@ class OnlineRepository(context: Context) {
         private const val MATCH_POLL_MS = 3_000L
         /** 이 시간 안에 사람 상대가 없으면 AI(어려움)와 대결 */
         const val MATCH_TIMEOUT_MS = 10_000L
+        /** 🔁 AI 대전으로 넘어간 뒤에도 사람 상대를 찾는 시간 (매칭 버튼을 누른 때부터) */
+        const val MATCH_BACKGROUND_MS = 10 * 60_000L
+        /** 그동안 서버에 "아직 기다려요"를 보내는 간격 (서버는 15초 소식이 없으면 대기열에서 뺌) */
+        const val MATCH_BACKGROUND_POLL_MS = 5_000L
         /** 랭킹 목록에 보여줄 인원 */
         const val LEADERBOARD_SIZE = 100
         /** 친구 대전 점수 (functions/src/friend.ts와 같게) */

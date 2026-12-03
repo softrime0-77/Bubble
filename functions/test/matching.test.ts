@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { pickOpponent, rankOpponents, scoreWindow } from "../src/matching";
+import { canSwitchFromAi, pickOpponent, rankOpponents, scoreWindow } from "../src/matching";
 
 const now = 1_000_000;
 const w = (id: string, score: number, waitedMs: number) => ({ id, score, createdAt: now - waitedMs });
@@ -46,4 +46,19 @@ test("ranks every eligible opponent, closest first, earlier arrival breaks ties"
 test("a long waiter's wide window lets them be matched with me", () => {
   const me = w("me", 1000, 0);
   assert.deepEqual(rankOpponents(me, [w("old", 15000, 20_000)], now).map((c) => c.id), ["old"]);
+});
+
+test("AI game can be voided only when a newer human game was matched", () => {
+  const ai = { id: "ai", vsAi: "HARD", status: "playing", createdAt: 100 };
+  const q = { status: "matched", gameId: "g" };
+  const g = { id: "g", status: "playing", createdAt: 200 };
+  assert.equal(canSwitchFromAi(ai, q, g), true);
+  assert.equal(canSwitchFromAi({ ...ai, vsAi: undefined }, q, g), false); // 사람끼리 대전은 안 됨
+  assert.equal(canSwitchFromAi({ ...ai, status: "finished" }, q, g), false);
+  assert.equal(canSwitchFromAi(ai, { status: "waiting", gameId: null }, g), false); // 아직 안 잡힘
+  assert.equal(canSwitchFromAi(ai, null, g), false);
+  assert.equal(canSwitchFromAi(ai, q, { ...g, createdAt: 50 }), false); // AI 대전 전에 잡힌 옛 게임
+  assert.equal(canSwitchFromAi(ai, q, { ...g, status: "finished" }), false);
+  assert.equal(canSwitchFromAi(ai, q, { ...g, vsAi: "HARD" }), false);
+  assert.equal(canSwitchFromAi(ai, { status: "matched", gameId: "ai" }, { ...g, id: "ai" }), false);
 });

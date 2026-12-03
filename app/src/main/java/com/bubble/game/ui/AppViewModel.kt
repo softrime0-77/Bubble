@@ -290,6 +290,31 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             repo.adminSet(u.uid, score, coins, potions)
         }
 
+    /** 🛠 관리자: 🚩 신고 목록 불러오기 */
+    fun adminReports(onResult: (List<com.bubble.game.data.AdminReport>) -> Unit) {
+        viewModelScope.launch {
+            try {
+                onResult(repo.adminReports())
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _lobby.update { it.copy(error = e.message) }
+            }
+        }
+    }
+
+    /** 🛠 관리자: 신고를 문제없음으로 처리 */
+    fun adminDismiss(uid: String, name: String, then: () -> Unit) =
+        shopAction("🛠 $name 신고를 처리했어요 (문제없음)") { repo.adminResolve(uid, "dismissed"); then() }
+
+    /** 🛠 관리자: 닉네임을 Player####로 바꿈 */
+    fun adminResetName(uid: String, name: String, then: () -> Unit) =
+        shopAction("🛠 $name 닉네임을 Player####로 바꿨어요") { repo.adminRename(uid); then() }
+
+    /** 🛠 관리자: ⛔ 이용 정지 / 해제 */
+    fun adminBan(uid: String, name: String, ban: Boolean, then: () -> Unit) =
+        shopAction(if (ban) "⛔ $name 이용을 정지했어요" else "✅ $name 정지를 풀었어요") { repo.adminBan(uid, ban); then() }
+
     /** 🛠 관리자: 🔔 주간 랭킹 알림 테스트 (나에게만) */
     fun adminTestPush() = shopAction(tr("🔔 테스트 알림을 보냈어요. 몇 초 안에 와요", "🔔 Test notification sent", th = "🔔 ส่งการแจ้งเตือนทดสอบแล้ว", vi = "🔔 Đã gửi thông báo thử", id = "🔔 Notifikasi uji terkirim")) {
         com.bubble.game.push.Push.sync(getApplication())
@@ -492,6 +517,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     "구글 로그인에 실패했어요 (코드 ${e.code}${if (e.code == 10) ": 앱 서명/OAuth 설정" else ""})",
                     "Google sign-in failed (code ${e.code}${if (e.code == 10) ": app signing/OAuth setup" else ""})", th = "เข้าสู่ระบบ Google ไม่สำเร็จ (รหัส ${e.code}${if (e.code == 10) ": app signing/OAuth setup" else ""})", vi = "Đăng nhập Google thất bại (mã ${e.code}${if (e.code == 10) ": app signing/OAuth setup" else ""})", id = "Gagal masuk Google (kode ${e.code}${if (e.code == 10) ": app signing/OAuth setup" else ""})")) }
             } catch (e: Exception) {
+                if (isBanned(e)) { _lobby.update { it.copy(loading = false, error = bannedText()) }; return@launch }
                 android.util.Log.e("Bubble", "Legacy Google sign-in failed", e)
                 _lobby.update { it.copy(loading = false, error = tr(
                     "구글 로그인에 실패했어요: ${e.javaClass.simpleName}: ${e.message}",
@@ -526,6 +552,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     _legacySignIn.value = GoogleSignIn.legacyIntent(getApplication(), clientId)
                 }
             } catch (e: Exception) {
+                if (isBanned(e)) { _lobby.update { it.copy(loading = false, error = bannedText()) }; return@launch }
                 android.util.Log.e("Bubble", "Google sign-in failed", e)
                 _lobby.update { it.copy(loading = false, error = tr(
 "구글 로그인에 실패했어요: ${e.javaClass.simpleName}: ${e.message}",
@@ -535,6 +562,19 @@ zh = "Google 登录失败：${e.message}", hi = "Google साइन-इन व�
             }
         }
     }
+
+    /** ⛔ 이용 정지: 서버가 banned 표시로 막았거나, 로그인 계정이 사용 중지됨 */
+    private fun isBanned(e: Throwable): Boolean = generateSequence(e) { it.cause }.any {
+        (it is com.google.firebase.functions.FirebaseFunctionsException && (it.details as? Map<*, *>)?.get("banned") == true) ||
+            (it is com.google.firebase.auth.FirebaseAuthException && it.errorCode == "ERROR_USER_DISABLED")
+    }
+
+    private fun bannedText() = tr("⛔ 이용이 정지된 계정이에요. 문의: softrime0@gmail.com", "⛔ This account has been suspended. Contact: softrime0@gmail.com",
+        zh = "⛔ 此账号已被停用。联系：softrime0@gmail.com", es = "⛔ Esta cuenta ha sido suspendida. Contacto: softrime0@gmail.com",
+        fr = "⛔ Ce compte a été suspendu. Contact : softrime0@gmail.com", de = "⛔ Dieses Konto wurde gesperrt. Kontakt: softrime0@gmail.com",
+        pt = "⛔ Esta conta foi suspensa. Contato: softrime0@gmail.com", ru = "⛔ Аккаунт заблокирован. Связь: softrime0@gmail.com",
+        ja = "⛔ このアカウントは利用停止中です。お問い合わせ：softrime0@gmail.com", th = "⛔ บัญชีนี้ถูกระงับ ติดต่อ: softrime0@gmail.com",
+        vi = "⛔ Tài khoản này đã bị tạm khóa. Liên hệ: softrime0@gmail.com", id = "⛔ Akun ini ditangguhkan. Kontak: softrime0@gmail.com")
 
     /**
      * 로그인 정보가 쓸모없어진 경우: 계정이 지워졌거나(탈퇴·서버 초기화) 사용 중지됨,
@@ -676,6 +716,12 @@ zh = "你的账号已删除。感谢游玩 🐾", hi = "आपका खात�
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
+                // ⛔ 이용 정지된 계정: 로그아웃하고 정지 안내
+                if (isBanned(e)) {
+                    signOut()
+                    _lobby.update { it.copy(error = bannedText()) }
+                    return@launch
+                }
                 // 로그인 정보가 서버에 없음(탈퇴·서버 초기화로 계정 삭제, 사용 중지 등) → 로그아웃하고 다시 로그인하게
                 if (authGone(e)) {
                     signOut()

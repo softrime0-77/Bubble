@@ -4213,6 +4213,18 @@ private fun AdminDialog(vm: AppViewModel, onClose: () -> Unit) {
     var coins by remember { mutableStateOf("") }
     var potions by remember { mutableStateOf("") }
     var searched by remember { mutableStateOf(false) }
+    var showReports by remember { mutableStateOf(false) }
+    var confirmBan by remember { mutableStateOf<com.bubble.game.data.AdminUser?>(null) }
+    if (showReports) AdminReportsDialog(vm, onClose = { showReports = false })
+    confirmBan?.let { u ->
+        AlertDialog(
+            onDismissRequest = { confirmBan = null },
+            title = { Text(if (u.banned) "✅ ${u.name} 정지 풀기?" else "⛔ ${u.name} 이용 정지?", fontWeight = FontWeight.Black) },
+            text = { Text(if (u.banned) "다시 로그인하고 대전할 수 있어요." else "로그인과 대전이 바로 막히고, 같은 구글 계정으로 다시 가입도 못 해요. 이번 주 주간 랭킹에서도 빠져요. 나중에 풀 수 있어요.") },
+            confirmButton = { TextButton(onClick = { vm.adminBan(u.uid, u.name, !u.banned) { vm.adminFind(u.uid) { l -> found = l; l.firstOrNull()?.let { picked = it } } }; confirmBan = null }) { Text(if (u.banned) "정지 풀기" else "정지", color = Ui.danger, fontWeight = FontWeight.Black) } },
+            dismissButton = { TextButton(onClick = { confirmBan = null }) { Text("취소") } },
+        )
+    }
     fun pick(u: com.bubble.game.data.AdminUser) {
         picked = u; score = u.score.toString(); coins = u.coins.toString(); potions = u.potions.toString()
     }
@@ -4229,6 +4241,8 @@ private fun AdminDialog(vm: AppViewModel, onClose: () -> Unit) {
                     Spacer(Modifier.width(6.dp))
                     TextButton(onClick = { vm.adminFind(query) { list -> found = list; searched = true; list.firstOrNull()?.let(::pick) } }) { Text("찾기") }
                 }
+                // 🚩 신고 목록 (처리 안 된 것만)
+                Button(onClick = { showReports = true }, modifier = Modifier.fillMaxWidth()) { Text("🚩 신고 목록") }
                 // 🔔 주간 랭킹 마감 알림을 지금 나에게만 보내 보기
                 OutlinedButton(onClick = { vm.adminTestPush(); onClose() }, modifier = Modifier.fillMaxWidth()) {
                     Text("🔔 주간 랭킹 알림 테스트 (나에게)")
@@ -4236,7 +4250,7 @@ private fun AdminDialog(vm: AppViewModel, onClose: () -> Unit) {
                 if (searched && found.isEmpty()) Text("찾는 사용자가 없어요", color = Ui.danger, fontSize = 13.sp)
                 found.forEach { u ->
                     Text(
-                        (if (picked?.uid == u.uid) "✅ " else "• ") + "${u.name} · ${u.score}점 · 💰${u.coins} · 💖${u.potions}",
+                        (if (picked?.uid == u.uid) "✅ " else "• ") + (if (u.banned) "⛔ " else "") + "${u.name} · ${u.score}점 · 💰${u.coins} · 💖${u.potions}",
                         fontSize = 13.sp, fontWeight = if (picked?.uid == u.uid) FontWeight.Black else FontWeight.Normal,
                         modifier = Modifier.fillMaxWidth().clickable { pick(u) }.padding(vertical = 4.dp),
                     )
@@ -4250,6 +4264,17 @@ private fun AdminDialog(vm: AppViewModel, onClose: () -> Unit) {
                     OutlinedTextField(potions, { potions = num(it) }, singleLine = true, label = { Text("💖 부활물약") },
                         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number))
                     Text("넣은 값으로 바뀌어요 (0 ~ 1000만) · 기록이 남아요", fontSize = 11.sp, color = Ui.text.copy(alpha = 0.6f))
+                    // ✏️ 닉네임 초기화 · ⛔ 이용 정지 (내 계정은 빼고)
+                    if (u.uid != vm.lobby.value.profile?.uid) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                            OutlinedButton(onClick = { vm.adminResetName(u.uid, u.name) { vm.adminFind(u.uid) { l -> found = l; l.firstOrNull()?.let(::pick) } } }, modifier = Modifier.weight(1f)) {
+                                Text("✏️ 닉네임 초기화", fontSize = 12.sp)
+                            }
+                            OutlinedButton(onClick = { confirmBan = u }, modifier = Modifier.weight(1f)) {
+                                Text(if (u.banned) "✅ 정지 풀기" else "⛔ 이용 정지", fontSize = 12.sp, color = if (u.banned) Ui.accent else Ui.danger)
+                            }
+                        }
+                    }
                 }
             }
         },
@@ -4260,6 +4285,66 @@ private fun AdminDialog(vm: AppViewModel, onClose: () -> Unit) {
                 onClick = { if (u != null) { vm.adminSet(u, score.toInt(), coins.toInt(), potions.toInt()); onClose() } },
             ) { Text("저장", fontWeight = FontWeight.Black) }
         },
+        dismissButton = { TextButton(onClick = onClose) { Text("닫기") } },
+    )
+}
+
+
+private val REPORT_REASON_KO = mapOf("name" to "닉네임", "cheat" to "부정행위", "abuse" to "비매너", "other" to "기타")
+
+/**
+ * 🛠 관리자 · 🚩 신고 목록: 처리 안 된 신고를 대상별로 (신고한 사람이 많은 순).
+ * 문제없음 · 닉네임 초기화(Player####) · ⛔ 이용 정지. 처리하면 그 사람의 신고는 목록에서 빠져요.
+ */
+@Composable
+private fun AdminReportsDialog(vm: AppViewModel, onClose: () -> Unit) {
+    var list by remember { mutableStateOf<List<com.bubble.game.data.AdminReport>?>(null) }
+    var confirmBan by remember { mutableStateOf<com.bubble.game.data.AdminReport?>(null) }
+    val reload = { vm.adminReports { list = it } }
+    LaunchedEffect(Unit) { reload() }
+    confirmBan?.let { r ->
+        AlertDialog(
+            onDismissRequest = { confirmBan = null },
+            title = { Text("⛔ ${r.name} 이용 정지?", fontWeight = FontWeight.Black) },
+            text = { Text("로그인과 대전이 바로 막히고, 같은 구글 계정으로 다시 가입도 못 해요. 이번 주 주간 랭킹에서도 빠져요. 관리자 창에서 이 닉네임으로 찾아 풀 수 있어요.") },
+            confirmButton = { TextButton(onClick = { vm.adminBan(r.uid, r.name, true) { reload() }; confirmBan = null }) { Text("정지", color = Ui.danger, fontWeight = FontWeight.Black) } },
+            dismissButton = { TextButton(onClick = { confirmBan = null }) { Text("취소") } },
+        )
+    }
+    val fmt = remember { java.text.SimpleDateFormat("M/d HH:mm", java.util.Locale.KOREA) }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("🚩 신고 목록", fontWeight = FontWeight.Black) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                val l = list
+                when {
+                    l == null -> Text("불러오는 중…", fontSize = 13.sp)
+                    l.isEmpty() -> Text("처리할 신고가 없어요 🎉", fontSize = 13.sp)
+                    else -> l.forEach { r ->
+                        Column(
+                            Modifier.fillMaxWidth().background(Ui.text.copy(alpha = 0.05f), RoundedCornerShape(12.dp)).padding(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(3.dp),
+                        ) {
+                            Text((if (r.banned) "⛔ " else "") + r.name + (if (r.reportedName.isNotBlank() && r.reportedName != r.name) "  (신고 당시: ${r.reportedName})" else ""),
+                                fontWeight = FontWeight.Black, fontSize = 15.sp)
+                            Text("신고 ${r.reporters}명 · " + r.reasons.entries.joinToString(" · ") { (k, v) -> "${REPORT_REASON_KO[k] ?: k} $v" } +
+                                " · 최근 ${fmt.format(java.util.Date(r.lastAt))}", fontSize = 12.sp)
+                            Text(listOfNotNull(r.score?.let { "${it}점" }, r.email, if (!r.exists) "탈퇴한 계정" else null).joinToString(" · "),
+                                fontSize = 11.sp, color = Ui.text.copy(alpha = 0.6f))
+                            if (r.gameIds.isNotEmpty()) Text("대전: " + r.gameIds.joinToString(", "), fontSize = 10.sp, color = Ui.text.copy(alpha = 0.5f))
+                            Text("uid: ${r.uid}", fontSize = 10.sp, color = Ui.text.copy(alpha = 0.5f))
+                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth()) {
+                                TextButton(onClick = { vm.adminDismiss(r.uid, r.name) { reload() } }, modifier = Modifier.weight(1f)) { Text("문제없음", fontSize = 12.sp) }
+                                TextButton(enabled = r.exists, onClick = { vm.adminResetName(r.uid, r.name) { reload() } }, modifier = Modifier.weight(1f)) { Text("✏️ 닉네임", fontSize = 12.sp) }
+                                TextButton(enabled = r.exists && !r.banned, onClick = { confirmBan = r }, modifier = Modifier.weight(1f)) { Text("⛔ 정지", fontSize = 12.sp, color = Ui.danger) }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { list = null; reload() }) { Text("새로고침") } },
         dismissButton = { TextButton(onClick = onClose) { Text("닫기") } },
     )
 }

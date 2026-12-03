@@ -358,9 +358,46 @@ class OnlineRepository(context: Context) {
                     score = (it["score"] as? Number)?.toInt() ?: 0,
                     coins = (it["coins"] as? Number)?.toInt() ?: 0,
                     potions = (it["potions"] as? Number)?.toInt() ?: 0,
+                    banned = it["banned"] == true,
                 )
             }
         }
+    }
+
+    /** 🛠 관리자: 🚩 처리 안 된 신고 (대상별) */
+    suspend fun adminReports(): List<AdminReport> {
+        val list = call("adminReports")["reports"] as? List<*> ?: return emptyList()
+        return list.mapNotNull { m ->
+            (m as? Map<*, *>)?.let {
+                AdminReport(
+                    uid = it["target"] as? String ?: return@let null,
+                    name = it["name"] as? String ?: "",
+                    reportedName = it["targetName"] as? String ?: "",
+                    reasons = (it["reasons"] as? Map<*, *>)?.mapNotNull { (k, v) -> (k as? String)?.let { key -> key to ((v as? Number)?.toInt() ?: 0) } }?.toMap() ?: emptyMap(),
+                    reporters = (it["reporters"] as? Number)?.toInt() ?: 0,
+                    lastAt = (it["lastAt"] as? Number)?.toLong() ?: 0L,
+                    gameIds = (it["gameIds"] as? List<*>)?.filterIsInstance<String>() ?: emptyList(),
+                    score = (it["score"] as? Number)?.toInt(),
+                    banned = it["banned"] == true,
+                    exists = it["exists"] != false,
+                    email = it["email"] as? String,
+                )
+            }
+        }
+    }
+
+    /** 🛠 관리자: 신고 처리 완료 (dismissed = 문제없음) */
+    suspend fun adminResolve(uid: String, resolution: String = "dismissed") {
+        call("adminResolveReports", mapOf("uid" to uid, "resolution" to resolution))
+    }
+
+    /** 🛠 관리자: 닉네임 강제 변경 (빈 이름이면 Player####) → 바뀐 이름 */
+    suspend fun adminRename(uid: String, name: String? = null): String =
+        call("adminRename", mapOf("uid" to uid, "name" to name))["name"] as? String ?: ""
+
+    /** 🛠 관리자: ⛔ 이용 정지 / 해제 */
+    suspend fun adminBan(uid: String, ban: Boolean) {
+        call("adminBan", mapOf("uid" to uid, "ban" to ban))
     }
 
     /** 🛠 관리자: 점수 · 💰 · 💖 를 넣은 값으로 바꿈 */
@@ -398,7 +435,7 @@ class OnlineRepository(context: Context) {
     suspend fun leaderboard(): List<Profile> =
         // 동점이면 그 점수에 먼저 도달한 사람(scoreAt 작은 쪽)이 위 (서버 myRanking·주간 랭킹과 같은 규칙)
         users.orderBy("score", Query.Direction.DESCENDING).orderBy("scoreAt", Query.Direction.ASCENDING).limit(LEADERBOARD_SIZE.toLong())
-            .get().await().documents.map { it.toProfile() }
+            .get().await().documents.filter { it.getBoolean("banned") != true }.map { it.toProfile() }
 
     /** 내 순위와 내 위아래 10명 (TOP 100 밖일 때 보여줌) */
     suspend fun myRanking(): Pair<Int, List<RankRow>> {
@@ -954,4 +991,24 @@ class OnlineRepository(context: Context) {
 data class CheckinResult(val day: Int, val coins: Int, val potion: Boolean, val panda: Int, val harvest: Int = 0)
 
 /** 🛠 관리자 화면에서 고친 사용자 */
-data class AdminUser(val uid: String, val name: String, val score: Int, val coins: Int, val potions: Int)
+data class AdminUser(val uid: String, val name: String, val score: Int, val coins: Int, val potions: Int, val banned: Boolean = false)
+
+/** 🛠 관리자 화면의 신고 묶음 (대상 한 명) */
+data class AdminReport(
+    val uid: String,
+    /** 지금 닉네임 */
+    val name: String,
+    /** 신고 당시 닉네임 */
+    val reportedName: String,
+    /** 사유별 건수: name · cheat · abuse · other */
+    val reasons: Map<String, Int>,
+    /** 서로 다른 신고자 수 */
+    val reporters: Int,
+    val lastAt: Long,
+    val gameIds: List<String>,
+    val score: Int?,
+    val banned: Boolean,
+    val exists: Boolean,
+    /** 로그인 이메일 (관리자만 봄) */
+    val email: String?,
+)

@@ -1030,7 +1030,7 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
     // ---------- 랜덤 매칭 ----------
 
     /**
-     * 랜덤 매칭: 10초 동안 매칭 화면에서 찾고, 없으면 AI(어려움)와 먼저 대결.
+     * 랜덤 매칭: 10초 동안 매칭 화면에서 찾고, 없으면 AI(보통)와 먼저 대결.
      * 🔁 그동안에도 (매칭 버튼을 누른 때부터) 10분까지 대기열에 남아 사람 상대를 계속 찾다가,
      * 잡히면 AI 대전은 점수 없이 끝내고 바로 사람과의 대전으로 넘어감. 로비·상점에 있어도 마찬가지.
      */
@@ -1049,15 +1049,15 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
                     startOnlineGame(gameId)
                     return@launch
                 }
-                // 10초 동안 사람 상대가 없으면 AI(어려움)와 대결, 그동안에도 뒤에서 계속 찾음
+                // 10초 동안 사람 상대가 없으면 AI(보통)와 대결, 그동안에도 뒤에서 계속 찾음
                 if (!foreground) {
                     withContext(NonCancellable) { runCatching { repo.leaveQueue() } }
-                    startAiGame(AiLevel.HARD, fallback = true)
+                    startAiGame(AiLevel.NORMAL, fallback = true)
                     return@launch
                 }
                 val until = started + OnlineRepository.MATCH_BACKGROUND_MS
                 _lobby.update { it.copy(bgMatchUntil = until) }
-                startAiGame(AiLevel.HARD, fallback = true)
+                startAiGame(AiLevel.NORMAL, fallback = true)
                 val found = repo.findMatch(
                     country,
                     timeoutMs = (until - System.currentTimeMillis()).coerceAtLeast(0),

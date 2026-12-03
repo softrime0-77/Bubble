@@ -1414,12 +1414,12 @@ private fun MatchingScreen(startedAt: Long, onCancel: () -> Unit) {
         val left = ((OnlineRepository.MATCH_TIMEOUT_MS / 1000) - sec).coerceAtLeast(0)
         Spacer(Modifier.height(10.dp))
         Text(
-            tr("${left}초 안에 상대가 없으면 🤖 AI(어려움)와 대결해요", "No opponent in ${left}s? You'll face 🤖 AI (Hard)",
-                zh = "${left} 秒内没有对手，将与 🤖 AI（困难）对战", hi = "${left} सेकंड में विरोधी नहीं मिला तो 🤖 AI (कठिन) से मुकाबला",
-                es = "¿Sin rival en ${left} s? Jugarás contra 🤖 IA (Difícil)", fr = "Pas d’adversaire dans ${left} s ? Tu affronteras 🤖 l’IA (Difficile)",
-                ar = "إذا لم يوجد خصم خلال ${left} ث ستواجه 🤖 الذكاء الاصطناعي (صعب)", de = "Kein Gegner in ${left} s? Dann spielst du gegen 🤖 KI (Schwer)",
-                pt = "Sem rival em ${left} s? Você enfrentará 🤖 IA (Difícil)", ru = "Нет соперника за ${left} с? Сыграете с 🤖 ИИ (Сложно)",
-                ja = "${left}秒以内に相手がいなければ 🤖 AI（むずかしい）と対戦します", th = "ไม่มีคู่แข่งใน ${left} วิ? จะเจอ 🤖 AI (ยาก)", vi = "Không có đối thủ trong ${left}s? Bạn sẽ đấu 🤖 AI (Khó)", id = "Tak ada lawan dalam ${left} dtk? Kamu akan lawan 🤖 AI (Sulit)"),
+            tr("${left}초 안에 상대가 없으면 🤖 AI(보통)와 대결해요", "No opponent in ${left}s? You'll face 🤖 AI (Normal)",
+                zh = "${left} 秒内没有对手，将与 🤖 AI（普通）对战", hi = "${left} सेकंड में विरोधी नहीं मिला तो 🤖 AI (सामान्य) से मुकाबला",
+                es = "¿Sin rival en ${left} s? Jugarás contra 🤖 IA (Normal)", fr = "Pas d’adversaire dans ${left} s ? Tu affronteras 🤖 l’IA (Normal)",
+                ar = "إذا لم يوجد خصم خلال ${left} ث ستواجه 🤖 الذكاء الاصطناعي (عادي)", de = "Kein Gegner in ${left} s? Dann spielst du gegen 🤖 KI (Normal)",
+                pt = "Sem rival em ${left} s? Você enfrentará 🤖 IA (Normal)", ru = "Нет соперника за ${left} с? Сыграете с 🤖 ИИ (Нормально)",
+                ja = "${left}秒以内に相手がいなければ 🤖 AI（ふつう）と対戦します", th = "ไม่มีคู่แข่งใน ${left} วิ? จะเจอ 🤖 AI (ปกติ)", vi = "Không có đối thủ trong ${left}s? Bạn sẽ đấu 🤖 AI (Thường)", id = "Tak ada lawan dalam ${left} dtk? Kamu akan lawan 🤖 AI (Normal)"),
             fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Ui.accent, textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(4.dp))
@@ -3912,12 +3912,12 @@ private fun VsIntro(g: GameUi, onClose: () -> Unit) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(20.dp)) {
             Text(
                 if (g.fallbackAi) {
-                    tr("상대를 찾지 못해 🤖 AI(어려움)와 대결해요", "No opponent found, so you'll face 🤖 AI (Hard)",
-                        zh = "没有找到对手，将与 🤖 AI（困难）对战", hi = "विरोधी नहीं मिला, इसलिए 🤖 AI (कठिन) से मुकाबला",
-                        es = "No hubo rival, así que juegas contra 🤖 IA (Difícil)", fr = "Aucun adversaire trouvé : tu affrontes 🤖 l’IA (Difficile)",
-                        ar = "لم يُعثر على خصم، لذا ستواجه 🤖 الذكاء الاصطناعي (صعب)", de = "Kein Gegner gefunden, du spielst gegen 🤖 KI (Schwer)",
-                        pt = "Nenhum rival encontrado, você vai enfrentar 🤖 IA (Difícil)", ru = "Соперник не найден — играете с 🤖 ИИ (Сложно)",
-                        ja = "相手が見つからなかったので 🤖 AI（むずかしい）と対戦します", th = "ไม่เจอคู่แข่ง จะได้เจอ 🤖 AI (ยาก)", vi = "Không tìm thấy đối thủ nên bạn sẽ đấu 🤖 AI (Khó)", id = "Lawan tak ditemukan, jadi kamu lawan 🤖 AI (Sulit)")
+                    tr("상대를 찾지 못해 🤖 AI(보통)와 대결해요", "No opponent found, so you'll face 🤖 AI (Normal)",
+                        zh = "没有找到对手，将与 🤖 AI（普通）对战", hi = "विरोधी नहीं मिला, इसलिए 🤖 AI (सामान्य) से मुकाबला",
+                        es = "No hubo rival, así que juegas contra 🤖 IA (Normal)", fr = "Aucun adversaire trouvé : tu affrontes 🤖 l’IA (Normal)",
+                        ar = "لم يُعثر على خصم، لذا ستواجه 🤖 الذكاء الاصطناعي (عادي)", de = "Kein Gegner gefunden, du spielst gegen 🤖 KI (Normal)",
+                        pt = "Nenhum rival encontrado, você vai enfrentar 🤖 IA (Normal)", ru = "Соперник не найден — играете с 🤖 ИИ (Нормально)",
+                        ja = "相手が見つからなかったので 🤖 AI（ふつう）と対戦します", th = "ไม่เจอคู่แข่ง จะได้เจอ 🤖 AI (ปกติ)", vi = "Không tìm thấy đối thủ nên bạn sẽ đấu 🤖 AI (Thường)", id = "Lawan tak ditemukan, jadi kamu lawan 🤖 AI (Normal)")
                 } else if (g.friend) {
                     tr("👫 친구와 대전!", "👫 Friend battle!", zh = "👫 好友对战！", es = "👫 ¡Duelo entre amigos!", fr = "👫 Duel entre amis !", de = "👫 Freundesduell!", pt = "👫 Duelo entre amigos!", ru = "👫 Бой с другом!", ja = "👫 友だちと対戦！", th = "👫 แข่งกับเพื่อน!", vi = "👫 Đấu bạn bè!", id = "👫 Tanding teman!")
                 } else {

@@ -881,7 +881,7 @@ final class OnlineService: ObservableObject {
         }
     }
 
-    /// 랜덤 매칭. 10초 안에 사람이 없으면 nil (→ AI 어려움으로)
+    /// 랜덤 매칭. 10초 안에 사람이 없으면 nil (→ AI 보통으로)
     /// 서버에 "기다리는 중"을 알리고(그때 상대도 찾아봄), 사이사이에는 내 대기열 문서(queue/{uid})를 실시간으로 봄.
     /// 다른 사람이 나를 잡으면 문서가 "matched"로 바뀌므로 다음 호출을 기다리지 않고 바로 들어감
     /// timeout 안에 없으면 nil. leaveOnTimeout이 false면 대기열에 남겨 둠 (→ AI 대전 중에도 poll 간격으로 계속 찾음)

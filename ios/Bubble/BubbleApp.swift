@@ -234,7 +234,7 @@ struct RootView: View {
         }
     }
 
-    /// 랜덤 매칭: 10초 동안 매칭 화면에서 찾고, 없으면 AI(어려움)와 먼저 대결.
+    /// 랜덤 매칭: 10초 동안 매칭 화면에서 찾고, 없으면 AI(보통)와 먼저 대결.
     /// 🔁 그동안에도 (매칭 버튼을 누른 때부터) 10분까지 대기열에 남아 사람 상대를 계속 찾다가,
     /// 잡히면 AI 대전은 점수 없이 끝내고 바로 사람과의 대전으로 넘어감. 로비·상점에 있어도 마찬가지.
     private func startMatching() {
@@ -251,10 +251,10 @@ struct RootView: View {
                     openOnline(id, uid: uid, fallback: false)
                     return
                 }
-                // 10초 동안 사람 상대가 없으면 AI 어려움 (AI라고 밝힘), 그동안에도 뒤에서 계속 찾음
+                // 10초 동안 사람 상대가 없으면 AI 보통 (AI라고 밝힘), 그동안에도 뒤에서 계속 찾음
                 let keepLooking = UIApplication.shared.applicationState == .active
                 if !keepLooking { await online.leaveQueue() }
-                let aiId = try await online.startAiGame(.hard)
+                let aiId = try await online.startAiGame(.normal)
                 openOnline(aiId, uid: uid, fallback: true)
                 guard keepLooking else { return }
                 let until = started.addingTimeInterval(OnlineService.matchBackground)

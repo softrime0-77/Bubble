@@ -714,6 +714,9 @@ class ScreenshotTest {
         rule.mainClock.autoAdvance = false
         rule.setContent { TutorialDone(alreadyRewarded = true) {} }
         shot("tutorial_done_rewarded", 500)
+        // 🎮 두 번째 장: 대전 방법 (랜덤 매칭 · 🔁 AI(보통) 먼저 · 친구 · AI)
+        rule.onNodeWithText("다음 ›").performClick()
+        shot("tutorial_done_ways", 500)
     }
 
     @Test

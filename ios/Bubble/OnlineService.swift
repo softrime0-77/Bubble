@@ -324,7 +324,9 @@ final class OnlineService: ObservableObject {
         } catch {
             loading = false
             let code = (error as NSError).code
-            if code != GIDSignInError.Code.canceled.rawValue {
+            if Self.isBanned(error) {
+                self.error = Self.bannedText
+            } else if code != GIDSignInError.Code.canceled.rawValue {
                 self.error = tr("구글 로그인에 실패했어요: \(error.localizedDescription)", "Google sign-in failed: \(error.localizedDescription)", th: "เข้าสู่ระบบ Google ไม่สำเร็จ: \(error.localizedDescription)", vi: "Đăng nhập Google thất bại: \(error.localizedDescription)", id: "Gagal masuk Google: \(error.localizedDescription)")
             }
         }
@@ -360,7 +362,7 @@ final class OnlineService: ObservableObject {
                 startSession(r.user.uid)
             } catch {
                 loading = false
-                self.error = appleFailed(error.localizedDescription)
+                self.error = Self.isBanned(error) ? Self.bannedText : appleFailed(error.localizedDescription)
             }
         }
     }
@@ -409,7 +411,8 @@ final class OnlineService: ObservableObject {
             return list.compactMap { m in
                 guard let uid = m["uid"] as? String else { return nil }
                 return AdminUser(uid: uid, name: m["name"] as? String ?? "", score: Self.int(m["score"]) ?? 0,
-                                 coins: Self.int(m["coins"]) ?? 0, potions: Self.int(m["potions"]) ?? 0)
+                                 coins: Self.int(m["coins"]) ?? 0, potions: Self.int(m["potions"]) ?? 0,
+                                 banned: m["banned"] as? Bool ?? false)
             }
         } catch {
             self.error = error.localizedDescription
@@ -421,6 +424,48 @@ final class OnlineService: ObservableObject {
     func adminTestPush() async {
         await shopAction("🔔 테스트 알림을 보냈어요. 몇 초 안에 와요") {
             _ = try await call("testWeeklyPush")
+        }
+    }
+
+    /// 🛠 관리자: 🚩 처리 안 된 신고 (대상별)
+    func adminReports() async -> [AdminReport]? {
+        do {
+            let r = try await call("adminReports")
+            let list = r["reports"] as? [[String: Any]] ?? []
+            return list.compactMap { m in
+                guard let uid = m["target"] as? String else { return nil }
+                var reasons: [String: Int] = [:]
+                for (k, v) in (m["reasons"] as? [String: Any] ?? [:]) { reasons[k] = Self.int(v) ?? 0 }
+                return AdminReport(uid: uid, name: m["name"] as? String ?? "", reportedName: m["targetName"] as? String ?? "",
+                                   reasons: reasons, reporters: Self.int(m["reporters"]) ?? 0,
+                                   lastAt: Double(Self.int(m["lastAt"]) ?? 0) / 1000, gameIds: m["gameIds"] as? [String] ?? [],
+                                   score: Self.int(m["score"]), banned: m["banned"] as? Bool ?? false,
+                                   exists: m["exists"] as? Bool ?? true, email: m["email"] as? String)
+            }
+        } catch {
+            self.error = error.localizedDescription
+            return nil
+        }
+    }
+
+    /// 🛠 관리자: 신고를 문제없음으로 처리
+    func adminDismiss(_ uid: String, name: String) async {
+        await shopAction("🛠 \(name) 신고를 처리했어요 (문제없음)") {
+            _ = try await call("adminResolveReports", ["uid": uid, "resolution": "dismissed"])
+        }
+    }
+
+    /// 🛠 관리자: 닉네임을 Player####로 바꿈
+    func adminResetName(_ uid: String, name: String) async {
+        await shopAction("🛠 \(name) 닉네임을 Player####로 바꿨어요") {
+            _ = try await call("adminRename", ["uid": uid])
+        }
+    }
+
+    /// 🛠 관리자: ⛔ 이용 정지 / 해제
+    func adminBan(_ uid: String, name: String, ban: Bool) async {
+        await shopAction(ban ? "⛔ \(name) 이용을 정지했어요" : "✅ \(name) 정지를 풀었어요") {
+            _ = try await call("adminBan", ["uid": uid, "ban": ban])
         }
     }
 
@@ -598,7 +643,7 @@ final class OnlineService: ObservableObject {
         leaderboardAt = Date()
         guard let snap = try? await db.collection("users").order(by: "score", descending: true).order(by: "scoreAt")
             .limit(to: Self.leaderboardSize).getDocuments() else { return }
-        leaderboard = snap.documents.compactMap(Self.profile(from:))
+        leaderboard = snap.documents.filter { ($0.data()["banned"] as? Bool) != true }.compactMap(Self.profile(from:))
         refreshMyRanking()
     }
 
@@ -763,6 +808,26 @@ final class OnlineService: ObservableObject {
         sessionTasks = []
     }
 
+    /// ⛔ 이용 정지: 서버가 banned 표시로 막았거나(Functions details.banned) 로그인 계정이 사용 중지됨(FIRAuthErrorDomain 17005)
+    nonisolated static func isBanned(_ error: Error) -> Bool {
+        var e: NSError? = error as NSError
+        while let cur = e {
+            if cur.domain == "FIRAuthErrorDomain", cur.code == 17005 { return true }
+            if cur.domain == "com.firebase.functions", (cur.userInfo["details"] as? [String: Any])?["banned"] as? Bool == true { return true }
+            e = cur.userInfo[NSUnderlyingErrorKey] as? NSError
+        }
+        return false
+    }
+
+    static var bannedText: String {
+        tr("⛔ 이용이 정지된 계정이에요. 문의: softrime0@gmail.com", "⛔ This account has been suspended. Contact: softrime0@gmail.com",
+           zh: "⛔ 此账号已被停用。联系：softrime0@gmail.com", es: "⛔ Esta cuenta ha sido suspendida. Contacto: softrime0@gmail.com",
+           fr: "⛔ Ce compte a été suspendu. Contact : softrime0@gmail.com", de: "⛔ Dieses Konto wurde gesperrt. Kontakt: softrime0@gmail.com",
+           pt: "⛔ Esta conta foi suspensa. Contato: softrime0@gmail.com", ru: "⛔ Аккаунт заблокирован. Связь: softrime0@gmail.com",
+           ja: "⛔ このアカウントは利用停止中です。お問い合わせ：softrime0@gmail.com", th: "⛔ บัญชีนี้ถูกระงับ ติดต่อ: softrime0@gmail.com",
+           vi: "⛔ Tài khoản này đã bị tạm khóa. Liên hệ: softrime0@gmail.com", id: "⛔ Akun ini ditangguhkan. Kontak: softrime0@gmail.com")
+    }
+
     /// 로그인 토큰을 새로 받지 못하는 경우: 계정이 지워졌거나(탈퇴·서버 초기화) 사용 중지됨
     /// (FIRAuthErrorDomain: 17011 사용자 없음 · 17005 사용 중지 · 17021 토큰 만료 · 17017 잘못된 토큰, Functions 16 = unauthenticated)
     nonisolated static func authGone(_ error: Error) -> Bool {
@@ -793,6 +858,13 @@ final class OnlineService: ObservableObject {
                     for name in ["claimDaily", "claimMission", "claimGifts"] { _ = try? await self?.call(name, ["warm": true]) }
                 }
             } catch {
+                if Self.isBanned(error) {
+                    // ⛔ 이용 정지된 계정: 로그아웃하고 정지 안내
+                    signOut()
+                    self.error = Self.bannedText
+                    loading = false
+                    return
+                }
                 if Self.authGone(error) {
                     // 로그인 정보가 서버에 없음(탈퇴·서버 초기화로 계정 삭제, 사용 중지 등) → 로그아웃하고 다시 로그인하게
                     signOut()
@@ -1123,4 +1195,26 @@ struct AdminUser: Identifiable, Equatable {
     let score: Int
     let coins: Int
     let potions: Int
+    var banned: Bool = false
+}
+
+/// 🛠 관리자 화면의 신고 묶음 (대상 한 명)
+struct AdminReport: Identifiable {
+    var id: String { uid }
+    let uid: String
+    /// 지금 닉네임 / 신고 당시 닉네임
+    let name: String
+    let reportedName: String
+    /// 사유별 건수: name · cheat · abuse · other
+    let reasons: [String: Int]
+    /// 서로 다른 신고자 수
+    let reporters: Int
+    /// 최근 신고 (초)
+    let lastAt: Double
+    let gameIds: [String]
+    let score: Int?
+    let banned: Bool
+    let exists: Bool
+    /// 로그인 이메일 (관리자만 봄)
+    let email: String?
 }

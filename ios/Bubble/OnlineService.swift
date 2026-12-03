@@ -924,8 +924,11 @@ final class OnlineService: ObservableObject {
         _ = try? await call("leaveQueue")
     }
 
-    func startAiGame(_ level: AiLevel) async throws -> String {
-        let r = try await call("startAiGame", ["level": level.rawValue, "country": Self.deviceCountry])
+    /// fromMatch: 🎲 랜덤 매칭에서 상대가 없어 넘어온 판 (서버가 대기열을 확인하면 져도 감점 없음)
+    /// leaveQueue: 그 확인 뒤 대기열에서 빠짐 (뒤에서 계속 찾지 않을 때)
+    func startAiGame(_ level: AiLevel, fromMatch: Bool = false, leaveQueue: Bool = false) async throws -> String {
+        let r = try await call("startAiGame", ["level": level.rawValue, "country": Self.deviceCountry,
+                                               "fromMatch": fromMatch, "leaveQueue": leaveQueue])
         guard let id = r["gameId"] as? String else { throw ServerError(message: t("AI 대전을 시작하지 못했어요")) }
         return id
     }

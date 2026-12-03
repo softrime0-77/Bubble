@@ -72,3 +72,13 @@ export function canSwitchFromAi(
   if (matched.vsAi || matched.status !== "playing") return false;
   return (matched.createdAt ?? 0) >= (ai.createdAt ?? Number.POSITIVE_INFINITY);
 }
+
+/**
+ * 🎲 랜덤 매칭에서 상대가 없어 넘어온 AI 대전인지 서버가 확인: 내 대기열 문서가 아직 "기다리는 중"이고 최근 신호가 있을 때만.
+ * (앱이 보낸 말만 믿으면 아무 AI 대전이나 감점 없이 할 수 있으니까)
+ */
+export function isMatchFallback(queue: { status?: unknown; heartbeat?: unknown } | null, now: number, staleMs: number): boolean {
+  if (!queue || queue.status !== "waiting") return false;
+  const hb = typeof queue.heartbeat === "number" ? queue.heartbeat : 0;
+  return now - hb < staleMs;
+}

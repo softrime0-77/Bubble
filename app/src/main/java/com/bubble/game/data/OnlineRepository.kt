@@ -679,9 +679,13 @@ class OnlineRepository(context: Context) {
         auth.signOut()
     }
 
-    /** 점수가 걸린 AI 대전 시작 (판과 AI의 수는 서버가 처리). */
-    suspend fun startAiGame(level: AiLevel, country: String?): String =
-        call("startAiGame", mapOf("level" to level.name, "country" to country))["gameId"] as? String
+    /**
+     * 점수가 걸린 AI 대전 시작 (판과 AI의 수는 서버가 처리).
+     * [fromMatch]: 🎲 랜덤 매칭에서 상대가 없어 넘어온 판 (서버가 대기열을 확인하면 져도 감점 없음).
+     * [leaveQueue]: 그 확인 뒤 대기열에서 빠짐 (뒤에서 계속 찾지 않을 때).
+     */
+    suspend fun startAiGame(level: AiLevel, country: String?, fromMatch: Boolean = false, leaveQueue: Boolean = false): String =
+        call("startAiGame", mapOf("level" to level.name, "country" to country, "fromMatch" to fromMatch, "leaveQueue" to leaveQueue))["gameId"] as? String
             ?: throw ServerException(tr("AI 대전을 시작하지 못했어요", "Could not start the AI battle", zh = "无法开始 AI 对战", hi = "AI मुकाबला शुरू नहीं हो सका", es = "No se pudo iniciar la batalla contra la IA", fr = "Impossible de lancer le combat contre l’IA", ar = "تعذّر بدء معركة الذكاء الاصطناعي", de = "KI-Duell konnte nicht gestartet werden", pt = "Não foi possível iniciar a batalha contra a IA", ru = "Не удалось начать бой с ИИ", ja = "AI対戦を開始できませんでした", th = "เริ่มการแข่งกับ AI ไม่ได้", vi = "Không thể bắt đầu trận với AI", id = "Tidak bisa memulai laga AI"))
 
     /** 오늘 출석 보상 받기 → (며칠째, 받은 💰, 물약 받았는지) */

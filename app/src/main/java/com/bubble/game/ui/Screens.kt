@@ -3928,6 +3928,8 @@ private fun VsIntro(g: GameUi, onClose: () -> Unit) {
                 fontSize = 22.sp, fontWeight = FontWeight.Black, color = Color.White, textAlign = TextAlign.Center,
             )
             if (g.fallbackAi) {
+                Spacer(Modifier.height(8.dp))
+                Text(tr("😌 이 판은 져도 감점 없어요", "😌 No points lost even if you lose this one", zh = "😌 这局输了也不扣分", hi = "😌 यह गेम हारने पर भी अंक नहीं कटेंगे", es = "😌 Si pierdes esta, no pierdes puntos", fr = "😌 Même en cas de défaite, tu ne perds pas de points", ar = "😌 لن تخسر نقاطًا حتى لو خسرت هذه المباراة", de = "😌 Auch bei einer Niederlage verlierst du keine Punkte", pt = "😌 Mesmo perdendo esta, você não perde pontos", ru = "😌 Даже при поражении очки не снимут", ja = "😌 この対戦は負けても減点なし", th = "😌 แพ้ตานี้ก็ไม่เสียแต้ม", vi = "😌 Thua trận này cũng không bị trừ điểm", id = "😌 Kalah di laga ini pun poin tidak berkurang"), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Ui.gold, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(6.dp))
                 Text(
                     tr("🔁 그동안에도 사람 상대를 찾아요. 찾으면 이 판은 점수 없이 끝나고 바로 넘어가요",

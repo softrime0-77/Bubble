@@ -101,7 +101,7 @@ class ScreenshotTest {
         val vm = AppViewModel(ApplicationProvider.getApplicationContext())
         vm.debugSetLobby { it.copy(onlineAvailable = true, loading = false, profile = richProfile(1215).copy(tutorialSeen = true), bgMatchUntil = System.currentTimeMillis() + 9 * 60_000L + 41_000L) }
         rule.setContent { BubbleApp(vm) }
-        vm.startAiGame(com.bubble.game.game.AiLevel.HARD)
+        vm.startAiGame(com.bubble.game.game.AiLevel.NORMAL)
         rule.mainClock.advanceTimeBy(800)
         vm.debugSetGame { it.copy(fallbackAi = true, showIntro = true, gameId = "g1", online = true, myName = "말랑햄스터42") }
         shot("bg_match_vs_intro", 1_000)

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { canSwitchFromAi, pickOpponent, rankOpponents, scoreWindow } from "../src/matching";
+import { canSwitchFromAi, isMatchFallback, pickOpponent, rankOpponents, scoreWindow } from "../src/matching";
 
 const now = 1_000_000;
 const w = (id: string, score: number, waitedMs: number) => ({ id, score, createdAt: now - waitedMs });
@@ -61,4 +61,12 @@ test("AI game can be voided only when a newer human game was matched", () => {
   assert.equal(canSwitchFromAi(ai, q, { ...g, status: "finished" }), false);
   assert.equal(canSwitchFromAi(ai, q, { ...g, vsAi: "HARD" }), false);
   assert.equal(canSwitchFromAi(ai, { status: "matched", gameId: "ai" }, { ...g, id: "ai" }), false);
+});
+
+test("AI game counts as a match fallback only while really waiting in the queue", () => {
+  assert.equal(isMatchFallback({ status: "waiting", heartbeat: 990 }, 1000, 15), true);
+  assert.equal(isMatchFallback({ status: "waiting", heartbeat: 900 }, 1000, 15), false); // 신호가 끊긴 지 오래
+  assert.equal(isMatchFallback({ status: "matched", heartbeat: 999 }, 1000, 15), false);
+  assert.equal(isMatchFallback({ status: "waiting" }, 1000, 15), false);
+  assert.equal(isMatchFallback(null, 1000, 15), false);
 });

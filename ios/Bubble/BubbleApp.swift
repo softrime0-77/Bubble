@@ -253,8 +253,8 @@ struct RootView: View {
                 }
                 // 10초 동안 사람 상대가 없으면 AI 보통 (AI라고 밝힘), 그동안에도 뒤에서 계속 찾음
                 let keepLooking = UIApplication.shared.applicationState == .active
-                if !keepLooking { await online.leaveQueue() }
-                let aiId = try await online.startAiGame(.normal)
+                // 서버가 "매칭에서 넘어옴"을 확인하면 져도 감점 없음 (계속 찾지 않으면 확인 뒤 대기열에서 뺌)
+                let aiId = try await online.startAiGame(.normal, fromMatch: true, leaveQueue: !keepLooking)
                 openOnline(aiId, uid: uid, fallback: true)
                 guard keepLooking else { return }
                 let until = started.addingTimeInterval(OnlineService.matchBackground)

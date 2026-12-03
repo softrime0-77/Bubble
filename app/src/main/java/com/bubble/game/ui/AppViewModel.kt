@@ -1051,8 +1051,8 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
                 }
                 // 10초 동안 사람 상대가 없으면 AI(보통)와 대결, 그동안에도 뒤에서 계속 찾음
                 if (!foreground) {
-                    withContext(NonCancellable) { runCatching { repo.leaveQueue() } }
-                    startAiGame(AiLevel.NORMAL, fallback = true)
+                    // 서버가 "매칭에서 넘어옴"을 확인한 뒤 대기열에서 뺌
+                    startAiGame(AiLevel.NORMAL, fallback = true, leaveQueue = true)
                     return@launch
                 }
                 val until = started + OnlineRepository.MATCH_BACKGROUND_MS
@@ -1255,7 +1255,7 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
 
     private var ai: Ai? = null
 
-    fun startAiGame(level: AiLevel, fallback: Boolean = false) {
+    fun startAiGame(level: AiLevel, fallback: Boolean = false, leaveQueue: Boolean = false) {
         // 🔁 뒤에서 사람 상대를 찾는 중이어도 AI 대전은 그대로 (한 판 더 해도 계속 찾고, 잡히면 넘어감)
         // 로그인했으면 점수가 걸린 서버 AI 대전, 아니면 폰 안에서 하는 연습
         if (repo.available && uid != null && _lobby.value.profile != null) {
@@ -1266,7 +1266,7 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
             gameJob = viewModelScope.launch {
                 try {
                     // 직접 고른 AI 대전은 VS 소개 없이 바로 (매칭 실패로 넘어온 AI 대전만 안내)
-                    startOnlineGame(repo.startAiGame(level, country), fallbackAi = fallback, showIntro = fallback)
+                    startOnlineGame(repo.startAiGame(level, country, fromMatch = fallback, leaveQueue = leaveQueue), fallbackAi = fallback, showIntro = fallback)
                 } catch (e: kotlinx.coroutines.CancellationException) {
                     throw e
                 } catch (e: Exception) {

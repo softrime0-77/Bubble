@@ -323,6 +323,8 @@ struct VsIntro: View {
                      : t("⚔️ 매칭 완료!"))
                     .font(.system(size: 22, weight: .black)).foregroundColor(.white).multilineTextAlignment(.center)
                 if game.fallbackAi {
+                    Text(tr("😌 이 판은 져도 감점 없어요", "😌 No points lost even if you lose this one", zh: "😌 这局输了也不扣分", hi: "😌 यह गेम हारने पर भी अंक नहीं कटेंगे", es: "😌 Si pierdes esta, no pierdes puntos", fr: "😌 Même en cas de défaite, tu ne perds pas de points", ar: "😌 لن تخسر نقاطًا حتى لو خسرت هذه المباراة", de: "😌 Auch bei einer Niederlage verlierst du keine Punkte", pt: "😌 Mesmo perdendo esta, você não perde pontos", ru: "😌 Даже при поражении очки не снимут", ja: "😌 この対戦は負けても減点なし", th: "😌 แพ้ตานี้ก็ไม่เสียแต้ม", vi: "😌 Thua trận này cũng không bị trừ điểm", id: "😌 Kalah di laga ini pun poin tidak berkurang"))
+                        .font(.system(size: 15, weight: .bold)).foregroundColor(UiColor.gold).multilineTextAlignment(.center)
                     Text(tr("🔁 그동안에도 사람 상대를 찾아요. 찾으면 이 판은 점수 없이 끝나고 바로 넘어가요",
                             "🔁 Still searching meanwhile. If someone shows up, this game ends with no score change and you jump in",
                             zh: "🔁 期间仍在寻找真人。找到后本局不计分结束并立即切换", es: "🔁 Seguimos buscando. Si aparece alguien, esta partida termina sin puntos y entras",

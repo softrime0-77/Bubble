@@ -42,16 +42,21 @@ jobs:
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
 
-      # 원스토어 Client secret을 배포할 때만 함수 설정(.env)으로 넣음 (저장소에는 없음)
-      - name: ONE store secret
+      # 원스토어 결제 설정을 배포할 때만 함수 설정(.env)으로 넣음 (Client secret은 저장소에 없음).
+      # 비대화형 배포는 코드의 기본값을 쓰지 않고 멈추므로 값을 모두 적어 둠
+      - name: ONE store settings
         env:
           ONESTORE_CLIENT_SECRET: ${{ secrets.ONESTORE_CLIENT_SECRET }}
         run: |
-          if [ -n "$ONESTORE_CLIENT_SECRET" ]; then
-            printf 'ONESTORE_CLIENT_SECRET=%s\n' "$ONESTORE_CLIENT_SECRET" > functions/.env.bubble-422ef
-          else
+          if [ -z "$ONESTORE_CLIENT_SECRET" ]; then
             echo "::warning::저장소 Secret ONESTORE_CLIENT_SECRET이 없어서 원스토어 결제 확인이 동작하지 않아요"
           fi
+          {
+            echo "ONESTORE_CLIENT_ID=0001014175"
+            # 원스토어 "결제 테스트"(샌드박스) 영수증도 인정할지. 검증 통과·출시 뒤에는 false로 되돌릴 것 (테스트 결제는 무료)
+            echo "ONESTORE_SANDBOX=true"
+            printf 'ONESTORE_CLIENT_SECRET=%s\n' "$ONESTORE_CLIENT_SECRET"
+          } > functions/.env.bubble-422ef
 
       - name: Deploy functions + Firestore rules
         run: npx --yes firebase-tools@13 deploy --only functions,firestore:rules --project bubble-422ef --non-interactive --force

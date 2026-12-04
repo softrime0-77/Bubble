@@ -1360,6 +1360,7 @@ private fun FriendWaitScreen(code: String?, startedAt: Long, target: String?, wa
                         putExtra(android.content.Intent.EXTRA_TEXT, shareText(code))
                     }
                     context.startActivity(android.content.Intent.createChooser(send, null))
+                    com.bubble.game.analytics.Track.share("battle_link")
                 },
                 shape = RoundedCornerShape(20.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Ui.accent),
@@ -2149,7 +2150,7 @@ zh = "📺 离开时看个广告，可拿回 ${rewardOffer} 分", hi = "📺 ब
                 // 📣 이겼으면 승리 카드 공유 (내 추천 코드 링크 포함 → 친구가 들어오면 둘 다 +30점)
                 if (won) {
                     Button(
-                        onClick = { ShareCard.share(context, winCard(g, refCode)) },
+                        onClick = { ShareCard.share(context, winCard(g, refCode)); com.bubble.game.analytics.Track.share("win_card") },
                         shape = RoundedCornerShape(18.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Ui.accent),
                         modifier = Modifier.padding(bottom = 8.dp),
@@ -3377,6 +3378,7 @@ private fun InviteCard(vm: AppViewModel, p: com.bubble.game.data.Profile, busy: 
                         putExtra(android.content.Intent.EXTRA_TEXT, msg)
                     }
                     context.startActivity(android.content.Intent.createChooser(send, null))
+                    com.bubble.game.analytics.Track.share("referral")
                 },
                 enabled = p.refCode != null,
                 shape = RoundedCornerShape(16.dp),

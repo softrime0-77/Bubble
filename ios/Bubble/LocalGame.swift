@@ -85,6 +85,7 @@ final class LocalGame: GameModel {
         self.tutorial = 0
         self.tutorialGreet = true
         self.turn = .cat
+        Track.tutorialBegin()
     }
 
     /// 👋 튜토리얼: 첫 인사면 연습 친구가 👋로 답하고 방울 안내로 넘어감

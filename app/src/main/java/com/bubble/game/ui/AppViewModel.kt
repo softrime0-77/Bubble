@@ -8,6 +8,7 @@ import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.bubble.game.ads.AdManager
+import com.bubble.game.analytics.Track
 import com.bubble.game.billing.BillingManager
 import com.bubble.game.data.Country
 import com.bubble.game.data.GoogleSignIn
@@ -257,6 +258,24 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val prefs = app.getSharedPreferences("bubble_prefs", android.content.Context.MODE_PRIVATE)
     init {
         _lobby.update { it.copy(giftPopupOn = prefs.getBoolean("giftPopupOn", true)) }
+        Track.init(app)
+        // 📊 대전 한 판이 끝날 때마다 한 번 (튜토리얼은 빼고)
+        viewModelScope.launch {
+            var wasFinished = true
+            _game.collect { g ->
+                if (g.finished && !wasFinished && g.tutorial == null) {
+                    val mode = when {
+                        g.friend -> "friend"
+                        !g.online -> "ai_practice"
+                        g.aiLevel != null -> "ai_rated"
+                        else -> "random"
+                    }
+                    val result = when (g.winner) { null -> "none"; g.mySide -> "win"; else -> "lose" }
+                    Track.battleEnd(mode, result, g.reason)
+                }
+                wasFinished = g.finished
+            }
+        }
     }
 
     private val _prologue = MutableStateFlow(!prefs.getBoolean("prologueSeen", false))
@@ -650,6 +669,7 @@ zh = "你的账号已删除。感谢游玩 🐾", hi = "आपका खात�
                 // 서버가 응답하지 않아도 "접속 중"에 영원히 머물지 않게 30초 제한 (넘기면 오류 + 다시 시도)
                 kotlinx.coroutines.withTimeout(30_000) { repo.ensureProfile(country) }
                     ?.let { w ->
+                        Track.signUp("google")
                         _lobby.update { it.copy(welcome = w) }
                         // 새로 가입한 계정이면 이 폰에서 전에 봤어도 📜 프롤로그부터 (프롤로그 → 환영 → 튜토리얼)
                         _prologue.value = true
@@ -1579,6 +1599,7 @@ zh = "📺 正在确认广告奖励… 分数马上返还", hi = "📺 विज
             tutorialGreet = true,
         )
         _screen.value = Screen.Game
+        Track.tutorialBegin()
     }
 
     private fun playTutorial(move: Move) {
@@ -1610,6 +1631,7 @@ zh = "📺 正在确认广告奖励… 分数马上返还", hi = "📺 विज
      */
     fun finishTutorial(completed: Boolean, toShop: Boolean = false) {
         val wasTutorial = _game.value.tutorial != null
+        if (wasTutorial && completed) Track.tutorialComplete()
         if (wasTutorial) {
             gameJob?.cancel()
             _game.update { it.copy(tutorial = null) }

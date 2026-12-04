@@ -251,6 +251,7 @@ struct FriendWaitView: View {
                             .padding(.horizontal, 22).padding(.vertical, 12)
                             .background(Capsule().fill(UiColor.accent))
                     }
+                    .simultaneousGesture(TapGesture().onEnded { Track.share("battle_link") })
                     Button(copied ? t("✅ 링크를 복사했어요")
                            : tr("🔗 링크 복사", "🔗 Copy link", zh: "🔗 复制链接", es: "🔗 Copiar enlace", fr: "🔗 Copier le lien",
                                 de: "🔗 Link kopieren", pt: "🔗 Copiar link", ru: "🔗 Скопировать ссылку", ja: "🔗 リンクをコピー", th: "🔗 คัดลอกลิงก์", vi: "🔗 Sao chép link", id: "🔗 Salin link")) {
@@ -570,6 +571,7 @@ struct WinShareButton: View {
                 ShareLink(item: share.message) { label }
             }
         }
+        .simultaneousGesture(TapGesture().onEnded { Track.share("win_card") })
         .onAppear(perform: render)
     }
 

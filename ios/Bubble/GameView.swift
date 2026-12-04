@@ -85,6 +85,7 @@ struct GameView<M: GameModel>: View {
 
     /// 🎓 튜토리얼 끝: 끝까지 했으면 보상(계정당 한 번), 아니면 건너뛰기. 그다음 로비로
     private func finishTutorial(_ completed: Bool, toShop: Bool = false) {
+        if completed { Track.tutorialComplete() }
         Task { await OnlineService.shared.finishTutorial(completed: completed) }
         if toShop, let go = onTutorialShop { go() } else { onLeave() }
     }
@@ -223,6 +224,17 @@ struct GameView<M: GameModel>: View {
         .onChange(of: game.finished) { done in
             guard done, let w = game.winner else { return }
             Music.shared.sfx(w == me ? .win : .lose)
+        }
+        // 📊 대전 한 판이 끝날 때마다 한 번 (튜토리얼은 빼고)
+        .onChange(of: game.finished) { done in
+            guard done, game.tutorial == nil else { return }
+            let mode: String
+            if (game as? OnlineGame)?.isFriend == true { mode = "friend" }
+            else if !game.isOnline { mode = "ai_practice" }
+            else if game.isAi { mode = "ai_rated" }
+            else { mode = "random" }
+            let result = game.winner.map { $0 == me ? "win" : "lose" } ?? "none"
+            Track.battleEnd(mode: mode, result: result, reason: game.reason)
         }
         .onChange(of: game.lucky) { l in
             // 맞은 방울에서 금화가 튀어나옴 (판이 바뀌는 순간 = 방울이 부딪힌 순간)

@@ -107,6 +107,7 @@ final class PointStore: ObservableObject {
         do {
             let r = try await online.call("verifyApplePurchase", ["jws": result.jwsRepresentation])
             await transaction.finish()
+            if !quiet { Track.purchase(transaction) }
             let granted = (r["granted"] as? NSNumber)?.intValue ?? 0
             if quiet {
                 // 구매 복원: restore()가 한 번에 안내

@@ -244,6 +244,27 @@ Google Play 결제 → 서버(`verifyPurchase`)가 Google Play Developer API로,
 
 구매 복원(광고 제거)도 이제 스토어에 결제 상태를 다시 물어보고, 환불된 결제면 "환불된 결제예요"로 거절합니다.
 
+## 📊 Analytics (광고 성과 측정)
+
+Google Ads 앱 캠페인이 설치·결제·대전을 보고 배우도록 **Firebase Analytics**를 넣었습니다 (안드로이드 `analytics/Track.kt`, iOS `Track.swift`, 이벤트 이름 같음). 닉네임·이메일·uid는 보내지 않습니다.
+
+| 이벤트 | 언제 | 값 |
+|---|---|---|
+| `first_open` · `session_start` | 설치 후 첫 실행 · 실행 (자동) | |
+| `in_app_purchase` | 결제 (안드로이드 구글 플레이는 자동, iOS는 서버 확인 뒤 `Analytics.logTransaction`) · 원스토어는 안 잡힘 | 상품·금액 |
+| `sign_up` | 새 계정 가입 (서버가 처음 프로필을 만듦) | `method`: google · apple |
+| `tutorial_begin` · `tutorial_complete` | 튜토리얼 시작 · 끝까지 함 | |
+| `battle_end` | 대전 한 판 끝 (튜토리얼 빼고) | `mode`: random · friend · ai_rated · ai_practice / `result`: win · lose · none / `reason` |
+| `share` | 공유 버튼 | `content_type`: battle_link · referral · win_card |
+
+처음 한 번 할 일:
+1. Firebase 콘솔 → 프로젝트 설정 → **통합 → Google Analytics 사용 설정** (안 켜면 앱은 보내도 데이터가 안 쌓임)
+2. Google Ads → 도구 → 연결된 계정 → **Firebase/GA4 연결** → 목표(전환)에서 `first_open` · `in_app_purchase` 가져오기 (원하면 `tutorial_complete` · `battle_end`도)
+3. 스토어 개인정보 항목 수정: Play Console **데이터 보안**에 "앱 활동(앱 상호작용) · 기기 ID — 분석 목적" 추가 / App Store Connect **앱 개인정보**에 "제품 상호작용 — 분석, 사용자와 연결 안 됨" 추가 (iOS `PrivacyInfo.xcprivacy`에는 넣어 둠). 개인정보처리방침(`docs/privacy.html`)은 고쳐 둠
+4. 확인: Firebase 콘솔 → Analytics → **DebugView** (안드로이드 `adb shell setprop debug.firebase.analytics.app com.softrime.bubble`, iOS는 Xcode 실행 인수 `-FIRDebugEnabled`)
+
+안드로이드는 광고 SDK와 Analytics가 같은 `AD_SERVICES_CONFIG` 설정을 넣어 충돌해서 `AndroidManifest.xml`에서 광고 SDK 것을 쓰게 했습니다 (구글 공식 안내). EEA 동의는 기존 광고 동의 창(UMP)의 결과를 Analytics가 자동으로 읽습니다.
+
 ## 정식 릴리스 빌드
 
 - 릴리스 빌드는 R8로 코드 축소·난독화와 리소스 축소를 합니다.

@@ -132,6 +132,7 @@ struct InviteCard: View {
                             .padding(.horizontal, 16).padding(.vertical, 9)
                             .background(Capsule().fill(UiColor.accent))
                     }
+                    .simultaneousGesture(TapGesture().onEnded { Track.share("referral") })
                 }
             }
             if let code = profile.refCode {

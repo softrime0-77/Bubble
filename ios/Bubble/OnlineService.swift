@@ -856,6 +856,7 @@ final class OnlineService: ObservableObject {
                 let r = try await call("ensureProfile", ["name": Self.randomNickname(), "country": Self.deviceCountry])
                 if let kind = r["kind"] as? String {
                     welcome = (kind, (r["score"] as? Int) ?? Self.startScore)
+                    Track.signUp(method: signedInWithApple ? "apple" : "google")
                     // 새로 가입한 계정이면 이 폰에서 전에 봤어도 📜 프롤로그부터 (프롤로그 → 환영 → 튜토리얼)
                     StoryState.shared.showPrologue = true
                 }

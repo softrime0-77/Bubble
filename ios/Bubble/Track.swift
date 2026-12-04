@@ -1,0 +1,39 @@
+import FirebaseAnalytics
+import FirebaseCore
+import StoreKit
+
+/// 📊 Firebase Analytics 이벤트 (Google Ads 앱 캠페인이 설치·결제·대전을 보고 배우는 데 씀). 안드로이드 Track.kt와 같은 이름.
+///
+/// 자동으로 잡히는 것: first_open(설치) · session_start.
+/// 여기서 직접 보내는 것: sign_up · tutorial_begin · tutorial_complete · battle_end · share · in_app_purchase(StoreKit 2 거래).
+/// 개인정보(닉네임·이메일·uid)는 보내지 않음. Firebase 설정(GoogleService-Info.plist)이 없으면 아무것도 안 함.
+enum Track {
+    private static var ready: Bool { FirebaseApp.app() != nil }
+
+    private static func log(_ name: String, _ params: [String: Any]? = nil) {
+        guard ready else { return }
+        Analytics.logEvent(name, parameters: params)
+    }
+
+    /// 새 계정 가입 (서버가 처음 프로필을 만들었을 때). method: google · apple
+    static func signUp(method: String) { log(AnalyticsEventSignUp, [AnalyticsParameterMethod: method]) }
+
+    static func tutorialBegin() { log(AnalyticsEventTutorialBegin) }
+    static func tutorialComplete() { log(AnalyticsEventTutorialComplete) }
+
+    /// 대전 한 판이 끝남. mode: random · friend · ai_rated · ai_practice / result: win · lose · none
+    static func battleEnd(mode: String, result: String, reason: String) {
+        log("battle_end", ["mode": mode, "result": result, "reason": reason.isEmpty ? "normal" : reason])
+    }
+
+    /// 공유: battle_link(친구 대전 링크) · referral(초대 코드) · win_card(승리 카드)
+    static func share(_ contentType: String) {
+        log(AnalyticsEventShare, [AnalyticsParameterContentType: contentType, AnalyticsParameterMethod: "system_share"])
+    }
+
+    /// 💳 StoreKit 2 결제는 Analytics가 저절로 못 잡아서 직접 알려 줌 (in_app_purchase 이벤트가 됨)
+    static func purchase(_ transaction: Transaction) {
+        guard ready else { return }
+        Analytics.logTransaction(transaction)
+    }
+}

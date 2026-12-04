@@ -36,6 +36,9 @@ targets:
       # 🔔 푸시 알림 (주간 랭킹 마감 전)
       - package: Firebase
         product: FirebaseMessaging
+      # 📊 설치·결제·대전 측정 (Google Ads 앱 캠페인용)
+      - package: Firebase
+        product: FirebaseAnalytics
       - package: GoogleSignIn
         product: GoogleSignIn
       - package: GoogleMobileAds

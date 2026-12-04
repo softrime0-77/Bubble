@@ -115,6 +115,8 @@ dependencies {
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
     implementation("com.google.firebase:firebase-functions")
+    // 📊 설치·결제·대전 측정 (Google Ads 앱 캠페인용)
+    implementation("com.google.firebase:firebase-analytics")
     // 🔔 푸시 알림 (주간 랭킹 마감 전)
     implementation("com.google.firebase:firebase-messaging")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.9.0")

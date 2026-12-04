@@ -23,7 +23,7 @@ val bubbleKeystorePassword: String? = System.getenv("BUBBLE_KEYSTORE_PASSWORD")
 // 원스토어 라이선스 키(공개키, 비밀 아님): 원스토어 개발자센터 > 앱 > 수익화 > 라이선스 관리.
 // 원스토어 SDK가 결제 데이터 서명을 확인할 때 씀. 실제 지급 전 확인은 서버(verifyOneStorePurchase)가 함
 val onestorePublicKey =
-    "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCjg4NzoB/Nugep3s5zPF/mj4DGubfdogoPvxx9SLO0fGsCbzQXjvvu4xMr+V5121OzPovx9cNQh2ZN1KBD/QP4P4sca3+79TZynrU8iTcy7LFUDGWBujTlLAEbe12kQiRHJHDEAKjk9BB894/lAgQ82L0RbePLgeV15jnMTLV2WwIDAQAB"
+    "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDKqaS052YrIrqVvyyX7jucVY4uK1P9kPXMjkhnrJwHqRFT8i7lAwrTTQzsoeR0KvlNz4r1n1BVJjOywi8q65KTNzGW1Ehe3cg4vNj7v5fgqkmMgS5efKkjm2McBRojKX3yks7s3dynozs84l18nOQ4TQay1GFXKW6OPRpThBDmqwIDAQAB"
 
 android {
     namespace = "com.bubble.game"

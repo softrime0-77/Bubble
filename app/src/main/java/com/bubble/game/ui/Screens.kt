@@ -1941,6 +1941,11 @@ zh = "💖 复活${GameLogic.setName(reviveTarget ?: 0)} · 剩 ${g.board.revive
             text = {
                 Text(
                     when {
+                        g.scoredAi && g.noLossPenalty -> tr(
+"지금 나가면 패배로 처리되지만 이 판은 감점이 없어요. 사람 상대는 계속 찾아요.",
+"Leaving counts as a loss, but you won't lose points in this game. We'll keep looking for a real opponent.",
+zh = "现在离开会判负，但这局不扣分。会继续为你寻找真人对手。", hi = "छोड़ने पर हार मानी जाएगी, पर इस गेम में अंक नहीं कटेंगे। असली विरोधी की खोज जारी रहेगी।", es = "Salir cuenta como derrota, pero en esta partida no pierdes puntos. Seguiremos buscando un rival real.", fr = "Partir compte comme une défaite, mais tu ne perds pas de points sur cette partie. On continue de chercher un vrai adversaire.", ar = "المغادرة تُحتسب خسارة، لكن لن تخسر نقاطًا في هذه المباراة. سنواصل البحث عن خصم حقيقي.", de = "Verlassen zählt als Niederlage, aber in dieser Partie verlierst du keine Punkte. Wir suchen weiter nach einem echten Gegner.", pt = "Sair conta como derrota, mas nesta partida você não perde pontos. Vamos continuar procurando um rival de verdade.", ru = "Выход — поражение, но очки в этой игре не снимут. Мы продолжим искать живого соперника.", ja = "退出すると負けになりますが、この対戦は減点なしです。人の相手は引き続きさがします。", th = "ออกตอนนี้นับเป็นแพ้ แต่ตานี้ไม่เสียแต้ม เราจะหาคู่แข่งตัวจริงต่อให้", vi = "Rời trận sẽ tính là thua, nhưng trận này không bị trừ điểm. Chúng tôi vẫn tiếp tục tìm đối thủ thật.", id = "Keluar dihitung kalah, tapi laga ini tak mengurangi poin. Kami tetap mencari lawan sungguhan.",
+)
                         g.scoredAi -> tr(
 "지금 나가면 패배로 처리돼요 (${g.aiLevel!!.losePoints}점).",
 "Leaving now counts as a loss (${g.aiLevel!!.losePoints} pts).",

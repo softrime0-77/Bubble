@@ -158,6 +158,8 @@ struct OnlineGameDoc {
     var hamBoost: Bool
     var vsFriend: Bool = false
     var rated: Bool = false
+    /// 🎲 랜덤 매칭에서 상대가 없어 넘어온 AI 대전 (서버가 확인함): 져도·나가도 감점 없음
+    var fromMatch: Bool = false
     /// 🚩 독립 햄스터 (🌈 땅 주인): VS 입장 연출 · 깃발 자국
     var catLand: Bool = false
     var hamLand: Bool = false
@@ -1154,6 +1156,7 @@ final class OnlineService: ObservableObject {
             hamBoost: d["hamBoost"] as? Bool ?? false,
             vsFriend: d["vsFriend"] as? Bool ?? false,
             rated: d["rated"] as? Bool ?? false,
+            fromMatch: d["fromMatch"] as? Bool ?? false,
             catLand: d["catLand"] as? Bool ?? false,
             hamLand: d["hamLand"] as? Bool ?? false,
             lastMove: (d["lastMove"] as? String).flatMap(Move.decode),

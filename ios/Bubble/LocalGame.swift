@@ -55,6 +55,7 @@ final class LocalGame: GameModel {
     private var lastEmoteSent = Date.distantPast
     var myBoost: Bool { false }
     var friendlyMatch: Bool { false }
+    var noLossPenalty: Bool { false }
     var opponentName: String {
         if tutorial != nil { return tr("연습 친구", "Practice buddy", zh: "练习伙伴", ja: "れんしゅう相手", th: "เพื่อนซ้อม", vi: "Bạn tập", id: "Teman latihan") }
         return tr("AI 친구 (\(level.label))", "AI Buddy (\(level.label))", zh: "AI 伙伴（\(level.label)）", hi: "AI दोस्त (\(level.label))",

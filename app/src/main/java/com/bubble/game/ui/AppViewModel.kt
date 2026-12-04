@@ -144,6 +144,8 @@ data class GameUi(
     val myScore: Int? = null,
     /** 랜덤 매칭에서 10초 동안 상대가 없어 AI로 넘어온 게임 */
     val fallbackAi: Boolean = false,
+    /** 서버가 확인한 "매칭에서 넘어온 AI 대전": 져도·나가도 감점 없음 */
+    val noLossPenalty: Boolean = false,
     /** 시작할 때 VS 소개 화면을 띄울지 (직접 고른 AI 대전은 바로 시작) */
     val showIntro: Boolean = true,
     /** 이번 판에 내가 ×3 부스터를 썼는지 */
@@ -1311,6 +1313,7 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
             friend = og.vsFriend,
             canEmote = og.vsAi == null && !og.finished,
             friendRated = og.rated,
+            noLossPenalty = og.vsAi != null && og.fromMatch,
             opponentSkin = og.skinOf(side.opponent),
             scoreDelta = og.deltaFor(side),
             scoreBonus = og.bonusFor(side),

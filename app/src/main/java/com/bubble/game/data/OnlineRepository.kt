@@ -255,6 +255,8 @@ data class OnlineGame(
     /** 친구 대전이면 true, 점수가 걸린 판이면 rated */
     val vsFriend: Boolean = false,
     val rated: Boolean = false,
+    /** 🎲 랜덤 매칭에서 상대가 없어 넘어온 AI 대전 (서버가 확인함): 져도·나가도 감점 없음 */
+    val fromMatch: Boolean = false,
     /** 🚩 독립 햄스터 (🌈 땅 주인) */
     val catLand: Boolean = false,
     val hamLand: Boolean = false,
@@ -926,6 +928,7 @@ class OnlineRepository(context: Context) {
             hamBoost = getBoolean("hamBoost") ?: false,
             vsFriend = getBoolean("vsFriend") ?: false,
             rated = getBoolean("rated") ?: false,
+            fromMatch = getBoolean("fromMatch") ?: false,
             catLand = getBoolean("catLand") ?: false,
             hamLand = getBoolean("hamLand") ?: false,
         )

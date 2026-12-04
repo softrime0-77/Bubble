@@ -55,6 +55,7 @@ final class OnlineGame: GameModel {
     /// 친구 대전 / 그중 점수가 걸린 판
     @Published private(set) var isFriend = false
     @Published private(set) var friendRated = false
+    @Published private(set) var noLossPenalty = false
     /// 👋 이모지
     @Published private(set) var canEmote = false
     @Published private(set) var myEmote: EmoteShow? = nil
@@ -193,6 +194,7 @@ final class OnlineGame: GameModel {
         myBoost = g.boost(side)
         isFriend = g.vsFriend
         friendRated = g.rated
+        noLossPenalty = g.vsAi != nil && g.fromMatch
         canEmote = g.vsAi == nil && !g.finished
         // 👋 상대 이모지 듣기 (사람끼리 대전만, 한 번)
         if emoteListener == nil && g.vsAi == nil {

@@ -159,7 +159,7 @@ struct RankBadge: View {
     }
 }
 
-/// 매칭 기다리는 화면: 경과 시간 + "N초 안에 상대가 없으면 AI(어려움)"
+/// 매칭 기다리는 화면: 경과 시간 + "N초 안에 상대가 없으면 AI(보통)"
 struct MatchingView: View {
     let startedAt: Date
     let onCancel: () -> Void
@@ -179,12 +179,19 @@ struct MatchingView: View {
                 Text(t("상대를 찾고 있어요") + String(repeating: ".", count: sec % 4))
                     .font(.system(size: 22, weight: .bold)).foregroundColor(UiColor.text)
                 Text(String(format: "%d:%02d", sec / 60, sec % 60)).foregroundColor(UiColor.text.opacity(0.7))
-                Text(tr("\(left)초 안에 상대가 없으면 🤖 AI(어려움)와 대결해요", "No opponent in \(left)s? You'll face 🤖 AI (Hard)",
-                        zh: "\(left) 秒内没有对手，将与 🤖 AI（困难）对战", es: "¿Sin rival en \(left) s? Jugarás contra 🤖 IA (Difícil)",
-                        fr: "Pas d’adversaire dans \(left) s ? Tu affronteras 🤖 l’IA (Difficile)", de: "Kein Gegner in \(left) s? Dann spielst du gegen 🤖 KI (Schwer)",
-                        pt: "Sem rival em \(left) s? Você enfrentará 🤖 IA (Difícil)", ru: "Нет соперника за \(left) с? Сыграете с 🤖 ИИ (Сложно)",
-                        ja: "\(left)秒以内に相手がいなければ 🤖 AI（むずかしい）と対戦します", th: "ไม่มีคู่แข่งใน \(left) วิ? จะเจอ 🤖 AI (ยาก)", vi: "Không có đối thủ trong \(left)s? Bạn sẽ đấu 🤖 AI (Khó)", id: "Tak ada lawan dalam \(left) dtk? Kamu akan lawan 🤖 AI (Sulit)"))
+                Text(tr("\(left)초 안에 상대가 없으면 🤖 AI(보통)와 대결해요", "No opponent in \(left)s? You'll face 🤖 AI (Normal)",
+                        zh: "\(left) 秒内没有对手，将与 🤖 AI（普通）对战", es: "¿Sin rival en \(left) s? Jugarás contra 🤖 IA (Normal)",
+                        fr: "Pas d’adversaire dans \(left) s ? Tu affronteras 🤖 l’IA (Normal)", de: "Kein Gegner in \(left) s? Dann spielst du gegen 🤖 KI (Normal)",
+                        pt: "Sem rival em \(left) s? Você enfrentará 🤖 IA (Normal)", ru: "Нет соперника за \(left) с? Сыграете с 🤖 ИИ (Нормально)",
+                        ja: "\(left)秒以内に相手がいなければ 🤖 AI（ふつう）と対戦します", th: "ไม่มีคู่แข่งใน \(left) วิ? จะเจอ 🤖 AI (ปกติ)", vi: "Không có đối thủ trong \(left)s? Bạn sẽ đấu 🤖 AI (Thường)", id: "Tak ada lawan dalam \(left) dtk? Kamu akan lawan 🤖 AI (Normal)"))
                     .font(.system(size: 14, weight: .bold)).foregroundColor(UiColor.accent).multilineTextAlignment(.center)
+                Text(tr("🔁 AI와 두는 동안에도 10분까지 사람 상대를 계속 찾아요", "🔁 We'll keep looking for a real opponent for up to 10 min while you play the AI",
+                        zh: "🔁 和 AI 对战时，也会继续寻找真人对手，最长 10 分钟", es: "🔁 Mientras juegas con la IA, seguimos buscando un rival real hasta 10 min",
+                        fr: "🔁 Pendant ta partie contre l’IA, on cherche encore un vrai adversaire jusqu’à 10 min", de: "🔁 Während du gegen die KI spielst, suchen wir bis zu 10 Min. weiter nach einem echten Gegner",
+                        pt: "🔁 Enquanto você joga com a IA, seguimos procurando um rival real por até 10 min", ru: "🔁 Пока вы играете с ИИ, мы ещё до 10 минут ищем живого соперника",
+                        ja: "🔁 AIと対戦している間も、最大10分まで人の相手をさがし続けます", th: "🔁 ระหว่างเล่นกับ AI เราจะหาคู่แข่งตัวจริงต่อได้ถึง 10 นาที",
+                        vi: "🔁 Trong lúc bạn đấu AI, chúng tôi vẫn tìm đối thủ thật tới 10 phút", id: "🔁 Selagi kamu lawan AI, kami terus cari lawan sungguhan hingga 10 menit"))
+                    .font(.system(size: 13)).foregroundColor(UiColor.text.opacity(0.75)).multilineTextAlignment(.center)
                 Button(t("매칭 취소"), action: onCancel)
                     .foregroundColor(UiColor.text)
                     .padding(.horizontal, 22).padding(.vertical, 10)
@@ -305,16 +312,28 @@ struct VsIntro: View {
             Color(hex: 0x201530, alpha: 0.94).ignoresSafeArea()
             VStack(spacing: 20) {
                 Text(game.fallbackAi
-                     ? tr("상대를 찾지 못해 🤖 AI(어려움)와 대결해요", "No opponent found, so you'll face 🤖 AI (Hard)",
-                          zh: "没有找到对手，将与 🤖 AI（困难）对战", es: "No hubo rival, así que juegas contra 🤖 IA (Difícil)",
-                          fr: "Aucun adversaire trouvé : tu affrontes 🤖 l’IA (Difficile)", de: "Kein Gegner gefunden, du spielst gegen 🤖 KI (Schwer)",
-                          pt: "Nenhum rival encontrado, você vai enfrentar 🤖 IA (Difícil)", ru: "Соперник не найден — играете с 🤖 ИИ (Сложно)",
-                          ja: "相手が見つからなかったので 🤖 AI（むずかしい）と対戦します", th: "ไม่เจอคู่แข่ง จะได้เจอ 🤖 AI (ยาก)", vi: "Không tìm thấy đối thủ nên bạn sẽ đấu 🤖 AI (Khó)", id: "Lawan tak ditemukan, jadi kamu lawan 🤖 AI (Sulit)")
+                     ? tr("상대를 찾지 못해 🤖 AI(보통)와 대결해요", "No opponent found, so you'll face 🤖 AI (Normal)",
+                          zh: "没有找到对手，将与 🤖 AI（普通）对战", es: "No hubo rival, así que juegas contra 🤖 IA (Normal)",
+                          fr: "Aucun adversaire trouvé : tu affrontes 🤖 l’IA (Normal)", de: "Kein Gegner gefunden, du spielst gegen 🤖 KI (Normal)",
+                          pt: "Nenhum rival encontrado, você vai enfrentar 🤖 IA (Normal)", ru: "Соперник не найден — играете с 🤖 ИИ (Нормально)",
+                          ja: "相手が見つからなかったので 🤖 AI（ふつう）と対戦します", th: "ไม่เจอคู่แข่ง จะได้เจอ 🤖 AI (ปกติ)", vi: "Không tìm thấy đối thủ nên bạn sẽ đấu 🤖 AI (Thường)", id: "Lawan tak ditemukan, jadi kamu lawan 🤖 AI (Normal)")
                      : game.isFriend
                      ? tr("👫 친구와 대전!", "👫 Friend battle!", zh: "👫 好友对战！", es: "👫 ¡Duelo entre amigos!", fr: "👫 Duel entre amis !",
                           de: "👫 Freundesduell!", pt: "👫 Duelo entre amigos!", ru: "👫 Бой с другом!", ja: "👫 友だちと対戦！", th: "👫 แข่งกับเพื่อน!", vi: "👫 Đấu bạn bè!", id: "👫 Tanding teman!")
                      : t("⚔️ 매칭 완료!"))
                     .font(.system(size: 22, weight: .black)).foregroundColor(.white).multilineTextAlignment(.center)
+                if game.fallbackAi {
+                    Text(tr("😌 이 판은 져도 감점 없어요", "😌 No points lost even if you lose this one", zh: "😌 这局输了也不扣分", hi: "😌 यह गेम हारने पर भी अंक नहीं कटेंगे", es: "😌 Si pierdes esta, no pierdes puntos", fr: "😌 Même en cas de défaite, tu ne perds pas de points", ar: "😌 لن تخسر نقاطًا حتى لو خسرت هذه المباراة", de: "😌 Auch bei einer Niederlage verlierst du keine Punkte", pt: "😌 Mesmo perdendo esta, você não perde pontos", ru: "😌 Даже при поражении очки не снимут", ja: "😌 この対戦は負けても減点なし", th: "😌 แพ้ตานี้ก็ไม่เสียแต้ม", vi: "😌 Thua trận này cũng không bị trừ điểm", id: "😌 Kalah di laga ini pun poin tidak berkurang"))
+                        .font(.system(size: 15, weight: .bold)).foregroundColor(UiColor.gold).multilineTextAlignment(.center)
+                    Text(tr("🔁 그동안에도 사람 상대를 찾아요. 찾으면 이 판은 점수 없이 끝나고 바로 넘어가요",
+                            "🔁 Still searching meanwhile. If someone shows up, this game ends with no score change and you jump in",
+                            zh: "🔁 期间仍在寻找真人。找到后本局不计分结束并立即切换", es: "🔁 Seguimos buscando. Si aparece alguien, esta partida termina sin puntos y entras",
+                            fr: "🔁 On continue de chercher. Si quelqu’un arrive, cette partie s’arrête sans points et tu le rejoins", de: "🔁 Wir suchen weiter. Kommt jemand, endet diese Partie ohne Punkte und du wechselst",
+                            pt: "🔁 Seguimos procurando. Se alguém aparecer, esta partida termina sem pontos e você entra", ru: "🔁 Поиск продолжается. Если кто-то найдётся, эта игра закончится без очков и вы перейдёте к нему",
+                            ja: "🔁 その間も人をさがします。見つかったらこの対戦は点数なしで終わり、すぐ移ります", th: "🔁 ระหว่างนี้ยังหาคนอยู่ ถ้าเจอ เกมนี้จะจบแบบไม่นับแต้มแล้วย้ายไปทันที",
+                            vi: "🔁 Vẫn đang tìm. Nếu có người, trận này kết thúc không tính điểm và bạn vào ngay", id: "🔁 Tetap mencari. Jika ada orang, laga ini selesai tanpa poin dan kamu langsung pindah"))
+                        .font(.system(size: 13)).foregroundColor(.white.opacity(0.8)).multilineTextAlignment(.center)
+                }
                 HStack(spacing: 10) {
                     card(game.mySide, game.mySkin, game.myName, game.myCountry, game.myScore, ai: false, land: game.myLand)
                     Text("VS").font(.system(size: 30, weight: .black)).foregroundColor(UiColor.gold)
@@ -566,5 +585,39 @@ struct WinShareButton: View {
         let renderer = ImageRenderer(content: WinShareCardView(share: share))
         renderer.scale = 1
         if let ui = renderer.uiImage { image = Image(uiImage: ui) }
+    }
+}
+
+/// 🔁 AI 대전·로비·상점에 있는 동안 뒤에서 사람 상대를 찾는 중 표시: 남은 시간 + ✕(그만 찾기).
+/// compact면 대전 화면 위쪽 줄에 들어가는 작은 모양.
+struct BackgroundMatchChip: View {
+    let until: Date
+    let compact: Bool
+    let onCancel: () -> Void
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { tl in
+            let left = max(0, Int(until.timeIntervalSince(tl.date)))
+            let glow = Int(tl.date.timeIntervalSince1970) % 2 == 0
+            HStack(spacing: 6) {
+                Text(compact
+                     ? tr("🔍 사람 찾는 중", "🔍 Finding player", zh: "🔍 找真人中", es: "🔍 Buscando rival", fr: "🔍 Recherche",
+                          de: "🔍 Suche Spieler", pt: "🔍 Buscando rival", ru: "🔍 Ищем игрока", ja: "🔍 人を探し中", th: "🔍 กำลังหาผู้เล่น", vi: "🔍 Đang tìm người", id: "🔍 Cari pemain")
+                     : tr("🔍 AI랑 노는 동안 사람 상대를 찾고 있어요", "🔍 Still looking for a real opponent", zh: "🔍 仍在寻找真人对手",
+                          es: "🔍 Seguimos buscando un rival real", fr: "🔍 On cherche toujours un vrai adversaire", de: "🔍 Suche weiter nach echtem Gegner",
+                          pt: "🔍 Ainda procurando um rival de verdade", ru: "🔍 Всё ещё ищем живого соперника", ja: "🔍 人の相手をさがし中",
+                          th: "🔍 ยังหาคู่แข่งตัวจริงอยู่", vi: "🔍 Vẫn đang tìm đối thủ thật", id: "🔍 Masih mencari lawan sungguhan"))
+                    .font(.system(size: compact ? 12 : 13, weight: .bold)).foregroundColor(UiColor.text).lineLimit(1)
+                Text(String(format: "%d:%02d", left / 60, left % 60))
+                    .font(.system(size: compact ? 12 : 13, weight: .black)).foregroundColor(UiColor.accent).monospacedDigit()
+                Button(action: onCancel) {
+                    Text("✕").font(.system(size: 14, weight: .bold)).foregroundColor(UiColor.text.opacity(0.7))
+                        .padding(.horizontal, 6).padding(.vertical, 4)
+                }
+            }
+            .padding(.leading, 12).padding(.trailing, 4).padding(.vertical, 2)
+            .background(Capsule().fill(UiColor.accent.opacity(glow ? 0.28 : 0.18)))
+            .animation(.easeInOut(duration: 0.8), value: glow)
+        }
     }
 }

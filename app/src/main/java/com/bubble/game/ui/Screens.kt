@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -301,6 +302,14 @@ fun BubbleApp(vm: AppViewModel) {
             }
         }
         val lobby by vm.lobby.collectAsState()
+        // 🔁 로비·상점에서도 뒤에서 사람 상대를 찾는 중이면 아래에 작게 (대전 화면은 위쪽 줄에)
+        lobby.bgMatchUntil?.let { until ->
+            if (screen == Screen.Lobby || screen == Screen.Shop) {
+                Box(Modifier.fillMaxSize().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 10.dp), contentAlignment = Alignment.BottomCenter) {
+                    BackgroundMatchChip(until, onCancel = vm::stopBackgroundMatch, modifier = Modifier.shadow(4.dp, RoundedCornerShape(50)).background(Color.White, RoundedCornerShape(50)))
+                }
+            }
+        }
         // ⚔️ 친구·최근 상대가 보낸 대전 요청 (로비에 있을 때만)
         if (screen == Screen.Lobby) {
             lobby.challenges.firstOrNull { it.expiresAt > System.currentTimeMillis() }?.let { c ->
@@ -351,6 +360,41 @@ fun BubbleApp(vm: AppViewModel) {
         val prologue by vm.prologue.collectAsState()
         if (prologue && screen == Screen.Lobby) PrologueScreen(onDone = vm::finishPrologue)
     }
+    }
+}
+
+/**
+ * 🔁 AI 대전·로비·상점에 있는 동안 뒤에서 사람 상대를 찾는 중 표시: 남은 시간 + ✕(그만 찾기).
+ * [compact]면 대전 화면 위쪽 줄에 들어가는 작은 모양.
+ */
+@Composable
+internal fun BackgroundMatchChip(until: Long, onCancel: () -> Unit, modifier: Modifier = Modifier, compact: Boolean = false) {
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(until) { while (true) { now = System.currentTimeMillis(); delay(1_000) } }
+    val left = ((until - now) / 1000).coerceAtLeast(0)
+    val t = rememberInfiniteTransition(label = "bgMatch")
+    val glow by t.animateFloat(0.55f, 1f, infiniteRepeatable(tween(800), RepeatMode.Reverse), label = "glow")
+    val label = if (compact) {
+        tr("🔍 사람 찾는 중", "🔍 Finding player", zh = "🔍 找真人中", hi = "🔍 खिलाड़ी खोज रहे", es = "🔍 Buscando rival", fr = "🔍 Recherche", ar = "🔍 نبحث عن لاعب",
+            de = "🔍 Suche Spieler", pt = "🔍 Buscando rival", ru = "🔍 Ищем игрока", ja = "🔍 人を探し中", th = "🔍 กำลังหาผู้เล่น", vi = "🔍 Đang tìm người", id = "🔍 Cari pemain")
+    } else {
+        tr("🔍 AI랑 노는 동안 사람 상대를 찾고 있어요", "🔍 Still looking for a real opponent", zh = "🔍 仍在寻找真人对手", hi = "🔍 असली विरोधी अब भी खोज रहे हैं",
+            es = "🔍 Seguimos buscando un rival real", fr = "🔍 On cherche toujours un vrai adversaire", ar = "🔍 ما زلنا نبحث عن خصم حقيقي", de = "🔍 Suche weiter nach echtem Gegner",
+            pt = "🔍 Ainda procurando um rival de verdade", ru = "🔍 Всё ещё ищем живого соперника", ja = "🔍 人の相手をさがし中", th = "🔍 ยังหาคู่แข่งตัวจริงอยู่", vi = "🔍 Vẫn đang tìm đối thủ thật", id = "🔍 Masih mencari lawan sungguhan")
+    }
+    Row(
+        modifier
+            .background(Ui.accent.copy(alpha = 0.18f + 0.12f * glow), RoundedCornerShape(50))
+            .padding(start = 12.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, fontSize = if (compact) 12.sp else 13.sp, fontWeight = FontWeight.Bold, color = Ui.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+        Spacer(Modifier.width(6.dp))
+        Text("%d:%02d".format(left / 60, left % 60), fontSize = if (compact) 12.sp else 13.sp, fontWeight = FontWeight.Black, color = Ui.accent)
+        Text(
+            "✕", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Ui.text.copy(alpha = 0.7f),
+            modifier = Modifier.clip(RoundedCornerShape(50)).clickable(onClick = onCancel).padding(horizontal = 8.dp, vertical = 4.dp),
+        )
     }
 }
 
@@ -1370,13 +1414,24 @@ private fun MatchingScreen(startedAt: Long, onCancel: () -> Unit) {
         val left = ((OnlineRepository.MATCH_TIMEOUT_MS / 1000) - sec).coerceAtLeast(0)
         Spacer(Modifier.height(10.dp))
         Text(
-            tr("${left}초 안에 상대가 없으면 🤖 AI(어려움)와 대결해요", "No opponent in ${left}s? You'll face 🤖 AI (Hard)",
-                zh = "${left} 秒内没有对手，将与 🤖 AI（困难）对战", hi = "${left} सेकंड में विरोधी नहीं मिला तो 🤖 AI (कठिन) से मुकाबला",
-                es = "¿Sin rival en ${left} s? Jugarás contra 🤖 IA (Difícil)", fr = "Pas d’adversaire dans ${left} s ? Tu affronteras 🤖 l’IA (Difficile)",
-                ar = "إذا لم يوجد خصم خلال ${left} ث ستواجه 🤖 الذكاء الاصطناعي (صعب)", de = "Kein Gegner in ${left} s? Dann spielst du gegen 🤖 KI (Schwer)",
-                pt = "Sem rival em ${left} s? Você enfrentará 🤖 IA (Difícil)", ru = "Нет соперника за ${left} с? Сыграете с 🤖 ИИ (Сложно)",
-                ja = "${left}秒以内に相手がいなければ 🤖 AI（むずかしい）と対戦します", th = "ไม่มีคู่แข่งใน ${left} วิ? จะเจอ 🤖 AI (ยาก)", vi = "Không có đối thủ trong ${left}s? Bạn sẽ đấu 🤖 AI (Khó)", id = "Tak ada lawan dalam ${left} dtk? Kamu akan lawan 🤖 AI (Sulit)"),
+            tr("${left}초 안에 상대가 없으면 🤖 AI(보통)와 대결해요", "No opponent in ${left}s? You'll face 🤖 AI (Normal)",
+                zh = "${left} 秒内没有对手，将与 🤖 AI（普通）对战", hi = "${left} सेकंड में विरोधी नहीं मिला तो 🤖 AI (सामान्य) से मुकाबला",
+                es = "¿Sin rival en ${left} s? Jugarás contra 🤖 IA (Normal)", fr = "Pas d’adversaire dans ${left} s ? Tu affronteras 🤖 l’IA (Normal)",
+                ar = "إذا لم يوجد خصم خلال ${left} ث ستواجه 🤖 الذكاء الاصطناعي (عادي)", de = "Kein Gegner in ${left} s? Dann spielst du gegen 🤖 KI (Normal)",
+                pt = "Sem rival em ${left} s? Você enfrentará 🤖 IA (Normal)", ru = "Нет соперника за ${left} с? Сыграете с 🤖 ИИ (Нормально)",
+                ja = "${left}秒以内に相手がいなければ 🤖 AI（ふつう）と対戦します", th = "ไม่มีคู่แข่งใน ${left} วิ? จะเจอ 🤖 AI (ปกติ)", vi = "Không có đối thủ trong ${left}s? Bạn sẽ đấu 🤖 AI (Thường)", id = "Tak ada lawan dalam ${left} dtk? Kamu akan lawan 🤖 AI (Normal)"),
             fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Ui.accent, textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            tr("🔁 AI와 두는 동안에도 10분까지 사람 상대를 계속 찾아요", "🔁 We'll keep looking for a real opponent for up to 10 min while you play the AI",
+                zh = "🔁 和 AI 对战时，也会继续寻找真人对手，最长 10 分钟", hi = "🔁 AI से खेलते समय भी 10 मिनट तक असली विरोधी खोजते रहेंगे",
+                es = "🔁 Mientras juegas con la IA, seguimos buscando un rival real hasta 10 min", fr = "🔁 Pendant ta partie contre l’IA, on cherche encore un vrai adversaire jusqu’à 10 min",
+                ar = "🔁 أثناء لعبك مع الذكاء الاصطناعي نواصل البحث عن خصم حقيقي حتى 10 دقائق", de = "🔁 Während du gegen die KI spielst, suchen wir bis zu 10 Min. weiter nach einem echten Gegner",
+                pt = "🔁 Enquanto você joga com a IA, seguimos procurando um rival real por até 10 min", ru = "🔁 Пока вы играете с ИИ, мы ещё до 10 минут ищем живого соперника",
+                ja = "🔁 AIと対戦している間も、最大10分まで人の相手をさがし続けます", th = "🔁 ระหว่างเล่นกับ AI เราจะหาคู่แข่งตัวจริงต่อได้ถึง 10 นาที",
+                vi = "🔁 Trong lúc bạn đấu AI, chúng tôi vẫn tìm đối thủ thật tới 10 phút", id = "🔁 Selagi kamu lawan AI, kami terus cari lawan sungguhan hingga 10 menit"),
+            fontSize = 13.sp, color = Ui.text.copy(alpha = 0.75f), textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(32.dp))
         OutlinedButton(onClick = onCancel, shape = RoundedCornerShape(20.dp)) { Text(tr("매칭 취소", "Cancel", zh = "取消", hi = "रद्द करें", es = "Cancelar", fr = "Annuler", ar = "إلغاء", de = "Abbrechen", pt = "Cancelar", ru = "Отмена", ja = "キャンセル", th = "ยกเลิก", vi = "Hủy", id = "Batal"), color = Ui.text) }
@@ -1553,7 +1608,11 @@ private fun GameScreenBody(vm: AppViewModel) {
                 TextButton(onClick = { if (g.finished) vm.leaveGame() else confirmLeave = true }) {
                     Text(tr("← 나가기", "← Leave", zh = "← 离开", hi = "← छोड़ें", es = "← Salir", fr = "← Quitter", ar = "→ خروج", de = "← Verlassen", pt = "← Sair", ru = "← Выйти", ja = "← 退出", th = "← ออก", vi = "← Rời", id = "← Keluar"), color = Ui.text)
                 }
-                Spacer(Modifier.weight(1f))
+                // 🔁 AI와 두는 동안에도 사람 상대를 찾는 중 (잡히면 바로 넘어감)
+                val bgUntil = vm.lobby.collectAsState().value.bgMatchUntil
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    if (bgUntil != null && g.aiLevel != null) BackgroundMatchChip(bgUntil, onCancel = vm::stopBackgroundMatch, compact = true)
+                }
                 // 👋 이모지 (사람끼리 온라인 대전만)
                 // 🎓 튜토리얼에서도 보여서 직접 눌러 볼 수 있음 (첫 단계는 👋 안녕을 반짝여 안내)
                 if ((g.canEmote || g.tutorial != null) && !g.finished) {
@@ -3853,12 +3912,12 @@ private fun VsIntro(g: GameUi, onClose: () -> Unit) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(20.dp)) {
             Text(
                 if (g.fallbackAi) {
-                    tr("상대를 찾지 못해 🤖 AI(어려움)와 대결해요", "No opponent found, so you'll face 🤖 AI (Hard)",
-                        zh = "没有找到对手，将与 🤖 AI（困难）对战", hi = "विरोधी नहीं मिला, इसलिए 🤖 AI (कठिन) से मुकाबला",
-                        es = "No hubo rival, así que juegas contra 🤖 IA (Difícil)", fr = "Aucun adversaire trouvé : tu affrontes 🤖 l’IA (Difficile)",
-                        ar = "لم يُعثر على خصم، لذا ستواجه 🤖 الذكاء الاصطناعي (صعب)", de = "Kein Gegner gefunden, du spielst gegen 🤖 KI (Schwer)",
-                        pt = "Nenhum rival encontrado, você vai enfrentar 🤖 IA (Difícil)", ru = "Соперник не найден — играете с 🤖 ИИ (Сложно)",
-                        ja = "相手が見つからなかったので 🤖 AI（むずかしい）と対戦します", th = "ไม่เจอคู่แข่ง จะได้เจอ 🤖 AI (ยาก)", vi = "Không tìm thấy đối thủ nên bạn sẽ đấu 🤖 AI (Khó)", id = "Lawan tak ditemukan, jadi kamu lawan 🤖 AI (Sulit)")
+                    tr("상대를 찾지 못해 🤖 AI(보통)와 대결해요", "No opponent found, so you'll face 🤖 AI (Normal)",
+                        zh = "没有找到对手，将与 🤖 AI（普通）对战", hi = "विरोधी नहीं मिला, इसलिए 🤖 AI (सामान्य) से मुकाबला",
+                        es = "No hubo rival, así que juegas contra 🤖 IA (Normal)", fr = "Aucun adversaire trouvé : tu affrontes 🤖 l’IA (Normal)",
+                        ar = "لم يُعثر على خصم، لذا ستواجه 🤖 الذكاء الاصطناعي (عادي)", de = "Kein Gegner gefunden, du spielst gegen 🤖 KI (Normal)",
+                        pt = "Nenhum rival encontrado, você vai enfrentar 🤖 IA (Normal)", ru = "Соперник не найден — играете с 🤖 ИИ (Нормально)",
+                        ja = "相手が見つからなかったので 🤖 AI（ふつう）と対戦します", th = "ไม่เจอคู่แข่ง จะได้เจอ 🤖 AI (ปกติ)", vi = "Không tìm thấy đối thủ nên bạn sẽ đấu 🤖 AI (Thường)", id = "Lawan tak ditemukan, jadi kamu lawan 🤖 AI (Normal)")
                 } else if (g.friend) {
                     tr("👫 친구와 대전!", "👫 Friend battle!", zh = "👫 好友对战！", es = "👫 ¡Duelo entre amigos!", fr = "👫 Duel entre amis !", de = "👫 Freundesduell!", pt = "👫 Duelo entre amigos!", ru = "👫 Бой с другом!", ja = "👫 友だちと対戦！", th = "👫 แข่งกับเพื่อน!", vi = "👫 Đấu bạn bè!", id = "👫 Tanding teman!")
                 } else {
@@ -3868,6 +3927,22 @@ private fun VsIntro(g: GameUi, onClose: () -> Unit) {
                 },
                 fontSize = 22.sp, fontWeight = FontWeight.Black, color = Color.White, textAlign = TextAlign.Center,
             )
+            if (g.fallbackAi) {
+                Spacer(Modifier.height(8.dp))
+                Text(tr("😌 이 판은 져도 감점 없어요", "😌 No points lost even if you lose this one", zh = "😌 这局输了也不扣分", hi = "😌 यह गेम हारने पर भी अंक नहीं कटेंगे", es = "😌 Si pierdes esta, no pierdes puntos", fr = "😌 Même en cas de défaite, tu ne perds pas de points", ar = "😌 لن تخسر نقاطًا حتى لو خسرت هذه المباراة", de = "😌 Auch bei einer Niederlage verlierst du keine Punkte", pt = "😌 Mesmo perdendo esta, você não perde pontos", ru = "😌 Даже при поражении очки не снимут", ja = "😌 この対戦は負けても減点なし", th = "😌 แพ้ตานี้ก็ไม่เสียแต้ม", vi = "😌 Thua trận này cũng không bị trừ điểm", id = "😌 Kalah di laga ini pun poin tidak berkurang"), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Ui.gold, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    tr("🔁 그동안에도 사람 상대를 찾아요. 찾으면 이 판은 점수 없이 끝나고 바로 넘어가요",
+                        "🔁 Still searching meanwhile. If someone shows up, this game ends with no score change and you jump in",
+                        zh = "🔁 期间仍在寻找真人。找到后本局不计分结束并立即切换", hi = "🔁 इस बीच भी खोज जारी है। कोई मिला तो यह गेम बिना अंकों के खत्म होकर सीधे वहाँ चले जाएँगे",
+                        es = "🔁 Seguimos buscando. Si aparece alguien, esta partida termina sin puntos y entras", fr = "🔁 On continue de chercher. Si quelqu’un arrive, cette partie s’arrête sans points et tu le rejoins",
+                        ar = "🔁 نواصل البحث. إذا ظهر أحد تنتهي هذه المباراة بلا نقاط وتنتقل إليه", de = "🔁 Wir suchen weiter. Kommt jemand, endet diese Partie ohne Punkte und du wechselst",
+                        pt = "🔁 Seguimos procurando. Se alguém aparecer, esta partida termina sem pontos e você entra", ru = "🔁 Поиск продолжается. Если кто-то найдётся, эта игра закончится без очков и вы перейдёте к нему",
+                        ja = "🔁 その間も人をさがします。見つかったらこの対戦は点数なしで終わり、すぐ移ります", th = "🔁 ระหว่างนี้ยังหาคนอยู่ ถ้าเจอ เกมนี้จะจบแบบไม่นับแต้มแล้วย้ายไปทันที",
+                        vi = "🔁 Vẫn đang tìm. Nếu có người, trận này kết thúc không tính điểm và bạn vào ngay", id = "🔁 Tetap mencari. Jika ada orang, laga ini selesai tanpa poin dan kamu langsung pindah"),
+                    fontSize = 13.sp, color = Color.White.copy(alpha = 0.8f), textAlign = TextAlign.Center,
+                )
+            }
             Spacer(Modifier.height(20.dp))
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
                 VsCard(g.mySide, g.mySkin, g.myName, g.myCountry, g.myScore, isAi = false, Modifier.weight(1f), land = g.myLand)

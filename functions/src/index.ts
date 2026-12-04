@@ -11,7 +11,7 @@ import { logger } from "firebase-functions";
 import { googleKeyLookup, verifySsv } from "./ssv";
 import { appAccountToken, verifyAppleJws } from "./apple";
 import { normalizeCode, randomCode } from "./referral";
-import { MATCH_TRIES, NEAR_LIMIT, OLDEST_LIMIT, rankOpponents } from "./matching";
+import { MATCH_TRIES, NEAR_LIMIT, OLDEST_LIMIT, canSwitchFromAi, isMatchFallback, rankOpponents } from "./matching";
 import { GoogleAuth } from "google-auth-library";
 import { createHash } from "node:crypto";
 import { AiLevel, chooseMove, isAiLevel } from "./ai";
@@ -131,6 +131,8 @@ interface Game {
   status: "playing" | "finished";
   /** AI 대전이면 난이도 */
   vsAi?: AiLevel;
+  /** 🎲 랜덤 매칭에서 상대가 없어 넘어온 AI 대전 (져도 감점 없음) */
+  fromMatch?: boolean;
   /** 친구 대전 (초대 링크) */
   vsFriend?: boolean;
   /** 친구 대전에서 점수가 걸린 판인지 (같은 친구와 하루 5판까지) */
@@ -272,7 +274,8 @@ function finishGame(
     const pts = AI_POINTS[game.vsAi];
     const bonus = win === human ? rankBonus(pts.win, score(humanSnap)) : 0;
     const boosted = (human === "CAT" ? game.catBoost : game.hamBoost) === true;
-    const delta = win === human ? winPoints(pts.win, bonus, boosted) : -Math.min(-pts.lose, score(humanSnap));
+    // 🎲 랜덤 매칭에서 넘어온 AI 대전은 져도 감점 없음 (내가 고른 AI 대전이 아니니까)
+    const delta = win === human ? winPoints(pts.win, bonus, boosted) : game.fromMatch ? 0 : -Math.min(-pts.lose, score(humanSnap));
     // 🐰 연승 토끼: AI 대전도 연승(리본)과 연승 보상에 들어감 (하루 최대가 있어서 괜찮음)
     const humanWon = win === human;
     const rabbit = humanWon ? rabbitWin(humanSnap, human === "CAT" ? game.catSkin : game.hamSkin) : { user: {}, coins: 0, streak: 0 };
@@ -819,13 +822,26 @@ async function aiTurn(gameId: string) {
 
 /**
  * AI 대전 시작 (점수가 걸린 대전). 판과 AI의 수는 모두 서버가 처리합니다.
- * 점수: 쉬움 +1/0, 보통 +5/-3, 어려움 +10/-5.
+ * 점수: 쉬움 +1/0, 보통 +5/-1, 어려움 +10/-2. 랜덤 매칭에서 상대가 없어 넘어온 판(fromMatch)은 져도 0.
  */
 export const startAiGame = onCall(async (req) => {
   const uid = requireUser(req);
   const level = (req.data as { level?: unknown } | null)?.level;
   const country = cleanCountry((req.data as { country?: unknown } | null)?.country);
   if (!isAiLevel(level)) throw err("invalid-argument", "난이도를 골라 주세요", "Please choose a difficulty");
+  // 🎲 랜덤 매칭에서 넘어왔다고 하면 대기열에 실제로 있는지 서버가 확인 (leaveQueue면 확인 뒤 대기열에서 뺌)
+  const askedFallback = (req.data as { fromMatch?: unknown } | null)?.fromMatch === true;
+  const leave = (req.data as { leaveQueue?: unknown } | null)?.leaveQueue === true;
+  let fromMatch = false;
+  if (askedFallback) {
+    const qRef = db.collection("queue").doc(uid);
+    fromMatch = await db.runTransaction(async (tx) => {
+      const q = await tx.get(qRef);
+      const ok = isMatchFallback(q.exists ? { status: q.get("status"), heartbeat: q.get("heartbeat") } : null, Date.now(), QUEUE_STALE_MS);
+      if (ok && leave) tx.delete(qRef);
+      return ok;
+    });
+  }
   // ×3 부스터는 랜덤 매칭 전용이라 AI 대전에서는 쓰지 않음
   const me = await db.collection("users").doc(uid).get();
   if (!me.exists) throw err("failed-precondition", "프로필이 없어요", "Profile not found");
@@ -841,6 +857,7 @@ export const startAiGame = onCall(async (req) => {
   const aiSkin = lookSkin(eq, me.get("skins"), (me.get("score") as number | undefined) ?? START_SCORE) ?? (eq && ((me.get(`animals.${eq}`) as number | undefined) ?? 0) > 0 ? eq : null);
   await gameRef.set({
     vsAi: level,
+    fromMatch,
     catCountry: humanIsCat ? country : null,
     hamCountry: humanIsCat ? null : country,
     catLand: humanIsCat && me.get("land") === true,
@@ -898,6 +915,20 @@ export const forfeit = onCall(async (req) => {
     if (someoneMissing(game)) {
       abortFriendGame(tx, ref, game);
       return;
+    }
+    // 🔁 매칭을 기다리며 하던 AI 대전인데 그사이 사람 상대가 잡혔으면: 기권이 아니라 점수 없이 끝냄
+    if (game.vsAi) {
+      const queue = await tx.get(db.collection("queue").doc(uid));
+      const matchedId = queue.exists ? queue.get("gameId") : null;
+      const matched = typeof matchedId === "string" ? await tx.get(db.collection("games").doc(matchedId)) : null;
+      if (canSwitchFromAi(
+        { id: gameId, vsAi: game.vsAi, status: game.status, createdAt: game.createdAt },
+        queue.exists ? { status: queue.get("status"), gameId: matchedId } : null,
+        matched?.exists ? { id: matched.id, status: matched.get("status"), createdAt: matched.get("createdAt"), vsAi: matched.get("vsAi") } : null,
+      )) {
+        tx.update(ref, { status: "finished", winner: null, reason: "switch", catDelta: 0, hamDelta: 0 });
+        return;
+      }
     }
     const players = await readPlayers(tx, game);
     finishGame(tx, ref, game, opponent(side), "forfeit", players);

@@ -215,7 +215,11 @@ final class OnlineService: ObservableObject {
     static let matchTimeout: TimeInterval = 10
     /// 랜덤 매칭 중 서버 호출 간격 ("아직 기다리는 중" 신호 + 상대 찾기).
     /// 잡히는 건 대기열 문서 실시간 구독으로 바로 알기 때문에 길어도 됨 (서버의 QUEUE_STALE_MS 15초보다 충분히 짧게)
-    private static let matchPollInterval: TimeInterval = 3
+    static let matchPollInterval: TimeInterval = 3
+    /// 🔁 AI 대전으로 넘어간 뒤에도 사람 상대를 찾는 시간 (매칭 버튼을 누른 때부터)
+    static let matchBackground: TimeInterval = 10 * 60
+    /// 그동안 서버에 "아직 기다려요"를 보내는 간격 (서버는 15초 소식이 없으면 대기열에서 뺌)
+    static let matchBackgroundPoll: TimeInterval = 5
     /// 매칭 중 다른 사람이 나를 잡으면 대기열 문서 구독이 여기에 gameId를 넣음
     private var matchedGameId: String?
 
@@ -977,12 +981,14 @@ final class OnlineService: ObservableObject {
         }
     }
 
-    /// 랜덤 매칭. 10초 안에 사람이 없으면 nil (→ AI 어려움으로)
+    /// 랜덤 매칭. 10초 안에 사람이 없으면 nil (→ AI 보통으로)
     /// 서버에 "기다리는 중"을 알리고(그때 상대도 찾아봄), 사이사이에는 내 대기열 문서(queue/{uid})를 실시간으로 봄.
     /// 다른 사람이 나를 잡으면 문서가 "matched"로 바뀌므로 다음 호출을 기다리지 않고 바로 들어감
-    func findMatch() async throws -> String? {
+    /// timeout 안에 없으면 nil. leaveOnTimeout이 false면 대기열에 남겨 둠 (→ AI 대전 중에도 poll 간격으로 계속 찾음)
+    func findMatch(timeout: TimeInterval = OnlineService.matchTimeout, poll: TimeInterval = OnlineService.matchPollInterval,
+                   leaveOnTimeout: Bool = true) async throws -> String? {
         let data: [String: Any] = ["country": Self.deviceCountry]
-        let deadline = Date().addingTimeInterval(Self.matchTimeout)
+        let deadline = Date().addingTimeInterval(max(0, timeout))
         matchedGameId = nil
         var reg: ListenerRegistration?
         defer { reg?.remove() }
@@ -998,14 +1004,14 @@ final class OnlineService: ObservableObject {
                         Task { @MainActor in self?.matchedGameId = id }
                     }
                 }
-                let until = min(Date().addingTimeInterval(Self.matchPollInterval), deadline)
+                let until = min(Date().addingTimeInterval(poll), deadline)
                 while Date() < until {
                     if let id = matchedGameId { return id }
                     try await Task.sleep(nanoseconds: 200_000_000)
                 }
             }
             if let id = try await call("matchmake", data)["gameId"] as? String { return id }
-            _ = try? await call("leaveQueue")
+            if leaveOnTimeout { _ = try? await call("leaveQueue") }
             return nil
         } catch is CancellationError {
             _ = try? await call("leaveQueue")
@@ -1013,8 +1019,16 @@ final class OnlineService: ObservableObject {
         }
     }
 
-    func startAiGame(_ level: AiLevel) async throws -> String {
-        let r = try await call("startAiGame", ["level": level.rawValue, "country": Self.deviceCountry])
+    /// 랜덤 매칭 대기열에서 빠지기
+    func leaveQueue() async {
+        _ = try? await call("leaveQueue")
+    }
+
+    /// fromMatch: 🎲 랜덤 매칭에서 상대가 없어 넘어온 판 (서버가 대기열을 확인하면 져도 감점 없음)
+    /// leaveQueue: 그 확인 뒤 대기열에서 빠짐 (뒤에서 계속 찾지 않을 때)
+    func startAiGame(_ level: AiLevel, fromMatch: Bool = false, leaveQueue: Bool = false) async throws -> String {
+        let r = try await call("startAiGame", ["level": level.rawValue, "country": Self.deviceCountry,
+                                               "fromMatch": fromMatch, "leaveQueue": leaveQueue])
         guard let id = r["gameId"] as? String else { throw ServerError(message: t("AI 대전을 시작하지 못했어요")) }
         return id
     }

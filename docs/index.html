@@ -241,9 +241,9 @@
     else { a.classList.add('soon'); a.lastChild.textContent = 'App Store · 곧 출시'; a.removeAttribute('href'); }
   });
   // 원스토어 상품 ID (원스토어 개발자센터 → 앱 → 상품 ID, 예: 0000123456). 비어 있으면 버튼이 '곧 출시'로 흐리게 보임
-  const ONESTORE_PID = '';
+  const ONESTORE_PID = '0001014175';
   document.querySelectorAll('.btn.onestore').forEach(a => {
-    if (ONESTORE_PID) a.href = 'https://onesto.re/' + ONESTORE_PID;
+    if (ONESTORE_PID) a.href = 'https://m.onestore.co.kr/v2/ko-kr/app/' + ONESTORE_PID;
     else { a.classList.add('soon'); a.lastChild.textContent = '원스토어 · 곧 출시'; a.removeAttribute('href'); }
   });
   // 비눗방울

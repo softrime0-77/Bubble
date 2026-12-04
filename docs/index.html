@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bubble 냥햄대전 · 냥냥 vs 햄햄 방울 대전</title>
-<meta name="description" content="고양이 왕국에서 독립을 선언한 햄스터들! 손가락 하나로 즐기는 1:1 두뇌 방울 배틀. 랜덤 매칭·친구 대전·AI 대전, 주간 랭킹에 도전하세요.">
+<meta name="description" content="어릴 때 하던 젓가락 게임·손가락 게임을 1:1 온라인 대전으로! 고양이 왕국에서 독립을 선언한 햄스터들의 두뇌 방울 배틀. 랜덤 매칭·친구 대전·AI 대전, 주간 랭킹에 도전하세요.">
 <meta property="og:title" content="Bubble 냥햄대전 · 냥냥 vs 햄햄 방울 대전">
 <meta property="og:description" content="손가락 하나로 즐기는 1:1 두뇌 방울 배틀!">
 <meta property="og:image" content="https://softrime0-77.github.io/Bubble/store/feature_1024x500_ko.png">
@@ -14,7 +14,7 @@
 <style>
   :root { --pink:#FF7EB3; --pinkDark:#E0518F; --violet:#7C6CF2; --text:#4A3B5C; --gold:#FFC94D; }
   * { box-sizing:border-box; }
-  body { margin:0; font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",Roboto,sans-serif; color:var(--text);
+  body { word-break:keep-all; margin:0; font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",Roboto,sans-serif; color:var(--text);
          background:linear-gradient(#FFE3F1,#DCD6FF) fixed; text-align:center; overflow-x:hidden; }
   main { max-width:960px; margin:0 auto; padding:0 16px 120px; }
   section { margin:56px 0; }
@@ -109,6 +109,17 @@
                        background:var(--violet); color:#fff; font-weight:900; display:grid; place-items:center; }
   .steps small { opacity:.7; }
 
+  /* 젓가락 · 손가락 게임 */
+  .finger { display:grid; gap:18px; align-items:start; text-align:left; }
+  @media (min-width:760px) { .finger { grid-template-columns:1fr 1fr; } }
+  .finger .box { background:#fff; border-radius:22px; padding:16px 18px; box-shadow:0 6px 18px #7C6CF21f; font-size:15px; line-height:1.6; }
+  .finger .box h3 { margin:0 0 8px; font-size:18px; font-weight:900; }
+  .finger .box ul { margin:0; padding-left:20px; }
+  .finger .box li { margin:4px 0; }
+  .finger .map { display:grid; grid-template-columns:1fr auto 1fr; gap:6px 10px; align-items:center; font-weight:700; }
+  .finger .map span:nth-child(3n+2) { color:var(--violet); font-weight:900; }
+  .finger .ex { margin-top:10px; background:#FFF3F8; border-radius:14px; padding:10px 12px; font-size:14px; }
+
   footer { font-size:13px; opacity:.7; margin-top:40px; line-height:1.8; }
   footer a { color:inherit; }
 
@@ -133,8 +144,36 @@
       <a class="btn onestore" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#fff"/><path d="M12.6 7.2h-1.8l-2 1.4v1.9l1.9-1.3V17h1.9z" fill="#F2383D"/></svg>원스토어</a>
     </div>
     <p class="free">무료 · Android · iPhone · 로그인 한 번이면 끝</p>
-    <div class="chips"><span class="chip">🎲 랜덤 매칭</span><span class="chip">👫 친구 대전</span><span class="chip">🤖 AI 대전</span><span class="chip">🏆 주간 랭킹</span><span class="chip">🐹 햄스터 친구 15종+</span><span class="chip">🚩 독립 엔딩</span></div>
+    <div class="chips"><span class="chip">🖐️ 젓가락 · 손가락 게임</span><span class="chip">🎲 랜덤 매칭</span><span class="chip">👫 친구 대전</span><span class="chip">🤖 AI 대전</span><span class="chip">🏆 주간 랭킹</span><span class="chip">🐹 햄스터 친구 15종+</span><span class="chip">🚩 독립 엔딩</span></div>
   </header>
+
+  <section class="reveal">
+    <h2>🖐️ 어릴 때 하던 그 젓가락 게임!</h2>
+    <p class="lead">쉬는 시간에 친구랑 손가락을 내밀며 하던 <b>젓가락 게임 · 손가락 게임</b> 기억나세요?<br>규칙은 그대로, 손가락 대신 귀여운 햄스터 방울로 전 세계 친구와 1:1 온라인 대결해요.</p>
+    <div class="finger">
+      <div class="box">
+        <h3>✋ 손가락 게임 → 🫧 방울 게임</h3>
+        <div class="map">
+          <span>✋ 양손</span><span>→</span><span>🫧 방울 2개</span>
+          <span>☝️ 손가락 수</span><span>→</span><span>🐹 방울 속 햄스터 수</span>
+          <span>👉 손으로 치기</span><span>→</span><span>⚔️ 공격 · 💪 강화</span>
+          <span>🖐️ 5개면 손 아웃</span><span>→</span><span>💥 5마리면 펑!</span>
+          <span>🤲 나누기</span><span>→</span><span>✂️ 분할</span>
+        </div>
+      </div>
+      <div class="box">
+        <h3>🎮 이렇게 놀아요</h3>
+        <ul>
+          <li>양쪽 모두 방울 2개에 1마리씩 들고 시작해요</li>
+          <li>내 차례엔 내 방울 하나를 골라 그 마리 수만큼 <b>상대 방울에 더하거나(⚔️ 공격)</b> <b>내 다른 방울에 더해요(💪 강화)</b></li>
+          <li>5마리 이상이 되면 💥 펑! 방울이 터져요</li>
+          <li>✂️ 분할로 터진 방울을 되살릴 수 있어요 (예: 4·0 → 2·2, 한 판 3번)</li>
+          <li>상대 방울 2개를 모두 터뜨리면 승리!</li>
+        </ul>
+        <div class="ex">💡 예) 내 방울 <b>3</b>로 상대 방울 <b>2</b>를 치면 2+3=5 → 💥 펑!</div>
+      </div>
+    </div>
+  </section>
 
   <section class="reveal">
     <h2>📜 햄스터 독립 대작전</h2>

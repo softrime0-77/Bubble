@@ -4,6 +4,7 @@ name: Deploy server
 # Actions 탭 → "Deploy server" → Run workflow 버튼 한 번 (휴대폰 GitHub 앱에서도 됨).
 # 필요한 저장소 Secret:
 #   FIREBASE_SERVICE_ACCOUNT  배포용 서비스 계정 키(JSON) 내용 전체 (README "서버 배포 버튼" 참고)
+#   ONESTORE_CLIENT_SECRET    원스토어 결제 확인용 (원스토어 개발자센터 > 라이선스 관리의 Client secret). 없으면 원스토어 결제 확인만 안 됨
 
 on:
   workflow_dispatch:
@@ -40,6 +41,17 @@ jobs:
       - uses: google-github-actions/auth@v2
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      # 원스토어 Client secret을 배포할 때만 함수 설정(.env)으로 넣음 (저장소에는 없음)
+      - name: ONE store secret
+        env:
+          ONESTORE_CLIENT_SECRET: ${{ secrets.ONESTORE_CLIENT_SECRET }}
+        run: |
+          if [ -n "$ONESTORE_CLIENT_SECRET" ]; then
+            printf 'ONESTORE_CLIENT_SECRET=%s\n' "$ONESTORE_CLIENT_SECRET" > functions/.env.bubble-422ef
+          else
+            echo "::warning::저장소 Secret ONESTORE_CLIENT_SECRET이 없어서 원스토어 결제 확인이 동작하지 않아요"
+          fi
 
       - name: Deploy functions + Firestore rules
         run: npx --yes firebase-tools@13 deploy --only functions,firestore:rules --project bubble-422ef --non-interactive --force

@@ -5,8 +5,8 @@ import { ONESTORE_HOST, oneStorePaid, oneStorePurchaseUrl, oneStoreTokenBody, on
 test("onestore API urls", () => {
   assert.equal(oneStoreTokenUrl(ONESTORE_HOST), "https://iap-apis.onestore.net/v7/oauth/token");
   assert.equal(
-    oneStorePurchaseUrl(ONESTORE_HOST, "0001013383", "points_1000", "SANDBOXT000120004476"),
-    "https://iap-apis.onestore.net/v7/apps/0001013383/purchases/inapp/products/points_1000/SANDBOXT000120004476",
+    oneStorePurchaseUrl(ONESTORE_HOST, "0001014175", "points_1000", "SANDBOXT000120004476"),
+    "https://iap-apis.onestore.net/v7/apps/0001014175/purchases/inapp/products/points_1000/SANDBOXT000120004476",
   );
   const body = new URLSearchParams(oneStoreTokenBody("id", "a+b/c="));
   assert.equal(body.get("grant_type"), "client_credentials");

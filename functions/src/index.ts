@@ -11,7 +11,7 @@ import { logger } from "firebase-functions";
 import { googleKeyLookup, verifySsv } from "./ssv";
 import { appAccountToken, verifyAppleJws } from "./apple";
 import { ONESTORE_HOST, ONESTORE_MARKET, ONESTORE_SANDBOX_HOST, OneStorePurchase, oneStorePaid, oneStorePurchaseUrl, oneStoreTokenBody, oneStoreTokenUrl, validOneStoreToken } from "./onestore";
-import { defineBoolean, defineSecret, defineString } from "firebase-functions/params";
+import { defineBoolean, defineString } from "firebase-functions/params";
 import { normalizeCode, randomCode } from "./referral";
 import { MATCH_TRIES, NEAR_LIMIT, OLDEST_LIMIT, canSwitchFromAi, isMatchFallback, rankOpponents } from "./matching";
 import { GoogleAuth } from "google-auth-library";
@@ -1377,9 +1377,13 @@ export const verifyApplePurchase = onCall(async (req) => {
 // ======================= 원스토어 결제 =======================
 
 /** 원스토어 개발자센터 > 앱 > 라이선스 관리의 Client ID (앱을 새로 등록하면 바뀜) */
-const ONESTORE_CLIENT_ID = defineString("ONESTORE_CLIENT_ID", { default: "0001013383" });
-/** 같은 화면의 Client Secret. 저장소에 넣지 않고 `firebase functions:secrets:set ONESTORE_CLIENT_SECRET` 로 넣음 */
-const ONESTORE_CLIENT_SECRET = defineSecret("ONESTORE_CLIENT_SECRET");
+const ONESTORE_CLIENT_ID = defineString("ONESTORE_CLIENT_ID", { default: "0001014175" });
+/**
+ * 같은 화면의 Client Secret. 저장소에는 넣지 않음:
+ * GitHub 저장소 Secret ONESTORE_CLIENT_SECRET → "Deploy server"가 배포할 때 functions/.env.bubble-422ef 로 넣음.
+ * 비어 있으면 서버는 그대로 배포되고, 원스토어 결제 확인만 실패함 (지급 안 함)
+ */
+const ONESTORE_CLIENT_SECRET = defineString("ONESTORE_CLIENT_SECRET", { default: "" });
 /**
  * true면 상용 서버에서 못 찾은 영수증을 개발(샌드박스) 서버에서도 확인 (원스토어 "결제 테스트"용).
  * 테스트 결제는 돈이 안 나가므로 출시 뒤에는 false로 (functions/.env 의 ONESTORE_SANDBOX)
@@ -1422,7 +1426,7 @@ async function oneStoreLookup(host: string, productId: string, token: string): P
  * 원스토어 서버 API(V7)로 결제 완료인지 확인하고, purchases/onestore_{token} 기록으로 같은 영수증을 두 번 쓰지 못하게 함.
  * 소모(consume)·확인(acknowledge)은 지급 뒤 앱이 원스토어 SDK로 함.
  */
-export const verifyOneStorePurchase = onCall({ secrets: [ONESTORE_CLIENT_SECRET] }, async (req) => {
+export const verifyOneStorePurchase = onCall(async (req) => {
   const uid = requireUser(req);
   const data = (req.data ?? {}) as { productId?: unknown; token?: unknown };
   const productId = typeof data.productId === "string" ? data.productId : "";
@@ -1439,6 +1443,10 @@ export const verifyOneStorePurchase = onCall({ secrets: [ONESTORE_CLIENT_SECRET]
     return { granted: 0, already: true };
   }
 
+  if (!ONESTORE_CLIENT_SECRET.value()) {
+    logger.error("ONESTORE_CLIENT_SECRET is not set");
+    throw err("failed-precondition", "결제를 확인하지 못했어요. 잠시 후 다시 시도해 주세요", "Couldn't verify the purchase. Please try again shortly");
+  }
   let info: OneStorePurchase | null = null;
   let environment = "production";
   try {

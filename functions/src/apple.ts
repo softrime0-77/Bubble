@@ -35,12 +35,12 @@ function fingerprint(c: X509Certificate): string {
 }
 
 /**
- * StoreKit 2 거래 JWS를 확인하고 내용을 돌려줍니다. 서명이 틀리면 null.
+ * Apple이 서명한 JWS(거래 정보·서버 알림 모두)를 확인하고 내용(JSON)을 돌려줍니다. 서명이 틀리면 null.
  * rootSha256은 테스트에서만 바꿉니다.
  */
-export function verifyAppleJws(jws: string, rootSha256: string = APPLE_ROOT_G3_SHA256): AppleTransaction | null {
+export function verifyAppleSigned(jws: string, rootSha256: string = APPLE_ROOT_G3_SHA256, maxLength = 20_000): Record<string, unknown> | null {
   const parts = typeof jws === "string" ? jws.split(".") : [];
-  if (parts.length !== 3 || jws.length > 20_000) return null;
+  if (parts.length !== 3 || jws.length > maxLength) return null;
   try {
     const header = JSON.parse(b64url(parts[0]).toString("utf8")) as { alg?: string; x5c?: string[] };
     if (header.alg !== "ES256" || !Array.isArray(header.x5c) || header.x5c.length !== 3) return null;
@@ -52,7 +52,7 @@ export function verifyAppleJws(jws: string, rootSha256: string = APPLE_ROOT_G3_S
     if (!leaf.checkIssued(intermediate) || !leaf.verify(intermediate.publicKey)) return null;
     if (!intermediate.raw.includes(OID_INTERMEDIATE) || !leaf.raw.includes(OID_LEAF)) return null;
 
-    // 거래 정보 서명
+    // 내용 서명
     const ok = verifySignature(
       "sha256",
       Buffer.from(`${parts[0]}.${parts[1]}`),
@@ -61,10 +61,11 @@ export function verifyAppleJws(jws: string, rootSha256: string = APPLE_ROOT_G3_S
     );
     if (!ok) return null;
 
-    const payload = JSON.parse(b64url(parts[1]).toString("utf8")) as AppleTransaction;
-    if (typeof payload.transactionId !== "string" || typeof payload.productId !== "string") return null;
+    const payload = JSON.parse(b64url(parts[1]).toString("utf8")) as Record<string, unknown>;
+    if (!payload || typeof payload !== "object") return null;
     // 서명 시각에 인증서가 유효했는지
-    const at = new Date(payload.signedDate ?? Date.now());
+    const signed = typeof payload.signedDate === "number" ? payload.signedDate : Date.now();
+    const at = new Date(signed);
     for (const c of [leaf, intermediate]) {
       if (at < new Date(c.validFrom) || at > new Date(c.validTo)) return null;
     }
@@ -72,6 +73,31 @@ export function verifyAppleJws(jws: string, rootSha256: string = APPLE_ROOT_G3_S
   } catch {
     return null;
   }
+}
+
+/**
+ * StoreKit 2 거래 JWS를 확인하고 내용을 돌려줍니다. 서명이 틀리면 null.
+ * rootSha256은 테스트에서만 바꿉니다.
+ */
+export function verifyAppleJws(jws: string, rootSha256: string = APPLE_ROOT_G3_SHA256): AppleTransaction | null {
+  const payload = verifyAppleSigned(jws, rootSha256);
+  if (!payload || typeof payload.transactionId !== "string" || typeof payload.productId !== "string") return null;
+  return payload as unknown as AppleTransaction;
+}
+
+/** App Store Server Notifications V2 내용 중 쓰는 부분 */
+export interface AppleNotification {
+  notificationType?: string;
+  subtype?: string;
+  notificationUUID?: string;
+  data?: { bundleId?: string; environment?: string; signedTransactionInfo?: string };
+}
+
+/** App Store 서버 알림(signedPayload)을 확인. 서명이 틀리면 null */
+export function verifyAppleNotification(signedPayload: string, rootSha256: string = APPLE_ROOT_G3_SHA256): AppleNotification | null {
+  const payload = verifyAppleSigned(signedPayload, rootSha256, 60_000);
+  if (!payload || typeof payload.notificationType !== "string") return null;
+  return payload as AppleNotification;
 }
 
 /**

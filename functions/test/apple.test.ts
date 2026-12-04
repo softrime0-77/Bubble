@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createHash, sign } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { appAccountToken, verifyAppleJws } from "../src/apple";
+import { appAccountToken, verifyAppleJws, verifyAppleNotification } from "../src/apple";
 
 // 테스트용 가짜 인증서 체인 (Apple 체인과 같은 모양, Apple OID 포함). test/apple-fixture.json
 const fx = JSON.parse(readFileSync(join(__dirname, "../../test/apple-fixture.json"), "utf8")) as {
@@ -53,4 +53,24 @@ test("app account token is a stable UUID per uid", () => {
   assert.match(a, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
   assert.equal(a, appAccountToken("user-1"));
   assert.notEqual(a, appAccountToken("user-2"));
+});
+
+test("app store server notification (REFUND) is verified and its transaction can be read", () => {
+  const signedTransactionInfo = makeJws({ ...tx, revocationDate: Date.now() });
+  const n = verifyAppleNotification(makeJws({
+    notificationType: "REFUND", notificationUUID: "u-1", signedDate: Date.now(),
+    data: { bundleId: "com.bubble.game", environment: "Sandbox", signedTransactionInfo },
+  }), rootSha);
+  assert.equal(n?.notificationType, "REFUND");
+  const t = verifyAppleJws(n!.data!.signedTransactionInfo!, rootSha);
+  assert.equal(t?.transactionId, "2000000123");
+  assert.ok(t?.revocationDate);
+});
+
+test("notification without type or with a bad signature is rejected", () => {
+  assert.equal(verifyAppleNotification(makeJws({ data: {} }), rootSha), null);
+  const [h, , sg] = makeJws({ notificationType: "TEST" }).split(".");
+  assert.equal(verifyAppleNotification(`${h}.${enc({ notificationType: "REFUND" })}.${sg}`, rootSha), null);
+  // 거래 JWS 검사는 거래 모양이 아니면 거절
+  assert.equal(verifyAppleJws(makeJws({ notificationType: "REFUND" }), rootSha), null);
 });

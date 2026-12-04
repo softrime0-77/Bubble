@@ -232,6 +232,18 @@ Google Play 결제 → 서버(`verifyPurchase`)가 Google Play Developer API로,
    - 권한이 적용되기까지 최대 하루 걸릴 수 있습니다.
 6. 테스트: Play Console → 설정 → **라이선스 테스트**에 본인 구글 계정을 넣으면 실제 돈 없이 결제를 시험할 수 있습니다.
 
+### 💸 환불 반영
+
+환불·취소된 결제는 서버가 계정에서 되돌립니다. 광고 제거는 `noAds`를 끄고(다른 스토어에서 산 광고 제거가 남아 있으면 그대로), 포인트 상품은 지급한 포인트를 뺍니다(이미 써서 모자라면 가진 만큼만, 0 아래로는 안 내려감). 영수증 기록(`purchases`)에 `revokedAt`·`deducted`·`shortfall`이 남습니다.
+
+| 스토어 | 방법 | 할 일 |
+|---|---|---|
+| Google Play | `syncPlayRefunds`: 매일 04:17(한국) Voided Purchases API로 최근 30일 환불을 가져옴 | 위 5번의 **재무 데이터 보기** 권한 (이미 했으면 끝) |
+| App Store | `appStoreNotifications`: Apple이 환불 때 바로 알려 줌 (`REFUND`·`REVOKE` 되돌림, `REFUND_REVERSED` 다시 줌) | App Store Connect → 앱 → **앱 정보 → App Store 서버 알림**의 프로덕션·샌드박스 URL에 `https://asia-northeast3-bubble-422ef.cloudfunctions.net/appStoreNotifications` 입력, 버전 **2** |
+| 원스토어 | `syncOneStoreRefunds`: 매일 04:27(한국) 최근 60일 결제를 다시 조회해 취소(purchaseState 1)면 되돌림 | 없음 (`ONESTORE_CLIENT_SECRET`만 있으면 됨). 이 기능을 넣은 뒤의 결제부터 확인됨 |
+
+구매 복원(광고 제거)도 이제 스토어에 결제 상태를 다시 물어보고, 환불된 결제면 "환불된 결제예요"로 거절합니다.
+
 ## 정식 릴리스 빌드
 
 - 릴리스 빌드는 R8로 코드 축소·난독화와 리소스 축소를 합니다.

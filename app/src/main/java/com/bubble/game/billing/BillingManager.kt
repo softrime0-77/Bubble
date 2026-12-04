@@ -34,7 +34,7 @@ class BillingManager(
     private val scope: CoroutineScope,
     /** 서버에 영수증 확인을 요청하고, 지급에 성공하면 true */
     private val onPurchased: suspend (productId: String, token: String) -> Boolean,
-) {
+) : StoreBilling {
     companion object {
         /** Play Console에 만들 소모성 상품 ID → 지급 점수 (functions/src/index.ts의 PRODUCTS와 같게) */
         val PRODUCTS: Map<String, Int> = linkedMapOf(
@@ -52,7 +52,7 @@ class BillingManager(
 
     private val _prices = MutableStateFlow<Map<String, String>>(emptyMap())
     /** 상품 ID → 스토어에 표시된 가격 (예: ₩500). 비어 있으면 아직 구매할 수 없음 */
-    val prices: StateFlow<Map<String, String>> = _prices.asStateFlow()
+    override val prices: StateFlow<Map<String, String>> = _prices.asStateFlow()
 
     private var details: Map<String, ProductDetails> = emptyMap()
 
@@ -61,7 +61,7 @@ class BillingManager(
         .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
         .build()
 
-    fun start() {
+    override fun start() {
         if (client.isReady) return
         client.startConnection(object : BillingClientStateListener {
             override fun onBillingSetupFinished(result: BillingResult) {
@@ -95,7 +95,7 @@ class BillingManager(
     }
 
     /** 결제 창 띄우기. 상품을 못 불러왔으면 false. */
-    fun buy(activity: Activity, productId: String): Boolean {
+    override fun buy(activity: Activity, productId: String): Boolean {
         val d = details[productId] ?: return false
         val params = BillingFlowParams.newBuilder()
             .setProductDetailsParamsList(listOf(BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(d).build()))
@@ -109,7 +109,7 @@ class BillingManager(
     }
 
     /** 결제는 됐는데 아직 지급/소모되지 않은 것들을 다시 처리 */
-    suspend fun refreshPending() {
+    override suspend fun refreshPending() {
         if (!client.isReady) return
         val result = client.queryPurchasesAsync(
             QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP).build(),

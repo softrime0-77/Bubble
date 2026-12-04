@@ -11,7 +11,7 @@ import { logger } from "firebase-functions";
 import { googleKeyLookup, verifySsv } from "./ssv";
 import { appAccountToken, verifyAppleJws } from "./apple";
 import { normalizeCode, randomCode } from "./referral";
-import { MATCH_TRIES, NEAR_LIMIT, OLDEST_LIMIT, rankOpponents } from "./matching";
+import { MATCH_TRIES, NEAR_LIMIT, OLDEST_LIMIT, canSwitchFromAi, isMatchFallback, rankOpponents } from "./matching";
 import { GoogleAuth } from "google-auth-library";
 import { createHash } from "node:crypto";
 import { AiLevel, chooseMove, isAiLevel } from "./ai";
@@ -20,6 +20,7 @@ import { CHECKIN_COINS, CHECKIN_POTION_DAY, MISSIONS, completesAll, dailyMission
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { getMessaging } from "firebase-admin/messaging";
 import { cleanLang, pushMessage, pushPlan } from "./push";
+import { BANNED_DETAILS, cleanResolution, groupReports, placeholderName, ReportDoc } from "./moderation";
 import { dayKey, friendDeltas, isRated, notEntered, pairKey, roomJoinable, roomTtl, shouldAbort, someoneMissing, FRIEND_ROOM_TTL_MS } from "./friend";
 import { cleanDays, cleanPendingGifts, pendingTotal, giftTargets, GIFT_POINTS, canChallenge, CHALLENGE_TTL_MS, cleanMap, cleanRecent, incomingOverflow, isOnline, isUid, MAX_FRIENDS, ONLINE_WINDOW_MS, pushRecent, blockedEither, blockedOverflow, cleanReason } from "./social";
 import { applyMove, Board, decodeMove, encodeMove, isLegal, MAX_SPLITS, opponent, Side, winner } from "./game";
@@ -78,6 +79,21 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const REWARDED_AD_UNITS = ["6715010091", "9985608059"];
 
 /** 구글로 로그인한 사용자만 허용합니다. */
+/**
+ * 미리 깨우기: 하루 한 번 쓰는 보상 함수는 거의 늘 잠들어 있어서(콜드 스타트) 첫 호출이 몇 초 걸림.
+ * 앱이 로비에 들어올 때 { warm: true }로 한 번 불러 서버를 깨워 두면, 버튼을 누를 때 바로 응답함. 아무것도 바꾸지 않음
+ */
+function isWarmup(req: CallableRequest): boolean {
+  return (req.data as { warm?: unknown } | null)?.warm === true;
+}
+
+/** ⛔ 이용 정지된 계정이면 막음 (프로필 문서의 banned). 정지하면 로그인도 막히지만, 이미 받은 토큰은 최대 1시간 남아 있어서 여기서도 바로 막음 */
+function denyBanned(user: DocumentSnapshot) {
+  if (user.get("banned") === true) {
+    throw new HttpsError("permission-denied", "이용이 정지된 계정이에요", { ...BANNED_DETAILS, en: "This account has been suspended" });
+  }
+}
+
 function requireUser(req: CallableRequest): string {
   const uid = req.auth?.uid;
   if (!uid) throw err("unauthenticated", "로그인이 필요해요", "Please sign in");
@@ -115,6 +131,8 @@ interface Game {
   status: "playing" | "finished";
   /** AI 대전이면 난이도 */
   vsAi?: AiLevel;
+  /** 🎲 랜덤 매칭에서 상대가 없어 넘어온 AI 대전 (져도 감점 없음) */
+  fromMatch?: boolean;
   /** 친구 대전 (초대 링크) */
   vsFriend?: boolean;
   /** 친구 대전에서 점수가 걸린 판인지 (같은 친구와 하루 5판까지) */
@@ -256,7 +274,8 @@ function finishGame(
     const pts = AI_POINTS[game.vsAi];
     const bonus = win === human ? rankBonus(pts.win, score(humanSnap)) : 0;
     const boosted = (human === "CAT" ? game.catBoost : game.hamBoost) === true;
-    const delta = win === human ? winPoints(pts.win, bonus, boosted) : -Math.min(-pts.lose, score(humanSnap));
+    // 🎲 랜덤 매칭에서 넘어온 AI 대전은 져도 감점 없음 (내가 고른 AI 대전이 아니니까)
+    const delta = win === human ? winPoints(pts.win, bonus, boosted) : game.fromMatch ? 0 : -Math.min(-pts.lose, score(humanSnap));
     // 🐰 연승 토끼: AI 대전도 연승(리본)과 연승 보상에 들어감 (하루 최대가 있어서 괜찮음)
     const humanWon = win === human;
     const rabbit = humanWon ? rabbitWin(humanSnap, human === "CAT" ? game.catSkin : game.hamSkin) : { user: {}, coins: 0, streak: 0 };
@@ -487,6 +506,7 @@ export const matchmake = onCall(async (req) => {
 
   const [myProfile, mySocial] = await Promise.all([db.collection("users").doc(uid).get(), socialRef(uid).get()]);
   if (!myProfile.exists) throw err("failed-precondition", "프로필이 없어요", "Profile not found");
+  denyBanned(myProfile);
   // 랭킹에 국기를 보여주려고 나라를 프로필에도 저장
   if (myCountry && myProfile.get("country") !== myCountry) await myProfile.ref.update({ country: myCountry });
   const myBlocked = cleanMap(mySocial.get("blocked"));
@@ -802,13 +822,26 @@ async function aiTurn(gameId: string) {
 
 /**
  * AI 대전 시작 (점수가 걸린 대전). 판과 AI의 수는 모두 서버가 처리합니다.
- * 점수: 쉬움 +1/0, 보통 +5/-3, 어려움 +10/-5.
+ * 점수: 쉬움 +1/0, 보통 +5/-1, 어려움 +10/-2. 랜덤 매칭에서 상대가 없어 넘어온 판(fromMatch)은 져도 0.
  */
 export const startAiGame = onCall(async (req) => {
   const uid = requireUser(req);
   const level = (req.data as { level?: unknown } | null)?.level;
   const country = cleanCountry((req.data as { country?: unknown } | null)?.country);
   if (!isAiLevel(level)) throw err("invalid-argument", "난이도를 골라 주세요", "Please choose a difficulty");
+  // 🎲 랜덤 매칭에서 넘어왔다고 하면 대기열에 실제로 있는지 서버가 확인 (leaveQueue면 확인 뒤 대기열에서 뺌)
+  const askedFallback = (req.data as { fromMatch?: unknown } | null)?.fromMatch === true;
+  const leave = (req.data as { leaveQueue?: unknown } | null)?.leaveQueue === true;
+  let fromMatch = false;
+  if (askedFallback) {
+    const qRef = db.collection("queue").doc(uid);
+    fromMatch = await db.runTransaction(async (tx) => {
+      const q = await tx.get(qRef);
+      const ok = isMatchFallback(q.exists ? { status: q.get("status"), heartbeat: q.get("heartbeat") } : null, Date.now(), QUEUE_STALE_MS);
+      if (ok && leave) tx.delete(qRef);
+      return ok;
+    });
+  }
   // ×3 부스터는 랜덤 매칭 전용이라 AI 대전에서는 쓰지 않음
   const me = await db.collection("users").doc(uid).get();
   if (!me.exists) throw err("failed-precondition", "프로필이 없어요", "Profile not found");
@@ -824,6 +857,7 @@ export const startAiGame = onCall(async (req) => {
   const aiSkin = lookSkin(eq, me.get("skins"), (me.get("score") as number | undefined) ?? START_SCORE) ?? (eq && ((me.get(`animals.${eq}`) as number | undefined) ?? 0) > 0 ? eq : null);
   await gameRef.set({
     vsAi: level,
+    fromMatch,
     catCountry: humanIsCat ? country : null,
     hamCountry: humanIsCat ? null : country,
     catLand: humanIsCat && me.get("land") === true,
@@ -881,6 +915,20 @@ export const forfeit = onCall(async (req) => {
     if (someoneMissing(game)) {
       abortFriendGame(tx, ref, game);
       return;
+    }
+    // 🔁 매칭을 기다리며 하던 AI 대전인데 그사이 사람 상대가 잡혔으면: 기권이 아니라 점수 없이 끝냄
+    if (game.vsAi) {
+      const queue = await tx.get(db.collection("queue").doc(uid));
+      const matchedId = queue.exists ? queue.get("gameId") : null;
+      const matched = typeof matchedId === "string" ? await tx.get(db.collection("games").doc(matchedId)) : null;
+      if (canSwitchFromAi(
+        { id: gameId, vsAi: game.vsAi, status: game.status, createdAt: game.createdAt },
+        queue.exists ? { status: queue.get("status"), gameId: matchedId } : null,
+        matched?.exists ? { id: matched.id, status: matched.get("status"), createdAt: matched.get("createdAt"), vsAi: matched.get("vsAi") } : null,
+      )) {
+        tx.update(ref, { status: "finished", winner: null, reason: "switch", catDelta: 0, hamDelta: 0 });
+        return;
+      }
     }
     const players = await readPlayers(tx, game);
     finishGame(tx, ref, game, opponent(side), "forfeit", players);
@@ -1368,6 +1416,7 @@ export const adminFindUser = onCall(async (req) => {
       score: (d.get("score") as number | undefined) ?? START_SCORE,
       coins: (d.get("coins") as number | undefined) ?? 0,
       potions: (d.get("potions") as number | undefined) ?? 0,
+      banned: d.get("banned") === true,
     })),
   };
 });
@@ -1388,7 +1437,10 @@ export const adminSetPoints = onCall(async (req) => {
     throw err("invalid-argument", "0 이상 1000만 이하 숫자만 넣을 수 있어요", "Only whole numbers from 0 to 10,000,000");
   }
   const change: Record<string, number> = {};
-  if (score !== undefined) change.score = score;
+  if (score !== undefined) {
+    change.score = score;
+    change.scoreAt = Date.now();
+  }
   if (coins !== undefined) change.coins = coins;
   if (potions !== undefined) change.potions = potions;
   if (Object.keys(change).length === 0) throw err("invalid-argument", "바꿀 값이 없어요", "Nothing to change");
@@ -1423,6 +1475,7 @@ export const ensureProfile = onCall(async (req) => {
   return db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
     if (snap.exists) {
+      denyBanned(snap);
       if (country && snap.get("country") !== country) tx.update(ref, { country });
       // 관리자는 처음 한 번 시작 점수(1000)까지 채워줌
       if (admin && !snap.get("adminSeeded")) {
@@ -1505,8 +1558,9 @@ export const myRanking = onCall(async (req) => {
     look: shownAnimal(d),
     land: d.get("land") === true,
   });
-  const above = aboveSnap.docs.reverse().map((d, i, arr) => row(d, rank - (arr.length - i)));
-  const below = belowSnap.docs.map((d, i) => row(d, rank + i + 1));
+  // ⛔ 이용 정지된 계정은 내 주변 목록에서 뺌 (순위 숫자는 그대로)
+  const above = aboveSnap.docs.reverse().map((d, i, arr) => ({ d, r: rank - (arr.length - i) })).filter(({ d }) => d.get("banned") !== true).map(({ d, r }) => row(d, r));
+  const below = belowSnap.docs.map((d, i) => ({ d, r: rank + i + 1 })).filter(({ d }) => d.get("banned") !== true).map(({ d, r }) => row(d, r));
   return { rank, rows: [...above, row(me, rank), ...below] };
 });
 
@@ -1524,6 +1578,7 @@ export const createFriendRoom = onCall(async (req) => {
   const country = cleanCountry((req.data as { country?: unknown } | null)?.country);
   const me = await db.collection("users").doc(uid).get();
   if (!me.exists) throw err("failed-precondition", "프로필이 없어요", "Profile not found");
+  denyBanned(me);
   return { code: await makeFriendRoom(uid, { hostCountry: country }) };
 });
 
@@ -1604,6 +1659,7 @@ export const joinFriendRoom = onCall(async (req) => {
   const code = requireRoomCode(req.data);
   const myCountry = cleanCountry((req.data as { country?: unknown } | null)?.country);
   const roomRef = db.collection("friendRooms").doc(code);
+  denyBanned(await db.collection("users").doc(uid).get());
   return db.runTransaction(async (tx) => {
     const now = Date.now();
     const room = await tx.get(roomRef);
@@ -1763,6 +1819,7 @@ export const getSocial = onCall({ invoker: "public" }, async (req) => {
  * 돌려주는 값: 받은 점수 합계 · 준 친구 수
  */
 export const claimGifts = onCall({ invoker: "public" }, async (req) => {
+  if (isWarmup(req)) return { warm: true };
   const uid = requireUser(req);
   return db.runTransaction(async (tx) => {
     const userRef = db.collection("users").doc(uid);
@@ -1929,6 +1986,7 @@ export const challengePlayer = onCall({ invoker: "public" }, async (req) => {
     socialRef(target).get(),
   ]);
   if (!me.exists) throw err("failed-precondition", "프로필이 없어요", "Profile not found");
+  denyBanned(me);
   if (!them.exists) throw err("not-found", "없는 사용자예요", "Player not found");
   if (target in cleanMap(mine.get("blocked"))) throw unblockFirst();
   if (uid in cleanMap(theirs.get("blocked"))) throw err("failed-precondition", "지금은 이 상대에게 대전을 신청할 수 없어요", "You can't challenge this player right now");
@@ -2005,7 +2063,9 @@ export const reportPlayer = onCall({ invoker: "public" }, async (req) => {
   const them = await db.collection("users").doc(target).get();
   if (!them.exists) throw err("not-found", "없는 사용자예요", "Player not found");
   const gameId = typeof d?.gameId === "string" && /^[A-Za-z0-9]{1,64}$/.test(d.gameId) ? d.gameId : null;
-  await db.collection("reports").doc(`${uid}_${target}`).set({
+  const reportRef = db.collection("reports").doc(`${uid}_${target}`);
+  const before = await reportRef.get();
+  await reportRef.set({
     reporter: uid,
     target,
     targetName: (them.get("name") as string | undefined) ?? "Player",
@@ -2015,7 +2075,129 @@ export const reportPlayer = onCall({ invoker: "public" }, async (req) => {
     status: "open",
   });
   logger.info("player reported", { reporter: uid, target, reason });
+  // 🔔 새 신고(또는 처리했던 신고가 다시 열림)면 관리자 폰으로 알림. 실패해도 신고는 그대로
+  if (!before.exists || before.get("status") !== "open") {
+    const name = (them.get("name") as string | undefined) ?? "Player";
+    await notifyAdmins("🚩 새 신고", `${name} · ${REASON_KO[reason] ?? reason}`).catch((e) => logger.warn("admin push failed", { e: String(e) }));
+  }
   return { ok: true };
+});
+
+const REASON_KO: Record<string, string> = { name: "닉네임", cheat: "부정행위", abuse: "비매너", other: "기타" };
+
+/** 관리자 계정(users.admin) 폰으로 푸시. 알림을 켜 둔 관리자만 */
+async function notifyAdmins(title: string, body: string) {
+  const admins = await db.collection("users").where("admin", "==", true).limit(5).get();
+  const tokens = await Promise.all(admins.docs.map((a) => db.collection("pushTokens").doc(a.id).get()));
+  await Promise.all(tokens.filter((t) => t.exists && t.get("on") === true && typeof t.get("token") === "string").map((t) =>
+    getMessaging().send({ token: t.get("token") as string, notification: { title, body }, data: { kind: "report" } })));
+}
+
+// ======================= 🛠 관리자: 신고 처리 · 닉네임 변경 · 이용 정지 =======================
+
+function requireAdmin(req: CallableRequest): string {
+  const me = requireUser(req);
+  if (!isAdmin(req)) throw err("permission-denied", "관리자만 쓸 수 있어요", "Admins only");
+  return me;
+}
+
+/** 🚩 처리 안 된 신고를 대상별로 (최근 500건 안에서). 대상의 지금 닉네임·점수·정지 여부·로그인 이메일도 함께 */
+export const adminReports = onCall(async (req) => {
+  requireAdmin(req);
+  const snap = await db.collection("reports").orderBy("at", "desc").limit(500).get();
+  const groups = groupReports(snap.docs.map((d) => ({
+    reporter: (d.get("reporter") as string | undefined) ?? "",
+    target: (d.get("target") as string | undefined) ?? "",
+    targetName: (d.get("targetName") as string | undefined) ?? "Player",
+    reason: (d.get("reason") as string | undefined) ?? "other",
+    gameId: (d.get("gameId") as string | null | undefined) ?? null,
+    at: (d.get("at") as number | undefined) ?? 0,
+    status: (d.get("status") as string | undefined) ?? "open",
+  } satisfies ReportDoc))).slice(0, 50);
+  if (groups.length === 0) return { reports: [] };
+  const users = await db.getAll(...groups.map((g) => db.collection("users").doc(g.target)));
+  const emails = await Promise.all(groups.map((g) => getAuth().getUser(g.target).then((u) => u.email ?? null).catch(() => null)));
+  return {
+    reports: groups.map((g, i) => ({
+      ...g,
+      exists: users[i].exists,
+      name: (users[i].get("name") as string | undefined) ?? g.targetName,
+      score: (users[i].get("score") as number | undefined) ?? null,
+      banned: users[i].get("banned") === true,
+      email: emails[i],
+    })),
+  };
+});
+
+/** 대상에 대한 열린 신고를 모두 처리 완료로 (dismissed: 문제없음 · renamed · banned) */
+async function resolveReports(target: string, resolution: string, by: string): Promise<number> {
+  const open = await db.collection("reports").where("target", "==", target).where("status", "==", "open").get();
+  const batch = db.batch();
+  for (const d of open.docs) batch.update(d.ref, { status: resolution, resolvedAt: Date.now(), resolvedBy: by });
+  if (!open.empty) await batch.commit();
+  return open.size;
+}
+
+/** 🚩 신고 처리 완료 표시 (문제없음 등) */
+export const adminResolveReports = onCall(async (req) => {
+  const me = requireAdmin(req);
+  const data = (req.data ?? {}) as { uid?: unknown; resolution?: unknown };
+  if (!isUid(data.uid)) throw err("invalid-argument", "대상이 없어요", "No target");
+  const resolution = cleanResolution(data.resolution) ?? "dismissed";
+  const n = await resolveReports(data.uid, resolution, me);
+  await db.collection("adminLogs").doc().set({ by: me, uid: data.uid, action: "resolve", resolution, count: n, at: Date.now() });
+  return { ok: true, resolved: n };
+});
+
+/** ✏️ 닉네임 강제 변경. 이름을 안 주면 Player#### (금칙어는 관리자도 못 씀) */
+export const adminRename = onCall(async (req) => {
+  const me = requireAdmin(req);
+  const data = (req.data ?? {}) as { uid?: unknown; name?: unknown };
+  if (!isUid(data.uid)) throw err("invalid-argument", "대상이 없어요", "No target");
+  const name = cleanName(data.name) ?? placeholderName(Math.random());
+  if (isBadName(name)) throw err("invalid-argument", "쓸 수 없는 닉네임이에요", "That nickname isn't allowed");
+  const ref = db.collection("users").doc(data.uid);
+  const u = await ref.get();
+  if (!u.exists) throw err("not-found", "없는 사용자예요", "No such user");
+  await ref.update({ name });
+  // 이번 주 주간 랭킹에 보이는 이름도 바로 바꿈 (없으면 그냥 넘어감)
+  await weeklyRowRef(weekKey(Date.now()), data.uid).update({ name }).catch(() => undefined);
+  const resolved = await resolveReports(data.uid, "renamed", me);
+  await db.collection("adminLogs").doc().set({ by: me, uid: data.uid, action: "rename", before: u.get("name") ?? null, after: name, at: Date.now() });
+  return { ok: true, name, resolved };
+});
+
+/**
+ * ⛔ 이용 정지 / 해제.
+ * 정지: 프로필에 banned 표시(대전·친구 대전·가입 확인을 바로 막음) + 로그인 계정 사용 중지 + 로그인 토큰 무효화
+ *       + 대기열에서 빼고 이번 주 주간 랭킹에서 지움 + 열린 신고는 처리 완료. 같은 구글 계정으로 다시 가입도 못 함.
+ * 해제: 표시를 지우고 로그인 계정을 다시 켬 (주간 점수는 돌아오지 않음).
+ */
+export const adminBan = onCall(async (req) => {
+  const me = requireAdmin(req);
+  const data = (req.data ?? {}) as { uid?: unknown; ban?: unknown; note?: unknown };
+  if (!isUid(data.uid)) throw err("invalid-argument", "대상이 없어요", "No target");
+  if (data.uid === me) throw err("invalid-argument", "나 자신은 정지할 수 없어요", "You can't suspend yourself");
+  const ban = data.ban !== false;
+  const note = typeof data.note === "string" ? data.note.slice(0, 200) : null;
+  const ref = db.collection("users").doc(data.uid);
+  const u = await ref.get();
+  if (!u.exists) throw err("not-found", "없는 사용자예요", "No such user");
+  if (u.get("admin") === true) throw err("permission-denied", "관리자 계정은 정지할 수 없어요", "Admin accounts can't be suspended");
+  if (ban) {
+    await ref.update({ banned: true, bannedAt: Date.now(), bannedBy: me, ...(note ? { bannedNote: note } : {}) });
+    await getAuth().updateUser(data.uid, { disabled: true }).catch((e) => logger.warn("disable failed", { e: String(e) }));
+    await getAuth().revokeRefreshTokens(data.uid).catch(() => undefined);
+    await db.collection("queue").doc(data.uid).delete().catch(() => undefined);
+    await weeklyRowRef(weekKey(Date.now()), data.uid).delete().catch(() => undefined);
+  } else {
+    await ref.update({ banned: FieldValue.delete(), bannedAt: FieldValue.delete(), bannedBy: FieldValue.delete(), bannedNote: FieldValue.delete() });
+    await getAuth().updateUser(data.uid, { disabled: false }).catch((e) => logger.warn("enable failed", { e: String(e) }));
+  }
+  const resolved = ban ? await resolveReports(data.uid, "banned", me) : 0;
+  await db.collection("adminLogs").doc().set({ by: me, uid: data.uid, action: ban ? "ban" : "unban", note, at: Date.now() });
+  logger.info(ban ? "user banned" : "user unbanned", { by: me, uid: data.uid });
+  return { ok: true, banned: ban, resolved };
 });
 
 /**
@@ -2047,6 +2229,7 @@ export const rename = onCall(async (req) => {
 /** 오늘 출석 보상 받기 (한국 시간 하루 한 번). 7일 주기, 7일째는 💖 부활물약도 */
 // 첫 배포 때 공개 호출 권한 설정이 실패했던 함수: 배포할 때마다 권한을 확실히 다시 설정하도록 명시
 export const claimDaily = onCall({ invoker: "public" }, async (req) => {
+  if (isWarmup(req)) return { warm: true };
   const uid = requireUser(req);
   const ref = db.collection("users").doc(uid);
   return db.runTransaction(async (tx) => {
@@ -2072,6 +2255,7 @@ export const claimDaily = onCall({ invoker: "public" }, async (req) => {
 /** 일일 미션 보상 받기 */
 // 첫 배포 때 공개 호출 권한 설정이 실패했던 함수: 배포할 때마다 권한을 확실히 다시 설정하도록 명시
 export const claimMission = onCall({ invoker: "public" }, async (req) => {
+  if (isWarmup(req)) return { warm: true };
   const uid = requireUser(req);
   const id = (req.data as { id?: unknown } | null)?.id;
   const m = typeof id === "string" ? MISSIONS[id] : undefined;
@@ -2223,7 +2407,7 @@ export const weeklyRankingRewards = onSchedule({ schedule: "5 0 * * 1", timeZone
       grants.forEach((g, i) => {
         const u = userSnaps[i];
         // 탈퇴한 사람은 건너뜀 (없는 문서에 update하면 일괄 쓰기 전체가 실패) · 이미 받은 사람도 건너뜀
-        if (!u.exists || u.get("weeklyReward.week") === week) return;
+        if (!u.exists || u.get("weeklyReward.week") === week || u.get("banned") === true) return;
         n++;
         if (g.play) play++;
         batch.update(u.ref, {

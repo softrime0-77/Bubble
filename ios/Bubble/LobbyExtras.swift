@@ -479,6 +479,7 @@ struct AdminSheet: View {
     @State private var coins = ""
     @State private var potions = ""
     @State private var searched = false
+    @State private var confirmBan: AdminUser? = nil
 
     private func pick(_ u: AdminUser) {
         picked = u
@@ -511,12 +512,14 @@ struct AdminSheet: View {
                         Button {
                             pick(u)
                         } label: {
-                            Text((picked?.uid == u.uid ? "✅ " : "• ") + "\(u.name) · \(u.score)점 · 💰\(u.coins) · 💖\(u.potions)")
+                            Text((picked?.uid == u.uid ? "✅ " : "• ") + (u.banned ? "⛔ " : "") + "\(u.name) · \(u.score)점 · 💰\(u.coins) · 💖\(u.potions)")
                                 .foregroundColor(UiColor.text)
                         }
                     }
                 }
                 Section {
+                    // 🚩 신고 목록 (처리 안 된 것만)
+                    NavigationLink("🚩 신고 목록", destination: AdminReportsView())
                     Button("🔔 주간 랭킹 알림 테스트 (나에게)") {
                         Task {
                             await online.adminTestPush()
@@ -529,6 +532,15 @@ struct AdminSheet: View {
                         HStack { Text("점수"); TextField("0", text: $score).keyboardType(.numberPad).multilineTextAlignment(.trailing) }
                         HStack { Text("💰 상점 포인트"); TextField("0", text: $coins).keyboardType(.numberPad).multilineTextAlignment(.trailing) }
                         HStack { Text("💖 부활물약"); TextField("0", text: $potions).keyboardType(.numberPad).multilineTextAlignment(.trailing) }
+                    }
+                    // ✏️ 닉네임 초기화 · ⛔ 이용 정지 (내 계정은 빼고)
+                    if u.uid != online.profile?.uid {
+                        Section {
+                            Button("✏️ 닉네임 초기화 (Player####)") {
+                                Task { await online.adminResetName(u.uid, name: u.name); search(u.uid) }
+                            }
+                            Button(u.banned ? "✅ 정지 풀기" : "⛔ 이용 정지", role: u.banned ? nil : .destructive) { confirmBan = u }
+                        }
                     }
                     if let e = online.error { Text(e).foregroundColor(UiColor.danger) }
                 }
@@ -550,6 +562,76 @@ struct AdminSheet: View {
             }
         }
         .onAppear { search("") }
+        .confirmationDialog(confirmBan.map { $0.banned ? "\($0.name) 정지를 풀까요? 다시 로그인하고 대전할 수 있어요." : "\($0.name) 이용을 정지할까요? 로그인과 대전이 바로 막히고, 같은 구글·Apple 계정으로 다시 가입도 못 해요. 나중에 풀 수 있어요." } ?? "",
+                            isPresented: Binding(get: { confirmBan != nil }, set: { if !$0 { confirmBan = nil } }), titleVisibility: .visible) {
+            if let u = confirmBan {
+                Button(u.banned ? "정지 풀기" : "정지", role: u.banned ? nil : .destructive) {
+                    Task { await online.adminBan(u.uid, name: u.name, ban: !u.banned); search(u.uid) }
+                }
+            }
+            Button("취소", role: .cancel) {}
+        }
+    }
+}
+
+/// 🛠 관리자 · 🚩 신고 목록: 처리 안 된 신고를 대상별로 (신고한 사람이 많은 순).
+/// 문제없음 · 닉네임 초기화(Player####) · ⛔ 이용 정지. 처리하면 그 사람의 신고는 목록에서 빠져요.
+struct AdminReportsView: View {
+    @ObservedObject var online = OnlineService.shared
+    @State private var list: [AdminReport]? = nil
+    @State private var confirmBan: AdminReport? = nil
+    private static let reasonKo = ["name": "닉네임", "cheat": "부정행위", "abuse": "비매너", "other": "기타"]
+
+    private func reload() { Task { list = await online.adminReports() ?? [] } }
+
+    private func when(_ t: Double) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "ko_KR")
+        f.dateFormat = "M/d HH:mm"
+        return f.string(from: Date(timeIntervalSince1970: t))
+    }
+
+    var body: some View {
+        List {
+            if let l = list {
+                if l.isEmpty { Text("처리할 신고가 없어요 🎉") }
+                ForEach(l) { r in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text((r.banned ? "⛔ " : "") + r.name + (!r.reportedName.isEmpty && r.reportedName != r.name ? "  (신고 당시: \(r.reportedName))" : ""))
+                            .font(.system(size: 15, weight: .black))
+                        Text("신고 \(r.reporters)명 · " + r.reasons.sorted { $0.key < $1.key }.map { "\(Self.reasonKo[$0.key] ?? $0.key) \($0.value)" }.joined(separator: " · ")
+                             + " · 최근 \(when(r.lastAt))")
+                            .font(.system(size: 12))
+                        Text([r.score.map { "\($0)점" }, r.email, r.exists ? nil : "탈퇴한 계정"].compactMap { $0 }.joined(separator: " · "))
+                            .font(.system(size: 11)).foregroundColor(.secondary)
+                        if !r.gameIds.isEmpty { Text("대전: " + r.gameIds.joined(separator: ", ")).font(.system(size: 10)).foregroundColor(.secondary) }
+                        Text("uid: \(r.uid)").font(.system(size: 10)).foregroundColor(.secondary).textSelection(.enabled)
+                        HStack {
+                            Button("문제없음") { Task { await online.adminDismiss(r.uid, name: r.name); reload() } }
+                            Spacer()
+                            Button("✏️ 닉네임") { Task { await online.adminResetName(r.uid, name: r.name); reload() } }.disabled(!r.exists)
+                            Spacer()
+                            Button("⛔ 정지", role: .destructive) { confirmBan = r }.disabled(!r.exists || r.banned)
+                        }
+                        .buttonStyle(.borderless).font(.system(size: 13, weight: .bold))
+                    }
+                    .padding(.vertical, 4)
+                }
+            } else {
+                Text("불러오는 중…")
+            }
+            if let e = online.error { Text(e).foregroundColor(UiColor.danger) }
+        }
+        .navigationTitle("🚩 신고 목록")
+        .toolbar { ToolbarItem(placement: .primaryAction) { Button("새로고침") { list = nil; reload() } } }
+        .onAppear(perform: reload)
+        .confirmationDialog(confirmBan.map { "\($0.name) 이용을 정지할까요? 로그인과 대전이 바로 막히고, 같은 계정으로 다시 가입도 못 해요. 관리자 창에서 닉네임으로 찾아 풀 수 있어요." } ?? "",
+                            isPresented: Binding(get: { confirmBan != nil }, set: { if !$0 { confirmBan = nil } }), titleVisibility: .visible) {
+            if let r = confirmBan {
+                Button("정지", role: .destructive) { Task { await online.adminBan(r.uid, name: r.name, ban: true); reload() } }
+            }
+            Button("취소", role: .cancel) {}
+        }
     }
 }
 

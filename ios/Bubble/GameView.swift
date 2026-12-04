@@ -10,6 +10,9 @@ struct GameView<M: GameModel>: View {
     var rewardOffer: Int? = nil
     /// 🎓 튜토리얼 끝에 "상점 들어가 보기" (nil이면 로비로만)
     var onTutorialShop: (() -> Void)? = nil
+    /// 🔁 AI와 두는 동안에도 뒤에서 사람 상대를 찾는 중이면 그 마감 시각 (위쪽 줄에 작게 표시)
+    var searchingUntil: Date? = nil
+    var onStopSearching: (() -> Void)? = nil
 
     @State private var confirmLeave = false
     /// 날아가는 방울들, 방울 가운데 위치, 화면 흔들림, 내 방울이 날아가는 중인 시각
@@ -94,7 +97,11 @@ struct GameView<M: GameModel>: View {
                 HStack {
                     Button(t("← 나가기")) { if game.finished { onLeave() } else { confirmLeave = true } }
                         .foregroundColor(UiColor.text)
-                    Spacer()
+                    Spacer(minLength: 4)
+                    if let until = searchingUntil, let stop = onStopSearching {
+                        BackgroundMatchChip(until: until, compact: true, onCancel: stop)
+                        Spacer(minLength: 4)
+                    }
                     // 👋 이모지 (사람끼리 온라인 대전만)
                     if game.canEmote && !game.finished {
                         EmoteButton(myTurn: game.turn == game.mySide, muted: game.emotesMuted,

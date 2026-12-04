@@ -30,6 +30,7 @@ import com.bubble.game.game.Rank
 import com.bubble.game.game.Side
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -211,6 +212,8 @@ data class LobbyUi(
     val challenges: List<IncomingChallenge> = emptyList(),
     /** 🌈 땅을 사서 독립! 엔딩 컷 */
     val landEnding: Boolean = false,
+    /** 🔁 AI 대전·로비에 있는 동안에도 사람 상대를 찾는 중이면 그 마감 시각 (null이면 안 찾음) */
+    val bgMatchUntil: Long? = null,
 )
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {
@@ -289,6 +292,31 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         shopAction(tr("🛠 ${u.name} 수정 완료 (점수 $score · 💰 $coins · 💖 $potions)", "🛠 Updated ${u.name} (score $score · 💰 $coins · 💖 $potions)", th = "🛠 อัปเดต ${u.name} แล้ว (คะแนน ${score} · 💰 ${coins} · 💖 ${potions})", vi = "🛠 Đã cập nhật ${u.name} (điểm ${score} · 💰 ${coins} · 💖 ${potions})", id = "🛠 ${u.name} diperbarui (skor ${score} · 💰 ${coins} · 💖 ${potions})")) {
             repo.adminSet(u.uid, score, coins, potions)
         }
+
+    /** 🛠 관리자: 🚩 신고 목록 불러오기 */
+    fun adminReports(onResult: (List<com.bubble.game.data.AdminReport>) -> Unit) {
+        viewModelScope.launch {
+            try {
+                onResult(repo.adminReports())
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _lobby.update { it.copy(error = e.message) }
+            }
+        }
+    }
+
+    /** 🛠 관리자: 신고를 문제없음으로 처리 */
+    fun adminDismiss(uid: String, name: String, then: () -> Unit) =
+        shopAction("🛠 $name 신고를 처리했어요 (문제없음)") { repo.adminResolve(uid, "dismissed"); then() }
+
+    /** 🛠 관리자: 닉네임을 Player####로 바꿈 */
+    fun adminResetName(uid: String, name: String, then: () -> Unit) =
+        shopAction("🛠 $name 닉네임을 Player####로 바꿨어요") { repo.adminRename(uid); then() }
+
+    /** 🛠 관리자: ⛔ 이용 정지 / 해제 */
+    fun adminBan(uid: String, name: String, ban: Boolean, then: () -> Unit) =
+        shopAction(if (ban) "⛔ $name 이용을 정지했어요" else "✅ $name 정지를 풀었어요") { repo.adminBan(uid, ban); then() }
 
     /** 🛠 관리자: 🔔 주간 랭킹 알림 테스트 (나에게만) */
     fun adminTestPush() = shopAction(tr("🔔 테스트 알림을 보냈어요. 몇 초 안에 와요", "🔔 Test notification sent", th = "🔔 ส่งการแจ้งเตือนทดสอบแล้ว", vi = "🔔 Đã gửi thông báo thử", id = "🔔 Notifikasi uji terkirim")) {
@@ -492,6 +520,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     "구글 로그인에 실패했어요 (코드 ${e.code}${if (e.code == 10) ": 앱 서명/OAuth 설정" else ""})",
                     "Google sign-in failed (code ${e.code}${if (e.code == 10) ": app signing/OAuth setup" else ""})", th = "เข้าสู่ระบบ Google ไม่สำเร็จ (รหัส ${e.code}${if (e.code == 10) ": app signing/OAuth setup" else ""})", vi = "Đăng nhập Google thất bại (mã ${e.code}${if (e.code == 10) ": app signing/OAuth setup" else ""})", id = "Gagal masuk Google (kode ${e.code}${if (e.code == 10) ": app signing/OAuth setup" else ""})")) }
             } catch (e: Exception) {
+                if (isBanned(e)) { _lobby.update { it.copy(loading = false, error = bannedText()) }; return@launch }
                 android.util.Log.e("Bubble", "Legacy Google sign-in failed", e)
                 _lobby.update { it.copy(loading = false, error = tr(
                     "구글 로그인에 실패했어요: ${e.javaClass.simpleName}: ${e.message}",
@@ -526,6 +555,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     _legacySignIn.value = GoogleSignIn.legacyIntent(getApplication(), clientId)
                 }
             } catch (e: Exception) {
+                if (isBanned(e)) { _lobby.update { it.copy(loading = false, error = bannedText()) }; return@launch }
                 android.util.Log.e("Bubble", "Google sign-in failed", e)
                 _lobby.update { it.copy(loading = false, error = tr(
 "구글 로그인에 실패했어요: ${e.javaClass.simpleName}: ${e.message}",
@@ -534,6 +564,31 @@ zh = "Google 登录失败：${e.message}", hi = "Google साइन-इन व�
 )) }
             }
         }
+    }
+
+    /** ⛔ 이용 정지: 서버가 banned 표시로 막았거나, 로그인 계정이 사용 중지됨 */
+    private fun isBanned(e: Throwable): Boolean = generateSequence(e) { it.cause }.any {
+        (it is com.google.firebase.functions.FirebaseFunctionsException && (it.details as? Map<*, *>)?.get("banned") == true) ||
+            (it is com.google.firebase.auth.FirebaseAuthException && it.errorCode == "ERROR_USER_DISABLED")
+    }
+
+    private fun bannedText() = tr("⛔ 이용이 정지된 계정이에요. 문의: softrime0@gmail.com", "⛔ This account has been suspended. Contact: softrime0@gmail.com",
+        zh = "⛔ 此账号已被停用。联系：softrime0@gmail.com", es = "⛔ Esta cuenta ha sido suspendida. Contacto: softrime0@gmail.com",
+        fr = "⛔ Ce compte a été suspendu. Contact : softrime0@gmail.com", de = "⛔ Dieses Konto wurde gesperrt. Kontakt: softrime0@gmail.com",
+        pt = "⛔ Esta conta foi suspensa. Contato: softrime0@gmail.com", ru = "⛔ Аккаунт заблокирован. Связь: softrime0@gmail.com",
+        ja = "⛔ このアカウントは利用停止中です。お問い合わせ：softrime0@gmail.com", th = "⛔ บัญชีนี้ถูกระงับ ติดต่อ: softrime0@gmail.com",
+        vi = "⛔ Tài khoản này đã bị tạm khóa. Liên hệ: softrime0@gmail.com", id = "⛔ Akun ini ditangguhkan. Kontak: softrime0@gmail.com")
+
+    /**
+     * 로그인 정보가 쓸모없어진 경우: 계정이 지워졌거나(탈퇴·서버 초기화) 사용 중지됨,
+     * 또는 재설치 때 안드로이드 자동 백업이 예전 로그인을 되살렸는데 토큰을 못 받아 서버가 "로그인이 필요해요"(UNAUTHENTICATED)
+     */
+    private fun authGone(e: Throwable): Boolean = generateSequence(e) { it.cause }.any {
+        it is com.google.firebase.auth.FirebaseAuthInvalidUserException ||
+            (it is com.google.firebase.functions.FirebaseFunctionsException &&
+                it.code == com.google.firebase.functions.FirebaseFunctionsException.Code.UNAUTHENTICATED) ||
+            (it is com.google.firebase.auth.FirebaseAuthException &&
+                it.errorCode in setOf("ERROR_USER_NOT_FOUND", "ERROR_USER_DISABLED", "ERROR_USER_TOKEN_EXPIRED", "ERROR_INVALID_USER_TOKEN"))
     }
 
     fun signOut() {
@@ -597,6 +652,8 @@ zh = "你的账号已删除。感谢游玩 🐾", hi = "आपका खात�
                         // 새로 가입한 계정이면 이 폰에서 전에 봤어도 📜 프롤로그부터 (프롤로그 → 환영 → 튜토리얼)
                         _prologue.value = true
                     }
+                // 🔥 출석·미션·선물 받기 서버를 미리 깨워 둠 (버튼을 누를 때 바로 받게)
+                launch { repo.warmUp() }
                 // 🔔 이 기기의 알림 토큰(또는 꺼짐)을 서버에 알려줌
                 refreshPush()
                 // 앱이 화면에 있는 동안 45초마다 접속 신호 (친구 목록의 🟢 온라인 표시 · 관리자 접속자 수)
@@ -662,6 +719,30 @@ zh = "你的账号已删除。感谢游玩 🐾", hi = "आपका खात�
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
+                // ⛔ 이용 정지된 계정: 로그아웃하고 정지 안내
+                if (isBanned(e)) {
+                    signOut()
+                    _lobby.update { it.copy(error = bannedText()) }
+                    return@launch
+                }
+                // 로그인 정보가 서버에 없음(탈퇴·서버 초기화로 계정 삭제, 사용 중지 등) → 로그아웃하고 다시 로그인하게
+                if (authGone(e)) {
+                    signOut()
+                    _lobby.update { it.copy(error = tr("로그인 정보가 만료됐어요. 다시 로그인해 주세요", "Your sign-in has expired. Please sign in again",
+                        zh = "登录已过期，请重新登录", es = "Tu sesión ha caducado. Vuelve a iniciar sesión", fr = "Ta connexion a expiré. Reconnecte-toi",
+                        de = "Deine Anmeldung ist abgelaufen. Bitte melde dich erneut an", pt = "Sua sessão expirou. Entre novamente",
+                        ru = "Срок входа истёк. Войдите снова", ja = "ログインの有効期限が切れました。もう一度ログインしてください",
+                        th = "การเข้าสู่ระบบหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง", vi = "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại", id = "Sesi masuk berakhir. Silakan masuk lagi")) }
+                    return@launch
+                }
+                if (generateSequence(e as Throwable) { it.cause }.any { it is com.google.firebase.FirebaseNetworkException }) {
+                    _lobby.update { it.copy(loading = false, error = tr("인터넷 연결이 불안정해요. 연결을 확인하고 다시 시도해 주세요.", "Your connection is unstable. Check it and try again.",
+                        zh = "网络连接不稳定，请检查后重试", es = "La conexión es inestable. Revísala e inténtalo de nuevo", fr = "Connexion instable. Vérifie-la et réessaie",
+                        de = "Die Verbindung ist instabil. Bitte prüfen und erneut versuchen", pt = "A conexão está instável. Verifique e tente de novo",
+                        ru = "Связь нестабильна. Проверьте подключение и попробуйте снова", ja = "接続が不安定です。確認してからもう一度お試しください",
+                        th = "การเชื่อมต่อไม่เสถียร ตรวจสอบแล้วลองอีกครั้ง", vi = "Kết nối không ổn định. Kiểm tra rồi thử lại", id = "Koneksi tidak stabil. Cek lalu coba lagi")) }
+                    return@launch
+                }
                 _lobby.update { it.copy(loading = false, error = tr(
 "서버에 연결하지 못했어요: ${e.message}",
 "Could not connect to the server: ${e.message}",
@@ -779,6 +860,7 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
     /** 방을 만들고 상대가 들어올 때까지 기다림 (링크 초대와 대전 요청이 같이 씀) */
     private fun hostRoom(target: String?, waitMs: Long, create: suspend () -> String) {
         if (_lobby.value.profile == null || friendJob?.isActive == true) return
+        stopBackgroundMatch()
         _screen.value = Screen.FriendWait(null, System.currentTimeMillis(), target, waitMs)
         friendJob = viewModelScope.launch {
             var code: String? = null
@@ -837,6 +919,7 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
     private fun tryJoinPendingBattle() {
         val code = pendingBattle ?: return
         if (_lobby.value.profile == null || joiningBattle || _screen.value != Screen.Lobby) return
+        stopBackgroundMatch()
         pendingBattle = null
         joiningBattle = true
         viewModelScope.launch {
@@ -858,6 +941,8 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
     fun setForeground(fg: Boolean) {
         if (foreground == fg) return
         foreground = fg
+        // 🔁 앱이 내려가면 뒤에서 찾던 매칭은 그만 (잡혀도 들어올 수 없어서 상대만 기다리게 됨)
+        if (!fg) stopBackgroundMatch()
         val id = uid ?: return
         viewModelScope.launch {
             withContext(NonCancellable) {
@@ -992,6 +1077,7 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
         dismissedChallenges += c.code
         _lobby.update { ui -> ui.copy(challenges = ui.challenges.filter { it.code != c.code }) }
         if (_screen.value != Screen.Lobby || joiningBattle) return
+        stopBackgroundMatch()
         joiningBattle = true
         viewModelScope.launch {
             try {
@@ -1021,22 +1107,52 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
 
     // ---------- 랜덤 매칭 ----------
 
+    /**
+     * 랜덤 매칭: 10초 동안 매칭 화면에서 찾고, 없으면 AI(보통)와 먼저 대결.
+     * 🔁 그동안에도 (매칭 버튼을 누른 때부터) 10분까지 대기열에 남아 사람 상대를 계속 찾다가,
+     * 잡히면 AI 대전은 점수 없이 끝내고 바로 사람과의 대전으로 넘어감. 로비·상점에 있어도 마찬가지.
+     */
     fun startMatching() {
         if (_lobby.value.profile == null) return
-        if (matchJob?.isActive == true) return
-        _screen.value = Screen.Matching(System.currentTimeMillis())
+        // 뒤에서 찾는 중에 다시 누르면 처음부터 새로 (매칭 화면 10초 + 10분)
+        val old = matchJob?.takeIf { it.isActive }
+        if (old != null && _lobby.value.bgMatchUntil == null) return
+        val started = System.currentTimeMillis()
+        _screen.value = Screen.Matching(started)
         matchJob = viewModelScope.launch {
+            old?.cancelAndJoin()
             try {
-                val gameId = repo.findMatch(country)
+                val gameId = repo.findMatch(country, leaveOnTimeout = false)
                 if (gameId != null) {
                     startOnlineGame(gameId)
-                } else {
-                    // 10초 동안 사람 상대가 없으면 AI(어려움)와 대결
-                    startAiGame(AiLevel.HARD, fallback = true)
+                    return@launch
                 }
+                // 10초 동안 사람 상대가 없으면 AI(보통)와 대결, 그동안에도 뒤에서 계속 찾음
+                if (!foreground) {
+                    // 서버가 "매칭에서 넘어옴"을 확인한 뒤 대기열에서 뺌
+                    startAiGame(AiLevel.NORMAL, fallback = true, leaveQueue = true)
+                    return@launch
+                }
+                val until = started + OnlineRepository.MATCH_BACKGROUND_MS
+                _lobby.update { it.copy(bgMatchUntil = until) }
+                startAiGame(AiLevel.NORMAL, fallback = true)
+                val found = repo.findMatch(
+                    country,
+                    timeoutMs = (until - System.currentTimeMillis()).coerceAtLeast(0),
+                    pollMs = OnlineRepository.MATCH_BACKGROUND_POLL_MS,
+                )
+                _lobby.update { it.copy(bgMatchUntil = null) }
+                if (found != null) switchToHumanGame(found)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
+                if (_lobby.value.bgMatchUntil != null) {
+                    // 뒤에서 찾다가 난 오류는 조용히 그만 찾기 (하던 AI 대전은 그대로)
+                    _lobby.update { it.copy(bgMatchUntil = null) }
+                    withContext(NonCancellable) { runCatching { repo.leaveQueue() } }
+                    return@launch
+                }
+                withContext(NonCancellable) { runCatching { repo.leaveQueue() } }
                 _lobby.update { it.copy(error = tr("매칭 중 문제가 생겼어요: ${e.message}", "Matching failed: ${e.message}", zh = "匹配失败：${e.message}", hi = "मैचिंग विफल: ${e.message}", es = "Error al emparejar: ${e.message}", fr = "Échec du matchmaking : ${e.message}", ar = "فشلت المطابقة: ${e.message}", de = "Matchmaking fehlgeschlagen: ${e.message}", pt = "Falha no pareamento: ${e.message}", ru = "Ошибка подбора: ${e.message}", ja = "マッチングに失敗しました：${e.message}", th = "จับคู่ไม่สำเร็จ: ${e.message}", vi = "Ghép trận thất bại: ${e.message}", id = "Gagal mencari lawan: ${e.message}")) }
                 _screen.value = Screen.Lobby
             }
@@ -1046,8 +1162,42 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
     fun cancelMatching() {
         matchJob?.cancel()
         matchJob = null
+        _lobby.update { it.copy(bgMatchUntil = null) }
         _screen.value = Screen.Lobby
         tryJoinPendingBattle()
+    }
+
+    /** 🔁 뒤에서 사람 상대 찾기 그만 (대기열에서 빠짐). 하던 AI 대전·화면은 그대로 */
+    fun stopBackgroundMatch() {
+        if (_lobby.value.bgMatchUntil == null) return
+        matchJob?.cancel()
+        matchJob = null
+        _lobby.update { it.copy(bgMatchUntil = null) }
+    }
+
+    /**
+     * 🔁 뒤에서 찾던 사람 상대가 잡힘: 매칭을 기다리며 하던 AI 대전은 점수 없이 끝내고(서버가 확인) 바로 입장.
+     * 로비·상점에 있었어도 바로 입장 (그 사람은 이미 대전을 시작했으니까).
+     */
+    private suspend fun switchToHumanGame(gameId: String) {
+        val g = _game.value
+        val aiId = onlineGameId
+        if (_screen.value == Screen.Game && g.scoredAi && !g.finished && aiId != null) {
+            // 서버: 대기열이 AI 대전보다 나중에 만든 게임으로 잡혀 있으면 기권이 아니라 점수 없이 끝냄
+            withContext(NonCancellable) { repo.forfeit(aiId) }
+        }
+        localTimerJob?.cancel()
+        localTimerJob = null
+        startOnlineGame(gameId)
+        _game.update {
+            it.copy(notice = tr("🎉 사람 상대를 찾았어요! AI 대전은 점수 없이 끝났어요", "🎉 Found a real opponent! The AI game ended with no score change",
+                zh = "🎉 找到真人对手了！AI 对战不计分结束", hi = "🎉 असली विरोधी मिल गया! AI गेम बिना अंकों के खत्म हुआ",
+                es = "🎉 ¡Encontramos un rival real! La partida con la IA terminó sin puntos", fr = "🎉 Un vrai adversaire est là ! La partie contre l’IA s’arrête sans points",
+                ar = "🎉 وجدنا خصمًا حقيقيًا! انتهت مباراة الذكاء الاصطناعي بلا نقاط", de = "🎉 Echter Gegner gefunden! Die KI-Partie endet ohne Punkte",
+                pt = "🎉 Rival de verdade encontrado! A partida contra a IA terminou sem pontos", ru = "🎉 Найден живой соперник! Игра с ИИ закончилась без очков",
+                ja = "🎉 人の相手が見つかった！AI対戦は点数なしで終了", th = "🎉 เจอคู่แข่งตัวจริงแล้ว! เกม AI จบแบบไม่นับแต้ม",
+                vi = "🎉 Đã tìm thấy đối thủ thật! Trận với AI kết thúc không tính điểm", id = "🎉 Lawan sungguhan ditemukan! Laga AI selesai tanpa poin"))
+        }
     }
 
     private fun startOnlineGame(gameId: String, fallbackAi: Boolean = false, showIntro: Boolean = true) {
@@ -1183,7 +1333,8 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
 
     private var ai: Ai? = null
 
-    fun startAiGame(level: AiLevel, fallback: Boolean = false) {
+    fun startAiGame(level: AiLevel, fallback: Boolean = false, leaveQueue: Boolean = false) {
+        // 🔁 뒤에서 사람 상대를 찾는 중이어도 AI 대전은 그대로 (한 판 더 해도 계속 찾고, 잡히면 넘어감)
         // 로그인했으면 점수가 걸린 서버 AI 대전, 아니면 폰 안에서 하는 연습
         if (repo.available && uid != null && _lobby.value.profile != null) {
             gameJob?.cancel()
@@ -1193,7 +1344,7 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
             gameJob = viewModelScope.launch {
                 try {
                     // 직접 고른 AI 대전은 VS 소개 없이 바로 (매칭 실패로 넘어온 AI 대전만 안내)
-                    startOnlineGame(repo.startAiGame(level, country), fallbackAi = fallback, showIntro = fallback)
+                    startOnlineGame(repo.startAiGame(level, country, fromMatch = fallback, leaveQueue = leaveQueue), fallbackAi = fallback, showIntro = fallback)
                 } catch (e: kotlinx.coroutines.CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -1409,6 +1560,7 @@ zh = "📺 正在确认广告奖励… 分数马上返还", hi = "📺 विज
 
     /** 정해진 판에서 손가락 안내를 따라 두는 연습 (상대도 정해진 수로 공격, 점수 없음) */
     fun startTutorial() {
+        stopBackgroundMatch()
         gameJob?.cancel()
         localTimerJob?.cancel()
         onlineGameId = null

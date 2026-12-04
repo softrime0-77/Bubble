@@ -358,9 +358,46 @@ class OnlineRepository(context: Context) {
                     score = (it["score"] as? Number)?.toInt() ?: 0,
                     coins = (it["coins"] as? Number)?.toInt() ?: 0,
                     potions = (it["potions"] as? Number)?.toInt() ?: 0,
+                    banned = it["banned"] == true,
                 )
             }
         }
+    }
+
+    /** 🛠 관리자: 🚩 처리 안 된 신고 (대상별) */
+    suspend fun adminReports(): List<AdminReport> {
+        val list = call("adminReports")["reports"] as? List<*> ?: return emptyList()
+        return list.mapNotNull { m ->
+            (m as? Map<*, *>)?.let {
+                AdminReport(
+                    uid = it["target"] as? String ?: return@let null,
+                    name = it["name"] as? String ?: "",
+                    reportedName = it["targetName"] as? String ?: "",
+                    reasons = (it["reasons"] as? Map<*, *>)?.mapNotNull { (k, v) -> (k as? String)?.let { key -> key to ((v as? Number)?.toInt() ?: 0) } }?.toMap() ?: emptyMap(),
+                    reporters = (it["reporters"] as? Number)?.toInt() ?: 0,
+                    lastAt = (it["lastAt"] as? Number)?.toLong() ?: 0L,
+                    gameIds = (it["gameIds"] as? List<*>)?.filterIsInstance<String>() ?: emptyList(),
+                    score = (it["score"] as? Number)?.toInt(),
+                    banned = it["banned"] == true,
+                    exists = it["exists"] != false,
+                    email = it["email"] as? String,
+                )
+            }
+        }
+    }
+
+    /** 🛠 관리자: 신고 처리 완료 (dismissed = 문제없음) */
+    suspend fun adminResolve(uid: String, resolution: String = "dismissed") {
+        call("adminResolveReports", mapOf("uid" to uid, "resolution" to resolution))
+    }
+
+    /** 🛠 관리자: 닉네임 강제 변경 (빈 이름이면 Player####) → 바뀐 이름 */
+    suspend fun adminRename(uid: String, name: String? = null): String =
+        call("adminRename", mapOf("uid" to uid, "name" to name))["name"] as? String ?: ""
+
+    /** 🛠 관리자: ⛔ 이용 정지 / 해제 */
+    suspend fun adminBan(uid: String, ban: Boolean) {
+        call("adminBan", mapOf("uid" to uid, "ban" to ban))
     }
 
     /** 🛠 관리자: 점수 · 💰 · 💖 를 넣은 값으로 바꿈 */
@@ -398,7 +435,7 @@ class OnlineRepository(context: Context) {
     suspend fun leaderboard(): List<Profile> =
         // 동점이면 그 점수에 먼저 도달한 사람(scoreAt 작은 쪽)이 위 (서버 myRanking·주간 랭킹과 같은 규칙)
         users.orderBy("score", Query.Direction.DESCENDING).orderBy("scoreAt", Query.Direction.ASCENDING).limit(LEADERBOARD_SIZE.toLong())
-            .get().await().documents.map { it.toProfile() }
+            .get().await().documents.filter { it.getBoolean("banned") != true }.map { it.toProfile() }
 
     /** 내 순위와 내 위아래 10명 (TOP 100 밖일 때 보여줌) */
     suspend fun myRanking(): Pair<Int, List<RankRow>> {
@@ -569,10 +606,16 @@ class OnlineRepository(context: Context) {
     /**
      * 랜덤 매칭. 서버에 "기다리는 중"을 알리고(그때 상대도 찾아봄), 사이사이에는 내 대기열 문서(queue/{uid})를
      * 실시간으로 봅니다. 다른 사람이 나를 잡으면 문서가 "matched"로 바뀌므로 다음 호출을 기다리지 않고 바로 들어갑니다.
-     * [timeoutMs] 안에 상대가 없으면 대기열에서 빠지고 null (→ 앱이 AI 대전으로 넘어감).
+     * [timeoutMs] 안에 상대가 없으면 null. [leaveOnTimeout]이면 그때 대기열에서 빠지고, 아니면 대기열에 남겨 둠
+     * (→ 앱이 AI 대전으로 넘어간 뒤에도 [pollMs] 간격으로 계속 찾음).
      * 코루틴이 취소되면(매칭 취소) 대기열에서 빠집니다.
      */
-    suspend fun findMatch(country: String?, timeoutMs: Long = MATCH_TIMEOUT_MS): String? {
+    suspend fun findMatch(
+        country: String?,
+        timeoutMs: Long = MATCH_TIMEOUT_MS,
+        pollMs: Long = MATCH_POLL_MS,
+        leaveOnTimeout: Boolean = true,
+    ): String? {
         val deadline = System.currentTimeMillis() + timeoutMs
         val data = mapOf("country" to country)
         val matched = CompletableDeferred<String>()
@@ -591,12 +634,12 @@ class OnlineRepository(context: Context) {
                         }
                     }
                 }
-                val wait = minOf(MATCH_POLL_MS, deadline - System.currentTimeMillis()).coerceAtLeast(0)
+                val wait = minOf(pollMs, deadline - System.currentTimeMillis()).coerceAtLeast(0)
                 withTimeoutOrNull(wait) { matched.await() }?.let { return it }
             }
             // 시간이 다 됐으면 마지막으로 한 번 더 확인 (그사이 누가 나를 잡았을 수 있음)
             (call("matchmake", data)["gameId"] as? String)?.let { return it }
-            call("leaveQueue")
+            if (leaveOnTimeout) call("leaveQueue")
             return null
         } catch (e: CancellationException) {
             withContext(NonCancellable) { runCatching { call("leaveQueue") } }
@@ -604,6 +647,11 @@ class OnlineRepository(context: Context) {
         } finally {
             reg?.remove()
         }
+    }
+
+    /** 랜덤 매칭 대기열에서 빠지기 */
+    suspend fun leaveQueue() {
+        call("leaveQueue")
     }
 
     fun gameFlow(id: String): Flow<OnlineGame?> = callbackFlow {
@@ -668,9 +716,13 @@ class OnlineRepository(context: Context) {
         auth.signOut()
     }
 
-    /** 점수가 걸린 AI 대전 시작 (판과 AI의 수는 서버가 처리). */
-    suspend fun startAiGame(level: AiLevel, country: String?): String =
-        call("startAiGame", mapOf("level" to level.name, "country" to country))["gameId"] as? String
+    /**
+     * 점수가 걸린 AI 대전 시작 (판과 AI의 수는 서버가 처리).
+     * [fromMatch]: 🎲 랜덤 매칭에서 상대가 없어 넘어온 판 (서버가 대기열을 확인하면 져도 감점 없음).
+     * [leaveQueue]: 그 확인 뒤 대기열에서 빠짐 (뒤에서 계속 찾지 않을 때).
+     */
+    suspend fun startAiGame(level: AiLevel, country: String?, fromMatch: Boolean = false, leaveQueue: Boolean = false): String =
+        call("startAiGame", mapOf("level" to level.name, "country" to country, "fromMatch" to fromMatch, "leaveQueue" to leaveQueue))["gameId"] as? String
             ?: throw ServerException(tr("AI 대전을 시작하지 못했어요", "Could not start the AI battle", zh = "无法开始 AI 对战", hi = "AI मुकाबला शुरू नहीं हो सका", es = "No se pudo iniciar la batalla contra la IA", fr = "Impossible de lancer le combat contre l’IA", ar = "تعذّر بدء معركة الذكاء الاصطناعي", de = "KI-Duell konnte nicht gestartet werden", pt = "Não foi possível iniciar a batalha contra a IA", ru = "Не удалось начать бой с ИИ", ja = "AI対戦を開始できませんでした", th = "เริ่มการแข่งกับ AI ไม่ได้", vi = "Không thể bắt đầu trận với AI", id = "Tidak bisa memulai laga AI"))
 
     /** 오늘 출석 보상 받기 → (며칠째, 받은 💰, 물약 받았는지) */
@@ -712,6 +764,11 @@ class OnlineRepository(context: Context) {
     /** 동물 장착 (null이면 기본 캐릭터). */
     suspend fun equipAnimal(animal: Animal?) {
         call("equipAnimal", mapOf("animal" to animal?.name))
+    }
+
+    /** 🔥 보상 함수 미리 깨우기 (서버는 아무것도 바꾸지 않고 바로 응답). 실패해도 무시 */
+    suspend fun warmUp() {
+        for (name in listOf("claimDaily", "claimMission", "claimGifts")) runCatching { call(name, mapOf("warm" to true)) }
     }
 
     private suspend fun call(name: String, data: Map<String, Any?> = emptyMap()): Map<*, *> {
@@ -888,8 +945,12 @@ class OnlineRepository(context: Context) {
          * 잡히는 건 대기열 문서 실시간 구독으로 바로 알기 때문에 길어도 됨 (서버의 QUEUE_STALE_MS 15초보다 충분히 짧게)
          */
         private const val MATCH_POLL_MS = 3_000L
-        /** 이 시간 안에 사람 상대가 없으면 AI(어려움)와 대결 */
+        /** 이 시간 안에 사람 상대가 없으면 AI(보통)와 대결 */
         const val MATCH_TIMEOUT_MS = 10_000L
+        /** 🔁 AI 대전으로 넘어간 뒤에도 사람 상대를 찾는 시간 (매칭 버튼을 누른 때부터) */
+        const val MATCH_BACKGROUND_MS = 10 * 60_000L
+        /** 그동안 서버에 "아직 기다려요"를 보내는 간격 (서버는 15초 소식이 없으면 대기열에서 뺌) */
+        const val MATCH_BACKGROUND_POLL_MS = 5_000L
         /** 랭킹 목록에 보여줄 인원 */
         const val LEADERBOARD_SIZE = 100
         /** 친구 대전 점수 (functions/src/friend.ts와 같게) */
@@ -949,4 +1010,24 @@ class OnlineRepository(context: Context) {
 data class CheckinResult(val day: Int, val coins: Int, val potion: Boolean, val panda: Int, val harvest: Int = 0)
 
 /** 🛠 관리자 화면에서 고친 사용자 */
-data class AdminUser(val uid: String, val name: String, val score: Int, val coins: Int, val potions: Int)
+data class AdminUser(val uid: String, val name: String, val score: Int, val coins: Int, val potions: Int, val banned: Boolean = false)
+
+/** 🛠 관리자 화면의 신고 묶음 (대상 한 명) */
+data class AdminReport(
+    val uid: String,
+    /** 지금 닉네임 */
+    val name: String,
+    /** 신고 당시 닉네임 */
+    val reportedName: String,
+    /** 사유별 건수: name · cheat · abuse · other */
+    val reasons: Map<String, Int>,
+    /** 서로 다른 신고자 수 */
+    val reporters: Int,
+    val lastAt: Long,
+    val gameIds: List<String>,
+    val score: Int?,
+    val banned: Boolean,
+    val exists: Boolean,
+    /** 로그인 이메일 (관리자만 봄) */
+    val email: String?,
+)

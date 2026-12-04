@@ -84,6 +84,31 @@ class ScreenshotTest {
         shot("vs_land", 1_400)
     }
 
+    /** 🔁 로비에서도 뒤에서 사람 상대를 찾는 중 (아래 작은 표시) */
+    @Test
+    fun lobbyBackgroundMatch() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        vm.debugSetLobby { it.copy(onlineAvailable = true, loading = false, profile = richProfile(1215).copy(tutorialSeen = true), bgMatchUntil = System.currentTimeMillis() + 9 * 60_000L + 41_000L) }
+        rule.setContent { BubbleApp(vm) }
+        shot("bg_match_lobby")
+    }
+
+    /** 🔁 매칭을 기다리며 AI와 두는 중: 위쪽 줄에 "사람 찾는 중" + VS 소개 안내 */
+    @Test
+    fun aiGameBackgroundMatch() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        vm.debugSetLobby { it.copy(onlineAvailable = true, loading = false, profile = richProfile(1215).copy(tutorialSeen = true), bgMatchUntil = System.currentTimeMillis() + 9 * 60_000L + 41_000L) }
+        rule.setContent { BubbleApp(vm) }
+        vm.startAiGame(com.bubble.game.game.AiLevel.NORMAL)
+        rule.mainClock.advanceTimeBy(800)
+        vm.debugSetGame { it.copy(fallbackAi = true, showIntro = true, gameId = "g1", online = true, myName = "말랑햄스터42") }
+        shot("bg_match_vs_intro", 1_000)
+        vm.debugSetGame { it.copy(showIntro = false) }
+        shot("bg_match_game", 4_000)
+    }
+
     /** 🌾 땅 수확이 붙은 출석 팝업 */
     @Test
     fun checkinHarvest() {
@@ -689,6 +714,9 @@ class ScreenshotTest {
         rule.mainClock.autoAdvance = false
         rule.setContent { TutorialDone(alreadyRewarded = true) {} }
         shot("tutorial_done_rewarded", 500)
+        // 🎮 두 번째 장: 대전 방법 (랜덤 매칭 · 🔁 AI(보통) 먼저 · 친구 · AI)
+        rule.onNodeWithText("다음 ›").performClick()
+        shot("tutorial_done_ways", 500)
     }
 
     @Test

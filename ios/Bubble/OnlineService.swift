@@ -215,7 +215,11 @@ final class OnlineService: ObservableObject {
     static let matchTimeout: TimeInterval = 10
     /// 랜덤 매칭 중 서버 호출 간격 ("아직 기다리는 중" 신호 + 상대 찾기).
     /// 잡히는 건 대기열 문서 실시간 구독으로 바로 알기 때문에 길어도 됨 (서버의 QUEUE_STALE_MS 15초보다 충분히 짧게)
-    private static let matchPollInterval: TimeInterval = 3
+    static let matchPollInterval: TimeInterval = 3
+    /// 🔁 AI 대전으로 넘어간 뒤에도 사람 상대를 찾는 시간 (매칭 버튼을 누른 때부터)
+    static let matchBackground: TimeInterval = 10 * 60
+    /// 그동안 서버에 "아직 기다려요"를 보내는 간격 (서버는 15초 소식이 없으면 대기열에서 뺌)
+    static let matchBackgroundPoll: TimeInterval = 5
     /// 매칭 중 다른 사람이 나를 잡으면 대기열 문서 구독이 여기에 gameId를 넣음
     private var matchedGameId: String?
 
@@ -324,7 +328,9 @@ final class OnlineService: ObservableObject {
         } catch {
             loading = false
             let code = (error as NSError).code
-            if code != GIDSignInError.Code.canceled.rawValue {
+            if Self.isBanned(error) {
+                self.error = Self.bannedText
+            } else if code != GIDSignInError.Code.canceled.rawValue {
                 self.error = tr("구글 로그인에 실패했어요: \(error.localizedDescription)", "Google sign-in failed: \(error.localizedDescription)", th: "เข้าสู่ระบบ Google ไม่สำเร็จ: \(error.localizedDescription)", vi: "Đăng nhập Google thất bại: \(error.localizedDescription)", id: "Gagal masuk Google: \(error.localizedDescription)")
             }
         }
@@ -360,7 +366,7 @@ final class OnlineService: ObservableObject {
                 startSession(r.user.uid)
             } catch {
                 loading = false
-                self.error = appleFailed(error.localizedDescription)
+                self.error = Self.isBanned(error) ? Self.bannedText : appleFailed(error.localizedDescription)
             }
         }
     }
@@ -409,7 +415,8 @@ final class OnlineService: ObservableObject {
             return list.compactMap { m in
                 guard let uid = m["uid"] as? String else { return nil }
                 return AdminUser(uid: uid, name: m["name"] as? String ?? "", score: Self.int(m["score"]) ?? 0,
-                                 coins: Self.int(m["coins"]) ?? 0, potions: Self.int(m["potions"]) ?? 0)
+                                 coins: Self.int(m["coins"]) ?? 0, potions: Self.int(m["potions"]) ?? 0,
+                                 banned: m["banned"] as? Bool ?? false)
             }
         } catch {
             self.error = error.localizedDescription
@@ -421,6 +428,48 @@ final class OnlineService: ObservableObject {
     func adminTestPush() async {
         await shopAction("🔔 테스트 알림을 보냈어요. 몇 초 안에 와요") {
             _ = try await call("testWeeklyPush")
+        }
+    }
+
+    /// 🛠 관리자: 🚩 처리 안 된 신고 (대상별)
+    func adminReports() async -> [AdminReport]? {
+        do {
+            let r = try await call("adminReports")
+            let list = r["reports"] as? [[String: Any]] ?? []
+            return list.compactMap { m in
+                guard let uid = m["target"] as? String else { return nil }
+                var reasons: [String: Int] = [:]
+                for (k, v) in (m["reasons"] as? [String: Any] ?? [:]) { reasons[k] = Self.int(v) ?? 0 }
+                return AdminReport(uid: uid, name: m["name"] as? String ?? "", reportedName: m["targetName"] as? String ?? "",
+                                   reasons: reasons, reporters: Self.int(m["reporters"]) ?? 0,
+                                   lastAt: Double(Self.int(m["lastAt"]) ?? 0) / 1000, gameIds: m["gameIds"] as? [String] ?? [],
+                                   score: Self.int(m["score"]), banned: m["banned"] as? Bool ?? false,
+                                   exists: m["exists"] as? Bool ?? true, email: m["email"] as? String)
+            }
+        } catch {
+            self.error = error.localizedDescription
+            return nil
+        }
+    }
+
+    /// 🛠 관리자: 신고를 문제없음으로 처리
+    func adminDismiss(_ uid: String, name: String) async {
+        await shopAction("🛠 \(name) 신고를 처리했어요 (문제없음)") {
+            _ = try await call("adminResolveReports", ["uid": uid, "resolution": "dismissed"])
+        }
+    }
+
+    /// 🛠 관리자: 닉네임을 Player####로 바꿈
+    func adminResetName(_ uid: String, name: String) async {
+        await shopAction("🛠 \(name) 닉네임을 Player####로 바꿨어요") {
+            _ = try await call("adminRename", ["uid": uid])
+        }
+    }
+
+    /// 🛠 관리자: ⛔ 이용 정지 / 해제
+    func adminBan(_ uid: String, name: String, ban: Bool) async {
+        await shopAction(ban ? "⛔ \(name) 이용을 정지했어요" : "✅ \(name) 정지를 풀었어요") {
+            _ = try await call("adminBan", ["uid": uid, "ban": ban])
         }
     }
 
@@ -598,7 +647,7 @@ final class OnlineService: ObservableObject {
         leaderboardAt = Date()
         guard let snap = try? await db.collection("users").order(by: "score", descending: true).order(by: "scoreAt")
             .limit(to: Self.leaderboardSize).getDocuments() else { return }
-        leaderboard = snap.documents.compactMap(Self.profile(from:))
+        leaderboard = snap.documents.filter { ($0.data()["banned"] as? Bool) != true }.compactMap(Self.profile(from:))
         refreshMyRanking()
     }
 
@@ -763,6 +812,39 @@ final class OnlineService: ObservableObject {
         sessionTasks = []
     }
 
+    /// ⛔ 이용 정지: 서버가 banned 표시로 막았거나(Functions details.banned) 로그인 계정이 사용 중지됨(FIRAuthErrorDomain 17005)
+    nonisolated static func isBanned(_ error: Error) -> Bool {
+        var e: NSError? = error as NSError
+        while let cur = e {
+            if cur.domain == "FIRAuthErrorDomain", cur.code == 17005 { return true }
+            if cur.domain == "com.firebase.functions", (cur.userInfo["details"] as? [String: Any])?["banned"] as? Bool == true { return true }
+            e = cur.userInfo[NSUnderlyingErrorKey] as? NSError
+        }
+        return false
+    }
+
+    static var bannedText: String {
+        tr("⛔ 이용이 정지된 계정이에요. 문의: softrime0@gmail.com", "⛔ This account has been suspended. Contact: softrime0@gmail.com",
+           zh: "⛔ 此账号已被停用。联系：softrime0@gmail.com", es: "⛔ Esta cuenta ha sido suspendida. Contacto: softrime0@gmail.com",
+           fr: "⛔ Ce compte a été suspendu. Contact : softrime0@gmail.com", de: "⛔ Dieses Konto wurde gesperrt. Kontakt: softrime0@gmail.com",
+           pt: "⛔ Esta conta foi suspensa. Contato: softrime0@gmail.com", ru: "⛔ Аккаунт заблокирован. Связь: softrime0@gmail.com",
+           ja: "⛔ このアカウントは利用停止中です。お問い合わせ：softrime0@gmail.com", th: "⛔ บัญชีนี้ถูกระงับ ติดต่อ: softrime0@gmail.com",
+           vi: "⛔ Tài khoản này đã bị tạm khóa. Liên hệ: softrime0@gmail.com", id: "⛔ Akun ini ditangguhkan. Kontak: softrime0@gmail.com")
+    }
+
+    /// 로그인 토큰을 새로 받지 못하는 경우: 계정이 지워졌거나(탈퇴·서버 초기화) 사용 중지됨
+    /// (FIRAuthErrorDomain: 17011 사용자 없음 · 17005 사용 중지 · 17021 토큰 만료 · 17017 잘못된 토큰, Functions 16 = unauthenticated)
+    nonisolated static func authGone(_ error: Error) -> Bool {
+        var e: NSError? = error as NSError
+        while let cur = e {
+            if cur.domain == "FIRAuthErrorDomain", [17011, 17005, 17021, 17017].contains(cur.code) { return true }
+            // 서버가 "로그인이 필요해요" (토큰 없이 도착)
+            if cur.domain == "com.firebase.functions", cur.code == 16 { return true }
+            e = cur.userInfo[NSUnderlyingErrorKey] as? NSError
+        }
+        return false
+    }
+
     private func startSession(_ id: String) {
         stopSession()
         uid = id
@@ -775,7 +857,29 @@ final class OnlineService: ObservableObject {
                     // 새로 가입한 계정이면 이 폰에서 전에 봤어도 📜 프롤로그부터 (프롤로그 → 환영 → 튜토리얼)
                     StoryState.shared.showPrologue = true
                 }
+                // 🔥 출석·미션·선물 받기 서버를 미리 깨워 둠 (버튼을 누를 때 바로 받게). 실패해도 무시
+                Task { [weak self] in
+                    for name in ["claimDaily", "claimMission", "claimGifts"] { _ = try? await self?.call(name, ["warm": true]) }
+                }
             } catch {
+                if Self.isBanned(error) {
+                    // ⛔ 이용 정지된 계정: 로그아웃하고 정지 안내
+                    signOut()
+                    self.error = Self.bannedText
+                    loading = false
+                    return
+                }
+                if Self.authGone(error) {
+                    // 로그인 정보가 서버에 없음(탈퇴·서버 초기화로 계정 삭제, 사용 중지 등) → 로그아웃하고 다시 로그인하게
+                    signOut()
+                    self.error = tr("로그인 정보가 만료됐어요. 다시 로그인해 주세요", "Your sign-in has expired. Please sign in again",
+                                    zh: "登录已过期，请重新登录", es: "Tu sesión ha caducado. Vuelve a iniciar sesión", fr: "Ta connexion a expiré. Reconnecte-toi",
+                                    de: "Deine Anmeldung ist abgelaufen. Bitte melde dich erneut an", pt: "Sua sessão expirou. Entre novamente",
+                                    ru: "Срок входа истёк. Войдите снова", ja: "ログインの有効期限が切れました。もう一度ログインしてください",
+                                    th: "การเข้าสู่ระบบหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง", vi: "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại", id: "Sesi masuk berakhir. Silakan masuk lagi")
+                    loading = false
+                    return
+                }
                 self.error = tr("서버에 연결하지 못했어요: \(error.localizedDescription)", "Could not connect to the server: \(error.localizedDescription)", th: "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้: \(error.localizedDescription)", vi: "Không kết nối được máy chủ: \(error.localizedDescription)", id: "Tidak bisa terhubung ke server: \(error.localizedDescription)")
             }
             loading = false
@@ -877,12 +981,14 @@ final class OnlineService: ObservableObject {
         }
     }
 
-    /// 랜덤 매칭. 10초 안에 사람이 없으면 nil (→ AI 어려움으로)
+    /// 랜덤 매칭. 10초 안에 사람이 없으면 nil (→ AI 보통으로)
     /// 서버에 "기다리는 중"을 알리고(그때 상대도 찾아봄), 사이사이에는 내 대기열 문서(queue/{uid})를 실시간으로 봄.
     /// 다른 사람이 나를 잡으면 문서가 "matched"로 바뀌므로 다음 호출을 기다리지 않고 바로 들어감
-    func findMatch() async throws -> String? {
+    /// timeout 안에 없으면 nil. leaveOnTimeout이 false면 대기열에 남겨 둠 (→ AI 대전 중에도 poll 간격으로 계속 찾음)
+    func findMatch(timeout: TimeInterval = OnlineService.matchTimeout, poll: TimeInterval = OnlineService.matchPollInterval,
+                   leaveOnTimeout: Bool = true) async throws -> String? {
         let data: [String: Any] = ["country": Self.deviceCountry]
-        let deadline = Date().addingTimeInterval(Self.matchTimeout)
+        let deadline = Date().addingTimeInterval(max(0, timeout))
         matchedGameId = nil
         var reg: ListenerRegistration?
         defer { reg?.remove() }
@@ -898,14 +1004,14 @@ final class OnlineService: ObservableObject {
                         Task { @MainActor in self?.matchedGameId = id }
                     }
                 }
-                let until = min(Date().addingTimeInterval(Self.matchPollInterval), deadline)
+                let until = min(Date().addingTimeInterval(poll), deadline)
                 while Date() < until {
                     if let id = matchedGameId { return id }
                     try await Task.sleep(nanoseconds: 200_000_000)
                 }
             }
             if let id = try await call("matchmake", data)["gameId"] as? String { return id }
-            _ = try? await call("leaveQueue")
+            if leaveOnTimeout { _ = try? await call("leaveQueue") }
             return nil
         } catch is CancellationError {
             _ = try? await call("leaveQueue")
@@ -913,8 +1019,16 @@ final class OnlineService: ObservableObject {
         }
     }
 
-    func startAiGame(_ level: AiLevel) async throws -> String {
-        let r = try await call("startAiGame", ["level": level.rawValue, "country": Self.deviceCountry])
+    /// 랜덤 매칭 대기열에서 빠지기
+    func leaveQueue() async {
+        _ = try? await call("leaveQueue")
+    }
+
+    /// fromMatch: 🎲 랜덤 매칭에서 상대가 없어 넘어온 판 (서버가 대기열을 확인하면 져도 감점 없음)
+    /// leaveQueue: 그 확인 뒤 대기열에서 빠짐 (뒤에서 계속 찾지 않을 때)
+    func startAiGame(_ level: AiLevel, fromMatch: Bool = false, leaveQueue: Bool = false) async throws -> String {
+        let r = try await call("startAiGame", ["level": level.rawValue, "country": Self.deviceCountry,
+                                               "fromMatch": fromMatch, "leaveQueue": leaveQueue])
         guard let id = r["gameId"] as? String else { throw ServerError(message: t("AI 대전을 시작하지 못했어요")) }
         return id
     }
@@ -1095,4 +1209,26 @@ struct AdminUser: Identifiable, Equatable {
     let score: Int
     let coins: Int
     let potions: Int
+    var banned: Bool = false
+}
+
+/// 🛠 관리자 화면의 신고 묶음 (대상 한 명)
+struct AdminReport: Identifiable {
+    var id: String { uid }
+    let uid: String
+    /// 지금 닉네임 / 신고 당시 닉네임
+    let name: String
+    let reportedName: String
+    /// 사유별 건수: name · cheat · abuse · other
+    let reasons: [String: Int]
+    /// 서로 다른 신고자 수
+    let reporters: Int
+    /// 최근 신고 (초)
+    let lastAt: Double
+    let gameIds: [String]
+    let score: Int?
+    let banned: Bool
+    let exists: Bool
+    /// 로그인 이메일 (관리자만 봄)
+    let email: String?
 }

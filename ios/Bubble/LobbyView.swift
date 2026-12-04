@@ -16,6 +16,9 @@ struct LobbyView: View {
     var onTutorial: () -> Void = {}
     /// ⚔️ 친구·최근 상대에게 대전 요청
     var onChallenge: (SocialPlayer) -> Void = { _ in }
+    /// 🔁 AI 대전 뒤에도 사람 상대를 찾는 중이면 끝나는 시각 (랜덤 매칭 버튼 바로 위에 표시)
+    var searchingUntil: Date? = nil
+    var onStopSearching: () -> Void = {}
 
     @State private var showRules = false
     @State private var tutorialAsked = false
@@ -114,6 +117,11 @@ struct LobbyView: View {
 
                 card { accountSection }
 
+                if let until = searchingUntil {
+                    BackgroundMatchChip(until: until, compact: false, onCancel: onStopSearching)
+                        .background(Capsule().fill(Color.white).shadow(radius: 3))
+                }
+
                 Button(action: onRandomMatch) {
                     VStack(spacing: 2) {
                         Text(t("🎲  랜덤 매칭")).font(.system(size: 22, weight: .black))
@@ -122,6 +130,12 @@ struct LobbyView: View {
                                 fr: "1:1 contre un joueur anonyme · Victoire +\(Shop.winPoints) · Défaite -\(Shop.losePoints)", de: "1:1 gegen anonyme Gegner · Sieg +\(Shop.winPoints) · Niederlage -\(Shop.losePoints)",
                                 pt: "1:1 contra um jogador anônimo · Vitória +\(Shop.winPoints) · Derrota -\(Shop.losePoints)", ru: "1:1 с анонимным игроком · Победа +\(Shop.winPoints) · Поражение -\(Shop.losePoints)",
                                 ja: "匿名の相手と1対1 · 勝ち +\(Shop.winPoints) · 負け -\(Shop.losePoints)", th: "1:1 กับผู้เล่นนิรนาม · ชนะ +\(Shop.winPoints) · แพ้ -\(Shop.losePoints)", vi: "1:1 với người lạ · Thắng +\(Shop.winPoints) · Thua -\(Shop.losePoints)", id: "1:1 lawan pemain anonim · Menang +\(Shop.winPoints) · Kalah -\(Shop.losePoints)"))
+                            .font(.system(size: 12))
+                        Text(tr("10초 안에 상대가 없으면 🤖 AI(보통)와 대결 · 이 판은 져도 감점 없어요", "No opponent in 10s? Face 🤖 AI (Normal) · No points lost if you lose",
+                                zh: "10 秒内没有对手将与 🤖 AI（普通）对战 · 输了也不扣分", es: "¿Sin rival en 10 s? Juegas contra 🤖 IA (Normal) · Si pierdes, no pierdes puntos",
+                                fr: "Pas d’adversaire en 10 s ? 🤖 IA (Normal) · Aucune perte de points", de: "Kein Gegner in 10 s? 🤖 KI (Normal) · Kein Punktverlust bei Niederlage",
+                                pt: "Sem rival em 10 s? Enfrente 🤖 IA (Normal) · Sem perder pontos", ru: "Нет соперника за 10 с? 🤖 ИИ (Нормально) · Очки не снимут",
+                                ja: "10秒以内に相手がいなければ 🤖 AI（ふつう）と対戦 · 負けても減点なし", th: "ไม่มีคู่แข่งใน 10 วิ? เจอ 🤖 AI (ปกติ) · แพ้ก็ไม่เสียแต้ม", vi: "Không có đối thủ trong 10s? Đấu 🤖 AI (Thường) · Thua không bị trừ điểm", id: "Tak ada lawan dalam 10 dtk? Lawan 🤖 AI (Normal) · Kalah tak kurangi poin"))
                             .font(.system(size: 12))
                     }
                     .multilineTextAlignment(.center)

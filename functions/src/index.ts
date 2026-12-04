@@ -9,7 +9,8 @@ import { setGlobalOptions } from "firebase-functions/v2";
 import { CallableRequest, HttpsError, onCall, onRequest } from "firebase-functions/v2/https";
 import { logger } from "firebase-functions";
 import { googleKeyLookup, verifySsv } from "./ssv";
-import { appAccountToken, verifyAppleJws } from "./apple";
+import { appAccountToken, verifyAppleJws, verifyAppleNotification } from "./apple";
+import { appleNotificationAction, ONESTORE_RECHECK_MS, PLAY_VOIDED_WINDOW_MS, playVoidedUrl, purchaseDocId, refundDeduction, VoidedPage } from "./refunds";
 import { ONESTORE_HOST, ONESTORE_MARKET, ONESTORE_SANDBOX_HOST, OneStorePurchase, oneStorePaid, oneStorePurchaseUrl, oneStoreTokenBody, oneStoreTokenUrl, validOneStoreToken } from "./onestore";
 import { defineBoolean, defineString } from "firebase-functions/params";
 import { normalizeCode, randomCode } from "./referral";
@@ -1285,6 +1286,24 @@ function grantPurchase(tx: Transaction, user: DocumentSnapshot, productId: strin
 
 const playAuth = new GoogleAuth({ scopes: ["https://www.googleapis.com/auth/androidpublisher"] });
 
+function refundedErr(): HttpsError {
+  return err("failed-precondition", "환불된 결제예요", "This purchase was refunded");
+}
+
+/** Google Play 영수증 조회 (purchaseState 0 완료, 1 취소·환불, 2 대기) */
+async function playLookup(uid: string, productId: string, token: string): Promise<{ purchaseState?: number; consumptionState?: number; orderId?: string }> {
+  const client = await playAuth.getClient();
+  const url =
+    `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${PACKAGE_NAME}` +
+    `/purchases/products/${encodeURIComponent(productId)}/tokens/${encodeURIComponent(token)}`;
+  try {
+    return (await client.request({ url })).data as { purchaseState?: number; consumptionState?: number; orderId?: string };
+  } catch (e) {
+    logger.error("play verify failed", { uid, productId, e });
+    throw err("failed-precondition", "결제를 확인하지 못했어요. 잠시 후 다시 시도해 주세요", "Couldn't verify the purchase. Please try again shortly");
+  }
+}
+
 /**
  * 결제 영수증 확인 후 점수 지급.
  * Google Play Developer API로 영수증이 진짜이고 결제 완료 상태인지 확인하고,
@@ -1299,26 +1318,24 @@ export const verifyPurchase = onCall(async (req) => {
   const points = PRODUCTS[productId];
   if ((!points && productId !== REMOVE_ADS) || !token || token.length > 4096) throw err("invalid-argument", "잘못된 결제 정보예요", "Invalid purchase");
 
-  const purchaseRef = db.collection("purchases").doc(token.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 1400));
+  const purchaseRef = db.collection("purchases").doc(purchaseDocId(token));
   const done = await purchaseRef.get();
   if (done.exists) {
     if (done.get("uid") !== uid) throw err("permission-denied", "다른 계정의 결제예요", "This purchase belongs to another account");
-    // 광고 제거는 앱을 다시 깔아도 다시 확인되므로, 표시가 빠져 있으면 다시 켬
-    if (productId === REMOVE_ADS) await db.collection("users").doc(uid).update({ noAds: true });
+    if (done.get("revokedAt")) throw refundedErr();
+    // 광고 제거는 앱을 다시 깔아도 다시 확인됨: 지금도 결제 완료 상태인지 Google에 다시 물어본 뒤 표시를 다시 켬
+    if (productId === REMOVE_ADS) {
+      const again = await playLookup(uid, productId, token);
+      if (again.purchaseState === 1) {
+        await revokePurchase(purchaseRef, "play-restore", "cancelled");
+        throw refundedErr();
+      }
+      if (again.purchaseState === 0) await db.collection("users").doc(uid).update({ noAds: true });
+    }
     return { granted: 0, already: true };
   }
 
-  const client = await playAuth.getClient();
-  const url =
-    `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${PACKAGE_NAME}` +
-    `/purchases/products/${encodeURIComponent(productId)}/tokens/${encodeURIComponent(token)}`;
-  let info: { purchaseState?: number; consumptionState?: number; orderId?: string };
-  try {
-    info = (await client.request({ url })).data as typeof info;
-  } catch (e) {
-    logger.error("play verify failed", { uid, productId, e });
-    throw err("failed-precondition", "결제를 확인하지 못했어요. 잠시 후 다시 시도해 주세요", "Couldn't verify the purchase. Please try again shortly");
-  }
+  const info = await playLookup(uid, productId, token);
   // purchaseState 0 = 결제 완료 (1 취소, 2 대기)
   if (info.purchaseState !== 0) throw err("failed-precondition", "결제가 아직 완료되지 않았어요", "The payment isn't complete yet");
 
@@ -1347,18 +1364,23 @@ export const verifyApplePurchase = onCall(async (req) => {
   if (!t) throw err("permission-denied", "결제를 확인하지 못했어요", "Couldn't verify the purchase");
   const points = PRODUCTS[t.productId];
   if (t.bundleId !== APPLE_BUNDLE_ID || (!points && t.productId !== REMOVE_ADS)) throw err("invalid-argument", "잘못된 결제 정보예요", "Invalid purchase");
-  if (t.revocationDate) throw err("failed-precondition", "환불된 결제예요", "This purchase was refunded");
+  const purchaseRef = db.collection("purchases").doc(`apple_${t.transactionId.replace(/[^0-9A-Za-z]/g, "")}`);
+  if (t.revocationDate) {
+    // 환불된 거래: 예전에 반영해 둔 것이 있으면 되돌림
+    await revokePurchase(purchaseRef, "apple-verify", "revocationDate");
+    throw refundedErr();
+  }
   // 앱이 결제할 때 넣은 계정 표시와 같아야 함 (다른 계정의 영수증 재사용 방지)
   if (!t.appAccountToken || t.appAccountToken.toLowerCase() !== appAccountToken(uid)) {
     throw err("permission-denied", "다른 계정의 결제예요", "This purchase belongs to another account");
   }
-  const purchaseRef = db.collection("purchases").doc(`apple_${t.transactionId.replace(/[^0-9A-Za-z]/g, "")}`);
   const granted = await db.runTransaction(async (tx) => {
     const userRef = db.collection("users").doc(uid);
     const [done, user] = await Promise.all([tx.get(purchaseRef), tx.get(userRef)]);
     if (!user.exists) throw err("failed-precondition", "프로필이 없어요", "Profile not found");
     if (done.exists) {
       if (done.get("uid") !== uid) throw err("permission-denied", "다른 계정의 결제예요", "This purchase belongs to another account");
+      if (done.get("revokedAt")) throw refundedErr();
       // 구매 복원: 광고 제거 표시만 다시 켬
       if (t.productId === REMOVE_ADS) tx.update(userRef, { noAds: true });
       return 0;
@@ -1408,6 +1430,12 @@ async function oneStoreAccessToken(host: string): Promise<string> {
   return body.access_token;
 }
 
+/** 예전에 확인한 영수증을 그 서버(상용·샌드박스)에서 다시 조회 */
+async function oneStoreRecheck(productId: string, token: string, environment: unknown): Promise<OneStorePurchase | null> {
+  if (!ONESTORE_CLIENT_SECRET.value()) return null;
+  return oneStoreLookup(environment === "sandbox" ? ONESTORE_SANDBOX_HOST : ONESTORE_HOST, productId, token);
+}
+
 /** 영수증 조회. 그 서버에 없으면 null */
 async function oneStoreLookup(host: string, productId: string, token: string): Promise<OneStorePurchase | null> {
   const access = await oneStoreAccessToken(host);
@@ -1435,11 +1463,20 @@ export const verifyOneStorePurchase = onCall(async (req) => {
     throw err("invalid-argument", "잘못된 결제 정보예요", "Invalid purchase");
   }
 
-  const purchaseRef = db.collection("purchases").doc(`onestore_${token.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 1400)}`);
+  const purchaseRef = db.collection("purchases").doc(purchaseDocId(token, "onestore_"));
   const done = await purchaseRef.get();
   if (done.exists) {
     if (done.get("uid") !== uid) throw err("permission-denied", "다른 계정의 결제예요", "This purchase belongs to another account");
-    if (productId === REMOVE_ADS) await db.collection("users").doc(uid).update({ noAds: true });
+    if (done.get("revokedAt")) throw refundedErr();
+    // 광고 제거 복원: 지금도 결제 완료인지 원스토어에 다시 물어본 뒤 표시를 다시 켬 (조회 실패면 예전처럼 켬)
+    if (productId === REMOVE_ADS) {
+      const again = await oneStoreRecheck(productId, token, done.get("environment")).catch(() => null);
+      if (again && again.purchaseState === 1) {
+        await revokePurchase(purchaseRef, "onestore-restore", "cancelled");
+        throw refundedErr();
+      }
+      await db.collection("users").doc(uid).update({ noAds: true });
+    }
     return { granted: 0, already: true };
   }
 
@@ -1467,11 +1504,154 @@ export const verifyOneStorePurchase = onCall(async (req) => {
     if (again.exists) return 0;
     if (!user.exists) throw err("failed-precondition", "프로필이 없어요", "Profile not found");
     const g = grantPurchase(tx, user, productId);
-    tx.create(purchaseRef, { uid, productId, points: g, store: "onestore", environment, orderId: info.purchaseId ?? null, at: Date.now() });
+    // token: 하루 한 번 환불 여부를 다시 조회할 때 씀 (문서 id는 글자를 바꿔 원래 토큰을 알 수 없음)
+    tx.create(purchaseRef, { uid, productId, points: g, store: "onestore", environment, token, orderId: info.purchaseId ?? null, at: Date.now() });
     return g;
   });
   logger.info("onestore purchase granted", { uid, productId, purchaseId: info.purchaseId, environment, granted });
   return { granted };
+});
+
+// ======================= 💸 환불 반영 =======================
+
+/**
+ * 환불·취소된 결제를 계정에서 되돌림 (몇 번 불려도 한 번만).
+ * - 광고 제거: noAds 끄기. 단, 같은 계정에 환불 안 된 광고 제거 영수증이 또 있으면(다른 스토어 등) 그대로
+ * - 포인트 상품: 지급했던 포인트만큼 빼기. 이미 써서 모자라면 가진 만큼만(0 아래로 안 내려감)
+ * 돌려주는 값: 로그용 결과
+ */
+async function revokePurchase(purchaseRef: DocumentReference, source: string, reason: unknown): Promise<string> {
+  return db.runTransaction(async (tx) => {
+    const p = await tx.get(purchaseRef);
+    if (!p.exists) return "unknown";
+    if (p.get("revokedAt")) return "already";
+    const uid = String(p.get("uid") ?? "");
+    const productId = String(p.get("productId") ?? "");
+    const userRef = db.collection("users").doc(uid || "_");
+    const others = productId === REMOVE_ADS && uid
+      ? await tx.get(db.collection("purchases").where("uid", "==", uid).where("productId", "==", REMOVE_ADS))
+      : null;
+    const user = uid ? await tx.get(userRef) : null;
+    let deduct = 0;
+    let shortfall = 0;
+    let noAdsOff = false;
+    if (user?.exists) {
+      if (productId === REMOVE_ADS) {
+        noAdsOff = !(others?.docs ?? []).some((d) => d.id !== p.id && !d.get("revokedAt"));
+        if (noAdsOff) tx.update(userRef, { noAds: false });
+      } else {
+        ({ deduct, shortfall } = refundDeduction(Number(p.get("points") ?? 0), Number(user.get("coins") ?? 0)));
+        if (deduct > 0) tx.update(userRef, { coins: FieldValue.increment(-deduct) });
+      }
+    }
+    tx.update(purchaseRef, {
+      revokedAt: Date.now(), revokeSource: source, revokeReason: reason ?? null,
+      deducted: deduct, shortfall, noAdsOff,
+    });
+    logger.info("purchase revoked", { uid, productId, source, reason, deduct, shortfall, noAdsOff, id: p.id });
+    return productId === REMOVE_ADS ? `noAds ${noAdsOff ? "off" : "kept"}` : `-${deduct}`;
+  });
+}
+
+/** 환불이 취소됨(App Store REFUND_REVERSED): 되돌렸던 것을 다시 줌 */
+async function reinstatePurchase(purchaseRef: DocumentReference, source: string): Promise<string> {
+  return db.runTransaction(async (tx) => {
+    const p = await tx.get(purchaseRef);
+    if (!p.exists || !p.get("revokedAt")) return "nothing";
+    const userRef = db.collection("users").doc(String(p.get("uid") ?? "_"));
+    const user = await tx.get(userRef);
+    if (user.exists) {
+      if (p.get("productId") === REMOVE_ADS) tx.update(userRef, { noAds: true });
+      else if (Number(p.get("deducted") ?? 0) > 0) tx.update(userRef, { coins: FieldValue.increment(Number(p.get("deducted"))) });
+    }
+    tx.update(purchaseRef, {
+      revokedAt: FieldValue.delete(), deducted: FieldValue.delete(), shortfall: FieldValue.delete(), noAdsOff: FieldValue.delete(),
+      reinstatedAt: Date.now(), reinstateSource: source,
+    });
+    logger.info("purchase reinstated", { id: p.id, source });
+    return "reinstated";
+  });
+}
+
+/**
+ * 💸 Google Play: 하루 한 번 최근 30일 동안 환불·취소된 결제(Voided Purchases API)를 가져와 되돌림.
+ * 이미 되돌린 영수증은 건너뜀. 서비스 계정에 Play Console "재무 데이터 보기" 권한이 필요함 (README).
+ */
+export const syncPlayRefunds = onSchedule({ schedule: "17 4 * * *", timeZone: "Asia/Seoul" }, async () => {
+  const client = await playAuth.getClient();
+  let pageToken: string | undefined;
+  let seen = 0;
+  const results: Record<string, number> = {};
+  for (let page = 0; page < 20; page++) {
+    const body = (await client.request({ url: playVoidedUrl(PACKAGE_NAME, Date.now() - PLAY_VOIDED_WINDOW_MS + 60_000, pageToken) })).data as VoidedPage;
+    for (const v of body.voidedPurchases ?? []) {
+      if (!v.purchaseToken) continue;
+      seen++;
+      const r = await revokePurchase(db.collection("purchases").doc(purchaseDocId(v.purchaseToken)), "play-voided", v.voidedReason ?? null)
+        .catch((e) => { logger.error("play refund failed", { orderId: v.orderId, e: String(e) }); return "error"; });
+      results[r] = (results[r] ?? 0) + 1;
+    }
+    pageToken = body.tokenPagination?.nextPageToken;
+    if (!pageToken) break;
+  }
+  logger.info("play refunds synced", { seen, results });
+});
+
+/**
+ * 💸 App Store Server Notifications V2 받는 곳 (App Store Connect > 앱 > 앱 정보 > App Store 서버 알림에 이 함수 URL 등록).
+ * Apple 서명을 확인한 뒤 REFUND·REVOKE면 되돌리고, REFUND_REVERSED면 다시 줌. 다른 알림은 무시.
+ * 200이 아니면 Apple이 다시 보냄.
+ */
+export const appStoreNotifications = onRequest(async (req, res) => {
+  if (req.method !== "POST") { res.status(405).send("POST only"); return; }
+  const signed = (req.body as { signedPayload?: unknown } | undefined)?.signedPayload;
+  const n = typeof signed === "string" ? verifyAppleNotification(signed) : null;
+  if (!n) { res.status(400).send("bad signature"); return; }
+  const action = appleNotificationAction(n.notificationType);
+  if (!action || n.data?.bundleId !== APPLE_BUNDLE_ID || typeof n.data?.signedTransactionInfo !== "string") {
+    res.status(200).send("ignored");
+    return;
+  }
+  const t = verifyAppleJws(n.data.signedTransactionInfo);
+  if (!t || t.bundleId !== APPLE_BUNDLE_ID) { res.status(400).send("bad transaction"); return; }
+  const ref = db.collection("purchases").doc(`apple_${t.transactionId.replace(/[^0-9A-Za-z]/g, "")}`);
+  try {
+    const r = action === "revoke"
+      ? await revokePurchase(ref, "apple-notification", n.subtype ?? n.notificationType)
+      : await reinstatePurchase(ref, "apple-notification");
+    logger.info("app store notification", { type: n.notificationType, subtype: n.subtype, transactionId: t.transactionId, env: n.data.environment, r });
+    res.status(200).send(r);
+  } catch (e) {
+    logger.error("app store notification failed", { type: n.notificationType, transactionId: t.transactionId, e: String(e) });
+    res.status(500).send("retry");
+  }
+});
+
+/**
+ * 💸 원스토어: 하루 한 번 최근 60일 결제를 다시 조회해 취소·환불(purchaseState 1)이면 되돌림.
+ * 토큰을 저장해 둔 결제만 볼 수 있음 (환불 반영을 넣은 뒤의 결제).
+ */
+export const syncOneStoreRefunds = onSchedule({ schedule: "27 4 * * *", timeZone: "Asia/Seoul" }, async () => {
+  if (!ONESTORE_CLIENT_SECRET.value()) { logger.warn("ONESTORE_CLIENT_SECRET is not set: skip onestore refunds"); return; }
+  const cutoff = Date.now() - ONESTORE_RECHECK_MS;
+  const snap = await db.collection("purchases").where("store", "==", "onestore").get();
+  let checked = 0;
+  let revoked = 0;
+  for (const d of snap.docs) {
+    const token = d.get("token");
+    if (typeof token !== "string" || d.get("revokedAt") || Number(d.get("at") ?? 0) < cutoff) continue;
+    checked++;
+    try {
+      const info = await oneStoreRecheck(String(d.get("productId")), token, d.get("environment"));
+      if (info && info.purchaseState === 1) {
+        await revokePurchase(d.ref, "onestore-recheck", "cancelled");
+        revoked++;
+      }
+    } catch (e) {
+      logger.warn("onestore recheck failed", { id: d.id, e: String(e) });
+    }
+  }
+  logger.info("onestore refunds synced", { checked, revoked });
 });
 
 // ======================= 가입 / 관리자 / 동시 접속 =======================

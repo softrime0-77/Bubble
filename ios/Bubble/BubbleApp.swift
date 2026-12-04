@@ -68,7 +68,8 @@ struct RootView: View {
             switch screen {
             case .lobby:
                 LobbyView(onStartAi: startAi, onRandomMatch: startMatching, onFriendBattle: startFriendBattle, onShop: { screen = .shop },
-                          onTutorial: { stopBackgroundMatch(); screen = .local(LocalGame(tutorial: true)) }, onChallenge: startChallenge).transition(.opacity)
+                          onTutorial: { stopBackgroundMatch(); screen = .local(LocalGame(tutorial: true)) }, onChallenge: startChallenge,
+                          searchingUntil: bgMatchUntil, onStopSearching: stopBackgroundMatch).transition(.opacity)
             case .shop:
                 ShopView(onClose: { online.shopTour = false; screen = .lobby }).transition(.move(edge: .trailing))
             case let .matching(started):
@@ -153,9 +154,9 @@ struct RootView: View {
                     .onAppear { Music.shared.sfx(.rankUp) }
             }
         }
-        // 🔁 로비·상점에서도 뒤에서 사람 상대를 찾는 중이면 아래에 작게 (대전 화면은 위쪽 줄에)
+        // 🔁 상점에서도 뒤에서 사람 상대를 찾는 중이면 아래에 작게 (로비는 랜덤 매칭 버튼 바로 위, 대전 화면은 위쪽 줄에)
         .overlay(alignment: .bottom) {
-            if let until = bgMatchUntil, screen.key == "lobby" || screen.key == "shop" {
+            if let until = bgMatchUntil, screen.key == "shop" {
                 BackgroundMatchChip(until: until, compact: false, onCancel: stopBackgroundMatch)
                     .background(Capsule().fill(Color.white).shadow(radius: 3))
                     .padding(.horizontal, 16).padding(.bottom, 10)

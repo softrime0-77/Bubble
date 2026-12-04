@@ -50,6 +50,11 @@ class MainActivity : ComponentActivity() {
         vm.setForeground(true)
     }
 
+    override fun onDestroy() {
+        vm.billing.detach(this)
+        super.onDestroy()
+    }
+
     override fun onStop() {
         super.onStop()
         vm.setForeground(false)
@@ -61,6 +66,8 @@ class MainActivity : ComponentActivity() {
         Lang.init(this)
         AdManager.start(this)
         Music.init(this)
+        // 원스토어 결제는 화면(Activity)으로 결제 모듈을 만듦 (구글 플레이 빌드는 아무것도 안 함)
+        vm.billing.attach(this)
         // 친구 초대: 링크로 열렸거나, 초대 링크로 Play 스토어에서 설치된 경우
         Invite.fromUri(intent?.data)?.let(vm::receiveInvite)
         // 친구 대전 링크로 열린 경우 (로그인되면 바로 대전방에 들어감)

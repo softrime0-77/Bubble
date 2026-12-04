@@ -703,7 +703,9 @@ class OnlineRepository(context: Context) {
     /** 인앱 결제 영수증을 서버가 확인하고 점수를 지급. 지급(또는 이미 지급됨)이면 true. */
     /** 영수증 확인 → (처리됐는지, 새로 받은 포인트). 광고 제거는 포인트 0으로 처리됨 */
     suspend fun verifyPurchase(productId: String, token: String): Pair<Boolean, Int> {
-        val r = call("verifyPurchase", mapOf("productId" to productId, "token" to token))
+        // 원스토어 빌드는 원스토어 서버 API로 확인하는 함수
+        val fn = if (com.bubble.game.BuildConfig.ONESTORE) "verifyOneStorePurchase" else "verifyPurchase"
+        val r = call(fn, mapOf("productId" to productId, "token" to token))
         val granted = (r["granted"] as? Number)?.toInt() ?: 0
         // 광고 제거는 포인트가 없어도 처리 완료 (granted 0)
         val ok = granted > 0 || r["already"] == true || productId == BillingManager.REMOVE_ADS

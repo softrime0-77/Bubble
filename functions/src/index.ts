@@ -10,6 +10,8 @@ import { CallableRequest, HttpsError, onCall, onRequest } from "firebase-functio
 import { logger } from "firebase-functions";
 import { googleKeyLookup, verifySsv } from "./ssv";
 import { appAccountToken, verifyAppleJws } from "./apple";
+import { ONESTORE_HOST, ONESTORE_MARKET, ONESTORE_SANDBOX_HOST, OneStorePurchase, oneStorePaid, oneStorePurchaseUrl, oneStoreTokenBody, oneStoreTokenUrl, validOneStoreToken } from "./onestore";
+import { defineBoolean, defineSecret, defineString } from "firebase-functions/params";
 import { normalizeCode, randomCode } from "./referral";
 import { MATCH_TRIES, NEAR_LIMIT, OLDEST_LIMIT, canSwitchFromAi, isMatchFallback, rankOpponents } from "./matching";
 import { GoogleAuth } from "google-auth-library";
@@ -1369,6 +1371,98 @@ export const verifyApplePurchase = onCall(async (req) => {
     return g;
   });
   logger.info("apple purchase granted", { uid, productId: t.productId, transactionId: t.transactionId, env: t.environment, granted });
+  return { granted };
+});
+
+// ======================= 원스토어 결제 =======================
+
+/** 원스토어 개발자센터 > 앱 > 라이선스 관리의 Client ID (앱을 새로 등록하면 바뀜) */
+const ONESTORE_CLIENT_ID = defineString("ONESTORE_CLIENT_ID", { default: "0001013383" });
+/** 같은 화면의 Client Secret. 저장소에 넣지 않고 `firebase functions:secrets:set ONESTORE_CLIENT_SECRET` 로 넣음 */
+const ONESTORE_CLIENT_SECRET = defineSecret("ONESTORE_CLIENT_SECRET");
+/**
+ * true면 상용 서버에서 못 찾은 영수증을 개발(샌드박스) 서버에서도 확인 (원스토어 "결제 테스트"용).
+ * 테스트 결제는 돈이 안 나가므로 출시 뒤에는 false로 (functions/.env 의 ONESTORE_SANDBOX)
+ */
+const ONESTORE_SANDBOX = defineBoolean("ONESTORE_SANDBOX", { default: false });
+
+/** 원스토어 접근 토큰 (서버별로 만료 1분 전까지 재사용) */
+const oneStoreTokens = new Map<string, { token: string; until: number }>();
+
+async function oneStoreAccessToken(host: string): Promise<string> {
+  const cached = oneStoreTokens.get(host);
+  if (cached && cached.until > Date.now()) return cached.token;
+  const res = await fetch(oneStoreTokenUrl(host), {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8", "x-market-code": ONESTORE_MARKET },
+    body: oneStoreTokenBody(ONESTORE_CLIENT_ID.value(), ONESTORE_CLIENT_SECRET.value()),
+  });
+  const body = (await res.json().catch(() => ({}))) as { access_token?: string; expires_in?: number };
+  if (!res.ok || !body.access_token) throw new Error(`onestore token ${res.status} ${JSON.stringify(body).slice(0, 300)}`);
+  const ttl = Math.max(60, Number(body.expires_in) || 3600) * 1000;
+  oneStoreTokens.set(host, { token: body.access_token, until: Date.now() + ttl - 60_000 });
+  return body.access_token;
+}
+
+/** 영수증 조회. 그 서버에 없으면 null */
+async function oneStoreLookup(host: string, productId: string, token: string): Promise<OneStorePurchase | null> {
+  const access = await oneStoreAccessToken(host);
+  const res = await fetch(oneStorePurchaseUrl(host, ONESTORE_CLIENT_ID.value(), productId, token), {
+    headers: { Authorization: `Bearer ${access}`, "x-market-code": ONESTORE_MARKET },
+  });
+  if (res.status === 401) oneStoreTokens.delete(host);
+  const body = (await res.json().catch(() => null)) as OneStorePurchase | null;
+  if (res.ok && body && typeof body.purchaseState === "number") return body;
+  logger.warn("onestore lookup miss", { host, productId, status: res.status, body: JSON.stringify(body).slice(0, 300) });
+  return null;
+}
+
+/**
+ * 원스토어 결제 영수증 확인 후 상점 포인트 지급 (원스토어 빌드).
+ * 원스토어 서버 API(V7)로 결제 완료인지 확인하고, purchases/onestore_{token} 기록으로 같은 영수증을 두 번 쓰지 못하게 함.
+ * 소모(consume)·확인(acknowledge)은 지급 뒤 앱이 원스토어 SDK로 함.
+ */
+export const verifyOneStorePurchase = onCall({ secrets: [ONESTORE_CLIENT_SECRET] }, async (req) => {
+  const uid = requireUser(req);
+  const data = (req.data ?? {}) as { productId?: unknown; token?: unknown };
+  const productId = typeof data.productId === "string" ? data.productId : "";
+  const token = typeof data.token === "string" ? data.token : "";
+  if ((!PRODUCTS[productId] && productId !== REMOVE_ADS) || !validOneStoreToken(token)) {
+    throw err("invalid-argument", "잘못된 결제 정보예요", "Invalid purchase");
+  }
+
+  const purchaseRef = db.collection("purchases").doc(`onestore_${token.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 1400)}`);
+  const done = await purchaseRef.get();
+  if (done.exists) {
+    if (done.get("uid") !== uid) throw err("permission-denied", "다른 계정의 결제예요", "This purchase belongs to another account");
+    if (productId === REMOVE_ADS) await db.collection("users").doc(uid).update({ noAds: true });
+    return { granted: 0, already: true };
+  }
+
+  let info: OneStorePurchase | null = null;
+  let environment = "production";
+  try {
+    info = await oneStoreLookup(ONESTORE_HOST, productId, token);
+    if (!info && ONESTORE_SANDBOX.value()) {
+      info = await oneStoreLookup(ONESTORE_SANDBOX_HOST, productId, token);
+      environment = "sandbox";
+    }
+  } catch (e) {
+    logger.error("onestore verify failed", { uid, productId, e: String(e) });
+    throw err("failed-precondition", "결제를 확인하지 못했어요. 잠시 후 다시 시도해 주세요", "Couldn't verify the purchase. Please try again shortly");
+  }
+  if (!info) throw err("failed-precondition", "결제를 확인하지 못했어요. 잠시 후 다시 시도해 주세요", "Couldn't verify the purchase. Please try again shortly");
+  if (!oneStorePaid(info)) throw err("failed-precondition", "결제가 완료되지 않았거나 취소된 결제예요", "The payment isn't complete or was cancelled");
+
+  const granted = await db.runTransaction(async (tx) => {
+    const [again, user] = await Promise.all([tx.get(purchaseRef), tx.get(db.collection("users").doc(uid))]);
+    if (again.exists) return 0;
+    if (!user.exists) throw err("failed-precondition", "프로필이 없어요", "Profile not found");
+    const g = grantPurchase(tx, user, productId);
+    tx.create(purchaseRef, { uid, productId, points: g, store: "onestore", environment, orderId: info.purchaseId ?? null, at: Date.now() });
+    return g;
+  });
+  logger.info("onestore purchase granted", { uid, productId, purchaseId: info.purchaseId, environment, granted });
   return { granted };
 });
 

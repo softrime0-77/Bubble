@@ -20,6 +20,11 @@ val bubbleKeystorePassword: String? = System.getenv("BUBBLE_KEYSTORE_PASSWORD")
         Properties().apply { f.inputStream().use { load(it) } }.getProperty("bubbleKeystorePassword")
     }
 
+// 원스토어 라이선스 키(공개키, 비밀 아님): 원스토어 개발자센터 > 앱 > 수익화 > 라이선스 관리.
+// 원스토어 SDK가 결제 데이터 서명을 확인할 때 씀. 실제 지급 전 확인은 서버(verifyOneStorePurchase)가 함
+val onestorePublicKey =
+    "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCjg4NzoB/Nugep3s5zPF/mj4DGubfdogoPvxx9SLO0fGsCbzQXjvvu4xMr+V5121OzPovx9cNQh2ZN1KBD/QP4P4sca3+79TZynrU8iTcy7LFUDGWBujTlLAEbe12kQiRHJHDEAKjk9BB894/lAgQ82L0RbePLgeV15jnMTLV2WwIDAQAB"
+
 android {
     namespace = "com.bubble.game"
     compileSdk = 36
@@ -31,8 +36,9 @@ android {
         versionCode = 57
         versionName = "1.38.0"
 
-        // 원스토어용 빌드(onestore)에서만 true: 구글 플레이 결제(포인트 충전·광고 제거)를 숨김
+        // 원스토어용 빌드(onestore)에서만 true: 구글 플레이 결제 대신 원스토어 결제를 씀
         buildConfigField("Boolean", "ONESTORE", "false")
+        buildConfigField("String", "ONESTORE_PUBLIC_KEY", "\"\"")
 
         // AdMob 앱 ID (AndroidManifest의 meta-data로 들어감)
         manifestPlaceholders["admobAppId"] = "ca-app-pub-4615819907336992~2572585109"
@@ -65,12 +71,13 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
-        // 원스토어 출시용: release와 같고, 구글 플레이 결제만 뺌 (./gradlew assembleOnestore)
-        // src/onestore/AndroidManifest.xml 에서 BILLING 권한도 제거
+        // 원스토어 출시용: release와 같고, 결제만 원스토어 인앱 결제로 바꿈 (./gradlew assembleOnestore)
+        // src/onestore: 원스토어 결제 코드 + AndroidManifest(구글 BILLING 권한 제거, 원스토어 queries 추가)
         create("onestore") {
             initWith(getByName("release"))
             matchingFallbacks += listOf("release")
             buildConfigField("Boolean", "ONESTORE", "true")
+            buildConfigField("String", "ONESTORE_PUBLIC_KEY", "\"$onestorePublicKey\"")
         }
     }
     compileOptions {
@@ -119,6 +126,8 @@ dependencies {
     implementation("com.google.android.gms:play-services-ads:23.6.0")
     implementation("com.google.android.ump:user-messaging-platform:3.1.0")
     implementation("com.android.billingclient:billing-ktx:8.0.0")
+    // 원스토어 인앱 결제 SDK v21 (원스토어 빌드에만 들어감)
+    "onestoreImplementation"("com.onestorecorp.sdk:sdk-iap:21.04.00")
     implementation("com.android.installreferrer:installreferrer:2.2")
 
     testImplementation("junit:junit:4.13.2")

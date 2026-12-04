@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 원스토어 출시용: 구글 플레이 결제 권한 제거 (결제 메뉴는 BuildConfig.ONESTORE로 숨김) -->
+<!-- 원스토어 출시용: 구글 플레이 결제 권한은 빼고, 원스토어 결제(IAP SDK v21)가 원스토어 앱을 찾을 수 있게 queries 추가 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="com.android.vending.BILLING" tools:node="remove" />
+
+    <queries>
+        <intent>
+            <action android:name="com.onestore.ipc.iap.IapService.ACTION" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="onestore" />
+        </intent>
+    </queries>
 </manifest>

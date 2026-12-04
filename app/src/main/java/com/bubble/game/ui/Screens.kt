@@ -2494,8 +2494,8 @@ private fun ShopScreen(vm: AppViewModel) {
         // 🎓 튜토리얼에서 들어왔으면 캐릭터 안내
         if (ui.shopTour) ShopTourCard(onDismiss = vm::dismissShopTour)
 
-        // 원스토어 빌드: 구글 플레이 결제(포인트 충전·광고 제거) 숨김
-        if (!com.bubble.game.BuildConfig.ONESTORE) PointsCard(vm)
+        // 포인트 충전·광고 제거: 구글 플레이 빌드는 Play 결제, 원스토어 빌드는 원스토어 결제
+        PointsCard(vm)
         ItemUsageCard()
 
         // 부활물약
@@ -3691,7 +3691,7 @@ private fun firstBuyLeftText(ms: Long): String {
     }
 }
 
-/** 상점 맨 위: 포인트 충전 (Google Play 결제). 100 · 500 · 1000 · 2000점 */
+/** 상점 맨 위: 포인트 충전 (구글 플레이 또는 원스토어 결제). 100 · 500 · 1000 · 2000점 */
 @Composable
 private fun PointsCard(vm: AppViewModel) {
     val prices by vm.billing.prices.collectAsState()

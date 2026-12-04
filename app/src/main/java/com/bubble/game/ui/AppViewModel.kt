@@ -329,7 +329,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // ---------- 인앱 결제 ----------
 
     /** 포인트 상품 결제. 서버가 영수증을 확인한 뒤에 점수가 들어옵니다. */
-    val billing = BillingManager(app, viewModelScope) { productId, token ->
+    val billing = com.bubble.game.billing.createStoreBilling(app, viewModelScope) { productId, token ->
         val (ok, amount) = repo.verifyPurchase(productId, token)
         if (ok && productId == BillingManager.REMOVE_ADS) {
             _lobby.update {
@@ -639,8 +639,8 @@ zh = "你的账号已删除。感谢游玩 🐾", hi = "आपका खात�
 
     private fun startSession(id: String) {
         uid = id
-        // 원스토어 빌드는 구글 플레이 결제를 쓰지 않음
-        if (!com.bubble.game.BuildConfig.ONESTORE) billing.start()
+        // 구글 플레이 빌드는 Play 결제, 원스토어 빌드는 원스토어 결제
+        billing.start()
         sessionJob?.cancel()
         _lobby.update { it.copy(loading = true, needsLogin = false, error = null) }
         sessionJob = viewModelScope.launch {

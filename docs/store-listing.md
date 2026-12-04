@@ -75,55 +75,79 @@ Bubble 냥햄대전
 
 ## English (en-US)
 
+> 미국 14~35세 타깃 버전. 검색어 **Chopsticks / finger game**을 제목·짧은 설명·본문 첫 줄에 넣었어요. (Chopsticks는 놀이 이름이라 누구나 쓸 수 있는 일반 명칭)
+
 **App name** (max 30)
-Bubble: Cats vs Hamsters
+Chopsticks: Cats vs Hamsters
+
+<sub>예전 이름: Bubble: Cats vs Hamsters. 미국에서는 "Chopsticks"로 검색해서 바꿈. 브랜드를 남기고 싶으면 `Bubble Chopsticks: Finger Game` (30자)</sub>
 
 **Short description** (max 80)
-The hamsters declared independence! Pop your rival's bubbles in cute 1:1 battles
+Chopsticks finger game is back! Pop bubbles & beat your friends 1:1 online
 
-**Full description** (max 4000)
-High above the clouds lies the great Cat Kingdom. One day, the hamsters cried out: "We want a land of our own! Independence!" 🐹🚩
-And so the cute bubble battle between cats and hamsters began! 🫧🐱
+<sub>예전 문구: The hamsters declared independence! Pop your rival's bubbles in cute 1:1 battles</sub>
 
-Jump into a random match and face an anonymous player 1:1. It's quick to learn, but every move can turn the game around. In battle, you're always the hamster!
+**Full description** (max 4000, 지금 약 2,400자)
+Remember Chopsticks, the finger game everyone played at recess? 🖐️✌️
+It's back as a fast 1:1 online battle, now with cats, hamsters and bubbles that go 💥 POP!
 
-🎮 How to play
-• Each side starts with 2 bubbles holding 1 critter each
-• Add a bubble's critter count to an opponent bubble (attack) or your other bubble (boost)
-• Reach 5 and 💥 POP! the bubble bursts
-• A popped bubble comes back only with a ✂️ split (3 per game) or a 💖 revive potion
-• Pop all your rival's bubbles to win!
+Easy to learn in 30 seconds. Every match is a battle of wits. Lose once and you'll want a rematch.
 
-🚩 The Great Hamster Independence
-• Beat the cats, collect points and buy 🌈 Land (100,000 points) for the independence ending!
-• Earn the "Free Hamster" title and a 🚩 flag on the leaderboard
+🎮 HOW TO PLAY (same rules you know)
+• Each side starts with 2 bubbles, 1 critter in each (like 1 finger on each hand)
+• On your turn, add one bubble's count to a rival bubble (⚔️ attack) or to your other bubble (💪 boost)
+• Hit 5 or more and 💥 POP! The bubble bursts
+• ✂️ Split to bring a popped bubble back (4·0 → 2·2), up to 3 times a game
+• Pop both of your rival's bubbles to win!
 
-🏆 Ranks and leaderboard
-• Dirt → Copper → Silver → Gold → Ruby → Sapphire → Diamond → Pink Diamond: 8 ranks
-• Higher ranks earn up to 35% bonus points
-• Every Monday, the top 100 players get rewards
+⚔️ REAL-TIME 1:1 BATTLES
+• Random matchmaking with players around the world
+• 20-second turns keep every game fast and tense
+• Quick emoji reactions: 👋 👍 😱 ⏰ (mute them anytime)
+• No opponent? Play the AI on Easy, Normal or Hard while we keep searching for a real player
 
-🐹 Cute hamster friends
-• 💰 Lucky Hamster, 🔥 Fire Hamster, 🚩 Streak Hamster, 💧 Water Hamster, 🦄 Unicorn Hamster and more
+👫 BEAT YOUR FRIENDS
+• Send a battle link by text, iMessage, Snapchat or Discord. Your friend taps it and the match starts
+• Add up to 30 friends and challenge them when they're online
+• Invite a friend with your code: you BOTH get +30 points
+• Send friends a daily gift
+
+🏆 CLIMB THE RANKS
+• 8 ranks: Dirt → Copper → Silver → Gold → Ruby → Sapphire → Diamond → Pink Diamond
+• Higher ranks earn up to +35% bonus points per win
+• Weekly leaderboard resets every Monday, and the top 100 get rewards
+• Daily missions and check-in rewards
+
+🐹 CUTE HAMSTER SQUAD
+• Lucky Hamster 💰, Fire Hamster 🔥, Streak Hamster 🚩, Water Hamster 💧, Unicorn Hamster 🦄 and more
 • Each one has its own attack, pop and victory effects
-• ⏱ Time Hamsters cut your opponent's turn time for a match
+• Time Hamsters ⏱ shrink your rival's turn timer
 
-🛒 Shop
-• 💖 Revive potion: bring a popped bubble back
-• ×3 score booster: triple points on your next random match!
+🚩 THE HAMSTER INDEPENDENCE STORY
+High above the clouds lies the great Cat Kingdom, and the hamsters want a land of their own.
+Win battles, save up 100,000 points and buy 🌈 Land to unlock the secret independence ending.
 
-👫 Play with friends
-• Up to 30 friends; send online friends a 1:1 battle request
-• Battle friends with an invite link; both of you get +30 points for an invite
+🔒 FAIR AND SAFE
+• Quick sign-in with Google or Apple. Opponents only see your nickname
+• Every score and result is checked on our server, so no cheating
+• Available in 14 languages
 
-🤖 AI battles
-• Easy, Normal and Hard, with points for every win
+💌 WHY WE MADE THIS
+As kids we played a simple finger game: add fingers, hit 5, and that hand is out. It was short, but every move made you think, and losing always meant "one more round!"
+We rebuilt it with hamsters and bubbles so you can play it again with friends, or with someone on the other side of the world.
 
-🔒 Play with peace of mind
-• Quick Google sign-in; opponents only see your nickname
-• Scores and results are verified on our server, so they can't be faked
+Ready for a rematch? 🫧
+
+**🍎 App Store subtitle** (max 30)
+The finger game, 1:1 online
+
+**🍎 App Store keywords** (100자, 쉼표로 구분·띄어쓰기 없이 · 제목에 있는 chopsticks·cats·hamsters는 빼도 검색됨)
+```
+finger,hand,sticks,split,math,strategy,friends,multiplayer,pvp,online,bubble,cute,recess,duel,brain
+```
 
 **Category**: Games > Board
+**Tags**: Strategy, Multiplayer, Casual, Cute, Brain games
 
 ---
 

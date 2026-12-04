@@ -16,6 +16,9 @@ struct LobbyView: View {
     var onTutorial: () -> Void = {}
     /// ⚔️ 친구·최근 상대에게 대전 요청
     var onChallenge: (SocialPlayer) -> Void = { _ in }
+    /// 🔁 AI 대전 뒤에도 사람 상대를 찾는 중이면 끝나는 시각 (랜덤 매칭 버튼 바로 위에 표시)
+    var searchingUntil: Date? = nil
+    var onStopSearching: () -> Void = {}
 
     @State private var showRules = false
     @State private var tutorialAsked = false
@@ -113,6 +116,11 @@ struct LobbyView: View {
                 }
 
                 card { accountSection }
+
+                if let until = searchingUntil {
+                    BackgroundMatchChip(until: until, compact: false, onCancel: onStopSearching)
+                        .background(Capsule().fill(Color.white).shadow(radius: 3))
+                }
 
                 Button(action: onRandomMatch) {
                     VStack(spacing: 2) {

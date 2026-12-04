@@ -302,9 +302,9 @@ fun BubbleApp(vm: AppViewModel) {
             }
         }
         val lobby by vm.lobby.collectAsState()
-        // 🔁 로비·상점에서도 뒤에서 사람 상대를 찾는 중이면 아래에 작게 (대전 화면은 위쪽 줄에)
+        // 🔁 상점에서도 뒤에서 사람 상대를 찾는 중이면 아래에 작게 (로비는 랜덤 매칭 버튼 바로 위, 대전 화면은 위쪽 줄에)
         lobby.bgMatchUntil?.let { until ->
-            if (screen == Screen.Lobby || screen == Screen.Shop) {
+            if (screen == Screen.Shop) {
                 Box(Modifier.fillMaxSize().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 10.dp), contentAlignment = Alignment.BottomCenter) {
                     BackgroundMatchChip(until, onCancel = vm::stopBackgroundMatch, modifier = Modifier.shadow(4.dp, RoundedCornerShape(50)).background(Color.White, RoundedCornerShape(50)))
                 }
@@ -644,6 +644,13 @@ zh = "对手只能看到你的昵称，看不到 Google 名字", hi = "विर
         }
 
         Spacer(Modifier.height(16.dp))
+        // 🔁 AI 대전 뒤에도 사람 상대를 찾는 중이면 랜덤 매칭 버튼 바로 위에 (눈에 잘 띄게)
+        ui.bgMatchUntil?.let { until ->
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                BackgroundMatchChip(until, onCancel = vm::stopBackgroundMatch, modifier = Modifier.shadow(4.dp, RoundedCornerShape(50)).background(Color.White, RoundedCornerShape(50)))
+            }
+            Spacer(Modifier.height(10.dp))
+        }
         BigButton(
             text = tr("🎲  랜덤 매칭", "🎲  Random Match", zh = "🎲  随机匹配", hi = "🎲  रैंडम मैच", es = "🎲  Partida aleatoria", fr = "🎲  Match aléatoire", ar = "🎲  مباراة عشوائية", de = "🎲  Zufallsmatch", pt = "🎲  Partida aleatória", ru = "🎲  Случайный матч", ja = "🎲  ランダムマッチ", th = "🎲  จับคู่สุ่ม", vi = "🎲  Ghép trận ngẫu nhiên", id = "🎲  Laga Acak"),
             sub = tr(

@@ -53,8 +53,8 @@ jobs:
           fi
           {
             echo "ONESTORE_CLIENT_ID=0001014175"
-            # 원스토어 "결제 테스트" 영수증도 인정할지 (출시 뒤에는 false)
-            echo "ONESTORE_SANDBOX=false"
+            # 원스토어 "결제 테스트"(샌드박스) 영수증도 인정할지. 검증 통과·출시 뒤에는 false로 되돌릴 것 (테스트 결제는 무료)
+            echo "ONESTORE_SANDBOX=true"
             printf 'ONESTORE_CLIENT_SECRET=%s\n' "$ONESTORE_CLIENT_SECRET"
           } > functions/.env.bubble-422ef
 

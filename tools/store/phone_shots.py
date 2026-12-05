@@ -6,6 +6,7 @@
 #    python3 tools/store/phone_shots.py /tmp/shots_en <Jua 글꼴(.woff/.ttf)> docs/store/phone_en
 #    python3 tools/store/phone_shots.py /tmp/shots_ja <Zen Maru Gothic Black(.ttf)> docs/store/phone_ja ja
 #    python3 tools/store/phone_shots.py /tmp/shots_de <Fredoka 700(.woff)> docs/store/phone_de de
+#    python3 tools/store/phone_shots.py /tmp/shots_pt <Fredoka 700(.woff)> docs/store/phone_pt pt
 #    (Jua: npm pack @fontsource/jua → package/files/jua-latin-400-normal.woff
 #     Fredoka(독일어: Jua에는 ä·ö·ü·ß가 없음): npm pack @fontsource/fredoka → package/files/fredoka-latin-700-normal.woff
 #     Zen Maru Gothic: github.com/google/fonts ofl/zenmarugothic/ZenMaruGothic-Black.ttf · 이모지: Noto Color Emoji)
@@ -50,6 +51,16 @@ SHOTS_BY_LANG = {
         ("6_story", "prologue_1", "Das Katzenkönigreich gegen", "🐹 den Aufstand der Hamster"),
         ("7_land_shop", "land_shop", "Sammle süße Hamster", "und spar auf 🌈 dein Land"),
         ("8_land_ending", "land_ending_6", "Endlich ein eigenes Land", "🚩 schalte das Ende frei"),
+    ],
+    "pt": [
+        ("1_game", "game", "O jogo de dedos do recreio", "Chegou a 5? 💥 POP!"),
+        ("2_vs", "vs", "Batalhas 1x1 em tempo real", "contra jogadores do mundo todo"),
+        ("3_shot_pop", "shot_pop", "Ataque, divida, reviva", "uma jogada vira o jogo"),
+        ("4_win_unicorn", "win_unicorn", "Cada hamster tem seu próprio", "🌈 show de vitória"),
+        ("5_lobby", "lobby_rabbit", "Ranks, duelos com amigos", "e batalhas contra a IA"),
+        ("6_story", "prologue_1", "O Reino dos Gatos contra", "🐹 a revolta dos hamsters"),
+        ("7_land_shop", "land_shop", "Colecione hamsters fofos", "e junte pontos para a 🌈 Terra"),
+        ("8_land_ending", "land_ending_6", "Enfim, uma terra só nossa", "🚩 desbloqueie o final"),
     ],
 }
 SHOTS = SHOTS_BY_LANG[LANG]

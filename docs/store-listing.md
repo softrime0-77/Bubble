@@ -283,13 +283,79 @@ Bereit für die Revanche?
 
 ---
 
+## Português (pt-BR)
+
+> 브라질 기준. "O jogo de dedos do recreio"(쉬는 시간 손가락 놀이)로 소개. 이모지 없이. 캐릭터·계급 이름은 앱 안 포르투갈어 표기와 같음
+
+**Nome do app** (최대 30자, 지금 29자)
+Bubble: Gatos vs Hamsters 1x1
+
+**Descrição curta** (최대 80자, 지금 72자)
+O jogo de dedos do recreio voltou! Estoure bolhas em batalhas 1x1 online
+
+**Descrição completa** (최대 4000자, 지금 2697자)
+Lembra do jogo de dedos do recreio? Somar os dedos e, quando chega a 5, aquela mão está fora.
+Ele voltou como uma batalha 1x1 online rápida, com gatos, hamsters e bolhas que fazem POP quando chegam a 5!
+
+Dá para aprender em 30 segundos, mas cada jogada é um duelo de estratégia. Perdeu uma vez? Vai querer revanche na hora.
+
+COMO JOGAR (as regras que você já conhece)
+- Cada lado começa com 2 bolhas, com 1 bichinho em cada (como 1 dedo em cada mão)
+- Na sua vez, some o número de uma bolha a uma bolha do rival (ataque) ou à sua outra bolha (reforço)
+- Chegou a 5 ou mais? POP! A bolha estoura
+- Use Dividir para trazer de volta uma bolha estourada (4 e 0 viram 2 e 2), até 3 vezes por partida
+- Estoure as duas bolhas do rival e vença!
+
+BATALHAS 1X1 EM TEMPO REAL
+- Partida aleatória contra jogadores do mundo todo
+- Turnos de 20 segundos deixam cada partida rápida e emocionante
+- Reações rápidas com emotes (dá para silenciar quando quiser)
+- Sem rival no momento? Jogue contra a IA (Fácil, Normal ou Difícil) enquanto seguimos procurando um jogador de verdade
+
+DESAFIE SEUS AMIGOS
+- Mande um link de batalha pelo WhatsApp, mensagem ou Discord. Seu amigo toca e a partida começa
+- Até 30 amigos, desafie quando eles estiverem online
+- Convide amigos com seu código: os DOIS ganham +30 pontos
+- Mande um presente para seus amigos todos os dias
+
+SUBA NOS RANKS
+- 8 ranks: Terra, Cobre, Prata, Ouro, Rubi, Safira, Diamante e Diamante rosa
+- Ranks mais altos ganham até 35% de pontos extras por vitória
+- O ranking semanal recomeça toda segunda-feira, e o TOP 100 ganha recompensas
+- Missões diárias e recompensas de presença
+
+SUA TURMA DE HAMSTERS FOFOS
+- Hamster da sorte, Hamster de fogo, Hamster da sequência, Hamster unicórnio e muitos outros
+- Cada um tem seus próprios efeitos de ataque, estouro e vitória
+- Os Hamsters do tempo encurtam o turno do seu rival
+
+A HISTÓRIA DA INDEPENDÊNCIA DOS HAMSTERS
+Bem acima das nuvens fica o grande Reino dos Gatos, e os hamsters querem uma terra só deles.
+Vença batalhas, junte 100.000 pontos e compre a Terra arco-íris para desbloquear o final secreto da independência.
+
+JUSTO E SEGURO
+- Login rápido com Google ou Apple. Os rivais só veem o seu apelido
+- Cada pontuação e resultado é verificado no nosso servidor, então não tem trapaça
+- Disponível em 14 idiomas, incluindo português
+
+POR QUE CRIAMOS ESTE JOGO
+Quando éramos crianças, jogávamos um jogo de dedos bem simples: somar os dedos e, ao chegar a 5, aquela mão saía. Era curtinho, mas cada jogada fazia pensar, e perder sempre significava "mais uma!"
+Recriamos esse jogo com hamsters e bolhas para você jogar de novo com os amigos, ou com alguém do outro lado do mundo.
+
+Bora para a revanche?
+
+**🖼 스크린샷**: `docs/store/phone_pt` (Play) · `docs/store/iphone_63_pt` (App Store) · 그래픽 이미지 `feature_1024x500_pt.png`
+
+---
+
 ## 스토어 이미지 / Images (`docs/store/`)
 - `icon_512.png` — 앱 아이콘 512×512
-- `feature_1024x500_ko.png` / `feature_1024x500_en.png` / `feature_1024x500_ja.png` / `feature_1024x500_de.png` — 그래픽 이미지 1024×500
+- `feature_1024x500_ko.png` / `feature_1024x500_en.png` / `feature_1024x500_ja.png` / `feature_1024x500_de.png` / `feature_1024x500_pt.png` — 그래픽 이미지 1024×500
 - `phone_ko/1_*.jpg` ~ `8_*.jpg` — 휴대전화 스크린샷 8장 (1080×1920, 9:16)
 - `phone_en/1_*.jpg` ~ `8_*.jpg` — 영어 휴대전화 스크린샷 8장 (1080×1920). 첫 장은 "The Chopsticks finger game". 다시 만들기: `SHOT_LANG=en SCREENSHOT_DIR=/tmp/shots_en ./gradlew testDebugUnitTest --tests '*.ScreenshotTest'` → `python3 tools/store/phone_shots.py /tmp/shots_en <Jua 글꼴> docs/store/phone_en`
 - `phone_ja/1_*.jpg` ~ `8_*.jpg` — 일본어 휴대전화 스크린샷 8장 (1080×1920). 첫 장은 일본식 이름 「割り箸」(わりばし) 손가락 놀이. 다시 만들기: `SHOT_LANG=ja SCREENSHOT_DIR=/tmp/shots_ja ./gradlew testDebugUnitTest --tests '*.ScreenshotTest'` → `python3 tools/store/phone_shots.py /tmp/shots_ja <ZenMaruGothic-Black.ttf> docs/store/phone_ja ja`
 - `phone_de/1_*.jpg` ~ `8_*.jpg` — 독일어 휴대전화 스크린샷 8장 (1080×1920). 첫 장은 "Das Fingerspiel vom Schulhof"(학교 운동장 손가락 놀이). 다시 만들기: `SHOT_LANG=de SCREENSHOT_DIR=/tmp/shots_de ./gradlew testDebugUnitTest --tests '*.ScreenshotTest'` → `python3 tools/store/phone_shots.py /tmp/shots_de <fredoka-latin-700-normal.woff> docs/store/phone_de de`
+- `phone_pt/1_*.jpg` ~ `8_*.jpg` — 포르투갈어 휴대전화 스크린샷 8장 (1080×1920). 다시 만들기: `SHOT_LANG=pt SCREENSHOT_DIR=/tmp/shots_pt ./gradlew testDebugUnitTest --tests '*.ScreenshotTest'` → `python3 tools/store/phone_shots.py /tmp/shots_pt <fredoka-latin-700-normal.woff> docs/store/phone_pt pt`
 - 홍보 영상: `promo/promo.mp4` (24초, 1080×1920) → YouTube에 공개/일부 공개로 올려 URL 입력
 - 영어 홍보 영상: `promo/promo_en.mp4` (24초, 1080×1920, 영어 소개 페이지용) · 다시 만들기: `python3 tools/promo/make_promo_en.py <Jua latin 글꼴>` (앱 화면은 `store/phone_en` 스크린샷에서 잘라 씀)
 - 다시 만들기: `./gradlew testDebugUnitTest --tests '*StoreAssetsTest' --tests '*ScreenshotTest'` (환경변수 `STORE_ASSET_DIR`, `SCREENSHOT_DIR`)
@@ -299,6 +365,7 @@ Bereit für die Revanche?
 - `iphone_63_en/1_*.png` ~ `8_*.png` — 영어 iPhone 6.3인치 스크린샷 1206×2622 · `python3 tools/appstore/shots.py docs/store/phone_en docs/store/iphone_63_en`
 - `iphone_63_ja/1_*.png` ~ `8_*.png` — 일본어 iPhone 6.3인치 스크린샷 1206×2622 · `python3 tools/appstore/shots.py docs/store/phone_ja docs/store/iphone_63_ja`
 - `iphone_63_de/1_*.png` ~ `8_*.png` — 독일어 iPhone 6.3인치 스크린샷 1206×2622 · `python3 tools/appstore/shots.py docs/store/phone_de docs/store/iphone_63_de`
+- `iphone_63_pt/1_*.png` ~ `8_*.png` — 포르투갈어 iPhone 6.3인치 스크린샷 1206×2622 · `python3 tools/appstore/shots.py docs/store/phone_pt docs/store/iphone_63_pt`
 - `appstore_header/header_5244x2950.png`, `header_3840x1646.png` — 제품 페이지 헤더 · `tools/appstore/header.py`
 
 ## 개인정보처리방침 · 이용약관 URL

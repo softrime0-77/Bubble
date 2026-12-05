@@ -99,6 +99,14 @@ class StoreAssetsTest {
         rule.setContent { FeatureGraphic(title = "Bubble", subtitle = "Katzen gegen Hamster", tagline = "Das Fingerspiel als 1:1-Blasen-Duell!") }
         save("feature_1024x500_de")
     }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w1024dp-h500dp-land-mdpi")
+    fun featurePt() {
+        rule.mainClock.autoAdvance = false
+        rule.setContent { FeatureGraphic(title = "Bubble", subtitle = "Gatos vs Hamsters", tagline = "O jogo de dedos virou batalha 1x1!") }
+        save("feature_1024x500_pt")
+    }
 }
 
 @Composable

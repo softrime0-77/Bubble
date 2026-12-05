@@ -60,8 +60,8 @@ import kotlinx.coroutines.delay
 private val online = Color(0xFF3CC46B)
 private val offline = Color(0xFFB9B2C4)
 
-private fun onlineText(on: Boolean) = if (on) tr("온라인", "Online", zh = "在线", es = "En línea", de = "Online", ja = "オンライン", th = "ออนไลน์", vi = "Online", id = "Online")
-else tr("오프라인", "Offline", zh = "离线", es = "Desconectado", de = "Offline", ja = "オフライン", th = "ออฟไลน์", vi = "Offline", id = "Offline")
+private fun onlineText(on: Boolean) = if (on) tr("온라인", "Online", zh = "在线", es = "En línea", de = "Online", pt = "Online", ja = "オンライン", th = "ออนไลน์", vi = "Online", id = "Online")
+else tr("오프라인", "Offline", zh = "离线", es = "Desconectado", de = "Offline", pt = "Offline", ja = "オフライン", th = "ออฟไลน์", vi = "Offline", id = "Offline")
 
 /** 🟢/⚪ 접속 표시 점 */
 @Composable
@@ -99,7 +99,7 @@ private fun PersonRow(
         Column(Modifier.weight(1f)) {
             Text(Blocked.shown(p.uid, p.name), fontWeight = FontWeight.Bold, color = Ui.text, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 14.sp)
             Text(
-                listOfNotNull(sub, p.score?.let { "$it" + tr("점", " pts", zh = "分", de = " Pkt", ja = "点", th = " แต้ม", vi = " điểm", id = " poin") }, onlineText(p.online)).joinToString(" · "),
+                listOfNotNull(sub, p.score?.let { "$it" + tr("점", " pts", zh = "分", de = " Pkt", pt = " pts", ja = "点", th = " แต้ม", vi = " điểm", id = " poin") }, onlineText(p.online)).joinToString(" · "),
                 fontSize = 11.sp, color = if (sub != null) subColor else Ui.text.copy(alpha = 0.6f), maxLines = 1,
             )
         }
@@ -123,7 +123,7 @@ fun SocialCard(vm: AppViewModel, ui: LobbyUi) {
     ) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(tr("⚔️ 최근 대전", "⚔️ Recent battles", zh = "⚔️ 最近对战", es = "⚔️ Partidas recientes", de = "⚔️ Letzte Duelle", ja = "⚔️ 最近の対戦", th = "⚔️ การแข่งล่าสุด", vi = "⚔️ Trận gần đây", id = "⚔️ Laga terbaru"), fontWeight = FontWeight.Bold, color = Ui.text, modifier = Modifier.weight(1f))
+                Text(tr("⚔️ 최근 대전", "⚔️ Recent battles", zh = "⚔️ 最近对战", es = "⚔️ Partidas recientes", de = "⚔️ Letzte Duelle", pt = "⚔️ Batalhas recentes", ja = "⚔️ 最近の対戦", th = "⚔️ การแข่งล่าสุด", vi = "⚔️ Trận gần đây", id = "⚔️ Laga terbaru"), fontWeight = FontWeight.Bold, color = Ui.text, modifier = Modifier.weight(1f))
                 val onlineFriends = social?.friends?.count { it.online } ?: 0
                 Box {
                     Button(
@@ -133,7 +133,7 @@ fun SocialCard(vm: AppViewModel, ui: LobbyUi) {
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                     ) {
                         Text(
-                            "👥 " + tr("친구", "Friends", zh = "好友", es = "Amigos", de = "Freunde", ja = "友だち", th = "เพื่อน", vi = "Bạn bè", id = "Teman") +
+                            "👥 " + tr("친구", "Friends", zh = "好友", es = "Amigos", de = "Freunde", pt = "Amigos", ja = "友だち", th = "เพื่อน", vi = "Bạn bè", id = "Teman") +
                                 " ${social?.friends?.size ?: 0}/${social?.max ?: OnlineRepository.MAX_FRIENDS}" +
                                 if (onlineFriends > 0) "  🟢$onlineFriends" else "",
                             fontSize = 13.sp, fontWeight = FontWeight.Bold,
@@ -154,23 +154,23 @@ fun SocialCard(vm: AppViewModel, ui: LobbyUi) {
             }
             Spacer(Modifier.height(4.dp))
             when {
-                social == null -> Text(tr("불러오는 중…", "Loading…", zh = "加载中…", es = "Cargando…", de = "Lädt…", ja = "読み込み中…", th = "กำลังโหลด…", vi = "Đang tải…", id = "Memuat…"), fontSize = 12.sp, color = Ui.text.copy(alpha = 0.6f))
+                social == null -> Text(tr("불러오는 중…", "Loading…", zh = "加载中…", es = "Cargando…", de = "Lädt…", pt = "Carregando…", ja = "読み込み中…", th = "กำลังโหลด…", vi = "Đang tải…", id = "Memuat…"), fontSize = 12.sp, color = Ui.text.copy(alpha = 0.6f))
                 social.recent.isEmpty() -> Text(
                     tr("아직 대전 기록이 없어요. 랜덤 매칭이나 친구 대전을 해 보세요!", "No battles yet. Try a random match or a friend battle!",
-                        zh = "还没有对战记录。试试随机匹配或好友对战吧！", es = "Aún no hay partidas. ¡Prueba una partida aleatoria!", de = "Noch keine Duelle. Probier ein Zufallsmatch oder ein Freundesduell!", ja = "まだ対戦記録がありません。ランダムマッチや友だち対戦をしてみよう！", th = "ยังไม่มีการแข่ง ลองจับคู่สุ่มหรือแข่งกับเพื่อนสิ!", vi = "Chưa có trận nào. Thử trận ngẫu nhiên hoặc đấu bạn bè nhé!", id = "Belum ada laga. Coba laga acak atau tanding teman!"),
+                        zh = "还没有对战记录。试试随机匹配或好友对战吧！", es = "Aún no hay partidas. ¡Prueba una partida aleatoria!", de = "Noch keine Duelle. Probier ein Zufallsmatch oder ein Freundesduell!", pt = "Nenhuma batalha ainda. Tente uma partida aleatória ou desafie um amigo!", ja = "まだ対戦記録がありません。ランダムマッチや友だち対戦をしてみよう！", th = "ยังไม่มีการแข่ง ลองจับคู่สุ่มหรือแข่งกับเพื่อนสิ!", vi = "Chưa có trận nào. Thử trận ngẫu nhiên hoặc đấu bạn bè nhé!", id = "Belum ada laga. Coba laga acak atau tanding teman!"),
                     fontSize = 12.sp, color = Ui.text.copy(alpha = 0.6f),
                 )
                 else -> social.recent.forEach { g ->
                     val p = g.player
                     PersonRow(
                         p,
-                        sub = if (g.won) tr("🏆 승", "🏆 Won", zh = "🏆 胜", es = "🏆 Ganó", de = "🏆 Gewonnen", ja = "🏆 勝ち", th = "🏆 ชนะ", vi = "🏆 Thắng", id = "🏆 Menang") else tr("💔 패", "💔 Lost", zh = "💔 负", es = "💔 Perdió", de = "💔 Verloren", ja = "💔 負け", th = "💔 แพ้", vi = "💔 Thua", id = "💔 Kalah"),
+                        sub = if (g.won) tr("🏆 승", "🏆 Won", zh = "🏆 胜", es = "🏆 Ganó", de = "🏆 Gewonnen", pt = "🏆 Venceu", ja = "🏆 勝ち", th = "🏆 ชนะ", vi = "🏆 Thắng", id = "🏆 Menang") else tr("💔 패", "💔 Lost", zh = "💔 负", es = "💔 Perdió", de = "💔 Verloren", pt = "💔 Perdeu", ja = "💔 負け", th = "💔 แพ้", vi = "💔 Thua", id = "💔 Kalah"),
                         subColor = if (g.won) Ui.accent else Ui.danger,
                     ) {
                         val blocked = p.uid in Blocked.ids
                         if (!g.gone && !p.friend && !blocked) {
                             val requested = p.requested || p.uid in social.outgoing
-                            Pill(if (requested) tr("요청됨", "Sent", zh = "已申请", es = "Enviada", de = "Gesendet", ja = "申請済み", th = "ส่งแล้ว", vi = "Đã gửi", id = "Terkirim") else tr("+친구", "+Friend", zh = "+好友", es = "+Amigo", de = "+Freund", ja = "+友だち", th = "+เพื่อน", vi = "+Bạn", id = "+Teman"),
+                            Pill(if (requested) tr("요청됨", "Sent", zh = "已申请", es = "Enviada", de = "Gesendet", pt = "Enviado", ja = "申請済み", th = "ส่งแล้ว", vi = "Đã gửi", id = "Terkirim") else tr("+친구", "+Friend", zh = "+好友", es = "+Amigo", de = "+Freund", pt = "+Amigo", ja = "+友だち", th = "+เพื่อน", vi = "+Bạn", id = "+Teman"),
                                 enabled = !requested && !ui.socialBusy, color = Ui.primary) { vm.addFriend(p) }
                         }
                         if (!blocked) Pill(battleLabel(), enabled = p.online && !g.gone) { vm.challenge(p) }
@@ -183,7 +183,7 @@ fun SocialCard(vm: AppViewModel, ui: LobbyUi) {
                 tr("🟢 온라인인 상대에게 1:1 대전을 신청할 수 있어요 · 승리 +${OnlineRepository.FRIEND_WIN_POINTS} · 패배 -${OnlineRepository.FRIEND_LOSE_POINTS} (같은 상대와 하루 ${OnlineRepository.FRIEND_RATED_PER_DAY}판까지)",
                     "🟢 Challenge online players to a 1:1 · Win +${OnlineRepository.FRIEND_WIN_POINTS} · Lose -${OnlineRepository.FRIEND_LOSE_POINTS} (${OnlineRepository.FRIEND_RATED_PER_DAY} scored games per person per day)",
                     zh = "🟢 可向在线玩家发起 1:1 对战 · 胜 +${OnlineRepository.FRIEND_WIN_POINTS} · 负 -${OnlineRepository.FRIEND_LOSE_POINTS}（同一对手每天 ${OnlineRepository.FRIEND_RATED_PER_DAY} 局计分）",
-                    de = "🟢 Fordere Online-Spieler 1:1 heraus · Sieg +${OnlineRepository.FRIEND_WIN_POINTS} · Niederlage -${OnlineRepository.FRIEND_LOSE_POINTS} (${OnlineRepository.FRIEND_RATED_PER_DAY} gewertete Spiele pro Person und Tag)", ja = "🟢 オンラインの相手に1対1を申し込めます · 勝ち +${OnlineRepository.FRIEND_WIN_POINTS} · 負け -${OnlineRepository.FRIEND_LOSE_POINTS}（同じ相手とは1日${OnlineRepository.FRIEND_RATED_PER_DAY}戦まで）", th = "🟢 ท้าผู้เล่นออนไลน์แบบ 1:1 · ชนะ +${OnlineRepository.FRIEND_WIN_POINTS} · แพ้ -${OnlineRepository.FRIEND_LOSE_POINTS} (นับแต้ม ${OnlineRepository.FRIEND_RATED_PER_DAY} เกมต่อคนต่อวัน)", vi = "🟢 Thách đấu 1:1 người đang online · Thắng +${OnlineRepository.FRIEND_WIN_POINTS} · Thua -${OnlineRepository.FRIEND_LOSE_POINTS} (${OnlineRepository.FRIEND_RATED_PER_DAY} trận tính điểm mỗi người mỗi ngày)", id = "🟢 Tantang pemain online 1:1 · Menang +${OnlineRepository.FRIEND_WIN_POINTS} · Kalah -${OnlineRepository.FRIEND_LOSE_POINTS} (${OnlineRepository.FRIEND_RATED_PER_DAY} laga berpoin per orang per hari)"),
+                    de = "🟢 Fordere Online-Spieler 1:1 heraus · Sieg +${OnlineRepository.FRIEND_WIN_POINTS} · Niederlage -${OnlineRepository.FRIEND_LOSE_POINTS} (${OnlineRepository.FRIEND_RATED_PER_DAY} gewertete Spiele pro Person und Tag)", pt = "🟢 Desafie jogadores online no 1x1 · Vitória +${OnlineRepository.FRIEND_WIN_POINTS} · Derrota -${OnlineRepository.FRIEND_LOSE_POINTS} (${OnlineRepository.FRIEND_RATED_PER_DAY} partidas valendo pontos por pessoa por dia)", ja = "🟢 オンラインの相手に1対1を申し込めます · 勝ち +${OnlineRepository.FRIEND_WIN_POINTS} · 負け -${OnlineRepository.FRIEND_LOSE_POINTS}（同じ相手とは1日${OnlineRepository.FRIEND_RATED_PER_DAY}戦まで）", th = "🟢 ท้าผู้เล่นออนไลน์แบบ 1:1 · ชนะ +${OnlineRepository.FRIEND_WIN_POINTS} · แพ้ -${OnlineRepository.FRIEND_LOSE_POINTS} (นับแต้ม ${OnlineRepository.FRIEND_RATED_PER_DAY} เกมต่อคนต่อวัน)", vi = "🟢 Thách đấu 1:1 người đang online · Thắng +${OnlineRepository.FRIEND_WIN_POINTS} · Thua -${OnlineRepository.FRIEND_LOSE_POINTS} (${OnlineRepository.FRIEND_RATED_PER_DAY} trận tính điểm mỗi người mỗi ngày)", id = "🟢 Tantang pemain online 1:1 · Menang +${OnlineRepository.FRIEND_WIN_POINTS} · Kalah -${OnlineRepository.FRIEND_LOSE_POINTS} (${OnlineRepository.FRIEND_RATED_PER_DAY} laga berpoin per orang per hari)"),
                 fontSize = 11.sp, color = Ui.text.copy(alpha = 0.55f), lineHeight = 15.sp,
             )
         }
@@ -214,7 +214,7 @@ private fun FriendsDialog(vm: AppViewModel, ui: LobbyUi, onDismiss: () -> Unit) 
             Column(Modifier.padding(18.dp).verticalScroll(rememberScrollState())) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        "👥 " + tr("친구", "Friends", zh = "好友", es = "Amigos", de = "Freunde", ja = "友だち", th = "เพื่อน", vi = "Bạn bè", id = "Teman") + " ${social?.friends?.size ?: 0}/${social?.max ?: OnlineRepository.MAX_FRIENDS}",
+                        "👥 " + tr("친구", "Friends", zh = "好友", es = "Amigos", de = "Freunde", pt = "Amigos", ja = "友だち", th = "เพื่อน", vi = "Bạn bè", id = "Teman") + " ${social?.friends?.size ?: 0}/${social?.max ?: OnlineRepository.MAX_FRIENDS}",
                         fontWeight = FontWeight.Black, fontSize = 20.sp, color = Ui.text, modifier = Modifier.weight(1f),
                     )
                     TextButton(onClick = onDismiss) { Text("✕", fontSize = 18.sp, color = Ui.text) }
@@ -260,8 +260,8 @@ private fun FriendsDialog(vm: AppViewModel, ui: LobbyUi, onDismiss: () -> Unit) 
                         PersonRow(p) {
                             when {
                                 p.friend -> Text(tr("친구", "Friend", zh = "好友", es = "Amigo", ja = "友だち", th = "เพื่อน", vi = "Bạn bè", id = "Teman"), fontSize = 12.sp, color = Ui.accent, fontWeight = FontWeight.Bold)
-                                p.requested -> Pill(tr("요청됨", "Sent", zh = "已申请", es = "Enviada", de = "Gesendet", ja = "申請済み", th = "ส่งแล้ว", vi = "Đã gửi", id = "Terkirim"), enabled = false) {}
-                                else -> Pill(tr("+친구", "+Friend", zh = "+好友", es = "+Amigo", de = "+Freund", ja = "+友だち", th = "+เพื่อน", vi = "+Bạn", id = "+Teman"), enabled = !ui.socialBusy, color = Ui.primary) { vm.addFriend(p) }
+                                p.requested -> Pill(tr("요청됨", "Sent", zh = "已申请", es = "Enviada", de = "Gesendet", pt = "Enviado", ja = "申請済み", th = "ส่งแล้ว", vi = "Đã gửi", id = "Terkirim"), enabled = false) {}
+                                else -> Pill(tr("+친구", "+Friend", zh = "+好友", es = "+Amigo", de = "+Freund", pt = "+Amigo", ja = "+友だち", th = "+เพื่อน", vi = "+Bạn", id = "+Teman"), enabled = !ui.socialBusy, color = Ui.primary) { vm.addFriend(p) }
                             }
                             PlayerActionsMenu(vm, p.uid, p.name)
                         }

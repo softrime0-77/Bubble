@@ -33,16 +33,17 @@ class ScreenshotTest {
     private companion object {
         val EN = System.getenv("SHOT_LANG") == "en"
         val JA = System.getenv("SHOT_LANG") == "ja"
-        /** 언어별 문구 고르기 (한국어 · 영어 · 일본어) */
-        fun l(ko: String, en: String, ja: String) = if (JA) ja else if (EN) en else ko
+        val DE = System.getenv("SHOT_LANG") == "de"
+        /** 언어별 문구 고르기 (한국어 · 영어 · 일본어 · 독일어, 독일어가 없으면 영어) */
+        fun l(ko: String, en: String, ja: String, de: String = en) = if (DE) de else if (JA) ja else if (EN) en else ko
     }
 
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
 
     @org.junit.Before
     fun korean() {
-        // SHOT_LANG=en / ja 이면 영어 / 일본어 화면으로 (스토어 스크린샷용, 기본은 한국어)
-        com.bubble.game.i18n.Lang.setForTest(if (JA) com.bubble.game.i18n.Lang.Code.JA else if (EN) com.bubble.game.i18n.Lang.Code.EN else com.bubble.game.i18n.Lang.Code.KO)
+        // SHOT_LANG=en / ja / de 이면 영어 / 일본어 / 독일어 화면으로 (스토어 스크린샷용, 기본은 한국어)
+        com.bubble.game.i18n.Lang.setForTest(if (DE) com.bubble.game.i18n.Lang.Code.DE else if (JA) com.bubble.game.i18n.Lang.Code.JA else if (EN) com.bubble.game.i18n.Lang.Code.EN else com.bubble.game.i18n.Lang.Code.KO)
         // 다른 화면 스크린샷이 📜 프롤로그에 가려지지 않게 (프롤로그 테스트는 직접 띄움)
         ApplicationProvider.getApplicationContext<android.content.Context>()
             .getSharedPreferences("bubble_prefs", android.content.Context.MODE_PRIVATE).edit().putBoolean("prologueSeen", true).commit()
@@ -57,7 +58,7 @@ class ScreenshotTest {
         vm.showPrologue()
         for (page in 1..4) {
             shot("prologue_$page", 1_200)
-            if (page < 4) rule.onNodeWithText(l("다음 ▶", "Next ▶", "つぎ ▶")).performClick()
+            if (page < 4) rule.onNodeWithText(l("다음 ▶", "Next ▶", "つぎ ▶", "Weiter ▶")).performClick()
         }
     }
 
@@ -70,7 +71,7 @@ class ScreenshotTest {
         // 7컷: 다음 ▶ 으로 넘기며 한 장씩
         for (page in 1..7) {
             shot("land_ending_$page", 2_500)
-            if (page < 7) rule.onNodeWithText(l("다음 ▶", "Next ▶", "つぎ ▶")).performClick()
+            if (page < 7) rule.onNodeWithText(l("다음 ▶", "Next ▶", "つぎ ▶", "Weiter ▶")).performClick()
         }
     }
 
@@ -84,7 +85,7 @@ class ScreenshotTest {
         rule.mainClock.advanceTimeBy(800)
         vm.debugSetGame {
             it.copy(
-                online = true, aiLevel = null, gameId = "g1", myName = l("말랑고양이42", "FluffyCat42", "もふもふネコ42"), opponentName = "SleepyCat77",
+                online = true, aiLevel = null, gameId = "g1", myName = l("말랑고양이42", "FluffyCat42", "もふもふネコ42", "FlauschKatze42"), opponentName = "SleepyCat77",
                 myCountry = "KR", opponentCountry = "JP", myScore = 7300, opponentScore = 2400,
                 mySide = Side.CAT, turn = Side.CAT, busy = false, myLand = true, opponentLand = true,
             )
@@ -204,7 +205,7 @@ class ScreenshotTest {
     }
 
     private fun richProfile(score: Int) = com.bubble.game.data.Profile(
-        uid = "me", name = l("말랑고양이42", "FluffyCat42", "もふもふネコ42"), score = score, wins = 12, losses = 5, potions = 2,
+        uid = "me", name = l("말랑고양이42", "FluffyCat42", "もふもふネコ42", "FlauschKatze42"), score = score, wins = 12, losses = 5, potions = 2,
         animals = mapOf(com.bubble.game.game.Animal.SHEEP to 3, com.bubble.game.game.Animal.GIRAFFE to 1), equipped = com.bubble.game.game.Animal.SHEEP,
         refCode = "K7Q2MX", referrals = 3, coins = 1200, boosts = 2, boostOn = true,
     )
@@ -455,7 +456,7 @@ class ScreenshotTest {
         rule.mainClock.advanceTimeBy(800)
         vm.debugSetGame {
             it.copy(
-                online = true, aiLevel = null, gameId = "g1", myName = l("말랑고양이42", "FluffyCat42", "もふもふネコ42"), opponentName = "SleepyCat77",
+                online = true, aiLevel = null, gameId = "g1", myName = l("말랑고양이42", "FluffyCat42", "もふもふネコ42", "FlauschKatze42"), opponentName = "SleepyCat77",
                 myCountry = "KR", opponentCountry = "JP", myScore = 7300, opponentScore = 2400,
                 mySide = Side.CAT, turn = Side.CAT, busy = false, mySkin = com.bubble.game.game.Animal.SHEEP, opponentSkin = com.bubble.game.game.Animal.GIRAFFE,
             )
@@ -572,7 +573,7 @@ class ScreenshotTest {
                 mySide = Side.CAT, turn = Side.CAT, busy = false,
                 turnSec = 15, turnDeadline = System.currentTimeMillis() + 9_400,
                 mySkin = com.bubble.game.game.Animal.GIRAFFE, opponentSkin = com.bubble.game.game.Animal.DOG,
-                log = if (JA) listOf("ハムスター：2番セット（3）で相手の2番セットを攻撃 → 💥 パン！", "ネコ：1番セットを分割 → 2匹、2匹 ✂️（分割 -1、残り1回）") else if (EN) listOf("Hamster: Set 2 (3) attacks their Set 2 → 💥 POP!", "Cat: split Set 1 → 2 and 2 ✂️ (1 split left)") else listOf("햄스터: 2번 세트(3)로 상대 2번 세트 공격 → 💥 펑!", "고양이: 1번 세트 분할 → 2마리, 2마리 ✂️ (분할 -1, 남은 1회)"),
+                log = if (DE) listOf("Hamster: Gruppe 2 (3) greift gegnerische Gruppe 2 an → 💥 PLOPP!", "Katze: teilt Gruppe 1 → 2, 2 ✂️ (Teilung -1, noch 1)") else if (JA) listOf("ハムスター：2番セット（3）で相手の2番セットを攻撃 → 💥 パン！", "ネコ：1番セットを分割 → 2匹、2匹 ✂️（分割 -1、残り1回）") else if (EN) listOf("Hamster: Set 2 (3) attacks their Set 2 → 💥 POP!", "Cat: split Set 1 → 2 and 2 ✂️ (1 split left)") else listOf("햄스터: 2번 세트(3)로 상대 2번 세트 공격 → 💥 펑!", "고양이: 1번 세트 분할 → 2마리, 2마리 ✂️ (분할 -1, 남은 1회)"),
             )
         }
         shot("game", 1200)

@@ -2787,29 +2787,29 @@ zh = "⏱ 对手回合 ${Shop.DEFAULT_TURN_SEC}秒 → ${a.opponentTurnSec}秒",
         }
 
         // 🌈 땅: 최종 목표. 점수로만 (💰 상점 포인트는 결제로 살 수 있어서 못 씀), 한 번만
-        val landName = tr("땅", "Land", zh = "土地", ja = "土地", th = "ดินแดน", vi = "Vùng đất", id = "Lahan")
+        val landName = tr("땅", "Land", zh = "土地", de = "Land", ja = "土地", th = "ดินแดน", vi = "Vùng đất", id = "Lahan")
         ShopCard(
-            title = tr("🌈 땅", "🌈 Land", zh = "🌈 土地", ja = "🌈 土地", th = "🌈 ดินแดน", vi = "🌈 Vùng đất", id = "🌈 Lahan"),
+            title = tr("🌈 땅", "🌈 Land", zh = "🌈 土地", de = "🌈 Land", ja = "🌈 土地", th = "🌈 ดินแดน", vi = "🌈 Vùng đất", id = "🌈 Lahan"),
             desc = tr(
                 "고양이 왕국 한가운데의 작은 땅 한 조각.\n이걸 사면… 독립을?!\n🎮 게임으로 모은 점수로만 살 수 있어요 (💰 상점 포인트 사용 불가)",
                 "A small patch of land in the middle of the Cat Kingdom.\nIf you buy it… independence?!\n🎮 Score earned in games only (💰 shop points can't be used)",
                 zh = "猫咪王国正中央的一小块土地。\n买下它……就能独立？！\n🎮 只能用游戏赢得的分数购买（不能用 💰 商店积分）",
-                ja = "ネコ王国のまんなかにある小さな土地。\nこれを買えば…独立！？\n🎮 ゲームで集めたスコアだけで買えます（💰 ショップポイントは使えません）", th = "ผืนดินเล็กๆ กลางอาณาจักรแมว\nถ้าซื้อได้… อิสรภาพ?!\n🎮 ใช้ได้แค่คะแนนจากเกม (ใช้ 💰 แต้มร้านค้าไม่ได้)", vi = "Một mảnh đất nhỏ giữa Vương quốc Mèo.\nNếu mua được… độc lập?!\n🎮 Chỉ dùng điểm kiếm từ trận (không dùng 💰 điểm cửa hàng)", id = "Sepetak lahan kecil di tengah Kerajaan Kucing.\nKalau dibeli… merdeka?!\n🎮 Hanya skor dari laga (💰 poin toko tidak bisa dipakai)",
+                de = "Ein kleines Stück Land mitten im Katzenkönigreich.\nWenn du es kaufst… Unabhängigkeit?!\n🎮 Nur mit Spielpunkten (💰 Shop-Punkte zählen nicht)", ja = "ネコ王国のまんなかにある小さな土地。\nこれを買えば…独立！？\n🎮 ゲームで集めたスコアだけで買えます（💰 ショップポイントは使えません）", th = "ผืนดินเล็กๆ กลางอาณาจักรแมว\nถ้าซื้อได้… อิสรภาพ?!\n🎮 ใช้ได้แค่คะแนนจากเกม (ใช้ 💰 แต้มร้านค้าไม่ได้)", vi = "Một mảnh đất nhỏ giữa Vương quốc Mèo.\nNếu mua được… độc lập?!\n🎮 Chỉ dùng điểm kiếm từ trận (không dùng 💰 điểm cửa hàng)", id = "Sepetak lahan kecil di tengah Kerajaan Kucing.\nKalau dibeli… merdeka?!\n🎮 Hanya skor dari laga (💰 poin toko tidak bisa dipakai)",
             ) + "\n" + tr(
                 "🌾 매일 출석 때 💰 +${Shop.LAND_HARVEST_COINS} 수확 · 🚩 공격하면 무지개 깃발 · 🏳️ 대전 입장 연출",
                 "🌾 💰 +${Shop.LAND_HARVEST_COINS} harvest every check-in · 🚩 rainbow flag on attacks · 🏳️ battle entrance",
                 zh = "🌾 每天签到收获 💰 +${Shop.LAND_HARVEST_COINS} · 🚩 攻击时插上彩虹旗 · 🏳️ 对战入场特效",
-                ja = "🌾 毎日の出席で 💰 +${Shop.LAND_HARVEST_COINS} 収穫 · 🚩 攻撃で虹の旗 · 🏳️ 対戦入場演出", th = "🌾 💰 +${Shop.LAND_HARVEST_COINS} ทุกครั้งที่เช็กอิน · 🚩 ธงสายรุ้งเมื่อโจมตี · 🏳️ ฉากเข้าแข่ง", vi = "🌾 💰 +${Shop.LAND_HARVEST_COINS} mỗi lần điểm danh · 🚩 cờ cầu vồng khi tấn công · 🏳️ màn ra sân", id = "🌾 💰 +${Shop.LAND_HARVEST_COINS} panen tiap absen · 🚩 bendera pelangi saat menyerang · 🏳️ pintu masuk laga",
+                de = "🌾 💰 +${Shop.LAND_HARVEST_COINS} Ernte bei jedem Check-in · 🚩 Regenbogenflagge bei Angriffen · 🏳️ Duell-Einzug", ja = "🌾 毎日の出席で 💰 +${Shop.LAND_HARVEST_COINS} 収穫 · 🚩 攻撃で虹の旗 · 🏳️ 対戦入場演出", th = "🌾 💰 +${Shop.LAND_HARVEST_COINS} ทุกครั้งที่เช็กอิน · 🚩 ธงสายรุ้งเมื่อโจมตี · 🏳️ ฉากเข้าแข่ง", vi = "🌾 💰 +${Shop.LAND_HARVEST_COINS} mỗi lần điểm danh · 🚩 cờ cầu vồng khi tấn công · 🏳️ màn ra sân", id = "🌾 💰 +${Shop.LAND_HARVEST_COINS} panen tiap absen · 🚩 bendera pelangi saat menyerang · 🏳️ pintu masuk laga",
             ),
             price = Shop.LAND_PRICE,
-            owned = if (p.land) tr("🌈 우리 땅!", "🌈 Ours!", zh = "🌈 我们的土地！", ja = "🌈 ぼくらの土地！", th = "🌈 ของเรา!", vi = "🌈 Của ta!", id = "🌈 Milik kita!") else null,
+            owned = if (p.land) tr("🌈 우리 땅!", "🌈 Ours!", zh = "🌈 我们的土地！", de = "🌈 Unser Land!", ja = "🌈 ぼくらの土地！", th = "🌈 ของเรา!", vi = "🌈 Của ta!", id = "🌈 Milik kita!") else null,
             art = { LandArt(Modifier.size(88.dp)) },
         ) {
             if (p.land) {
                 Button(
                     onClick = vm::showLandEnding, shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Ui.accent),
-                ) { Text(tr("엔딩 다시 보기", "Watch the ending again", zh = "再看一次结局", ja = "エンディングをもう一度", th = "ดูฉากจบอีกครั้ง", vi = "Xem lại đoạn kết", id = "Tonton ending lagi"), fontWeight = FontWeight.Bold) }
+                ) { Text(tr("엔딩 다시 보기", "Watch the ending again", zh = "再看一次结局", de = "Ende noch mal ansehen", ja = "エンディングをもう一度", th = "ดูฉากจบอีกครั้ง", vi = "Xem lại đoạn kết", id = "Tonton ending lagi"), fontWeight = FontWeight.Bold) }
             } else {
                 Button(
                     onClick = { confirm = Purchase("LAND", landName, Shop.LAND_PRICE) },
@@ -2818,8 +2818,8 @@ zh = "⏱ 对手回合 ${Shop.DEFAULT_TURN_SEC}秒 → ${a.opponentTurnSec}秒",
                     colors = ButtonDefaults.buttonColors(containerColor = Ui.primary),
                 ) {
                     Text(
-                        if (p.score >= Shop.LAND_PRICE) tr("점수 ${Shop.LAND_PRICE}점에 사기", "Buy for ${Shop.LAND_PRICE} score", zh = "用 ${Shop.LAND_PRICE} 分购买", ja = "スコア${Shop.LAND_PRICE}点で買う", th = "ซื้อด้วยคะแนน ${Shop.LAND_PRICE}", vi = "Mua bằng ${Shop.LAND_PRICE} điểm hạng", id = "Beli dengan ${Shop.LAND_PRICE} skor")
-                        else tr("${Shop.LAND_PRICE - p.score}점 더 모아요", "${Shop.LAND_PRICE - p.score} more to go", zh = "还差 ${Shop.LAND_PRICE - p.score} 分", ja = "あと${Shop.LAND_PRICE - p.score}点", th = "อีก ${Shop.LAND_PRICE - p.score}", vi = "Còn ${Shop.LAND_PRICE - p.score} nữa", id = "Kurang ${Shop.LAND_PRICE - p.score} lagi"),
+                        if (p.score >= Shop.LAND_PRICE) tr("점수 ${Shop.LAND_PRICE}점에 사기", "Buy for ${Shop.LAND_PRICE} score", zh = "用 ${Shop.LAND_PRICE} 分购买", de = "Für ${Shop.LAND_PRICE} Pkt kaufen", ja = "スコア${Shop.LAND_PRICE}点で買う", th = "ซื้อด้วยคะแนน ${Shop.LAND_PRICE}", vi = "Mua bằng ${Shop.LAND_PRICE} điểm hạng", id = "Beli dengan ${Shop.LAND_PRICE} skor")
+                        else tr("${Shop.LAND_PRICE - p.score}점 더 모아요", "${Shop.LAND_PRICE - p.score} more to go", zh = "还差 ${Shop.LAND_PRICE - p.score} 分", de = "Noch ${Shop.LAND_PRICE - p.score} Pkt", ja = "あと${Shop.LAND_PRICE - p.score}点", th = "อีก ${Shop.LAND_PRICE - p.score}", vi = "Còn ${Shop.LAND_PRICE - p.score} nữa", id = "Kurang ${Shop.LAND_PRICE - p.score} lagi"),
                         fontWeight = FontWeight.Bold,
                     )
                 }

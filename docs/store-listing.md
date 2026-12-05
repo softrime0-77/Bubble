@@ -218,6 +218,71 @@ Bubble 割り箸ゲーム：ネコvsハムスター
 
 ---
 
+## Deutsch (de-DE)
+
+> 독일에서는 "Chopsticks"라는 이름이 잘 안 알려져 있어 "Fingerspiel(손가락 놀이) vom Schulhof"로 소개. 이모지 없이. 캐릭터·계급 이름은 앱 안 독일어 표기와 같음
+
+**App-Name** (최대 30자, 지금 30자)
+Fingerspiel: Katzen vs Hamster
+
+**Kurzbeschreibung** (최대 80자, 지금 74자)
+Das Fingerspiel vom Schulhof ist zurück! Blasen platzen lassen, 1:1 online
+
+**Vollständige Beschreibung** (최대 4000자, 지금 2823자)
+Erinnerst du dich an das Fingerspiel vom Schulhof? Finger zusammenzählen, bei 5 ist die Hand raus.
+Jetzt ist es zurück als schnelles 1:1-Online-Duell, mit Katzen, Hamstern und Blasen, die bei 5 PLOPP machen!
+
+In 30 Sekunden gelernt, und trotzdem ist jeder Zug ein Kopfduell. Einmal verloren, willst du sofort eine Revanche.
+
+SO WIRD GESPIELT (die Regeln, die du kennst)
+- Jede Seite startet mit 2 Blasen und je 1 Tierchen darin (wie 1 Finger an jeder Hand)
+- In deinem Zug addierst du die Zahl einer Blase zu einer gegnerischen Blase (Angriff) oder zu deiner anderen Blase (Verstärken)
+- Bei 5 oder mehr macht es PLOPP und die Blase platzt
+- Mit Teilen holst du eine geplatzte Blase zurück (4 und 0 werden 2 und 2), bis zu 3-mal pro Spiel
+- Lass beide Blasen deines Gegners platzen und du gewinnst!
+
+1:1-DUELLE IN ECHTZEIT
+- Zufallsmatch gegen Spieler aus aller Welt
+- 20 Sekunden pro Zug, jedes Spiel bleibt schnell und spannend
+- Schnelle Reaktionen mit Emotes (jederzeit stummschaltbar)
+- Kein Gegner da? Spiel gegen die KI (Leicht, Normal, Schwer), während wir weiter nach echten Spielern suchen
+
+FORDERE DEINE FREUNDE HERAUS
+- Schick einen Duell-Link per WhatsApp, Nachricht oder Discord. Dein Freund tippt darauf und das Duell beginnt
+- Bis zu 30 Freunde, fordere sie heraus, sobald sie online sind
+- Lade Freunde mit deinem Code ein: Ihr bekommt BEIDE +30 Punkte
+- Schick deinen Freunden jeden Tag ein Geschenk
+
+STEIG IN DEN RÄNGEN AUF
+- 8 Ränge: Erde, Kupfer, Silber, Gold, Rubin, Saphir, Diamant, Pinker Diamant
+- Höhere Ränge bekommen bis zu 35 % mehr Punkte pro Sieg
+- Die Wochenrangliste startet jeden Montag neu, die TOP 100 bekommen Belohnungen
+- Tägliche Missionen und Check-in-Belohnungen
+
+DEINE SÜSSE HAMSTER-TRUPPE
+- Glückshamster, Feuerhamster, Siegeshamster, Einhorn-Hamster und viele mehr
+- Jeder hat eigene Angriffs-, Platz- und Siegeseffekte
+- Zeithamster verkürzen die Zugzeit deines Gegners
+
+DIE GESCHICHTE DER HAMSTER-UNABHÄNGIGKEIT
+Hoch über den Wolken liegt das große Katzenkönigreich, und die Hamster wollen ein eigenes Land.
+Gewinne Duelle, spare 100.000 Punkte und kaufe das Regenbogenland, um das geheime Unabhängigkeits-Ende freizuschalten.
+
+FAIR UND SICHER
+- Schnelle Anmeldung mit Google oder Apple. Gegner sehen nur deinen Spitznamen
+- Jeder Punktestand und jedes Ergebnis wird auf unserem Server geprüft, Schummeln ist unmöglich
+- Verfügbar in 14 Sprachen, auch auf Deutsch
+
+WARUM WIR DAS GEMACHT HABEN
+Als Kinder haben wir ein einfaches Fingerspiel gespielt: Finger addieren, bei 5 ist die Hand raus. Es war kurz, aber jeder Zug brachte einen zum Nachdenken, und nach jeder Niederlage hieß es: "Noch eine Runde!"
+Wir haben es mit Hamstern und Blasen neu gebaut, damit du es wieder mit Freunden spielen kannst, oder mit jemandem auf der anderen Seite der Welt.
+
+Bereit für die Revanche?
+
+**🖼 스크린샷**: `docs/store/phone_de` (Play) · `docs/store/iphone_63_de` (App Store) · 그래픽 이미지 `feature_1024x500_de.png`
+
+---
+
 ## 스토어 이미지 / Images (`docs/store/`)
 - `icon_512.png` — 앱 아이콘 512×512
 - `feature_1024x500_ko.png` / `feature_1024x500_en.png` / `feature_1024x500_ja.png` / `feature_1024x500_de.png` — 그래픽 이미지 1024×500

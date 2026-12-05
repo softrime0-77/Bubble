@@ -159,6 +159,7 @@ finger,hand,sticks,split,math,strategy,friends,multiplayer,pvp,online,bubble,cut
 - `phone_ko/1_*.jpg` ~ `8_*.jpg` — 휴대전화 스크린샷 8장 (1080×1920, 9:16)
 - `phone_en/1_*.jpg` ~ `8_*.jpg` — 영어 휴대전화 스크린샷 8장 (1080×1920). 첫 장은 "The Chopsticks finger game". 다시 만들기: `SHOT_LANG=en SCREENSHOT_DIR=/tmp/shots_en ./gradlew testDebugUnitTest --tests '*.ScreenshotTest'` → `python3 tools/store/phone_shots.py /tmp/shots_en <Jua 글꼴> docs/store/phone_en`
 - 홍보 영상: `promo/promo.mp4` (24초, 1080×1920) → YouTube에 공개/일부 공개로 올려 URL 입력
+- 영어 홍보 영상: `promo/promo_en.mp4` (24초, 1080×1920, 영어 소개 페이지용) · 다시 만들기: `python3 tools/promo/make_promo_en.py <Jua latin 글꼴>` (앱 화면은 `store/phone_en` 스크린샷에서 잘라 씀)
 - 다시 만들기: `./gradlew testDebugUnitTest --tests '*StoreAssetsTest' --tests '*ScreenshotTest'` (환경변수 `STORE_ASSET_DIR`, `SCREENSHOT_DIR`)
 
 ## App Store 이미지 (`docs/store/`)

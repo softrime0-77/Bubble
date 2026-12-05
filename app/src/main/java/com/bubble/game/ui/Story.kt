@@ -444,7 +444,7 @@ fun LandEnding(name: String?, onDismiss: () -> Unit, wins: Int? = null, landAt: 
                             Spacer(Modifier.height(12.dp))
                             val t = rememberInfiniteTransition(label = "tbc")
                             val a by t.animateFloat(0.35f, 1f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "a")
-                            Text("To be continued…", color = Color.White.copy(alpha = a), fontSize = 20.sp, fontWeight = FontWeight.Black)
+                            Text(tr("다음 이야기에 계속…", "To be continued…", zh = "未完待续…", hi = "कहानी जारी रहेगी…", es = "Continuará…", fr = "À suivre…", ar = "يتبع…", de = "Fortsetzung folgt…", pt = "Continua…", ru = "Продолжение следует…", ja = "つづく…", th = "โปรดติดตามตอนต่อไป…", vi = "Còn tiếp…", id = "Bersambung…"), color = Color.White.copy(alpha = a), fontSize = 20.sp, fontWeight = FontWeight.Black)
                         }
                     }
                 }

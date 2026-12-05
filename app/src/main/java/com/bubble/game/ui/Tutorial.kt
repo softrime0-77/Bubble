@@ -388,7 +388,7 @@ fun TutorialDone(alreadyRewarded: Boolean = false, canShop: Boolean = true, onCl
             Text(p.title, fontSize = 24.sp, fontWeight = FontWeight.Black, color = Ui.primaryDark, textAlign = TextAlign.Center)
             Spacer(Modifier.height(10.dp))
             p.art?.let { it(); Spacer(Modifier.height(6.dp)) }
-            Column(Modifier.heightIn(max = 340.dp).verticalScroll(rememberScrollState())) {
+            Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
                 p.lines.forEach { line ->
                     Text(line, fontSize = 14.sp, color = Ui.text, lineHeight = 19.sp, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp))
                 }

@@ -225,7 +225,7 @@ class LangScreenshotTest(private val lang: Lang.Code) {
     @Test
     fun mission() {
         rule.mainClock.autoAdvance = false
-        val vm = lobbyVm { it.copy(mission = MissionReward("2판 이기기", 30)) }
+        val vm = lobbyVm { it.copy(mission = MissionReward(com.bubble.game.i18n.tr("2판 이기기", "Win 2 games", zh = "赢 2 局", hi = "2 गेम जीतें", es = "Gana 2 partidas", fr = "Gagne 2 parties", ar = "اربح مباراتين", de = "Gewinne 2 Spiele", pt = "Vença 2 partidas", ru = "Выиграйте 2 игры", ja = "2回勝つ", th = "ชนะ 2 เกม", vi = "Thắng 2 ván", id = "Menangkan 2 game"), 30)) }
         rule.setContent { BubbleApp(vm) }
         shot("mission", 1400)
     }

@@ -428,7 +428,7 @@ private struct ToBeContinued: View {
     var body: some View {
         TimelineView(.animation) { tl in
             let a = 0.675 + 0.325 * sin(tl.date.timeIntervalSinceReferenceDate * .pi / 0.9)
-            Text("To be continued…").font(.system(size: 20, weight: .black)).foregroundColor(.white.opacity(a))
+            Text(tr("다음 이야기에 계속…", "To be continued…", zh: "未完待续…", hi: "कहानी जारी रहेगी…", es: "Continuará…", fr: "À suivre…", ar: "يتبع…", de: "Fortsetzung folgt…", pt: "Continua…", ru: "Продолжение следует…", ja: "つづく…", th: "โปรดติดตามตอนต่อไป…", vi: "Còn tiếp…", id: "Bersambung…")).font(.system(size: 20, weight: .black)).foregroundColor(.white.opacity(a))
         }
     }
 }

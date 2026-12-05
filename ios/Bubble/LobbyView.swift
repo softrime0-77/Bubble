@@ -207,6 +207,11 @@ struct LobbyView: View {
                         Text(t("로그인하면 AI 대전도 점수가 걸려요"))
                             .font(.system(size: 12, weight: .semibold)).foregroundColor(UiColor.text.opacity(0.7))
                     }
+                    // 🔍 사람 찾는 중에도 로비에서 고른 AI 판은 감점 (매칭에서 넘어온 판과 그 "한 판 더"만 감점 없음)
+                    if online.profile != nil && searchingUntil != nil {
+                        Text(tr("🔍 사람 찾는 중이어도 여기서 고른 AI 판은 지면 감점돼요", "🔍 Even while searching, AI games picked here cost points if you lose", zh: "🔍 即使正在寻找真人，在这里选的 AI 对战输了也会扣分", hi: "🔍 खोज के दौरान भी यहाँ चुना AI गेम हारने पर अंक कटेंगे", es: "🔍 Aunque sigas buscando, las partidas contra la IA elegidas aquí restan puntos si pierdes", fr: "🔍 Même pendant la recherche, les parties contre l’IA choisies ici coûtent des points en cas de défaite", ar: "🔍 حتى أثناء البحث، تُخصم النقاط عند خسارة مباريات الذكاء الاصطناعي التي تختارها هنا", de: "🔍 Auch während der Suche kosten hier gewählte KI-Partien bei Niederlage Punkte", pt: "🔍 Mesmo durante a busca, partidas contra a IA escolhidas aqui tiram pontos se você perder", ru: "🔍 Даже во время поиска за поражение в выбранной здесь игре с ИИ снимаются очки", ja: "🔍 人をさがしている間でも、ここで選んだAI対戦は負けると減点されます", th: "🔍 แม้กำลังหาผู้เล่น เกม AI ที่เลือกตรงนี้แพ้ก็เสียแต้ม", vi: "🔍 Kể cả khi đang tìm, trận AI chọn ở đây thua vẫn bị trừ điểm", id: "🔍 Meski sedang mencari, laga AI yang dipilih di sini tetap mengurangi poin jika kalah"))
+                            .font(.system(size: 12, weight: .semibold)).foregroundColor(UiColor.danger).multilineTextAlignment(.center)
+                    }
                 }
 
                 if let p = online.profile, !p.starterPack { StarterPackCard() }

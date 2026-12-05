@@ -74,6 +74,7 @@ struct GameView<M: GameModel>: View {
                              rabbitStreak: game.rabbitStreak, ribbonsBefore: game.myRibbons,
                              rabbitCoins: game.rabbitCoins, unicornCoins: game.unicornCoins, gameCoins: game.gameCoins,
                              shield: game.myShield,
+                             noLoss: game.isAi && game.noLossPenalty,
                              share: won ? winShare : nil,
                              onLobby: onLeave, onAgain: onAgain)
     }
@@ -542,6 +543,8 @@ struct ResultOverlay: View {
     var gameCoins = 0
     /// 🛡️ 기사의 방패로 점수를 지켰는지
     var shield = false
+    /// 😌 매칭 대기 중 판 (져도 감점 없음, 찾기가 끝나면 다음 판부터 감점)
+    var noLoss = false
     /// 이겼으면 승리 공유 카드
     var share: WinShare? = nil
     let onLobby: () -> Void
@@ -657,6 +660,12 @@ struct ResultOverlay: View {
                                 es: "✨ Incluye bonus de rango +\(bonus)", fr: "✨ Bonus de rang inclus +\(bonus)", de: "✨ Inkl. Rangbonus +\(bonus)",
                                 pt: "✨ Inclui bônus de rank +\(bonus)", ru: "✨ С бонусом ранга +\(bonus)", ja: "✨ ランクボーナス +\(bonus) 込み", th: "✨ รวมโบนัสระดับ +\(bonus)", vi: "✨ Gồm thưởng hạng +\(bonus)", id: "✨ Termasuk bonus pangkat +\(bonus)"))
                             .font(.system(size: 14, weight: .bold)).foregroundColor(Color(hex: 0xD08A00))
+                    }
+                    if noLoss {
+                        Text(tr("😌 사람 찾는 중에 하는 판이라 져도 감점 없어요", "😌 You're still searching for a player, so losing this game costs no points", zh: "😌 正在寻找真人对手，这局输了也不扣分", hi: "😌 खिलाड़ी की खोज जारी है, इसलिए यह गेम हारने पर अंक नहीं कटेंगे", es: "😌 Sigues buscando rival, así que perder esta partida no resta puntos", fr: "😌 La recherche d’un joueur continue : perdre cette partie ne coûte aucun point", ar: "😌 ما زال البحث عن لاعب جاريًا، لذا لن تخسر نقاطًا إذا خسرت هذه المباراة", de: "😌 Die Suche nach einem Spieler läuft noch – eine Niederlage kostet hier keine Punkte", pt: "😌 Ainda procurando um jogador, então perder esta partida não tira pontos", ru: "😌 Поиск игрока продолжается, поэтому за поражение в этой игре очки не снимаются", ja: "😌 人をさがしている間の対戦なので、負けても減点なし", th: "😌 ยังหาผู้เล่นอยู่ แพ้เกมนี้ก็ไม่เสียแต้ม", vi: "😌 Vẫn đang tìm người chơi nên thua trận này không bị trừ điểm", id: "😌 Masih mencari pemain, jadi kalah di laga ini tidak mengurangi poin"))
+                            .font(.system(size: 13, weight: .bold)).foregroundColor(UiColor.accent).multilineTextAlignment(.center)
+                        Text(tr("⏱ 사람 찾기가 끝나면 (10분이 지나거나 멈추면) 다음 판부터는 감점돼요", "⏱ Once the search ends (after 10 min or if you stop it), losses cost points again from the next game", zh: "⏱ 寻找结束后（10 分钟到了或手动停止），从下一局起输了会扣分", hi: "⏱ खोज खत्म होने पर (10 मिनट बाद या रोकने पर) अगले गेम से हार पर अंक कटेंगे", es: "⏱ Cuando termine la búsqueda (a los 10 min o si la detienes), desde la siguiente partida perder resta puntos", fr: "⏱ Une fois la recherche terminée (après 10 min ou si tu l’arrêtes), perdre coûte des points dès la partie suivante", ar: "⏱ عند انتهاء البحث (بعد 10 دقائق أو إذا أوقفته) ستُخصم النقاط عند الخسارة بدءًا من المباراة التالية", de: "⏱ Endet die Suche (nach 10 Min. oder wenn du sie stoppst), kosten Niederlagen ab der nächsten Partie wieder Punkte", pt: "⏱ Quando a busca terminar (após 10 min ou se você parar), perder tira pontos a partir da próxima partida", ru: "⏱ Когда поиск закончится (через 10 мин или если остановить), со следующей игры за поражение снова снимаются очки", ja: "⏱ さがすのが終わったら（10分たつか止めたら）、次の対戦から負けると減点されます", th: "⏱ เมื่อเลิกหา (ครบ 10 นาทีหรือกดหยุด) ตั้งแต่เกมถัดไปแพ้จะเสียแต้ม", vi: "⏱ Khi ngừng tìm (sau 10 phút hoặc khi bạn dừng), từ trận sau thua sẽ bị trừ điểm", id: "⏱ Setelah pencarian selesai (10 menit atau kamu hentikan), mulai laga berikutnya kalah akan mengurangi poin"))
+                            .font(.system(size: 12)).foregroundColor(UiColor.text.opacity(0.7)).multilineTextAlignment(.center)
                     }
                     if !won && shield {
                         Text(tr("🛡️ 기사의 방패! 오늘 첫 패배라 점수를 지켰어요", "🛡️ Knight's shield! First loss today — no points lost",

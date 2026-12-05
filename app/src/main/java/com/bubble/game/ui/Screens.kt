@@ -728,6 +728,15 @@ zh = "10 秒内没有对手将与 🤖 AI（普通）对战 · 输了也不扣�
                     }
                 }
             }
+            // 🔍 사람 찾는 중에도 로비에서 고른 AI 판은 감점 (매칭에서 넘어온 판과 그 "한 판 더"만 감점 없음)
+            if (ui.profile != null && ui.bgMatchUntil != null) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    tr("🔍 사람 찾는 중이어도 여기서 고른 AI 판은 지면 감점돼요", "🔍 Even while searching, AI games picked here cost points if you lose", zh = "🔍 即使正在寻找真人，在这里选的 AI 对战输了也会扣分", hi = "🔍 खोज के दौरान भी यहाँ चुना AI गेम हारने पर अंक कटेंगे", es = "🔍 Aunque sigas buscando, las partidas contra la IA elegidas aquí restan puntos si pierdes", fr = "🔍 Même pendant la recherche, les parties contre l’IA choisies ici coûtent des points en cas de défaite", ar = "🔍 حتى أثناء البحث، تُخصم النقاط عند خسارة مباريات الذكاء الاصطناعي التي تختارها هنا", de = "🔍 Auch während der Suche kosten hier gewählte KI-Partien bei Niederlage Punkte", pt = "🔍 Mesmo durante a busca, partidas contra a IA escolhidas aqui tiram pontos se você perder", ru = "🔍 Даже во время поиска за поражение в выбранной здесь игре с ИИ снимаются очки", ja = "🔍 人をさがしている間でも、ここで選んだAI対戦は負けると減点されます", th = "🔍 แม้กำลังหาผู้เล่น เกม AI ที่เลือกตรงนี้แพ้ก็เสียแต้ม", vi = "🔍 Kể cả khi đang tìm, trận AI chọn ở đây thua vẫn bị trừ điểm", id = "🔍 Meski sedang mencari, laga AI yang dipilih di sini tetap mengurangi poin jika kalah"),
+                    fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Ui.danger,
+                    textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
+                )
+            }
             if (ui.profile == null) {
                 Spacer(Modifier.height(4.dp))
                 Text(
@@ -2096,6 +2105,11 @@ private fun ResultOverlay(g: GameUi, refCode: String?, rewardOffer: Int?, onLobb
                         fontSize = 26.sp, fontWeight = FontWeight.Black,
                         color = if ((d ?: 0) >= 0) Ui.accent else Ui.danger,
                     )
+                    // 😌 매칭 대기 중 판: 지금은 감점 없지만 찾기가 끝나면 다음 판부터 감점
+                    if (g.scoredAi && g.noLossPenalty) {
+                        Text(tr("😌 사람 찾는 중에 하는 판이라 져도 감점 없어요", "😌 You're still searching for a player, so losing this game costs no points", zh = "😌 正在寻找真人对手，这局输了也不扣分", hi = "😌 खिलाड़ी की खोज जारी है, इसलिए यह गेम हारने पर अंक नहीं कटेंगे", es = "😌 Sigues buscando rival, así que perder esta partida no resta puntos", fr = "😌 La recherche d’un joueur continue : perdre cette partie ne coûte aucun point", ar = "😌 ما زال البحث عن لاعب جاريًا، لذا لن تخسر نقاطًا إذا خسرت هذه المباراة", de = "😌 Die Suche nach einem Spieler läuft noch – eine Niederlage kostet hier keine Punkte", pt = "😌 Ainda procurando um jogador, então perder esta partida não tira pontos", ru = "😌 Поиск игрока продолжается, поэтому за поражение в этой игре очки не снимаются", ja = "😌 人をさがしている間の対戦なので、負けても減点なし", th = "😌 ยังหาผู้เล่นอยู่ แพ้เกมนี้ก็ไม่เสียแต้ม", vi = "😌 Vẫn đang tìm người chơi nên thua trận này không bị trừ điểm", id = "😌 Masih mencari pemain, jadi kalah di laga ini tidak mengurangi poin"), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Ui.accent, textAlign = TextAlign.Center)
+                        Text(tr("⏱ 사람 찾기가 끝나면 (10분이 지나거나 멈추면) 다음 판부터는 감점돼요", "⏱ Once the search ends (after 10 min or if you stop it), losses cost points again from the next game", zh = "⏱ 寻找结束后（10 分钟到了或手动停止），从下一局起输了会扣分", hi = "⏱ खोज खत्म होने पर (10 मिनट बाद या रोकने पर) अगले गेम से हार पर अंक कटेंगे", es = "⏱ Cuando termine la búsqueda (a los 10 min o si la detienes), desde la siguiente partida perder resta puntos", fr = "⏱ Une fois la recherche terminée (après 10 min ou si tu l’arrêtes), perdre coûte des points dès la partie suivante", ar = "⏱ عند انتهاء البحث (بعد 10 دقائق أو إذا أوقفته) ستُخصم النقاط عند الخسارة بدءًا من المباراة التالية", de = "⏱ Endet die Suche (nach 10 Min. oder wenn du sie stoppst), kosten Niederlagen ab der nächsten Partie wieder Punkte", pt = "⏱ Quando a busca terminar (após 10 min ou se você parar), perder tira pontos a partir da próxima partida", ru = "⏱ Когда поиск закончится (через 10 мин или если остановить), со следующей игры за поражение снова снимаются очки", ja = "⏱ さがすのが終わったら（10分たつか止めたら）、次の対戦から負けると減点されます", th = "⏱ เมื่อเลิกหา (ครบ 10 นาทีหรือกดหยุด) ตั้งแต่เกมถัดไปแพ้จะเสียแต้ม", vi = "⏱ Khi ngừng tìm (sau 10 phút hoặc khi bạn dừng), từ trận sau thua sẽ bị trừ điểm", id = "⏱ Setelah pencarian selesai (10 menit atau kamu hentikan), mulai laga berikutnya kalah akan mengurangi poin"), fontSize = 12.sp, color = Ui.text.copy(alpha = 0.7f), textAlign = TextAlign.Center)
+                    }
                     if (g.friend && !g.friendRated) {
                         Text(
                             tr("🤝 친선전 (오늘 이 친구와는 점수가 걸린 ${OnlineRepository.FRIEND_RATED_PER_DAY}판을 다 했어요)", "🤝 Friendly match (you've played today's ${OnlineRepository.FRIEND_RATED_PER_DAY} scored games with this friend)",
@@ -3959,6 +3973,11 @@ private fun VsIntro(g: GameUi, onClose: () -> Unit) {
                         ja = "🔁 その間も人をさがします。見つかったらこの対戦は点数なしで終わり、すぐ移ります", th = "🔁 ระหว่างนี้ยังหาคนอยู่ ถ้าเจอ เกมนี้จะจบแบบไม่นับแต้มแล้วย้ายไปทันที",
                         vi = "🔁 Vẫn đang tìm. Nếu có người, trận này kết thúc không tính điểm và bạn vào ngay", id = "🔁 Tetap mencari. Jika ada orang, laga ini selesai tanpa poin dan kamu langsung pindah"),
                     fontSize = 13.sp, color = Color.White.copy(alpha = 0.8f), textAlign = TextAlign.Center,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    tr("⏱ 사람 찾기가 끝나면 (10분이 지나거나 멈추면) 다음 판부터는 감점돼요", "⏱ Once the search ends (after 10 min or if you stop it), losses cost points again from the next game", zh = "⏱ 寻找结束后（10 分钟到了或手动停止），从下一局起输了会扣分", hi = "⏱ खोज खत्म होने पर (10 मिनट बाद या रोकने पर) अगले गेम से हार पर अंक कटेंगे", es = "⏱ Cuando termine la búsqueda (a los 10 min o si la detienes), desde la siguiente partida perder resta puntos", fr = "⏱ Une fois la recherche terminée (après 10 min ou si tu l’arrêtes), perdre coûte des points dès la partie suivante", ar = "⏱ عند انتهاء البحث (بعد 10 دقائق أو إذا أوقفته) ستُخصم النقاط عند الخسارة بدءًا من المباراة التالية", de = "⏱ Endet die Suche (nach 10 Min. oder wenn du sie stoppst), kosten Niederlagen ab der nächsten Partie wieder Punkte", pt = "⏱ Quando a busca terminar (após 10 min ou se você parar), perder tira pontos a partir da próxima partida", ru = "⏱ Когда поиск закончится (через 10 мин или если остановить), со следующей игры за поражение снова снимаются очки", ja = "⏱ さがすのが終わったら（10分たつか止めたら）、次の対戦から負けると減点されます", th = "⏱ เมื่อเลิกหา (ครบ 10 นาทีหรือกดหยุด) ตั้งแต่เกมถัดไปแพ้จะเสียแต้ม", vi = "⏱ Khi ngừng tìm (sau 10 phút hoặc khi bạn dừng), từ trận sau thua sẽ bị trừ điểm", id = "⏱ Setelah pencarian selesai (10 menit atau kamu hentikan), mulai laga berikutnya kalah akan mengurangi poin"),
+                    fontSize = 12.sp, color = Color.White.copy(alpha = 0.7f), textAlign = TextAlign.Center,
                 )
             }
             Spacer(Modifier.height(20.dp))

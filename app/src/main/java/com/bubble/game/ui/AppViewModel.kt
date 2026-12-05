@@ -1367,7 +1367,9 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
             gameJob = viewModelScope.launch {
                 try {
                     // 직접 고른 AI 대전은 VS 소개 없이 바로 (매칭 실패로 넘어온 AI 대전만 안내)
-                    startOnlineGame(repo.startAiGame(level, country, fromMatch = fallback, leaveQueue = leaveQueue), fallbackAi = fallback, showIntro = fallback)
+                    // 🎲 뒤에서 사람을 찾는 중에 하는 AI 판(직접 고른 판·한 판 더 포함)도 져도 감점 없음 (대기열은 서버가 확인)
+                    val fromMatch = fallback || _lobby.value.bgMatchUntil != null
+                    startOnlineGame(repo.startAiGame(level, country, fromMatch = fromMatch, leaveQueue = leaveQueue), fallbackAi = fallback, showIntro = fallback)
                 } catch (e: kotlinx.coroutines.CancellationException) {
                     throw e
                 } catch (e: Exception) {

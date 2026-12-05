@@ -227,7 +227,8 @@ struct RootView: View {
         }
         Task {
             do {
-                let id = try await online.startAiGame(level)
+                // 🎲 뒤에서 사람을 찾는 중에 하는 AI 판(직접 고른 판·한 판 더 포함)도 져도 감점 없음 (대기열은 서버가 확인)
+                let id = try await online.startAiGame(level, fromMatch: bgMatchUntil != nil)
                 openOnline(id, uid: uid, fallback: false, intro: false)
             } catch {
                 screen = .local(LocalGame(level: level))

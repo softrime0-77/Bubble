@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chopsticks: Cats vs Hamsters · Bubble, the finger game 1:1 online</title>
+<meta name="description" content="Remember Chopsticks, the finger game everyone played at recess? It's back as a cute 1:1 online battle with cats, hamsters and bubbles. Play friends, random players or AI, and climb the weekly ranking.">
+<meta property="og:title" content="Chopsticks: Cats vs Hamsters">
+<meta property="og:description" content="The Chopsticks finger game is back! Pop bubbles and beat your friends 1:1 online.">
+<meta property="og:image" content="https://softrime0-77.github.io/Bubble/store/feature_1024x500_en.png">
+<meta property="og:url" content="https://softrime0-77.github.io/Bubble/en/">
+<link rel="alternate" hreflang="ko" href="https://softrime0-77.github.io/Bubble/">
+<link rel="alternate" hreflang="en" href="https://softrime0-77.github.io/Bubble/en/">
+<meta name="theme-color" content="#FF7EB3">
+<link rel="icon" href="../store/icon_512.png">
+<style>
+  :root { --pink:#FF7EB3; --pinkDark:#E0518F; --violet:#7C6CF2; --text:#4A3B5C; --gold:#FFC94D; }
+  * { box-sizing:border-box; }
+  body { word-break:keep-all; margin:0; font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",Roboto,sans-serif; color:var(--text);
+         background:linear-gradient(#FFE3F1,#DCD6FF) fixed; text-align:center; overflow-x:hidden; }
+  main { max-width:960px; margin:0 auto; padding:0 16px 120px; }
+  section { margin:56px 0; }
+  h2 { font-size:28px; font-weight:900; margin:0 0 8px; }
+  .lead { font-size:16px; opacity:.8; margin:0 0 22px; line-height:1.6; }
+  img { display:block; }
+
+  /* 떠오르는 비눗방울 배경 */
+  .bubbles { position:fixed; inset:0; pointer-events:none; z-index:-1; overflow:hidden; }
+  .bubbles i { position:absolute; bottom:-80px; border-radius:50%; background:radial-gradient(circle at 30% 30%,#fff,#ffffff55 40%,#ffffff22 70%);
+               border:1px solid #ffffff99; animation:rise linear infinite; }
+  @keyframes rise { to { transform:translateY(-120vh) translateX(30px); } }
+
+  /* 첫 화면 */
+  .hero { padding:44px 0 8px; }
+  .hero .icon { width:112px; height:112px; border-radius:28px; margin:0 auto; box-shadow:0 10px 30px #E0518F44; animation:bob 2.4s ease-in-out infinite; }
+  @keyframes bob { 50% { transform:translateY(-8px) rotate(-3deg); } }
+  .hero h1 { font-size:clamp(56px,14vw,104px); font-weight:900; color:var(--pinkDark); margin:14px 0 0; line-height:1; letter-spacing:-2px; text-shadow:0 5px 0 #fff; }
+  .hero .sub { font-size:clamp(20px,5vw,28px); font-weight:800; margin:10px 0 0; }
+  .hero .tag { font-size:16px; margin:10px 0 0; opacity:.8; }
+  .btn { display:inline-flex; align-items:center; gap:10px; margin:22px 6px 0; padding:16px 30px; border-radius:999px;
+         background:linear-gradient(90deg,var(--pink),var(--violet)); color:#fff; font-weight:900; font-size:19px; text-decoration:none;
+         box-shadow:0 10px 24px #7C6CF255; position:relative; overflow:hidden; }
+  .btn::after { content:""; position:absolute; top:0; left:-60%; width:40%; height:100%; transform:skewX(-20deg);
+                background:linear-gradient(90deg,transparent,#ffffffaa,transparent); animation:shine 2.6s infinite; }
+  @keyframes shine { to { left:130%; } }
+  .btn small { font-weight:600; opacity:.9; font-size:13px; }
+  .btn.apple { background:linear-gradient(90deg,#4A3B5C,#2b2238); box-shadow:0 10px 24px #2b223855; }
+  .btn.onestore { background:linear-gradient(90deg,#FF5A5F,#E0242A); box-shadow:0 10px 24px #E0242A55; }
+  .btn.soon { opacity:.55; pointer-events:none; }
+  .btn svg { width:22px; height:22px; flex:0 0 auto; }
+  .stores { display:flex; flex-wrap:wrap; justify-content:center; }
+  .free { margin-top:10px; font-size:13px; opacity:.7; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:22px; }
+  .chip { background:#ffffffcc; border-radius:999px; padding:8px 16px; font-weight:800; font-size:14px; }
+
+  /* 휴대폰 화면들 */
+  .phones { display:flex; gap:16px; overflow-x:auto; scroll-snap-type:x mandatory; padding:8px 16px 18px; margin:0 -16px; -webkit-overflow-scrolling:touch; }
+  .phones::-webkit-scrollbar { height:6px; } .phones::-webkit-scrollbar-thumb { background:#7C6CF255; border-radius:3px; }
+  @media (min-width:900px) { .phones { justify-content:center; flex-wrap:wrap; overflow:visible; } .phones .phone { width:168px; } }
+  .phone { flex:0 0 auto; width:min(58vw,220px); scroll-snap-align:center; }
+  .phone .frame { border-radius:28px; padding:7px; background:#2b2238; box-shadow:0 14px 30px #4A3B5C44; }
+  .phone img { width:100%; border-radius:22px; }
+  .phone b { display:block; margin-top:10px; font-size:15px; }
+  .phone span { display:block; font-size:13px; opacity:.7; margin-top:2px; line-height:1.4; }
+
+  /* 첫 화면 캐릭터 */
+  .duo { display:flex; justify-content:center; align-items:flex-end; gap:4px; margin-top:18px; }
+  .duo img { width:min(40vw,210px); animation:bob 2.6s ease-in-out infinite; }
+  .duo img:last-child { animation-delay:-1.3s; }
+  .duo .vs { font-size:clamp(28px,7vw,44px); font-weight:900; color:var(--violet); align-self:center; }
+
+  /* 이야기 · 영상 */
+  .story { display:grid; gap:18px; align-items:center; }
+  @media (min-width:760px) { .story { grid-template-columns:300px 1fr; text-align:left; } }
+  .video { width:min(72vw,300px); margin:0 auto; border-radius:30px; padding:8px; background:#2b2238; box-shadow:0 14px 30px #4A3B5C44; }
+  .video video { display:block; width:100%; border-radius:24px; }
+  .tale { display:grid; gap:10px; }
+  .tale div { background:#fff; border-radius:20px; padding:14px 18px; font-size:16px; line-height:1.6; box-shadow:0 6px 18px #7C6CF21f; }
+  .tale b { color:var(--pinkDark); }
+
+  /* 랭킹 */
+  .rank { display:grid; gap:18px; align-items:center; }
+  @media (min-width:760px) { .rank { grid-template-columns:1.35fr 1fr; } }
+  .rank .board { border-radius:24px; overflow:hidden; box-shadow:0 14px 30px #7C6CF233; background:#fff; }
+  .rank .board img, .rank .card img { width:100%; }
+  .rank .card { border-radius:28px; overflow:hidden; box-shadow:0 14px 30px #FFC10744; background:#1d1630; width:100%; max-width:340px; margin:0 auto; }
+  .rewards { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:18px; }
+  .rewards span { background:#fff; border-radius:14px; padding:8px 14px; font-weight:800; font-size:14px; }
+  .rewards span:first-child { background:linear-gradient(90deg,#FFE082,#FFC107); }
+
+  /* 캐릭터 */
+  .chars { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; margin-top:16px; }
+  .chars div { background:#fff; box-shadow:0 6px 18px #7C6CF21f; border-radius:22px; padding:10px 12px 14px; font-size:13px; line-height:1.5; }
+  .chars img { width:110px; height:110px; object-fit:contain; margin:0 auto 4px; }
+  .chars b { display:block; font-size:15px; margin-bottom:2px; }
+  .chars div { position:relative; }
+  .chars .price { display:inline-block; margin-top:6px; background:#F3EFFF; color:var(--violet); border-radius:999px; padding:2px 10px; font-weight:800; font-size:12px; }
+  .chars .new { position:absolute; top:8px; right:8px; background:var(--pinkDark); color:#fff; border-radius:999px; padding:2px 9px; font-weight:900; font-size:11px; }
+
+  /* 기능 */
+  .features { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; text-align:left; }
+  .features div { background:#fff; border-radius:20px; padding:14px 16px; box-shadow:0 6px 18px #7C6CF21f; }
+  .features .e { font-size:28px; }
+  .features b { display:block; font-size:17px; margin:6px 0 4px; }
+  .features p { margin:0; font-size:14px; line-height:1.55; opacity:.85; }
+
+  /* 설치 */
+  .steps { display:grid; gap:10px; max-width:560px; margin:0 auto; text-align:left; counter-reset:s; }
+  .steps div { background:#fff; border-radius:18px; padding:14px 16px 14px 60px; position:relative; font-size:15px; line-height:1.5; }
+  .steps div::before { counter-increment:s; content:counter(s); position:absolute; left:16px; top:14px; width:30px; height:30px; border-radius:50%;
+                       background:var(--violet); color:#fff; font-weight:900; display:grid; place-items:center; }
+  .steps small { opacity:.7; }
+
+  /* 젓가락 · 손가락 게임 */
+  .finger { display:grid; gap:18px; align-items:start; text-align:left; }
+  @media (min-width:760px) { .finger { grid-template-columns:1fr 1fr; } }
+  .finger .box { background:#fff; border-radius:22px; padding:16px 18px; box-shadow:0 6px 18px #7C6CF21f; font-size:15px; line-height:1.6; }
+  .finger .box h3 { margin:0 0 8px; font-size:18px; font-weight:900; }
+  .finger .box ul { margin:0; padding-left:20px; }
+  .finger .box li { margin:4px 0; }
+  .finger .map { display:grid; grid-template-columns:1fr auto 1fr; gap:6px 10px; align-items:center; font-weight:700; }
+  .finger .map span:nth-child(3n+2) { color:var(--violet); font-weight:900; }
+  .finger .ex { margin-top:10px; background:#FFF3F8; border-radius:14px; padding:10px 12px; font-size:14px; }
+
+  .langs { position:absolute; top:14px; right:16px; font-size:14px; font-weight:700; }
+  .langs a { color:var(--violet); }
+  .phone .shot { border-radius:20px; box-shadow:0 14px 30px #4A3B5C33; }
+  .story + .phones { margin-top:22px; }
+  footer { font-size:13px; opacity:.7; margin-top:40px; line-height:1.8; }
+  footer a { color:inherit; }
+
+
+  .reveal { opacity:0; transform:translateY(24px); transition:opacity .6s, transform .6s; }
+  .reveal.on { opacity:1; transform:none; }
+  @media (prefers-reduced-motion:reduce) { .bubbles, .btn::after { display:none; } .hero .icon { animation:none; } .reveal { opacity:1; transform:none; } }
+</style>
+</head>
+<body>
+<div class="bubbles" aria-hidden="true"></div>
+<main>
+  <nav class="langs"><a href="../">한국어</a> · <b>English</b></nav>
+  <header class="hero">
+    <img class="icon" src="../store/icon_512.png" alt="Bubble icon">
+    <h1>Bubble</h1>
+    <p class="sub">Chopsticks: Cats vs Hamsters</p>
+    <div class="duo"><img src="../art/art_ham_happy.webp" alt="Hamster"><span class="vs">VS</span><img src="../art/art_cat_idle.webp" alt="Cat"></div>
+    <p class="tag">The Chopsticks finger game you played at recess, now a cute 1:1 online battle!</p>
+    <div class="stores">
+      <a class="btn play" href="https://play.google.com/store/apps/details?id=com.softrime.bubble&hl=en" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M5 3l15 9-15 9z"/></svg>Google Play</a>
+      <a class="btn apple" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9s-1.9-.9-3.2-.8c-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8s1.9.8 3.2.8c1.3 0 2.1-1.2 2.9-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.4-3.9zM14 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z"/></svg>App Store</a>
+    </div>
+    <p class="free">Free · Android · iPhone · One quick sign-in and you're in</p>
+    <div class="chips"><span class="chip">🖐️ Chopsticks finger game</span><span class="chip">🎲 Random match</span><span class="chip">👫 Friend battles</span><span class="chip">🤖 AI battles</span><span class="chip">🏆 Weekly ranking</span><span class="chip">🐹 15+ hamster friends</span><span class="chip">🚩 Independence ending</span></div>
+  </header>
+
+  <section class="reveal">
+    <h2>🖐️ Remember Chopsticks?</h2>
+    <p class="lead">The <b>Chopsticks finger game</b> everyone played at recess: tap hands, add fingers, hit 5 and that hand is out.<br>Same rules you know, but with cute hamster bubbles, 1:1 against friends and players around the world.</p>
+    <div class="finger">
+      <div class="box">
+        <h3>✋ Fingers → 🫧 Bubbles</h3>
+        <div class="map">
+          <span>✋ Two hands</span><span>→</span><span>🫧 Two bubbles</span>
+          <span>☝️ Fingers up</span><span>→</span><span>🐹 Hamsters in a bubble</span>
+          <span>👉 Tap a hand</span><span>→</span><span>⚔️ Attack · 💪 Boost</span>
+          <span>🖐️ 5 = hand out</span><span>→</span><span>💥 5 = POP!</span>
+          <span>🤲 Split</span><span>→</span><span>✂️ Split</span>
+        </div>
+      </div>
+      <div class="box">
+        <h3>🎮 How to play</h3>
+        <ul>
+          <li>Both sides start with 2 bubbles, 1 hamster in each (like 1 finger on each hand)</li>
+          <li>On your turn, pick one of your bubbles and add its count to <b>a rival bubble (⚔️ attack)</b> or <b>your other bubble (💪 boost)</b></li>
+          <li>Hit 5 or more and 💥 POP! The bubble bursts</li>
+          <li>✂️ Split to bring a popped bubble back (4·0 → 2·2), up to 3 times a game</li>
+          <li>Pop both of your rival's bubbles to win!</li>
+        </ul>
+        <div class="ex">💡 e.g. Your <b>3</b> hits their <b>2</b>: 2+3=5 → 💥 POP!</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <h2>⚔️ Fast, tense bubble battles</h2>
+    <p class="lead">Easy to learn in 30 seconds, and every move is a battle of wits.<br>20-second turns keep each game quick. Lose once and you'll want a rematch.</p>
+    <div class="phones">
+      <div class="phone"><img class="shot" src="../store/phone_en/1_game.jpg" alt="Chopsticks game screen" loading="lazy"></div>
+      <div class="phone"><img class="shot" src="../store/phone_en/2_vs.jpg" alt="1:1 matchmaking" loading="lazy"></div>
+      <div class="phone"><img class="shot" src="../store/phone_en/3_shot_pop.jpg" alt="Bubble pop" loading="lazy"></div>
+      <div class="phone"><img class="shot" src="../store/phone_en/4_win_unicorn.jpg" alt="Unicorn victory" loading="lazy"></div>
+      <div class="phone"><img class="shot" src="../store/phone_en/5_lobby.jpg" alt="Lobby and ranks" loading="lazy"></div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <h2>📜 The hamster independence story</h2>
+    <p class="lead">Meet them first in a 24-second video!</p>
+    <div class="story">
+      <div class="video"><video src="../promo/promo.mp4" poster="../promo/promo_poster.jpg" controls playsinline muted loop preload="none"></video></div>
+      <div class="tale">
+        <div>☁️ High above the clouds lies the great <b>Cat Kingdom</b>. Little hamsters lived there alongside the cats.</div>
+        <div>📣 One day the hamsters cried out: <b>"We want a land of our own! Independence!"</b></div>
+        <div>💥 The Cat Kingdom was shocked, and so began the great <b>bubble battle</b> between cats and hamsters.</div>
+        <div>🌈 In battle you're always a hamster! Beat the cats, save up points and buy <b>🌈 Land (100,000 points)</b> to unlock the independence ending and the title 'Free Hamster'.</div>
+      </div>
+    </div>
+    <div class="phones">
+      <div class="phone"><img class="shot" src="../store/phone_en/6_story.jpg" alt="Story" loading="lazy"></div>
+      <div class="phone"><img class="shot" src="../store/phone_en/7_land_shop.jpg" alt="Land shop" loading="lazy"></div>
+      <div class="phone"><img class="shot" src="../store/phone_en/8_land_ending.jpg" alt="Independence ending" loading="lazy"></div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <h2>🏆 Climb to #1!</h2>
+    <p class="lead">8 ranks from Dirt to Pink Diamond, and higher ranks earn up to +35% bonus points.<br>The weekly leaderboard resets every Monday, and the top 100 get rewards.</p>
+    <div class="rewards"><span>🎁 Weekly TOP 100 rewards</span><span>🥇 💰1000</span><span>🥈 700</span><span>🥉 500</span><span>#4–10 300</span><span>#11–100 100</span></div>
+  </section>
+
+  <section class="reveal">
+    <h2>🐾 Cute hamster squad</h2>
+    <p class="lead">From look-only skins to special friends that earn you 💰!<br>Buy once with points or 💰 shop points and they're yours to keep.</p>
+    <div class="chars">
+      <div><span class="new">NEW</span><img src="../art/skin_knight_idle.webp" alt="Knight Hamster" loading="lazy"><b>🛡️ Knight Hamster</b>Your first loss each day costs no points<br><span class="price">1000</span></div>
+      <div><span class="new">NEW</span><img src="../art/skin_morph_idle.webp" alt="Morph Hamster" loading="lazy"><b>🎭 Morph Hamster</b>Turns into one of your characters each game, effects included<br><span class="price">2000</span></div>
+      <div><img src="../art/skin_lucky_cat_idle.webp" alt="Lucky Hamster" loading="lazy"><b>💰 Lucky Hamster</b>50% chance of 💰 +1 on every attack<br><span class="price">1000</span></div>
+      <div><img src="../art/skin_dragon_idle.webp" alt="Fire Hamster" loading="lazy"><b>🔥 Fire Hamster</b>💰 +2 for every rival bubble you pop<br><span class="price">700</span></div>
+      <div><img src="../art/skin_rabbit_idle.webp" alt="Streak Hamster" loading="lazy"><b>🚩 Streak Hamster</b>More Win flags the longer your streak<br><span class="price">600</span></div>
+      <div><img src="../art/skin_panda_idle.webp" alt="Check-in Hamster" loading="lazy"><b>💮 Check-in Hamster</b>💰 +10 extra on daily check-in<br><span class="price">500</span></div>
+      <div><img src="../art/skin_octopus_idle.webp" alt="Water Hamster" loading="lazy"><b>💧 Water Hamster</b>Splashes on hits, droplets on splits<br><span class="price">400</span></div>
+      <div><img src="../art/skin_unicorn_idle.webp" alt="Unicorn Hamster" loading="lazy"><b>🦄 Unicorn Hamster</b>A rainbow dash every time you win<br><span class="price">💎 Diamond rank only</span></div>
+      <div><img src="../art/skin_gold_hamster_idle.webp" alt="Golden Hamster" loading="lazy"><b>🏆 Golden Hamster</b>Win and it rains gold coins<br><span class="price">500</span></div>
+      <div><img src="../art/skin_snow_hamster_idle.webp" alt="Snow Hamster" loading="lazy"><b>❄️ Snow Hamster</b>Snowflake pops, winter effects<br><span class="price">300</span></div>
+      <div><img src="../art/skin_pink_cat_idle.webp" alt="Pink Hamster" loading="lazy"><b>🌸 Pink Hamster</b>A cute pink skin<br><span class="price">300</span></div>
+      <div><span class="new">NEW</span><img src="../art/skin_traitor_cat_idle.webp" alt="Traitor Cat" loading="lazy"><b>🐱 Traitor Cat</b>A cat who left the Cat Kingdom to join the hamsters<br><span class="price">200</span></div>
+      <div><img src="../art/skin_black_cat_idle.webp" alt="Black Hamster" loading="lazy"><b>🖤 Black Hamster</b>That black fur is its charm<br><span class="price">300</span></div>
+      <div><img src="../art/skin_giraffe_idle.webp" alt="Time Hamster" loading="lazy"><b>⏱ Time Hamsters</b>Small · Medium · Big: cut your rival's turn to 15 · 12 · 8s for one game<br><span class="price">20 · 40 · 70 (1 game)</span></div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <h2>✨ What's inside</h2>
+    <div class="features">
+      <div><span class="e">🎲</span><b>Random match</b><p>1:1 with players around the world. +30 points per win, with bigger bonuses at higher ranks</p></div>
+      <div><span class="e">👫</span><b>Friends · friend battles</b><p>Send a battle link by text or Discord, add up to 30 friends, and invite a friend so you both get +30 points</p></div>
+      <div><span class="e">🤖</span><b>AI battles</b><p>Easy · Normal · Hard. Practice and earn points</p></div>
+      <div><span class="e">💎</span><b>8 ranks</b><p>From Dirt to Pink Diamond, each with its own sparkly badge</p></div>
+      <div><span class="e">📅</span><b>Check-in · daily missions</b><p>Come back daily for 💰 and 💖 revive potions</p></div>
+      <div><span class="e">🌏</span><b>14 languages</b><p>English · 한국어 · 日本語 · 中文 and more</p></div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <h2>🫧 Play now!</h2>
+    <p class="lead">It's free. Pop bubbles with friends around the world from your very first game!</p>
+    <div class="stores">
+      <a class="btn play" href="https://play.google.com/store/apps/details?id=com.softrime.bubble&hl=en" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M5 3l15 9-15 9z"/></svg>Google Play</a>
+      <a class="btn apple" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9s-1.9-.9-3.2-.8c-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8s1.9.8 3.2.8c1.3 0 2.1-1.2 2.9-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.4-3.9zM14 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z"/></svg>App Store</a>
+    </div>
+  </section>
+
+  <footer>
+    Contact: <a href="mailto:softrime0@gmail.com">softrime0@gmail.com</a><br>
+    <a href="../privacy.html#en">Privacy</a> · <a href="../terms.html#en">Terms</a>
+  </footer>
+</main>
+
+
+<script>
+  // App Store 앱 ID (App Store Connect → 앱 정보 → Apple ID, 숫자). 비어 있으면 버튼이 '곧 출시'로 흐리게 보임
+  const APP_STORE_ID = '6837598177';
+  document.querySelectorAll('.btn.apple').forEach(a => {
+    if (APP_STORE_ID) a.href = 'https://apps.apple.com/app/id' + APP_STORE_ID;
+    else { a.classList.add('soon'); a.lastChild.textContent = 'App Store · coming soon'; a.removeAttribute('href'); }
+  });
+  // 비눗방울
+  const box = document.querySelector('.bubbles');
+  for (let i = 0; i < 14; i++) {
+    const b = document.createElement('i');
+    const s = 14 + Math.random() * 46;
+    b.style.cssText = `width:${s}px;height:${s}px;left:${Math.random() * 100}%;animation-duration:${10 + Math.random() * 14}s;animation-delay:${-Math.random() * 20}s`;
+    box.appendChild(b);
+  }
+  // 스크롤하면 섹션이 스르륵
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { threshold: .12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>

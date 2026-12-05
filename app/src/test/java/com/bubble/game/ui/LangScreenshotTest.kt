@@ -41,7 +41,7 @@ class LangScreenshotTest(private val lang: Lang.Code) {
     companion object {
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
-        fun langs(): List<Array<Any>> = listOf(Lang.Code.TH, Lang.Code.VI, Lang.Code.ID).map { arrayOf<Any>(it) }
+        fun langs(): List<Array<Any>> = listOf(Lang.Code.TH, Lang.Code.VI, Lang.Code.ID, Lang.Code.HI, Lang.Code.AR).map { arrayOf<Any>(it) }
     }
 
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()

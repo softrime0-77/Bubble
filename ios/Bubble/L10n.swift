@@ -187,7 +187,7 @@ enum MoveText {
             let tail = i.boom
                 ? tr(" → 💥 펑!", " → 💥 POP!", zh: " → 💥 啪！", hi: " → 💥 फट!", es: " → 💥 ¡PUM!", fr: " → 💥 POP !",
                      ar: " → 💥 بوب!", de: " → 💥 PLOPP!", pt: " → 💥 POP!", ru: " → 💥 ХЛОП!", ja: " → 💥 パン！", th: " → 💥 ป๊อป!", vi: " → 💥 BỤP!", id: " → 💥 POP!")
-                : tr(" → \(i.sum)마리", " → \(i.sum)", zh: " → \(i.sum) 只", hi: " → \(i.sum)", ja: " → \(i.sum)匹", th: " → \(i.sum)", vi: " → \(i.sum)", id: " → \(i.sum)")
+                : tr(" → \(i.sum)마리", " → \(i.sum)", zh: " → \(i.sum) 只", hi: " → \(i.sum)", ar: " → \(i.sum)", ja: " → \(i.sum)匹", th: " → \(i.sum)", vi: " → \(i.sum)", id: " → \(i.sum)")
             return head + tail
         case let .split(from):
             let a = setName(from), h = i.power / 2, l = i.splitsLeft

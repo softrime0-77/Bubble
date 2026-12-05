@@ -310,7 +310,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** 관리자: 점수 · 💰 · 💖 수정 */
     fun adminSet(u: com.bubble.game.data.AdminUser, score: Int, coins: Int, potions: Int) =
-        shopAction(tr("🛠 ${u.name} 수정 완료 (점수 $score · 💰 $coins · 💖 $potions)", "🛠 Updated ${u.name} (score $score · 💰 $coins · 💖 $potions)", th = "🛠 อัปเดต ${u.name} แล้ว (คะแนน ${score} · 💰 ${coins} · 💖 ${potions})", vi = "🛠 Đã cập nhật ${u.name} (điểm ${score} · 💰 ${coins} · 💖 ${potions})", id = "🛠 ${u.name} diperbarui (skor ${score} · 💰 ${coins} · 💖 ${potions})", hi = "🛠 ${u.name} अपडेट हुआ (स्कोर ${score} · 💰 ${coins} · 💖 ${potions})")) {
+        shopAction(tr("🛠 ${u.name} 수정 완료 (점수 $score · 💰 $coins · 💖 $potions)", "🛠 Updated ${u.name} (score $score · 💰 $coins · 💖 $potions)", th = "🛠 อัปเดต ${u.name} แล้ว (คะแนน ${score} · 💰 ${coins} · 💖 ${potions})", vi = "🛠 Đã cập nhật ${u.name} (điểm ${score} · 💰 ${coins} · 💖 ${potions})", id = "🛠 ${u.name} diperbarui (skor ${score} · 💰 ${coins} · 💖 ${potions})", hi = "🛠 ${u.name} अपडेट हुआ (स्कोर ${score} · 💰 ${coins} · 💖 ${potions})", ar = "🛠 تم تحديث ${u.name} (النقاط ${score} · 💰 ${coins} · 💖 ${potions})")) {
             repo.adminSet(u.uid, score, coins, potions)
         }
 
@@ -340,7 +340,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         shopAction(if (ban) "⛔ $name 이용을 정지했어요" else "✅ $name 정지를 풀었어요") { repo.adminBan(uid, ban); then() }
 
     /** 🛠 관리자: 🔔 주간 랭킹 알림 테스트 (나에게만) */
-    fun adminTestPush() = shopAction(tr("🔔 테스트 알림을 보냈어요. 몇 초 안에 와요", "🔔 Test notification sent", th = "🔔 ส่งการแจ้งเตือนทดสอบแล้ว", vi = "🔔 Đã gửi thông báo thử", id = "🔔 Notifikasi uji terkirim", hi = "🔔 टेस्ट सूचना भेजी गई")) {
+    fun adminTestPush() = shopAction(tr("🔔 테스트 알림을 보냈어요. 몇 초 안에 와요", "🔔 Test notification sent", th = "🔔 ส่งการแจ้งเตือนทดสอบแล้ว", vi = "🔔 Đã gửi thông báo thử", id = "🔔 Notifikasi uji terkirim", hi = "🔔 टेस्ट सूचना भेजी गई", ar = "🔔 تم إرسال إشعار تجريبي")) {
         com.bubble.game.push.Push.sync(getApplication())
         repo.testWeeklyPush()
     }
@@ -466,7 +466,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** 🌈 땅 사기 (점수로만). 성공하면 엔딩 컷. 점수가 크게 줄지만 계급 하락 팝업은 띄우지 않음 */
     fun buyLand() = shopAction(
         tr("🌈 우리 땅이 생겼어요! 햄스터 독립 만세!", "🌈 We have our own land! Hamster independence!",
-            zh = "🌈 我们有自己的土地了！仓鼠独立万岁！", ja = "🌈 ぼくらの土地ができた！ハムスター独立ばんざい！", th = "🌈 เรามีดินแดนของเราแล้ว! แฮมสเตอร์ได้อิสรภาพ!", vi = "🌈 Ta đã có vùng đất riêng! Hamster độc lập!", id = "🌈 Kita punya lahan sendiri! Hamster merdeka!", hi = "🌈 हमारी अपनी ज़मीन! हैम्स्टर आज़ाद!"),
+            zh = "🌈 我们有自己的土地了！仓鼠独立万岁！", ja = "🌈 ぼくらの土地ができた！ハムスター独立ばんざい！", th = "🌈 เรามีดินแดนของเราแล้ว! แฮมสเตอร์ได้อิสรภาพ!", vi = "🌈 Ta đã có vùng đất riêng! Hamster độc lập!", id = "🌈 Kita punya lahan sendiri! Hamster merdeka!", hi = "🌈 हमारी अपनी ज़मीन! हैम्स्टर आज़ाद!", ar = "🌈 صارت لنا أرضنا! استقلال الهامستر!"),
         com.bubble.game.audio.Music.Sfx.BUY,
     ) {
         lastRank = null
@@ -539,13 +539,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 android.util.Log.e("Bubble", "Legacy Google sign-in failed: ${e.code}")
                 _lobby.update { it.copy(loading = false, error = if (e.code == 12501) null else tr(
                     "구글 로그인에 실패했어요 (코드 ${e.code}${if (e.code == 10) ": 앱 서명/OAuth 설정" else ""})",
-                    "Google sign-in failed (code ${e.code}${if (e.code == 10) ": app signing/OAuth setup" else ""})", th = "เข้าสู่ระบบ Google ไม่สำเร็จ (รหัส ${e.code}${if (e.code == 10) ": app signing/OAuth setup" else ""})", vi = "Đăng nhập Google thất bại (mã ${e.code}${if (e.code == 10) ": app signing/OAuth setup" else ""})", id = "Gagal masuk Google (kode ${e.code}${if (e.code == 10) ": app signing/OAuth setup" else ""})", hi = "Google साइन इन विफल (कोड ${e.code}${if (e.code == 10) ": app signing/OAuth setup" else ""})")) }
+                    "Google sign-in failed (code ${e.code}${if (e.code == 10) ": app signing/OAuth setup" else ""})", th = "เข้าสู่ระบบ Google ไม่สำเร็จ (รหัส ${e.code}${if (e.code == 10) ": app signing/OAuth setup" else ""})", vi = "Đăng nhập Google thất bại (mã ${e.code}${if (e.code == 10) ": app signing/OAuth setup" else ""})", id = "Gagal masuk Google (kode ${e.code}${if (e.code == 10) ": app signing/OAuth setup" else ""})", hi = "Google साइन इन विफल (कोड ${e.code}${if (e.code == 10) ": app signing/OAuth setup" else ""})", ar = "فشل تسجيل الدخول عبر Google (الرمز ${e.code}${if (e.code == 10) ": app signing/OAuth setup" else ""})")) }
             } catch (e: Exception) {
                 if (isBanned(e)) { _lobby.update { it.copy(loading = false, error = bannedText()) }; return@launch }
                 android.util.Log.e("Bubble", "Legacy Google sign-in failed", e)
                 _lobby.update { it.copy(loading = false, error = tr(
                     "구글 로그인에 실패했어요: ${e.javaClass.simpleName}: ${e.message}",
-                    "Google sign-in failed: ${e.javaClass.simpleName}: ${e.message}", th = "เข้าสู่ระบบ Google ไม่สำเร็จ: ${e.javaClass.simpleName}: ${e.message}", vi = "Đăng nhập Google thất bại: ${e.javaClass.simpleName}: ${e.message}", id = "Gagal masuk Google: ${e.javaClass.simpleName}: ${e.message}", hi = "Google साइन इन विफल: ${e.javaClass.simpleName}: ${e.message}")) }
+                    "Google sign-in failed: ${e.javaClass.simpleName}: ${e.message}", th = "เข้าสู่ระบบ Google ไม่สำเร็จ: ${e.javaClass.simpleName}: ${e.message}", vi = "Đăng nhập Google thất bại: ${e.javaClass.simpleName}: ${e.message}", id = "Gagal masuk Google: ${e.javaClass.simpleName}: ${e.message}", hi = "Google साइन इन विफल: ${e.javaClass.simpleName}: ${e.message}", ar = "فشل تسجيل الدخول عبر Google: ${e.javaClass.simpleName}: ${e.message}")) }
             }
         }
     }
@@ -556,7 +556,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val clientId = GoogleSignIn.webClientId(getApplication())
         if (clientId == null) {
             _lobby.update {
-                it.copy(error = tr("Firebase 콘솔에서 Google 로그인을 켜고 google-services.json을 다시 받아 넣어야 해요.", "Enable Google sign-in in the Firebase console and add a fresh google-services.json.", th = "เปิดการเข้าสู่ระบบ Google ในคอนโซล Firebase และเพิ่ม google-services.json ใหม่", vi = "Bật đăng nhập Google trong Firebase console và thêm google-services.json mới.", id = "Aktifkan login Google di konsol Firebase dan tambahkan google-services.json baru.", hi = "Firebase कंसोल में Google साइन इन चालू करें और नई google-services.json डालें।"))
+                it.copy(error = tr("Firebase 콘솔에서 Google 로그인을 켜고 google-services.json을 다시 받아 넣어야 해요.", "Enable Google sign-in in the Firebase console and add a fresh google-services.json.", th = "เปิดการเข้าสู่ระบบ Google ในคอนโซล Firebase และเพิ่ม google-services.json ใหม่", vi = "Bật đăng nhập Google trong Firebase console và thêm google-services.json mới.", id = "Aktifkan login Google di konsol Firebase dan tambahkan google-services.json baru.", hi = "Firebase कंसोल में Google साइन इन चालू करें और नई google-services.json डालें।", ar = "فعّل تسجيل الدخول عبر Google في لوحة Firebase وأضف ملف google-services.json جديدًا."))
             }
             return
         }
@@ -598,7 +598,7 @@ zh = "Google 登录失败：${e.message}", hi = "Google साइन-इन व�
         fr = "⛔ Ce compte a été suspendu. Contact : softrime0@gmail.com", de = "⛔ Dieses Konto wurde gesperrt. Kontakt: softrime0@gmail.com",
         pt = "⛔ Esta conta foi suspensa. Contato: softrime0@gmail.com", ru = "⛔ Аккаунт заблокирован. Связь: softrime0@gmail.com",
         ja = "⛔ このアカウントは利用停止中です。お問い合わせ：softrime0@gmail.com", th = "⛔ บัญชีนี้ถูกระงับ ติดต่อ: softrime0@gmail.com",
-        vi = "⛔ Tài khoản này đã bị tạm khóa. Liên hệ: softrime0@gmail.com", id = "⛔ Akun ini ditangguhkan. Kontak: softrime0@gmail.com", hi = "⛔ यह खाता निलंबित है। संपर्क: softrime0@gmail.com")
+        vi = "⛔ Tài khoản này đã bị tạm khóa. Liên hệ: softrime0@gmail.com", id = "⛔ Akun ini ditangguhkan. Kontak: softrime0@gmail.com", hi = "⛔ यह खाता निलंबित है। संपर्क: softrime0@gmail.com", ar = "⛔ تم إيقاف هذا الحساب. للتواصل: softrime0@gmail.com")
 
     /**
      * 로그인 정보가 쓸모없어진 경우: 계정이 지워졌거나(탈퇴·서버 초기화) 사용 중지됨,
@@ -737,7 +737,7 @@ zh = "你的账号已删除。感谢游玩 🐾", hi = "आपका खात�
                     }
                 }
             } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
-                _lobby.update { it.copy(loading = false, error = tr("서버 응답이 없어요. 인터넷 연결을 확인하고 다시 시도해 주세요.", "The server is not responding. Check your connection and try again.", th = "เซิร์ฟเวอร์ไม่ตอบสนอง ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง", vi = "Máy chủ không phản hồi. Kiểm tra kết nối rồi thử lại.", id = "Server tidak merespons. Cek koneksi lalu coba lagi.", hi = "सर्वर जवाब नहीं दे रहा। कनेक्शन जाँचकर फिर कोशिश करें।")) }
+                _lobby.update { it.copy(loading = false, error = tr("서버 응답이 없어요. 인터넷 연결을 확인하고 다시 시도해 주세요.", "The server is not responding. Check your connection and try again.", th = "เซิร์ฟเวอร์ไม่ตอบสนอง ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง", vi = "Máy chủ không phản hồi. Kiểm tra kết nối rồi thử lại.", id = "Server tidak merespons. Cek koneksi lalu coba lagi.", hi = "सर्वर जवाब नहीं दे रहा। कनेक्शन जाँचकर फिर कोशिश करें।", ar = "الخادم لا يستجيب. تحقّق من اتصالك وحاول مجددًا.")) }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -754,7 +754,7 @@ zh = "你的账号已删除。感谢游玩 🐾", hi = "आपका खात�
                         zh = "登录已过期，请重新登录", es = "Tu sesión ha caducado. Vuelve a iniciar sesión", fr = "Ta connexion a expiré. Reconnecte-toi",
                         de = "Deine Anmeldung ist abgelaufen. Bitte melde dich erneut an", pt = "Sua sessão expirou. Entre novamente",
                         ru = "Срок входа истёк. Войдите снова", ja = "ログインの有効期限が切れました。もう一度ログインしてください",
-                        th = "การเข้าสู่ระบบหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง", vi = "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại", id = "Sesi masuk berakhir. Silakan masuk lagi", hi = "आपका साइन इन खत्म हो गया। कृपया फिर से साइन इन करें")) }
+                        th = "การเข้าสู่ระบบหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง", vi = "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại", id = "Sesi masuk berakhir. Silakan masuk lagi", hi = "आपका साइन इन खत्म हो गया। कृपया फिर से साइन इन करें", ar = "انتهت صلاحية تسجيل دخولك. سجّل الدخول مرة أخرى")) }
                     return@launch
                 }
                 if (generateSequence(e as Throwable) { it.cause }.any { it is com.google.firebase.FirebaseNetworkException }) {
@@ -762,7 +762,7 @@ zh = "你的账号已删除。感谢游玩 🐾", hi = "आपका खात�
                         zh = "网络连接不稳定，请检查后重试", es = "La conexión es inestable. Revísala e inténtalo de nuevo", fr = "Connexion instable. Vérifie-la et réessaie",
                         de = "Die Verbindung ist instabil. Bitte prüfen und erneut versuchen", pt = "A conexão está instável. Verifique e tente de novo",
                         ru = "Связь нестабильна. Проверьте подключение и попробуйте снова", ja = "接続が不安定です。確認してからもう一度お試しください",
-                        th = "การเชื่อมต่อไม่เสถียร ตรวจสอบแล้วลองอีกครั้ง", vi = "Kết nối không ổn định. Kiểm tra rồi thử lại", id = "Koneksi tidak stabil. Cek lalu coba lagi", hi = "कनेक्शन अस्थिर है। जाँचकर फिर कोशिश करें।")) }
+                        th = "การเชื่อมต่อไม่เสถียร ตรวจสอบแล้วลองอีกครั้ง", vi = "Kết nối không ổn định. Kiểm tra rồi thử lại", id = "Koneksi tidak stabil. Cek lalu coba lagi", hi = "कनेक्शन अस्थिर है। जाँचकर फिर कोशिश करें।", ar = "اتصالك غير مستقر. تحقّق منه وحاول مجددًا.")) }
                     return@launch
                 }
                 _lobby.update { it.copy(loading = false, error = tr(
@@ -901,9 +901,9 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
                     }
                     if (st.expired || System.currentTimeMillis() - started > waitMs) {
                         val msg = when {
-                            target != null && st.declined -> tr("${target}님이 대전을 거절했어요", "$target declined your battle request", zh = "${target} 拒绝了对战请求", es = "$target rechazó tu desafío", ja = "${target}さんが対戦を断りました", th = "${target} ปฏิเสธคำท้าของคุณ", vi = "${target} đã từ chối lời thách đấu", id = "${target} menolak tantanganmu", hi = "${target} ने आपका मुकाबला अनुरोध ठुकरा दिया")
-                            target != null -> tr("${target}님이 응답하지 않았어요", "$target didn't answer", zh = "${target} 没有回应", es = "$target no respondió", ja = "${target}さんから返事がありませんでした", th = "${target} ไม่ตอบ", vi = "${target} không trả lời", id = "${target} tidak menjawab", hi = "${target} ने जवाब नहीं दिया")
-                            else -> tr("친구가 오지 않아 대전방을 닫았어요", "Your friend didn't come, so the room was closed", zh = "朋友没有来，房间已关闭", es = "Tu amigo no llegó, así que se cerró la sala", fr = "Ton ami n’est pas venu, la salle est fermée", de = "Dein Freund kam nicht, der Raum wurde geschlossen", pt = "Seu amigo não veio, a sala foi fechada", ru = "Друг не пришёл, комната закрыта", ja = "友だちが来なかったのでルームを閉じました", th = "เพื่อนไม่มา ห้องจึงถูกปิด", vi = "Bạn bè không vào nên phòng đã đóng", id = "Temanmu tidak datang, jadi ruang ditutup", hi = "दोस्त नहीं आया, इसलिए कमरा बंद कर दिया गया")
+                            target != null && st.declined -> tr("${target}님이 대전을 거절했어요", "$target declined your battle request", zh = "${target} 拒绝了对战请求", es = "$target rechazó tu desafío", ja = "${target}さんが対戦を断りました", th = "${target} ปฏิเสธคำท้าของคุณ", vi = "${target} đã từ chối lời thách đấu", id = "${target} menolak tantanganmu", hi = "${target} ने आपका मुकाबला अनुरोध ठुकरा दिया", ar = "رفض ${target} طلب المباراة")
+                            target != null -> tr("${target}님이 응답하지 않았어요", "$target didn't answer", zh = "${target} 没有回应", es = "$target no respondió", ja = "${target}さんから返事がありませんでした", th = "${target} ไม่ตอบ", vi = "${target} không trả lời", id = "${target} tidak menjawab", hi = "${target} ने जवाब नहीं दिया", ar = "لم يردّ ${target}")
+                            else -> tr("친구가 오지 않아 대전방을 닫았어요", "Your friend didn't come, so the room was closed", zh = "朋友没有来，房间已关闭", es = "Tu amigo no llegó, así que se cerró la sala", fr = "Ton ami n’est pas venu, la salle est fermée", de = "Dein Freund kam nicht, der Raum wurde geschlossen", pt = "Seu amigo não veio, a sala foi fechada", ru = "Друг не пришёл, комната закрыта", ja = "友だちが来なかったのでルームを閉じました", th = "เพื่อนไม่มา ห้องจึงถูกปิด", vi = "Bạn bè không vào nên phòng đã đóng", id = "Temanmu tidak datang, jadi ruang ditutup", hi = "दोस्त नहीं आया, इसलिए कमरा बंद कर दिया गया", ar = "لم يحضر صديقك، لذا أُغلقت الغرفة")
                         }
                         // 시간이 다 됐는데 방이 아직 있으면 닫음 (늦은 수락 방지)
                         if (!st.expired) withContext(NonCancellable) { repo.cancelFriendRoom(c) }
@@ -933,7 +933,7 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
     fun receiveBattle(code: String) {
         pendingBattle = code
         if (_lobby.value.profile == null) {
-            _lobby.update { it.copy(info = tr("로그인하면 친구와 대전을 시작해요 ⚔️", "Sign in to start the battle with your friend ⚔️", zh = "登录后即可开始与朋友对战 ⚔️", es = "Inicia sesión para empezar la batalla con tu amigo ⚔️", fr = "Connecte-toi pour lancer le duel avec ton ami ⚔️", de = "Melde dich an, um gegen deinen Freund zu spielen ⚔️", pt = "Entre para começar a batalha com seu amigo ⚔️", ru = "Войдите, чтобы начать бой с другом ⚔️", ja = "ログインすると友だちとの対戦が始まります ⚔️", th = "เข้าสู่ระบบเพื่อเริ่มแข่งกับเพื่อน ⚔️", vi = "Đăng nhập để đấu với bạn bè ⚔️", id = "Masuk untuk mulai tanding dengan teman ⚔️", hi = "दोस्त से मुकाबला शुरू करने के लिए साइन इन करें ⚔️")) }
+            _lobby.update { it.copy(info = tr("로그인하면 친구와 대전을 시작해요 ⚔️", "Sign in to start the battle with your friend ⚔️", zh = "登录后即可开始与朋友对战 ⚔️", es = "Inicia sesión para empezar la batalla con tu amigo ⚔️", fr = "Connecte-toi pour lancer le duel avec ton ami ⚔️", de = "Melde dich an, um gegen deinen Freund zu spielen ⚔️", pt = "Entre para começar a batalha com seu amigo ⚔️", ru = "Войдите, чтобы начать бой с другом ⚔️", ja = "ログインすると友だちとの対戦が始まります ⚔️", th = "เข้าสู่ระบบเพื่อเริ่มแข่งกับเพื่อน ⚔️", vi = "Đăng nhập để đấu với bạn bè ⚔️", id = "Masuk untuk mulai tanding dengan teman ⚔️", hi = "दोस्त से मुकाबला शुरू करने के लिए साइन इन करें ⚔️", ar = "سجّل الدخول لبدء المباراة مع صديقك ⚔️")) }
         }
         tryJoinPendingBattle()
     }
@@ -1002,8 +1002,8 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
     }
 
     fun addFriend(p: SocialPlayer) = socialAction({ status ->
-        if (status == "friends") tr("🎉 ${p.name}님과 친구가 됐어요!", "🎉 You and ${p.name} are now friends!", zh = "🎉 你和 ${p.name} 成为好友了！", es = "🎉 ¡Ahora eres amigo de ${p.name}!", ja = "🎉 ${p.name}さんと友だちになりました！", th = "🎉 คุณกับ ${p.name} เป็นเพื่อนกันแล้ว!", vi = "🎉 Bạn và ${p.name} đã là bạn bè!", id = "🎉 Kamu dan ${p.name} sekarang berteman!", hi = "🎉 आप और ${p.name} अब दोस्त हैं!")
-        else tr("📨 ${p.name}님에게 친구 요청을 보냈어요", "📨 Friend request sent to ${p.name}", zh = "📨 已向 ${p.name} 发送好友请求", es = "📨 Solicitud enviada a ${p.name}", ja = "📨 ${p.name}さんに友だち申請を送りました", th = "📨 ส่งคำขอเป็นเพื่อนถึง ${p.name} แล้ว", vi = "📨 Đã gửi lời mời kết bạn tới ${p.name}", id = "📨 Permintaan teman terkirim ke ${p.name}", hi = "📨 ${p.name} को दोस्ती अनुरोध भेजा")
+        if (status == "friends") tr("🎉 ${p.name}님과 친구가 됐어요!", "🎉 You and ${p.name} are now friends!", zh = "🎉 你和 ${p.name} 成为好友了！", es = "🎉 ¡Ahora eres amigo de ${p.name}!", ja = "🎉 ${p.name}さんと友だちになりました！", th = "🎉 คุณกับ ${p.name} เป็นเพื่อนกันแล้ว!", vi = "🎉 Bạn và ${p.name} đã là bạn bè!", id = "🎉 Kamu dan ${p.name} sekarang berteman!", hi = "🎉 आप और ${p.name} अब दोस्त हैं!", ar = "🎉 أنت و${p.name} صديقان الآن!")
+        else tr("📨 ${p.name}님에게 친구 요청을 보냈어요", "📨 Friend request sent to ${p.name}", zh = "📨 已向 ${p.name} 发送好友请求", es = "📨 Solicitud enviada a ${p.name}", ja = "📨 ${p.name}さんに友だち申請を送りました", th = "📨 ส่งคำขอเป็นเพื่อนถึง ${p.name} แล้ว", vi = "📨 Đã gửi lời mời kết bạn tới ${p.name}", id = "📨 Permintaan teman terkirim ke ${p.name}", hi = "📨 ${p.name} को दोस्ती अनुरोध भेजा", ar = "📨 تم إرسال طلب صداقة إلى ${p.name}")
     }) {
         val st = repo.friendRequest(p.uid)
         _lobby.update { ui -> ui.copy(search = ui.search?.map { if (it.uid == p.uid) it.copy(requested = st != "friends", friend = st == "friends") else it }) }
@@ -1011,7 +1011,7 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
     }
 
     fun respondFriend(p: SocialPlayer, accept: Boolean) = socialAction({
-        if (accept) tr("🎉 ${p.name}님과 친구가 됐어요!", "🎉 You and ${p.name} are now friends!", zh = "🎉 你和 ${p.name} 成为好友了！", es = "🎉 ¡Ahora eres amigo de ${p.name}!", ja = "🎉 ${p.name}さんと友だちになりました！", th = "🎉 คุณกับ ${p.name} เป็นเพื่อนกันแล้ว!", vi = "🎉 Bạn và ${p.name} đã là bạn bè!", id = "🎉 Kamu dan ${p.name} sekarang berteman!", hi = "🎉 आप और ${p.name} अब दोस्त हैं!") else null
+        if (accept) tr("🎉 ${p.name}님과 친구가 됐어요!", "🎉 You and ${p.name} are now friends!", zh = "🎉 你和 ${p.name} 成为好友了！", es = "🎉 ¡Ahora eres amigo de ${p.name}!", ja = "🎉 ${p.name}さんと友だちになりました！", th = "🎉 คุณกับ ${p.name} เป็นเพื่อนกันแล้ว!", vi = "🎉 Bạn và ${p.name} đã là bạn bè!", id = "🎉 Kamu dan ${p.name} sekarang berteman!", hi = "🎉 आप और ${p.name} अब दोस्त हैं!", ar = "🎉 أنت و${p.name} صديقان الآن!") else null
     }) { repo.friendRespond(p.uid, accept); null }
 
     fun removeFriend(p: SocialPlayer) = socialAction { repo.removeFriend(p.uid); null }
@@ -1026,7 +1026,7 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
                     zh = "🚩 举报已提交，我们会在 24 小时内处理。要屏蔽此玩家请点 🚫 屏蔽", es = "🚩 Denuncia recibida. La revisaremos en 24 horas",
                     fr = "🚩 Signalement reçu. Nous le traiterons sous 24 h", de = "🚩 Meldung erhalten. Wir prüfen sie innerhalb von 24 Stunden",
                     pt = "🚩 Denúncia recebida. Vamos analisar em até 24 horas", ru = "🚩 Жалоба получена. Мы рассмотрим её в течение 24 часов",
-                    ja = "🚩 通報を受け付けました。24時間以内に確認します", th = "🚩 รับเรื่องรายงานแล้ว จะตรวจสอบภายใน 24 ชม. แตะ 🚫 บล็อก เพื่อไม่ให้เจอผู้เล่นนี้", vi = "🚩 Đã nhận báo cáo. Sẽ xem xét trong 24 giờ. Nhấn 🚫 Chặn để không gặp người này", id = "🚩 Laporan diterima. Akan ditinjau dalam 24 jam. Ketuk 🚫 Blokir agar tak bertemu pemain ini", hi = "🚩 रिपोर्ट मिल गई। हम 24 घंटे में जाँच करेंगे। इस खिलाड़ी को न देखने के लिए 🚫 ब्लॉक दबाएँ")
+                    ja = "🚩 通報を受け付けました。24時間以内に確認します", th = "🚩 รับเรื่องรายงานแล้ว จะตรวจสอบภายใน 24 ชม. แตะ 🚫 บล็อก เพื่อไม่ให้เจอผู้เล่นนี้", vi = "🚩 Đã nhận báo cáo. Sẽ xem xét trong 24 giờ. Nhấn 🚫 Chặn để không gặp người này", id = "🚩 Laporan diterima. Akan ditinjau dalam 24 jam. Ketuk 🚫 Blokir agar tak bertemu pemain ini", hi = "🚩 रिपोर्ट मिल गई। हम 24 घंटे में जाँच करेंगे। इस खिलाड़ी को न देखने के लिए 🚫 ब्लॉक दबाएँ", ar = "🚩 تم استلام البلاغ. سنراجعه خلال 24 ساعة. اضغط 🚫 حظر كي لا ترى هذا اللاعب")
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -1045,17 +1045,17 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
             de = "🚫 $name blockiert. Ihr werdet nicht mehr zusammen gematcht (in Freunde aufheben)",
             pt = "🚫 $name bloqueado. Vocês não serão pareados (desbloqueie em Amigos)",
             ru = "🚫 $name заблокирован. Вас больше не сведут в матче (разблокировать в «Друзья»)",
-            ja = "🚫 ${name}さんをブロックしました。マッチングや申請は届きません（友だち画面で解除）", th = "🚫 บล็อก ${name} แล้ว จะไม่ถูกจับคู่หรือได้รับคำขอจากเขา (ปลดบล็อกได้ที่เพื่อน)", vi = "🚫 Đã chặn ${name}. Sẽ không ghép trận hay nhận lời mời từ họ (bỏ chặn trong Bạn bè)", id = "🚫 ${name} diblokir. Kamu tak akan dipasangkan atau menerima permintaan darinya (buka blokir di Teman)", hi = "🚫 ${name} को ब्लॉक किया। उनसे मैच या अनुरोध नहीं आएँगे (दोस्त में अनब्लॉक करें)")
+            ja = "🚫 ${name}さんをブロックしました。マッチングや申請は届きません（友だち画面で解除）", th = "🚫 บล็อก ${name} แล้ว จะไม่ถูกจับคู่หรือได้รับคำขอจากเขา (ปลดบล็อกได้ที่เพื่อน)", vi = "🚫 Đã chặn ${name}. Sẽ không ghép trận hay nhận lời mời từ họ (bỏ chặn trong Bạn bè)", id = "🚫 ${name} diblokir. Kamu tak akan dipasangkan atau menerima permintaan darinya (buka blokir di Teman)", hi = "🚫 ${name} को ब्लॉक किया। उनसे मैच या अनुरोध नहीं आएँगे (दोस्त में अनब्लॉक करें)", ar = "🚫 تم حظر ${name}. لن تُطابَق معه ولن تصلك طلباته (إلغاء الحظر من الأصدقاء)")
     }) { repo.blockPlayer(uid); null }
 
     fun unblockPlayer(uid: String) = socialAction({
-        tr("차단을 해제했어요", "Unblocked", zh = "已解除屏蔽", es = "Desbloqueado", fr = "Débloqué", de = "Blockierung aufgehoben", pt = "Desbloqueado", ru = "Разблокировано", ja = "ブロックを解除しました", th = "ปลดบล็อกแล้ว", vi = "Đã bỏ chặn", id = "Blokir dibuka", hi = "अनब्लॉक किया")
+        tr("차단을 해제했어요", "Unblocked", zh = "已解除屏蔽", es = "Desbloqueado", fr = "Débloqué", de = "Blockierung aufgehoben", pt = "Desbloqueado", ru = "Разблокировано", ja = "ブロックを解除しました", th = "ปลดบล็อกแล้ว", vi = "Đã bỏ chặn", id = "Blokir dibuka", hi = "अनब्लॉक किया", ar = "تم إلغاء الحظر")
     }) { repo.unblockPlayer(uid); null }
 
     /** 🎁 친구 한 명에게 점수 선물 (하루 한 번, 친구 점수 +3 · 내 점수는 그대로) */
     fun giftFriend(p: SocialPlayer) = socialAction({
         tr("🎁 ${p.name}님에게 ${OnlineRepository.GIFT_POINTS}점을 선물했어요!", "🎁 Gave ${p.name} ${OnlineRepository.GIFT_POINTS} pts!",
-            zh = "🎁 已送给 ${p.name} ${OnlineRepository.GIFT_POINTS} 分！", es = "🎁 ¡Regalaste ${OnlineRepository.GIFT_POINTS} pts a ${p.name}!", ja = "🎁 ${p.name}さんに${OnlineRepository.GIFT_POINTS}点をプレゼントしました！", th = "🎁 ให้ ${p.name} ${OnlineRepository.GIFT_POINTS} แต้มแล้ว!", vi = "🎁 Đã tặng ${p.name} ${OnlineRepository.GIFT_POINTS} điểm!", id = "🎁 Memberi ${p.name} ${OnlineRepository.GIFT_POINTS} poin!", hi = "🎁 ${p.name} को ${OnlineRepository.GIFT_POINTS} अंक दिए!")
+            zh = "🎁 已送给 ${p.name} ${OnlineRepository.GIFT_POINTS} 分！", es = "🎁 ¡Regalaste ${OnlineRepository.GIFT_POINTS} pts a ${p.name}!", ja = "🎁 ${p.name}さんに${OnlineRepository.GIFT_POINTS}点をプレゼントしました！", th = "🎁 ให้ ${p.name} ${OnlineRepository.GIFT_POINTS} แต้มแล้ว!", vi = "🎁 Đã tặng ${p.name} ${OnlineRepository.GIFT_POINTS} điểm!", id = "🎁 Memberi ${p.name} ${OnlineRepository.GIFT_POINTS} poin!", hi = "🎁 ${p.name} को ${OnlineRepository.GIFT_POINTS} अंक दिए!", ar = "🎁 أهديت ${p.name} ${OnlineRepository.GIFT_POINTS} نقطة!")
     }) { repo.giftFriend(p.uid); null }
 
     /** 🎁 친구들이 준 선물 모두 받기 (팝업 · 친구 목록의 받기 버튼) */
@@ -1063,7 +1063,7 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
         val pts = n?.toIntOrNull() ?: 0
         _lobby.update { it.copy(giftPopupClosed = true) }
         if (pts <= 0) null
-        else tr("🎁 친구 선물 ${pts}점을 받았어요!", "🎁 You got $pts pts from friends!", zh = "🎁 收到好友礼物 $pts 分！", es = "🎁 ¡Recibiste $pts pts de tus amigos!", ja = "🎁 友だちから${pts}点を受け取りました！", th = "🎁 ได้ ${pts} แต้มจากเพื่อน!", vi = "🎁 Nhận ${pts} điểm từ bạn bè!", id = "🎁 Dapat ${pts} poin dari teman!", hi = "🎁 दोस्तों से ${pts} अंक मिले!")
+        else tr("🎁 친구 선물 ${pts}점을 받았어요!", "🎁 You got $pts pts from friends!", zh = "🎁 收到好友礼物 $pts 分！", es = "🎁 ¡Recibiste $pts pts de tus amigos!", ja = "🎁 友だちから${pts}点を受け取りました！", th = "🎁 ได้ ${pts} แต้มจากเพื่อน!", vi = "🎁 Nhận ${pts} điểm từ bạn bè!", id = "🎁 Dapat ${pts} poin dari teman!", hi = "🎁 दोस्तों से ${pts} अंक मिले!", ar = "🎁 حصلت على ${pts} نقطة من أصدقائك!")
     }) { repo.claimGifts().toString() }
 
     /** 선물 팝업 닫기 (선물은 그대로 남아 친구 목록에서 받을 수 있음) */
@@ -1078,9 +1078,9 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
     /** 🎁 오늘 아직 안 준 친구 모두에게 선물 */
     fun giftAllFriends() = socialAction({ n ->
         val c = n?.toIntOrNull() ?: 0
-        if (c == 0) tr("오늘은 모든 친구에게 이미 선물했어요", "You already gifted all your friends today", zh = "今天已经给所有好友送过了", es = "Hoy ya regalaste a todos tus amigos", ja = "今日はもう全員にプレゼントしました", th = "วันนี้คุณให้ของขวัญเพื่อนครบทุกคนแล้ว", vi = "Hôm nay bạn đã tặng quà hết bạn bè rồi", id = "Hari ini kamu sudah memberi hadiah ke semua teman", hi = "आज आप सभी दोस्तों को तोहफ़ा दे चुके हैं")
+        if (c == 0) tr("오늘은 모든 친구에게 이미 선물했어요", "You already gifted all your friends today", zh = "今天已经给所有好友送过了", es = "Hoy ya regalaste a todos tus amigos", ja = "今日はもう全員にプレゼントしました", th = "วันนี้คุณให้ของขวัญเพื่อนครบทุกคนแล้ว", vi = "Hôm nay bạn đã tặng quà hết bạn bè rồi", id = "Hari ini kamu sudah memberi hadiah ke semua teman", hi = "आज आप सभी दोस्तों को तोहफ़ा दे चुके हैं", ar = "لقد أهديت كل أصدقائك اليوم")
         else tr("🎁 친구 ${c}명에게 ${OnlineRepository.GIFT_POINTS}점씩 선물했어요!", "🎁 Gave ${OnlineRepository.GIFT_POINTS} pts to $c friends!",
-            zh = "🎁 已给 $c 位好友各送 ${OnlineRepository.GIFT_POINTS} 分！", es = "🎁 ¡Regalaste ${OnlineRepository.GIFT_POINTS} pts a $c amigos!", ja = "🎁 友だち${c}人に${OnlineRepository.GIFT_POINTS}点ずつプレゼントしました！", th = "🎁 ให้ ${OnlineRepository.GIFT_POINTS} แต้มแก่เพื่อน ${c} คน!", vi = "🎁 Đã tặng ${OnlineRepository.GIFT_POINTS} điểm cho ${c} bạn!", id = "🎁 Memberi ${OnlineRepository.GIFT_POINTS} poin ke ${c} teman!", hi = "🎁 ${c} दोस्तों को ${OnlineRepository.GIFT_POINTS} अंक दिए!")
+            zh = "🎁 已给 $c 位好友各送 ${OnlineRepository.GIFT_POINTS} 分！", es = "🎁 ¡Regalaste ${OnlineRepository.GIFT_POINTS} pts a $c amigos!", ja = "🎁 友だち${c}人に${OnlineRepository.GIFT_POINTS}点ずつプレゼントしました！", th = "🎁 ให้ ${OnlineRepository.GIFT_POINTS} แต้มแก่เพื่อน ${c} คน!", vi = "🎁 Đã tặng ${OnlineRepository.GIFT_POINTS} điểm cho ${c} bạn!", id = "🎁 Memberi ${OnlineRepository.GIFT_POINTS} poin ke ${c} teman!", hi = "🎁 ${c} दोस्तों को ${OnlineRepository.GIFT_POINTS} अंक दिए!", ar = "🎁 أهديت ${OnlineRepository.GIFT_POINTS} نقطة إلى ${c} أصدقاء!")
     }) { repo.giftFriend(null).toString() }
 
     fun searchPlayer(name: String) {
@@ -1124,7 +1124,7 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
     fun rename(name: String) {
         if (uid == null || name.isBlank()) return
         shopAction(tr("✏️ 닉네임을 바꿨어요!", "✏️ Nickname changed!", zh = "✏️ 昵称已更改！", es = "✏️ ¡Apodo cambiado!", fr = "✏️ Pseudo modifié !",
-            de = "✏️ Spitzname geändert!", pt = "✏️ Apelido alterado!", ru = "✏️ Ник изменён!", ja = "✏️ ニックネームを変更しました！", th = "✏️ เปลี่ยนชื่อเล่นแล้ว!", vi = "✏️ Đã đổi biệt danh!", id = "✏️ Nama panggilan diganti!", hi = "✏️ निकनेम बदल गया!")) { repo.rename(name) }
+            de = "✏️ Spitzname geändert!", pt = "✏️ Apelido alterado!", ru = "✏️ Ник изменён!", ja = "✏️ ニックネームを変更しました！", th = "✏️ เปลี่ยนชื่อเล่นแล้ว!", vi = "✏️ Đã đổi biệt danh!", id = "✏️ Nama panggilan diganti!", hi = "✏️ निकनेम बदल गया!", ar = "✏️ تم تغيير الاسم المستعار!")) { repo.rename(name) }
     }
 
     // ---------- 랜덤 매칭 ----------
@@ -1267,16 +1267,16 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
         if (a == Animal.MORPH) {
             return if (mine) tr("🎭 변신… 실패! 이번 판은 그대로예요", "🎭 Transform… fail! Staying as is this time",
                 zh = "🎭 变身……失败！这局保持原样", es = "🎭 Transformación… ¡fallida!", fr = "🎭 Transformation… ratée !",
-                de = "🎭 Verwandlung… misslungen!", pt = "🎭 Transformação… falhou!", ru = "🎭 Превращение… не вышло!", ja = "🎭 へんしん…失敗！今回はそのまま", th = "🎭 แปลงร่าง… ไม่สำเร็จ! ตานี้เป็นแบบเดิม", vi = "🎭 Biến hình… thất bại! Trận này giữ nguyên", id = "🎭 Berubah… gagal! Kali ini tetap seperti semula", hi = "🎭 रूप बदलना… विफल! इस बार वैसे ही रहेंगे")
+                de = "🎭 Verwandlung… misslungen!", pt = "🎭 Transformação… falhou!", ru = "🎭 Превращение… не вышло!", ja = "🎭 へんしん…失敗！今回はそのまま", th = "🎭 แปลงร่าง… ไม่สำเร็จ! ตานี้เป็นแบบเดิม", vi = "🎭 Biến hình… thất bại! Trận này giữ nguyên", id = "🎭 Berubah… gagal! Kali ini tetap seperti semula", hi = "🎭 रूप बदलना… विफल! इस बार वैसे ही रहेंगे", ar = "🎭 تحوّل… فشل! ستبقى كما أنت هذه المرة")
             else tr("🎭 상대 변신… 실패!", "🎭 Rival's transform… failed!", zh = "🎭 对手变身……失败！", es = "🎭 ¡El rival no logró transformarse!",
-                fr = "🎭 L’adversaire a raté sa transformation !", de = "🎭 Gegner-Verwandlung misslungen!", pt = "🎭 O rival falhou na transformação!", ru = "🎭 Соперник не превратился!", ja = "🎭 相手のへんしん…失敗！", th = "🎭 คู่แข่งแปลงร่าง… ไม่สำเร็จ!", vi = "🎭 Đối thủ biến hình… thất bại!", id = "🎭 Lawan berubah… gagal!", hi = "🎭 विरोधी का रूप बदलना… विफल!")
+                fr = "🎭 L’adversaire a raté sa transformation !", de = "🎭 Gegner-Verwandlung misslungen!", pt = "🎭 O rival falhou na transformação!", ru = "🎭 Соперник не превратился!", ja = "🎭 相手のへんしん…失敗！", th = "🎭 คู่แข่งแปลงร่าง… ไม่สำเร็จ!", vi = "🎭 Đối thủ biến hình… thất bại!", id = "🎭 Lawan berubah… gagal!", hi = "🎭 विरोधी का रूप बदलना… विफल!", ar = "🎭 تحوّل الخصم… فشل!")
         }
         return if (mine) tr("🎭 펑! ${a.label} 변신! 이제부터 효과도 그대로", "🎭 Poof! You became ${a.label} — its effect is on!",
             zh = "🎭 砰！变身为${a.label}！效果开启", es = "🎭 ¡Puf! Ahora eres ${a.label}, con su efecto", fr = "🎭 Pouf ! Tu deviens ${a.label}, avec son effet",
-            de = "🎭 Puff! Du bist jetzt ${a.label} – mit Effekt", pt = "🎭 Puf! Você virou ${a.label}, com o efeito", ru = "🎭 Пуф! Теперь вы ${a.label} — с эффектом", ja = "🎭 ポン！${a.label}にへんしん！効果もそのまま", th = "🎭 ปุ๊บ! คุณกลายเป็น ${a.label} — ได้พลังด้วย!", vi = "🎭 Bùm! Bạn biến thành ${a.label} — hiệu ứng đã bật!", id = "🎭 Puf! Kamu jadi ${a.label} — efeknya aktif!", hi = "🎭 पूफ़! आप ${a.label} बन गए — उसका असर चालू है!")
+            de = "🎭 Puff! Du bist jetzt ${a.label} – mit Effekt", pt = "🎭 Puf! Você virou ${a.label}, com o efeito", ru = "🎭 Пуф! Теперь вы ${a.label} — с эффектом", ja = "🎭 ポン！${a.label}にへんしん！効果もそのまま", th = "🎭 ปุ๊บ! คุณกลายเป็น ${a.label} — ได้พลังด้วย!", vi = "🎭 Bùm! Bạn biến thành ${a.label} — hiệu ứng đã bật!", id = "🎭 Puf! Kamu jadi ${a.label} — efeknya aktif!", hi = "🎭 पूफ़! आप ${a.label} बन गए — उसका असर चालू है!", ar = "🎭 بوف! أصبحت ${a.label} — تأثيره يعمل الآن!")
         else tr("🎭 펑! 상대 변신 → ${a.label}", "🎭 Poof! Your rival became ${a.label}",
             zh = "🎭 砰！对手变成了${a.label}", es = "🎭 ¡Puf! Tu rival ahora es ${a.label}", fr = "🎭 Pouf ! L’adversaire devient ${a.label}",
-            de = "🎭 Puff! Dein Gegner ist jetzt ${a.label}", pt = "🎭 Puf! O rival virou ${a.label}", ru = "🎭 Пуф! Соперник стал: ${a.label}", ja = "🎭 ポン！相手が${a.label}にへんしん", th = "🎭 ปุ๊บ! คู่แข่งกลายเป็น ${a.label}", vi = "🎭 Bùm! Đối thủ biến thành ${a.label}", id = "🎭 Puf! Lawan jadi ${a.label}", hi = "🎭 पूफ़! विरोधी ${a.label} बन गया")
+            de = "🎭 Puff! Dein Gegner ist jetzt ${a.label}", pt = "🎭 Puf! O rival virou ${a.label}", ru = "🎭 Пуф! Соперник стал: ${a.label}", ja = "🎭 ポン！相手が${a.label}にへんしん", th = "🎭 ปุ๊บ! คู่แข่งกลายเป็น ${a.label}", vi = "🎭 Bùm! Đối thủ biến thành ${a.label}", id = "🎭 Puf! Lawan jadi ${a.label}", hi = "🎭 पूफ़! विरोधी ${a.label} बन गया", ar = "🎭 بوف! أصبح خصمك ${a.label}")
     }
 
     private fun GameUi.merge(og: OnlineGame, side: Side, lastMove: Int): GameUi {
@@ -1511,7 +1511,7 @@ zh = "无法连接服务器，本局为不计分练习", hi = "सर्वर �
                             ru = "🎁 Стартовый набор! 🚀 $n бустеров ×3 включены, плюс 💖 $p зелья оживления. Победа в случайном бою — тройные очки!",
                             ja = "🎁 スターターパック到着！🚀 ×3ブースター${n}個がオン、💖 復活薬${p}個も入りました。ランダムマッチで勝つと点数3倍！", th = "🎁 แพ็กเริ่มต้น! 🚀 เปิดบูสเตอร์ x3 ${n} อัน พร้อม 💖 ยาชุบชีวิต ${p} ขวด ชนะแมตช์สุ่มรับแต้ม 3 เท่า!", vi = "🎁 Gói khởi đầu! 🚀 Bật ${n} booster x3, kèm 💖 ${p} thuốc hồi sinh. Thắng trận ngẫu nhiên để nhận gấp 3 điểm!", id = "🎁 Paket awal! 🚀 ${n} booster x3 aktif, plus 💖 ${p} ramuan hidup. Menangkan laga acak untuk poin 3 kali lipat!",
                         ) else tr("🎁 이 계정은 이미 스타터팩을 받았어요", "🎁 This account already got its starter pack",
-                            zh = "🎁 此账号已领取过新手礼包", es = "🎁 Esta cuenta ya recibió su pack de inicio", ja = "🎁 このアカウントはスターターパックを受け取り済みです", th = "🎁 บัญชีนี้รับแพ็กเริ่มต้นไปแล้ว", vi = "🎁 Tài khoản này đã nhận gói khởi đầu", id = "🎁 Akun ini sudah menerima paket awal", hi = "🎁 इस खाते को स्टार्टर पैक पहले ही मिल चुका है"),
+                            zh = "🎁 此账号已领取过新手礼包", es = "🎁 Esta cuenta ya recibió su pack de inicio", ja = "🎁 このアカウントはスターターパックを受け取り済みです", th = "🎁 บัญชีนี้รับแพ็กเริ่มต้นไปแล้ว", vi = "🎁 Tài khoản này đã nhận gói khởi đầu", id = "🎁 Akun ini sudah menerima paket awal", hi = "🎁 इस खाते को स्टार्टर पैक पहले ही मिल चुका है", ar = "🎁 حصل هذا الحساب على حزمة البداية من قبل"),
                     )
                 }
             } catch (e: kotlinx.coroutines.CancellationException) {
@@ -1533,7 +1533,7 @@ zh = "无法连接服务器，本局为不计分练习", hi = "सर्वर �
                     it.copy(
                         shopBusy = false, mission = MissionReward(label, coins),
                         info = if (bonus > 0) tr("🎉 오늘의 미션 모두 완료! 보너스 +${bonus}점", "🎉 All of today's missions done! Bonus +$bonus pts",
-                            zh = "🎉 今日任务全部完成！奖励 +${bonus} 分", es = "🎉 ¡Todas las misiones de hoy! Bono +$bonus pts", ja = "🎉 今日のミッション全部達成！ボーナス +${bonus}点", th = "🎉 ทำภารกิจวันนี้ครบแล้ว! โบนัส +${bonus} แต้ม", vi = "🎉 Xong hết nhiệm vụ hôm nay! Thưởng +${bonus} điểm", id = "🎉 Semua misi hari ini selesai! Bonus +${bonus} poin", hi = "🎉 आज के सारे मिशन पूरे! बोनस +${bonus} अंक") else it.info,
+                            zh = "🎉 今日任务全部完成！奖励 +${bonus} 分", es = "🎉 ¡Todas las misiones de hoy! Bono +$bonus pts", ja = "🎉 今日のミッション全部達成！ボーナス +${bonus}点", th = "🎉 ทำภารกิจวันนี้ครบแล้ว! โบนัส +${bonus} แต้ม", vi = "🎉 Xong hết nhiệm vụ hôm nay! Thưởng +${bonus} điểm", id = "🎉 Semua misi hari ini selesai! Bonus +${bonus} poin", hi = "🎉 आज के सारे मिशन पूरे! बोनस +${bonus} अंक", ar = "🎉 أنجزت كل مهام اليوم! مكافأة +${bonus} نقطة") else it.info,
                     )
                 }
             } catch (e: kotlinx.coroutines.CancellationException) {
@@ -1557,7 +1557,7 @@ zh = "无法连接服务器，本局为不计分练习", hi = "सर्वर �
             _lobby.update { it.copy(info = tr("📺 확인 중… 곧 💖 부활물약이 들어와요", "📺 Checking… your 💖 potion arrives soon",
                 zh = "📺 确认中… 💖 复活药水马上到账", es = "📺 Comprobando… tu 💖 poción llega pronto", fr = "📺 Vérification… ta 💖 potion arrive",
                 de = "📺 Wird geprüft… dein 💖 Trank kommt gleich", pt = "📺 Verificando… sua 💖 poção chega logo", ru = "📺 Проверяем… 💖 зелье скоро придёт",
-                ja = "📺 確認中… まもなく 💖 復活薬が届きます", th = "📺 กำลังตรวจสอบ… 💖 ยาจะมาเร็วๆ นี้", vi = "📺 Đang kiểm tra… 💖 thuốc sắp tới", id = "📺 Memeriksa… 💖 ramuan segera datang", hi = "📺 जाँच हो रही है… आपका 💖 पोशन जल्द आएगा")) }
+                ja = "📺 確認中… まもなく 💖 復活薬が届きます", th = "📺 กำลังตรวจสอบ… 💖 ยาจะมาเร็วๆ นี้", vi = "📺 Đang kiểm tra… 💖 thuốc sắp tới", id = "📺 Memeriksa… 💖 ramuan segera datang", hi = "📺 जाँच हो रही है… आपका 💖 पोशन जल्द आएगा", ar = "📺 جارٍ التحقق… ستصلك 💖 الجرعة قريبًا")) }
         }, onDone = {})
     }
 
@@ -1596,8 +1596,8 @@ zh = "📺 正在确认广告奖励… 分数马上返还", hi = "📺 विज
             mySide = Side.CAT,
             turn = Side.CAT,
             board = TutorialScript.board,
-            myName = _lobby.value.profile?.name ?: tr("나", "Me", ja = "自分", zh = "我", th = "ฉัน", vi = "Tôi", id = "Aku", hi = "मैं"),
-            opponentName = tr("연습 친구", "Practice buddy", ja = "れんしゅう相手", zh = "练习伙伴", th = "เพื่อนซ้อม", vi = "Bạn tập", id = "Teman latihan", hi = "अभ्यास साथी"),
+            myName = _lobby.value.profile?.name ?: tr("나", "Me", ja = "自分", zh = "我", th = "ฉัน", vi = "Tôi", id = "Aku", hi = "मैं", ar = "أنا"),
+            opponentName = tr("연습 친구", "Practice buddy", ja = "れんしゅう相手", zh = "练习伙伴", th = "เพื่อนซ้อม", vi = "Bạn tập", id = "Teman latihan", hi = "अभ्यास साथी", ar = "رفيق التدريب"),
             tutorial = 0,
             tutorialGreet = true,
         )
@@ -1610,7 +1610,7 @@ zh = "📺 正在确认广告奖励… 分数马上返还", hi = "📺 विज
         val step = g.tutorial ?: return
         if (step !in TutorialScript.moves.indices || !g.myTurn) return
         if (g.tutorialGreet || move != TutorialScript.moves[step]) {
-            _game.update { it.copy(notice = tr("👆 손가락이 가리키는 곳을 눌러 주세요", "👆 Tap where the finger points", ja = "👆 指がさしているところをタップしてね", zh = "👆 请点手指指着的地方", th = "👆 แตะตรงที่นิ้วชี้", vi = "👆 Chạm vào chỗ ngón tay chỉ", id = "👆 Ketuk yang ditunjuk jari", hi = "👆 जहाँ उंगली दिखा रही है वहाँ दबाएँ")) }
+            _game.update { it.copy(notice = tr("👆 손가락이 가리키는 곳을 눌러 주세요", "👆 Tap where the finger points", ja = "👆 指がさしているところをタップしてね", zh = "👆 请点手指指着的地方", th = "👆 แตะตรงที่นิ้วชี้", vi = "👆 Chạm vào chỗ ngón tay chỉ", id = "👆 Ketuk yang ditunjuk jari", hi = "👆 जहाँ उंगली दिखा रही है वहाँ दबाएँ", ar = "👆 اضغط حيث يشير الإصبع")) }
             return
         }
         applyLocal(g.mySide, move)
@@ -1649,7 +1649,7 @@ zh = "📺 正在确认广告奖励… 分数马上返还", hi = "📺 विज
             val got = runCatching { repo.finishTutorial(completed) }.getOrDefault(false)
             if (got) {
                 _lobby.update {
-                    it.copy(mission = MissionReward(tr("🎓 튜토리얼 완료! 💖 부활물약 +1도 받았어요", "🎓 Tutorial done! You also got a 💖 revive potion", ja = "🎓 チュートリアル完了！💖 復活薬も1つ", zh = "🎓 教程完成！还获得 💖 复活药水 1 个", th = "🎓 จบบทสอนแล้ว! ได้ 💖 ยาชุบชีวิตด้วย", vi = "🎓 Xong hướng dẫn! Bạn còn nhận 💖 thuốc hồi sinh", id = "🎓 Tutorial selesai! Kamu juga dapat 💖 ramuan hidup", hi = "🎓 ट्यूटोरियल पूरा! साथ में 💖 रिवाइव पोशन भी मिला"), TutorialScript.COINS))
+                    it.copy(mission = MissionReward(tr("🎓 튜토리얼 완료! 💖 부활물약 +1도 받았어요", "🎓 Tutorial done! You also got a 💖 revive potion", ja = "🎓 チュートリアル完了！💖 復活薬も1つ", zh = "🎓 教程完成！还获得 💖 复活药水 1 个", th = "🎓 จบบทสอนแล้ว! ได้ 💖 ยาชุบชีวิตด้วย", vi = "🎓 Xong hướng dẫn! Bạn còn nhận 💖 thuốc hồi sinh", id = "🎓 Tutorial selesai! Kamu juga dapat 💖 ramuan hidup", hi = "🎓 ट्यूटोरियल पूरा! साथ में 💖 रिवाइव पोशन भी मिला", ar = "🎓 انتهى الدرس التعليمي! وحصلت أيضًا على 💖 جرعة إحياء"), TutorialScript.COINS))
                 }
             }
         }

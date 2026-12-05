@@ -333,7 +333,7 @@ final class OnlineService: ObservableObject {
             if Self.isBanned(error) {
                 self.error = Self.bannedText
             } else if code != GIDSignInError.Code.canceled.rawValue {
-                self.error = tr("구글 로그인에 실패했어요: \(error.localizedDescription)", "Google sign-in failed: \(error.localizedDescription)", hi: "Google साइन इन विफल: \(error.localizedDescription)", th: "เข้าสู่ระบบ Google ไม่สำเร็จ: \(error.localizedDescription)", vi: "Đăng nhập Google thất bại: \(error.localizedDescription)", id: "Gagal masuk Google: \(error.localizedDescription)")
+                self.error = tr("구글 로그인에 실패했어요: \(error.localizedDescription)", "Google sign-in failed: \(error.localizedDescription)", hi: "Google साइन इन विफल: \(error.localizedDescription)", ar: "فشل تسجيل الدخول عبر Google: \(error.localizedDescription)", th: "เข้าสู่ระบบ Google ไม่สำเร็จ: \(error.localizedDescription)", vi: "Đăng nhập Google thất bại: \(error.localizedDescription)", id: "Gagal masuk Google: \(error.localizedDescription)")
             }
         }
     }
@@ -376,7 +376,7 @@ final class OnlineService: ObservableObject {
     private func appleFailed(_ why: String) -> String {
         tr("Apple 로그인에 실패했어요: \(why)", "Apple sign-in failed: \(why)", zh: "Apple 登录失败：\(why)",
            hi: "Apple साइन इन विफल: \(why)", es: "Error al iniciar sesión con Apple: \(why)", fr: "Échec de la connexion Apple : \(why)",
-           de: "Apple-Anmeldung fehlgeschlagen: \(why)", pt: "Falha ao entrar com a Apple: \(why)",
+           ar: "فشل تسجيل الدخول عبر Apple: \(why)", de: "Apple-Anmeldung fehlgeschlagen: \(why)", pt: "Falha ao entrar com a Apple: \(why)",
            ru: "Не удалось войти через Apple: \(why)", ja: "Appleでのログインに失敗しました：\(why)", th: "เข้าสู่ระบบ Apple ไม่สำเร็จ: \(why)", vi: "Đăng nhập Apple thất bại: \(why)", id: "Gagal masuk Apple: \(why)")
     }
 
@@ -488,7 +488,7 @@ final class OnlineService: ObservableObject {
         guard uid != nil, !name.isEmpty else { return }
         Task {
             await shopAction(tr("✏️ 닉네임을 바꿨어요!", "✏️ Nickname changed!", zh: "✏️ 昵称已更改！", hi: "✏️ निकनेम बदल गया!", es: "✏️ ¡Apodo cambiado!", fr: "✏️ Pseudo modifié !",
-                                de: "✏️ Spitzname geändert!", pt: "✏️ Apelido alterado!", ru: "✏️ Ник изменён!", ja: "✏️ ニックネームを変更しました！", th: "✏️ เปลี่ยนชื่อเล่นแล้ว!", vi: "✏️ Đã đổi biệt danh!", id: "✏️ Nama panggilan diganti!")) {
+                                ar: "✏️ تم تغيير الاسم المستعار!", de: "✏️ Spitzname geändert!", pt: "✏️ Apelido alterado!", ru: "✏️ Ник изменён!", ja: "✏️ ニックネームを変更しました！", th: "✏️ เปลี่ยนชื่อเล่นแล้ว!", vi: "✏️ Đã đổi biệt danh!", id: "✏️ Nama panggilan diganti!")) {
                 _ = try await call("rename", ["name": name])
             }
         }
@@ -527,7 +527,7 @@ final class OnlineService: ObservableObject {
     func buyLand() async {
         var ok = false
         await shopAction(tr("🌈 우리 땅이 생겼어요! 햄스터 독립 만세!", "🌈 We have our own land! Hamster independence!",
-                            zh: "🌈 我们有自己的土地了！仓鼠独立万岁！", hi: "🌈 हमारी अपनी ज़मीन! हैम्स्टर आज़ाद!", ja: "🌈 ぼくらの土地ができた！ハムスター独立ばんざい！", th: "🌈 เรามีดินแดนของเราแล้ว! แฮมสเตอร์ได้อิสรภาพ!", vi: "🌈 Ta đã có vùng đất riêng! Hamster độc lập!", id: "🌈 Kita punya lahan sendiri! Hamster merdeka!"), sound: .buy) {
+                            zh: "🌈 我们有自己的土地了！仓鼠独立万岁！", hi: "🌈 हमारी अपनी ज़मीन! हैम्स्टर आज़ाद!", ar: "🌈 صارت لنا أرضنا! استقلال الهامستر!", ja: "🌈 ぼくらの土地ができた！ハムスター独立ばんざい！", th: "🌈 เรามีดินแดนของเราแล้ว! แฮมสเตอร์ได้อิสรภาพ!", vi: "🌈 Ta đã có vùng đất riêng! Hamster độc lập!", id: "🌈 Kita punya lahan sendiri! Hamster merdeka!"), sound: .buy) {
             _ = try await call("buyItem", ["item": "LAND", "qty": 1])
             ok = true
         }
@@ -568,7 +568,7 @@ final class OnlineService: ObservableObject {
         // 친구 대전 링크: …?battle=ABC234
         if let battle = Self.normalizeCode(c.queryItems?.first { $0.name == "battle" }?.value) {
             pendingBattle = battle
-            if profile == nil { show(tr("로그인하면 친구와 대전을 시작해요 ⚔️", "Sign in to start the battle with your friend ⚔️", zh: "登录后即可开始与朋友对战 ⚔️", hi: "दोस्त से मुकाबला शुरू करने के लिए साइन इन करें ⚔️", es: "Inicia sesión para empezar la batalla con tu amigo ⚔️", fr: "Connecte-toi pour lancer le duel avec ton ami ⚔️", de: "Melde dich an, um gegen deinen Freund zu spielen ⚔️", pt: "Entre para começar a batalha com seu amigo ⚔️", ru: "Войдите, чтобы начать бой с другом ⚔️", ja: "ログインすると友だちとの対戦が始まります ⚔️", th: "เข้าสู่ระบบเพื่อเริ่มแข่งกับเพื่อน ⚔️", vi: "Đăng nhập để đấu với bạn bè ⚔️", id: "Masuk untuk mulai tanding dengan teman ⚔️")) }
+            if profile == nil { show(tr("로그인하면 친구와 대전을 시작해요 ⚔️", "Sign in to start the battle with your friend ⚔️", zh: "登录后即可开始与朋友对战 ⚔️", hi: "दोस्त से मुकाबला शुरू करने के लिए साइन इन करें ⚔️", es: "Inicia sesión para empezar la batalla con tu amigo ⚔️", fr: "Connecte-toi pour lancer le duel avec ton ami ⚔️", ar: "سجّل الدخول لبدء المباراة مع صديقك ⚔️", de: "Melde dich an, um gegen deinen Freund zu spielen ⚔️", pt: "Entre para começar a batalha com seu amigo ⚔️", ru: "Войдите, чтобы начать бой с другом ⚔️", ja: "ログインすると友だちとの対戦が始まります ⚔️", th: "เข้าสู่ระบบเพื่อเริ่มแข่งกับเพื่อน ⚔️", vi: "Đăng nhập để đấu với bạn bè ⚔️", id: "Masuk untuk mulai tanding dengan teman ⚔️")) }
             return
         }
         guard let code = Self.normalizeCode(c.queryItems?.first { $0.name == "code" }?.value) else { return }
@@ -721,7 +721,7 @@ final class OnlineService: ObservableObject {
                     ja: "🎁 スターターパック到着！🚀 ×3ブースター\(n)個がオン、💖 復活薬\(p)個も入りました。ランダムマッチで勝つと点数3倍！", th: "🎁 แพ็กเริ่มต้น! 🚀 เปิดบูสเตอร์ x3 \(n) อัน พร้อม 💖 ยาชุบชีวิต \(p) ขวด ชนะแมตช์สุ่มรับแต้ม 3 เท่า!", vi: "🎁 Gói khởi đầu! 🚀 Bật \(n) booster x3, kèm 💖 \(p) thuốc hồi sinh. Thắng trận ngẫu nhiên để nhận gấp 3 điểm!", id: "🎁 Paket awal! 🚀 \(n) booster x3 aktif, plus 💖 \(p) ramuan hidup. Menangkan laga acak untuk poin 3 kali lipat!"))
         } else {
             show(tr("🎁 이 계정은 이미 스타터팩을 받았어요", "🎁 This account already got its starter pack",
-                    zh: "🎁 此账号已领取过新手礼包", hi: "🎁 इस खाते को स्टार्टर पैक पहले ही मिल चुका है", es: "🎁 Esta cuenta ya recibió su pack de inicio", ja: "🎁 このアカウントはスターターパックを受け取り済みです", th: "🎁 บัญชีนี้รับแพ็กเริ่มต้นไปแล้ว", vi: "🎁 Tài khoản này đã nhận gói khởi đầu", id: "🎁 Akun ini sudah menerima paket awal"))
+                    zh: "🎁 此账号已领取过新手礼包", hi: "🎁 इस खाते को स्टार्टर पैक पहले ही मिल चुका है", es: "🎁 Esta cuenta ya recibió su pack de inicio", ar: "🎁 حصل هذا الحساب على حزمة البداية من قبل", ja: "🎁 このアカウントはスターターパックを受け取り済みです", th: "🎁 บัญชีนี้รับแพ็กเริ่มต้นไปแล้ว", vi: "🎁 Tài khoản này đã nhận gói khởi đầu", id: "🎁 Akun ini sudah menerima paket awal"))
         }
     }
 
@@ -732,7 +732,7 @@ final class OnlineService: ObservableObject {
         guard let r = try? await call("finishTutorial", ["completed": completed]) else { return }
         if r["reward"] as? Bool == true {
             mission = MissionReward(label: tr("🎓 튜토리얼 완료! 💖 부활물약 +1도 받았어요", "🎓 Tutorial done! You also got a 💖 revive potion",
-                                              zh: "🎓 教程完成！还获得 💖 复活药水 1 个", hi: "🎓 ट्यूटोरियल पूरा! साथ में 💖 रिवाइव पोशन भी मिला", ja: "🎓 チュートリアル完了！💖 復活薬も1つ", th: "🎓 จบบทสอนแล้ว! ได้ 💖 ยาชุบชีวิตด้วย", vi: "🎓 Xong hướng dẫn! Bạn còn nhận 💖 thuốc hồi sinh", id: "🎓 Tutorial selesai! Kamu juga dapat 💖 ramuan hidup"),
+                                              zh: "🎓 教程完成！还获得 💖 复活药水 1 个", hi: "🎓 ट्यूटोरियल पूरा! साथ में 💖 रिवाइव पोशन भी मिला", ar: "🎓 انتهى الدرس التعليمي! وحصلت أيضًا على 💖 جرعة إحياء", ja: "🎓 チュートリアル完了！💖 復活薬も1つ", th: "🎓 จบบทสอนแล้ว! ได้ 💖 ยาชุบชีวิตด้วย", vi: "🎓 Xong hướng dẫn! Bạn còn nhận 💖 thuốc hồi sinh", id: "🎓 Tutorial selesai! Kamu juga dapat 💖 ramuan hidup"),
                                     coins: TutorialScript.coins)
         }
     }
@@ -745,7 +745,7 @@ final class OnlineService: ObservableObject {
             // 오늘의 미션 3개를 모두 받으면 보너스 점수
             if let bonus = Self.int(r["bonus"]), bonus > 0 {
                 show(tr("🎉 오늘의 미션 모두 완료! 보너스 +\(bonus)점", "🎉 All of today's missions done! Bonus +\(bonus) pts",
-                        zh: "🎉 今日任务全部完成！奖励 +\(bonus) 分", hi: "🎉 आज के सारे मिशन पूरे! बोनस +\(bonus) अंक", es: "🎉 ¡Todas las misiones de hoy! Bono +\(bonus) pts", ja: "🎉 今日のミッション全部達成！ボーナス +\(bonus)点", th: "🎉 ทำภารกิจวันนี้ครบแล้ว! โบนัส +\(bonus) แต้ม", vi: "🎉 Xong hết nhiệm vụ hôm nay! Thưởng +\(bonus) điểm", id: "🎉 Semua misi hari ini selesai! Bonus +\(bonus) poin"))
+                        zh: "🎉 今日任务全部完成！奖励 +\(bonus) 分", hi: "🎉 आज के सारे मिशन पूरे! बोनस +\(bonus) अंक", es: "🎉 ¡Todas las misiones de hoy! Bono +\(bonus) pts", ar: "🎉 أنجزت كل مهام اليوم! مكافأة +\(bonus) نقطة", ja: "🎉 今日のミッション全部達成！ボーナス +\(bonus)点", th: "🎉 ทำภารกิจวันนี้ครบแล้ว! โบนัส +\(bonus) แต้ม", vi: "🎉 Xong hết nhiệm vụ hôm nay! Thưởng +\(bonus) điểm", id: "🎉 Semua misi hari ini selesai! Bonus +\(bonus) poin"))
             }
         }
     }
@@ -828,7 +828,7 @@ final class OnlineService: ObservableObject {
     static var bannedText: String {
         tr("⛔ 이용이 정지된 계정이에요. 문의: softrime0@gmail.com", "⛔ This account has been suspended. Contact: softrime0@gmail.com",
            zh: "⛔ 此账号已被停用。联系：softrime0@gmail.com", hi: "⛔ यह खाता निलंबित है। संपर्क: softrime0@gmail.com", es: "⛔ Esta cuenta ha sido suspendida. Contacto: softrime0@gmail.com",
-           fr: "⛔ Ce compte a été suspendu. Contact : softrime0@gmail.com", de: "⛔ Dieses Konto wurde gesperrt. Kontakt: softrime0@gmail.com",
+           fr: "⛔ Ce compte a été suspendu. Contact : softrime0@gmail.com", ar: "⛔ تم إيقاف هذا الحساب. للتواصل: softrime0@gmail.com", de: "⛔ Dieses Konto wurde gesperrt. Kontakt: softrime0@gmail.com",
            pt: "⛔ Esta conta foi suspensa. Contato: softrime0@gmail.com", ru: "⛔ Аккаунт заблокирован. Связь: softrime0@gmail.com",
            ja: "⛔ このアカウントは利用停止中です。お問い合わせ：softrime0@gmail.com", th: "⛔ บัญชีนี้ถูกระงับ ติดต่อ: softrime0@gmail.com",
            vi: "⛔ Tài khoản này đã bị tạm khóa. Liên hệ: softrime0@gmail.com", id: "⛔ Akun ini ditangguhkan. Kontak: softrime0@gmail.com")
@@ -877,13 +877,13 @@ final class OnlineService: ObservableObject {
                     signOut()
                     self.error = tr("로그인 정보가 만료됐어요. 다시 로그인해 주세요", "Your sign-in has expired. Please sign in again",
                                     zh: "登录已过期，请重新登录", hi: "आपका साइन इन खत्म हो गया। कृपया फिर से साइन इन करें", es: "Tu sesión ha caducado. Vuelve a iniciar sesión", fr: "Ta connexion a expiré. Reconnecte-toi",
-                                    de: "Deine Anmeldung ist abgelaufen. Bitte melde dich erneut an", pt: "Sua sessão expirou. Entre novamente",
+                                    ar: "انتهت صلاحية تسجيل دخولك. سجّل الدخول مرة أخرى", de: "Deine Anmeldung ist abgelaufen. Bitte melde dich erneut an", pt: "Sua sessão expirou. Entre novamente",
                                     ru: "Срок входа истёк. Войдите снова", ja: "ログインの有効期限が切れました。もう一度ログインしてください",
                                     th: "การเข้าสู่ระบบหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง", vi: "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại", id: "Sesi masuk berakhir. Silakan masuk lagi")
                     loading = false
                     return
                 }
-                self.error = tr("서버에 연결하지 못했어요: \(error.localizedDescription)", "Could not connect to the server: \(error.localizedDescription)", hi: "सर्वर से कनेक्ट नहीं हो सका: \(error.localizedDescription)", th: "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้: \(error.localizedDescription)", vi: "Không kết nối được máy chủ: \(error.localizedDescription)", id: "Tidak bisa terhubung ke server: \(error.localizedDescription)")
+                self.error = tr("서버에 연결하지 못했어요: \(error.localizedDescription)", "Could not connect to the server: \(error.localizedDescription)", hi: "सर्वर से कनेक्ट नहीं हो सका: \(error.localizedDescription)", ar: "تعذّر الاتصال بالخادم: \(error.localizedDescription)", th: "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้: \(error.localizedDescription)", vi: "Không kết nối được máy chủ: \(error.localizedDescription)", id: "Tidak bisa terhubung ke server: \(error.localizedDescription)")
             }
             loading = false
         })

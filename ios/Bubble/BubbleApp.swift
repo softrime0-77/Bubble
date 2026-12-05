@@ -296,7 +296,7 @@ struct RootView: View {
         openOnline(id, uid: uid, fallback: false)
         online.show(tr("🎉 사람 상대를 찾았어요! AI 대전은 점수 없이 끝났어요", "🎉 Found a real opponent! The AI game ended with no score change",
                        zh: "🎉 找到真人对手了！AI 对战不计分结束", hi: "🎉 असली विरोधी मिल गया! AI गेम बिना अंकों के खत्म हुआ", es: "🎉 ¡Encontramos un rival real! La partida con la IA terminó sin puntos",
-                       fr: "🎉 Un vrai adversaire est là ! La partie contre l’IA s’arrête sans points", de: "🎉 Echter Gegner gefunden! Die KI-Partie endet ohne Punkte",
+                       fr: "🎉 Un vrai adversaire est là ! La partie contre l’IA s’arrête sans points", ar: "🎉 وجدنا خصمًا حقيقيًا! انتهت مباراة الذكاء الاصطناعي بلا نقاط", de: "🎉 Echter Gegner gefunden! Die KI-Partie endet ohne Punkte",
                        pt: "🎉 Rival de verdade encontrado! A partida contra a IA terminou sem pontos", ru: "🎉 Найден живой соперник! Игра с ИИ закончилась без очков",
                        ja: "🎉 人の相手が見つかった！AI対戦は点数なしで終了", th: "🎉 เจอคู่แข่งตัวจริงแล้ว! เกม AI จบแบบไม่นับแต้ม",
                        vi: "🎉 Đã tìm thấy đối thủ thật! Trận với AI kết thúc không tính điểm", id: "🎉 Lawan sungguhan ditemukan! Laga AI selesai tanpa poin"))
@@ -335,7 +335,7 @@ struct RootView: View {
                         code = nil
                         online.show(tr("친구가 오지 않아 대전방을 닫았어요", "Your friend didn't come, so the room was closed",
                                        zh: "朋友没有来，房间已关闭", hi: "दोस्त नहीं आया, इसलिए कमरा बंद कर दिया गया", es: "Tu amigo no llegó, así que se cerró la sala",
-                                       fr: "Ton ami n’est pas venu, la salle est fermée", de: "Dein Freund kam nicht, der Raum wurde geschlossen",
+                                       fr: "Ton ami n’est pas venu, la salle est fermée", ar: "لم يحضر صديقك، لذا أُغلقت الغرفة", de: "Dein Freund kam nicht, der Raum wurde geschlossen",
                                        pt: "Seu amigo não veio, a sala foi fechada", ru: "Друг не пришёл, комната закрыта", ja: "友だちが来なかったのでルームを閉じました", th: "เพื่อนไม่มา ห้องจึงถูกปิด", vi: "Bạn bè không vào nên phòng đã đóng", id: "Temanmu tidak datang, jadi ruang ditutup"))
                         screen = .lobby
                         return
@@ -376,8 +376,8 @@ struct RootView: View {
                         if !st.expired { await online.cancelFriendRoom(c) }
                         code = nil
                         online.show(st.declined
-                                    ? tr("\(p.name)님이 대전을 거절했어요", "\(p.name) declined your battle request", zh: "\(p.name) 拒绝了对战请求", hi: "\(p.name) ने आपका मुकाबला अनुरोध ठुकरा दिया", es: "\(p.name) rechazó tu desafío", ja: "\(p.name)さんが対戦を断りました", th: "\(p.name) ปฏิเสธคำท้าของคุณ", vi: "\(p.name) đã từ chối lời thách đấu", id: "\(p.name) menolak tantanganmu")
-                                    : tr("\(p.name)님이 응답하지 않았어요", "\(p.name) didn't answer", zh: "\(p.name) 没有回应", hi: "\(p.name) ने जवाब नहीं दिया", es: "\(p.name) no respondió", ja: "\(p.name)さんから返事がありませんでした", th: "\(p.name) ไม่ตอบ", vi: "\(p.name) không trả lời", id: "\(p.name) tidak menjawab"))
+                                    ? tr("\(p.name)님이 대전을 거절했어요", "\(p.name) declined your battle request", zh: "\(p.name) 拒绝了对战请求", hi: "\(p.name) ने आपका मुकाबला अनुरोध ठुकरा दिया", es: "\(p.name) rechazó tu desafío", ar: "رفض \(p.name) طلب المباراة", ja: "\(p.name)さんが対戦を断りました", th: "\(p.name) ปฏิเสธคำท้าของคุณ", vi: "\(p.name) đã từ chối lời thách đấu", id: "\(p.name) menolak tantanganmu")
+                                    : tr("\(p.name)님이 응답하지 않았어요", "\(p.name) didn't answer", zh: "\(p.name) 没有回应", hi: "\(p.name) ने जवाब नहीं दिया", es: "\(p.name) no respondió", ar: "لم يردّ \(p.name)", ja: "\(p.name)さんから返事がありませんでした", th: "\(p.name) ไม่ตอบ", vi: "\(p.name) không trả lời", id: "\(p.name) tidak menjawab"))
                         screen = .lobby
                         return
                     }

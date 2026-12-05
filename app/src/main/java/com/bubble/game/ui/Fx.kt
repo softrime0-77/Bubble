@@ -612,14 +612,14 @@ fun CheckinCelebration(day: Int, coins: Int, potion: Boolean, panda: Int = 0, ha
                     contentAlignment = Alignment.Center,
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(tr("${day}일째", "DAY $day", zh = "第${day}天", es = "DÍA $day", fr = "JOUR $day", de = "TAG $day", pt = "DIA $day", ru = "ДЕНЬ $day", ja = "${day}日目", th = "วันที่ ${day}", vi = "NGÀY ${day}", id = "HARI ${day}", hi = "दिन ${day}"), color = Color.White, fontWeight = FontWeight.Black, fontSize = 20.sp)
+                        Text(tr("${day}일째", "DAY $day", zh = "第${day}天", es = "DÍA $day", fr = "JOUR $day", de = "TAG $day", pt = "DIA $day", ru = "ДЕНЬ $day", ja = "${day}日目", th = "วันที่ ${day}", vi = "NGÀY ${day}", id = "HARI ${day}", hi = "दिन ${day}", ar = "اليوم ${day}"), color = Color.White, fontWeight = FontWeight.Black, fontSize = 20.sp)
                         Text("✔", color = Color.White, fontWeight = FontWeight.Black, fontSize = 30.sp)
                     }
                 }
             }
             Spacer(Modifier.height(10.dp))
             Text(
-                tr("출석 완료!", "Checked in!", zh = "签到成功！", es = "¡Asistencia lista!", fr = "Présence validée !", de = "Eingecheckt!", pt = "Presença feita!", ru = "Вход отмечен!", ja = "出席完了！", th = "เช็กอินแล้ว!", vi = "Đã điểm danh!", id = "Sudah absen!", hi = "हाज़िरी लग गई!"),
+                tr("출석 완료!", "Checked in!", zh = "签到成功！", es = "¡Asistencia lista!", fr = "Présence validée !", de = "Eingecheckt!", pt = "Presença feita!", ru = "Вход отмечен!", ja = "出席完了！", th = "เช็กอินแล้ว!", vi = "Đã điểm danh!", id = "Sudah absen!", hi = "हाज़िरी लग गई!", ar = "تم تسجيل الحضور!"),
                 fontSize = 30.sp, fontWeight = FontWeight.Black,
                 style = TextStyle(brush = Brush.horizontalGradient(listOf(Ui.primaryDark, Ui.accent)), shadow = Shadow(Ui.gold.copy(alpha = 0.6f), Offset(0f, 3f), 10f)),
             )
@@ -664,20 +664,20 @@ fun CheckinCelebration(day: Int, coins: Int, potion: Boolean, panda: Int = 0, ha
                 Spacer(Modifier.height(8.dp))
                 RewardChip("🐼", tr("판다 보너스 💰 +$panda", "Panda bonus 💰 +$panda", zh = "熊猫奖励 💰 +$panda", es = "Bono panda 💰 +$panda",
                     fr = "Bonus panda 💰 +$panda", de = "Panda-Bonus 💰 +$panda", pt = "Bônus panda 💰 +$panda", ru = "Бонус панды 💰 +$panda",
-                    ja = "パンダボーナス 💰 +$panda", th = "โบนัสแพนด้า 💰 +${panda}", vi = "Thưởng gấu trúc 💰 +${panda}", id = "Bonus panda 💰 +${panda}", hi = "पांडा बोनस 💰 +${panda}"), Color(0xFF6CCB5F), Modifier.scale(0.6f + 0.4f * count.value))
+                    ja = "パンダボーナス 💰 +$panda", th = "โบนัสแพนด้า 💰 +${panda}", vi = "Thưởng gấu trúc 💰 +${panda}", id = "Bonus panda 💰 +${panda}", hi = "पांडा बोनस 💰 +${panda}", ar = "مكافأة الباندا 💰 +${panda}"), Color(0xFF6CCB5F), Modifier.scale(0.6f + 0.4f * count.value))
             }
             // 🌾 독립 햄스터의 땅 수확
             if (harvest > 0) {
                 Spacer(Modifier.height(8.dp))
                 RewardChip("🌾", tr("우리 땅 수확 💰 +$harvest", "Land harvest 💰 +$harvest", zh = "土地收获 💰 +$harvest", es = "Cosecha de tu tierra 💰 +$harvest",
                     fr = "Récolte de ta terre 💰 +$harvest", de = "Ernte deines Landes 💰 +$harvest", pt = "Colheita da sua terra 💰 +$harvest", ru = "Урожай с земли 💰 +$harvest",
-                    ja = "ぼくらの土地の収穫 💰 +$harvest", th = "เก็บเกี่ยวดินแดน 💰 +${harvest}", vi = "Thu hoạch vùng đất 💰 +${harvest}", id = "Panen lahan 💰 +${harvest}", hi = "ज़मीन की फ़सल 💰 +${harvest}"), Color(0xFFE0A63A), Modifier.scale(0.6f + 0.4f * count.value))
+                    ja = "ぼくらの土地の収穫 💰 +$harvest", th = "เก็บเกี่ยวดินแดน 💰 +${harvest}", vi = "Thu hoạch vùng đất 💰 +${harvest}", id = "Panen lahan 💰 +${harvest}", hi = "ज़मीन की फ़सल 💰 +${harvest}", ar = "حصاد الأرض 💰 +${harvest}"), Color(0xFFE0A63A), Modifier.scale(0.6f + 0.4f * count.value))
             }
             Spacer(Modifier.height(10.dp))
             val nextDay = day % 7 + 1
             Text(
-                if (day == 7) tr("🎉 7일 개근! 내일은 1일째부터 다시 시작해요", "🎉 7-day streak! Tomorrow starts again at day 1", zh = "🎉 连续 7 天！明天从第 1 天重新开始", es = "🎉 ¡7 días seguidos! Mañana vuelves al día 1", fr = "🎉 7 jours d’affilée ! Demain, retour au jour 1", de = "🎉 7 Tage am Stück! Morgen geht’s bei Tag 1 weiter", pt = "🎉 7 dias seguidos! Amanhã recomeça no dia 1", ru = "🎉 7 дней подряд! Завтра снова с 1-го дня", ja = "🎉 7日皆勤！明日は1日目から", th = "🎉 ต่อเนื่อง 7 วัน! พรุ่งนี้เริ่มวันที่ 1 ใหม่", vi = "🎉 Chuỗi 7 ngày! Mai bắt đầu lại từ ngày 1", id = "🎉 Beruntun 7 hari! Besok mulai lagi dari hari 1", hi = "🎉 लगातार 7 दिन! कल फिर दिन 1 से शुरू")
-                else tr("내일도 오면 💰 +${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", "Come back tomorrow for 💰 +${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", zh = "明天再来可得 💰 +${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", es = "Vuelve mañana por 💰 +${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", fr = "Reviens demain pour 💰 +${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", de = "Morgen wieder: 💰 +${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", pt = "Volte amanhã por 💰 +${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", ru = "Завтра: 💰 +${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", ja = "明日も来ると 💰 +${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", th = "พรุ่งนี้กลับมารับ 💰 +${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", vi = "Mai quay lại nhận 💰 +${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", id = "Kembali besok untuk 💰 +${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", hi = "कल आएँ और पाएँ 💰 +${OnlineRepository.CHECKIN_COINS[nextDay - 1]}"),
+                if (day == 7) tr("🎉 7일 개근! 내일은 1일째부터 다시 시작해요", "🎉 7-day streak! Tomorrow starts again at day 1", zh = "🎉 连续 7 天！明天从第 1 天重新开始", es = "🎉 ¡7 días seguidos! Mañana vuelves al día 1", fr = "🎉 7 jours d’affilée ! Demain, retour au jour 1", de = "🎉 7 Tage am Stück! Morgen geht’s bei Tag 1 weiter", pt = "🎉 7 dias seguidos! Amanhã recomeça no dia 1", ru = "🎉 7 дней подряд! Завтра снова с 1-го дня", ja = "🎉 7日皆勤！明日は1日目から", th = "🎉 ต่อเนื่อง 7 วัน! พรุ่งนี้เริ่มวันที่ 1 ใหม่", vi = "🎉 Chuỗi 7 ngày! Mai bắt đầu lại từ ngày 1", id = "🎉 Beruntun 7 hari! Besok mulai lagi dari hari 1", hi = "🎉 लगातार 7 दिन! कल फिर दिन 1 से शुरू", ar = "🎉 7 أيام متتالية! غدًا تبدأ من اليوم 1 من جديد")
+                else tr("내일도 오면 💰 +${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", "Come back tomorrow for 💰 +${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", zh = "明天再来可得 💰 +${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", es = "Vuelve mañana por 💰 +${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", fr = "Reviens demain pour 💰 +${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", de = "Morgen wieder: 💰 +${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", pt = "Volte amanhã por 💰 +${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", ru = "Завтра: 💰 +${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", ja = "明日も来ると 💰 +${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", th = "พรุ่งนี้กลับมารับ 💰 +${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", vi = "Mai quay lại nhận 💰 +${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", id = "Kembali besok untuk 💰 +${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", hi = "कल आएँ और पाएँ 💰 +${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", ar = "عُد غدًا واحصل على 💰 +${OnlineRepository.CHECKIN_COINS[nextDay - 1]}"),
                 fontSize = 13.sp, color = Ui.text.copy(alpha = 0.7f), fontWeight = FontWeight.SemiBold,
             )
             Spacer(Modifier.height(16.dp))
@@ -689,7 +689,7 @@ fun CheckinCelebration(day: Int, coins: Int, potion: Boolean, panda: Int = 0, ha
                     .padding(vertical = 12.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(tr("좋아요! 💕", "Yay! 💕", zh = "太好了！💕", es = "¡Genial! 💕", fr = "Super ! 💕", de = "Juhu! 💕", pt = "Oba! 💕", ru = "Ура! 💕", ja = "やった！💕", th = "เย้! 💕", vi = "Yay! 💕", id = "Asyik! 💕", hi = "वाह! 💕"), color = Color.White, fontWeight = FontWeight.Black, fontSize = 18.sp)
+                Text(tr("좋아요! 💕", "Yay! 💕", zh = "太好了！💕", es = "¡Genial! 💕", fr = "Super ! 💕", de = "Juhu! 💕", pt = "Oba! 💕", ru = "Ура! 💕", ja = "やった！💕", th = "เย้! 💕", vi = "Yay! 💕", id = "Asyik! 💕", hi = "वाह! 💕", ar = "رائع! 💕"), color = Color.White, fontWeight = FontWeight.Black, fontSize = 18.sp)
             }
         }
     }
@@ -820,7 +820,7 @@ fun MissionCelebration(label: String, coins: Int, onDismiss: () -> Unit) {
             }
             Spacer(Modifier.height(10.dp))
             Text(
-                tr("미션 완료!", "Mission complete!", zh = "任务完成！", es = "¡Misión cumplida!", fr = "Mission réussie !", de = "Mission geschafft!", pt = "Missão cumprida!", ru = "Задание выполнено!", ja = "ミッション達成！", th = "ภารกิจสำเร็จ!", vi = "Hoàn thành nhiệm vụ!", id = "Misi selesai!", hi = "मिशन पूरा!"),
+                tr("미션 완료!", "Mission complete!", zh = "任务完成！", es = "¡Misión cumplida!", fr = "Mission réussie !", de = "Mission geschafft!", pt = "Missão cumprida!", ru = "Задание выполнено!", ja = "ミッション達成！", th = "ภารกิจสำเร็จ!", vi = "Hoàn thành nhiệm vụ!", id = "Misi selesai!", hi = "मिशन पूरा!", ar = "اكتملت المهمة!"),
                 fontSize = 30.sp, fontWeight = FontWeight.Black,
                 style = TextStyle(brush = Brush.horizontalGradient(listOf(Color(0xFF1F9E7A), Ui.accent)), shadow = Shadow(Ui.gold.copy(alpha = 0.6f), Offset(0f, 3f), 10f)),
             )
@@ -830,7 +830,7 @@ fun MissionCelebration(label: String, coins: Int, onDismiss: () -> Unit) {
             RewardChip("💰", "+${(coins * count.value).roundToInt()}", Ui.gold, Modifier.scale(0.85f + 0.15f * count.value))
             Spacer(Modifier.height(10.dp))
             Text(
-                tr("상점에서 쓸 수 있는 💰 포인트가 들어왔어요", "💰 shop points added — spend them in the shop", zh = "💰 商店积分已到账", es = "💰 Puntos de tienda añadidos", fr = "💰 Points boutique ajoutés", de = "💰 Shop-Punkte gutgeschrieben", pt = "💰 Pontos da loja adicionados", ru = "💰 Очки магазина начислены", ja = "💰 ショップポイントが入りました", th = "เพิ่ม 💰 แต้มร้านค้าแล้ว — ใช้ได้ในร้านค้า", vi = "Đã cộng 💰 điểm cửa hàng — dùng trong cửa hàng", id = "💰 poin toko ditambahkan — belanjakan di toko", hi = "💰 शॉप पॉइंट जुड़ गए — दुकान में खर्च करें"),
+                tr("상점에서 쓸 수 있는 💰 포인트가 들어왔어요", "💰 shop points added — spend them in the shop", zh = "💰 商店积分已到账", es = "💰 Puntos de tienda añadidos", fr = "💰 Points boutique ajoutés", de = "💰 Shop-Punkte gutgeschrieben", pt = "💰 Pontos da loja adicionados", ru = "💰 Очки магазина начислены", ja = "💰 ショップポイントが入りました", th = "เพิ่ม 💰 แต้มร้านค้าแล้ว — ใช้ได้ในร้านค้า", vi = "Đã cộng 💰 điểm cửa hàng — dùng trong cửa hàng", id = "💰 poin toko ditambahkan — belanjakan di toko", hi = "💰 शॉप पॉइंट जुड़ गए — दुकान में खर्च करें", ar = "💰 أُضيفت نقاط المتجر — أنفقها في المتجر"),
                 fontSize = 13.sp, color = Ui.text.copy(alpha = 0.7f), fontWeight = FontWeight.SemiBold,
             )
             Spacer(Modifier.height(16.dp))
@@ -842,7 +842,7 @@ fun MissionCelebration(label: String, coins: Int, onDismiss: () -> Unit) {
                     .padding(vertical = 12.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(tr("좋아요! 💕", "Yay! 💕", zh = "太好了！💕", es = "¡Genial! 💕", fr = "Super ! 💕", de = "Juhu! 💕", pt = "Oba! 💕", ru = "Ура! 💕", ja = "やった！💕", th = "เย้! 💕", vi = "Yay! 💕", id = "Asyik! 💕", hi = "वाह! 💕"), color = Color.White, fontWeight = FontWeight.Black, fontSize = 18.sp)
+                Text(tr("좋아요! 💕", "Yay! 💕", zh = "太好了！💕", es = "¡Genial! 💕", fr = "Super ! 💕", de = "Juhu! 💕", pt = "Oba! 💕", ru = "Ура! 💕", ja = "やった！💕", th = "เย้! 💕", vi = "Yay! 💕", id = "Asyik! 💕", hi = "वाह! 💕", ar = "رائع! 💕"), color = Color.White, fontWeight = FontWeight.Black, fontSize = 18.sp)
             }
         }
     }
@@ -1056,7 +1056,7 @@ fun ReviveFx(r: ReviveBurst, onDone: (ReviveBurst) -> Unit) {
     if (after > 0f) {
         val textPx = 60f * unit
         Text(
-            "💖 " + tr("부활!", "Revived!", zh = "复活！", es = "¡Revive!", fr = "Ressuscité !", de = "Wiederbelebt!", pt = "Reviveu!", ru = "Ожил!", ja = "復活！", th = "ฟื้นแล้ว!", vi = "Đã hồi sinh!", id = "Hidup lagi!", hi = "फिर से ज़िंदा!"),
+            "💖 " + tr("부활!", "Revived!", zh = "复活！", es = "¡Revive!", fr = "Ressuscité !", de = "Wiederbelebt!", pt = "Reviveu!", ru = "Ожил!", ja = "復活！", th = "ฟื้นแล้ว!", vi = "Đã hồi sinh!", id = "Hidup lagi!", hi = "फिर से ज़िंदा!", ar = "عادت للحياة!"),
             fontSize = 26.sp, fontWeight = FontWeight.Black,
             style = TextStyle(
                 brush = Brush.verticalGradient(listOf(Color(0xFFFF7AA8), Color(0xFFE0115F))),
@@ -1321,7 +1321,7 @@ fun RankDownNotice(from: com.bubble.game.game.Rank, score: Int, onDismiss: () ->
             Spacer(Modifier.height(6.dp))
             Text(
                 tr("계급이 내려갔어요", "Your rank went down", zh = "等级下降了", es = "Bajaste de rango", fr = "Ton rang a baissé",
-                    de = "Dein Rang ist gesunken", pt = "Seu rank caiu", ru = "Ранг понизился", ja = "ランクが下がりました", th = "ระดับของคุณลดลง", vi = "Hạng của bạn bị giảm", id = "Pangkatmu turun", hi = "आपकी रैंक घट गई"),
+                    de = "Dein Rang ist gesunken", pt = "Seu rank caiu", ru = "Ранг понизился", ja = "ランクが下がりました", th = "ระดับของคุณลดลง", vi = "Hạng của bạn bị giảm", id = "Pangkatmu turun", hi = "आपकी रैंक घट गई", ar = "انخفضت رتبتك"),
                 fontSize = 24.sp, fontWeight = FontWeight.Black, color = Ui.text,
             )
             Spacer(Modifier.height(16.dp))
@@ -1340,7 +1340,7 @@ fun RankDownNotice(from: com.bubble.game.game.Rank, score: Int, onDismiss: () ->
                     zh = "再得 $need 分就能回到${from.label}！", es = "¡Solo $need pts para volver a ${from.label}!",
                     fr = "Plus que $need pts pour revenir en ${from.label} !", de = "Nur noch $need Pkt bis ${from.label}!",
                     pt = "Só mais $need pts para voltar ao ${from.label}!", ru = "Ещё $need очк. — и снова ${from.label}!",
-                    ja = "あと${need}点で${from.label}に戻れます！", th = "อีกแค่ ${need} แต้มก็กลับไป ${from.label} ได้!", vi = "Chỉ cần thêm ${need} điểm để về lại ${from.label}!", id = "Tinggal ${need} poin lagi untuk kembali ke ${from.label}!", hi = "${from.label} पर लौटने के लिए बस ${need} अंक और!"),
+                    ja = "あと${need}点で${from.label}に戻れます！", th = "อีกแค่ ${need} แต้มก็กลับไป ${from.label} ได้!", vi = "Chỉ cần thêm ${need} điểm để về lại ${from.label}!", id = "Tinggal ${need} poin lagi untuk kembali ke ${from.label}!", hi = "${from.label} पर लौटने के लिए बस ${need} अंक और!", ar = "${need} نقطة فقط وتعود إلى ${from.label}!"),
                 fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Ui.accent, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             )
             Text(
@@ -1348,7 +1348,7 @@ fun RankDownNotice(from: com.bubble.game.game.Rank, score: Int, onDismiss: () ->
                     zh = "当前${now.label} · 等级奖励 +${now.bonusPercent}%", es = "Ahora ${now.label} · bonus +${now.bonusPercent}%",
                     fr = "Maintenant ${now.label} · bonus +${now.bonusPercent}%", de = "Jetzt ${now.label} · Bonus +${now.bonusPercent}%",
                     pt = "Agora ${now.label} · bônus +${now.bonusPercent}%", ru = "Сейчас ${now.label} · бонус +${now.bonusPercent}%",
-                    ja = "今は${now.label} · ランクボーナス +${now.bonusPercent}%", th = "ตอนนี้ ${now.label} · โบนัสระดับ +${now.bonusPercent}%", vi = "Hiện là ${now.label} · thưởng hạng +${now.bonusPercent}%", id = "Sekarang ${now.label} · bonus pangkat +${now.bonusPercent}%", hi = "अब ${now.label} · रैंक बोनस +${now.bonusPercent}%"),
+                    ja = "今は${now.label} · ランクボーナス +${now.bonusPercent}%", th = "ตอนนี้ ${now.label} · โบนัสระดับ +${now.bonusPercent}%", vi = "Hiện là ${now.label} · thưởng hạng +${now.bonusPercent}%", id = "Sekarang ${now.label} · bonus pangkat +${now.bonusPercent}%", hi = "अब ${now.label} · रैंक बोनस +${now.bonusPercent}%", ar = "الآن ${now.label} · مكافأة الرتبة +${now.bonusPercent}%"),
                 fontSize = 13.sp, color = Ui.text.copy(alpha = 0.65f), modifier = Modifier.padding(top = 4.dp),
             )
             Spacer(Modifier.height(18.dp))
@@ -1361,7 +1361,7 @@ fun RankDownNotice(from: com.bubble.game.game.Rank, score: Int, onDismiss: () ->
                 contentAlignment = Alignment.Center,
             ) {
                 Text(tr("다시 도전! 💪", "Let's climb back! 💪", zh = "再来挑战！💪", es = "¡A recuperarlo! 💪", fr = "On remonte ! 💪",
-                    de = "Zurück nach oben! 💪", pt = "Bora subir! 💪", ru = "Вернём ранг! 💪", ja = "もう一度！💪", th = "ไต่กลับขึ้นไปกัน! 💪", vi = "Leo lại thôi! 💪", id = "Ayo naik lagi! 💪", hi = "चलो फिर ऊपर चढ़ें! 💪"),
+                    de = "Zurück nach oben! 💪", pt = "Bora subir! 💪", ru = "Вернём ранг! 💪", ja = "もう一度！💪", th = "ไต่กลับขึ้นไปกัน! 💪", vi = "Leo lại thôi! 💪", id = "Ayo naik lagi! 💪", hi = "चलो फिर ऊपर चढ़ें! 💪", ar = "هيا نصعد من جديد! 💪"),
                     color = Color.White, fontWeight = FontWeight.Black, fontSize = 18.sp)
             }
         }

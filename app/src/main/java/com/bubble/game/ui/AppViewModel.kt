@@ -1356,10 +1356,13 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
 
     private var ai: Ai? = null
 
-    fun startAiGame(level: AiLevel, fallback: Boolean = false, leaveQueue: Boolean = false) {
+    /** [again]: 끝난 AI 판에서 "한 판 더" (직전 판이 매칭 대기 중 판이었고 아직 찾는 중이면 이 판도 져서 감점 없음) */
+    fun startAiGame(level: AiLevel, fallback: Boolean = false, leaveQueue: Boolean = false, again: Boolean = false) {
         // 🔁 뒤에서 사람 상대를 찾는 중이어도 AI 대전은 그대로 (한 판 더 해도 계속 찾고, 잡히면 넘어감)
         // 로그인했으면 점수가 걸린 서버 AI 대전, 아니면 폰 안에서 하는 연습
         if (repo.available && uid != null && _lobby.value.profile != null) {
+            // 🎲 매칭에서 넘어온 판, 그 판에서 이어 누른 "한 판 더"만 져도 감점 없음 (로비에서 고른 판은 감점, 대기열은 서버가 확인)
+            val fromMatch = fallback || (again && _game.value.noLossPenalty && _lobby.value.bgMatchUntil != null)
             gameJob?.cancel()
             onlineGameId = null
             _game.value = GameUi(online = true, busy = true, aiLevel = level, opponentName = tr("AI 친구 (${level.label})", "AI Buddy (${level.label})", zh = "AI 伙伴（${level.label}）", hi = "AI दोस्त (${level.label})", es = "Amigo IA (${level.label})", fr = "Copain IA (${level.label})", ar = "رفيق الذكاء الاصطناعي (${level.label})", de = "KI-Kumpel (${level.label})", pt = "Amigo IA (${level.label})", ru = "ИИ-друг (${level.label})", ja = "AIフレンド（${level.label}）", th = "เพื่อน AI (${level.label})", vi = "Bạn AI (${level.label})", id = "Teman AI (${level.label})"))
@@ -1367,8 +1370,6 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
             gameJob = viewModelScope.launch {
                 try {
                     // 직접 고른 AI 대전은 VS 소개 없이 바로 (매칭 실패로 넘어온 AI 대전만 안내)
-                    // 🎲 뒤에서 사람을 찾는 중에 하는 AI 판(직접 고른 판·한 판 더 포함)도 져도 감점 없음 (대기열은 서버가 확인)
-                    val fromMatch = fallback || _lobby.value.bgMatchUntil != null
                     startOnlineGame(repo.startAiGame(level, country, fromMatch = fromMatch, leaveQueue = leaveQueue), fallbackAi = fallback, showIntro = fallback)
                 } catch (e: kotlinx.coroutines.CancellationException) {
                     throw e

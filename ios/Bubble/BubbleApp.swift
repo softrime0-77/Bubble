@@ -67,7 +67,7 @@ struct RootView: View {
         BubbleBackground {
             switch screen {
             case .lobby:
-                LobbyView(onStartAi: startAi, onRandomMatch: startMatching, onFriendBattle: startFriendBattle, onShop: { screen = .shop },
+                LobbyView(onStartAi: { startAi($0) }, onRandomMatch: startMatching, onFriendBattle: startFriendBattle, onShop: { screen = .shop },
                           onTutorial: { stopBackgroundMatch(); screen = .local(LocalGame(tutorial: true)) }, onChallenge: startChallenge,
                           searchingUntil: bgMatchUntil, onStopSearching: stopBackgroundMatch).transition(.opacity)
             case .shop:
@@ -220,15 +220,15 @@ struct RootView: View {
     }
 
     /// 로그인했으면 점수가 걸린 서버 AI 대전, 아니면 폰 안에서 연습
-    private func startAi(_ level: AiLevel) {
+    /// noLoss: 매칭 대기 중 판에서 이어 누른 "한 판 더" (져도 감점 없음, 대기열은 서버가 확인)
+    private func startAi(_ level: AiLevel, noLoss: Bool = false) {
         guard online.available, let uid = online.uid, online.profile != nil else {
             screen = .local(LocalGame(level: level))
             return
         }
         Task {
             do {
-                // 🎲 뒤에서 사람을 찾는 중에 하는 AI 판(직접 고른 판·한 판 더 포함)도 져도 감점 없음 (대기열은 서버가 확인)
-                let id = try await online.startAiGame(level, fromMatch: bgMatchUntil != nil)
+                let id = try await online.startAiGame(level, fromMatch: noLoss)
                 openOnline(id, uid: uid, fallback: false, intro: false)
             } catch {
                 screen = .local(LocalGame(level: level))
@@ -449,8 +449,10 @@ struct RootView: View {
     private func againAction(_ game: OnlineGame) -> (() -> Void)? {
         guard let level = game.aiLevel else { return nil }
         return {
+            // 🎲 매칭 대기 중 판(감점 없음)에서 이어 하는 판만 감점 없음, 로비에서 고른 판은 감점
+            let noLoss = game.noLossPenalty && bgMatchUntil != nil
             game.stop()
-            startAi(level)
+            startAi(level, noLoss: noLoss)
         }
     }
 

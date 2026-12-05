@@ -825,7 +825,7 @@ async function aiTurn(gameId: string) {
 
 /**
  * AI 대전 시작 (점수가 걸린 대전). 판과 AI의 수는 모두 서버가 처리합니다.
- * 점수: 쉬움 +1/0, 보통 +5/-1, 어려움 +10/-2. 랜덤 매칭 대기 중에 하는 판(fromMatch: 자동으로 넘어온 판, 대기 중 직접 고른 판·한 판 더)은 져도 0.
+ * 점수: 쉬움 +1/0, 보통 +5/-1, 어려움 +10/-2. 랜덤 매칭 대기 중에 하는 판(fromMatch: 자동으로 넘어온 판과 거기서 이어 한 "한 판 더", 로비에서 고른 판은 제외)은 져도 0.
  */
 export const startAiGame = onCall(async (req) => {
   const uid = requireUser(req);

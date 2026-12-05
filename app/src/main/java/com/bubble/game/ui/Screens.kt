@@ -1910,7 +1910,7 @@ zh = "💖 复活${GameLogic.setName(reviveTarget ?: 0)} · 剩 ${g.board.revive
                 },
                 onAgain = {
                     val lv = g.aiLevel ?: AiLevel.NORMAL
-                    AdManager.maybeShowInterstitial(activity) { vm.startAiGame(lv) }
+                    AdManager.maybeShowInterstitial(activity) { vm.startAiGame(lv, again = true) }
                 },
             )
             if (showRewardIntro) {

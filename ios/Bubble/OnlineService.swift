@@ -333,7 +333,7 @@ final class OnlineService: ObservableObject {
             if Self.isBanned(error) {
                 self.error = Self.bannedText
             } else if code != GIDSignInError.Code.canceled.rawValue {
-                self.error = tr("구글 로그인에 실패했어요: \(error.localizedDescription)", "Google sign-in failed: \(error.localizedDescription)", hi: "Google साइन इन विफल: \(error.localizedDescription)", ar: "فشل تسجيل الدخول عبر Google: \(error.localizedDescription)", th: "เข้าสู่ระบบ Google ไม่สำเร็จ: \(error.localizedDescription)", vi: "Đăng nhập Google thất bại: \(error.localizedDescription)", id: "Gagal masuk Google: \(error.localizedDescription)")
+                self.error = tr("구글 로그인에 실패했어요: \(error.localizedDescription)", "Google sign-in failed: \(error.localizedDescription)", zh: "Google 登录失败：\(error.localizedDescription)", hi: "Google साइन इन विफल: \(error.localizedDescription)", es: "Error al iniciar sesión con Google: \(error.localizedDescription)", fr: "Échec de la connexion Google : \(error.localizedDescription)", ar: "فشل تسجيل الدخول عبر Google: \(error.localizedDescription)", de: "Google-Anmeldung fehlgeschlagen: \(error.localizedDescription)", pt: "Falha no login com Google: \(error.localizedDescription)", ru: "Не удалось войти через Google: \(error.localizedDescription)", ja: "Googleログインに失敗しました：\(error.localizedDescription)", th: "เข้าสู่ระบบ Google ไม่สำเร็จ: \(error.localizedDescription)", vi: "Đăng nhập Google thất bại: \(error.localizedDescription)", id: "Gagal masuk Google: \(error.localizedDescription)")
             }
         }
     }
@@ -527,7 +527,7 @@ final class OnlineService: ObservableObject {
     func buyLand() async {
         var ok = false
         await shopAction(tr("🌈 우리 땅이 생겼어요! 햄스터 독립 만세!", "🌈 We have our own land! Hamster independence!",
-                            zh: "🌈 我们有自己的土地了！仓鼠独立万岁！", hi: "🌈 हमारी अपनी ज़मीन! हैम्स्टर आज़ाद!", ar: "🌈 صارت لنا أرضنا! استقلال الهامستر!", ja: "🌈 ぼくらの土地ができた！ハムスター独立ばんざい！", th: "🌈 เรามีดินแดนของเราแล้ว! แฮมสเตอร์ได้อิสรภาพ!", vi: "🌈 Ta đã có vùng đất riêng! Hamster độc lập!", id: "🌈 Kita punya lahan sendiri! Hamster merdeka!"), sound: .buy) {
+                            zh: "🌈 我们有自己的土地了！仓鼠独立万岁！", hi: "🌈 हमारी अपनी ज़मीन! हैम्स्टर आज़ाद!", es: "🌈 ¡Tenemos nuestra propia tierra! ¡Independencia hámster!", fr: "🌈 On a notre propre terre ! Indépendance des hamsters !", ar: "🌈 صارت لنا أرضنا! استقلال الهامستر!", de: "🌈 Wir haben unser eigenes Land! Hamster-Unabhängigkeit!", pt: "🌈 Temos nossa própria terra! Independência dos hamsters!", ru: "🌈 У нас своя земля! Хомяки свободны!", ja: "🌈 ぼくらの土地ができた！ハムスター独立ばんざい！", th: "🌈 เรามีดินแดนของเราแล้ว! แฮมสเตอร์ได้อิสรภาพ!", vi: "🌈 Ta đã có vùng đất riêng! Hamster độc lập!", id: "🌈 Kita punya lahan sendiri! Hamster merdeka!"), sound: .buy) {
             _ = try await call("buyItem", ["item": "LAND", "qty": 1])
             ok = true
         }
@@ -721,7 +721,7 @@ final class OnlineService: ObservableObject {
                     ja: "🎁 スターターパック到着！🚀 ×3ブースター\(n)個がオン、💖 復活薬\(p)個も入りました。ランダムマッチで勝つと点数3倍！", th: "🎁 แพ็กเริ่มต้น! 🚀 เปิดบูสเตอร์ x3 \(n) อัน พร้อม 💖 ยาชุบชีวิต \(p) ขวด ชนะแมตช์สุ่มรับแต้ม 3 เท่า!", vi: "🎁 Gói khởi đầu! 🚀 Bật \(n) booster x3, kèm 💖 \(p) thuốc hồi sinh. Thắng trận ngẫu nhiên để nhận gấp 3 điểm!", id: "🎁 Paket awal! 🚀 \(n) booster x3 aktif, plus 💖 \(p) ramuan hidup. Menangkan laga acak untuk poin 3 kali lipat!"))
         } else {
             show(tr("🎁 이 계정은 이미 스타터팩을 받았어요", "🎁 This account already got its starter pack",
-                    zh: "🎁 此账号已领取过新手礼包", hi: "🎁 इस खाते को स्टार्टर पैक पहले ही मिल चुका है", es: "🎁 Esta cuenta ya recibió su pack de inicio", ar: "🎁 حصل هذا الحساب على حزمة البداية من قبل", ja: "🎁 このアカウントはスターターパックを受け取り済みです", th: "🎁 บัญชีนี้รับแพ็กเริ่มต้นไปแล้ว", vi: "🎁 Tài khoản này đã nhận gói khởi đầu", id: "🎁 Akun ini sudah menerima paket awal"))
+                    zh: "🎁 此账号已领取过新手礼包", hi: "🎁 इस खाते को स्टार्टर पैक पहले ही मिल चुका है", es: "🎁 Esta cuenta ya recibió su pack de inicio", fr: "🎁 Ce compte a déjà reçu son pack de départ", ar: "🎁 حصل هذا الحساب على حزمة البداية من قبل", de: "🎁 Dieses Konto hat sein Starterpaket schon bekommen", pt: "🎁 Esta conta já recebeu o pacote inicial", ru: "🎁 Этот аккаунт уже получил стартовый набор", ja: "🎁 このアカウントはスターターパックを受け取り済みです", th: "🎁 บัญชีนี้รับแพ็กเริ่มต้นไปแล้ว", vi: "🎁 Tài khoản này đã nhận gói khởi đầu", id: "🎁 Akun ini sudah menerima paket awal"))
         }
     }
 
@@ -732,7 +732,7 @@ final class OnlineService: ObservableObject {
         guard let r = try? await call("finishTutorial", ["completed": completed]) else { return }
         if r["reward"] as? Bool == true {
             mission = MissionReward(label: tr("🎓 튜토리얼 완료! 💖 부활물약 +1도 받았어요", "🎓 Tutorial done! You also got a 💖 revive potion",
-                                              zh: "🎓 教程完成！还获得 💖 复活药水 1 个", hi: "🎓 ट्यूटोरियल पूरा! साथ में 💖 रिवाइव पोशन भी मिला", ar: "🎓 انتهى الدرس التعليمي! وحصلت أيضًا على 💖 جرعة إحياء", ja: "🎓 チュートリアル完了！💖 復活薬も1つ", th: "🎓 จบบทสอนแล้ว! ได้ 💖 ยาชุบชีวิตด้วย", vi: "🎓 Xong hướng dẫn! Bạn còn nhận 💖 thuốc hồi sinh", id: "🎓 Tutorial selesai! Kamu juga dapat 💖 ramuan hidup"),
+                                              zh: "🎓 教程完成！还获得 💖 复活药水 1 个", hi: "🎓 ट्यूटोरियल पूरा! साथ में 💖 रिवाइव पोशन भी मिला", es: "🎓 ¡Tutorial completado! También recibiste una 💖 poción de revivir", fr: "🎓 Tutoriel terminé ! Tu reçois aussi une 💖 potion de résurrection", ar: "🎓 انتهى الدرس التعليمي! وحصلت أيضًا على 💖 جرعة إحياء", de: "🎓 Tutorial geschafft! Dazu gibt’s einen 💖 Wiederbelebungstrank", pt: "🎓 Tutorial concluído! Você também ganhou uma 💖 poção de reviver", ru: "🎓 Обучение пройдено! А ещё вы получили 💖 зелье оживления", ja: "🎓 チュートリアル完了！💖 復活薬も1つ", th: "🎓 จบบทสอนแล้ว! ได้ 💖 ยาชุบชีวิตด้วย", vi: "🎓 Xong hướng dẫn! Bạn còn nhận 💖 thuốc hồi sinh", id: "🎓 Tutorial selesai! Kamu juga dapat 💖 ramuan hidup"),
                                     coins: TutorialScript.coins)
         }
     }
@@ -745,7 +745,7 @@ final class OnlineService: ObservableObject {
             // 오늘의 미션 3개를 모두 받으면 보너스 점수
             if let bonus = Self.int(r["bonus"]), bonus > 0 {
                 show(tr("🎉 오늘의 미션 모두 완료! 보너스 +\(bonus)점", "🎉 All of today's missions done! Bonus +\(bonus) pts",
-                        zh: "🎉 今日任务全部完成！奖励 +\(bonus) 分", hi: "🎉 आज के सारे मिशन पूरे! बोनस +\(bonus) अंक", es: "🎉 ¡Todas las misiones de hoy! Bono +\(bonus) pts", ar: "🎉 أنجزت كل مهام اليوم! مكافأة +\(bonus) نقطة", ja: "🎉 今日のミッション全部達成！ボーナス +\(bonus)点", th: "🎉 ทำภารกิจวันนี้ครบแล้ว! โบนัส +\(bonus) แต้ม", vi: "🎉 Xong hết nhiệm vụ hôm nay! Thưởng +\(bonus) điểm", id: "🎉 Semua misi hari ini selesai! Bonus +\(bonus) poin"))
+                        zh: "🎉 今日任务全部完成！奖励 +\(bonus) 分", hi: "🎉 आज के सारे मिशन पूरे! बोनस +\(bonus) अंक", es: "🎉 ¡Todas las misiones de hoy! Bono +\(bonus) pts", fr: "🎉 Toutes les missions du jour sont faites ! Bonus +\(bonus) pts", ar: "🎉 أنجزت كل مهام اليوم! مكافأة +\(bonus) نقطة", de: "🎉 Alle Missionen von heute geschafft! Bonus +\(bonus) Pkt", pt: "🎉 Todas as missões de hoje concluídas! Bônus +\(bonus) pts", ru: "🎉 Все задания дня выполнены! Бонус +\(bonus) очк.", ja: "🎉 今日のミッション全部達成！ボーナス +\(bonus)点", th: "🎉 ทำภารกิจวันนี้ครบแล้ว! โบนัส +\(bonus) แต้ม", vi: "🎉 Xong hết nhiệm vụ hôm nay! Thưởng +\(bonus) điểm", id: "🎉 Semua misi hari ini selesai! Bonus +\(bonus) poin"))
             }
         }
     }
@@ -883,7 +883,7 @@ final class OnlineService: ObservableObject {
                     loading = false
                     return
                 }
-                self.error = tr("서버에 연결하지 못했어요: \(error.localizedDescription)", "Could not connect to the server: \(error.localizedDescription)", hi: "सर्वर से कनेक्ट नहीं हो सका: \(error.localizedDescription)", ar: "تعذّر الاتصال بالخادم: \(error.localizedDescription)", th: "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้: \(error.localizedDescription)", vi: "Không kết nối được máy chủ: \(error.localizedDescription)", id: "Tidak bisa terhubung ke server: \(error.localizedDescription)")
+                self.error = tr("서버에 연결하지 못했어요: \(error.localizedDescription)", "Could not connect to the server: \(error.localizedDescription)", zh: "无法连接服务器：\(error.localizedDescription)", hi: "सर्वर से कनेक्ट नहीं हो सका: \(error.localizedDescription)", es: "No se pudo conectar con el servidor: \(error.localizedDescription)", fr: "Connexion au serveur impossible : \(error.localizedDescription)", ar: "تعذّر الاتصال بالخادم: \(error.localizedDescription)", de: "Keine Verbindung zum Server: \(error.localizedDescription)", pt: "Não foi possível conectar ao servidor: \(error.localizedDescription)", ru: "Не удалось подключиться к серверу: \(error.localizedDescription)", ja: "サーバーに接続できませんでした：\(error.localizedDescription)", th: "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้: \(error.localizedDescription)", vi: "Không kết nối được máy chủ: \(error.localizedDescription)", id: "Tidak bisa terhubung ke server: \(error.localizedDescription)")
             }
             loading = false
         })

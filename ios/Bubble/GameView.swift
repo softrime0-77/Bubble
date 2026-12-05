@@ -440,7 +440,7 @@ struct GameView<M: GameModel>: View {
     private var turnBanner: some View {
         let text: String
         if game.tutorialGreet {
-            text = tr("👋 먼저 💬로 인사해요", "👋 Say hi with 💬 first", zh: "👋 先用 💬 打个招呼", hi: "👋 पहले 💬 से नमस्ते कहें", ar: "👋 قل مرحبًا بـ 💬 أولًا", ja: "👋 まず💬であいさつ", th: "👋 ทักทายด้วย 💬 ก่อน", vi: "👋 Chào bằng 💬 trước nhé", id: "👋 Sapa dulu dengan 💬")
+            text = tr("👋 먼저 💬로 인사해요", "👋 Say hi with 💬 first", zh: "👋 先用 💬 打个招呼", hi: "👋 पहले 💬 से नमस्ते कहें", es: "👋 Saluda primero con 💬", fr: "👋 Dis d’abord bonjour avec 💬", ar: "👋 قل مرحبًا بـ 💬 أولًا", de: "👋 Sag zuerst Hallo mit 💬", pt: "👋 Diga oi primeiro com 💬", ru: "👋 Сначала поздоровайтесь через 💬", ja: "👋 まず💬であいさつ", th: "👋 ทักทายด้วย 💬 ก่อน", vi: "👋 Chào bằng 💬 trước nhé", id: "👋 Sapa dulu dengan 💬")
         } else if game.finished {
             text = t("게임 끝!")
         } else if game.turn != me {

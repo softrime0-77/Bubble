@@ -663,7 +663,7 @@ private fun CardBody(p: RankedPlayer, me: Boolean, fx: FxCard, modifier: Modifie
 @Composable
 private fun CardTitle(p: RankedPlayer, fx: FxCard) {
     val n = p.position
-    val label = tr("${n}위", "#${n}", zh = "第${n}名", ja = "${n}位", th = "#${n}", vi = "#${n}", id = "#${n}", hi = "#${n}", ar = "#${n}")
+    val label = tr("${n}위", "#${n}", zh = "第${n}名", ja = "${n}位", th = "#${n}", vi = "#${n}", id = "#${n}", hi = "#${n}", ar = "#${n}", es = "#${n}", fr = "#${n}", de = "#${n}", pt = "#${n}", ru = "#${n}")
     val text = if (n <= 3) "${medal(n)} $label" else label
     val level = fx.level
     if (level >= 1) {

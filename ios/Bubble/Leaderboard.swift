@@ -28,7 +28,7 @@ struct RankedPlayer: Identifiable, Equatable {
 /// 주간 점수 표시: +120점 / -10점
 func weekPtsText(_ n: Int) -> String {
     let s = n > 0 ? "+\(n)" : "\(n)"
-    return tr("\(s)점", "\(s) pts", zh: "\(s) 分", hi: "\(s) अंक", ar: "\(s) نقطة", de: "\(s) Pkt", ru: "\(s) очк.", ja: "\(s)点", th: "\(s) แต้ม", vi: "\(s) điểm", id: "\(s) poin")
+    return tr("\(s)점", "\(s) pts", zh: "\(s) 分", hi: "\(s) अंक", es: "\(s) pts", fr: "\(s) pts", ar: "\(s) نقطة", de: "\(s) Pkt", pt: "\(s) pts", ru: "\(s) очк.", ja: "\(s)点", th: "\(s) แต้ม", vi: "\(s) điểm", id: "\(s) poin")
 }
 
 extension Profile {
@@ -610,7 +610,7 @@ struct PlayerCardView: View {
     /// 순위 리본
     @ViewBuilder private func title(_ g: CGFloat) -> some View {
         let n = p.position
-        let label = tr("\(n)위", "#\(n)", zh: "第\(n)名", hi: "#\(n)", ar: "#\(n)", ja: "\(n)位", th: "#\(n)", vi: "#\(n)", id: "#\(n)")
+        let label = tr("\(n)위", "#\(n)", zh: "第\(n)名", hi: "#\(n)", es: "#\(n)", fr: "#\(n)", ar: "#\(n)", de: "#\(n)", pt: "#\(n)", ru: "#\(n)", ja: "\(n)位", th: "#\(n)", vi: "#\(n)", id: "#\(n)")
         let text = n <= 3 ? "\(medal(n)) \(label)" : label
         if level >= 1 {
             let cols: [Color] = n == 1 ? [Color(hex: 0xFFB300), Color(hex: 0xFFE082), Color(hex: 0xFFB300)]
@@ -781,9 +781,9 @@ struct RankTabsView: View {
 private func leftText(_ sec: TimeInterval) -> String {
     let m = max(0, Int(sec / 60))
     let d = m / 1440, h = (m % 1440) / 60, mm = m % 60
-    if d > 0 { return tr("\(d)일 \(h)시간", "\(d)d \(h)h", zh: "\(d)天\(h)小时", hi: "\(d) दिन \(h) घंटे", ar: "\(d) ي \(h) س", ja: "\(d)日\(h)時間", th: "\(d) วัน \(h) ชม.", vi: "\(d) ngày \(h) giờ", id: "\(d) hr \(h) j") }
-    if h > 0 { return tr("\(h)시간 \(mm)분", "\(h)h \(mm)m", zh: "\(h)小时\(mm)分", hi: "\(h) घंटे \(mm) मिनट", ar: "\(h) س \(mm) د", ja: "\(h)時間\(mm)分", th: "\(h) ชม. \(mm) นาที", vi: "\(h) giờ \(mm) phút", id: "\(h) j \(mm) m") }
-    return tr("\(mm)분", "\(mm)m", zh: "\(mm)分", hi: "\(mm) मिनट", ar: "\(mm) د", ja: "\(mm)分", th: "\(mm) นาที", vi: "\(mm) phút", id: "\(mm) m")
+    if d > 0 { return tr("\(d)일 \(h)시간", "\(d)d \(h)h", zh: "\(d)天\(h)小时", hi: "\(d) दिन \(h) घंटे", es: "\(d) d \(h) h", fr: "\(d) j \(h) h", ar: "\(d) ي \(h) س", de: "\(d) T \(h) Std", pt: "\(d) d \(h) h", ru: "\(d) д \(h) ч", ja: "\(d)日\(h)時間", th: "\(d) วัน \(h) ชม.", vi: "\(d) ngày \(h) giờ", id: "\(d) hr \(h) j") }
+    if h > 0 { return tr("\(h)시간 \(mm)분", "\(h)h \(mm)m", zh: "\(h)小时\(mm)分", hi: "\(h) घंटे \(mm) मिनट", es: "\(h) h \(mm) min", fr: "\(h) h \(mm) min", ar: "\(h) س \(mm) د", de: "\(h) Std \(mm) Min", pt: "\(h) h \(mm) min", ru: "\(h) ч \(mm) мин", ja: "\(h)時間\(mm)分", th: "\(h) ชม. \(mm) นาที", vi: "\(h) giờ \(mm) phút", id: "\(h) j \(mm) m") }
+    return tr("\(mm)분", "\(mm)m", zh: "\(mm)分", hi: "\(mm) मिनट", es: "\(mm) min", fr: "\(mm) min", ar: "\(mm) د", de: "\(mm) Min", pt: "\(mm) min", ru: "\(mm) мин", ja: "\(mm)分", th: "\(mm) นาที", vi: "\(mm) phút", id: "\(mm) m")
 }
 
 /// 📅 주간 랭킹: 남은 시간 · 보상표 · 내 순위/예상 보상 · TOP 100
@@ -889,7 +889,7 @@ struct LastWeekPodium: View {
                         if i < top.count {
                             let r = top[i]
                             Text(["🥇", "🥈", "🥉"][i]).font(.system(size: i == 0 ? 30 : 24))
-                            Text((r.land ? "🌈 " : "") + OnlineService.shared.shownName(r.uid, r.name) + (r.uid == myUid ? tr(" (나)", " (me)", zh: " (我)", hi: " (मैं)", ar: " (أنا)", ja: " (自分)", th: " (ฉัน)", vi: " (tôi)", id: " (aku)") : ""))
+                            Text((r.land ? "🌈 " : "") + OnlineService.shared.shownName(r.uid, r.name) + (r.uid == myUid ? tr(" (나)", " (me)", zh: " (我)", hi: " (मैं)", es: " (yo)", fr: " (moi)", ar: " (أنا)", de: " (ich)", pt: " (eu)", ru: " (я)", ja: " (自分)", th: " (ฉัน)", vi: " (tôi)", id: " (aku)") : ""))
                                 .font(.system(size: i == 0 ? 14 : 13, weight: .black)).foregroundColor(UiColor.text).lineLimit(1)
                             Text(weekPtsText(r.weekPts ?? 0)).font(.system(size: 12, weight: .bold)).foregroundColor(UiColor.accent)
                             Text("💰\([1000, 700, 500][i])").font(.system(size: 11)).foregroundColor(UiColor.text.opacity(0.6))

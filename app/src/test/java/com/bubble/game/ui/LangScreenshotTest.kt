@@ -41,7 +41,7 @@ class LangScreenshotTest(private val lang: Lang.Code) {
     companion object {
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
-        fun langs(): List<Array<Any>> = listOf(Lang.Code.TH, Lang.Code.VI, Lang.Code.ID, Lang.Code.HI, Lang.Code.AR).map { arrayOf<Any>(it) }
+        fun langs(): List<Array<Any>> = Lang.Code.entries.map { arrayOf<Any>(it) }
     }
 
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
@@ -391,7 +391,8 @@ class LangScreenshotTest(private val lang: Lang.Code) {
         val vm = gameVm()
         vm.debugSetGame { it.copy(online = true, aiLevel = null, showIntro = false, mySide = Side.CAT, turn = Side.CAT, busy = false) }
         rule.mainClock.advanceTimeBy(300)
-        rule.onAllNodesWithText("←", substring = true).onFirst().performClick()
+        // 오른쪽→왼쪽 언어(아랍어)는 나가기 화살표가 →
+        rule.onAllNodesWithText(if (lang.rtl) "→" else "←", substring = true).onFirst().performClick()
         settle()
         shot("leave", 300)
     }

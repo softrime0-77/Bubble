@@ -1,0 +1,641 @@
+{
+ "Could not get your Google account": {
+  "fr": "Impossible de récupérer ton compte Google"
+ },
+ "Me": {
+  "fr": "Moi"
+ },
+ "Close": {
+  "fr": "Fermer"
+ },
+ "🛒 Go to shop": {
+  "fr": "🛒 Aller à la boutique"
+ },
+ "✅ Equipped": {
+  "fr": "✅ Équipé"
+ },
+ " (me)": {
+  "fr": " (moi)"
+ },
+ "Loading…": {
+  "fr": "Chargement…"
+ },
+ "Cancel": {
+  "fr": "Annuler"
+ },
+ "Claim": {
+  "fr": "Prendre"
+ },
+ "Got it!": {
+  "fr": "Super !"
+ },
+ "{0} pts": {
+  "fr": "{0} pts"
+ },
+ "Admin account: you got {0} pts. The online player count shows at the top of the lobby.": {
+  "fr": "Compte administrateur : tu as reçu {0} pts. Le nombre de joueurs en ligne s’affiche en haut."
+ },
+ "{0}W {1}L · 💖 {2} · 💰 {3}": {
+  "fr": "{0}V {1}D · 💖 {2} · 💰 {3}"
+ },
+ "Could not connect to the server: {0}": {
+  "fr": "Connexion au serveur impossible : {0}"
+ },
+ "✨ Permanent skin · no effect": {
+  "fr": "✨ Skin permanent · aucun effet"
+ },
+ "🛠 Updated {0} (score {1} · 💰 {2} · 💖 {3})": {
+  "fr": "🛠 {0} mis à jour (score {1} · 💰 {2} · 💖 {3})"
+ },
+ "🔔 Test notification sent": {
+  "fr": "🔔 Notification de test envoyée"
+ },
+ "Google sign-in failed (code {0}{1})": {
+  "fr": "Échec de la connexion Google (code {0}{1})"
+ },
+ "Google sign-in failed: {0}: {1}": {
+  "fr": "Échec de la connexion Google : {0} : {1}"
+ },
+ "Enable Google sign-in in the Firebase console and add a fresh google-services.json.": {
+  "fr": "Active la connexion Google dans la console Firebase et ajoute un nouveau google-services.json."
+ },
+ "The server is not responding. Check your connection and try again.": {
+  "fr": "Le serveur ne répond pas. Vérifie ta connexion et réessaie."
+ },
+ "Online play opens once Firebase (google-services.json) is added and the app is rebuilt.\nEnjoy AI practice for now!": {
+  "fr": "Le jeu en ligne s’ouvre une fois Firebase (google-services.json) ajouté et l’app recompilée.\nEn attendant, entraîne-toi contre l’IA !"
+ },
+ "Win +{0} · Lose -{1}": {
+  "fr": "Victoire +{0} · Défaite -{1}"
+ },
+ "🐾 Hit bubbles get a cat paw print! (look only)": {
+  "fr": "🐾 Les bulles touchées reçoivent une empreinte de patte de chat ! (look seulement)"
+ },
+ "Online play opens in builds with the server config (GoogleService-Info.plist). Enjoy AI practice for now!": {
+  "fr": "Le jeu en ligne s’ouvre dans les versions avec la config serveur (GoogleService-Info.plist). En attendant, entraîne-toi contre l’IA !"
+ },
+ "Google sign-in failed: {0}": {
+  "fr": "Échec de la connexion Google : {0}"
+ },
+ " · win: floating clouds": {
+  "fr": " · victoire : nuages flottants"
+ },
+ " · win: paw prints": {
+  "fr": " · victoire : empreintes de pattes"
+ },
+ " · win: leaf whirl": {
+  "fr": " · victoire : tourbillon de feuilles"
+ },
+ "{0}s": {
+  "fr": "{0} s"
+ },
+ " → {0}": {
+  "fr": " → {0}"
+ },
+ "📅 Weekly ranking": {
+  "fr": "📅 Classement de la semaine"
+ },
+ "Reminder before the weekly ranking ends (Sunday evening)": {
+  "fr": "Rappel avant la fin du classement de la semaine (dimanche soir)"
+ },
+ "🌈 We have our own land! Hamster independence!": {
+  "fr": "🌈 On a notre propre terre ! Indépendance des hamsters !"
+ },
+ "Practice buddy": {
+  "fr": "Partenaire d’entraînement"
+ },
+ "👆 Tap where the finger points": {
+  "fr": "👆 Touche là où le doigt montre"
+ },
+ "🎓 Tutorial done! You also got a 💖 revive potion": {
+  "fr": "🎓 Tutoriel terminé ! Tu reçois aussi une 💖 potion de résurrection"
+ },
+ "#{0}": {
+  "fr": "#{0}"
+ },
+ "🏠 Default lobby song": {
+  "fr": "🏠 Musique du lobby par défaut"
+ },
+ "🐱 Basic cat": {
+  "fr": "🐱 Chat de base"
+ },
+ "🎵 Lobby music": {
+  "fr": "🎵 Musique du lobby"
+ },
+ "Play any character's song you own in the lobby. Tap to listen!": {
+  "fr": "Joue dans le lobby la musique de n’importe quel perso que tu possèdes. Touche pour écouter !"
+ },
+ "🔒 Shop": {
+  "fr": "🔒 Boutique"
+ },
+ "🐾 Change character": {
+  "fr": "🐾 Changer de perso"
+ },
+ "Tap one to switch": {
+  "fr": "Touche-en un pour changer"
+ },
+ "Basic hamster": {
+  "fr": "Hamster de base"
+ },
+ "×{0}": {
+  "fr": "×{0}"
+ },
+ "📖 See each character's details in the shop": {
+  "fr": "📖 Vois les détails de chaque perso dans la boutique"
+ },
+ "🎵 Playing in lobby · back to default": {
+  "fr": "🎵 Joue dans le lobby · revenir à celle par défaut"
+ },
+ "🎵 Use this song in the lobby": {
+  "fr": "🎵 Utiliser cette musique dans le lobby"
+ },
+ "📜 Story": {
+  "fr": "📜 Histoire"
+ },
+ "🎮 Tutorial": {
+  "fr": "🎮 Tutoriel"
+ },
+ "{0}d {1}h": {
+  "fr": "{0} j {1} h"
+ },
+ "{0}h {1}m": {
+  "fr": "{0} h {1} min"
+ },
+ "{0}m": {
+  "fr": "{0} min"
+ },
+ "🎮 Play the tutorial": {
+  "fr": "🎮 Jouer le tutoriel"
+ },
+ "👋 Say hi with 💬 first": {
+  "fr": "👋 Dis d’abord bonjour avec 💬"
+ },
+ "+{0} pts · ": {
+  "fr": "+{0} pts · "
+ },
+ "Land": {
+  "fr": "Terre"
+ },
+ "🌈 Land": {
+  "fr": "🌈 Terre"
+ },
+ "A small patch of land in the middle of the Cat Kingdom.\nIf you buy it… independence?!\n🎮 Score earned in games only (💰 shop points can't be used)": {
+  "fr": "Un petit bout de terre au milieu du Royaume des chats.\nSi tu l’achètes… l’indépendance ?!\n🎮 Seulement avec le score gagné en jeu (pas de 💰 points boutique)"
+ },
+ "🌾 💰 +{0} harvest every check-in · 🚩 rainbow flag on attacks · 🏳️ battle entrance": {
+  "fr": "🌾 Récolte 💰 +{0} à chaque présence · 🚩 drapeau arc-en-ciel en attaque · 🏳️ entrée en combat"
+ },
+ "🌈 Ours!": {
+  "fr": "🌈 À nous !"
+ },
+ "Watch the ending again": {
+  "fr": "Revoir la fin"
+ },
+ "Buy for {0} score": {
+  "fr": "Acheter pour {0} de score"
+ },
+ "{0} more to go": {
+  "fr": "Encore {0}"
+ },
+ "⏰ {0} used!\nYour rival's turn is {1}s": {
+  "fr": "⏰ {0} utilisé !\nLe tour de ton adversaire dure {1} s"
+ },
+ "⏰ Your rival used {0}!\nYour turn is {1}s": {
+  "fr": "⏰ Ton adversaire a utilisé {0} !\nTon tour dure {1} s"
+ },
+ "D{0}": {
+  "fr": "J{0}"
+ },
+ "💧 A splash of water when you split · water-drop fireworks when you win · no effect on winning": {
+  "fr": "💧 Éclaboussure d’eau en divisant · feu d’artifice de gouttes en gagnant · sans effet sur la victoire"
+ },
+ "❄️ Hit bubbles freeze over, then shatter! (look only)": {
+  "fr": "❄️ Les bulles touchées gèlent puis volent en éclats ! (look seulement)"
+ },
+ "✨ Hit bubbles get a shiny gold coat (look only)": {
+  "fr": "✨ Les bulles touchées se couvrent d’or brillant (look seulement)"
+ },
+ "💕 Hit bubbles blush and float hearts (look only)": {
+  "fr": "💕 Les bulles touchées rougissent et font flotter des cœurs (look seulement)"
+ },
+ "🐾 Hit bubbles get claw marks (look only)": {
+  "fr": "🐾 Les bulles touchées reçoivent des griffures (look seulement)"
+ },
+ "🧧 Hit bubbles get a red 福 stamp! (look only)": {
+  "fr": "🧧 Les bulles touchées reçoivent un tampon rouge 福 ! (look seulement)"
+ },
+ "💧 Hit bubbles get a splash of water (look only)": {
+  "fr": "💧 Les bulles touchées reçoivent une éclaboussure d’eau (look seulement)"
+ },
+ "☃️ Snow piles up on hit bubbles, then shakes off (look only)": {
+  "fr": "☃️ La neige s’entasse sur les bulles touchées puis tombe (look seulement)"
+ },
+ "💮 Hit bubbles get a red check-in stamp (look only)": {
+  "fr": "💮 Les bulles touchées reçoivent un tampon rouge de présence (look seulement)"
+ },
+ "🔥 Hit bubbles catch fire and smoke (look only)": {
+  "fr": "🔥 Les bulles touchées prennent feu et fument (look seulement)"
+ },
+ "🚩 A \"Win\" flag gets planted on hit bubbles (look only)": {
+  "fr": "🚩 Un drapeau « Victoire » est planté sur les bulles touchées (look seulement)"
+ },
+ "⚔️ Hit bubbles get a swift sword slash and sparks (look only)": {
+  "fr": "⚔️ Les bulles touchées reçoivent un coup d’épée rapide et des étincelles (look seulement)"
+ },
+ "🍃 Leaves flutter onto hit bubbles, then poof! (look only)": {
+  "fr": "🍃 Des feuilles voltigent sur les bulles touchées, puis pouf ! (look seulement)"
+ },
+ "🌈 Rainbow rings and stardust swirl on hit bubbles (look only)": {
+  "fr": "🌈 Anneaux arc-en-ciel et poussière d’étoiles tourbillonnent sur les bulles touchées (look seulement)"
+ },
+ " pts": {
+  "fr": " pts"
+ },
+ "🟢 Challenge online players to a 1:1 · Win +{0} · Lose -{1} ({2} scored games per person per day)": {
+  "fr": "🟢 Défie les joueurs en ligne en 1:1 · Victoire +{0} · Défaite -{1} ({2} parties notées par personne et par jour)"
+ },
+ "High above the clouds lies the great Cat Kingdom.\nLittle hamsters lived there too, alongside the cats.": {
+  "fr": "Bien au-dessus des nuages se trouve le grand Royaume des chats.\nDe petits hamsters y vivaient aussi, aux côtés des chats."
+ },
+ "One day, the hamsters cried out:\n\"We want a land of our own! Independence!\"": {
+  "fr": "Un jour, les hamsters s’écrièrent :\n« Nous voulons notre propre terre ! L’indépendance ! »"
+ },
+ "The Cat Kingdom was shocked!\nAnd so the 💥 bubble battle between cats and hamsters began.": {
+  "fr": "Le Royaume des chats fut sous le choc !\nAinsi commença la 💥 bataille de bulles entre chats et hamsters."
+ },
+ "Little hamster, beat the cats, collect points,\nand win back 🌈 our own land!": {
+  "fr": "Petit hamster, bats les chats, gagne des points\net reprends 🌈 notre terre !"
+ },
+ "Skip ▶▶": {
+  "fr": "Passer ▶▶"
+ },
+ "Next ▶": {
+  "fr": "Suivant ▶"
+ },
+ "🐹 Let's go!": {
+  "fr": "🐹 C’est parti !"
+ },
+ "Shocking news reached the Cat Palace.\n\"A little hamster collected… 100,000 points?!\"": {
+  "fr": "Une nouvelle choc parvint au Palais des chats.\n« Un petit hamster a réuni… 100 000 points ?! »"
+ },
+ "Right in the middle of the Cat Kingdom,\n{0} planted the 🚩 flag with a THUD!": {
+  "fr": "En plein milieu du Royaume des chats,\n{0} planta le 🚩 drapeau d’un grand coup !"
+ },
+ "Hamsters came out of hiding one by one.\nThe 🎆 Independence Festival lasted all night!": {
+  "fr": "Les hamsters sortirent de leurs cachettes un à un.\nLa 🎆 Fête de l’indépendance dura toute la nuit !"
+ },
+ "The Cat King tipped his crown.\n\"…Well played, little one. This land is yours.\"": {
+  "fr": "Le Roi des chats inclina sa couronne.\n« …Bien joué, petit. Cette terre est à toi. »"
+ },
+ "One by one, lights came on in the little houses…\nThis is now 🏡 '{0} Village'.": {
+  "fr": "Une à une, les lumières s’allumèrent dans les petites maisons…\nC’est désormais 🏡 « Village de {0} »."
+ },
+ "…but beyond the clouds, other Cat Kingdoms\nheard the news too. 👀": {
+  "fr": "…mais au-delà des nuages, d’autres Royaumes des chats\nont aussi entendu la nouvelle. 👀"
+ },
+ "Little Hamster": {
+  "fr": "Petit Hamster"
+ },
+ "🌈 Back to my village": {
+  "fr": "🌈 Retour à mon village"
+ },
+ "🏡 {0} Village": {
+  "fr": "🏡 Village de {0}"
+ },
+ "🗓 Freed on {0}": {
+  "fr": "🗓 Libéré le {0}"
+ },
+ "🏆 {0} wins": {
+  "fr": "🏆 {0} victoires"
+ },
+ "Free Hamster perks": {
+  "fr": "Avantages du Hamster libre"
+ },
+ "🌾 Land harvest: 💰 +{0} every check-in": {
+  "fr": "🌾 Récolte : 💰 +{0} à chaque présence"
+ },
+ "🚩 Rainbow flag on bubbles you hit": {
+  "fr": "🚩 Drapeau arc-en-ciel sur les bulles que tu touches"
+ },
+ "🏳️ Rainbow card & flag when a battle starts": {
+  "fr": "🏳️ Carte et drapeau arc-en-ciel au début du combat"
+ },
+ "🌈 'Free Hamster' title · flag on the ranking": {
+  "fr": "🌈 Titre « Hamster libre » · drapeau dans le classement"
+ },
+ "🌈 Free Hamster": {
+  "fr": "🌈 Hamster libre"
+ },
+ "🏰 Not free yet": {
+  "fr": "🏰 Pas encore libre"
+ },
+ "👆 Tap your bubble with 2 to pick it": {
+  "fr": "👆 Touche ta bulle à 2 pour la choisir"
+ },
+ "👆 Now tap a rival bubble! Your count gets added (1+2=3)": {
+  "fr": "👆 Touche maintenant une bulle adverse ! Ton nombre s’y ajoute (1+2=3)"
+ },
+ "😮 They attacked back! Your bubble grew to 1+3=4.\n👆 Pick your bubble with 4": {
+  "fr": "😮 Contre-attaque ! Ta bulle passe à 1+3=4.\n👆 Choisis ta bulle à 4"
+ },
+ "👆 Tap their bubble with 3! 3+4=7, 5 or more = 💥 POP!": {
+  "fr": "👆 Touche sa bulle à 3 ! 3+4=7, 5 ou plus = 💥 POP !"
+ },
+ "💥 Oops, they popped your bubble!\n👆 Pick your remaining bubble with 2": {
+  "fr": "💥 Oups, ta bulle a éclaté !\n👆 Choisis ta bulle restante à 2"
+ },
+ "✂️ You can split only when the bubble is even (2 or 4) and the other is empty. Up to {0} per game!\n👆 Tap the ✂️ Split button below": {
+  "fr": "✂️ Tu ne peux diviser que si la bulle est paire (2 ou 4) et l’autre vide. Jusqu’à {0} par partie !\n👆 Touche le bouton ✂️ Diviser en bas"
+ },
+ "😱 Popped again! A 💖 revive potion brings it back with 1.\nPotions are consumables bought in the shop, used up when you drink one (this one is for practice!)\n👆 Tap the 💖 button below": {
+  "fr": "😱 Encore éclatée ! Une 💖 potion de résurrection la ramène avec 1.\nLes potions sont des consommables de la boutique, utilisées une fois bues (celle-ci est pour l’entraînement !)\n👆 Touche le bouton 💖 en bas"
+ },
+ "😤 Popped again, but it's fine! They only have one bubble of 4.\n👆 Pick your bubble with 1": {
+  "fr": "😤 Encore éclatée, mais pas de souci ! Il n’a qu’une bulle à 4.\n👆 Choisis ta bulle à 1"
+ },
+ "👆 Tap their bubble with 4! 4+1=5 💥 POP! Pop them all to win!": {
+  "fr": "👆 Touche sa bulle à 4 ! 4+1=5 💥 POP ! Éclate-les toutes pour gagner !"
+ },
+ "👋 The battle begins! Say hi to your opponent first.\n👆 Tap 💬 at the top right and pick 👋 Hi!": {
+  "fr": "👋 Le combat commence ! Dis d’abord bonjour à ton adversaire.\n👆 Touche 💬 en haut à droite et choisis 👋 Salut !"
+ },
+ "🤔 Their turn now! They attack you too…": {
+  "fr": "🤔 À son tour ! Il t’attaque aussi…"
+ },
+ "🎓 Tutorial {0}/{1}": {
+  "fr": "🎓 Tutoriel {0}/{1}"
+ },
+ "Skip ›": {
+  "fr": "Passer ›"
+ },
+ "Victory! You know the basics!": {
+  "fr": "Victoire ! Tu connais les bases !"
+ },
+ "⚔️ Attacking adds to their bubble. They attack you the same way": {
+  "fr": "⚔️ Attaquer ajoute à sa bulle. Il t’attaque de la même façon"
+ },
+ "💥 5 or more = POP! Lose both bubbles and you lose": {
+  "fr": "💥 5 ou plus = POP ! Perds tes deux bulles et tu perds"
+ },
+ "✂️ Split: only when your bubble is even (2 or 4) and the other is empty, halve it. Up to {0} per game!": {
+  "fr": "✂️ Diviser : seulement si ta bulle est paire (2 ou 4) et l’autre vide, coupe-la en deux. Jusqu’à {0} par partie !"
+ },
+ "💖 Revive potion: a consumable you buy in the shop. Each use spends one and brings a popped bubble back with 1. Up to {0} per game (1 in random matches)": {
+  "fr": "💖 Potion de résurrection : un consommable de la boutique. Chaque utilisation en dépense une et ramène une bulle éclatée avec 1. Jusqu’à {0} par partie (1 en match aléatoire)"
+ },
+ "⏱ Online turns are {0}s. Run out of time and you lose!": {
+  "fr": "⏱ En ligne, un tour dure {0} s. Temps écoulé = défaite !"
+ },
+ "Ways to play": {
+  "fr": "Modes de jeu"
+ },
+ "🎲 Random Match: 1:1 with a stranger anywhere in the world! Win +{0}, lose -{1}": {
+  "fr": "🎲 Match aléatoire : 1:1 contre un inconnu du monde entier ! Victoire +{0}, défaite -{1}"
+ },
+ "👫 Battle a Friend: send a link, they tap it, and you're 1:1! (+{0} / -{1})": {
+  "fr": "👫 Combat entre amis : envoie un lien, ton ami le touche, et c’est parti en 1:1 ! (+{0} / -{1})"
+ },
+ "🤖 AI Battle: pick {0} and play anytime! Sign in to earn points too": {
+  "fr": "🤖 Combat contre l’IA : choisis {0} et joue quand tu veux ! Connecte-toi pour gagner des points aussi"
+ },
+ "💡 Warm up against the Easy AI, then try a Random Match when you're ready!": {
+  "fr": "💡 Échauffe-toi contre l’IA facile, puis tente un match aléatoire quand tu es prêt !"
+ },
+ "Rankings & ranks": {
+  "fr": "Classements et rangs"
+ },
+ "📈 Wins raise your score and your spot on the lobby 🏆 all-time leaderboard (updates every minute)": {
+  "fr": "📈 Gagner augmente ton score et ta place au 🏆 classement général du lobby (mis à jour chaque minute)"
+ },
+ "📅 The weekly ranking restarts at 0 every week! Monday 00:05 (KST) the TOP 100 get 💰 · #1 1000 · #2 700 · #3 500": {
+  "fr": "📅 Le classement de la semaine repart de 0 chaque semaine ! Lundi 00:05 (KST), le TOP 100 reçoit 💰 · #1 1000 · #2 700 · #3 500"
+ },
+ "🎖 Your rank goes up with your score. Higher ranks earn bonus points on every win!": {
+  "fr": "🎖 Ton rang monte avec ton score. Les rangs élevés gagnent des points bonus à chaque victoire !"
+ },
+ "Shop & characters": {
+  "fr": "Boutique et persos"
+ },
+ "💖 Revive potions · 🚀 x3 boosters · ✏️ rename tickets, bought with 💰 shop points or score": {
+  "fr": "💖 Potions de résurrection · 🚀 boosters x3 · ✏️ tickets de pseudo, avec 💰 points boutique ou score"
+ },
+ "⏰ Time Hamsters (consumable): shorten your opponent's turn in random matches (1 per game)": {
+  "fr": "⏰ Hamsters du temps (consommables) : raccourcissent le tour de l’adversaire en match aléatoire (1 par partie)"
+ },
+ "✨ Skins are yours forever! 💰 Lucky · 📜 Check-in · 🔥 Fire Hamsters give point bonuses, 🚩 Streak Hamster wears win-streak ribbons": {
+  "fr": "✨ Les skins sont à toi pour toujours ! 💰 Porte-bonheur · 📜 Présence · 🔥 Feu donnent des bonus de points, 🚩 Hamster série porte des rubans de séries"
+ },
+ "🦄 The Unicorn Hamster isn't for sale. Reach Diamond rank to get it free!": {
+  "fr": "🦄 Le Hamster licorne n’est pas à vendre. Atteins le rang Diamant pour l’avoir gratuitement !"
+ },
+ "👆 Tap your character in the lobby to switch to one you own": {
+  "fr": "👆 Touche ton perso dans le lobby pour passer à un autre que tu possèdes"
+ },
+ "‹ Back": {
+  "fr": "‹ Retour"
+ },
+ "Next ›": {
+  "fr": "Suivant ›"
+ },
+ "✅ Reward already claimed": {
+  "fr": "✅ Récompense déjà reçue"
+ },
+ "🎁 Reward: 💰 +{0} · 💖 +1": {
+  "fr": "🎁 Récompense : 💰 +{0} · 💖 +1"
+ },
+ "Claim & ": {
+  "fr": "Récupérer et "
+ },
+ "visit the shop": {
+  "fr": "aller à la boutique"
+ },
+ "back to lobby": {
+  "fr": "retour au lobby"
+ },
+ "🎓 Shop tour": {
+  "fr": "🎓 Visite de la boutique"
+ },
+ "1️⃣ Up top: 💖 revive potions · ✏️ rename tickets · 🚀 x3 boosters": {
+  "fr": "1️⃣ En haut : 💖 potions de résurrection · ✏️ tickets de pseudo · 🚀 boosters x3"
+ },
+ "2️⃣ Scroll down for characters! 🐹 Hamster is free, ✨ skins are yours forever": {
+  "fr": "2️⃣ Descends pour les persos ! 🐹 Le hamster est gratuit, ✨ les skins sont à toi pour toujours"
+ },
+ "3️⃣ Each card lists its power (💰 bonuses, ribbons…) and the mark it leaves on bubbles": {
+  "fr": "3️⃣ Chaque carte indique son pouvoir (bonus 💰, rubans…) et la marque qu’il laisse sur les bulles"
+ },
+ "4️⃣ ⏰ Time Hamsters shorten your opponent's turn in random matches": {
+  "fr": "4️⃣ ⏰ Les hamsters du temps raccourcissent le tour de l’adversaire en match aléatoire"
+ },
+ "5️⃣ Tap your character in the lobby to switch to one you own": {
+  "fr": "5️⃣ Touche ton perso dans le lobby pour passer à un autre que tu possèdes"
+ },
+ "🎓 1-minute tutorial": {
+  "fr": "🎓 Tutoriel d’1 minute"
+ },
+ "New to bubble battles? Learn by playing along!\nFinish it for 💰 +{0} and a 💖 revive potion!": {
+  "fr": "Nouveau dans les combats de bulles ? Apprends en jouant !\nTermine-le pour 💰 +{0} et une 💖 potion de résurrection !"
+ },
+ "Start!": {
+  "fr": "C’est parti !"
+ },
+ "⏱ Online turns are 20s. Run out of time and you lose!": {
+  "fr": "⏱ En ligne, un tour dure 20 s. Temps écoulé = défaite !"
+ },
+ "{0} declined your battle request": {
+  "fr": "{0} a refusé ta demande de combat"
+ },
+ "{0} didn't answer": {
+  "fr": "{0} n’a pas répondu"
+ },
+ "🎉 You and {0} are now friends!": {
+  "fr": "🎉 Toi et {0}, vous êtes amis !"
+ },
+ "📨 Friend request sent to {0}": {
+  "fr": "📨 Demande d’ami envoyée à {0}"
+ },
+ "🎁 Gave {0} {1} pts!": {
+  "fr": "🎁 Tu as offert {1} pts à {0} !"
+ },
+ "🎁 You got {0} pts from friends!": {
+  "fr": "🎁 Tes amis t’ont offert {0} pts !"
+ },
+ "You already gifted all your friends today": {
+  "fr": "Tu as déjà fait un cadeau à tous tes amis aujourd’hui"
+ },
+ "🎁 Gave {0} pts to {1} friends!": {
+  "fr": "🎁 {0} pts offerts à {1} amis !"
+ },
+ "🎁 This account already got its starter pack": {
+  "fr": "🎁 Ce compte a déjà reçu son pack de départ"
+ },
+ "🎉 All of today's missions done! Bonus +{0} pts": {
+  "fr": "🎉 Toutes les missions du jour sont faites ! Bonus +{0} pts"
+ },
+ "Battle request sent to {0}": {
+  "fr": "Demande de combat envoyée à {0}"
+ },
+ "Waiting for them to accept": {
+  "fr": "En attente de son accord"
+ },
+ "s": {
+  "fr": " s"
+ },
+ "Gift {0} pts to 3 friends": {
+  "fr": "Offre {0} pts à 3 amis"
+ },
+ "🎉 All done! You got the +{0} pts bonus": {
+  "fr": "🎉 Tout est fait ! Tu as reçu le bonus de +{0} pts"
+ },
+ "🎁 Claim all 3 for a +{0} pts bonus": {
+  "fr": "🎁 Récupère les 3 pour un bonus de +{0} pts"
+ },
+ "Online": {
+  "fr": "En ligne"
+ },
+ "Offline": {
+  "fr": "Hors ligne"
+ },
+ "⚔️ Battle": {
+  "fr": "⚔️ Combat"
+ },
+ "⚔️ Recent battles": {
+  "fr": "⚔️ Combats récents"
+ },
+ "Friends": {
+  "fr": "Amis"
+ },
+ "No battles yet. Try a random match or a friend battle!": {
+  "fr": "Aucun combat pour l’instant. Essaie un match aléatoire ou un combat entre amis !"
+ },
+ "🏆 Won": {
+  "fr": "🏆 Gagné"
+ },
+ "💔 Lost": {
+  "fr": "💔 Perdu"
+ },
+ "Sent": {
+  "fr": "Envoyé"
+ },
+ "+Friend": {
+  "fr": "+Ami"
+ },
+ "Remove friend?": {
+  "fr": "Retirer cet ami ?"
+ },
+ "{0} will be removed from your friends": {
+  "fr": "{0} sera retiré de tes amis"
+ },
+ "Remove": {
+  "fr": "Retirer"
+ },
+ "🎁 {0} friend gifts · +{1} pts": {
+  "fr": "🎁 {0} cadeaux d’amis · +{1} pts"
+ },
+ "🎁 Show a popup for friend gifts": {
+  "fr": "🎁 Afficher une fenêtre pour les cadeaux d’amis"
+ },
+ "Find by nickname": {
+  "fr": "Chercher par pseudo"
+ },
+ "No one with that nickname (type it exactly)": {
+  "fr": "Personne avec ce pseudo (écris-le exactement)"
+ },
+ "Friend": {
+  "fr": "Ami"
+ },
+ "📨 Friend requests": {
+  "fr": "📨 Demandes d’ami"
+ },
+ "Accept": {
+  "fr": "Accepter"
+ },
+ "Decline": {
+  "fr": "Refuser"
+ },
+ "My friends": {
+  "fr": "Mes amis"
+ },
+ "🎁 Once a day, give each friend +{0} pts (goes to them)": {
+  "fr": "🎁 Une fois par jour, offre +{0} pts à chaque ami (ça va chez lui)"
+ },
+ "Gift all ({0})": {
+  "fr": "Tout offrir ({0})"
+ },
+ "No friends yet. Tap +Friend on a recent opponent or search by nickname": {
+  "fr": "Pas encore d’amis. Touche +Ami sur un adversaire récent ou cherche par pseudo"
+ },
+ "💝 gave you +{0}": {
+  "fr": "💝 t’a offert +{0}"
+ },
+ "Remove friend": {
+  "fr": "Retirer l’ami"
+ },
+ "Up to {0} friends · You can only challenge 🟢 online friends (app open)": {
+  "fr": "Jusqu’à {0} amis · Tu ne peux défier que les amis 🟢 en ligne (app ouverte)"
+ },
+ "{0} and {1} more": {
+  "fr": "{0} et {1} autres"
+ },
+ "🎁 Friends sent you points!": {
+  "fr": "🎁 Tes amis t’ont envoyé des points !"
+ },
+ "{0} sent you +{1} pts.\nGo grab them!": {
+  "fr": "{0} t’a envoyé +{1} pts.\nVa les récupérer !"
+ },
+ "Don't show this popup (turn it back on in Friends)": {
+  "fr": "Ne plus afficher cette fenêtre (réactivable dans Amis)"
+ },
+ "Later": {
+  "fr": "Plus tard"
+ },
+ "⚔️ Battle request!": {
+  "fr": "⚔️ Demande de combat !"
+ },
+ "{0} wants a 1:1 battle": {
+  "fr": "{0} veut un combat 1:1"
+ },
+ "Friends sent you points!": {
+  "fr": "Tes amis t’ont envoyé des points !"
+ }
+}

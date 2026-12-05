@@ -376,8 +376,8 @@ struct RootView: View {
                         if !st.expired { await online.cancelFriendRoom(c) }
                         code = nil
                         online.show(st.declined
-                                    ? tr("\(p.name)님이 대전을 거절했어요", "\(p.name) declined your battle request", zh: "\(p.name) 拒绝了对战请求", hi: "\(p.name) ने आपका मुकाबला अनुरोध ठुकरा दिया", es: "\(p.name) rechazó tu desafío", ar: "رفض \(p.name) طلب المباراة", ja: "\(p.name)さんが対戦を断りました", th: "\(p.name) ปฏิเสธคำท้าของคุณ", vi: "\(p.name) đã từ chối lời thách đấu", id: "\(p.name) menolak tantanganmu")
-                                    : tr("\(p.name)님이 응답하지 않았어요", "\(p.name) didn't answer", zh: "\(p.name) 没有回应", hi: "\(p.name) ने जवाब नहीं दिया", es: "\(p.name) no respondió", ar: "لم يردّ \(p.name)", ja: "\(p.name)さんから返事がありませんでした", th: "\(p.name) ไม่ตอบ", vi: "\(p.name) không trả lời", id: "\(p.name) tidak menjawab"))
+                                    ? tr("\(p.name)님이 대전을 거절했어요", "\(p.name) declined your battle request", zh: "\(p.name) 拒绝了对战请求", hi: "\(p.name) ने आपका मुकाबला अनुरोध ठुकरा दिया", es: "\(p.name) rechazó tu desafío", fr: "\(p.name) a refusé ta demande de combat", ar: "رفض \(p.name) طلب المباراة", de: "\(p.name) hat deine Duellanfrage abgelehnt", pt: "\(p.name) recusou seu pedido de batalha", ru: "\(p.name) отклонил ваш вызов", ja: "\(p.name)さんが対戦を断りました", th: "\(p.name) ปฏิเสธคำท้าของคุณ", vi: "\(p.name) đã từ chối lời thách đấu", id: "\(p.name) menolak tantanganmu")
+                                    : tr("\(p.name)님이 응답하지 않았어요", "\(p.name) didn't answer", zh: "\(p.name) 没有回应", hi: "\(p.name) ने जवाब नहीं दिया", es: "\(p.name) no respondió", fr: "\(p.name) n’a pas répondu", ar: "لم يردّ \(p.name)", de: "\(p.name) hat nicht geantwortet", pt: "\(p.name) não respondeu", ru: "\(p.name) не ответил", ja: "\(p.name)さんから返事がありませんでした", th: "\(p.name) ไม่ตอบ", vi: "\(p.name) không trả lời", id: "\(p.name) tidak menjawab"))
                         screen = .lobby
                         return
                     }

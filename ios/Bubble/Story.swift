@@ -56,22 +56,22 @@ private func prologueText(_ page: Int) -> String {
         return tr("구름 위 거대한 고양이 왕국.\n작은 햄스터들도 그곳에서\n고양이들과 함께 살았어요.",
                   "High above the clouds lies the great Cat Kingdom.\nLittle hamsters lived there too, alongside the cats.",
                   zh: "云朵之上，有一个巨大的猫咪王国。\n小仓鼠们也和猫咪们一起住在那里。",
-                  hi: "बादलों के ऊपर एक बड़ा बिल्ली राज्य है।\nवहाँ बिल्लियों के साथ छोटे हैम्स्टर भी रहते थे।", ar: "فوق السحاب تقع مملكة القطط العظيمة.\nوكان يعيش فيها هامسترات صغيرة إلى جانب القطط.", ja: "雲の上の大きなネコ王国。\n小さなハムスターたちも、ネコといっしょに暮らしていました。", th: "เหนือเมฆสูงลิบมีอาณาจักรแมวอันยิ่งใหญ่\nแฮมสเตอร์ตัวน้อยก็อาศัยอยู่ที่นั่นกับแมวด้วย", vi: "Trên những tầng mây cao là Vương quốc Mèo rộng lớn.\nNhững chú hamster nhỏ cũng sống ở đó cùng loài mèo.", id: "Jauh di atas awan ada Kerajaan Kucing yang megah.\nHamster-hamster kecil juga tinggal di sana bersama para kucing.")
+                  hi: "बादलों के ऊपर एक बड़ा बिल्ली राज्य है।\nवहाँ बिल्लियों के साथ छोटे हैम्स्टर भी रहते थे।", es: "Muy por encima de las nubes está el gran Reino Gatuno.\nAllí también vivían pequeños hámsteres, junto a los gatos.", fr: "Bien au-dessus des nuages se trouve le grand Royaume des chats.\nDe petits hamsters y vivaient aussi, aux côtés des chats.", ar: "فوق السحاب تقع مملكة القطط العظيمة.\nوكان يعيش فيها هامسترات صغيرة إلى جانب القطط.", de: "Hoch über den Wolken liegt das große Katzenreich.\nDort lebten auch kleine Hamster, Seite an Seite mit den Katzen.", pt: "Muito acima das nuvens fica o grande Reino dos Gatos.\nAli também viviam pequenos hamsters, ao lado dos gatos.", ru: "Высоко над облаками лежит великое Кошачье королевство.\nТам рядом с кошками жили и маленькие хомяки.", ja: "雲の上の大きなネコ王国。\n小さなハムスターたちも、ネコといっしょに暮らしていました。", th: "เหนือเมฆสูงลิบมีอาณาจักรแมวอันยิ่งใหญ่\nแฮมสเตอร์ตัวน้อยก็อาศัยอยู่ที่นั่นกับแมวด้วย", vi: "Trên những tầng mây cao là Vương quốc Mèo rộng lớn.\nNhững chú hamster nhỏ cũng sống ở đó cùng loài mèo.", id: "Jauh di atas awan ada Kerajaan Kucing yang megah.\nHamster-hamster kecil juga tinggal di sana bersama para kucing.")
     case 1:
         return tr("어느 날, 햄스터들이 외쳤어요.\n\"우리도 우리 땅을 갖고 싶다! 독립이다!\"",
                   "One day, the hamsters cried out:\n\"We want a land of our own! Independence!\"",
                   zh: "有一天，仓鼠们大喊：\n“我们也想要自己的土地！我们要独立！”",
-                  hi: "एक दिन हैम्स्टर चिल्ला उठे:\n\"हमें अपनी ज़मीन चाहिए! आज़ादी!\"", ar: "وذات يوم صرخت الهامسترات:\n\"نريد أرضًا لنا! الاستقلال!\"", ja: "ある日、ハムスターたちがさけびました。\n「ぼくらも自分の土地がほしい！独立だ！」", th: "วันหนึ่ง เหล่าแฮมสเตอร์ตะโกนขึ้น:\n\"เราอยากมีดินแดนของตัวเอง! อิสรภาพ!\"", vi: "Một ngày nọ, bầy hamster hô vang:\n\"Chúng tôi muốn có vùng đất riêng! Độc lập!\"", id: "Suatu hari, para hamster berseru:\n\"Kami ingin lahan sendiri! Merdeka!\"")
+                  hi: "एक दिन हैम्स्टर चिल्ला उठे:\n\"हमें अपनी ज़मीन चाहिए! आज़ादी!\"", es: "Un día, los hámsteres gritaron:\n\"¡Queremos una tierra propia! ¡Independencia!\"", fr: "Un jour, les hamsters s’écrièrent :\n« Nous voulons notre propre terre ! L’indépendance ! »", ar: "وذات يوم صرخت الهامسترات:\n\"نريد أرضًا لنا! الاستقلال!\"", de: "Eines Tages riefen die Hamster:\n„Wir wollen ein eigenes Land! Unabhängigkeit!“", pt: "Um dia, os hamsters gritaram:\n\"Queremos uma terra nossa! Independência!\"", ru: "Однажды хомяки закричали:\n«Мы хотим свою землю! Независимость!»", ja: "ある日、ハムスターたちがさけびました。\n「ぼくらも自分の土地がほしい！独立だ！」", th: "วันหนึ่ง เหล่าแฮมสเตอร์ตะโกนขึ้น:\n\"เราอยากมีดินแดนของตัวเอง! อิสรภาพ!\"", vi: "Một ngày nọ, bầy hamster hô vang:\n\"Chúng tôi muốn có vùng đất riêng! Độc lập!\"", id: "Suatu hari, para hamster berseru:\n\"Kami ingin lahan sendiri! Merdeka!\"")
     case 2:
         return tr("깜짝 놀란 고양이 왕국!\n그렇게 고양이와 햄스터의\n💥 방울 대결이 시작됐어요.",
                   "The Cat Kingdom was shocked!\nAnd so the 💥 bubble battle between cats and hamsters began.",
                   zh: "猫咪王国大吃一惊！\n猫咪和仓鼠的 💥 泡泡对决就此开始。",
-                  hi: "बिल्ली राज्य हैरान रह गया!\nऔर बिल्लियों और हैम्स्टरों के बीच 💥 बबल बैटल शुरू हो गई।", ar: "صُدمت مملكة القطط!\nوهكذا بدأت 💥 معركة الفقاعات بين القطط والهامستر.", ja: "びっくりしたネコ王国！\nこうしてネコとハムスターの💥バブル対決がはじまりました。", th: "อาณาจักรแมวตกตะลึง!\nศึก 💥 ฟองสบู่ระหว่างแมวกับแฮมสเตอร์จึงเริ่มขึ้น", vi: "Vương quốc Mèo bàng hoàng!\nVà thế là trận 💥 chiến bong bóng giữa mèo và hamster bắt đầu.", id: "Kerajaan Kucing terkejut!\nMaka dimulailah 💥 duel gelembung antara kucing dan hamster.")
+                  hi: "बिल्ली राज्य हैरान रह गया!\nऔर बिल्लियों और हैम्स्टरों के बीच 💥 बबल बैटल शुरू हो गई।", es: "¡El Reino Gatuno quedó en shock!\nY así empezó la 💥 batalla de burbujas entre gatos y hámsteres.", fr: "Le Royaume des chats fut sous le choc !\nAinsi commença la 💥 bataille de bulles entre chats et hamsters.", ar: "صُدمت مملكة القطط!\nوهكذا بدأت 💥 معركة الفقاعات بين القطط والهامستر.", de: "Das Katzenreich war geschockt!\nUnd so begann der 💥 Blasenkampf zwischen Katzen und Hamstern.", pt: "O Reino dos Gatos ficou chocado!\nE assim começou a 💥 batalha de bolhas entre gatos e hamsters.", ru: "Кошачье королевство было потрясено!\nТак началась 💥 пузырьковая битва кошек и хомяков.", ja: "びっくりしたネコ王国！\nこうしてネコとハムスターの💥バブル対決がはじまりました。", th: "อาณาจักรแมวตกตะลึง!\nศึก 💥 ฟองสบู่ระหว่างแมวกับแฮมสเตอร์จึงเริ่มขึ้น", vi: "Vương quốc Mèo bàng hoàng!\nVà thế là trận 💥 chiến bong bóng giữa mèo và hamster bắt đầu.", id: "Kerajaan Kucing terkejut!\nMaka dimulailah 💥 duel gelembung antara kucing dan hamster.")
     default:
         return tr("꼬마 햄스터야, 고양이들을 이기고\n점수를 모아 🌈 우리 땅을 되찾자!",
                   "Little hamster, beat the cats, collect points,\nand win back 🌈 our own land!",
                   zh: "小仓鼠，打败猫咪、收集分数，\n夺回 🌈 我们的土地吧！",
-                  hi: "छोटे हैम्स्टर, बिल्लियों को हराओ, अंक जमा करो,\nऔर 🌈 अपनी ज़मीन वापस जीतो!", ar: "أيها الهامستر الصغير، اهزم القطط واجمع النقاط،\nواستعد 🌈 أرضنا!", ja: "ちびハムスター、ネコたちに勝ってスコアを集めて、\n🌈 ぼくらの土地を取りもどそう！", th: "แฮมสเตอร์น้อยเอ๋ย เอาชนะแมว สะสมแต้ม\nแล้วชิง 🌈 ดินแดนของเรากลับมา!", vi: "Hamster nhỏ ơi, hãy đánh bại mèo, gom điểm\nvà giành lại 🌈 vùng đất của chúng ta!", id: "Hamster kecil, kalahkan kucing, kumpulkan poin,\ndan rebut kembali 🌈 lahan kita!")
+                  hi: "छोटे हैम्स्टर, बिल्लियों को हराओ, अंक जमा करो,\nऔर 🌈 अपनी ज़मीन वापस जीतो!", es: "Pequeño hámster, vence a los gatos, junta puntos\n¡y recupera 🌈 nuestra tierra!", fr: "Petit hamster, bats les chats, gagne des points\net reprends 🌈 notre terre !", ar: "أيها الهامستر الصغير، اهزم القطط واجمع النقاط،\nواستعد 🌈 أرضنا!", de: "Kleiner Hamster, besiege die Katzen, sammle Punkte\nund hol dir 🌈 unser Land zurück!", pt: "Pequeno hamster, vença os gatos, junte pontos\ne reconquiste 🌈 nossa terra!", ru: "Маленький хомяк, побеждай кошек, копи очки\nи верни 🌈 нашу землю!", ja: "ちびハムスター、ネコたちに勝ってスコアを集めて、\n🌈 ぼくらの土地を取りもどそう！", th: "แฮมสเตอร์น้อยเอ๋ย เอาชนะแมว สะสมแต้ม\nแล้วชิง 🌈 ดินแดนของเรากลับมา!", vi: "Hamster nhỏ ơi, hãy đánh bại mèo, gom điểm\nvà giành lại 🌈 vùng đất của chúng ta!", id: "Hamster kecil, kalahkan kucing, kumpulkan poin,\ndan rebut kembali 🌈 lahan kita!")
     }
 }
 
@@ -144,7 +144,7 @@ struct PrologueView: View {
                         }
                     }
                     Spacer()
-                    Button(tr("건너뛰기 ▶▶", "Skip ▶▶", zh: "跳过 ▶▶", hi: "छोड़ें ▶▶", ar: "تخطَّ ▶▶", ja: "スキップ ▶▶", th: "ข้าม ▶▶", vi: "Bỏ qua ▶▶", id: "Lewati ▶▶"), action: onDone)
+                    Button(tr("건너뛰기 ▶▶", "Skip ▶▶", zh: "跳过 ▶▶", hi: "छोड़ें ▶▶", es: "Saltar ▶▶", fr: "Passer ▶▶", ar: "تخطَّ ▶▶", de: "Überspringen ▶▶", pt: "Pular ▶▶", ru: "Пропустить ▶▶", ja: "スキップ ▶▶", th: "ข้าม ▶▶", vi: "Bỏ qua ▶▶", id: "Lewati ▶▶"), action: onDone)
                         .foregroundColor(.white).font(.system(size: 15, weight: .bold))
                 }
                 Spacer(minLength: 0)
@@ -165,8 +165,8 @@ struct PrologueView: View {
                     .transition(.opacity)
                 Spacer(minLength: 0)
                 Button(action: next) {
-                    Text(page < prologuePages - 1 ? tr("다음 ▶", "Next ▶", zh: "下一页 ▶", hi: "आगे ▶", ar: "التالي ▶", ja: "つぎ ▶", th: "ถัดไป ▶", vi: "Tiếp ▶", id: "Lanjut ▶")
-                                                 : tr("🐹 독립하러 가자!", "🐹 Let's go!", zh: "🐹 出发吧！", hi: "🐹 चलो चलें!", ar: "🐹 هيا بنا!", ja: "🐹 独立しにいこう！", th: "🐹 ไปกันเลย!", vi: "🐹 Đi thôi!", id: "🐹 Ayo!"))
+                    Text(page < prologuePages - 1 ? tr("다음 ▶", "Next ▶", zh: "下一页 ▶", hi: "आगे ▶", es: "Siguiente ▶", fr: "Suivant ▶", ar: "التالي ▶", de: "Weiter ▶", pt: "Próximo ▶", ru: "Далее ▶", ja: "つぎ ▶", th: "ถัดไป ▶", vi: "Tiếp ▶", id: "Lanjut ▶")
+                                                 : tr("🐹 독립하러 가자!", "🐹 Let's go!", zh: "🐹 出发吧！", hi: "🐹 चलो चलें!", es: "🐹 ¡Vamos!", fr: "🐹 C’est parti !", ar: "🐹 هيا بنا!", de: "🐹 Los geht’s!", pt: "🐹 Vamos lá!", ru: "🐹 Вперёд!", ja: "🐹 独立しにいこう！", th: "🐹 ไปกันเลย!", vi: "🐹 Đi thôi!", id: "🐹 Ayo!"))
                         .font(.system(size: 18, weight: .black))
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity, minHeight: 54)
@@ -306,32 +306,32 @@ private func endingText(_ page: Int, _ n: String) -> String {
         return tr("고양이 왕궁에 놀라운 소식이 날아들었어요.\n\"꼬마 햄스터가… 10만 점을 모았다고?!\"",
                   "Shocking news reached the Cat Palace.\n\"A little hamster collected… 100,000 points?!\"",
                   zh: "惊人的消息传到了猫咪王宫。\n“一只小仓鼠……攒到了 10 万分？！”",
-                  hi: "बिल्ली महल में चौंकाने वाली ख़बर पहुँची।\n\"एक छोटे हैम्स्टर ने… 1,00,000 अंक जमा कर लिए?!\"", ar: "وصل خبر صادم إلى قصر القطط.\n\"هامستر صغير جمع… 100,000 نقطة؟!\"", ja: "ネコ王宮におどろきの知らせが届きました。\n「ちびハムスターが…10万点を集めただと！？」", th: "ข่าวช็อกถึงวังแมว\n\"แฮมสเตอร์ตัวน้อยสะสมได้… 100,000 แต้ม?!\"", vi: "Tin sốc truyền đến Cung điện Mèo.\n\"Một chú hamster nhỏ đã gom được… 100.000 điểm?!\"", id: "Kabar mengejutkan sampai ke Istana Kucing.\n\"Seekor hamster kecil mengumpulkan… 100.000 poin?!\"")
+                  hi: "बिल्ली महल में चौंकाने वाली ख़बर पहुँची।\n\"एक छोटे हैम्स्टर ने… 1,00,000 अंक जमा कर लिए?!\"", es: "Una noticia impactante llegó al Palacio Gatuno.\n\"¿Un pequeño hámster juntó… 100.000 puntos?!\"", fr: "Une nouvelle choc parvint au Palais des chats.\n« Un petit hamster a réuni… 100 000 points ?! »", ar: "وصل خبر صادم إلى قصر القطط.\n\"هامستر صغير جمع… 100,000 نقطة؟!\"", de: "Eine Schocknachricht erreichte den Katzenpalast.\n„Ein kleiner Hamster hat … 100.000 Punkte gesammelt?!“", pt: "Uma notícia chocante chegou ao Palácio dos Gatos.\n\"Um pequeno hamster juntou… 100.000 pontos?!\"", ru: "В Кошачий дворец пришла шокирующая весть.\n«Маленький хомяк набрал… 100 000 очков?!»", ja: "ネコ王宮におどろきの知らせが届きました。\n「ちびハムスターが…10万点を集めただと！？」", th: "ข่าวช็อกถึงวังแมว\n\"แฮมสเตอร์ตัวน้อยสะสมได้… 100,000 แต้ม?!\"", vi: "Tin sốc truyền đến Cung điện Mèo.\n\"Một chú hamster nhỏ đã gom được… 100.000 điểm?!\"", id: "Kabar mengejutkan sampai ke Istana Kucing.\n\"Seekor hamster kecil mengumpulkan… 100.000 poin?!\"")
     case 1:
         return tr("고양이 왕국 한가운데,\n🚩 깃발을 쿵! 꽂은 건 바로 \(n)!",
                   "Right in the middle of the Cat Kingdom,\n\(n) planted the 🚩 flag with a THUD!",
                   zh: "在猫咪王国的正中央，\n“咚！”插下 🚩 旗帜的正是 \(n)！",
-                  hi: "बिल्ली राज्य के ठीक बीच में\n\(n) ने धम्म से 🚩 झंडा गाड़ दिया!", ar: "في قلب مملكة القطط تمامًا،\nغرس \(n) 🚩 العلم بقوة!", ja: "ネコ王国のまんなかに\n🚩 旗をドン！と立てたのは \(n)！", th: "กลางอาณาจักรแมว\n\(n) ปัก 🚩 ธงลงไป ปึก!", vi: "Ngay giữa Vương quốc Mèo,\n\(n) cắm 🚩 lá cờ xuống, PHẬP!", id: "Tepat di tengah Kerajaan Kucing,\n\(n) menancapkan 🚩 bendera, JLEB!")
+                  hi: "बिल्ली राज्य के ठीक बीच में\n\(n) ने धम्म से 🚩 झंडा गाड़ दिया!", es: "Justo en medio del Reino Gatuno,\n¡\(n) clavó la 🚩 bandera de un golpe!", fr: "En plein milieu du Royaume des chats,\n\(n) planta le 🚩 drapeau d’un grand coup !", ar: "في قلب مملكة القطط تمامًا،\nغرس \(n) 🚩 العلم بقوة!", de: "Mitten im Katzenreich\nrammte \(n) mit einem RUMS die 🚩 Flagge in den Boden!", pt: "Bem no meio do Reino dos Gatos,\n\(n) fincou a 🚩 bandeira com tudo!", ru: "В самом центре Кошачьего королевства\n\(n) с размаху водрузил 🚩 флаг!", ja: "ネコ王国のまんなかに\n🚩 旗をドン！と立てたのは \(n)！", th: "กลางอาณาจักรแมว\n\(n) ปัก 🚩 ธงลงไป ปึก!", vi: "Ngay giữa Vương quốc Mèo,\n\(n) cắm 🚩 lá cờ xuống, PHẬP!", id: "Tepat di tengah Kerajaan Kucing,\n\(n) menancapkan 🚩 bendera, JLEB!")
     case 2:
         return tr("숨어 있던 햄스터들이 하나둘 모여들었어요.\n밤새도록 🎆 독립 축제가 열렸답니다!",
                   "Hamsters came out of hiding one by one.\nThe 🎆 Independence Festival lasted all night!",
                   zh: "躲起来的仓鼠们一只只聚了过来。\n🎆 独立庆典热闹了一整夜！",
-                  hi: "हैम्स्टर एक-एक करके छिपने की जगहों से निकले।\n🎆 आज़ादी का उत्सव पूरी रात चला!", ar: "خرجت الهامسترات من مخابئها واحدًا تلو الآخر.\nواستمر 🎆 مهرجان الاستقلال طوال الليل!", ja: "かくれていたハムスターたちが集まってきて、\n🎆 独立のお祭りは夜どおし続きました！", th: "แฮมสเตอร์ออกมาจากที่ซ่อนทีละตัว\n🎆 เทศกาลอิสรภาพจัดกันทั้งคืน!", vi: "Từng chú hamster rời chỗ trốn bước ra.\n🎆 Lễ hội Độc lập kéo dài suốt đêm!", id: "Satu per satu hamster keluar dari persembunyian.\n🎆 Pesta Kemerdekaan berlangsung semalaman!")
+                  hi: "हैम्स्टर एक-एक करके छिपने की जगहों से निकले।\n🎆 आज़ादी का उत्सव पूरी रात चला!", es: "Los hámsteres salieron de sus escondites uno a uno.\n¡El 🎆 Festival de la Independencia duró toda la noche!", fr: "Les hamsters sortirent de leurs cachettes un à un.\nLa 🎆 Fête de l’indépendance dura toute la nuit !", ar: "خرجت الهامسترات من مخابئها واحدًا تلو الآخر.\nواستمر 🎆 مهرجان الاستقلال طوال الليل!", de: "Die Hamster kamen einer nach dem anderen aus ihren Verstecken.\nDas 🎆 Unabhängigkeitsfest dauerte die ganze Nacht!", pt: "Os hamsters saíram dos esconderijos um a um.\nA 🎆 Festa da Independência durou a noite toda!", ru: "Хомяки один за другим выбрались из укрытий.\n🎆 Праздник независимости длился всю ночь!", ja: "かくれていたハムスターたちが集まってきて、\n🎆 独立のお祭りは夜どおし続きました！", th: "แฮมสเตอร์ออกมาจากที่ซ่อนทีละตัว\n🎆 เทศกาลอิสรภาพจัดกันทั้งคืน!", vi: "Từng chú hamster rời chỗ trốn bước ra.\n🎆 Lễ hội Độc lập kéo dài suốt đêm!", id: "Satu per satu hamster keluar dari persembunyian.\n🎆 Pesta Kemerdekaan berlangsung semalaman!")
     case 3:
         return tr("고양이 왕이 왕관을 살짝 들어 인사했어요.\n\"…인정한다, 꼬마. 이제 너희 땅이다.\"",
                   "The Cat King tipped his crown.\n\"…Well played, little one. This land is yours.\"",
                   zh: "猫咪国王轻轻抬起王冠致意。\n“……我认了，小家伙。这是你们的土地了。”",
-                  hi: "बिल्ली राजा ने अपना मुकुट झुकाया।\n\"…शाबाश, नन्हे। यह ज़मीन तुम्हारी है।\"", ar: "أمال ملك القطط تاجه.\n\"…أحسنت أيها الصغير. هذه الأرض لك.\"", ja: "ネコの王さまが王冠をちょっと上げてあいさつ。\n「…みとめよう、ちびすけ。ここはおまえたちの土地だ」", th: "ราชาแมวถอดมงกุฎคำนับ\n\"…เก่งมาก เจ้าตัวน้อย ดินแดนนี้เป็นของเจ้า\"", vi: "Vua Mèo ngả mũ miện.\n\"…Giỏi lắm, nhóc. Vùng đất này là của ngươi.\"", id: "Raja Kucing mengangkat mahkotanya.\n\"…Hebat, si kecil. Lahan ini milikmu.\"")
+                  hi: "बिल्ली राजा ने अपना मुकुट झुकाया।\n\"…शाबाश, नन्हे। यह ज़मीन तुम्हारी है।\"", es: "El Rey Gato inclinó su corona.\n\"…Bien jugado, pequeño. Esta tierra es tuya.\"", fr: "Le Roi des chats inclina sa couronne.\n« …Bien joué, petit. Cette terre est à toi. »", ar: "أمال ملك القطط تاجه.\n\"…أحسنت أيها الصغير. هذه الأرض لك.\"", de: "Der Katzenkönig neigte seine Krone.\n„… Gut gespielt, Kleiner. Dieses Land gehört dir.“", pt: "O Rei Gato inclinou a coroa.\n\"…Muito bem, pequeno. Esta terra é sua.\"", ru: "Кошачий король склонил корону.\n«…Славно сыграно, малыш. Эта земля твоя».", ja: "ネコの王さまが王冠をちょっと上げてあいさつ。\n「…みとめよう、ちびすけ。ここはおまえたちの土地だ」", th: "ราชาแมวถอดมงกุฎคำนับ\n\"…เก่งมาก เจ้าตัวน้อย ดินแดนนี้เป็นของเจ้า\"", vi: "Vua Mèo ngả mũ miện.\n\"…Giỏi lắm, nhóc. Vùng đất này là của ngươi.\"", id: "Raja Kucing mengangkat mahkotanya.\n\"…Hebat, si kecil. Lahan ini milikmu.\"")
     case 4:
         return tr("작은 집들에 하나둘 불이 켜지고…\n이곳은 이제 🏡 '\(n) 마을'이에요.",
                   "One by one, lights came on in the little houses…\nThis is now 🏡 '\(n) Village'.",
                   zh: "小房子里一盏盏亮起了灯……\n这里现在是 🏡「\(n) 村」。",
-                  hi: "छोटे घरों में एक-एक करके बत्तियाँ जलीं…\nअब यह 🏡 '\(n) गाँव' है।", ar: "أُضيئت الأنوار في البيوت الصغيرة واحدًا تلو الآخر…\nهذه الآن 🏡 'قرية \(n)'.", ja: "小さな家にひとつ、またひとつと明かりがともり…\nここはもう 🏡「\(n) 村」です。", th: "ไฟในบ้านหลังน้อยค่อยๆ สว่างขึ้นทีละหลัง…\nที่นี่คือ 🏡 'หมู่บ้าน\(n)' แล้ว", vi: "Từng ngọn đèn sáng lên trong những ngôi nhà nhỏ…\nNơi đây giờ là 🏡 'Làng \(n)'.", id: "Satu per satu lampu menyala di rumah-rumah kecil…\nKini inilah 🏡 'Desa \(n)'.")
+                  hi: "छोटे घरों में एक-एक करके बत्तियाँ जलीं…\nअब यह 🏡 '\(n) गाँव' है।", es: "Una a una, se encendieron las luces de las casitas…\nAhora esto es 🏡 'Aldea \(n)'.", fr: "Une à une, les lumières s’allumèrent dans les petites maisons…\nC’est désormais 🏡 « Village de \(n) ».", ar: "أُضيئت الأنوار في البيوت الصغيرة واحدًا تلو الآخر…\nهذه الآن 🏡 'قرية \(n)'.", de: "Nach und nach gingen in den kleinen Häusern die Lichter an …\nDas ist jetzt 🏡 „\(n)-Dorf“.", pt: "Uma a uma, as luzes das casinhas se acenderam…\nAgora aqui é 🏡 'Vila \(n)'.", ru: "Один за другим в домиках зажглись огни…\nТеперь это 🏡 «Деревня \(n)».", ja: "小さな家にひとつ、またひとつと明かりがともり…\nここはもう 🏡「\(n) 村」です。", th: "ไฟในบ้านหลังน้อยค่อยๆ สว่างขึ้นทีละหลัง…\nที่นี่คือ 🏡 'หมู่บ้าน\(n)' แล้ว", vi: "Từng ngọn đèn sáng lên trong những ngôi nhà nhỏ…\nNơi đây giờ là 🏡 'Làng \(n)'.", id: "Satu per satu lampu menyala di rumah-rumah kecil…\nKini inilah 🏡 'Desa \(n)'.")
     case 6:
         return tr("…그런데 구름 너머 다른 고양이 왕국에도\n이 소식이 전해졌어요. 👀",
                   "…but beyond the clouds, other Cat Kingdoms\nheard the news too. 👀",
                   zh: "……然而，云的另一边，其他猫咪王国\n也听说了这个消息。👀",
-                  hi: "…पर बादलों के पार, दूसरे बिल्ली राज्यों ने\nभी यह ख़बर सुन ली। 👀", ar: "…لكن خلف السحاب، سمعت ممالك قطط أخرى\nالخبر أيضًا. 👀", ja: "…でも、雲の向こうのほかのネコ王国にも\nこの知らせが届いていました。👀", th: "…แต่ไกลออกไปหลังเมฆ อาณาจักรแมวอื่นๆ\nก็ได้ยินข่าวนี้เหมือนกัน 👀", vi: "…nhưng bên kia những đám mây, các Vương quốc Mèo khác\ncũng đã nghe tin. 👀", id: "…tapi di balik awan, Kerajaan Kucing lainnya\njuga mendengar kabar ini. 👀")
+                  hi: "…पर बादलों के पार, दूसरे बिल्ली राज्यों ने\nभी यह ख़बर सुन ली। 👀", es: "…pero más allá de las nubes, otros Reinos Gatunos\ntambién oyeron la noticia. 👀", fr: "…mais au-delà des nuages, d’autres Royaumes des chats\nont aussi entendu la nouvelle. 👀", ar: "…لكن خلف السحاب، سمعت ممالك قطط أخرى\nالخبر أيضًا. 👀", de: "… doch jenseits der Wolken haben auch andere Katzenreiche\ndavon gehört. 👀", pt: "…mas além das nuvens, outros Reinos dos Gatos\ntambém ouviram a notícia. 👀", ru: "…но за облаками другие Кошачьи королевства\nтоже услышали эту весть. 👀", ja: "…でも、雲の向こうのほかのネコ王国にも\nこの知らせが届いていました。👀", th: "…แต่ไกลออกไปหลังเมฆ อาณาจักรแมวอื่นๆ\nก็ได้ยินข่าวนี้เหมือนกัน 👀", vi: "…nhưng bên kia những đám mây, các Vương quốc Mèo khác\ncũng đã nghe tin. 👀", id: "…tapi di balik awan, Kerajaan Kucing lainnya\njuga mendengar kabar ini. 👀")
     default:
         return ""
     }
@@ -341,10 +341,10 @@ private func endingText(_ page: Int, _ n: String) -> String {
 func landPerks() -> [String] {
     let h = Shop.landHarvestCoins
     return [
-        tr("🌾 매일 출석하면 땅 수확 💰 +\(h)", "🌾 Land harvest: 💰 +\(h) every check-in", zh: "🌾 每天签到收获 💰 +\(h)", hi: "🌾 ज़मीन की फ़सल: हर हाज़िरी पर 💰 +\(h)", ar: "🌾 حصاد الأرض: 💰 +\(h) مع كل تسجيل حضور", ja: "🌾 毎日の出席で収穫 💰 +\(h)", th: "🌾 เก็บเกี่ยวดินแดน: 💰 +\(h) ทุกครั้งที่เช็กอิน", vi: "🌾 Thu hoạch vùng đất: 💰 +\(h) mỗi lần điểm danh", id: "🌾 Panen lahan: 💰 +\(h) tiap absen"),
-        tr("🚩 공격하면 상대 방울에 무지개 깃발", "🚩 Rainbow flag on bubbles you hit", zh: "🚩 攻击时在对方泡泡插上彩虹旗", hi: "🚩 जिन बबल पर हमला करें उन पर इंद्रधनुषी झंडा", ar: "🚩 علم قوس قزح على الفقاعات التي تصيبها", ja: "🚩 攻撃した泡に虹の旗", th: "🚩 ธงสายรุ้งบนฟองที่คุณโจมตี", vi: "🚩 Cờ cầu vồng trên bong bóng bạn đánh trúng", id: "🚩 Bendera pelangi di gelembung yang kamu serang"),
-        tr("🏳️ 대전 입장 때 무지개 카드와 깃발", "🏳️ Rainbow card & flag when a battle starts", zh: "🏳️ 对战入场时的彩虹卡片和旗帜", hi: "🏳️ मुकाबला शुरू होने पर इंद्रधनुषी कार्ड और झंडा", ar: "🏳️ بطاقة وعلم قوس قزح عند بدء المباراة", ja: "🏳️ 対戦入場で虹のカードと旗", th: "🏳️ การ์ดและธงสายรุ้งเมื่อเริ่มแข่ง", vi: "🏳️ Thẻ & cờ cầu vồng khi trận bắt đầu", id: "🏳️ Kartu & bendera pelangi saat laga dimulai"),
-        tr("🌈 칭호 '독립 햄스터' · 랭킹 깃발", "🌈 'Free Hamster' title · flag on the ranking", zh: "🌈 称号“独立仓鼠”· 排行榜旗帜", hi: "🌈 'आज़ाद हैम्स्टर' खिताब · रैंकिंग में झंडा", ar: "🌈 لقب 'الهامستر الحر' · علم في الترتيب", ja: "🌈 称号「独立ハムスター」· ランキングの旗", th: "🌈 ฉายา 'แฮมสเตอร์อิสระ' · ธงในกระดานอันดับ", vi: "🌈 Danh hiệu 'Hamster Độc lập' · cờ trên bảng xếp hạng", id: "🌈 Gelar 'Hamster Merdeka' · bendera di peringkat"),
+        tr("🌾 매일 출석하면 땅 수확 💰 +\(h)", "🌾 Land harvest: 💰 +\(h) every check-in", zh: "🌾 每天签到收获 💰 +\(h)", hi: "🌾 ज़मीन की फ़सल: हर हाज़िरी पर 💰 +\(h)", es: "🌾 Cosecha de la tierra: 💰 +\(h) en cada asistencia", fr: "🌾 Récolte : 💰 +\(h) à chaque présence", ar: "🌾 حصاد الأرض: 💰 +\(h) مع كل تسجيل حضور", de: "🌾 Landernte: 💰 +\(h) bei jedem Check-in", pt: "🌾 Colheita da terra: 💰 +\(h) a cada presença", ru: "🌾 Урожай с земли: 💰 +\(h) за каждую отметку", ja: "🌾 毎日の出席で収穫 💰 +\(h)", th: "🌾 เก็บเกี่ยวดินแดน: 💰 +\(h) ทุกครั้งที่เช็กอิน", vi: "🌾 Thu hoạch vùng đất: 💰 +\(h) mỗi lần điểm danh", id: "🌾 Panen lahan: 💰 +\(h) tiap absen"),
+        tr("🚩 공격하면 상대 방울에 무지개 깃발", "🚩 Rainbow flag on bubbles you hit", zh: "🚩 攻击时在对方泡泡插上彩虹旗", hi: "🚩 जिन बबल पर हमला करें उन पर इंद्रधनुषी झंडा", es: "🚩 Bandera arcoíris en las burbujas que golpeas", fr: "🚩 Drapeau arc-en-ciel sur les bulles que tu touches", ar: "🚩 علم قوس قزح على الفقاعات التي تصيبها", de: "🚩 Regenbogenflagge auf Blasen, die du triffst", pt: "🚩 Bandeira arco-íris nas bolhas que você atinge", ru: "🚩 Радужный флаг на пузырях, по которым вы бьёте", ja: "🚩 攻撃した泡に虹の旗", th: "🚩 ธงสายรุ้งบนฟองที่คุณโจมตี", vi: "🚩 Cờ cầu vồng trên bong bóng bạn đánh trúng", id: "🚩 Bendera pelangi di gelembung yang kamu serang"),
+        tr("🏳️ 대전 입장 때 무지개 카드와 깃발", "🏳️ Rainbow card & flag when a battle starts", zh: "🏳️ 对战入场时的彩虹卡片和旗帜", hi: "🏳️ मुकाबला शुरू होने पर इंद्रधनुषी कार्ड और झंडा", es: "🏳️ Tarjeta y bandera arcoíris al empezar la batalla", fr: "🏳️ Carte et drapeau arc-en-ciel au début du combat", ar: "🏳️ بطاقة وعلم قوس قزح عند بدء المباراة", de: "🏳️ Regenbogenkarte und -flagge zum Duellstart", pt: "🏳️ Cartão e bandeira arco-íris no início da batalha", ru: "🏳️ Радужная карточка и флаг в начале боя", ja: "🏳️ 対戦入場で虹のカードと旗", th: "🏳️ การ์ดและธงสายรุ้งเมื่อเริ่มแข่ง", vi: "🏳️ Thẻ & cờ cầu vồng khi trận bắt đầu", id: "🏳️ Kartu & bendera pelangi saat laga dimulai"),
+        tr("🌈 칭호 '독립 햄스터' · 랭킹 깃발", "🌈 'Free Hamster' title · flag on the ranking", zh: "🌈 称号“独立仓鼠”· 排行榜旗帜", hi: "🌈 'आज़ाद हैम्स्टर' खिताब · रैंकिंग में झंडा", es: "🌈 Título de 'Hámster Libre' · bandera en el ranking", fr: "🌈 Titre « Hamster libre » · drapeau dans le classement", ar: "🌈 لقب 'الهامستر الحر' · علم في الترتيب", de: "🌈 Titel „Freier Hamster“ · Flagge im Ranking", pt: "🌈 Título 'Hamster Livre' · bandeira no ranking", ru: "🌈 Титул «Свободный хомяк» · флаг в рейтинге", ja: "🌈 称号「独立ハムスター」· ランキングの旗", th: "🌈 ฉายา 'แฮมสเตอร์อิสระ' · ธงในกระดานอันดับ", vi: "🌈 Danh hiệu 'Hamster Độc lập' · cờ trên bảng xếp hạng", id: "🌈 Gelar 'Hamster Merdeka' · bendera di peringkat"),
     ]
 }
 
@@ -356,7 +356,7 @@ struct LandEnding: View {
     var onDismiss: () -> Void
     @State private var page = 0
 
-    private var n: String { name ?? tr("꼬마 햄스터", "Little Hamster", zh: "小仓鼠", hi: "नन्हा हैम्स्टर", ar: "الهامستر الصغير", ja: "ちびハムスター", th: "แฮมสเตอร์ตัวน้อย", vi: "Hamster Nhỏ", id: "Hamster Kecil") }
+    private var n: String { name ?? tr("꼬마 햄스터", "Little Hamster", zh: "小仓鼠", hi: "नन्हा हैम्स्टर", es: "Pequeño Hámster", fr: "Petit Hamster", ar: "الهامستر الصغير", de: "Kleiner Hamster", pt: "Pequeno Hamster", ru: "Маленький хомяк", ja: "ちびハムスター", th: "แฮมสเตอร์ตัวน้อย", vi: "Hamster Nhỏ", id: "Hamster Kecil") }
 
     private func next() {
         if page < endingPages - 1 { withAnimation(.easeInOut(duration: 0.5)) { page += 1 } } else { onDismiss() }
@@ -372,7 +372,7 @@ struct LandEnding: View {
                         }
                     }
                     Spacer()
-                    Button(tr("건너뛰기 ▶▶", "Skip ▶▶", zh: "跳过 ▶▶", hi: "छोड़ें ▶▶", ar: "تخطَّ ▶▶", ja: "スキップ ▶▶", th: "ข้าม ▶▶", vi: "Bỏ qua ▶▶", id: "Lewati ▶▶"), action: onDismiss)
+                    Button(tr("건너뛰기 ▶▶", "Skip ▶▶", zh: "跳过 ▶▶", hi: "छोड़ें ▶▶", es: "Saltar ▶▶", fr: "Passer ▶▶", ar: "تخطَّ ▶▶", de: "Überspringen ▶▶", pt: "Pular ▶▶", ru: "Пропустить ▶▶", ja: "スキップ ▶▶", th: "ข้าม ▶▶", vi: "Bỏ qua ▶▶", id: "Lewati ▶▶"), action: onDismiss)
                         .foregroundColor(.white).font(.system(size: 15, weight: .bold))
                 }
                 Spacer(minLength: 0)
@@ -391,8 +391,8 @@ struct LandEnding: View {
                 .transition(.opacity)
                 Spacer(minLength: 0)
                 Button(action: next) {
-                    Text(page < endingPages - 1 ? tr("다음 ▶", "Next ▶", zh: "下一页 ▶", hi: "आगे ▶", ar: "التالي ▶", ja: "つぎ ▶", th: "ถัดไป ▶", vi: "Tiếp ▶", id: "Lanjut ▶")
-                                                : tr("🌈 우리 마을로", "🌈 Back to my village", zh: "🌈 回到我们的村子", hi: "🌈 अपने गाँव लौटें", ar: "🌈 العودة إلى قريتي", ja: "🌈 ぼくらの村へ", th: "🌈 กลับหมู่บ้านของฉัน", vi: "🌈 Về làng của tôi", id: "🌈 Kembali ke desaku"))
+                    Text(page < endingPages - 1 ? tr("다음 ▶", "Next ▶", zh: "下一页 ▶", hi: "आगे ▶", es: "Siguiente ▶", fr: "Suivant ▶", ar: "التالي ▶", de: "Weiter ▶", pt: "Próximo ▶", ru: "Далее ▶", ja: "つぎ ▶", th: "ถัดไป ▶", vi: "Tiếp ▶", id: "Lanjut ▶")
+                                                : tr("🌈 우리 마을로", "🌈 Back to my village", zh: "🌈 回到我们的村子", hi: "🌈 अपने गाँव लौटें", es: "🌈 Volver a mi aldea", fr: "🌈 Retour à mon village", ar: "🌈 العودة إلى قريتي", de: "🌈 Zurück in mein Dorf", pt: "🌈 Voltar à minha vila", ru: "🌈 Назад в мою деревню", ja: "🌈 ぼくらの村へ", th: "🌈 กลับหมู่บ้านของฉัน", vi: "🌈 Về làng của tôi", id: "🌈 Kembali ke desaku"))
                         .font(.system(size: 18, weight: .black))
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity, minHeight: 54)
@@ -646,7 +646,7 @@ private struct NightVillage: View {
                 Canvas { ctx, size in draw(&ctx, size, lights, glow) }
                 Hill(night: true).frame(height: 80)
                 VStack(spacing: 0) {
-                    Text(tr("🏡 \(name) 마을", "🏡 \(name) Village", zh: "🏡 \(name) 村", hi: "🏡 \(name) गाँव", ar: "🏡 قرية \(name)", ja: "🏡 \(name) 村", th: "🏡 หมู่บ้าน\(name)", vi: "🏡 Làng \(name)", id: "🏡 Desa \(name)"))
+                    Text(tr("🏡 \(name) 마을", "🏡 \(name) Village", zh: "🏡 \(name) 村", hi: "🏡 \(name) गाँव", es: "🏡 Aldea \(name)", fr: "🏡 Village de \(name)", ar: "🏡 قرية \(name)", de: "🏡 \(name)-Dorf", pt: "🏡 Vila \(name)", ru: "🏡 Деревня \(name)", ja: "🏡 \(name) 村", th: "🏡 หมู่บ้าน\(name)", vi: "🏡 Làng \(name)", id: "🏡 Desa \(name)"))
                         .font(.system(size: 15, weight: .black)).foregroundColor(Color(hex: 0x5A3A1E)).lineLimit(1)
                         .padding(.horizontal, 10).padding(.vertical, 6)
                         .background(RoundedRectangle(cornerRadius: 8).fill(Color(hex: 0xE9C38E)))
@@ -754,9 +754,9 @@ private struct EndingCredits: View {
             f.locale = Locale(identifier: "en_US_POSIX")
             f.dateFormat = "yyyy.MM.dd"
             let s = f.string(from: d)
-            list.append(tr("🗓 독립한 날 \(s)", "🗓 Freed on \(s)", zh: "🗓 独立日 \(s)", hi: "🗓 \(s) को आज़ाद हुए", ar: "🗓 تحرّرت في \(s)", ja: "🗓 独立した日 \(s)", th: "🗓 ได้อิสรภาพเมื่อ \(s)", vi: "🗓 Độc lập ngày \(s)", id: "🗓 Merdeka pada \(s)"))
+            list.append(tr("🗓 독립한 날 \(s)", "🗓 Freed on \(s)", zh: "🗓 独立日 \(s)", hi: "🗓 \(s) को आज़ाद हुए", es: "🗓 Libre desde \(s)", fr: "🗓 Libéré le \(s)", ar: "🗓 تحرّرت في \(s)", de: "🗓 Befreit am \(s)", pt: "🗓 Livre desde \(s)", ru: "🗓 Свободен с \(s)", ja: "🗓 独立した日 \(s)", th: "🗓 ได้อิสรภาพเมื่อ \(s)", vi: "🗓 Độc lập ngày \(s)", id: "🗓 Merdeka pada \(s)"))
         }
-        if let w = wins, w > 0 { list.append(tr("🏆 승리 \(w)번", "🏆 \(w) wins", zh: "🏆 胜利 \(w) 次", hi: "🏆 \(w) जीत", ar: "🏆 \(w) انتصارات", ja: "🏆 勝利 \(w)回", th: "🏆 ชนะ \(w) ครั้ง", vi: "🏆 \(w) trận thắng", id: "🏆 \(w) kemenangan")) }
+        if let w = wins, w > 0 { list.append(tr("🏆 승리 \(w)번", "🏆 \(w) wins", zh: "🏆 胜利 \(w) 次", hi: "🏆 \(w) जीत", es: "🏆 \(w) victorias", fr: "🏆 \(w) victoires", ar: "🏆 \(w) انتصارات", de: "🏆 \(w) Siege", pt: "🏆 \(w) vitórias", ru: "🏆 Побед: \(w)", ja: "🏆 勝利 \(w)回", th: "🏆 ชนะ \(w) ครั้ง", vi: "🏆 \(w) trận thắng", id: "🏆 \(w) kemenangan")) }
         return list.joined(separator: "  ·  ")
     }
 
@@ -781,7 +781,7 @@ private struct EndingCredits: View {
                 if !stats.isEmpty {
                     Text(stats).font(.system(size: 14, weight: .bold)).foregroundColor(Color(hex: 0x8A6FA8)).multilineTextAlignment(.center)
                 }
-                Text(tr("독립 햄스터 특권", "Free Hamster perks", zh: "独立仓鼠特权", hi: "आज़ाद हैम्स्टर के फ़ायदे", ar: "مزايا الهامستر الحر", ja: "独立ハムスターの特典", th: "สิทธิพิเศษแฮมสเตอร์อิสระ", vi: "Đặc quyền Hamster Độc lập", id: "Keistimewaan Hamster Merdeka"))
+                Text(tr("독립 햄스터 특권", "Free Hamster perks", zh: "独立仓鼠特权", hi: "आज़ाद हैम्स्टर के फ़ायदे", es: "Ventajas del Hámster Libre", fr: "Avantages du Hamster libre", ar: "مزايا الهامستر الحر", de: "Vorteile des freien Hamsters", pt: "Vantagens do Hamster Livre", ru: "Бонусы свободного хомяка", ja: "独立ハムスターの特典", th: "สิทธิพิเศษแฮมสเตอร์อิสระ", vi: "Đặc quyền Hamster Độc lập", id: "Keistimewaan Hamster Merdeka"))
                     .font(.system(size: 15, weight: .black)).foregroundColor(Color(hex: 0x4A3466))
                     .padding(.top, 6)
                 ForEach(landPerks(), id: \.self) { line in
@@ -804,7 +804,7 @@ private struct EndingCredits: View {
 /// "🌈 독립 햄스터" 칭호 배지
 struct IndependentBadge: View {
     var body: some View {
-        Text(tr("🌈 독립 햄스터", "🌈 Free Hamster", zh: "🌈 独立仓鼠", hi: "🌈 आज़ाद हैम्स्टर", ar: "🌈 الهامستر الحر", ja: "🌈 独立ハムスター", th: "🌈 แฮมสเตอร์อิสระ", vi: "🌈 Hamster Độc lập", id: "🌈 Hamster Merdeka"))
+        Text(tr("🌈 독립 햄스터", "🌈 Free Hamster", zh: "🌈 独立仓鼠", hi: "🌈 आज़ाद हैम्स्टर", es: "🌈 Hámster Libre", fr: "🌈 Hamster libre", ar: "🌈 الهامستر الحر", de: "🌈 Freier Hamster", pt: "🌈 Hamster Livre", ru: "🌈 Свободный хомяк", ja: "🌈 独立ハムスター", th: "🌈 แฮมสเตอร์อิสระ", vi: "🌈 Hamster Độc lập", id: "🌈 Hamster Merdeka"))
             .font(.system(size: 13, weight: .black))
             .foregroundColor(.white)
             .padding(.horizontal, 10).padding(.vertical, 4)
@@ -816,7 +816,7 @@ struct IndependentBadge: View {
 /// 아직 독립 전 (🌈 땅을 사지 않음) 표시
 struct NotIndependentBadge: View {
     var body: some View {
-        Text(tr("🏰 아직 고양이 왕국", "🏰 Not free yet", zh: "🏰 尚未独立", hi: "🏰 अभी आज़ाद नहीं", ar: "🏰 لست حرًّا بعد", ja: "🏰 まだネコ王国", th: "🏰 ยังไม่อิสระ", vi: "🏰 Chưa độc lập", id: "🏰 Belum merdeka"))
+        Text(tr("🏰 아직 고양이 왕국", "🏰 Not free yet", zh: "🏰 尚未独立", hi: "🏰 अभी आज़ाद नहीं", es: "🏰 Aún no eres libre", fr: "🏰 Pas encore libre", ar: "🏰 لست حرًّا بعد", de: "🏰 Noch nicht frei", pt: "🏰 Ainda não é livre", ru: "🏰 Пока не свободен", ja: "🏰 まだネコ王国", th: "🏰 ยังไม่อิสระ", vi: "🏰 Chưa độc lập", id: "🏰 Belum merdeka"))
             .font(.system(size: 13, weight: .bold))
             .foregroundColor(UiColor.text.opacity(0.6))
             .padding(.horizontal, 10).padding(.vertical, 4)
@@ -848,9 +848,9 @@ struct TimeHamsterAlert: View {
             Critter(side: .hamster, skin: animal, happy: mine).frame(width: 56, height: 56)
             Text(mine
                  ? tr("⏰ \(animal.label) 사용!\n상대 턴이 \(animal.opponentTurnSec)초로 줄어요", "⏰ \(animal.label) used!\nYour rival's turn is \(animal.opponentTurnSec)s",
-                      zh: "⏰ 使用了\(animal.label)！\n对手回合缩短为 \(animal.opponentTurnSec) 秒", hi: "⏰ \(animal.label) इस्तेमाल हुआ!\nविरोधी की बारी \(animal.opponentTurnSec) सेकंड", ar: "⏰ تم استخدام \(animal.label)!\nدور خصمك \(animal.opponentTurnSec) ث", ja: "⏰ \(animal.label)を使った！\n相手のターンは\(animal.opponentTurnSec)秒", th: "⏰ ใช้ \(animal.label) แล้ว!\nตาของคู่แข่งเหลือ \(animal.opponentTurnSec) วิ", vi: "⏰ Đã dùng \(animal.label)!\nLượt đối thủ còn \(animal.opponentTurnSec)s", id: "⏰ \(animal.label) dipakai!\nGiliran lawan \(animal.opponentTurnSec) dtk")
+                      zh: "⏰ 使用了\(animal.label)！\n对手回合缩短为 \(animal.opponentTurnSec) 秒", hi: "⏰ \(animal.label) इस्तेमाल हुआ!\nविरोधी की बारी \(animal.opponentTurnSec) सेकंड", es: "⏰ ¡Usaste \(animal.label)!\nEl turno de tu rival es de \(animal.opponentTurnSec) s", fr: "⏰ \(animal.label) utilisé !\nLe tour de ton adversaire dure \(animal.opponentTurnSec) s", ar: "⏰ تم استخدام \(animal.label)!\nدور خصمك \(animal.opponentTurnSec) ث", de: "⏰ \(animal.label) eingesetzt!\nDer Zug deines Gegners dauert \(animal.opponentTurnSec) s", pt: "⏰ \(animal.label) usado!\nO turno do rival é de \(animal.opponentTurnSec) s", ru: "⏰ \(animal.label) использован!\nХод соперника — \(animal.opponentTurnSec) с", ja: "⏰ \(animal.label)を使った！\n相手のターンは\(animal.opponentTurnSec)秒", th: "⏰ ใช้ \(animal.label) แล้ว!\nตาของคู่แข่งเหลือ \(animal.opponentTurnSec) วิ", vi: "⏰ Đã dùng \(animal.label)!\nLượt đối thủ còn \(animal.opponentTurnSec)s", id: "⏰ \(animal.label) dipakai!\nGiliran lawan \(animal.opponentTurnSec) dtk")
                  : tr("⏰ 상대가 \(animal.label)을(를) 썼어요!\n내 턴이 \(animal.opponentTurnSec)초로 줄어요", "⏰ Your rival used \(animal.label)!\nYour turn is \(animal.opponentTurnSec)s",
-                      zh: "⏰ 对手用了\(animal.label)！\n你的回合缩短为 \(animal.opponentTurnSec) 秒", hi: "⏰ विरोधी ने \(animal.label) इस्तेमाल किया!\nआपकी बारी \(animal.opponentTurnSec) सेकंड", ar: "⏰ استخدم خصمك \(animal.label)!\nدورك \(animal.opponentTurnSec) ث", ja: "⏰ 相手が\(animal.label)を使った！\n自分のターンは\(animal.opponentTurnSec)秒", th: "⏰ คู่แข่งใช้ \(animal.label)!\nตาของคุณเหลือ \(animal.opponentTurnSec) วิ", vi: "⏰ Đối thủ dùng \(animal.label)!\nLượt của bạn còn \(animal.opponentTurnSec)s", id: "⏰ Lawan memakai \(animal.label)!\nGiliranmu \(animal.opponentTurnSec) dtk"))
+                      zh: "⏰ 对手用了\(animal.label)！\n你的回合缩短为 \(animal.opponentTurnSec) 秒", hi: "⏰ विरोधी ने \(animal.label) इस्तेमाल किया!\nआपकी बारी \(animal.opponentTurnSec) सेकंड", es: "⏰ ¡Tu rival usó \(animal.label)!\nTu turno es de \(animal.opponentTurnSec) s", fr: "⏰ Ton adversaire a utilisé \(animal.label) !\nTon tour dure \(animal.opponentTurnSec) s", ar: "⏰ استخدم خصمك \(animal.label)!\nدورك \(animal.opponentTurnSec) ث", de: "⏰ Dein Gegner hat \(animal.label) eingesetzt!\nDein Zug dauert \(animal.opponentTurnSec) s", pt: "⏰ O rival usou \(animal.label)!\nSeu turno é de \(animal.opponentTurnSec) s", ru: "⏰ Соперник использовал \(animal.label)!\nВаш ход — \(animal.opponentTurnSec) с", ja: "⏰ 相手が\(animal.label)を使った！\n自分のターンは\(animal.opponentTurnSec)秒", th: "⏰ คู่แข่งใช้ \(animal.label)!\nตาของคุณเหลือ \(animal.opponentTurnSec) วิ", vi: "⏰ Đối thủ dùng \(animal.label)!\nLượt của bạn còn \(animal.opponentTurnSec)s", id: "⏰ Lawan memakai \(animal.label)!\nGiliranmu \(animal.opponentTurnSec) dtk"))
                 .font(.system(size: 16, weight: .black))
                 .foregroundColor(UiColor.text)
         }

@@ -24,7 +24,7 @@ struct RulesSheet: View {
     var body: some View {
         sheetFrame(title: t("게임 규칙"), onClose: onClose) {
             Button(action: onTutorial) {
-                Text(tr("🎮 튜토리얼 해 보기", "🎮 Play the tutorial", zh: "🎮 玩教程", hi: "🎮 ट्यूटोरियल खेलें", ar: "🎮 العب الدرس التعليمي", ja: "🎮 チュートリアルをやる", th: "🎮 เล่นบทสอน", vi: "🎮 Chơi hướng dẫn", id: "🎮 Main tutorial"))
+                Text(tr("🎮 튜토리얼 해 보기", "🎮 Play the tutorial", zh: "🎮 玩教程", hi: "🎮 ट्यूटोरियल खेलें", es: "🎮 Jugar el tutorial", fr: "🎮 Jouer le tutoriel", ar: "🎮 العب الدرس التعليمي", de: "🎮 Tutorial spielen", pt: "🎮 Jogar o tutorial", ru: "🎮 Пройти обучение", ja: "🎮 チュートリアルをやる", th: "🎮 เล่นบทสอน", vi: "🎮 Chơi hướng dẫn", id: "🎮 Main tutorial"))
                     .font(.system(size: 16, weight: .black)).foregroundColor(.white)
                     .frame(maxWidth: .infinity).padding(.vertical, 11)
                     .background(Capsule().fill(UiColor.accent))
@@ -358,7 +358,7 @@ struct DailyCard: View {
                                              ru: "Сыграйте 1 случайный матч", ja: "ランダムマッチを1回する", th: "เล่นจับคู่สุ่ม 1 เกม", vi: "Chơi 1 trận ngẫu nhiên", id: "Main 1 laga acak"),
                     now: same ? profile.mRandom : 0, goal: 1, coins: 20),
             Mission(id: "GIFT3", label: tr("친구 3명에게 \(SocialRules.giftPoints)점 선물하기", "Gift \(SocialRules.giftPoints) pts to 3 friends",
-                                           zh: "给 3 位好友各送 \(SocialRules.giftPoints) 分", hi: "3 दोस्तों को \(SocialRules.giftPoints) अंक तोहफ़ा दें", es: "Regala \(SocialRules.giftPoints) pts a 3 amigos", ar: "أهدِ \(SocialRules.giftPoints) نقطة لـ 3 أصدقاء", ja: "友だち3人に\(SocialRules.giftPoints)点プレゼント", th: "ให้ \(SocialRules.giftPoints) แต้มแก่เพื่อน 3 คน", vi: "Tặng \(SocialRules.giftPoints) điểm cho 3 bạn", id: "Beri \(SocialRules.giftPoints) poin ke 3 teman"),
+                                           zh: "给 3 位好友各送 \(SocialRules.giftPoints) 分", hi: "3 दोस्तों को \(SocialRules.giftPoints) अंक तोहफ़ा दें", es: "Regala \(SocialRules.giftPoints) pts a 3 amigos", fr: "Offre \(SocialRules.giftPoints) pts à 3 amis", ar: "أهدِ \(SocialRules.giftPoints) نقطة لـ 3 أصدقاء", de: "Schenke 3 Freunden \(SocialRules.giftPoints) Pkt", pt: "Dê \(SocialRules.giftPoints) pts para 3 amigos", ru: "Подарите \(SocialRules.giftPoints) очк. 3 друзьям", ja: "友だち3人に\(SocialRules.giftPoints)点プレゼント", th: "ให้ \(SocialRules.giftPoints) แต้มแก่เพื่อน 3 คน", vi: "Tặng \(SocialRules.giftPoints) điểm cho 3 bạn", id: "Beri \(SocialRules.giftPoints) poin ke 3 teman"),
                     now: same ? profile.mGift : 0, goal: 3, coins: 20),
         ]
         // 4가지 중 오늘 나오는 3가지 (사람마다·날마다 다름, 서버와 같은 식)
@@ -390,9 +390,9 @@ struct DailyCard: View {
             ForEach(missions) { m in missionRow(m) }
             Text(allDone
                  ? tr("🎉 오늘의 미션 완료! 보너스 +\(SocialRules.missionAllBonus)점 받았어요", "🎉 All done! You got the +\(SocialRules.missionAllBonus) pts bonus",
-                      zh: "🎉 全部完成！已获得 +\(SocialRules.missionAllBonus) 分奖励", hi: "🎉 सब पूरा! आपको +\(SocialRules.missionAllBonus) अंक बोनस मिला", es: "🎉 ¡Todo hecho! Ganaste el bono de +\(SocialRules.missionAllBonus) pts", ar: "🎉 أنجزت كل شيء! حصلت على مكافأة +\(SocialRules.missionAllBonus) نقطة", ja: "🎉 全部達成！ボーナス +\(SocialRules.missionAllBonus)点ゲット", th: "🎉 ครบแล้ว! ได้โบนัส +\(SocialRules.missionAllBonus) แต้ม", vi: "🎉 Xong hết! Bạn nhận thưởng +\(SocialRules.missionAllBonus) điểm", id: "🎉 Selesai! Kamu dapat bonus +\(SocialRules.missionAllBonus) poin")
+                      zh: "🎉 全部完成！已获得 +\(SocialRules.missionAllBonus) 分奖励", hi: "🎉 सब पूरा! आपको +\(SocialRules.missionAllBonus) अंक बोनस मिला", es: "🎉 ¡Todo hecho! Ganaste el bono de +\(SocialRules.missionAllBonus) pts", fr: "🎉 Tout est fait ! Tu as reçu le bonus de +\(SocialRules.missionAllBonus) pts", ar: "🎉 أنجزت كل شيء! حصلت على مكافأة +\(SocialRules.missionAllBonus) نقطة", de: "🎉 Alles geschafft! Du hast den Bonus von +\(SocialRules.missionAllBonus) Pkt bekommen", pt: "🎉 Tudo feito! Você ganhou o bônus de +\(SocialRules.missionAllBonus) pts", ru: "🎉 Всё готово! Вы получили бонус +\(SocialRules.missionAllBonus) очк.", ja: "🎉 全部達成！ボーナス +\(SocialRules.missionAllBonus)点ゲット", th: "🎉 ครบแล้ว! ได้โบนัส +\(SocialRules.missionAllBonus) แต้ม", vi: "🎉 Xong hết! Bạn nhận thưởng +\(SocialRules.missionAllBonus) điểm", id: "🎉 Selesai! Kamu dapat bonus +\(SocialRules.missionAllBonus) poin")
                  : tr("🎁 3개 모두 받으면 보너스 +\(SocialRules.missionAllBonus)점", "🎁 Claim all 3 for a +\(SocialRules.missionAllBonus) pts bonus",
-                      zh: "🎁 3 个全部领取可额外 +\(SocialRules.missionAllBonus) 分", hi: "🎁 तीनों लें और पाएँ +\(SocialRules.missionAllBonus) अंक बोनस", es: "🎁 Reclama las 3 para un bono de +\(SocialRules.missionAllBonus) pts", ar: "🎁 استلم الثلاث لتحصل على مكافأة +\(SocialRules.missionAllBonus) نقطة", ja: "🎁 3つ全部受け取るとボーナス +\(SocialRules.missionAllBonus)点", th: "🎁 รับครบ 3 อย่างได้โบนัส +\(SocialRules.missionAllBonus) แต้ม", vi: "🎁 Nhận đủ cả 3 để được thưởng +\(SocialRules.missionAllBonus) điểm", id: "🎁 Ambil ketiganya untuk bonus +\(SocialRules.missionAllBonus) poin"))
+                      zh: "🎁 3 个全部领取可额外 +\(SocialRules.missionAllBonus) 分", hi: "🎁 तीनों लें और पाएँ +\(SocialRules.missionAllBonus) अंक बोनस", es: "🎁 Reclama las 3 para un bono de +\(SocialRules.missionAllBonus) pts", fr: "🎁 Récupère les 3 pour un bonus de +\(SocialRules.missionAllBonus) pts", ar: "🎁 استلم الثلاث لتحصل على مكافأة +\(SocialRules.missionAllBonus) نقطة", de: "🎁 Hol dir alle 3 für +\(SocialRules.missionAllBonus) Pkt Bonus", pt: "🎁 Resgate as 3 para ganhar bônus de +\(SocialRules.missionAllBonus) pts", ru: "🎁 Заберите все 3 — бонус +\(SocialRules.missionAllBonus) очк.", ja: "🎁 3つ全部受け取るとボーナス +\(SocialRules.missionAllBonus)点", th: "🎁 รับครบ 3 อย่างได้โบนัส +\(SocialRules.missionAllBonus) แต้ม", vi: "🎁 Nhận đủ cả 3 để được thưởng +\(SocialRules.missionAllBonus) điểm", id: "🎁 Ambil ketiganya untuk bonus +\(SocialRules.missionAllBonus) poin"))
                 .font(.system(size: 12, weight: .bold)).foregroundColor(allDone ? UiColor.accent : UiColor.primaryDark)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 6)
             Text(tr("AI 대전·친구 대전(점수 걸린 판)도 들어가요 · 매일 0시에 새로 시작", "AI and scored friend battles count too · resets daily at 00:00 (KST)",
@@ -434,7 +434,7 @@ struct DailyCard: View {
         let isNext = d == nextDay
         let bg: Color = done ? UiColor.primary.opacity(0.25) : isNext ? UiColor.gold.opacity(0.35) : UiColor.text.opacity(0.06)
         return VStack(spacing: 1) {
-            Text(tr("\(d)일", "D\(d)", zh: "第\(d)天", hi: "D\(d)", ar: "ي\(d)", ja: "\(d)日目", th: "D\(d)", vi: "N\(d)", id: "H\(d)")).font(.system(size: 10)).foregroundColor(UiColor.text.opacity(0.7)).lineLimit(1)
+            Text(tr("\(d)일", "D\(d)", zh: "第\(d)天", hi: "D\(d)", es: "D\(d)", fr: "J\(d)", ar: "ي\(d)", de: "T\(d)", pt: "D\(d)", ru: "Д\(d)", ja: "\(d)日目", th: "D\(d)", vi: "N\(d)", id: "H\(d)")).font(.system(size: 10)).foregroundColor(UiColor.text.opacity(0.7)).lineLimit(1)
             Text(done ? "✅" : d == 7 ? "💖" : "💰").font(.system(size: 14))
             Text("\(OnlineService.checkinCoins[i])").font(.system(size: 10, weight: .bold)).foregroundColor(UiColor.text).lineLimit(1)
         }
@@ -655,9 +655,9 @@ struct CharacterPickerSheet: View {
     private let columns = [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)]
 
     var body: some View {
-        sheetFrame(title: tr("🐾 캐릭터 바꾸기", "🐾 Change character", zh: "🐾 更换角色", hi: "🐾 किरदार बदलें", ar: "🐾 تغيير الشخصية", ja: "🐾 キャラを変える", th: "🐾 เปลี่ยนตัวละคร", vi: "🐾 Đổi nhân vật", id: "🐾 Ganti karakter"), onClose: onClose) {
+        sheetFrame(title: tr("🐾 캐릭터 바꾸기", "🐾 Change character", zh: "🐾 更换角色", hi: "🐾 किरदार बदलें", es: "🐾 Cambiar personaje", fr: "🐾 Changer de perso", ar: "🐾 تغيير الشخصية", de: "🐾 Figur wechseln", pt: "🐾 Trocar personagem", ru: "🐾 Сменить персонажа", ja: "🐾 キャラを変える", th: "🐾 เปลี่ยนตัวละคร", vi: "🐾 Đổi nhân vật", id: "🐾 Ganti karakter"), onClose: onClose) {
             if let p = online.profile {
-                Text(tr("눌러서 바로 바꿔요", "Tap one to switch", zh: "点一下就能更换", hi: "बदलने के लिए किसी एक को दबाएँ", ar: "اضغط على واحدة للتبديل", ja: "タップですぐ変更", th: "แตะเพื่อเปลี่ยน", vi: "Chạm để đổi", id: "Ketuk untuk ganti"))
+                Text(tr("눌러서 바로 바꿔요", "Tap one to switch", zh: "点一下就能更换", hi: "बदलने के लिए किसी एक को दबाएँ", es: "Toca uno para cambiar", fr: "Touche-en un pour changer", ar: "اضغط على واحدة للتبديل", de: "Tippe zum Wechseln auf eine", pt: "Toque em um para trocar", ru: "Нажмите, чтобы сменить", ja: "タップですぐ変更", th: "แตะเพื่อเปลี่ยน", vi: "Chạm để đổi", id: "Ketuk untuk ganti"))
                     .font(.system(size: 13)).foregroundColor(UiColor.text.opacity(0.7))
                 LazyVGrid(columns: columns, spacing: 8) {
                     ForEach(Array(equippableAnimals(p).enumerated()), id: \.offset) { _, a in
@@ -665,11 +665,11 @@ struct CharacterPickerSheet: View {
                     }
                 }
                 Text(tr("📖 캐릭터별 상세 설명은 상점에서 볼 수 있어요", "📖 See each character's details in the shop",
-                        zh: "📖 各角色的详细说明可在商店查看", hi: "📖 हर किरदार की जानकारी दुकान में देखें", ar: "📖 اطّلع على تفاصيل كل شخصية في المتجر", ja: "📖 キャラごとの詳しい説明はショップで見られるよ", th: "📖 ดูรายละเอียดตัวละครในร้านค้า", vi: "📖 Xem chi tiết nhân vật trong cửa hàng", id: "📖 Lihat detail karakter di toko"))
+                        zh: "📖 各角色的详细说明可在商店查看", hi: "📖 हर किरदार की जानकारी दुकान में देखें", es: "📖 Mira los detalles de cada personaje en la tienda", fr: "📖 Vois les détails de chaque perso dans la boutique", ar: "📖 اطّلع على تفاصيل كل شخصية في المتجر", de: "📖 Details zu jeder Figur findest du im Shop", pt: "📖 Veja os detalhes de cada personagem na loja", ru: "📖 Подробности о каждом персонаже — в магазине", ja: "📖 キャラごとの詳しい説明はショップで見られるよ", th: "📖 ดูรายละเอียดตัวละครในร้านค้า", vi: "📖 Xem chi tiết nhân vật trong cửa hàng", id: "📖 Lihat detail karakter di toko"))
                     .font(.system(size: 13, weight: .bold)).foregroundColor(UiColor.accent).multilineTextAlignment(.center)
                     .padding(.top, 8)
                 Button(action: onShop) {
-                    Text(tr("🛒 상점 가기", "🛒 Go to shop", zh: "🛒 去商店", hi: "🛒 दुकान पर जाएँ", ar: "🛒 اذهب إلى المتجر", ja: "🛒 ショップへ", th: "🛒 ไปร้านค้า", vi: "🛒 Tới cửa hàng", id: "🛒 Ke toko"))
+                    Text(tr("🛒 상점 가기", "🛒 Go to shop", zh: "🛒 去商店", hi: "🛒 दुकान पर जाएँ", es: "🛒 Ir a la tienda", fr: "🛒 Aller à la boutique", ar: "🛒 اذهب إلى المتجر", de: "🛒 Zum Shop", pt: "🛒 Ir à loja", ru: "🛒 В магазин", ja: "🛒 ショップへ", th: "🛒 ไปร้านค้า", vi: "🛒 Tới cửa hàng", id: "🛒 Ke toko"))
                         .font(.system(size: 15, weight: .bold)).foregroundColor(UiColor.accent)
                         .padding(.horizontal, 18).padding(.vertical, 8)
                         .overlay(Capsule().stroke(UiColor.accent))
@@ -689,14 +689,14 @@ struct CharacterPickerSheet: View {
                 Critter(side: .hamster, skin: a, happy: on,
                         ribbons: a == .rabbit ? min(max(p.winStreak, 0), Shop.rabbitMaxRibbons) : 0)
                     .frame(width: 56, height: 56)
-                Text(a?.label ?? tr("기본 햄스터", "Basic hamster", zh: "基础仓鼠", hi: "साधारण हैम्स्टर", ar: "هامستر عادي", ja: "ふつうのハムスター", th: "แฮมสเตอร์พื้นฐาน", vi: "Hamster cơ bản", id: "Hamster dasar"))
+                Text(a?.label ?? tr("기본 햄스터", "Basic hamster", zh: "基础仓鼠", hi: "साधारण हैम्स्टर", es: "Hámster básico", fr: "Hamster de base", ar: "هامستر عادي", de: "Standardhamster", pt: "Hamster básico", ru: "Обычный хомяк", ja: "ふつうのハムスター", th: "แฮมสเตอร์พื้นฐาน", vi: "Hamster cơ bản", id: "Hamster dasar"))
                     .font(.system(size: 12, weight: on ? .black : .semibold)).foregroundColor(UiColor.text)
                     .multilineTextAlignment(.center).lineLimit(2)
                 if on {
-                    Text(tr("✅ 장착 중", "✅ Equipped", zh: "✅ 已装备", hi: "✅ लगाया हुआ", ar: "✅ مُجهَّز", ja: "✅ 装備中", th: "✅ ใส่อยู่", vi: "✅ Đang dùng", id: "✅ Dipakai"))
+                    Text(tr("✅ 장착 중", "✅ Equipped", zh: "✅ 已装备", hi: "✅ लगाया हुआ", es: "✅ Equipado", fr: "✅ Équipé", ar: "✅ مُجهَّز", de: "✅ Ausgerüstet", pt: "✅ Equipado", ru: "✅ Надето", ja: "✅ 装備中", th: "✅ ใส่อยู่", vi: "✅ Đang dùng", id: "✅ Dipakai"))
                         .font(.system(size: 11, weight: .bold)).foregroundColor(UiColor.primaryDark)
                 } else if let a, a.consumable {
-                    Text(tr("\(p.animalCount(a))개", "×\(p.animalCount(a))", zh: "\(p.animalCount(a))个", hi: "×\(p.animalCount(a))", ar: "×\(p.animalCount(a))", ja: "\(p.animalCount(a))個", th: "×\(p.animalCount(a))", vi: "×\(p.animalCount(a))", id: "×\(p.animalCount(a))"))
+                    Text(tr("\(p.animalCount(a))개", "×\(p.animalCount(a))", zh: "\(p.animalCount(a))个", hi: "×\(p.animalCount(a))", es: "×\(p.animalCount(a))", fr: "×\(p.animalCount(a))", ar: "×\(p.animalCount(a))", de: "×\(p.animalCount(a))", pt: "×\(p.animalCount(a))", ru: "×\(p.animalCount(a))", ja: "\(p.animalCount(a))個", th: "×\(p.animalCount(a))", vi: "×\(p.animalCount(a))", id: "×\(p.animalCount(a))"))
                         .font(.system(size: 11)).foregroundColor(UiColor.text.opacity(0.6))
                 }
             }

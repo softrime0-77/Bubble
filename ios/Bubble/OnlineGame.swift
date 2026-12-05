@@ -170,7 +170,7 @@ final class OnlineGame: GameModel {
         myName = g.name(side)
         opponentName = g.vsAi.map { lv in
             tr("AI 친구 (\(lv.label))", "AI Buddy (\(lv.label))", zh: "AI 伙伴（\(lv.label)）", hi: "AI दोस्त (\(lv.label))", es: "Amigo IA (\(lv.label))",
-               fr: "Copain IA (\(lv.label))", ar: "رفيق الذكاء الاصطناعي (\(lv.label))", de: "KI-Kumpel (\(lv.label))", pt: "Amigo IA (\(lv.label))", ja: "AIフレンド（\(lv.label)）", th: "เพื่อน AI (\(lv.label))", vi: "Bạn AI (\(lv.label))", id: "Teman AI (\(lv.label))")
+               fr: "Copain IA (\(lv.label))", ar: "رفيق الذكاء الاصطناعي (\(lv.label))", de: "KI-Kumpel (\(lv.label))", pt: "Amigo IA (\(lv.label))", ru: "ИИ-друг (\(lv.label))", ja: "AIフレンド（\(lv.label)）", th: "เพื่อน AI (\(lv.label))", vi: "Bạn AI (\(lv.label))", id: "Teman AI (\(lv.label))")
         } ?? g.name(side.opponent)
         mySkin = g.skin(side)
         myRibbons = side == .cat ? g.catStreak : g.hamStreak

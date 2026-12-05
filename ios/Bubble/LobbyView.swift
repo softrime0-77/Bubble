@@ -108,10 +108,10 @@ struct LobbyView: View {
                     Button(t("📖 게임 규칙 보기")) { showRules = true }
                         .font(.system(size: 15)).foregroundColor(UiColor.text)
                     // 📜 프롤로그 다시 보기
-                    Button(tr("📜 이야기", "📜 Story", zh: "📜 故事", hi: "📜 कहानी", ar: "📜 القصة", ja: "📜 ストーリー", th: "📜 เรื่องราว", vi: "📜 Câu chuyện", id: "📜 Cerita")) { StoryState.shared.showPrologue = true }
+                    Button(tr("📜 이야기", "📜 Story", zh: "📜 故事", hi: "📜 कहानी", es: "📜 Historia", fr: "📜 Histoire", ar: "📜 القصة", de: "📜 Geschichte", pt: "📜 História", ru: "📜 История", ja: "📜 ストーリー", th: "📜 เรื่องราว", vi: "📜 Câu chuyện", id: "📜 Cerita")) { StoryState.shared.showPrologue = true }
                         .font(.system(size: 15)).foregroundColor(UiColor.text)
                     // 🎓 튜토리얼 (보상을 아직 안 받았으면 🎁 표시)
-                    Button(tr("🎮 튜토리얼", "🎮 Tutorial", zh: "🎮 教程", hi: "🎮 ट्यूटोरियल", ar: "🎮 الدرس التعليمي", ja: "🎮 チュートリアル", th: "🎮 บทสอน", vi: "🎮 Hướng dẫn", id: "🎮 Tutorial") + (online.profile?.tutorialDone == false ? " 🎁" : "")) { onTutorial() }
+                    Button(tr("🎮 튜토리얼", "🎮 Tutorial", zh: "🎮 教程", hi: "🎮 ट्यूटोरियल", es: "🎮 Tutorial", fr: "🎮 Tutoriel", ar: "🎮 الدرس التعليمي", de: "🎮 Tutorial", pt: "🎮 Tutorial", ru: "🎮 Обучение", ja: "🎮 チュートリアル", th: "🎮 บทสอน", vi: "🎮 Hướng dẫn", id: "🎮 Tutorial") + (online.profile?.tutorialDone == false ? " 🎁" : "")) { onTutorial() }
                         .font(.system(size: 15, weight: .bold)).foregroundColor(UiColor.accent)
                 }
 
@@ -273,10 +273,10 @@ struct LobbyView: View {
         }
         .sheet(isPresented: $showRules) { RulesSheet(onTutorial: { showRules = false; onTutorial() }) { showRules = false } }
         // 🎓 처음 한 번: 튜토리얼 권하기 (가입 환영 안내가 닫힌 뒤)
-        .alert(tr("🎓 1분 튜토리얼", "🎓 1-minute tutorial", zh: "🎓 1分钟教程", hi: "🎓 1 मिनट का ट्यूटोरियल", ar: "🎓 درس تعليمي في دقيقة", ja: "🎓 1分チュートリアル", th: "🎓 บทสอน 1 นาที", vi: "🎓 Hướng dẫn 1 phút", id: "🎓 Tutorial 1 menit"),
+        .alert(tr("🎓 1분 튜토리얼", "🎓 1-minute tutorial", zh: "🎓 1分钟教程", hi: "🎓 1 मिनट का ट्यूटोरियल", es: "🎓 Tutorial de 1 minuto", fr: "🎓 Tutoriel d’1 minute", ar: "🎓 درس تعليمي في دقيقة", de: "🎓 1-Minuten-Tutorial", pt: "🎓 Tutorial de 1 minuto", ru: "🎓 Обучение за 1 минуту", ja: "🎓 1分チュートリアル", th: "🎓 บทสอน 1 นาที", vi: "🎓 Hướng dẫn 1 phút", id: "🎓 Tutorial 1 menit"),
                isPresented: Binding(get: { needsTutorial }, set: { if !$0 { tutorialAsked = true } })) {
-            Button(tr("시작하기!", "Start!", zh: "开始！", hi: "शुरू!", ar: "ابدأ!", ja: "はじめる！", th: "เริ่ม!", vi: "Bắt đầu!", id: "Mulai!")) { tutorialAsked = true; onTutorial() }
-            Button(tr("나중에", "Later", zh: "以后再说", hi: "बाद में", ar: "لاحقًا", ja: "あとで", th: "ไว้ทีหลัง", vi: "Để sau", id: "Nanti"), role: .cancel) {
+            Button(tr("시작하기!", "Start!", zh: "开始！", hi: "शुरू!", es: "¡Empezar!", fr: "C’est parti !", ar: "ابدأ!", de: "Los!", pt: "Começar!", ru: "Начать!", ja: "はじめる！", th: "เริ่ม!", vi: "Bắt đầu!", id: "Mulai!")) { tutorialAsked = true; onTutorial() }
+            Button(tr("나중에", "Later", zh: "以后再说", hi: "बाद में", es: "Luego", fr: "Plus tard", ar: "لاحقًا", de: "Später", pt: "Depois", ru: "Позже", ja: "あとで", th: "ไว้ทีหลัง", vi: "Để sau", id: "Nanti"), role: .cancel) {
                 tutorialAsked = true
                 Task { await online.finishTutorial(completed: false) }
             }
@@ -284,7 +284,7 @@ struct LobbyView: View {
             Text(tr("방울 대전, 처음이세요? 따라 하면서 금방 배워요!\n끝까지 하면 💰 +\(TutorialScript.coins) · 💖 부활물약 +1 선물!",
                     "New to bubble battles? Learn by playing along!\nFinish it for 💰 +\(TutorialScript.coins) and a 💖 revive potion!",
                     zh: "第一次玩泡泡对战？跟着做马上就会！\n完成可得 💰 +\(TutorialScript.coins) 和 💖 复活药水！",
-                    hi: "बबल बैटल में नए हैं? साथ खेलकर सीखें!\nपूरा करें और पाएँ 💰 +\(TutorialScript.coins) और 💖 रिवाइव पोशन!", ar: "جديد على معارك الفقاعات؟ تعلّم وأنت تلعب!\nأنهِه لتحصل على 💰 +\(TutorialScript.coins) و💖 جرعة إحياء!", ja: "バブル対戦は初めて？やりながらすぐ覚えられるよ！\n最後までやると 💰 +\(TutorialScript.coins) と 💖 復活薬をプレゼント！", th: "เพิ่งเคยเล่นศึกฟองสบู่? เรียนรู้ด้วยการเล่นตาม!\nเล่นจบรับ 💰 +\(TutorialScript.coins) และ 💖 ยาชุบชีวิต!", vi: "Mới chơi đại chiến bong bóng? Vừa chơi vừa học nhé!\nHoàn thành để nhận 💰 +\(TutorialScript.coins) và 💖 thuốc hồi sinh!", id: "Baru main duel gelembung? Belajar sambil main!\nSelesaikan untuk dapat 💰 +\(TutorialScript.coins) dan 💖 ramuan hidup!"))
+                    hi: "बबल बैटल में नए हैं? साथ खेलकर सीखें!\nपूरा करें और पाएँ 💰 +\(TutorialScript.coins) और 💖 रिवाइव पोशन!", es: "¿Nuevo en las batallas de burbujas? ¡Aprende jugando!\n¡Termínalo y gana 💰 +\(TutorialScript.coins) y una 💖 poción de revivir!", fr: "Nouveau dans les combats de bulles ? Apprends en jouant !\nTermine-le pour 💰 +\(TutorialScript.coins) et une 💖 potion de résurrection !", ar: "جديد على معارك الفقاعات؟ تعلّم وأنت تلعب!\nأنهِه لتحصل على 💰 +\(TutorialScript.coins) و💖 جرعة إحياء!", de: "Neu bei Blasenkämpfen? Lern es beim Spielen!\nSchaff es für 💰 +\(TutorialScript.coins) und einen 💖 Wiederbelebungstrank!", pt: "Novo nas batalhas de bolhas? Aprenda jogando!\nTermine e ganhe 💰 +\(TutorialScript.coins) e uma 💖 poção de reviver!", ru: "Впервые в пузырьковых битвах? Учитесь, играя!\nПройдите и получите 💰 +\(TutorialScript.coins) и 💖 зелье оживления!", ja: "バブル対戦は初めて？やりながらすぐ覚えられるよ！\n最後までやると 💰 +\(TutorialScript.coins) と 💖 復活薬をプレゼント！", th: "เพิ่งเคยเล่นศึกฟองสบู่? เรียนรู้ด้วยการเล่นตาม!\nเล่นจบรับ 💰 +\(TutorialScript.coins) และ 💖 ยาชุบชีวิต!", vi: "Mới chơi đại chiến bong bóng? Vừa chơi vừa học nhé!\nHoàn thành để nhận 💰 +\(TutorialScript.coins) và 💖 thuốc hồi sinh!", id: "Baru main duel gelembung? Belajar sambil main!\nSelesaikan untuk dapat 💰 +\(TutorialScript.coins) dan 💖 ramuan hidup!"))
         }
         .sheet(isPresented: $showAdmin) { AdminSheet { showAdmin = false } }
         .sheet(isPresented: $showMusic) { MusicPickerSheet { showMusic = false } }
@@ -367,7 +367,7 @@ struct LobbyView: View {
         case "returning":
             return t("다시 오신 걸 환영해요! 탈퇴했던 계정이라 0점부터 시작해요.")
         case "admin":
-            return tr("관리자 계정으로 \(s)점이 지급됐어요. 동시 접속자 수가 로비 위에 보여요.", "Admin account: you got \(s) pts. The online player count shows at the top of the lobby.", hi: "एडमिन खाता: आपको \(s) अंक मिले। ऑनलाइन खिलाड़ियों की संख्या लॉबी में ऊपर दिखेगी।", ar: "حساب المسؤول: حصلت على \(s) نقطة. يظهر عدد المتصلين أعلى الردهة.", th: "บัญชีแอดมิน: ได้ \(s) แต้ม จำนวนผู้เล่นออนไลน์จะแสดงที่ด้านบนของล็อบบี้", vi: "Tài khoản quản trị: bạn được \(s) điểm. Số người online hiện ở đầu sảnh.", id: "Akun admin: kamu dapat \(s) poin. Jumlah pemain online tampil di atas lobi.")
+            return tr("관리자 계정으로 \(s)점이 지급됐어요. 동시 접속자 수가 로비 위에 보여요.", "Admin account: you got \(s) pts. The online player count shows at the top of the lobby.", zh: "管理员账号：已获得 \(s) 分。大厅顶部会显示在线人数。", hi: "एडमिन खाता: आपको \(s) अंक मिले। ऑनलाइन खिलाड़ियों की संख्या लॉबी में ऊपर दिखेगी।", es: "Cuenta de administrador: recibiste \(s) pts. Arriba verás cuántos jugadores hay en línea.", fr: "Compte administrateur : tu as reçu \(s) pts. Le nombre de joueurs en ligne s’affiche en haut.", ar: "حساب المسؤول: حصلت على \(s) نقطة. يظهر عدد المتصلين أعلى الردهة.", de: "Admin-Konto: Du hast \(s) Pkt erhalten. Oben in der Lobby siehst du, wie viele online sind.", pt: "Conta de administrador: você recebeu \(s) pts. O número de jogadores online aparece no topo.", ru: "Аккаунт администратора: начислено \(s) очк. Число игроков в сети видно вверху лобби.", ja: "管理者アカウントとして\(s)点が付与されました。ロビー上部に同時接続数が表示されます。", th: "บัญชีแอดมิน: ได้ \(s) แต้ม จำนวนผู้เล่นออนไลน์จะแสดงที่ด้านบนของล็อบบี้", vi: "Tài khoản quản trị: bạn được \(s) điểm. Số người online hiện ở đầu sảnh.", id: "Akun admin: kamu dapat \(s) poin. Jumlah pemain online tampil di atas lobi.")
         default:
             return tr("시작 점수 \(s)점을 드렸어요. 랜덤 매칭과 AI 대전으로 계급을 올려 보세요!", "You start with \(s) pts. Climb the ranks in random matches and AI battles!",
                       zh: "你获得了 \(s) 分起始分。通过随机匹配和 AI 对战提升等级吧！", hi: "आप \(s) अंकों से शुरू करते हैं। रैंडम मैच और AI मुकाबलों से रैंक बढ़ाइए!", es: "Empiezas con \(s) pts. ¡Sube de rango en partidas aleatorias y contra la IA!",
@@ -382,7 +382,7 @@ struct LobbyView: View {
     @ViewBuilder private var accountSection: some View {
         if !online.available {
             Text(tr("온라인 대전은 서버 설정(GoogleService-Info.plist)이 들어간 빌드에서 열려요. 지금은 AI 연습을 즐겨 주세요!",
-                    "Online play opens in builds with the server config (GoogleService-Info.plist). Enjoy AI practice for now!", hi: "सर्वर सेटिंग (GoogleService-Info.plist) वाले बिल्ड में ऑनलाइन खेल खुलेगा। तब तक AI के साथ अभ्यास का मज़ा लें!", ar: "يُفتح اللعب عبر الإنترنت في الإصدارات التي تحتوي إعدادات الخادم (GoogleService-Info.plist). استمتع بالتدريب مع الذكاء الاصطناعي الآن!", th: "โหมดออนไลน์จะเปิดในบิลด์ที่มีการตั้งค่าเซิร์ฟเวอร์ (GoogleService-Info.plist) ตอนนี้ฝึกกับ AI ไปก่อนนะ!", vi: "Chơi online mở ở bản build có cấu hình máy chủ (GoogleService-Info.plist). Giờ hãy luyện với AI nhé!", id: "Mode online terbuka di build dengan konfigurasi server (GoogleService-Info.plist). Main latihan AI dulu ya!"))
+                    "Online play opens in builds with the server config (GoogleService-Info.plist). Enjoy AI practice for now!", zh: "带服务器配置（GoogleService-Info.plist）的版本才能在线对战。现在先享受 AI 练习吧！", hi: "सर्वर सेटिंग (GoogleService-Info.plist) वाले बिल्ड में ऑनलाइन खेल खुलेगा। तब तक AI के साथ अभ्यास का मज़ा लें!", es: "El juego en línea se abre en versiones con la configuración del servidor (GoogleService-Info.plist). ¡Por ahora disfruta practicando con la IA!", fr: "Le jeu en ligne s’ouvre dans les versions avec la config serveur (GoogleService-Info.plist). En attendant, entraîne-toi contre l’IA !", ar: "يُفتح اللعب عبر الإنترنت في الإصدارات التي تحتوي إعدادات الخادم (GoogleService-Info.plist). استمتع بالتدريب مع الذكاء الاصطناعي الآن!", de: "Online-Spiele gibt es in Builds mit Server-Konfiguration (GoogleService-Info.plist). Bis dahin viel Spaß beim KI-Training!", pt: "O jogo online abre nas versões com a configuração do servidor (GoogleService-Info.plist). Por enquanto, divirta-se treinando com a IA!", ru: "Онлайн-игра доступна в сборках с настройками сервера (GoogleService-Info.plist). Пока тренируйтесь с ИИ!", ja: "サーバー設定（GoogleService-Info.plist）入りのビルドでオンライン対戦が開きます。今はAI練習を楽しんでください！", th: "โหมดออนไลน์จะเปิดในบิลด์ที่มีการตั้งค่าเซิร์ฟเวอร์ (GoogleService-Info.plist) ตอนนี้ฝึกกับ AI ไปก่อนนะ!", vi: "Chơi online mở ở bản build có cấu hình máy chủ (GoogleService-Info.plist). Giờ hãy luyện với AI nhé!", id: "Mode online terbuka di build dengan konfigurasi server (GoogleService-Info.plist). Main latihan AI dulu ya!"))
                 .font(.system(size: 14)).foregroundColor(UiColor.text).multilineTextAlignment(.center)
         } else if let p = online.profile {
             HStack(spacing: 10) {
@@ -412,7 +412,7 @@ struct LobbyView: View {
                         }
                     }
                     Text(tr("\(p.wins)승 \(p.losses)패 · 💖 \(p.potions) · 💰 \(p.coins)", "\(p.wins)W \(p.losses)L · 💖 \(p.potions) · 💰 \(p.coins)",
-                            hi: "\(p.wins)जीत \(p.losses)हार · 💖 \(p.potions) · 💰 \(p.coins)", ar: "\(p.wins) فوز \(p.losses) خسارة · 💖 \(p.potions) · 💰 \(p.coins)", ja: "\(p.wins)勝 \(p.losses)敗 · 💖 \(p.potions) · 💰 \(p.coins)", th: "ชนะ \(p.wins) แพ้ \(p.losses) · 💖 \(p.potions) · 💰 \(p.coins)", vi: "\(p.wins)T \(p.losses)B · 💖 \(p.potions) · 💰 \(p.coins)", id: "\(p.wins)M \(p.losses)K · 💖 \(p.potions) · 💰 \(p.coins)"))
+                            zh: "\(p.wins)胜 \(p.losses)负 · 💖 \(p.potions) · 💰 \(p.coins)", hi: "\(p.wins)जीत \(p.losses)हार · 💖 \(p.potions) · 💰 \(p.coins)", es: "\(p.wins)V \(p.losses)D · 💖 \(p.potions) · 💰 \(p.coins)", fr: "\(p.wins)V \(p.losses)D · 💖 \(p.potions) · 💰 \(p.coins)", ar: "\(p.wins) فوز \(p.losses) خسارة · 💖 \(p.potions) · 💰 \(p.coins)", de: "\(p.wins)S \(p.losses)N · 💖 \(p.potions) · 💰 \(p.coins)", pt: "\(p.wins)V \(p.losses)D · 💖 \(p.potions) · 💰 \(p.coins)", ru: "\(p.wins)П \(p.losses)Пр · 💖 \(p.potions) · 💰 \(p.coins)", ja: "\(p.wins)勝 \(p.losses)敗 · 💖 \(p.potions) · 💰 \(p.coins)", th: "ชนะ \(p.wins) แพ้ \(p.losses) · 💖 \(p.potions) · 💰 \(p.coins)", vi: "\(p.wins)T \(p.losses)B · 💖 \(p.potions) · 💰 \(p.coins)", id: "\(p.wins)M \(p.losses)K · 💖 \(p.potions) · 💰 \(p.coins)"))
                         .font(.system(size: 13)).foregroundColor(UiColor.text.opacity(0.7))
                         .lineLimit(1).minimumScaleFactor(0.7)
                 }

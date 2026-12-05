@@ -3,6 +3,8 @@
 
   python3 tools/i18n/l10n.py extract           → tools/i18n/missing.json (아직 th/vi/id 번역이 없는 영어 문장)
   python3 tools/i18n/l10n.py apply             → tools/i18n/new_langs.json 번역을 코드에 넣음
+  python3 tools/i18n/l10n.py extract hi        → 힌디어만 (표: tools/i18n/hi.json)
+  python3 tools/i18n/l10n.py apply hi
 
 번역 표(new_langs.json)는 영어 문장이 키, 값 자리는 {0}, {1}… (영어 문장에 나온 순서).
 """
@@ -14,6 +16,11 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 NEW = ["th", "vi", "id"]
 TABLE = ROOT / "tools/i18n/new_langs.json"
+# iOS tr(...)의 이름 붙은 인자 순서 (Swift는 이 순서대로만 넘길 수 있음)
+ORDER = ["zh", "hi", "es", "fr", "ar", "de", "pt", "ru", "ja", "th", "vi", "id"]
+if len(sys.argv) > 2:
+    NEW = sys.argv[2].split(",")
+    TABLE = ROOT / f"tools/i18n/{'_'.join(NEW)}.json"
 
 
 # ---------- Kotlin ----------
@@ -140,7 +147,7 @@ def parse_call(s, i, swift):
         i = skip_ws(s, i)
         if s[i] == ")":
             return args, i
-        name = None
+        name, name_at = None, i
         m = re.match(r"([a-z]{2})\s*:\s*" if swift else r"([a-z]{2})\s*=\s*", s[i:])
         if m:
             name = m.group(1)
@@ -160,7 +167,7 @@ def parse_call(s, i, swift):
                 i = j + 1
                 continue
             break
-        args.append((name, parts, (start, i)))
+        args.append((name, parts, (start, i), name_at))
         i = skip_ws(s, i)
         if s[i] == ",":
             i += 1
@@ -292,6 +299,12 @@ def apply():
             body = render(row[n], exprs, sw_escape if swift else kt_escape)
             add.append(f'{n}: "{body}"' if swift else f'{n} = "{body}"')
         if not add:
+            continue
+        # Swift는 인자 순서가 정해져 있어서, 뒤에 와야 할 언어가 이미 있으면 그 앞에 넣기
+        last_new = max(ORDER.index(n) for n in NEW)
+        later = [a for a in args if swift and a[0] in ORDER and ORDER.index(a[0]) > last_new]
+        if later:
+            edits.setdefault(f, []).append((later[0][3], ", ".join(add) + ", "))
             continue
         # 마지막 인자 뒤에 넣기 (끝 쉼표가 있으면 그 뒤)
         last_end = args[-1][2][1]

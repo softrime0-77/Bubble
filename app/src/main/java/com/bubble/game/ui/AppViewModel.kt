@@ -162,7 +162,19 @@ data class GameUi(
     val emotesMuted: Boolean = false,
     /** 🎓 튜토리얼 첫 단계: 💬로 상대에게 👋 인사하기 (보내면 연습 친구가 답하고 방울 안내로 넘어감) */
     val tutorialGreet: Boolean = false,
+    /** 이 판에서 내게 적용되는 캐릭터 효과 (지금 캐릭터 + 👯 쌍둥이가 고른 것) */
+    val myFx: List<Animal> = emptyList(),
+    val opponentFx: List<Animal> = emptyList(),
+    /** 🔮 이번 판에 예언을 썼는지, 지금 보여줄 힌트 (내가 수를 두면 사라짐) */
+    val hintUsed: Boolean = false,
+    val hint: Move? = null,
+    /** 📦 이긴 판에 보물상자에서 받은 것 */
+    val treasureCoins: Int = 0,
+    val treasurePotions: Int = 0,
 ) {
+    /** 🔮 예언을 쓸 수 있는 판 (점수가 걸린 AI 대전 + 예언 효과) */
+    val canOracle: Boolean get() = scoredAi && !finished && Animal.ORACLE in myFx
+
     /** 서버에서 진행하는 점수 걸린 AI 대전 */
     val scoredAi: Boolean get() = online && aiLevel != null
     val myTurn: Boolean get() = !finished && !busy && turn == mySide
@@ -481,6 +493,23 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun equip(animal: Animal?) = shopAction(if (animal == null) tr("기본 캐릭터로 바꿨어요", "Switched back to the default character", zh = "已换回默认角色", hi = "डिफ़ॉल्ट किरदार पर वापस", es = "Volviste al personaje por defecto", fr = "Retour au personnage par défaut", ar = "تمت العودة إلى الشخصية الافتراضية", de = "Zurück zur Standardfigur", pt = "Voltou ao personagem padrão", ru = "Возвращён обычный персонаж", ja = "デフォルトのキャラに戻しました", th = "กลับไปใช้ตัวละครพื้นฐานแล้ว", vi = "Đã đổi về nhân vật mặc định", id = "Kembali ke karakter bawaan") else tr("${animal.label} 장착!", "${animal.label} equipped!", zh = "已装备${animal.label}！", hi = "${animal.label} लगा दिया!", es = "¡${animal.label} equipado!", fr = "${animal.label} équipé !", ar = "تم تجهيز ${animal.label}!", de = "${animal.label} ausgerüstet!", pt = "${animal.label} equipado!", ru = "${animal.label}: надето!", ja = "${animal.label}を装備しました！", th = "ใส่ ${animal.label} แล้ว!", vi = "Đã trang bị ${animal.label}!", id = "${animal.label} dipakai!"), com.bubble.game.audio.Music.Sfx.EQUIP) {
         repo.equipAnimal(animal)
+    }
+
+    /** 👯 쌍둥이 햄스터가 같이 쓸 캐릭터 고르기 */
+    fun setTwinPick(pick: List<Animal>) = shopAction(CharText.twinSaved, com.bubble.game.audio.Music.Sfx.EQUIP) {
+        repo.setTwinPick(pick)
+    }
+
+    /** 🔮 예언 보기: 서버가 고른 가장 좋은 수를 받아 화면에 보여줌 (한 판 1번, 이기면 점수 절반) */
+    fun oracleHint() {
+        val g = _game.value
+        if (!g.canOracle || g.hintUsed || !g.myTurn) return
+        val id = onlineGameId ?: return
+        viewModelScope.launch {
+            runCatching { repo.oracleHint(id) }
+                .onSuccess { m -> _game.update { it.copy(hint = m, hintUsed = true) } }
+                .onFailure { e -> _game.update { it.copy(notice = e.message) } }
+        }
     }
 
     fun setBoost(on: Boolean) = shopAction(
@@ -1322,6 +1351,12 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
             turnSec = if (og.vsAi != null && og.turn != side) null else (og.turnMsOf(og.turn) / 1000).toInt(),
             aiLevel = og.vsAi,
             mySkin = og.skinOf(side),
+            myFx = og.fxOf(side),
+            opponentFx = og.fxOf(side.opponent),
+            hintUsed = og.hintUsed,
+            hint = if (newMove || og.finished) null else hint,
+            treasureCoins = if (og.winner == side) og.treasureCoins else 0,
+            treasurePotions = if (og.winner == side) og.treasurePotions else 0,
             myRibbons = og.ribbonsOf(side),
             opponentRibbons = og.ribbonsOf(side.opponent),
             myCountry = og.countryOf(side),

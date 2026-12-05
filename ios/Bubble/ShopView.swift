@@ -8,6 +8,7 @@ struct ShopView: View {
     @ObservedObject var ads = Ads.shared
     let onClose: () -> Void
 
+    @State private var twinPicker = false
     @State private var confirm: (item: String, label: String, price: Int, qty: Int)? = nil
 
     var body: some View {
@@ -145,6 +146,14 @@ struct ShopView: View {
         .onAppear {
             online.error = nil
             Task { await store.loadProducts() }
+        }
+        .sheet(isPresented: $twinPicker) {
+            if let p = online.profile {
+                TwinPickSheet(profile: p, onSave: { pick in
+                    Task { await online.setTwinPick(pick) }
+                    twinPicker = false
+                }, onClose: { twinPicker = false })
+            }
         }
         .alert(confirm.map { tf("{0} 살까요?", $0.label) } ?? "", isPresented: Binding(get: { confirm != nil }, set: { if !$0 { confirm = nil } })) {
             Button(t("취소"), role: .cancel) { confirm = nil }
@@ -418,6 +427,7 @@ struct ShopView: View {
                 } else {
                     buyButton(a.rawValue, a.label, a.price, p)
                 }
+                if have && a == .twin { outlineButton(CharText.twinPickButton) { twinPicker = true } }
                 if have { LobbyMusicButton(animal: a) }
             }
         }
@@ -520,6 +530,14 @@ struct ShopView: View {
                       pt: "🎭 Transformação aleatória a cada partida!\n· No início, puf! vira um dos seus personagens\n· O efeito desse personagem também vale\n· 📜 O bônus de presença exige o Hamster da presença\n· Permanente",
                       ru: "🎭 Случайное превращение в каждом матче!\n· В начале — пуф! — превращается в одного из ваших персонажей\n· Эффект этого персонажа тоже работает\n· 📜 Бонус за вход — только с Хомяком-отметкой\n· Навсегда",
                       ja: "🎭 毎試合ランダムにへんしん！\n· 対戦が始まると持っているキャラのどれかにポン！（そのままのことも）\n· へんしんしたキャラの対戦効果もそのまま\n· 📜 出席ボーナスは出席ハムスターを装備したときだけ\n· キャラが多いほど楽しい · 永久", th: "🎭 แปลงร่างสุ่มทุกแมตช์!\n· เริ่มแข่งแล้วปุ๊บ! กลายเป็นตัวละครที่คุณมี (หรืออาจเป็นตัวเดิม)\n· ได้พลังของตัวละครนั้นด้วย (นำโชค 💰 · ไฟ 💰 · ริบบิ้นชนะรวด · โล่อัศวิน · 💎 ยูนิคอร์น)\n· 📜 โบนัสเช็กอินยังต้องใส่แฮมสเตอร์เช็กอิน\n· ยิ่งมีตัวละครมาก ยิ่งสนุก · ถาวร", vi: "🎭 Biến hình ngẫu nhiên mỗi trận!\n· Đầu trận, bùm! thành một nhân vật bạn có (hoặc giữ nguyên)\n· Hiệu ứng trận của nhân vật đó cũng có (May mắn 💰 · Lửa 💰 · ruy băng chuỗi thắng · khiên hiệp sĩ · 💎 Kỳ lân)\n· 📜 Thưởng điểm danh vẫn cần trang bị Hamster điểm danh\n· Càng nhiều nhân vật càng vui · vĩnh viễn", id: "🎭 Berubah acak tiap laga!\n· Saat mulai, puf! jadi salah satu karakter milikmu (atau tetap seperti semula)\n· Efek laga karakter itu ikut berlaku (Hoki 💰 · Api 💰 · pita beruntun · perisai ksatria · 💎 Unicorn)\n· 📜 Bonus absen tetap perlu memakai Hamster Absen\n· Makin banyak karakter, makin seru · permanen")
+        case .treasure:
+            return CharText.treasureDesc(Shop.treasureChancePct, Shop.treasureDailyMax,
+                                         p.treasureDay == OnlineService.today() ? p.treasureCount : 0)
+        case .oracle:
+            return CharText.oracleDesc
+        case .twin:
+            let picks = Shop.twinFx(p.twinPick, owned: p.skins, score: p.score)
+            return CharText.twinDesc(picks.isEmpty ? CharText.twinNone : picks.map { $0.label }.joined(separator: " + "))
         default:
             return tr("✨ 영구 스킨 · 효과 없음", "✨ Permanent skin · no effect", zh: "✨ 永久皮肤 · 无效果", hi: "✨ हमेशा की स्किन · कोई असर नहीं", es: "✨ Aspecto permanente · sin efecto", fr: "✨ Skin permanent · aucun effet", ar: "✨ مظهر دائم · بلا تأثير", de: "✨ Dauerhafter Skin · kein Effekt", pt: "✨ Skin permanente · sem efeito", ru: "✨ Навсегда · без эффекта", ja: "✨ 永久スキン · 効果なし", th: "✨ สกินถาวร · ไม่มีผล", vi: "✨ Skin vĩnh viễn · không có hiệu ứng", id: "✨ Skin permanen · tanpa efek")
         }
@@ -527,7 +545,7 @@ struct ShopView: View {
 
     /// 스킨 카드 설명: 효과 설명 + 맞은 방울 흔적
     private func skinCardDesc(_ a: Animal, _ p: Profile) -> String {
-        let base: String = [.octopus, .penguin, .panda, .dragon, .rabbit, .knight, .morph, .pinkCat, .blackCat, .snowHamster, .goldHamster, .traitorCat].contains(a) ? specialDesc(a, p) : a.lucky ? luckyDesc(p) : tr("✨ 영구 스킨 · 효과 없음", "✨ Permanent skin · no effect", zh: "✨ 永久皮肤 · 无效果", hi: "✨ हमेशा की स्किन · कोई असर नहीं", es: "✨ Aspecto permanente · sin efecto",
+        let base: String = [.octopus, .penguin, .panda, .dragon, .rabbit, .knight, .morph, .treasure, .oracle, .twin, .pinkCat, .blackCat, .snowHamster, .goldHamster, .traitorCat].contains(a) ? specialDesc(a, p) : a.lucky ? luckyDesc(p) : tr("✨ 영구 스킨 · 효과 없음", "✨ Permanent skin · no effect", zh: "✨ 永久皮肤 · 无效果", hi: "✨ हमेशा की स्किन · कोई असर नहीं", es: "✨ Aspecto permanente · sin efecto",
                                  fr: "✨ Skin permanent · aucun effet", ar: "✨ مظهر دائم · بلا تأثير", de: "✨ Dauerhafter Skin · kein Effekt", pt: "✨ Skin permanente · sem efeito",
                                  ru: "✨ Навсегда · без эффекта", ja: "✨ 永久スキン · 効果なし", th: "✨ สกินถาวร · ไม่มีผล", vi: "✨ Skin vĩnh viễn · không có hiệu ứng", id: "✨ Skin permanen · tanpa efek")
         return base + "\n" + markDesc(a)

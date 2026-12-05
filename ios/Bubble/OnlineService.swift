@@ -49,6 +49,11 @@ struct Profile: Equatable {
     var unicornCoins = 0
     /// 🛡️ 기사의 방패를 마지막으로 쓴 날 (오늘이면 오늘은 이미 씀)
     var knightDay: String? = nil
+    /// 📦 보물상자를 오늘 연 횟수 (treasureDay가 오늘일 때만 유효)
+    var treasureDay: String? = nil
+    var treasureCount = 0
+    /// 👯 쌍둥이 햄스터가 같이 쓸 캐릭터 (nil이면 아직 안 고름 → 서버가 앞의 2개)
+    var twinPick: [String]? = nil
     var winStreak = 0
     /// ✏️ 닉네임: 첫 무료 변경을 썼는지, 가진 변경권 수
     var freeRenameUsed = false
@@ -188,6 +193,17 @@ struct OnlineGameDoc {
     /// 🎭 첫 수를 두고 변신을 마쳤는지 (변신 실패면 skin은 그대로 morph)
     var catMorphed: Bool = false
     var hamMorphed: Bool = false
+    /// 👯 쌍둥이 햄스터가 이번 판에 같이 쓰는 효과
+    var catFx: [Animal] = []
+    var hamFx: [Animal] = []
+    /// 🔮 예언 힌트를 썼는지 (이기면 점수 절반)
+    var hintUsed: Bool = false
+    /// 📦 이긴 쪽이 보물상자에서 받은 것
+    var treasureCoins: Int = 0
+    var treasurePotions: Int = 0
+
+    /// 이 판에서 [s]에게 적용되는 캐릭터 효과 (지금 캐릭터 + 👯 쌍둥이가 고른 것). 서버 fxOf와 같게
+    func fx(_ s: Side) -> [Animal] { (skin(s).map { [$0] } ?? []) + (s == .cat ? catFx : hamFx) }
 
     func side(of uid: String) -> Side? { uid == catUid ? .cat : uid == hamUid ? .hamster : nil }
     func name(_ s: Side) -> String { s == .cat ? catName : hamName }
@@ -538,6 +554,19 @@ final class OnlineService: ObservableObject {
         await shopAction(animal.map { tf("{0} 장착!", $0.label) } ?? t("기본 캐릭터로 바꿨어요"), sound: .equip) {
             _ = try await call("equipAnimal", ["animal": animal.map { $0.rawValue as Any } ?? NSNull()])
         }
+    }
+
+    /// 👯 쌍둥이 햄스터가 같이 쓸 캐릭터 고르기 (최대 2개)
+    func setTwinPick(_ pick: [Animal]) async {
+        await shopAction(CharText.twinSaved, sound: .equip) {
+            _ = try await call("setTwinPick", ["skins": pick.map { $0.rawValue }])
+        }
+    }
+
+    /// 🔮 예언 힌트: AI 대전 내 차례에 한 판 1번. 서버가 고른 가장 좋은 수
+    func oracleHint(_ gameId: String) async throws -> Move? {
+        let r = try await call("oracleHint", ["gameId": gameId])
+        return (r["move"] as? String).flatMap(Move.decode)
     }
 
     func setBoost(_ on: Bool) async {
@@ -1096,6 +1125,9 @@ final class OnlineService: ObservableObject {
             unicornDay: d["unicornDay"] as? String,
             unicornCoins: int(d["unicornCoins"]) ?? 0,
             knightDay: d["knightDay"] as? String,
+            treasureDay: d["treasureDay"] as? String,
+            treasureCount: int(d["treasureCount"]) ?? 0,
+            twinPick: (d["twinPick"] as? [Any])?.compactMap { $0 as? String },
             winStreak: int(d["winStreak"]) ?? 0,
             freeRenameUsed: d["freeRenameUsed"] as? Bool ?? false,
             renameTickets: int(d["renameTickets"]) ?? 0,
@@ -1176,7 +1208,12 @@ final class OnlineService: ObservableObject {
             catMorph: d["catMorph"] as? Bool ?? false,
             hamMorph: d["hamMorph"] as? Bool ?? false,
             catMorphed: d["catMorphed"] as? Bool ?? false,
-            hamMorphed: d["hamMorphed"] as? Bool ?? false
+            hamMorphed: d["hamMorphed"] as? Bool ?? false,
+            catFx: ((d["catFx"] as? [Any]) ?? []).compactMap { ($0 as? String).flatMap(Animal.init(rawValue:)) },
+            hamFx: ((d["hamFx"] as? [Any]) ?? []).compactMap { ($0 as? String).flatMap(Animal.init(rawValue:)) },
+            hintUsed: d["hintUsed"] as? Bool ?? false,
+            treasureCoins: int(d["treasureCoins"]) ?? 0,
+            treasurePotions: int(d["treasurePotions"]) ?? 0
         )
     }
 

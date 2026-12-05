@@ -34,6 +34,15 @@ final class OnlineGame: GameModel {
     private var myMorphed = false
     private var opponentMorphed = false
     @Published private(set) var gameCoins = 0
+    /// 이 판에서 내게 적용되는 캐릭터 효과 (지금 캐릭터 + 👯 쌍둥이가 고른 것)
+    @Published private(set) var myFx: [Animal] = []
+    @Published private(set) var opponentFx: [Animal] = []
+    /// 🔮 이번 판에 예언을 썼는지, 지금 보여줄 힌트 (내가 수를 두면 사라짐)
+    @Published private(set) var hintUsed = false
+    @Published private(set) var hint: Move? = nil
+    /// 📦 이긴 판에 보물상자에서 받은 것
+    @Published private(set) var treasureCoins = 0
+    @Published private(set) var treasurePotions = 0
     @Published private(set) var deadline: Date? = nil
     @Published private(set) var turnSec = Shop.defaultTurnSec
     @Published private(set) var busy = true
@@ -77,6 +86,23 @@ final class OnlineGame: GameModel {
     var isAi: Bool { aiLevel != nil }
     var isOnline: Bool { true }
     var friendlyMatch: Bool { isFriend && !friendRated }
+    /// 🔮 예언을 쓸 수 있는 판 (점수가 걸린 AI 대전 + 예언 효과)
+    var canOracle: Bool { isAi && !finished && myFx.contains(.oracle) }
+
+    /// 🔮 예언 보기: 서버가 고른 가장 좋은 수를 받아 화면에 보여줌 (한 판 1번, 이기면 점수 절반)
+    func oracleHint() {
+        guard canOracle, !hintUsed, myTurn else { return }
+        let id = gameId
+        Task {
+            do {
+                let m = try await OnlineService.shared.oracleHint(id)
+                hint = m
+                hintUsed = true
+            } catch {
+                notice = error.localizedDescription
+            }
+        }
+    }
 
     init(gameId: String, uid: String, fallbackAi: Bool = false) {
         self.gameId = gameId
@@ -159,6 +185,7 @@ final class OnlineGame: GameModel {
             lucky = LuckyHit(side: by, to: to, id: g.moveNo, coins: gained)
         }
         if newMove { notice = nil }
+        if newMove || g.finished { hint = nil }
         lastMove = g.moveNo
         mySide = side
         board = g.board
@@ -182,6 +209,11 @@ final class OnlineGame: GameModel {
         myMorph = side == .cat ? g.catMorph : g.hamMorph
         opponentMorph = side == .cat ? g.hamMorph : g.catMorph
         gameCoins = side == .cat ? g.catCoins : g.hamCoins
+        myFx = g.fx(side)
+        opponentFx = g.fx(side.opponent)
+        hintUsed = g.hintUsed || hintUsed
+        treasureCoins = g.winner == side ? g.treasureCoins : 0
+        treasurePotions = g.winner == side ? g.treasurePotions : 0
         opponentSkin = g.skin(side.opponent)
         myCountry = g.country(side)
         opponentCountry = g.country(side.opponent)

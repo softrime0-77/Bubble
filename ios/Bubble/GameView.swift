@@ -73,8 +73,10 @@ struct GameView<M: GameModel>: View {
                              online: game.isOnline, bonus: game.scoreBonus, boosted: game.myBoost, friendly: game.friendlyMatch, rewardOffer: rewardOffer,
                              rabbitStreak: game.rabbitStreak, ribbonsBefore: game.myRibbons,
                              rabbitCoins: game.rabbitCoins, unicornCoins: game.unicornCoins, gameCoins: game.gameCoins,
+                             treasureCoins: (game as? OnlineGame)?.treasureCoins ?? 0,
                              shield: game.myShield,
                              noLoss: game.isAi && game.noLossPenalty,
+                             extraLines: (game as? OnlineGame).map(newCharResultLines) ?? [],
                              share: won ? winShare : nil,
                              onLobby: onLeave, onAgain: onAgain)
     }
@@ -83,6 +85,9 @@ struct GameView<M: GameModel>: View {
     /// ⏱ 시계 햄스터(소모품)는 모습을 바꾸지 않음 → 기본 햄스터로 그림 (시작 때 알림만)
     private var myLook: Animal? { game.mySkin.shownSkin }
     private var oppLook: Animal? { game.opponentSkin.shownSkin }
+    /// 🐰 연승 리본: 연승 햄스터이거나 👯 쌍둥이가 연승 효과를 골랐을 때
+    private var myRabbit: Bool { (game as? OnlineGame)?.myFx.contains(.rabbit) ?? (myLook == .rabbit) }
+    private var oppRabbit: Bool { (game as? OnlineGame)?.opponentFx.contains(.rabbit) ?? (oppLook == .rabbit) }
 
     /// 🎓 튜토리얼 끝: 끝까지 했으면 보상(계정당 한 번), 아니면 건너뛰기. 그다음 로비로
     private func finishTutorial(_ completed: Bool, toShop: Bool = false) {
@@ -118,9 +123,9 @@ struct GameView<M: GameModel>: View {
 
                 HStack(spacing: 8) {
                     PlayerTag(side: opp, name: game.opponentName, active: game.turn == opp && !game.finished, skin: oppLook)
-                    SplitCounter(left: game.board.splitsLeft(opp), compact: game.board.revivesLeft(opp) > 0 || oppLook == .rabbit)
+                    SplitCounter(left: game.board.splitsLeft(opp), compact: game.board.revivesLeft(opp) > 0 || oppRabbit)
                     ReviveCounter(left: game.board.revivesLeft(opp))
-                    if oppLook == .rabbit { RibbonBadge(n: game.opponentRibbons) }
+                    if oppRabbit { RibbonBadge(n: game.opponentRibbons) }
                 }
                 // 💬 말풍선은 이름표 줄에 끼지 않고 위에 겹쳐 뜸 (이름표 · 글자가 줄어들지 않게)
                 .overlay(alignment: .bottomTrailing) {
@@ -162,9 +167,9 @@ struct GameView<M: GameModel>: View {
 
                 HStack(spacing: 8) {
                     PlayerTag(side: me, name: game.myName, active: game.myTurn, skin: myLook)
-                    SplitCounter(left: game.board.splitsLeft(me), compact: game.board.revivesLeft(me) > 0 || game.myBoost || myLook == .rabbit)
+                    SplitCounter(left: game.board.splitsLeft(me), compact: game.board.revivesLeft(me) > 0 || game.myBoost || myRabbit)
                     ReviveCounter(left: game.board.revivesLeft(me))
-                    if myLook == .rabbit { RibbonBadge(n: game.myRibbons) }
+                    if myRabbit { RibbonBadge(n: game.myRibbons) }
                     if game.myBoost {
                         Text("🚀×3").font(.system(size: 13, weight: .black)).foregroundColor(Color(hex: 0xB23C00))
                             .padding(.horizontal, 8).padding(.vertical, 4)
@@ -179,6 +184,8 @@ struct GameView<M: GameModel>: View {
 
                 splitButton
                 reviveButton
+                // 🔮 예언 햄스터: AI 대전 내 차례에 한 판 1번
+                if let og = game as? OnlineGame { OracleBar(game: og) }
                 logView
             }
             .padding(.vertical, 12)
@@ -186,6 +193,10 @@ struct GameView<M: GameModel>: View {
 
             ForEach(shots) { s in ShotFx(shot: s, live: liveTarget(s)) }
             ForEach(marks) { HitMarkFx(mark: $0) }
+            // 🔮 예언 힌트 화살표
+            if let og = game as? OnlineGame, let h = og.hint, og.myTurn, Date() >= inFlightUntil {
+                OracleHintFx(move: h, me: me, centers: centers, radii: radii)
+            }
             ForEach(coins) { CoinPopFx(pop: $0) }
             ForEach(revives) { ReviveFx(burst: $0) }
 
@@ -541,10 +552,14 @@ struct ResultOverlay: View {
     var rabbitCoins = 0
     var unicornCoins = 0
     var gameCoins = 0
+    /// 📦 보물상자에서 받은 💰
+    var treasureCoins = 0
     /// 🛡️ 기사의 방패로 점수를 지켰는지
     var shield = false
     /// 😌 매칭 대기 중 판 (져도 감점 없음, 찾기가 끝나면 다음 판부터 감점)
     var noLoss = false
+    /// 📦 보물상자 · 🔮 예언 점수 절반 안내
+    var extraLines: [String] = []
     /// 이겼으면 승리 공유 카드
     var share: WinShare? = nil
     let onLobby: () -> Void
@@ -552,7 +567,7 @@ struct ResultOverlay: View {
 
     /// 💰 이겨도 져도: 이번 판 캐릭터 효과로 받은 💰, 승리 보상까지 있으면 총액
     @ViewBuilder private var coinSummary: some View {
-        let bonus = won ? rabbitCoins + unicornCoins : 0
+        let bonus = won ? rabbitCoins + unicornCoins + treasureCoins : 0
         if gameCoins > 0 {
             let who = skin?.label ?? tr("내 캐릭터", "your character", zh: "我的角色", hi: "आपका किरदार", es: "tu personaje", fr: "ton perso", ar: "شخصيتك", de: "deinem Charakter", pt: "seu personagem", ru: "персонаж", ja: "キャラ", th: "ตัวละครของคุณ", vi: "nhân vật của bạn", id: "karaktermu")
             let n = gameCoins
@@ -677,6 +692,10 @@ struct ResultOverlay: View {
                     }
                     if won && rabbitStreak > 0 { rabbitResult }
                     if won && unicornCoins > 0 { unicornResult }
+                    // 📦 보물상자 · 🔮 예언 점수 절반
+                    ForEach(extraLines, id: \.self) { line in
+                        Text(line).font(.system(size: 15, weight: .black)).multilineTextAlignment(.center).foregroundColor(Color(hex: 0x6A4FD8))
+                    }
                     coinSummary
                     if friendly {
                         Text(tr("🤝 친선전 (오늘 이 친구와는 점수가 걸린 \(Shop.friendRatedPerDay)판을 다 했어요)",

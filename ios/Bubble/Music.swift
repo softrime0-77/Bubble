@@ -141,10 +141,10 @@ final class Music: ObservableObject {
         case .octopus: return .splitInk
         case .penguin, .snowHamster: return .splitIce
         case .dragon: return .splitFire
-        case .unicorn, .pinkCat: return .splitMagic
+        case .unicorn, .pinkCat, .oracle, .twin: return .splitMagic
         case .panda: return .splitBamboo
         case .rabbit: return .splitBoing
-        case .luckyCat, .goldHamster, .knight: return .splitGold
+        case .luckyCat, .goldHamster, .knight, .treasure: return .splitGold
         default: return .split
         }
     }
@@ -241,6 +241,9 @@ final class Music: ObservableObject {
         case .unicorn: return "bgm_unicorn"
         case .knight: return "bgm_knight"
         case .morph: return "bgm_morph"
+        case .treasure: return "bgm_treasure"
+        case .oracle: return "bgm_oracle"
+        case .twin: return "bgm_twin"
         case .traitorCat: return "bgm_cat"
         case .hamster: return "bgm_hamster"
         default: return side == .cat ? "bgm_cat" : "bgm_hamster"

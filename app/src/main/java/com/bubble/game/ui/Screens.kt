@@ -1655,9 +1655,9 @@ private fun GameScreenBody(vm: AppViewModel) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PlayerTag(opp, g.opponentName, g.opponentScore?.let { tr("${it}점", "${it} pts", zh = "${it} 分", hi = "${it} अंक", es = "${it} pts", fr = "${it} pts", ar = "${it} نقطة", de = "${it} Pkt", pt = "${it} pts", ru = "${it} очк.", ja = "${it}点", th = "${it} แต้ม", vi = "${it} điểm", id = "${it} poin") }, active = g.turn == opp && !g.finished, skin = g.opponentSkin, modifier = Modifier.weight(1f, fill = false), country = g.opponentCountry, score = if (g.aiLevel == null) g.opponentScore else null)
                 Spacer(Modifier.width(8.dp))
-                SplitCounter(g.board.splitsLeft(opp), compact = g.board.revivesLeft(opp) > 0 || g.opponentSkin == Animal.RABBIT)
+                SplitCounter(g.board.splitsLeft(opp), compact = g.board.revivesLeft(opp) > 0 || Animal.RABBIT in g.opponentFx)
                 ReviveCounter(g.board.revivesLeft(opp))
-                if (g.opponentSkin == Animal.RABBIT) RibbonBadge(g.opponentRibbons)
+                if (Animal.RABBIT in g.opponentFx) RibbonBadge(g.opponentRibbons)
             }
             EmoteBubble(live.opponentEmote, mine = false, modifier = Modifier.align(Alignment.BottomEnd).offset(y = 40.dp))
             }
@@ -1733,9 +1733,9 @@ private fun GameScreenBody(vm: AppViewModel) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PlayerTag(me, if (g.myName == tr("나", "Me", zh = "我", hi = "मैं", es = "Yo", fr = "Moi", ar = "أنا", de = "Ich", pt = "Eu", ru = "Я", ja = "自分", th = "ฉัน", vi = "Tôi", id = "Aku")) tr("나", "Me", zh = "我", hi = "मैं", es = "Yo", fr = "Moi", ar = "أنا", de = "Ich", pt = "Eu", ru = "Я", ja = "自分", th = "ฉัน", vi = "Tôi", id = "Aku") else g.myName + tr(" (나)", " (me)", zh = " (我)", hi = " (मैं)", es = " (yo)", fr = " (moi)", ar = " (أنا)", de = " (ich)", pt = " (eu)", ru = " (я)", ja = " (自分)", th = " (ฉัน)", vi = " (tôi)", id = " (aku)"), null, active = g.myTurn, skin = g.mySkin, modifier = Modifier.weight(1f, fill = false), country = g.myCountry, score = g.myScore)
                 Spacer(Modifier.width(8.dp))
-                SplitCounter(g.board.splitsLeft(me), compact = g.board.revivesLeft(me) > 0 || g.myBoost || g.mySkin == Animal.RABBIT)
+                SplitCounter(g.board.splitsLeft(me), compact = g.board.revivesLeft(me) > 0 || g.myBoost || Animal.RABBIT in g.myFx)
                 ReviveCounter(g.board.revivesLeft(me))
-                if (g.mySkin == Animal.RABBIT) RibbonBadge(g.myRibbons)
+                if (Animal.RABBIT in g.myFx) RibbonBadge(g.myRibbons)
                 if (g.myBoost) {
                     Spacer(Modifier.width(4.dp))
                     Text(
@@ -1797,6 +1797,8 @@ zh = "💖 复活${GameLogic.setName(reviveTarget ?: 0)} · 剩 ${g.board.revive
                     )
                 }
             }
+            // 🔮 예언 햄스터: AI 대전 내 차례에 한 판 1번
+            OracleBar(g, onHint = vm::oracleHint)
             Spacer(Modifier.height(8.dp))
             g.notice?.let {
                 Text(it, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Ui.danger, textAlign = TextAlign.Center)
@@ -1844,6 +1846,8 @@ zh = "💖 复活${GameLogic.setName(reviveTarget ?: 0)} · 剩 ${g.board.revive
             },
         )
         marks.forEach { m -> androidx.compose.runtime.key(m.key) { HitMarkFx(m) { marks.remove(it) } } }
+        // 🔮 예언 힌트 화살표
+        g.hint?.let { h -> if (g.myTurn && !inFlight) OracleHintFx(h, g.mySide, centers, radii, layerOrigin) }
         // 🎓 튜토리얼 손가락 안내
         g.tutorial?.let { step -> if (!g.finished && !inFlight) TutorialGuide(step, g.mySide, g.myTurn, selected, centers, layerOrigin, onSkip = { vm.finishTutorial(false) }, greet = g.tutorialGreet, radii = radii) }
         coins.forEach { c -> androidx.compose.runtime.key(c.key) { CoinPopFx(c) { coins.remove(it) } } }
@@ -2147,7 +2151,11 @@ private fun ResultOverlay(g: GameUi, refCode: String?, rewardOffer: Int?, onLobb
                     }
                     if (won && g.rabbitStreak > 0) RabbitResult(g.rabbitStreak, g.rabbitCoins)
                     if (won && g.unicornCoins > 0) UnicornResult(g.unicornCoins)
-                    CoinSummary(g.mySkin, g.gameCoins, if (won) g.rabbitCoins + g.unicornCoins else 0)
+                    // 📦 보물상자 · 🔮 예언 점수 절반
+                    newCharResultLines(g).forEach { line ->
+                        Text(line, fontSize = 15.sp, fontWeight = FontWeight.Black, color = Color(0xFF6A4FD8), textAlign = TextAlign.Center)
+                    }
+                    CoinSummary(g.mySkin, g.gameCoins, if (won) g.rabbitCoins + g.unicornCoins + g.treasureCoins else 0)
                     if (rewardOffer != null) {
                         Text(
                             tr(
@@ -2484,6 +2492,8 @@ private fun ShopScreen(vm: AppViewModel) {
     val p = ui.profile
     BackHandler(onBack = vm::closeShop)
     var confirm by remember { mutableStateOf<Purchase?>(null) }
+    // 👯 쌍둥이 효과 고르기 창
+    var twinPicker by remember { mutableStateOf(false) }
 
     Column(
         Modifier
@@ -2726,9 +2736,15 @@ zh = "在你的回合，让一个破掉（空）的泡泡带着 1 只复活。\n
                         colors = ButtonDefaults.buttonColors(containerColor = Ui.primary),
                     ) { Text(tr("${a.price}점에 사기", "Buy for ${a.price} pts", zh = "${a.price} 分购买", hi = "${a.price} अंक में खरीदें", es = "Comprar por ${a.price} pts", fr = "Acheter pour ${a.price} pts", ar = "اشترِ مقابل ${a.price} نقطة", de = "Für ${a.price} Pkt kaufen", pt = "Comprar por ${a.price} pts", ru = "Купить за ${a.price} очк.", ja = "${a.price}点で買う", th = "ซื้อ ${a.price} แต้ม", vi = "Mua ${a.price} điểm", id = "Beli ${a.price} poin"), fontWeight = FontWeight.Bold) }
                 }
+                if (have && a == Animal.TWIN) {
+                    OutlinedButton(onClick = { twinPicker = true }, enabled = !ui.shopBusy, shape = RoundedCornerShape(16.dp)) {
+                        Text(CharText.twinPickButton, fontWeight = FontWeight.Bold)
+                    }
+                }
                 if (have) LobbyMusicButton(a)
             }
         }
+        if (twinPicker) TwinPickDialog(p, onSave = { vm.setTwinPick(it); twinPicker = false }, onClose = { twinPicker = false })
 
         // 🦄 계급 캐릭터: 팔지 않고 다이아 계급이면 무료로 장착
         Animal.entries.filter { it.rankOnly }.forEach { a ->
@@ -3518,6 +3534,11 @@ private fun skinDesc(a: Animal, p: com.bubble.game.data.Profile): String = when 
     Animal.RABBIT -> rabbitDesc(p)
     Animal.KNIGHT -> knightDesc(p)
     Animal.MORPH -> morphDesc()
+    Animal.TREASURE -> CharText.treasureDesc(Shop.TREASURE_CHANCE_PCT, Shop.TREASURE_DAILY_MAX, if (p.treasureDay == OnlineRepository.today()) p.treasureCount else 0)
+    Animal.ORACLE -> CharText.oracleDesc
+    Animal.TWIN -> CharText.twinDesc(
+        Shop.twinFx(p.twinPick, p.skins, p.score).joinToString(" + ") { it.label }.ifEmpty { CharText.twinNone },
+    )
     else -> tr("✨ 영구 스킨 · 효과 없음", "✨ Permanent skin · no effect", zh = "✨ 永久皮肤 · 无效果", es = "✨ Aspecto permanente · sin efecto",
         fr = "✨ Skin permanent · aucun effet", de = "✨ Dauerhafter Skin · kein Effekt", pt = "✨ Skin permanente · sem efeito",
         ru = "✨ Навсегда · без эффекта", ja = "✨ 永久スキン · 効果なし", th = "✨ สกินถาวร · ไม่มีผล", vi = "✨ Skin vĩnh viễn · không có hiệu ứng", id = "✨ Skin permanen · tanpa efek", hi = "✨ हमेशा की स्किन · कोई असर नहीं", ar = "✨ مظهر دائم · بلا تأثير")
@@ -3525,6 +3546,9 @@ private fun skinDesc(a: Animal, p: com.bubble.game.data.Profile): String = when 
 
 /** 공격받은 상대 방울에 남는 흔적 설명 (모습만) */
 private fun markDesc(a: Animal): String = when (a) {
+    Animal.TREASURE -> CharText.markTreasure
+    Animal.ORACLE -> CharText.markOracle
+    Animal.TWIN -> CharText.markTwin
     Animal.SNOW_HAMSTER -> tr("❄️ 공격하면 맞은 방울이 꽁꽁 얼었다가 쨍그랑! (모습만)", "❄️ Hit bubbles freeze over, then shatter! (look only)", ja = "❄️ 攻撃した泡がカチコチに凍ってパリン！（見た目だけ）", zh = "❄️ 被打的泡泡结冰后啪地碎裂！（仅外观）", th = "❄️ ฟองที่โดนจะแข็งเป็นน้ำแข็งแล้วแตก! (แค่หน้าตา)", vi = "❄️ Bong bóng trúng đòn đóng băng rồi vỡ vụn! (chỉ ngoại hình)", id = "❄️ Gelembung yang kena membeku lalu pecah! (tampilan saja)", hi = "❄️ चोट खाए बबल जम जाते हैं, फिर चकनाचूर! (सिर्फ़ रूप)", ar = "❄️ الفقاعات المصابة تتجمد ثم تتحطم! (شكل فقط)", es = "❄️ ¡Las burbujas golpeadas se congelan y luego se rompen! (solo aspecto)", fr = "❄️ Les bulles touchées gèlent puis volent en éclats ! (look seulement)", de = "❄️ Getroffene Blasen frieren ein und zerspringen! (nur Optik)", pt = "❄️ As bolhas atingidas congelam e depois se estilhaçam! (só visual)", ru = "❄️ Пузыри после удара замерзают и разбиваются! (только вид)")
     Animal.GOLD_HAMSTER -> tr("✨ 공격하면 맞은 방울이 금빛으로 반짝 코팅 (모습만)", "✨ Hit bubbles get a shiny gold coat (look only)", ja = "✨ 攻撃した泡が金色にキラリ（見た目だけ）", zh = "✨ 被打的泡泡镀上金光（仅外观）", th = "✨ ฟองที่โดนจะเคลือบทองวาววับ (แค่หน้าตา)", vi = "✨ Bong bóng trúng đòn được phủ vàng óng (chỉ ngoại hình)", id = "✨ Gelembung yang kena dilapisi emas berkilau (tampilan saja)", hi = "✨ चोट खाए बबल पर चमकदार सुनहरी परत (सिर्फ़ रूप)", ar = "✨ الفقاعات المصابة تكتسي بطبقة ذهبية لامعة (شكل فقط)", es = "✨ Las burbujas golpeadas se cubren de oro brillante (solo aspecto)", fr = "✨ Les bulles touchées se couvrent d’or brillant (look seulement)", de = "✨ Getroffene Blasen bekommen einen glänzenden Goldüberzug (nur Optik)", pt = "✨ As bolhas atingidas ganham uma camada de ouro brilhante (só visual)", ru = "✨ Пузыри после удара покрываются блестящим золотом (только вид)")
     Animal.PINK_CAT -> tr("💕 공격하면 맞은 방울에 하트 뿅뿅, 볼이 발그레 (모습만)", "💕 Hit bubbles blush and float hearts (look only)", ja = "💕 攻撃した泡にハートがポンポン（見た目だけ）", zh = "💕 被打的泡泡冒出爱心、脸红（仅外观）", th = "💕 ฟองที่โดนจะแก้มแดงและมีหัวใจลอย (แค่หน้าตา)", vi = "💕 Bong bóng trúng đòn ửng hồng và bay tim (chỉ ngoại hình)", id = "💕 Gelembung yang kena merona dan muncul hati (tampilan saja)", hi = "💕 चोट खाए बबल शरमाते हैं और दिल उड़ते हैं (सिर्फ़ रूप)", ar = "💕 الفقاعات المصابة تخجل وتطفو منها القلوب (شكل فقط)", es = "💕 Las burbujas golpeadas se sonrojan y sueltan corazones (solo aspecto)", fr = "💕 Les bulles touchées rougissent et font flotter des cœurs (look seulement)", de = "💕 Getroffene Blasen erröten und lassen Herzen schweben (nur Optik)", pt = "💕 As bolhas atingidas coram e soltam corações (só visual)", ru = "💕 Пузыри после удара краснеют, вокруг летают сердечки (только вид)")
@@ -4047,7 +4071,7 @@ private fun VsIntro(g: GameUi, onClose: () -> Unit) {
                 )
             }
             // 🛡️ 기사 햄스터: 오늘 방패가 남았는지
-            if (g.mySkin == Animal.KNIGHT && g.online && g.aiLevel == null && (!g.friend || g.friendRated)) {
+            if (Animal.KNIGHT in g.myFx && g.online && g.aiLevel == null && (!g.friend || g.friendRated)) {
                 if (g.shieldReady) {
                     Spacer(Modifier.height(10.dp))
                     VsNotice(

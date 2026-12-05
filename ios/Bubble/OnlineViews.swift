@@ -393,7 +393,7 @@ struct VsIntro: View {
                       ar: "🎭 خصمك هامستر متحوّل! ماذا سيصبح بعد أول حركة؟", de: "🎭 Dein Gegner ist ein Verwandlungshamster!", pt: "🎭 O rival é um hamster transformista!", ru: "🎭 Соперник — хомяк-оборотень!", ja: "🎭 相手はへんしんハムスター！何になった？", th: "🎭 คู่แข่งเป็นแฮมสเตอร์แปลงร่าง! เดินตาแรกแล้วจะกลายเป็นอะไร?", vi: "🎭 Đối thủ là Hamster biến hình! Sau nước đầu sẽ thành gì?", id: "🎭 Lawan adalah Hamster Berubah! Jadi apa setelah jalan pertama?"),
                    Color(hex: 0x6E8B4E))
         }
-        if game.mySkin == .knight && game.aiLevel == nil && !game.friendlyMatch
+        if game.myFx.contains(.knight) && game.aiLevel == nil && !game.friendlyMatch
             && OnlineService.shared.profile?.knightDay != OnlineService.today() {
             notice(tr("🛡️ 기사의 방패: 오늘 첫 패배는 점수가 안 깎여요", "🛡️ Knight's shield: today's first loss costs no points",
                       zh: "🛡️ 骑士之盾：今天第一次输不扣分", hi: "🛡️ नाइट की ढाल: आज की पहली हार पर अंक नहीं कटेंगे", es: "🛡️ Escudo: tu primera derrota de hoy no resta puntos", fr: "🛡️ Bouclier : ta 1re défaite du jour ne coûte rien",

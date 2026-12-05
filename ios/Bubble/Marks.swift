@@ -26,6 +26,9 @@ enum MarkKind: CaseIterable {
         case .unicorn: return .magic
         case .knight: return .slash     // 🛡️ 기사 햄스터: 칼로 쓱 베기
         case .morph: return .leaf       // 🎭 변신 햄스터: 나뭇잎 위장 → 펑!
+        case .treasure: return .gold    // 📦 보물 햄스터: 반짝 금가루
+        case .oracle: return .magic     // 🔮 예언 햄스터: 별가루
+        case .twin: return .heart       // 👯 쌍둥이 햄스터: 하트
         case .traitorCat: return .paw   // 🐱 배신냥: 고양이 발도장
         case .hamster: return .seed
         default: return SideLook.of(side) == .cat ? .paw : .seed
@@ -591,6 +594,9 @@ func markDesc(_ a: Animal) -> String {
     case .traitorCat: return tr("🐾 공격하면 맞은 방울에 고양이 발도장 콩! (모습만)", "🐾 Hit bubbles get a cat paw print! (look only)", zh: "🐾 被攻击的泡泡会留下猫爪印！（仅外观）", hi: "🐾 चोट खाए बबल पर बिल्ली के पंजे की छाप! (सिर्फ़ रूप)", es: "🐾 ¡Las burbujas golpeadas reciben una huella de gato! (solo aspecto)", fr: "🐾 Les bulles touchées reçoivent une empreinte de patte de chat ! (look seulement)", ar: "🐾 أثر مخلب قطة على الفقاعات المصابة! (شكل فقط)", de: "🐾 Getroffene Blasen bekommen einen Katzenpfotenabdruck! (nur Optik)", pt: "🐾 As bolhas atingidas ganham uma marca de pata de gato! (só visual)", ru: "🐾 На пузырях после удара остаётся кошачья лапка! (только вид)", ja: "🐾 攻撃した泡にネコの足あとがポン！（見た目だけ）", th: "🐾 ฟองที่โดนโจมตีจะมีรอยเท้าแมว! (แค่หน้าตา)", vi: "🐾 Bong bóng bị đánh sẽ có dấu chân mèo! (chỉ là hình)", id: "🐾 Gelembung yang kena dapat cap kaki kucing! (hanya tampilan)")
     case .morph: return tr("🍃 공격하면 맞은 방울에 나뭇잎이 팔랑 붙었다가 펑! (모습만)", "🍃 Leaves flutter onto hit bubbles, then poof! (look only)", zh: "🍃 被打的泡泡粘上树叶，然后砰！（仅外观）", hi: "🍃 चोट खाए बबल पर पत्तियाँ उड़कर गिरती हैं, फिर पूफ़! (सिर्फ़ रूप)", es: "🍃 Las hojas revolotean sobre las burbujas golpeadas y ¡puf! (solo aspecto)", fr: "🍃 Des feuilles voltigent sur les bulles touchées, puis pouf ! (look seulement)", ar: "🍃 أوراق ترفرف على الفقاعات المصابة ثم بوف! (شكل فقط)", de: "🍃 Blätter flattern auf getroffene Blasen, dann puff! (nur Optik)", pt: "🍃 Folhas caem nas bolhas atingidas e depois puf! (só visual)", ru: "🍃 На пузыри после удара слетают листья — и пуф! (только вид)", ja: "🍃 攻撃した泡に葉っぱがひらり、そしてポン！（見た目だけ）", th: "🍃 ใบไม้ปลิวมาติดฟองที่โดน แล้วปุ๊บ! (แค่หน้าตา)", vi: "🍃 Lá bay dính lên bong bóng trúng đòn rồi bùm! (chỉ ngoại hình)", id: "🍃 Daun beterbangan menempel di gelembung yang kena, lalu puf! (tampilan saja)")
     case .unicorn: return tr("🌈 공격하면 맞은 방울에 무지개 고리와 별가루 반짝 (모습만)", "🌈 Rainbow rings and stardust swirl on hit bubbles (look only)", zh: "🌈 被打的泡泡环绕彩虹和星尘（仅外观）", hi: "🌈 चोट खाए बबल पर इंद्रधनुषी छल्ले और तारों की धूल घूमती है (सिर्फ़ रूप)", es: "🌈 Anillos arcoíris y polvo de estrellas giran en las burbujas golpeadas (solo aspecto)", fr: "🌈 Anneaux arc-en-ciel et poussière d’étoiles tourbillonnent sur les bulles touchées (look seulement)", ar: "🌈 حلقات قوس قزح وغبار نجوم يدور على الفقاعات المصابة (شكل فقط)", de: "🌈 Regenbogenringe und Sternenstaub wirbeln um getroffene Blasen (nur Optik)", pt: "🌈 Anéis de arco-íris e poeira de estrelas giram nas bolhas atingidas (só visual)", ru: "🌈 Вокруг пузырей после удара кружат радужные кольца и звёздная пыль (только вид)", ja: "🌈 攻撃した泡に虹の輪と星くず（見た目だけ）", th: "🌈 วงแหวนสายรุ้งและผงดาวหมุนบนฟองที่โดน (แค่หน้าตา)", vi: "🌈 Vòng cầu vồng và bụi sao xoáy trên bong bóng trúng đòn (chỉ ngoại hình)", id: "🌈 Cincin pelangi dan debu bintang berputar di gelembung yang kena (tampilan saja)")
+    case .treasure: return CharText.markTreasure
+    case .oracle: return CharText.markOracle
+    case .twin: return CharText.markTwin
     default: return ""
     }
 }

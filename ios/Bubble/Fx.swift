@@ -60,6 +60,12 @@ struct FxTheme {
             return FxTheme(colors: [Color(hex: 0x8FB8F0), Color(hex: 0xD9E6F7), .white, Color(hex: 0xB9A3F0)], shapes: [.star, .ice], emoji: "🛡️")
         case .morph:
             return FxTheme(colors: [Color(hex: 0x8FAE6B), Color(hex: 0xC9B98A), Color(hex: 0x6E8B4E), .white], shapes: [.leaf, .star], emoji: "🍃")
+        case .treasure:
+            return FxTheme(colors: [Color(hex: 0xFFC21A), Color(hex: 0x9FE3FF), Color(hex: 0xD9B8FF), .white], shapes: [.coin, .star], emoji: "💎")
+        case .oracle:
+            return FxTheme(colors: [Color(hex: 0xB39DFF), Color(hex: 0x8FD3FF), Color(hex: 0xFFE680), .white], shapes: [.star, .moon], emoji: "🔮")
+        case .twin:
+            return FxTheme(colors: [Color(hex: 0xFF9EC7), Color(hex: 0xC6A8FF), Color(hex: 0xFFD7A8), .white], shapes: [.heart, .star], emoji: "💞")
         case .traitorCat:
             return FxTheme(colors: [Color(hex: 0xFF8C96), Color(hex: 0xFFE482), Color(hex: 0x8CC3FF), Color(hex: 0xA0E1A0), .white], shapes: [.paw, .star], emoji: "🐱")
         case .luckyCat:
@@ -1324,6 +1330,9 @@ func winFx(_ side: Side, _ skin: Animal?) -> [WinFx] {
     case .unicorn: return [.rainbow, .fireworks]   // 🦄 무지개 + 별
     case .knight: return [.fireworks]              // 🛡️ 은빛 별 폭죽
     case .morph: return [.storm]                   // 🍃 나뭇잎 회오리
+    case .treasure: return [.fireworks]            // 💎 보석 폭죽
+    case .oracle: return [.rainbow, .fireworks]    // 🔮 무지개 + 별
+    case .twin: return [.fireworks]                // 💞 하트 폭죽
     case .traitorCat: return [.rainbow, .paws]     // 🐱 무지개 + 고양이 발자국 (햄스터 편!)
     case .sheep: return [.clouds]                  // ☁️ 구름이 둥실
     case .dog: return [.paws]                      // 🦴 발자국

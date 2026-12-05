@@ -474,4 +474,61 @@ class LangScreenshotTest(private val lang: Lang.Code) {
             }
         }
     }
+
+    /** 🔮 예언 힌트: 버튼을 누른 뒤 점선 화살표 + 설명 */
+    @Test
+    @Config(sdk = [34], qualifiers = "w360dp-h640dp-xxhdpi")
+    fun gameOracleHint() {
+        rule.mainClock.autoAdvance = false
+        val vm = gameVm()
+        vm.debugSetGame {
+            it.copy(
+                online = true, aiLevel = AiLevel.HARD, showIntro = false,
+                board = Board(cat = listOf(3, 1), ham = listOf(2, 4)),
+                mySide = Side.CAT, turn = Side.CAT, busy = false,
+                myName = "SleepyHamster42", opponentName = "AI",
+                mySkin = Animal.ORACLE, myFx = listOf(Animal.ORACLE), hintUsed = true,
+                hint = com.bubble.game.game.Move.Add(0, true, 1),
+            )
+        }
+        shot("oracle_hint", 900)
+        vm.debugSetGame { it.copy(hint = null, hintUsed = false) }
+        shot("oracle_button", 600)
+    }
+
+    /** 📦 보물상자 결과 */
+    @Test
+    fun resultTreasure() {
+        rule.mainClock.autoAdvance = false
+        val vm = gameVm()
+        vm.debugSetGame {
+            it.copy(
+                online = true, aiLevel = null, showIntro = false, board = Board(cat = listOf(2, 0), ham = listOf(0, 0)),
+                mySide = Side.CAT, finished = true, winner = Side.CAT, reason = "normal", busy = false,
+                scoreDelta = 25, mySkin = Animal.TWIN, myFx = listOf(Animal.TWIN, Animal.TREASURE, Animal.RABBIT),
+                treasureCoins = 20, treasurePotions = 1, gameCoins = 4,
+            )
+        }
+        shot("result_treasure", 1500)
+    }
+
+    /** 👯 쌍둥이 효과 고르기 창 */
+    @Test
+    @Config(sdk = [34], qualifiers = "w360dp-h7600dp-xhdpi")
+    fun twinPicker() {
+        rule.mainClock.autoAdvance = false
+        val vm = lobbyVm {
+            it.copy(profile = profile().copy(
+                skins = setOf(Animal.TWIN, Animal.TREASURE, Animal.ORACLE, Animal.RABBIT, Animal.KNIGHT, Animal.PANDA),
+                equipped = Animal.TWIN, twinPick = listOf("TREASURE", "RABBIT"),
+            ))
+        }
+        rule.setContent { BubbleApp(vm) }
+        vm.openShop()
+        rule.mainClock.advanceTimeBy(900)
+        shot("shop_twin", 300)
+        rule.onAllNodesWithText(CharText.twinPickButton).onFirst().performClick()
+        settle()
+        shot("twin_picker", 300)
+    }
 }

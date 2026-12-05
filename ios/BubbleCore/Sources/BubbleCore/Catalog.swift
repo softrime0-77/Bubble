@@ -61,6 +61,12 @@ public enum Animal: String, CaseIterable, Sendable {
     case knight = "KNIGHT"
     /// 🎭 변신 햄스터: 판마다 가진 캐릭터 중 하나로 랜덤 변신 (그 캐릭터의 대전 효과도 같이)
     case morph = "MORPH"
+    /// 📦 보물 햄스터: 랜덤 매칭에서 이기면 20% 확률로 보물상자 (💰 5~30 또는 💖 1개, 하루 2번)
+    case treasure = "TREASURE"
+    /// 🔮 예언 햄스터: AI 대전에서 한 판 1번 추천 수 힌트 (쓴 판은 이겨도 점수 절반)
+    case oracle = "ORACLE"
+    /// 👯 쌍둥이 햄스터: 가진 캐릭터 2개를 골라 그 효과를 같이 씀
+    case twin = "TWIN"
     /// 🦄 유니콘: 팔지 않음. 다이아 계급 이상이면 장착
     case unicorn = "UNICORN"
 
@@ -80,6 +86,8 @@ public enum Animal: String, CaseIterable, Sendable {
         case .rabbit: return 600
         case .knight: return 1000
         case .morph: return 2000
+        case .treasure: return 1000
+        case .oracle, .twin: return 2000
         case .unicorn: return 0
         }
     }
@@ -88,11 +96,11 @@ public enum Animal: String, CaseIterable, Sendable {
         case .sheep: return 12
         case .dog: return 15
         case .giraffe: return 8
-        case .hamster, .pinkCat, .blackCat, .snowHamster, .goldHamster, .traitorCat, .luckyCat, .octopus, .penguin, .panda, .dragon, .rabbit, .knight, .morph, .unicorn: return Shop.defaultTurnSec
+        case .hamster, .pinkCat, .blackCat, .snowHamster, .goldHamster, .traitorCat, .luckyCat, .octopus, .penguin, .panda, .dragon, .rabbit, .knight, .morph, .treasure, .oracle, .twin, .unicorn: return Shop.defaultTurnSec
         }
     }
     /// 유료 스킨 (한 번 사면 계속, 모습만)
-    public var cosmetic: Bool { [.pinkCat, .blackCat, .snowHamster, .goldHamster, .traitorCat, .luckyCat, .octopus, .penguin, .panda, .dragon, .rabbit, .knight, .morph].contains(self) }
+    public var cosmetic: Bool { [.pinkCat, .blackCat, .snowHamster, .goldHamster, .traitorCat, .luckyCat, .octopus, .penguin, .panda, .dragon, .rabbit, .knight, .morph, .treasure, .oracle, .twin].contains(self) }
     /// 계급 캐릭터 (팔지 않음): 🦄 유니콘은 다이아(10001점) 이상이면 무료로 장착
     public var rankOnly: Bool { self == .unicorn }
     public var rankMin: Int { self == .unicorn ? 10_001 : 0 }
@@ -153,4 +161,23 @@ public enum Shop {
     /// 🦄 유니콘 무지개 축복: 이길 때마다 💰3, 하루 최대 30 (functions/src/catalog.ts와 같게)
     public static let unicornWinCoins = 3
     public static let unicornDailyMax = 30
+    /// 📦 보물 햄스터: 랜덤 매칭 승리 때 상자가 열릴 확률(%), 하루 최대 (functions/src/catalog.ts TREASURE_*와 같게)
+    public static let treasureChancePct = 20
+    public static let treasureDailyMax = 2
+    /// 👯 쌍둥이가 같이 쓰는 효과 수
+    public static let twinCount = 2
+
+    /// 👯 쌍둥이가 고를 수 있는 캐릭터: 가진 유료 스킨(쌍둥이·변신 빼고) + 계급이 되는 계급 캐릭터 (functions/src/catalog.ts twinPool과 같게)
+    public static func twinPool(_ owned: Set<Animal>, score: Int) -> [Animal] {
+        Animal.allCases.filter { ($0.cosmetic && owned.contains($0) && $0 != .twin && $0 != .morph) || ($0.rankOnly && score >= $0.rankMin) }
+    }
+
+    /// 👯 이번 판에 쓸 효과: 고른 것 중 가진 것, 안 골랐으면(nil) 앞의 2개 (functions/src/catalog.ts twinFx와 같게)
+    public static func twinFx(_ pick: [String]?, owned: Set<Animal>, score: Int) -> [Animal] {
+        let pool = twinPool(owned, score: score)
+        guard let pick else { return Array(pool.prefix(twinCount)) }
+        var out: [Animal] = []
+        for id in pick { if let a = Animal(rawValue: id), pool.contains(a), !out.contains(a) { out.append(a) } }
+        return Array(out.prefix(twinCount))
+    }
 }

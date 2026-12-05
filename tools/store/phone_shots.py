@@ -1,29 +1,46 @@
 # 스토어용 9:16 휴대전화 스크린샷(1080×1920): 위쪽 두 줄 문구 + 폰 테두리 속 앱 화면. docs/store/phone_ko와 같은 모양.
 #
-# 1) 앱 화면 찍기 (영어):
+# 1) 앱 화면 찍기 (영어 en / 일본어 ja):
 #    SHOT_LANG=en SCREENSHOT_DIR=/tmp/shots_en ./gradlew testDebugUnitTest --tests '*.ScreenshotTest'
-# 2) 합성:
+# 2) 합성 (마지막 인자는 문구 언어, 없으면 en):
 #    python3 tools/store/phone_shots.py /tmp/shots_en <Jua 글꼴(.woff/.ttf)> docs/store/phone_en
-#    (Jua: npm pack @fontsource/jua → package/files/jua-latin-400-normal.woff · 이모지: Noto Color Emoji)
+#    python3 tools/store/phone_shots.py /tmp/shots_ja <Zen Maru Gothic Black(.ttf)> docs/store/phone_ja ja
+#    (Jua: npm pack @fontsource/jua → package/files/jua-latin-400-normal.woff
+#     Zen Maru Gothic: github.com/google/fonts ofl/zenmarugothic/ZenMaruGothic-Black.ttf · 이모지: Noto Color Emoji)
 import os, random, re, sys
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 SRC, FONT, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
+LANG = sys.argv[4] if len(sys.argv) > 4 else "en"
 EMOJI = "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf"
 W, H = 1080, 1920
 VIOLET, PINK = (124, 108, 242), (224, 81, 143)
 
 # (파일 이름, 앱 화면, 첫 줄, 둘째 줄) · 첫 장은 검색해서 들어온 사람이 바로 "그 손가락 게임"인 걸 알게
-SHOTS = [
-    ("1_game", "game", "The Chopsticks finger game", "Hit 5 and 💥 POP!"),
-    ("2_vs", "vs", "Real-time 1:1 battles", "with players worldwide"),
-    ("3_shot_pop", "shot_pop", "Attack, split, revive", "one move flips the game"),
-    ("4_win_unicorn", "win_unicorn", "Every hamster has its own", "🌈 victory show"),
-    ("5_lobby", "lobby_rabbit", "Ranks, friend battles", "and AI battles in one place"),
-    ("6_story", "prologue_1", "The Cat Kingdom vs", "🐹 the hamsters' revolt"),
-    ("7_land_shop", "land_shop", "Collect cute hamsters", "and save up for 🌈 Land"),
-    ("8_land_ending", "land_ending_6", "Our very own land at last", "🚩 unlock the ending"),
-]
+SHOTS_BY_LANG = {
+    "en": [
+        ("1_game", "game", "The Chopsticks finger game", "Hit 5 and 💥 POP!"),
+        ("2_vs", "vs", "Real-time 1:1 battles", "with players worldwide"),
+        ("3_shot_pop", "shot_pop", "Attack, split, revive", "one move flips the game"),
+        ("4_win_unicorn", "win_unicorn", "Every hamster has its own", "🌈 victory show"),
+        ("5_lobby", "lobby_rabbit", "Ranks, friend battles", "and AI battles in one place"),
+        ("6_story", "prologue_1", "The Cat Kingdom vs", "🐹 the hamsters' revolt"),
+        ("7_land_shop", "land_shop", "Collect cute hamsters", "and save up for 🌈 Land"),
+        ("8_land_ending", "land_ending_6", "Our very own land at last", "🚩 unlock the ending"),
+    ],
+    # 일본에서는 젓가락 손가락 게임을 「割り箸(わりばし)」라고 부름 → 첫 장에 그 이름
+    "ja": [
+        ("1_game", "game", "あの指遊び「割り箸」が", "5になったら💥パン！"),
+        ("2_vs", "vs", "リアルタイム1対1バトル", "世界中のプレイヤーと"),
+        ("3_shot_pop", "shot_pop", "攻撃・分割・復活", "一手で形勢逆転！"),
+        ("4_win_unicorn", "win_unicorn", "ハムスターごとにちがう", "🌈 勝利の演出"),
+        ("5_lobby", "lobby_rabbit", "ランク戦・友だち対戦", "AI対戦もこれひとつで"),
+        ("6_story", "prologue_1", "ネコ王国 vs", "🐹 ハムスターの独立運動"),
+        ("7_land_shop", "land_shop", "かわいいハムスターを集めて", "🌈 土地を手に入れよう"),
+        ("8_land_ending", "land_ending_6", "ついに自分たちの土地へ", "🚩 エンディング解放"),
+    ],
+}
+SHOTS = SHOTS_BY_LANG[LANG]
 
 EMOJI_RE = re.compile("[\U0001F000-\U0001FFFF☀-➿]️?")
 

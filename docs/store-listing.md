@@ -1,5 +1,7 @@
 # Play 스토어 등록 문구 / Store listing
 
+> 🍎 App Store Connect에 넣을 15개 언어 문구(이름 · 부제 · 프로모션 텍스트 · 키워드 · 이 버전의 새로운 기능 · 설명)는 `docs/store/appstore/<언어>.txt`
+
 ## 한국어 (ko-KR)
 
 **앱 이름** (최대 30자, 지금 23자)

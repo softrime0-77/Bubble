@@ -1,0 +1,71 @@
+App Store Connect · 스페인어(멕시코·스페인) (es)
+App Store Connect의 이 언어 칸에 그대로 복사해 넣으세요.
+
+==== 이름 Name (최대 30자 · 지금 26자) ====
+Bubble: Gatos vs Hámsteres
+
+==== 부제 Subtitle (최대 30자 · 지금 25자) ====
+El juego de dedos, 1 vs 1
+
+==== 프로모션 텍스트 Promotional Text (최대 170자 · 지금 131자 · 심사 없이 언제든 바꿀 수 있음) ====
+El juego de dedos de tu infancia ahora es una tierna batalla 1 vs 1 online. ¡Ya en 15 idiomas para retar a amigos de todo el mundo!
+
+==== 키워드 Keywords (최대 100자 · 지금 100자 · 쉼표로 구분, 이름·부제에 있는 낱말은 빼도 검색됨) ====
+dedos,palillos,chopsticks,amigos,multijugador,online,estrategia,mente,burbujas,lindo,duelo,pvp,mates
+
+==== 이 버전의 새로운 기능 What's New in This Version (최대 4000자) ====
+• Ahora en 15 idiomas, con chino tradicional (Taiwán y Hong Kong)
+• Traducción completa en todos los idiomas: menús, tutorial y tienda, de principio a fin
+• Corregidas algunas pantallas que mostraban texto en otro idioma
+• Pequeñas mejoras
+
+==== 설명 Description (최대 4000자 · 지금 2715자) ====
+¿Recuerdas el juego de dedos del recreo? Sumas dedos y, al llegar a 5, esa mano queda fuera.
+Ahora vuelve como un duelo online 1 vs 1 rapidísimo, con gatos, hámsteres y burbujas que hacen PUM al llegar a 5.
+
+Se aprende en 30 segundos, pero cada jugada es un duelo de ingenio. Pierdes una vez y querrás la revancha al instante.
+
+CÓMO SE JUEGA (las reglas que ya conoces)
+- Cada lado empieza con 2 burbujas, con 1 bichito en cada una (como 1 dedo en cada mano)
+- En tu turno, suma el número de una burbuja a una burbuja rival (ataque) o a tu otra burbuja (refuerzo)
+- ¿Llega a 5 o más? ¡PUM! La burbuja revienta
+- Usa Dividir para recuperar una burbuja reventada (4 y 0 pasan a 2 y 2), hasta 3 veces por partida
+- ¡Revienta las dos burbujas del rival y gana!
+
+DUELOS 1 VS 1 EN TIEMPO REAL
+- Partidas aleatorias contra jugadores de todo el mundo
+- Turnos de 20 segundos para partidas rápidas y emocionantes
+- Reacciones rápidas con emotes (puedes silenciarlas cuando quieras)
+- ¿Sin rival por ahora? Juega contra la IA (Fácil, Normal o Difícil) mientras seguimos buscando a un jugador real
+
+RETA A TUS AMIGOS
+- Envía un enlace de batalla por WhatsApp, mensaje o Discord. Tu amigo lo toca y empieza la partida
+- Hasta 30 amigos, rétalos cuando estén en línea
+- Invita amigos con tu código: los DOS reciben +30 puntos
+- Envía un regalo a tus amigos cada día
+
+SUBE DE RANGO
+- 8 rangos: Tierra, Cobre, Plata, Oro, Rubí, Zafiro, Diamante y Diamante rosa
+- Los rangos altos ganan hasta un 35 % más de puntos por victoria
+- El ranking semanal se reinicia cada lunes y el TOP 100 recibe premios
+- Misiones diarias y premios por asistencia
+
+TU PANDILLA DE HÁMSTERES
+- Hámster de la suerte, Hámster de fuego, Hámster racha, Hámster unicornio y muchos más
+- Cada uno tiene sus propios efectos de ataque, estallido y victoria
+- Los hámsteres del tiempo acortan el turno de tu rival
+
+LA HISTORIA DE LA INDEPENDENCIA HÁMSTER
+Muy por encima de las nubes está el gran Reino de los Gatos, y los hámsteres quieren una tierra propia.
+Gana batallas, junta 100.000 puntos y compra la Tierra arcoíris para desbloquear el final secreto de la independencia.
+
+JUSTO Y SEGURO
+- Inicio de sesión rápido con Google o Apple. Los rivales solo ven tu apodo
+- Cada puntuación y resultado se verifica en nuestro servidor, así que no hay trampas
+- Disponible en 15 idiomas, incluido el español
+
+POR QUÉ LO HICIMOS
+De niños jugábamos un juego de dedos muy sencillo: sumar dedos y, al llegar a 5, esa mano quedaba fuera. Era cortito, pero cada jugada te hacía pensar, y perder siempre significaba "¡otra más!"
+Lo recreamos con hámsteres y burbujas para que vuelvas a jugarlo con tus amigos, o con alguien al otro lado del mundo.
+
+¿Listo para la revancha?

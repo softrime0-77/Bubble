@@ -1,0 +1,71 @@
+App Store Connect · 포르투갈어(브라질) (pt)
+App Store Connect의 이 언어 칸에 그대로 복사해 넣으세요.
+
+==== 이름 Name (최대 30자 · 지금 29자) ====
+Bubble: Gatos vs Hamsters 1x1
+
+==== 부제 Subtitle (최대 30자 · 지금 30자) ====
+O jogo de dedos em batalha 1x1
+
+==== 프로모션 텍스트 Promotional Text (최대 170자 · 지금 117자 · 심사 없이 언제든 바꿀 수 있음) ====
+O jogo de dedos da sua infância virou uma batalha 1x1 online fofa. Agora em 15 idiomas: desafie amigos no mundo todo!
+
+==== 키워드 Keywords (최대 100자 · 지금 97자 · 쉼표로 구분, 이름·부제에 있는 낱말은 빼도 검색됨) ====
+dedos,palitinhos,chopsticks,amigos,multiplayer,online,estratégia,raciocínio,bolhas,fofo,duelo,pvp
+
+==== 이 버전의 새로운 기능 What's New in This Version (최대 4000자) ====
+• Agora em 15 idiomas, com chinês tradicional (Taiwan e Hong Kong)
+• Tradução completa em todos os idiomas: menus, tutorial e loja do começo ao fim
+• Corrigidas telas que mostravam texto em outro idioma
+• Pequenas melhorias
+
+==== 설명 Description (최대 4000자 · 지금 2697자) ====
+Lembra do jogo de dedos do recreio? Somar os dedos e, quando chega a 5, aquela mão está fora.
+Ele voltou como uma batalha 1x1 online rápida, com gatos, hamsters e bolhas que fazem POP quando chegam a 5!
+
+Dá para aprender em 30 segundos, mas cada jogada é um duelo de estratégia. Perdeu uma vez? Vai querer revanche na hora.
+
+COMO JOGAR (as regras que você já conhece)
+- Cada lado começa com 2 bolhas, com 1 bichinho em cada (como 1 dedo em cada mão)
+- Na sua vez, some o número de uma bolha a uma bolha do rival (ataque) ou à sua outra bolha (reforço)
+- Chegou a 5 ou mais? POP! A bolha estoura
+- Use Dividir para trazer de volta uma bolha estourada (4 e 0 viram 2 e 2), até 3 vezes por partida
+- Estoure as duas bolhas do rival e vença!
+
+BATALHAS 1X1 EM TEMPO REAL
+- Partida aleatória contra jogadores do mundo todo
+- Turnos de 20 segundos deixam cada partida rápida e emocionante
+- Reações rápidas com emotes (dá para silenciar quando quiser)
+- Sem rival no momento? Jogue contra a IA (Fácil, Normal ou Difícil) enquanto seguimos procurando um jogador de verdade
+
+DESAFIE SEUS AMIGOS
+- Mande um link de batalha pelo WhatsApp, mensagem ou Discord. Seu amigo toca e a partida começa
+- Até 30 amigos, desafie quando eles estiverem online
+- Convide amigos com seu código: os DOIS ganham +30 pontos
+- Mande um presente para seus amigos todos os dias
+
+SUBA NOS RANKS
+- 8 ranks: Terra, Cobre, Prata, Ouro, Rubi, Safira, Diamante e Diamante rosa
+- Ranks mais altos ganham até 35% de pontos extras por vitória
+- O ranking semanal recomeça toda segunda-feira, e o TOP 100 ganha recompensas
+- Missões diárias e recompensas de presença
+
+SUA TURMA DE HAMSTERS FOFOS
+- Hamster da sorte, Hamster de fogo, Hamster da sequência, Hamster unicórnio e muitos outros
+- Cada um tem seus próprios efeitos de ataque, estouro e vitória
+- Os Hamsters do tempo encurtam o turno do seu rival
+
+A HISTÓRIA DA INDEPENDÊNCIA DOS HAMSTERS
+Bem acima das nuvens fica o grande Reino dos Gatos, e os hamsters querem uma terra só deles.
+Vença batalhas, junte 100.000 pontos e compre a Terra arco-íris para desbloquear o final secreto da independência.
+
+JUSTO E SEGURO
+- Login rápido com Google ou Apple. Os rivais só veem o seu apelido
+- Cada pontuação e resultado é verificado no nosso servidor, então não tem trapaça
+- Disponível em 15 idiomas, incluindo português
+
+POR QUE CRIAMOS ESTE JOGO
+Quando éramos crianças, jogávamos um jogo de dedos bem simples: somar os dedos e, ao chegar a 5, aquela mão saía. Era curtinho, mas cada jogada fazia pensar, e perder sempre significava "mais uma!"
+Recriamos esse jogo com hamsters e bolhas para você jogar de novo com os amigos, ou com alguém do outro lado do mundo.
+
+Bora para a revanche?

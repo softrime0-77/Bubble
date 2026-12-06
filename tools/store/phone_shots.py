@@ -7,6 +7,7 @@
 #    python3 tools/store/phone_shots.py /tmp/shots_ja <Zen Maru Gothic Black(.ttf)> docs/store/phone_ja ja
 #    python3 tools/store/phone_shots.py /tmp/shots_de <Fredoka 700(.woff)> docs/store/phone_de de
 #    python3 tools/store/phone_shots.py /tmp/shots_pt <Fredoka 700(.woff)> docs/store/phone_pt pt
+#    다른 언어 글꼴 (github.com/google/fonts ofl/…): zh NotoSansSC · hi Baloo2 · ar BalooBhaijaan2 · th Mali-Bold · ru·vi Nunito · es·fr·id Fredoka
 #    (Jua: npm pack @fontsource/jua → package/files/jua-latin-400-normal.woff
 #     Fredoka(독일어: Jua에는 ä·ö·ü·ß가 없음): npm pack @fontsource/fredoka → package/files/fredoka-latin-700-normal.woff
 #     Zen Maru Gothic: github.com/google/fonts ofl/zenmarugothic/ZenMaruGothic-Black.ttf · 이모지: Noto Color Emoji)
@@ -62,8 +63,110 @@ SHOTS_BY_LANG = {
         ("7_land_shop", "land_shop", "Colecione hamsters fofos", "e junte pontos para a 🌈 Terra"),
         ("8_land_ending", "land_ending_6", "Enfim, uma terra só nossa", "🚩 desbloqueie o final"),
     ],
+    "zh": [
+        ("1_game", "game", "经典手指游戏「碰手指」", "加到5就 💥 啪！"),
+        ("2_vs", "vs", "实时1对1对战", "和全世界玩家一较高下"),
+        ("3_shot_pop", "shot_pop", "攻击、分裂、复活", "一步就能翻盘"),
+        ("4_win_unicorn", "win_unicorn", "每只仓鼠都有", "🌈 专属胜利演出"),
+        ("5_lobby", "lobby_rabbit", "段位赛、好友对战", "AI对战一应俱全"),
+        ("6_story", "prologue_1", "猫咪王国 vs", "🐹 仓鼠的独立运动"),
+        ("7_land_shop", "land_shop", "收集可爱的仓鼠", "攒分买下 🌈 土地"),
+        ("8_land_ending", "land_ending_6", "终于有了自己的土地", "🚩 解锁结局"),
+    ],
+    "hi": [
+        ("1_game", "game", "बचपन का उंगलियों वाला खेल", "5 हुआ तो 💥 फट!"),
+        ("2_vs", "vs", "रियल-टाइम 1:1 मुकाबले", "दुनिया भर के खिलाड़ियों से"),
+        ("3_shot_pop", "shot_pop", "हमला करो, बाँटो, बचाओ", "एक चाल से बाज़ी पलटो"),
+        ("4_win_unicorn", "win_unicorn", "हर हैम्स्टर का अपना", "🌈 जीत का जश्न"),
+        ("5_lobby", "lobby_rabbit", "रैंक, दोस्तों से मुकाबला", "और AI मैच एक ही जगह"),
+        ("6_story", "prologue_1", "बिल्ली साम्राज्य बनाम", "🐹 हैम्स्टरों की बगावत"),
+        ("7_land_shop", "land_shop", "प्यारे हैम्स्टर जमा करो", "और 🌈 ज़मीन के लिए अंक बचाओ"),
+        ("8_land_ending", "land_ending_6", "आख़िरकार अपनी ज़मीन", "🚩 एंडिंग अनलॉक करो"),
+    ],
+    "es": [
+        ("1_game", "game", "El juego de dedos del recreo", "¿Llegaste a 5? 💥 ¡PUM!"),
+        ("2_vs", "vs", "Batallas 1 vs 1 en tiempo real", "contra jugadores de todo el mundo"),
+        ("3_shot_pop", "shot_pop", "Ataca, divide, revive", "una jugada lo cambia todo"),
+        ("4_win_unicorn", "win_unicorn", "Cada hámster tiene su propio", "🌈 show de victoria"),
+        ("5_lobby", "lobby_rabbit", "Rangos, retos con amigos", "y batallas contra la IA"),
+        ("6_story", "prologue_1", "El Reino de los Gatos contra", "🐹 la revuelta de los hámsteres"),
+        ("7_land_shop", "land_shop", "Colecciona hámsteres tiernos", "y ahorra para la 🌈 Tierra"),
+        ("8_land_ending", "land_ending_6", "Por fin, una tierra propia", "🚩 desbloquea el final"),
+    ],
+    "fr": [
+        ("1_game", "game", "Le jeu de doigts de la récré", "À 5, ça fait 💥 POP !"),
+        ("2_vs", "vs", "Duels 1 contre 1 en temps réel", "contre des joueurs du monde entier"),
+        ("3_shot_pop", "shot_pop", "Attaque, divise, ressuscite", "un seul coup change tout"),
+        ("4_win_unicorn", "win_unicorn", "Chaque hamster a son propre", "🌈 show de victoire"),
+        ("5_lobby", "lobby_rabbit", "Rangs, duels entre amis", "et matchs contre l'IA"),
+        ("6_story", "prologue_1", "Le Royaume des Chats contre", "🐹 la révolte des hamsters"),
+        ("7_land_shop", "land_shop", "Collectionne des hamsters mignons", "et économise pour la 🌈 Terre"),
+        ("8_land_ending", "land_ending_6", "Enfin une terre à nous", "🚩 débloque la fin"),
+    ],
+    "ar": [
+        ("1_game", "game", "لعبة الأصابع من أيام المدرسة", "وصلت 5؟ 💥 بوب!"),
+        ("2_vs", "vs", "معارك 1 ضد 1 مباشرة", "مع لاعبين من كل العالم"),
+        ("3_shot_pop", "shot_pop", "هاجم، قسّم، أنعش", "حركة واحدة تقلب اللعبة"),
+        ("4_win_unicorn", "win_unicorn", "لكل هامستر", "🌈 احتفال فوز خاص به"),
+        ("5_lobby", "lobby_rabbit", "رتب وتحدي الأصدقاء", "ومعارك ضد الذكاء الاصطناعي"),
+        ("6_story", "prologue_1", "مملكة القطط ضد", "🐹 ثورة الهامسترات"),
+        ("7_land_shop", "land_shop", "اجمع هامسترات لطيفة", "ووفّر لشراء 🌈 الأرض"),
+        ("8_land_ending", "land_ending_6", "أخيرًا أرض خاصة بنا", "🚩 افتح النهاية"),
+    ],
+    "ru": [
+        ("1_game", "game", "Та самая игра на пальцах", "Набрал 5? 💥 ХЛОП!"),
+        ("2_vs", "vs", "Бои 1 на 1 в реальном времени", "с игроками со всего мира"),
+        ("3_shot_pop", "shot_pop", "Атакуй, дели, воскрешай", "один ход меняет всё"),
+        ("4_win_unicorn", "win_unicorn", "У каждого хомяка", "🌈 своё шоу победы"),
+        ("5_lobby", "lobby_rabbit", "Ранги, бои с друзьями", "и матчи против ИИ"),
+        ("6_story", "prologue_1", "Кошачье королевство против", "🐹 восстания хомяков"),
+        ("7_land_shop", "land_shop", "Собирай милых хомяков", "и копи на 🌈 Землю"),
+        ("8_land_ending", "land_ending_6", "Наконец-то своя земля", "🚩 открой концовку"),
+    ],
+    "th": [
+        ("1_game", "game", "เกมนิ้วมือสมัยเด็ก", "ครบ 5 เมื่อไหร่ 💥 ป๊อป!"),
+        ("2_vs", "vs", "ดวลสด 1 ต่อ 1", "กับผู้เล่นทั่วโลก"),
+        ("3_shot_pop", "shot_pop", "โจมตี แยก ชุบชีวิต", "พลิกเกมได้ในตาเดียว"),
+        ("4_win_unicorn", "win_unicorn", "แฮมสเตอร์แต่ละตัว", "🌈 มีโชว์ชัยชนะของตัวเอง"),
+        ("5_lobby", "lobby_rabbit", "แรงก์ ดวลกับเพื่อน", "และดวลกับ AI ในที่เดียว"),
+        ("6_story", "prologue_1", "อาณาจักรแมว ปะทะ", "🐹 การปฏิวัติของแฮมสเตอร์"),
+        ("7_land_shop", "land_shop", "สะสมแฮมสเตอร์สุดน่ารัก", "แล้วเก็บแต้มซื้อ 🌈 ดินแดน"),
+        ("8_land_ending", "land_ending_6", "ในที่สุดก็มีดินแดนของเรา", "🚩 ปลดล็อกตอนจบ"),
+    ],
+    "vi": [
+        ("1_game", "game", "Trò chơi ngón tay tuổi thơ", "Đủ 5 là 💥 BỤP!"),
+        ("2_vs", "vs", "Đấu 1:1 thời gian thực", "với người chơi khắp thế giới"),
+        ("3_shot_pop", "shot_pop", "Tấn công, chia, hồi sinh", "một nước lật ngược thế cờ"),
+        ("4_win_unicorn", "win_unicorn", "Mỗi hamster có màn", "🌈 ăn mừng chiến thắng riêng"),
+        ("5_lobby", "lobby_rabbit", "Xếp hạng, đấu với bạn bè", "và đấu với AI"),
+        ("6_story", "prologue_1", "Vương quốc Mèo đối đầu", "🐹 cuộc nổi dậy của hamster"),
+        ("7_land_shop", "land_shop", "Sưu tầm hamster dễ thương", "và tích điểm mua 🌈 Vùng đất"),
+        ("8_land_ending", "land_ending_6", "Cuối cùng cũng có đất riêng", "🚩 mở khóa kết thúc"),
+    ],
+    "id": [
+        ("1_game", "game", "Permainan jari masa kecil", "Sampai 5? 💥 POP!"),
+        ("2_vs", "vs", "Duel 1 lawan 1 real-time", "dengan pemain di seluruh dunia"),
+        ("3_shot_pop", "shot_pop", "Serang, belah, hidupkan lagi", "satu langkah membalikkan keadaan"),
+        ("4_win_unicorn", "win_unicorn", "Setiap hamster punya", "🌈 pertunjukan kemenangan sendiri"),
+        ("5_lobby", "lobby_rabbit", "Peringkat, duel teman", "dan duel melawan AI"),
+        ("6_story", "prologue_1", "Kerajaan Kucing melawan", "🐹 pemberontakan hamster"),
+        ("7_land_shop", "land_shop", "Koleksi hamster lucu", "dan menabung untuk 🌈 Lahan"),
+        ("8_land_ending", "land_ending_6", "Akhirnya punya lahan sendiri", "🚩 buka ending-nya"),
+    ],
 }
 SHOTS = SHOTS_BY_LANG[LANG]
+RTL = LANG == "ar"
+
+
+def load_font(size):
+    """가변 글꼴(Noto Sans SC · Baloo 2 · Nunito 등)은 가장 굵게"""
+    f = ImageFont.truetype(FONT, size)
+    try:
+        axes = f.get_variation_axes()
+        f.set_variation_by_axes([ax["maximum"] for ax in axes])
+    except Exception:
+        pass
+    return f
 
 EMOJI_RE = re.compile("[\U0001F000-\U0001FFFF☀-➿]️?")
 
@@ -118,8 +221,10 @@ def line_width(parts, f, size):
 
 def draw_line(base, text, y, color, size):
     parts = runs(text)
+    if RTL:  # 아랍어: 글자 덩어리를 오른쪽부터 (덩어리 안은 raqm이 RTL로 그림)
+        parts = parts[::-1]
     while True:
-        f = ImageFont.truetype(FONT, size)
+        f = load_font(size)
         w = line_width(parts, f, size)
         if w <= W - 90:
             break

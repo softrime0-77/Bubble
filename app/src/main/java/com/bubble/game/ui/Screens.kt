@@ -2386,7 +2386,7 @@ private fun ShopIconButton(onClick: () -> Unit) {
         colors = ButtonDefaults.buttonColors(containerColor = Ui.gold, contentColor = Ui.text),
         modifier = Modifier.offset(y = bob.dp),
     ) {
-        Text(tr("🛒 상점", "🛒 Shop", zh = "🛒 商店", hi = "🛒 दुकान", es = "🛒 Tienda", fr = "🛒 Boutique", ar = "🛒 المتجر", de = "🛒 Shop", pt = "🛒 Loja", ru = "🛒 Магазин", ja = "🛒 ショップ", th = "🛒 ร้านค้า", vi = "🛒 Cửa hàng", id = "🛒 Toko"), fontWeight = FontWeight.Black, fontSize = 16.sp, maxLines = 1, softWrap = false)
+        Text(shopTitle(), fontWeight = FontWeight.Black, fontSize = 16.sp, maxLines = 1, softWrap = false)
     }
 }
 
@@ -2490,7 +2490,7 @@ private fun ShopScreen(vm: AppViewModel) {
                 Spacer(Modifier.weight(1f))
             }
         }
-        Text(tr("🛒 상점", "🛒 Shop", zh = "🛒 商店", hi = "🛒 दुकान", es = "🛒 Tienda", fr = "🛒 Boutique", ar = "🛒 المتجر", de = "🛒 Shop", pt = "🛒 Loja", ru = "🛒 Магазин", ja = "🛒 ショップ", th = "🛒 ร้านค้า", vi = "🛒 Cửa hàng", id = "🛒 Toko"), fontSize = 34.sp, fontWeight = FontWeight.Black, color = Ui.primaryDark)
+        Text(shopTitle(), fontSize = 34.sp, fontWeight = FontWeight.Black, color = Ui.primaryDark)
         Text(tr(
                 "💰 상점 포인트를 먼저 쓰고, 모자라면 점수에서 써요 (점수가 줄면 계급이 내려갈 수 있어요)",
                 "💰 Shop points are spent first, then your score (your rank can drop if your score does)",
@@ -2787,29 +2787,29 @@ zh = "⏱ 对手回合 ${Shop.DEFAULT_TURN_SEC}秒 → ${a.opponentTurnSec}秒",
         }
 
         // 🌈 땅: 최종 목표. 점수로만 (💰 상점 포인트는 결제로 살 수 있어서 못 씀), 한 번만
-        val landName = tr("땅", "Land", zh = "土地", de = "Land", pt = "Terra", ja = "土地", th = "ดินแดน", vi = "Vùng đất", id = "Lahan")
+        val landName = tr("땅", "Land", zh = "土地", de = "Land", pt = "Terra", es = "Tierra", fr = "Terre", ar = "الأرض", ru = "Земля", hi = "ज़मीन", ja = "土地", th = "ดินแดน", vi = "Vùng đất", id = "Lahan")
         ShopCard(
-            title = tr("🌈 땅", "🌈 Land", zh = "🌈 土地", de = "🌈 Land", pt = "🌈 Terra", ja = "🌈 土地", th = "🌈 ดินแดน", vi = "🌈 Vùng đất", id = "🌈 Lahan"),
+            title = tr("🌈 땅", "🌈 Land", zh = "🌈 土地", de = "🌈 Land", pt = "🌈 Terra", es = "🌈 Tierra", fr = "🌈 Terre", ar = "🌈 الأرض", ru = "🌈 Земля", hi = "🌈 ज़मीन", ja = "🌈 土地", th = "🌈 ดินแดน", vi = "🌈 Vùng đất", id = "🌈 Lahan"),
             desc = tr(
                 "고양이 왕국 한가운데의 작은 땅 한 조각.\n이걸 사면… 독립을?!\n🎮 게임으로 모은 점수로만 살 수 있어요 (💰 상점 포인트 사용 불가)",
                 "A small patch of land in the middle of the Cat Kingdom.\nIf you buy it… independence?!\n🎮 Score earned in games only (💰 shop points can't be used)",
                 zh = "猫咪王国正中央的一小块土地。\n买下它……就能独立？！\n🎮 只能用游戏赢得的分数购买（不能用 💰 商店积分）",
-                de = "Ein kleines Stück Land mitten im Katzenkönigreich.\nWenn du es kaufst… Unabhängigkeit?!\n🎮 Nur mit Spielpunkten (💰 Shop-Punkte zählen nicht)", pt = "Um pedacinho de terra no meio do Reino dos Gatos.\nSe você comprar… independência?!\n🎮 Só com pontos ganhos em partidas (💰 pontos da loja não valem)", ja = "ネコ王国のまんなかにある小さな土地。\nこれを買えば…独立！？\n🎮 ゲームで集めたスコアだけで買えます（💰 ショップポイントは使えません）", th = "ผืนดินเล็กๆ กลางอาณาจักรแมว\nถ้าซื้อได้… อิสรภาพ?!\n🎮 ใช้ได้แค่คะแนนจากเกม (ใช้ 💰 แต้มร้านค้าไม่ได้)", vi = "Một mảnh đất nhỏ giữa Vương quốc Mèo.\nNếu mua được… độc lập?!\n🎮 Chỉ dùng điểm kiếm từ trận (không dùng 💰 điểm cửa hàng)", id = "Sepetak lahan kecil di tengah Kerajaan Kucing.\nKalau dibeli… merdeka?!\n🎮 Hanya skor dari laga (💰 poin toko tidak bisa dipakai)",
+                de = "Ein kleines Stück Land mitten im Katzenkönigreich.\nWenn du es kaufst… Unabhängigkeit?!\n🎮 Nur mit Spielpunkten (💰 Shop-Punkte zählen nicht)", pt = "Um pedacinho de terra no meio do Reino dos Gatos.\nSe você comprar… independência?!\n🎮 Só com pontos ganhos em partidas (💰 pontos da loja não valem)", es = "Un pedacito de tierra en medio del Reino de los Gatos.\nSi la compras… ¿independencia?\n🎮 Solo con puntos ganados en partidas (💰 los puntos de la tienda no sirven)", fr = "Un petit bout de terre au milieu du Royaume des Chats.\nSi tu l'achètes… l'indépendance ?!\n🎮 Uniquement avec les points gagnés en jeu (💰 les points boutique ne comptent pas)", ar = "قطعة أرض صغيرة في قلب مملكة القطط.\nإذا اشتريتها… استقلال؟!\n🎮 بنقاط المباريات فقط (💰 نقاط المتجر لا تُحتسب)", ru = "Маленький клочок земли посреди Кошачьего королевства.\nЕсли купить его… независимость?!\n🎮 Только за очки из игр (💰 очки магазина не подходят)", hi = "बिल्ली साम्राज्य के बीच ज़मीन का छोटा-सा टुकड़ा।\nइसे खरीदो तो… आज़ादी?!\n🎮 सिर्फ़ मैच में कमाए अंकों से (💰 दुकान के पॉइंट नहीं चलेंगे)", ja = "ネコ王国のまんなかにある小さな土地。\nこれを買えば…独立！？\n🎮 ゲームで集めたスコアだけで買えます（💰 ショップポイントは使えません）", th = "ผืนดินเล็กๆ กลางอาณาจักรแมว\nถ้าซื้อได้… อิสรภาพ?!\n🎮 ใช้ได้แค่คะแนนจากเกม (ใช้ 💰 แต้มร้านค้าไม่ได้)", vi = "Một mảnh đất nhỏ giữa Vương quốc Mèo.\nNếu mua được… độc lập?!\n🎮 Chỉ dùng điểm kiếm từ trận (không dùng 💰 điểm cửa hàng)", id = "Sepetak lahan kecil di tengah Kerajaan Kucing.\nKalau dibeli… merdeka?!\n🎮 Hanya skor dari laga (💰 poin toko tidak bisa dipakai)",
             ) + "\n" + tr(
                 "🌾 매일 출석 때 💰 +${Shop.LAND_HARVEST_COINS} 수확 · 🚩 공격하면 무지개 깃발 · 🏳️ 대전 입장 연출",
                 "🌾 💰 +${Shop.LAND_HARVEST_COINS} harvest every check-in · 🚩 rainbow flag on attacks · 🏳️ battle entrance",
                 zh = "🌾 每天签到收获 💰 +${Shop.LAND_HARVEST_COINS} · 🚩 攻击时插上彩虹旗 · 🏳️ 对战入场特效",
-                de = "🌾 💰 +${Shop.LAND_HARVEST_COINS} Ernte bei jedem Check-in · 🚩 Regenbogenflagge bei Angriffen · 🏳️ Duell-Einzug", pt = "🌾 💰 +${Shop.LAND_HARVEST_COINS} de colheita a cada presença · 🚩 bandeira arco-íris nos ataques · 🏳️ entrada na batalha", ja = "🌾 毎日の出席で 💰 +${Shop.LAND_HARVEST_COINS} 収穫 · 🚩 攻撃で虹の旗 · 🏳️ 対戦入場演出", th = "🌾 💰 +${Shop.LAND_HARVEST_COINS} ทุกครั้งที่เช็กอิน · 🚩 ธงสายรุ้งเมื่อโจมตี · 🏳️ ฉากเข้าแข่ง", vi = "🌾 💰 +${Shop.LAND_HARVEST_COINS} mỗi lần điểm danh · 🚩 cờ cầu vồng khi tấn công · 🏳️ màn ra sân", id = "🌾 💰 +${Shop.LAND_HARVEST_COINS} panen tiap absen · 🚩 bendera pelangi saat menyerang · 🏳️ pintu masuk laga",
+                de = "🌾 💰 +${Shop.LAND_HARVEST_COINS} Ernte bei jedem Check-in · 🚩 Regenbogenflagge bei Angriffen · 🏳️ Duell-Einzug", pt = "🌾 💰 +${Shop.LAND_HARVEST_COINS} de colheita a cada presença · 🚩 bandeira arco-íris nos ataques · 🏳️ entrada na batalha", es = "🌾 💰 +${Shop.LAND_HARVEST_COINS} de cosecha con cada asistencia · 🚩 bandera arcoíris al atacar · 🏳️ entrada a la batalla", fr = "🌾 💰 +${Shop.LAND_HARVEST_COINS} de récolte à chaque présence · 🚩 drapeau arc-en-ciel en attaquant · 🏳️ entrée en duel", ar = "🌾 💰 +${Shop.LAND_HARVEST_COINS} حصاد مع كل حضور · 🚩 علم قوس قزح عند الهجوم · 🏳️ دخول المعركة", ru = "🌾 💰 +${Shop.LAND_HARVEST_COINS} урожая за каждый вход · 🚩 радужный флаг при атаке · 🏳️ выход на бой", hi = "🌾 हर हाज़िरी पर 💰 +${Shop.LAND_HARVEST_COINS} फ़सल · 🚩 हमले पर इंद्रधनुषी झंडा · 🏳️ लड़ाई में एंट्री", ja = "🌾 毎日の出席で 💰 +${Shop.LAND_HARVEST_COINS} 収穫 · 🚩 攻撃で虹の旗 · 🏳️ 対戦入場演出", th = "🌾 💰 +${Shop.LAND_HARVEST_COINS} ทุกครั้งที่เช็กอิน · 🚩 ธงสายรุ้งเมื่อโจมตี · 🏳️ ฉากเข้าแข่ง", vi = "🌾 💰 +${Shop.LAND_HARVEST_COINS} mỗi lần điểm danh · 🚩 cờ cầu vồng khi tấn công · 🏳️ màn ra sân", id = "🌾 💰 +${Shop.LAND_HARVEST_COINS} panen tiap absen · 🚩 bendera pelangi saat menyerang · 🏳️ pintu masuk laga",
             ),
             price = Shop.LAND_PRICE,
-            owned = if (p.land) tr("🌈 우리 땅!", "🌈 Ours!", zh = "🌈 我们的土地！", de = "🌈 Unser Land!", pt = "🌈 É nossa!", ja = "🌈 ぼくらの土地！", th = "🌈 ของเรา!", vi = "🌈 Của ta!", id = "🌈 Milik kita!") else null,
+            owned = if (p.land) tr("🌈 우리 땅!", "🌈 Ours!", zh = "🌈 我们的土地！", de = "🌈 Unser Land!", pt = "🌈 É nossa!", es = "🌈 ¡Es nuestra!", fr = "🌈 À nous !", ar = "🌈 إنها لنا!", ru = "🌈 Наша!", hi = "🌈 हमारी है!", ja = "🌈 ぼくらの土地！", th = "🌈 ของเรา!", vi = "🌈 Của ta!", id = "🌈 Milik kita!") else null,
             art = { LandArt(Modifier.size(88.dp)) },
         ) {
             if (p.land) {
                 Button(
                     onClick = vm::showLandEnding, shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Ui.accent),
-                ) { Text(tr("엔딩 다시 보기", "Watch the ending again", zh = "再看一次结局", de = "Ende noch mal ansehen", pt = "Ver o final de novo", ja = "エンディングをもう一度", th = "ดูฉากจบอีกครั้ง", vi = "Xem lại đoạn kết", id = "Tonton ending lagi"), fontWeight = FontWeight.Bold) }
+                ) { Text(tr("엔딩 다시 보기", "Watch the ending again", zh = "再看一次结局", de = "Ende noch mal ansehen", pt = "Ver o final de novo", es = "Ver el final otra vez", fr = "Revoir la fin", ar = "شاهد النهاية مجددًا", ru = "Посмотреть концовку снова", hi = "एंडिंग फिर से देखें", ja = "エンディングをもう一度", th = "ดูฉากจบอีกครั้ง", vi = "Xem lại đoạn kết", id = "Tonton ending lagi"), fontWeight = FontWeight.Bold) }
             } else {
                 Button(
                     onClick = { confirm = Purchase("LAND", landName, Shop.LAND_PRICE) },
@@ -2818,8 +2818,8 @@ zh = "⏱ 对手回合 ${Shop.DEFAULT_TURN_SEC}秒 → ${a.opponentTurnSec}秒",
                     colors = ButtonDefaults.buttonColors(containerColor = Ui.primary),
                 ) {
                     Text(
-                        if (p.score >= Shop.LAND_PRICE) tr("점수 ${Shop.LAND_PRICE}점에 사기", "Buy for ${Shop.LAND_PRICE} score", zh = "用 ${Shop.LAND_PRICE} 分购买", de = "Für ${Shop.LAND_PRICE} Pkt kaufen", pt = "Comprar por ${Shop.LAND_PRICE} pts", ja = "スコア${Shop.LAND_PRICE}点で買う", th = "ซื้อด้วยคะแนน ${Shop.LAND_PRICE}", vi = "Mua bằng ${Shop.LAND_PRICE} điểm hạng", id = "Beli dengan ${Shop.LAND_PRICE} skor")
-                        else tr("${Shop.LAND_PRICE - p.score}점 더 모아요", "${Shop.LAND_PRICE - p.score} more to go", zh = "还差 ${Shop.LAND_PRICE - p.score} 分", de = "Noch ${Shop.LAND_PRICE - p.score} Pkt", pt = "Faltam ${Shop.LAND_PRICE - p.score} pts", ja = "あと${Shop.LAND_PRICE - p.score}点", th = "อีก ${Shop.LAND_PRICE - p.score}", vi = "Còn ${Shop.LAND_PRICE - p.score} nữa", id = "Kurang ${Shop.LAND_PRICE - p.score} lagi"),
+                        if (p.score >= Shop.LAND_PRICE) tr("점수 ${Shop.LAND_PRICE}점에 사기", "Buy for ${Shop.LAND_PRICE} score", zh = "用 ${Shop.LAND_PRICE} 分购买", de = "Für ${Shop.LAND_PRICE} Pkt kaufen", pt = "Comprar por ${Shop.LAND_PRICE} pts", es = "Comprar por ${Shop.LAND_PRICE} pts", fr = "Acheter pour ${Shop.LAND_PRICE} pts", ar = "اشترِ بـ ${Shop.LAND_PRICE} نقطة", ru = "Купить за ${Shop.LAND_PRICE} очк.", hi = "${Shop.LAND_PRICE} अंक में खरीदें", ja = "スコア${Shop.LAND_PRICE}点で買う", th = "ซื้อด้วยคะแนน ${Shop.LAND_PRICE}", vi = "Mua bằng ${Shop.LAND_PRICE} điểm hạng", id = "Beli dengan ${Shop.LAND_PRICE} skor")
+                        else tr("${Shop.LAND_PRICE - p.score}점 더 모아요", "${Shop.LAND_PRICE - p.score} more to go", zh = "还差 ${Shop.LAND_PRICE - p.score} 分", de = "Noch ${Shop.LAND_PRICE - p.score} Pkt", pt = "Faltam ${Shop.LAND_PRICE - p.score} pts", es = "Faltan ${Shop.LAND_PRICE - p.score} pts", fr = "Encore ${Shop.LAND_PRICE - p.score} pts", ar = "باقي ${Shop.LAND_PRICE - p.score} نقطة", ru = "Ещё ${Shop.LAND_PRICE - p.score} очк.", hi = "${Shop.LAND_PRICE - p.score} अंक और चाहिए", ja = "あと${Shop.LAND_PRICE - p.score}点", th = "อีก ${Shop.LAND_PRICE - p.score}", vi = "Còn ${Shop.LAND_PRICE - p.score} nữa", id = "Kurang ${Shop.LAND_PRICE - p.score} lagi"),
                         fontWeight = FontWeight.Bold,
                     )
                 }
@@ -2882,9 +2882,9 @@ private fun TimeHamsterAlert(a: Animal, mine: Boolean) {
         Spacer(Modifier.width(10.dp))
         Text(
             if (mine) tr("⏰ ${a.label} 사용!\n상대 턴이 ${a.opponentTurnSec}초로 줄어요", "⏰ ${a.label} used!\nYour rival's turn is ${a.opponentTurnSec}s",
-                zh = "⏰ 使用了${a.label}！\n对手回合缩短为 ${a.opponentTurnSec} 秒", pt = "⏰ Você usou ${a.label}!\nTurno do rival: ${a.opponentTurnSec}s", ja = "⏰ ${a.label}を使った！\n相手のターンは${a.opponentTurnSec}秒", th = "⏰ ใช้ ${a.label} แล้ว!\nตาของคู่แข่งเหลือ ${a.opponentTurnSec} วิ", vi = "⏰ Đã dùng ${a.label}!\nLượt đối thủ còn ${a.opponentTurnSec}s", id = "⏰ ${a.label} dipakai!\nGiliran lawan ${a.opponentTurnSec} dtk")
+                zh = "⏰ 使用了${a.label}！\n对手回合缩短为 ${a.opponentTurnSec} 秒", pt = "⏰ Você usou ${a.label}!\nTurno do rival: ${a.opponentTurnSec}s", es = "⏰ ¡Usaste ${a.label}!\nTurno del rival: ${a.opponentTurnSec} s", fr = "⏰ Tu as utilisé ${a.label} !\nTour de l'adversaire : ${a.opponentTurnSec} s", ar = "⏰ استخدمت ${a.label}!\nدور الخصم: ${a.opponentTurnSec} ث", ru = "⏰ Ты использовал ${a.label}!\nХод соперника: ${a.opponentTurnSec} с", hi = "⏰ तुमने ${a.label} इस्तेमाल किया!\nविरोधी की बारी: ${a.opponentTurnSec} से.", ja = "⏰ ${a.label}を使った！\n相手のターンは${a.opponentTurnSec}秒", th = "⏰ ใช้ ${a.label} แล้ว!\nตาของคู่แข่งเหลือ ${a.opponentTurnSec} วิ", vi = "⏰ Đã dùng ${a.label}!\nLượt đối thủ còn ${a.opponentTurnSec}s", id = "⏰ ${a.label} dipakai!\nGiliran lawan ${a.opponentTurnSec} dtk")
             else tr("⏰ 상대가 ${a.label}을(를) 썼어요!\n내 턴이 ${a.opponentTurnSec}초로 줄어요", "⏰ Your rival used ${a.label}!\nYour turn is ${a.opponentTurnSec}s",
-                zh = "⏰ 对手用了${a.label}！\n你的回合缩短为 ${a.opponentTurnSec} 秒", pt = "⏰ Seu rival usou ${a.label}!\nSeu turno: ${a.opponentTurnSec}s", ja = "⏰ 相手が${a.label}を使った！\n自分のターンは${a.opponentTurnSec}秒", th = "⏰ คู่แข่งใช้ ${a.label}!\nตาของคุณเหลือ ${a.opponentTurnSec} วิ", vi = "⏰ Đối thủ dùng ${a.label}!\nLượt của bạn còn ${a.opponentTurnSec}s", id = "⏰ Lawan memakai ${a.label}!\nGiliranmu ${a.opponentTurnSec} dtk"),
+                zh = "⏰ 对手用了${a.label}！\n你的回合缩短为 ${a.opponentTurnSec} 秒", pt = "⏰ Seu rival usou ${a.label}!\nSeu turno: ${a.opponentTurnSec}s", es = "⏰ ¡Tu rival usó ${a.label}!\nTu turno: ${a.opponentTurnSec} s", fr = "⏰ Ton adversaire a utilisé ${a.label} !\nTon tour : ${a.opponentTurnSec} s", ar = "⏰ استخدم خصمك ${a.label}!\nدورك: ${a.opponentTurnSec} ث", ru = "⏰ Соперник использовал ${a.label}!\nТвой ход: ${a.opponentTurnSec} с", hi = "⏰ विरोधी ने ${a.label} इस्तेमाल किया!\nतुम्हारी बारी: ${a.opponentTurnSec} से.", ja = "⏰ 相手が${a.label}を使った！\n自分のターンは${a.opponentTurnSec}秒", th = "⏰ คู่แข่งใช้ ${a.label}!\nตาของคุณเหลือ ${a.opponentTurnSec} วิ", vi = "⏰ Đối thủ dùng ${a.label}!\nLượt của bạn còn ${a.opponentTurnSec}s", id = "⏰ Lawan memakai ${a.label}!\nGiliranmu ${a.opponentTurnSec} dtk"),
             fontWeight = FontWeight.Black, fontSize = 16.sp, lineHeight = 22.sp, color = Ui.text,
         )
     }
@@ -3989,7 +3989,7 @@ private fun VsIntro(g: GameUi, onClose: () -> Unit) {
                         zh = "⏱ 对手用了${a.label}！你的回合缩短为 ${a.opponentTurnSec} 秒", es = "⏱ ¡Tu rival usó ${a.label}! Tu turno dura ${a.opponentTurnSec} s",
                         fr = "⏱ Ton adversaire a utilisé ${a.label} ! Ton tour dure ${a.opponentTurnSec} s", de = "⏱ Dein Gegner nutzt ${a.label}! Dein Zug: ${a.opponentTurnSec} s",
                         pt = "⏱ Seu rival usou ${a.label}! Seu turno tem ${a.opponentTurnSec} s", ru = "⏱ Соперник использовал: ${a.label}! Ваш ход — ${a.opponentTurnSec} с",
-                        ja = "⏱ 相手が${a.label}を使った！自分のターンは${a.opponentTurnSec}秒", th = "⏱ คู่แข่งใช้ ${a.label}! ตาของคุณเหลือ ${a.opponentTurnSec} วิ", vi = "⏱ Đối thủ dùng ${a.label}! Lượt của bạn còn ${a.opponentTurnSec}s", id = "⏱ Lawan memakai ${a.label}! Giliranmu ${a.opponentTurnSec} dtk"),
+                        hi = "⏱ विरोधी ने ${a.label} इस्तेमाल किया! तुम्हारी बारी ${a.opponentTurnSec} से. की", ar = "⏱ استخدم خصمك ${a.label}! دورك ${a.opponentTurnSec} ث", ja = "⏱ 相手が${a.label}を使った！自分のターンは${a.opponentTurnSec}秒", th = "⏱ คู่แข่งใช้ ${a.label}! ตาของคุณเหลือ ${a.opponentTurnSec} วิ", vi = "⏱ Đối thủ dùng ${a.label}! Lượt của bạn còn ${a.opponentTurnSec}s", id = "⏱ Lawan memakai ${a.label}! Giliranmu ${a.opponentTurnSec} dtk"),
                     Ui.danger,
                 )
             }
@@ -4000,7 +4000,7 @@ private fun VsIntro(g: GameUi, onClose: () -> Unit) {
                         zh = "✨ 我的${a.label}效果！对手回合 ${a.opponentTurnSec} 秒", es = "✨ Tu ${a.label}: el turno rival dura ${a.opponentTurnSec} s",
                         fr = "✨ Ton ${a.label} : tour adverse ${a.opponentTurnSec} s", de = "✨ Dein ${a.label}: Gegnerzug ${a.opponentTurnSec} s",
                         pt = "✨ Seu ${a.label}: turno do rival ${a.opponentTurnSec} s", ru = "✨ Ваш ${a.label}: ход соперника ${a.opponentTurnSec} с",
-                        ja = "✨ 自分の${a.label}効果！相手のターン${a.opponentTurnSec}秒", th = "✨ ${a.label} ของคุณ: ตาของคู่แข่งเหลือ ${a.opponentTurnSec} วิ", vi = "✨ ${a.label} của bạn: lượt đối thủ còn ${a.opponentTurnSec}s", id = "✨ ${a.label} milikmu: giliran lawan ${a.opponentTurnSec} dtk"),
+                        hi = "✨ तुम्हारा ${a.label}: विरोधी की बारी ${a.opponentTurnSec} से. की", ar = "✨ ${a.label} الخاص بك: دور الخصم ${a.opponentTurnSec} ث", ja = "✨ 自分の${a.label}効果！相手のターン${a.opponentTurnSec}秒", th = "✨ ${a.label} ของคุณ: ตาของคู่แข่งเหลือ ${a.opponentTurnSec} วิ", vi = "✨ ${a.label} của bạn: lượt đối thủ còn ${a.opponentTurnSec}s", id = "✨ ${a.label} milikmu: giliran lawan ${a.opponentTurnSec} dtk"),
                     Ui.accent,
                 )
             }
@@ -4441,3 +4441,6 @@ private fun AdminReportsDialog(vm: AppViewModel, onClose: () -> Unit) {
         dismissButton = { TextButton(onClick = onClose) { Text("닫기") } },
     )
 }
+
+/** 상점 제목 "🛒 상점" (스크린샷 테스트도 이걸로 상점 화면을 찾음) */
+internal fun shopTitle(): String = tr("🛒 상점", "🛒 Shop", zh = "🛒 商店", hi = "🛒 दुकान", es = "🛒 Tienda", fr = "🛒 Boutique", ar = "🛒 المتجر", de = "🛒 Shop", pt = "🛒 Loja", ru = "🛒 Магазин", ja = "🛒 ショップ", th = "🛒 ร้านค้า", vi = "🛒 Cửa hàng", id = "🛒 Toko")

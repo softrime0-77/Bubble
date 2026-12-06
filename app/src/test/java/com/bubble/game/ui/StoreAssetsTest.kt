@@ -107,6 +107,78 @@ class StoreAssetsTest {
         rule.setContent { FeatureGraphic(title = "Bubble", subtitle = "Gatos vs Hamsters", tagline = "O jogo de dedos virou batalha 1x1!") }
         save("feature_1024x500_pt")
     }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w1024dp-h500dp-land-mdpi")
+    fun featureZh() {
+        rule.mainClock.autoAdvance = false
+        rule.setContent { FeatureGraphic(title = "Bubble", subtitle = "猫咪 vs 仓鼠", tagline = "童年手指游戏变成1对1泡泡对战！") }
+        save("feature_1024x500_zh")
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w1024dp-h500dp-land-mdpi")
+    fun featureHi() {
+        rule.mainClock.autoAdvance = false
+        rule.setContent { FeatureGraphic(title = "Bubble", subtitle = "बिल्ली vs हैम्स्टर", tagline = "बचपन का उंगली खेल, अब 1:1 बबल मुकाबला!") }
+        save("feature_1024x500_hi")
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w1024dp-h500dp-land-mdpi")
+    fun featureEs() {
+        rule.mainClock.autoAdvance = false
+        rule.setContent { FeatureGraphic(title = "Bubble", subtitle = "Gatos vs Hámsteres", tagline = "¡El juego de dedos, ahora en duelos 1 vs 1!") }
+        save("feature_1024x500_es")
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w1024dp-h500dp-land-mdpi")
+    fun featureFr() {
+        rule.mainClock.autoAdvance = false
+        rule.setContent { FeatureGraphic(title = "Bubble", subtitle = "Chats vs Hamsters", tagline = "Le jeu de doigts en duel de bulles 1 contre 1 !") }
+        save("feature_1024x500_fr")
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w1024dp-h500dp-land-mdpi")
+    fun featureAr() {
+        rule.mainClock.autoAdvance = false
+        rule.setContent { FeatureGraphic(title = "Bubble", subtitle = "قطط ضد هامستر", tagline = "لعبة الأصابع أصبحت معركة فقاعات 1 ضد 1!") }
+        save("feature_1024x500_ar")
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w1024dp-h500dp-land-mdpi")
+    fun featureRu() {
+        rule.mainClock.autoAdvance = false
+        rule.setContent { FeatureGraphic(title = "Bubble", subtitle = "Котики против хомяков", tagline = "Игра на пальцах — теперь бои 1 на 1!") }
+        save("feature_1024x500_ru")
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w1024dp-h500dp-land-mdpi")
+    fun featureTh() {
+        rule.mainClock.autoAdvance = false
+        rule.setContent { FeatureGraphic(title = "Bubble", subtitle = "แมว vs แฮมสเตอร์", tagline = "เกมนิ้วมือ กลายเป็นดวลฟอง 1 ต่อ 1!") }
+        save("feature_1024x500_th")
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w1024dp-h500dp-land-mdpi")
+    fun featureVi() {
+        rule.mainClock.autoAdvance = false
+        rule.setContent { FeatureGraphic(title = "Bubble", subtitle = "Mèo vs Hamster", tagline = "Trò chơi ngón tay thành đấu bong bóng 1:1!") }
+        save("feature_1024x500_vi")
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w1024dp-h500dp-land-mdpi")
+    fun featureId() {
+        rule.mainClock.autoAdvance = false
+        rule.setContent { FeatureGraphic(title = "Bubble", subtitle = "Kucing vs Hamster", tagline = "Permainan jari jadi duel gelembung 1 lawan 1!") }
+        save("feature_1024x500_id")
+    }
 }
 
 @Composable

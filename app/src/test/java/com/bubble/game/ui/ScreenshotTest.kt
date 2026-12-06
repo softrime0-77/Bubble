@@ -31,20 +31,22 @@ import java.io.File
 @Config(sdk = [34], qualifiers = "w400dp-h860dp-xxhdpi")
 class ScreenshotTest {
     private companion object {
-        val EN = System.getenv("SHOT_LANG") == "en"
-        val JA = System.getenv("SHOT_LANG") == "ja"
-        val DE = System.getenv("SHOT_LANG") == "de"
-        val PT = System.getenv("SHOT_LANG") == "pt"
-        /** 언어별 문구 고르기 (한국어 · 영어 · 일본어 · 독일어 · 포르투갈어, 없으면 영어) */
-        fun l(ko: String, en: String, ja: String, de: String = en, pt: String = en) = if (PT) pt else if (DE) de else if (JA) ja else if (EN) en else ko
+        /** SHOT_LANG=en·ja·de·pt·zh·hi·es·fr·ar·ru·th·vi·id 이면 그 언어 화면으로 (스토어 스크린샷용, 기본은 한국어) */
+        val CODE = com.bubble.game.i18n.Lang.Code.entries.firstOrNull { it.tag == System.getenv("SHOT_LANG") } ?: com.bubble.game.i18n.Lang.Code.KO
+        /** 스크린샷 속 내 닉네임 */
+        val MY_NAME = when (CODE.tag) {
+            "en" -> "FluffyCat42"; "ja" -> "もふもふネコ42"; "de" -> "FlauschKatze42"; "pt" -> "GatoFofo42"
+            "zh" -> "软萌猫咪42"; "hi" -> "PyaariBilli42"; "es" -> "GatitoSuave42"; "fr" -> "ChatDoudou42"
+            "ar" -> "قطة_ناعمة42"; "ru" -> "Пушистик42"; "th" -> "แมวนุ่มนิ่ม42"; "vi" -> "MeoBongBenh42"; "id" -> "KucingLembut42"
+            else -> "말랑고양이42"
+        }
     }
 
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
 
     @org.junit.Before
     fun korean() {
-        // SHOT_LANG=en / ja / de / pt 이면 영어 / 일본어 / 독일어 / 포르투갈어 화면으로 (스토어 스크린샷용, 기본은 한국어)
-        com.bubble.game.i18n.Lang.setForTest(if (PT) com.bubble.game.i18n.Lang.Code.PT else if (DE) com.bubble.game.i18n.Lang.Code.DE else if (JA) com.bubble.game.i18n.Lang.Code.JA else if (EN) com.bubble.game.i18n.Lang.Code.EN else com.bubble.game.i18n.Lang.Code.KO)
+        com.bubble.game.i18n.Lang.setForTest(CODE)
         // 다른 화면 스크린샷이 📜 프롤로그에 가려지지 않게 (프롤로그 테스트는 직접 띄움)
         ApplicationProvider.getApplicationContext<android.content.Context>()
             .getSharedPreferences("bubble_prefs", android.content.Context.MODE_PRIVATE).edit().putBoolean("prologueSeen", true).commit()
@@ -59,7 +61,7 @@ class ScreenshotTest {
         vm.showPrologue()
         for (page in 1..4) {
             shot("prologue_$page", 1_200)
-            if (page < 4) rule.onNodeWithText(l("다음 ▶", "Next ▶", "つぎ ▶", "Weiter ▶", "Próximo ▶")).performClick()
+            if (page < 4) rule.onNodeWithText(storyNextLabel()).performClick()
         }
     }
 
@@ -72,7 +74,7 @@ class ScreenshotTest {
         // 7컷: 다음 ▶ 으로 넘기며 한 장씩
         for (page in 1..7) {
             shot("land_ending_$page", 2_500)
-            if (page < 7) rule.onNodeWithText(l("다음 ▶", "Next ▶", "つぎ ▶", "Weiter ▶", "Próximo ▶")).performClick()
+            if (page < 7) rule.onNodeWithText(storyNextLabel()).performClick()
         }
     }
 
@@ -86,7 +88,7 @@ class ScreenshotTest {
         rule.mainClock.advanceTimeBy(800)
         vm.debugSetGame {
             it.copy(
-                online = true, aiLevel = null, gameId = "g1", myName = l("말랑고양이42", "FluffyCat42", "もふもふネコ42", "FlauschKatze42", "GatoFofo42"), opponentName = "SleepyCat77",
+                online = true, aiLevel = null, gameId = "g1", myName = MY_NAME, opponentName = "SleepyCat77",
                 myCountry = "KR", opponentCountry = "JP", myScore = 7300, opponentScore = 2400,
                 mySide = Side.CAT, turn = Side.CAT, busy = false, myLand = true, opponentLand = true,
             )
@@ -140,7 +142,7 @@ class ScreenshotTest {
         rule.mainClock.advanceTimeBy(900)
         // 상점 맨 아래(🚩 땅)까지 쓸어 올리기
         repeat(8) {
-            rule.onNodeWithText(l("🛒 상점", "🛒 Shop", "🛒 ショップ", pt = "🛒 Loja"), useUnmergedTree = true).performTouchInput { swipeUp(startY = bottom + 1500f, endY = top - 1500f) }
+            rule.onNodeWithText(shopTitle(), useUnmergedTree = true).performTouchInput { swipeUp(startY = bottom + 1500f, endY = top - 1500f) }
             rule.mainClock.advanceTimeBy(400)
         }
         shot("land_shop", 900)
@@ -160,7 +162,7 @@ class ScreenshotTest {
         // 상점을 조금씩 쓸어 올리며 캐릭터 카드들 찍기
         for (i in 1..4) {
             repeat(2) {
-                rule.onNodeWithText(l("🛒 상점", "🛒 Shop", "🛒 ショップ", pt = "🛒 Loja"), useUnmergedTree = true).performTouchInput { swipeUp(startY = bottom + 1400f, endY = top - 600f) }
+                rule.onNodeWithText(shopTitle(), useUnmergedTree = true).performTouchInput { swipeUp(startY = bottom + 1400f, endY = top - 600f) }
                 rule.mainClock.advanceTimeBy(300)
             }
             shot("shop_skins_$i", 600)
@@ -206,7 +208,7 @@ class ScreenshotTest {
     }
 
     private fun richProfile(score: Int) = com.bubble.game.data.Profile(
-        uid = "me", name = l("말랑고양이42", "FluffyCat42", "もふもふネコ42", "FlauschKatze42", "GatoFofo42"), score = score, wins = 12, losses = 5, potions = 2,
+        uid = "me", name = MY_NAME, score = score, wins = 12, losses = 5, potions = 2,
         animals = mapOf(com.bubble.game.game.Animal.SHEEP to 3, com.bubble.game.game.Animal.GIRAFFE to 1), equipped = com.bubble.game.game.Animal.SHEEP,
         refCode = "K7Q2MX", referrals = 3, coins = 1200, boosts = 2, boostOn = true,
     )
@@ -457,7 +459,7 @@ class ScreenshotTest {
         rule.mainClock.advanceTimeBy(800)
         vm.debugSetGame {
             it.copy(
-                online = true, aiLevel = null, gameId = "g1", myName = l("말랑고양이42", "FluffyCat42", "もふもふネコ42", "FlauschKatze42", "GatoFofo42"), opponentName = "SleepyCat77",
+                online = true, aiLevel = null, gameId = "g1", myName = MY_NAME, opponentName = "SleepyCat77",
                 myCountry = "KR", opponentCountry = "JP", myScore = 7300, opponentScore = 2400,
                 mySide = Side.CAT, turn = Side.CAT, busy = false, mySkin = com.bubble.game.game.Animal.SHEEP, opponentSkin = com.bubble.game.game.Animal.GIRAFFE,
             )
@@ -574,7 +576,11 @@ class ScreenshotTest {
                 mySide = Side.CAT, turn = Side.CAT, busy = false,
                 turnSec = 15, turnDeadline = System.currentTimeMillis() + 9_400,
                 mySkin = com.bubble.game.game.Animal.GIRAFFE, opponentSkin = com.bubble.game.game.Animal.DOG,
-                log = if (PT) listOf("Hamster: Grupo 2 (3) ataca o Grupo 2 rival → 💥 POP!", "Gato: divide Grupo 1 → 2, 2 ✂️ (divisão -1, restam 1)") else if (DE) listOf("Hamster: Gruppe 2 (3) greift gegnerische Gruppe 2 an → 💥 PLOPP!", "Katze: teilt Gruppe 1 → 2, 2 ✂️ (Teilung -1, noch 1)") else if (JA) listOf("ハムスター：2番セット（3）で相手の2番セットを攻撃 → 💥 パン！", "ネコ：1番セットを分割 → 2匹、2匹 ✂️（分割 -1、残り1回）") else if (EN) listOf("Hamster: Set 2 (3) attacks their Set 2 → 💥 POP!", "Cat: split Set 1 → 2 and 2 ✂️ (1 split left)") else listOf("햄스터: 2번 세트(3)로 상대 2번 세트 공격 → 💥 펑!", "고양이: 1번 세트 분할 → 2마리, 2마리 ✂️ (분할 -1, 남은 1회)"),
+                // 내 편(CAT)이 화면에서는 햄스터로 보임
+                log = listOf(
+                    com.bubble.game.game.MoveText.describe(com.bubble.game.game.MoveInfo(Side.CAT, com.bubble.game.game.Move.Add(1, true, 1), power = 3, sum = 5, boom = true, splitsLeft = 3)),
+                    com.bubble.game.game.MoveText.describe(com.bubble.game.game.MoveInfo(Side.HAMSTER, com.bubble.game.game.Move.Split(0), power = 4, sum = 4, boom = false, splitsLeft = 1)),
+                ),
             )
         }
         shot("game", 1200)

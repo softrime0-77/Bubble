@@ -136,7 +136,7 @@ class StoreAssetsTest {
     @Config(sdk = [34], qualifiers = "w1024dp-h500dp-land-mdpi")
     fun featureFr() {
         rule.mainClock.autoAdvance = false
-        rule.setContent { FeatureGraphic(title = "Bubble", subtitle = "Chats vs Hamsters", tagline = "Le jeu de doigts en duel de bulles 1 contre 1 !") }
+        rule.setContent { FeatureGraphic(title = "Bubble", subtitle = "Chats vs Hamsters", tagline = "Le jeu de doigts en duel 1 contre 1 !") }
         save("feature_1024x500_fr")
     }
 
@@ -176,7 +176,7 @@ class StoreAssetsTest {
     @Config(sdk = [34], qualifiers = "w1024dp-h500dp-land-mdpi")
     fun featureId() {
         rule.mainClock.autoAdvance = false
-        rule.setContent { FeatureGraphic(title = "Bubble", subtitle = "Kucing vs Hamster", tagline = "Permainan jari jadi duel gelembung 1 lawan 1!") }
+        rule.setContent { FeatureGraphic(title = "Bubble", subtitle = "Kucing vs Hamster", tagline = "Permainan jari jadi duel 1 lawan 1!") }
         save("feature_1024x500_id")
     }
 }

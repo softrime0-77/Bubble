@@ -163,6 +163,7 @@ struct OracleBar: View {
 }
 
 /// 결과 화면: 📦 보물상자 · 🔮 예언 점수 절반 안내 줄
+@MainActor
 func newCharResultLines(_ g: OnlineGame) -> [String] {
     var out: [String] = []
     if g.treasureCoins > 0 { out.append(CharText.treasureCoins(g.treasureCoins)) }

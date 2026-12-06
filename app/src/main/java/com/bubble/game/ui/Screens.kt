@@ -1047,7 +1047,7 @@ private fun LastWeekPodium(top: List<com.bubble.game.data.RankRow>, myUid: Strin
                     if (r != null) {
                         Text(listOf("🥇", "🥈", "🥉")[i], fontSize = if (i == 0) 30.sp else 24.sp)
                         Text(
-                            (if (r.land) "🌈 " else "") + Blocked.shown(r.uid, r.name) + if (r.uid == myUid) tr(" (나)", " (me)", zh = " (我)", ja = " (自分)", th = " (ฉัน)", vi = " (tôi)", id = " (aku)", hi = " (मैं)", ar = " (أنا)", es = " (yo)", fr = " (moi)", de = " (ich)", pt = " (eu)", ru = " (я)", tw = " (我)") else "",
+                            (if (r.uid == myUid) tr("(나) ", "(me) ", zh = "(我) ", ja = "(自分) ", th = "(ฉัน) ", vi = "(tôi) ", id = "(aku) ", hi = "(मैं) ", ar = "(أنا) ", es = "(yo) ", fr = "(moi) ", de = "(ich) ", pt = "(eu) ", ru = "(я) ", tw = "(我) ") else "") + (if (r.land) "🌈 " else "") + Blocked.shown(r.uid, r.name),
                             fontWeight = FontWeight.Black, fontSize = if (i == 0) 14.sp else 13.sp, color = Ui.text,
                             maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
                         )

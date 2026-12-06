@@ -165,7 +165,7 @@ fun RankingRow(p: RankedPlayer, me: Boolean, onClick: () -> Unit) {
                 )
             }
             Text(Country.flag(p.country), fontSize = if (first) 18.sp else 16.sp, modifier = Modifier.width(26.dp))
-            val name = (if (p.land) "🌈 " else "") + Blocked.shown(p.uid, p.name) + if (me) tr(" (나)", " (me)", zh = " (我)", hi = " (मैं)", es = " (yo)", fr = " (moi)", ar = " (أنا)", de = " (ich)", pt = " (eu)", ru = " (я)", ja = " (自分)", th = " (ฉัน)", vi = " (tôi)", id = " (aku)", tw = " (我)") else ""
+            val name = (if (me) tr("(나) ", "(me) ", zh = "(我) ", hi = "(मैं) ", es = "(yo) ", fr = "(moi) ", ar = "(أنا) ", de = "(ich) ", pt = "(eu) ", ru = "(я) ", ja = "(自分) ", th = "(ฉัน) ", vi = "(tôi) ", id = "(aku) ", tw = "(我) ") else "") + (if (p.land) "🌈 " else "") + Blocked.shown(p.uid, p.name)
             if (first) {
                 // 금빛 그라데이션 글자가 흐르듯 움직임
                 val x = goldShift * 600f
@@ -576,7 +576,7 @@ private fun CardBody(p: RankedPlayer, me: Boolean, fx: FxCard, modifier: Modifie
             CardCritter(p, me, fx)
             Spacer(Modifier.height(6.dp))
             // 닉네임 전체 (잘리지 않게 줄바꿈)
-            val name = (if (p.land) "🌈 " else "") + Blocked.shown(p.uid, p.name) + if (me) tr(" (나)", " (me)", zh = " (我)", es = " (yo)", fr = " (moi)", de = " (ich)", pt = " (eu)", ru = " (я)", ja = " (自分)", th = " (ฉัน)", vi = " (tôi)", id = " (aku)", hi = " (मैं)", ar = " (أنا)", tw = " (我)") else ""
+            val name = (if (me) tr("(나) ", "(me) ", zh = "(我) ", es = "(yo) ", fr = "(moi) ", de = "(ich) ", pt = "(eu) ", ru = "(я) ", ja = "(自分) ", th = "(ฉัน) ", vi = "(tôi) ", id = "(aku) ", hi = "(मैं) ", ar = "(أنا) ", tw = "(我) ") else "") + (if (p.land) "🌈 " else "") + Blocked.shown(p.uid, p.name)
             if (p.position == 1) {
                 val x = fx.shine * 400f
                 Text(

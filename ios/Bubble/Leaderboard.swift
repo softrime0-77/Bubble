@@ -160,7 +160,7 @@ struct RankingRowView: View {
     }
 
     private func nameText(_ time: CGFloat) -> some View {
-        let name = (p.land ? "🌈 " : "") + OnlineService.shared.shownName(p.uid, p.name) + (me ? t(" (나)") : "")
+        let name = (me ? t("(나) ") : "") + (p.land ? "🌈 " : "") + OnlineService.shared.shownName(p.uid, p.name)
         return Group {
             if first {
                 // 금빛 그라데이션 글자가 흐르듯 움직임
@@ -671,7 +671,7 @@ struct PlayerCardView: View {
     }
 
     @ViewBuilder private func nameView(_ time: CGFloat) -> some View {
-        let name = (p.land ? "🌈 " : "") + OnlineService.shared.shownName(p.uid, p.name) + (me ? t(" (나)") : "")
+        let name = (me ? t("(나) ") : "") + (p.land ? "🌈 " : "") + OnlineService.shared.shownName(p.uid, p.name)
         if first {
             let x = (time / 2).truncatingRemainder(dividingBy: 1)
             Text(name).font(.system(size: 22, weight: .black)).multilineTextAlignment(.center).lineLimit(3)
@@ -889,7 +889,7 @@ struct LastWeekPodium: View {
                         if i < top.count {
                             let r = top[i]
                             Text(["🥇", "🥈", "🥉"][i]).font(.system(size: i == 0 ? 30 : 24))
-                            Text((r.land ? "🌈 " : "") + OnlineService.shared.shownName(r.uid, r.name) + (r.uid == myUid ? tr(" (나)", " (me)", zh: " (我)", hi: " (मैं)", es: " (yo)", fr: " (moi)", ar: " (أنا)", de: " (ich)", pt: " (eu)", ru: " (я)", ja: " (自分)", th: " (ฉัน)", vi: " (tôi)", id: " (aku)", tw: " (我)") : ""))
+                            Text((r.uid == myUid ? tr("(나) ", "(me) ", zh: "(我) ", hi: "(मैं) ", es: "(yo) ", fr: "(moi) ", ar: "(أنا) ", de: "(ich) ", pt: "(eu) ", ru: "(я) ", ja: "(自分) ", th: "(ฉัน) ", vi: "(tôi) ", id: "(aku) ", tw: "(我) ") : "") + (r.land ? "🌈 " : "") + OnlineService.shared.shownName(r.uid, r.name))
                                 .font(.system(size: i == 0 ? 14 : 13, weight: .black)).foregroundColor(UiColor.text).lineLimit(1)
                             Text(weekPtsText(r.weekPts ?? 0)).font(.system(size: 12, weight: .bold)).foregroundColor(UiColor.accent)
                             Text("💰\([1000, 700, 500][i])").font(.system(size: 11)).foregroundColor(UiColor.text.opacity(0.6))

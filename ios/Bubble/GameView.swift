@@ -76,7 +76,7 @@ struct GameView<M: GameModel>: View {
                              treasureCoins: (game as? OnlineGame)?.treasureCoins ?? 0,
                              shield: game.myShield,
                              noLoss: game.isAi && game.noLossPenalty,
-                             extraLines: (game as? OnlineGame).map(newCharResultLines) ?? [],
+                             extraLines: (game as? OnlineGame).map { newCharResultLines($0) } ?? [],
                              share: won ? winShare : nil,
                              onLobby: onLeave, onAgain: onAgain)
     }

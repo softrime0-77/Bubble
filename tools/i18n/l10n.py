@@ -16,7 +16,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 import os
-ALL = ["zh", "hi", "es", "fr", "ar", "de", "pt", "ru", "ja", "th", "vi", "id"]
+ALL = ["zh", "hi", "es", "fr", "ar", "de", "pt", "ru", "ja", "th", "vi", "id", "tw"]
 NEW = os.environ.get("L10N_LANGS", ",".join(ALL)).split(",")
 TABLE = ROOT / os.environ.get("L10N_TABLE", "tools/i18n/new_langs.json")
 

@@ -31,12 +31,12 @@ import java.io.File
 @Config(sdk = [34], qualifiers = "w400dp-h860dp-xxhdpi")
 class ScreenshotTest {
     private companion object {
-        /** SHOT_LANG=en·ja·de·pt·zh·hi·es·fr·ar·ru·th·vi·id 이면 그 언어 화면으로 (스토어 스크린샷용, 기본은 한국어) */
+        /** SHOT_LANG=en·ja·de·pt·zh·tw·hi·es·fr·ar·ru·th·vi·id 이면 그 언어 화면으로 (스토어 스크린샷용, 기본은 한국어) */
         val CODE = com.bubble.game.i18n.Lang.Code.entries.firstOrNull { it.tag == System.getenv("SHOT_LANG") } ?: com.bubble.game.i18n.Lang.Code.KO
         /** 스크린샷 속 내 닉네임 */
         val MY_NAME = when (CODE.tag) {
             "en" -> "FluffyCat42"; "ja" -> "もふもふネコ42"; "de" -> "FlauschKatze42"; "pt" -> "GatoFofo42"
-            "zh" -> "软萌猫咪42"; "hi" -> "PyaariBilli42"; "es" -> "GatitoSuave42"; "fr" -> "ChatDoudou42"
+            "zh" -> "软萌猫咪42"; "tw" -> "軟萌貓咪42"; "hi" -> "PyaariBilli42"; "es" -> "GatitoSuave42"; "fr" -> "ChatDoudou42"
             "ar" -> "قطة_ناعمة42"; "ru" -> "Пушистик42"; "th" -> "แมวนุ่มนิ่ม42"; "vi" -> "MeoBongBenh42"; "id" -> "KucingLembut42"
             else -> "말랑고양이42"
         }

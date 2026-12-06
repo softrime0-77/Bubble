@@ -2,9 +2,9 @@ import BubbleCore
 import Foundation
 import SwiftUI
 
-/// 화면 언어. 안드로이드 앱과 같은 14개 언어. 처음에는 기기 언어, 로비 메뉴에서 바꾸면 저장.
+/// 화면 언어. 안드로이드 앱과 같은 15개 언어 (tw = 번체 중국어). 처음에는 기기 언어, 로비 메뉴에서 바꾸면 저장.
 enum LangCode: String, CaseIterable, Identifiable {
-    case ko, en, zh, hi, es, fr, ar, de, pt, ru, ja, th, vi, id
+    case ko, en, zh, hi, es, fr, ar, de, pt, ru, ja, th, vi, id, tw
 
     var id: String { rawValue }
 
@@ -24,6 +24,7 @@ enum LangCode: String, CaseIterable, Identifiable {
         case .th: return "ไทย"
         case .vi: return "Tiếng Việt"
         case .id: return "Bahasa Indonesia"
+        case .tw: return "繁體中文"
         }
     }
 
@@ -39,7 +40,13 @@ enum LangCode: String, CaseIterable, Identifiable {
     var isRTL: Bool { self == .ar }
 
     static func detect() -> LangCode {
-        let code = Locale.preferredLanguages.first.map { String($0.prefix(2)) } ?? "en"
+        let full = Locale.preferredLanguages.first ?? "en"
+        let code = String(full.prefix(2))
+        if code == "zh" {
+            // zh-Hant, zh-TW, zh-HK, zh-MO → 번체
+            let hant = ["Hant", "TW", "HK", "MO"].contains { full.contains("-\($0)") }
+            return hant ? .tw : .zh
+        }
         return LangCode(rawValue: code) ?? .en
     }
 }
@@ -62,7 +69,7 @@ func t(_ ko: String) -> String {
     let code = LangStore.shared.code
     if code == .ko { return ko }
     let row = staticStrings[ko]
-    return row?[code.rawValue] ?? row?["en"] ?? ko
+    return row?[code.rawValue] ?? (code == .tw ? row?["zh"] : nil) ?? row?["en"] ?? ko
 }
 
 /// 값이 들어가는 문장용: 언어별 문장을 직접 넘김. 빠진 언어는 영어.
@@ -70,7 +77,7 @@ func tr(
     _ ko: String, _ en: String,
     zh: String? = nil, hi: String? = nil, es: String? = nil, fr: String? = nil, ar: String? = nil,
     de: String? = nil, pt: String? = nil, ru: String? = nil, ja: String? = nil,
-    th: String? = nil, vi: String? = nil, id: String? = nil
+    th: String? = nil, vi: String? = nil, id: String? = nil, tw: String? = nil
 ) -> String {
     switch LangStore.shared.code {
     case .ko: return ko
@@ -87,21 +94,23 @@ func tr(
     case .th: return th ?? en
     case .vi: return vi ?? en
     case .id: return id ?? en
+    case .tw: return tw ?? zh ?? en
     }
 }
 
-/// 언어 순서(ko, en, zh, hi, es, fr, ar, de, pt, ru, ja)대로 된 목록에서 고르기
+/// 언어 순서(ko, en, zh, hi, es, fr, ar, de, pt, ru, ja, th, vi, id, tw)대로 된 목록에서 고르기. 번체가 없으면 간체
 func pick(_ names: [String]) -> String {
-    let i = LangCode.allCases.firstIndex(of: LangStore.shared.code) ?? 1
-    return names.indices.contains(i) ? names[i] : names[1]
+    let code = LangStore.shared.code
+    let i = LangCode.allCases.firstIndex(of: code) ?? 1
+    return names.indices.contains(i) ? names[i] : names[code == .tw ? 2 : 1]
 }
 
 func secs(_ n: Int) -> String {
-    tr("\(n)초", "\(n)s", zh: "\(n)秒", hi: "\(n)से", es: "\(n) s", fr: "\(n) s", ar: "\(n)ث", de: "\(n)s", pt: "\(n)s", ru: "\(n)с", ja: "\(n)秒", th: "\(n) วิ", vi: "\(n)s", id: "\(n) dtk")
+    tr("\(n)초", "\(n)s", zh: "\(n)秒", hi: "\(n)से", es: "\(n) s", fr: "\(n) s", ar: "\(n)ث", de: "\(n)s", pt: "\(n)s", ru: "\(n)с", ja: "\(n)秒", th: "\(n) วิ", vi: "\(n)s", id: "\(n) dtk", tw: "\(n)秒")
 }
 
 func pts(_ n: Int) -> String {
-    tr("\(n)점", "\(n) pts", zh: "\(n) 分", hi: "\(n) अंक", es: "\(n) pts", fr: "\(n) pts", ar: "\(n) نقطة", de: "\(n) Pkt", pt: "\(n) pts", ru: "\(n) очк.", ja: "\(n)点", th: "\(n) แต้ม", vi: "\(n) điểm", id: "\(n) poin")
+    tr("\(n)점", "\(n) pts", zh: "\(n) 分", hi: "\(n) अंक", es: "\(n) pts", fr: "\(n) pts", ar: "\(n) نقطة", de: "\(n) Pkt", pt: "\(n) pts", ru: "\(n) очк.", ja: "\(n)点", th: "\(n) แต้ม", vi: "\(n) điểm", id: "\(n) poin", tw: "\(n) 分")
 }
 
 extension Side {
@@ -112,9 +121,9 @@ extension Side {
 extension AiLevel {
     var label: String {
         switch self {
-        case .easy: return pick(["쉬움", "Easy", "简单", "आसान", "Fácil", "Facile", "سهل", "Leicht", "Fácil", "Легко", "かんたん", "ง่าย", "Dễ", "Mudah"])
-        case .normal: return pick(["보통", "Normal", "普通", "सामान्य", "Normal", "Normal", "عادي", "Normal", "Normal", "Нормально", "ふつう", "ปกติ", "Thường", "Normal"])
-        case .hard: return pick(["어려움", "Hard", "困难", "कठिन", "Difícil", "Difficile", "صعب", "Schwer", "Difícil", "Сложно", "むずかしい", "ยาก", "Khó", "Sulit"])
+        case .easy: return pick(["쉬움", "Easy", "简单", "आसान", "Fácil", "Facile", "سهل", "Leicht", "Fácil", "Легко", "かんたん", "ง่าย", "Dễ", "Mudah", "簡單"])
+        case .normal: return pick(["보통", "Normal", "普通", "सामान्य", "Normal", "Normal", "عادي", "Normal", "Normal", "Нормально", "ふつう", "ปกติ", "Thường", "Normal", "普通"])
+        case .hard: return pick(["어려움", "Hard", "困难", "कठिन", "Difícil", "Difficile", "صعب", "Schwer", "Difícil", "Сложно", "むずかしい", "ยาก", "Khó", "Sulit", "困難"])
         }
     }
 }
@@ -122,14 +131,14 @@ extension AiLevel {
 extension Rank {
     var label: String {
         pick([
-            ["흙", "Dirt", "泥土", "मिट्टी", "Tierra", "Terre", "تراب", "Erde", "Terra", "Земля", "土", "ดิน", "Đất", "Tanah"],
-            ["구리", "Copper", "铜", "कॉपर", "Cobre", "Cuivre", "نحاس", "Kupfer", "Cobre", "Медь", "銅", "ทองแดง", "Đồng", "Tembaga"],
-            ["은", "Silver", "银", "सिल्वर", "Plata", "Argent", "فضة", "Silber", "Prata", "Серебро", "銀", "เงิน", "Bạc", "Perak"],
-            ["금", "Gold", "金", "गोल्ड", "Oro", "Or", "ذهب", "Gold", "Ouro", "Золото", "金", "ทอง", "Vàng", "Emas"],
-            ["루비", "Ruby", "红宝石", "रूबी", "Rubí", "Rubis", "ياقوت أحمر", "Rubin", "Rubi", "Рубин", "ルビー", "ทับทิม", "Hồng ngọc", "Rubi"],
-            ["사파이어", "Sapphire", "蓝宝石", "नीलम", "Zafiro", "Saphir", "ياقوت أزرق", "Saphir", "Safira", "Сапфир", "サファイア", "ไพลิน", "Lam ngọc", "Safir"],
-            ["다이아", "Diamond", "钻石", "डायमंड", "Diamante", "Diamant", "ماس", "Diamant", "Diamante", "Алмаз", "ダイヤ", "เพชร", "Kim cương", "Berlian"],
-            ["핑크다이아", "Pink Diamond", "粉钻", "पिंक डायमंड", "Diamante rosa", "Diamant rose", "ماس وردي", "Pinker Diamant", "Diamante rosa", "Розовый алмаз", "ピンクダイヤ", "เพชรชมพู", "Kim cương hồng", "Berlian Pink"],
+            ["흙", "Dirt", "泥土", "मिट्टी", "Tierra", "Terre", "تراب", "Erde", "Terra", "Земля", "土", "ดิน", "Đất", "Tanah", "泥土"],
+            ["구리", "Copper", "铜", "कॉपर", "Cobre", "Cuivre", "نحاس", "Kupfer", "Cobre", "Медь", "銅", "ทองแดง", "Đồng", "Tembaga", "銅"],
+            ["은", "Silver", "银", "सिल्वर", "Plata", "Argent", "فضة", "Silber", "Prata", "Серебро", "銀", "เงิน", "Bạc", "Perak", "銀"],
+            ["금", "Gold", "金", "गोल्ड", "Oro", "Or", "ذهب", "Gold", "Ouro", "Золото", "金", "ทอง", "Vàng", "Emas", "金"],
+            ["루비", "Ruby", "红宝石", "रूबी", "Rubí", "Rubis", "ياقوت أحمر", "Rubin", "Rubi", "Рубин", "ルビー", "ทับทิม", "Hồng ngọc", "Rubi", "紅寶石"],
+            ["사파이어", "Sapphire", "蓝宝石", "नीलम", "Zafiro", "Saphir", "ياقوت أزرق", "Saphir", "Safira", "Сапфир", "サファイア", "ไพลิน", "Lam ngọc", "Safir", "藍寶石"],
+            ["다이아", "Diamond", "钻石", "डायमंड", "Diamante", "Diamant", "ماس", "Diamant", "Diamante", "Алмаз", "ダイヤ", "เพชร", "Kim cương", "Berlian", "鑽石"],
+            ["핑크다이아", "Pink Diamond", "粉钻", "पिंक डायमंड", "Diamante rosa", "Diamant rose", "ماس وردي", "Pinker Diamant", "Diamante rosa", "Розовый алмаз", "ピンクダイヤ", "เพชรชมพู", "Kim cương hồng", "Berlian Pink", "粉鑽"],
         ][rawValue])
     }
 }
@@ -137,31 +146,31 @@ extension Rank {
 extension Animal {
     var label: String {
         switch self {
-        case .sheep: return pick(["중간 시계 햄스터", "Medium Time Hamster", "中时间仓鼠", "मध्यम टाइम हैम्स्टर", "Hámster del tiempo mediano", "Hamster du temps moyen", "هامستر الوقت المتوسط", "Mittlerer Zeithamster", "Hamster do tempo médio", "Средний хомяк времени", "ちゅうくらいのとけいハムスター", "แฮมสเตอร์นาฬิกากลาง", "Hamster đồng hồ vừa", "Hamster Waktu Sedang"])
-        case .dog: return pick(["작은 시계 햄스터", "Small Time Hamster", "小时间仓鼠", "छोटा टाइम हैम्स्टर", "Hámster del tiempo pequeño", "Petit hamster du temps", "هامستر الوقت الصغير", "Kleiner Zeithamster", "Hamster do tempo pequeno", "Маленький хомяк времени", "ちいさなとけいハムスター", "แฮมสเตอร์นาฬิกาเล็ก", "Hamster đồng hồ nhỏ", "Hamster Waktu Kecil"])
-        case .giraffe: return pick(["큰 시계 햄스터", "Big Time Hamster", "大时间仓鼠", "बड़ा टाइम हैम्स्टर", "Hámster del tiempo grande", "Grand hamster du temps", "هامستر الوقت الكبير", "Großer Zeithamster", "Hamster do tempo grande", "Большой хомяк времени", "おおきなとけいハムスター", "แฮมสเตอร์นาฬิกาใหญ่", "Hamster đồng hồ lớn", "Hamster Waktu Besar"])
-        case .hamster: return pick(["햄스터", "Hamster", "仓鼠", "हैम्स्टर", "Hámster", "Hamster", "هامستر", "Hamster", "Hamster", "Хомяк", "ハムスター", "แฮมสเตอร์", "Hamster", "Hamster"])
-        case .pinkCat: return pick(["핑크 햄스터", "Pink Hamster", "粉红仓鼠", "गुलाबी हैम्स्टर", "Hámster rosa", "Hamster rose", "هامستر وردي", "Pinker Hamster", "Hamster rosa", "Розовый хомяк", "ピンクハムスター", "แฮมสเตอร์ชมพู", "Hamster hồng", "Hamster Pink"])
-        case .blackCat: return pick(["까망 햄스터", "Black Hamster", "小黑仓鼠", "काला हैम्स्टर", "Hámster negro", "Hamster noir", "هامستر أسود", "Schwarzer Hamster", "Hamster preto", "Чёрный хомяк", "くろハムスター", "แฮมสเตอร์ดำ", "Hamster đen", "Hamster Hitam"])
-        case .snowHamster: return pick(["눈송이 햄스터", "Snow Hamster", "雪花仓鼠", "स्नो हैम्स्टर", "Hámster nieve", "Hamster neige", "هامستر الثلج", "Schneehamster", "Hamster neve", "Снежный хомяк", "ゆきハムスター", "แฮมสเตอร์หิมะ", "Hamster tuyết", "Hamster Salju"])
-        case .traitorCat: return pick(["배신냥", "Traitor Cat", "叛逃猫", "बागी बिल्ली", "Gato traidor", "Chat traître", "القط الخائن", "Verräterkatze", "Gato traidor", "Кот-предатель", "うらぎりネコ", "แมวทรยศ", "Mèo phản bội", "Kucing pembelot"])
-        case .goldHamster: return pick(["황금 햄스터", "Golden Hamster", "黄金仓鼠", "गोल्डन हैम्स्टर", "Hámster dorado", "Hamster doré", "هامستر ذهبي", "Goldhamster", "Hamster dourado", "Золотой хомяк", "きんハムスター", "แฮมสเตอร์ทองคำ", "Hamster vàng", "Hamster Emas"])
-        case .octopus: return pick(["물햄스터", "Water Hamster", "水仓鼠", "पानी हैम्स्टर", "Hámster de agua", "Hamster d’eau", "هامستر الماء", "Wasserhamster", "Hamster d’água", "Водяной хомяк", "みずハムスター", "แฮมสเตอร์น้ำ", "Hamster nước", "Hamster Air"])
-        case .penguin: return pick(["펭귄", "Penguin", "企鹅", "पेंगुइन", "Pingüino", "Pingouin", "بطريق", "Pinguin", "Pinguim", "Пингвин", "ペンギン", "เพนกวิน", "Chim cánh cụt", "Penguin"])
-        case .panda: return pick(["출석 햄스터", "Check-in Hamster", "签到仓鼠", "हाज़िरी हैम्स्टर", "Hámster asistente", "Hamster de présence", "هامستر الحضور", "Check-in-Hamster", "Hamster da presença", "Хомяк-отметка", "しゅっせきハムスター", "แฮมสเตอร์เช็กอิน", "Hamster điểm danh", "Hamster Absen"])
-        case .dragon: return pick(["불꽃 햄스터", "Fire Hamster", "火焰仓鼠", "आग हैम्स्टर", "Hámster de fuego", "Hamster de feu", "هامستر النار", "Feuerhamster", "Hamster de fogo", "Огненный хомяк", "ほのおハムスター", "แฮมสเตอร์ไฟ", "Hamster lửa", "Hamster Api"])
-        case .rabbit: return pick(["연승 햄스터", "Streak Hamster", "连胜仓鼠", "जीत हैम्स्टर", "Hámster racha", "Hamster série", "هامستر الانتصارات", "Siegeshamster", "Hamster da sequência", "Хомяк-серия", "れんしょうハムスター", "แฮมสเตอร์ชนะรวด", "Hamster chuỗi thắng", "Hamster Beruntun"])
-        case .knight: return pick(["기사 햄스터", "Knight Hamster", "骑士仓鼠", "नाइट हैम्स्टर", "Hámster caballero", "Hamster chevalier", "هامستر الفارس", "Ritterhamster", "Hamster cavaleiro", "Хомяк-рыцарь", "きしハムスター", "แฮมสเตอร์อัศวิน", "Hamster hiệp sĩ", "Hamster Ksatria"])
-        case .morph: return pick(["변신 햄스터", "Morph Hamster", "变身仓鼠", "रूप बदलू हैम्स्टर", "Hámster cambiaformas", "Hamster métamorphe", "هامستر المتحوّل", "Verwandlungshamster", "Hamster transformista", "Хомяк-оборотень", "へんしんハムスター", "แฮมสเตอร์แปลงร่าง", "Hamster biến hình", "Hamster Berubah"])
-        case .unicorn: return pick(["유니콘 햄스터", "Unicorn Hamster", "独角兽仓鼠", "यूनिकॉर्न हैम्स्टर", "Hámster unicornio", "Hamster licorne", "هامستر وحيد القرن", "Einhorn-Hamster", "Hamster unicórnio", "Хомяк-единорог", "ユニコーンハムスター", "แฮมสเตอร์ยูนิคอร์น", "Hamster kỳ lân", "Hamster Unicorn"])
-        case .luckyCat: return pick(["복햄이", "Lucky Hamster", "招财仓鼠", "लकी हैम्स्टर", "Hámster de la suerte", "Hamster porte-bonheur", "هامستر الحظ", "Glückshamster", "Hamster da sorte", "Хомяк удачи", "まねきハムスター", "แฮมสเตอร์นำโชค", "Hamster may mắn", "Hamster Hoki"])
+        case .sheep: return pick(["중간 시계 햄스터", "Medium Time Hamster", "中时间仓鼠", "मध्यम टाइम हैम्स्टर", "Hámster del tiempo mediano", "Hamster du temps moyen", "هامستر الوقت المتوسط", "Mittlerer Zeithamster", "Hamster do tempo médio", "Средний хомяк времени", "ちゅうくらいのとけいハムスター", "แฮมสเตอร์นาฬิกากลาง", "Hamster đồng hồ vừa", "Hamster Waktu Sedang", "中時間倉鼠"])
+        case .dog: return pick(["작은 시계 햄스터", "Small Time Hamster", "小时间仓鼠", "छोटा टाइम हैम्स्टर", "Hámster del tiempo pequeño", "Petit hamster du temps", "هامستر الوقت الصغير", "Kleiner Zeithamster", "Hamster do tempo pequeno", "Маленький хомяк времени", "ちいさなとけいハムスター", "แฮมสเตอร์นาฬิกาเล็ก", "Hamster đồng hồ nhỏ", "Hamster Waktu Kecil", "小時間倉鼠"])
+        case .giraffe: return pick(["큰 시계 햄스터", "Big Time Hamster", "大时间仓鼠", "बड़ा टाइम हैम्स्टर", "Hámster del tiempo grande", "Grand hamster du temps", "هامستر الوقت الكبير", "Großer Zeithamster", "Hamster do tempo grande", "Большой хомяк времени", "おおきなとけいハムスター", "แฮมสเตอร์นาฬิกาใหญ่", "Hamster đồng hồ lớn", "Hamster Waktu Besar", "大時間倉鼠"])
+        case .hamster: return pick(["햄스터", "Hamster", "仓鼠", "हैम्स्टर", "Hámster", "Hamster", "هامستر", "Hamster", "Hamster", "Хомяк", "ハムスター", "แฮมสเตอร์", "Hamster", "Hamster", "倉鼠"])
+        case .pinkCat: return pick(["핑크 햄스터", "Pink Hamster", "粉红仓鼠", "गुलाबी हैम्स्टर", "Hámster rosa", "Hamster rose", "هامستر وردي", "Pinker Hamster", "Hamster rosa", "Розовый хомяк", "ピンクハムスター", "แฮมสเตอร์ชมพู", "Hamster hồng", "Hamster Pink", "粉紅倉鼠"])
+        case .blackCat: return pick(["까망 햄스터", "Black Hamster", "小黑仓鼠", "काला हैम्स्टर", "Hámster negro", "Hamster noir", "هامستر أسود", "Schwarzer Hamster", "Hamster preto", "Чёрный хомяк", "くろハムスター", "แฮมสเตอร์ดำ", "Hamster đen", "Hamster Hitam", "小黑倉鼠"])
+        case .snowHamster: return pick(["눈송이 햄스터", "Snow Hamster", "雪花仓鼠", "स्नो हैम्स्टर", "Hámster nieve", "Hamster neige", "هامستر الثلج", "Schneehamster", "Hamster neve", "Снежный хомяк", "ゆきハムスター", "แฮมสเตอร์หิมะ", "Hamster tuyết", "Hamster Salju", "雪花倉鼠"])
+        case .traitorCat: return pick(["배신냥", "Traitor Cat", "叛逃猫", "बागी बिल्ली", "Gato traidor", "Chat traître", "القط الخائن", "Verräterkatze", "Gato traidor", "Кот-предатель", "うらぎりネコ", "แมวทรยศ", "Mèo phản bội", "Kucing pembelot", "叛逃貓"])
+        case .goldHamster: return pick(["황금 햄스터", "Golden Hamster", "黄金仓鼠", "गोल्डन हैम्स्टर", "Hámster dorado", "Hamster doré", "هامستر ذهبي", "Goldhamster", "Hamster dourado", "Золотой хомяк", "きんハムスター", "แฮมสเตอร์ทองคำ", "Hamster vàng", "Hamster Emas", "黃金倉鼠"])
+        case .octopus: return pick(["물햄스터", "Water Hamster", "水仓鼠", "पानी हैम्स्टर", "Hámster de agua", "Hamster d’eau", "هامستر الماء", "Wasserhamster", "Hamster d’água", "Водяной хомяк", "みずハムスター", "แฮมสเตอร์น้ำ", "Hamster nước", "Hamster Air", "水倉鼠"])
+        case .penguin: return pick(["펭귄", "Penguin", "企鹅", "पेंगुइन", "Pingüino", "Pingouin", "بطريق", "Pinguin", "Pinguim", "Пингвин", "ペンギン", "เพนกวิน", "Chim cánh cụt", "Penguin", "企鵝"])
+        case .panda: return pick(["출석 햄스터", "Check-in Hamster", "签到仓鼠", "हाज़िरी हैम्स्टर", "Hámster asistente", "Hamster de présence", "هامستر الحضور", "Check-in-Hamster", "Hamster da presença", "Хомяк-отметка", "しゅっせきハムスター", "แฮมสเตอร์เช็กอิน", "Hamster điểm danh", "Hamster Absen", "簽到倉鼠"])
+        case .dragon: return pick(["불꽃 햄스터", "Fire Hamster", "火焰仓鼠", "आग हैम्स्टर", "Hámster de fuego", "Hamster de feu", "هامستر النار", "Feuerhamster", "Hamster de fogo", "Огненный хомяк", "ほのおハムスター", "แฮมสเตอร์ไฟ", "Hamster lửa", "Hamster Api", "火焰倉鼠"])
+        case .rabbit: return pick(["연승 햄스터", "Streak Hamster", "连胜仓鼠", "जीत हैम्स्टर", "Hámster racha", "Hamster série", "هامستر الانتصارات", "Siegeshamster", "Hamster da sequência", "Хомяк-серия", "れんしょうハムスター", "แฮมสเตอร์ชนะรวด", "Hamster chuỗi thắng", "Hamster Beruntun", "連勝倉鼠"])
+        case .knight: return pick(["기사 햄스터", "Knight Hamster", "骑士仓鼠", "नाइट हैम्स्टर", "Hámster caballero", "Hamster chevalier", "هامستر الفارس", "Ritterhamster", "Hamster cavaleiro", "Хомяк-рыцарь", "きしハムスター", "แฮมสเตอร์อัศวิน", "Hamster hiệp sĩ", "Hamster Ksatria", "騎士倉鼠"])
+        case .morph: return pick(["변신 햄스터", "Morph Hamster", "变身仓鼠", "रूप बदलू हैम्स्टर", "Hámster cambiaformas", "Hamster métamorphe", "هامستر المتحوّل", "Verwandlungshamster", "Hamster transformista", "Хомяк-оборотень", "へんしんハムスター", "แฮมสเตอร์แปลงร่าง", "Hamster biến hình", "Hamster Berubah", "變身倉鼠"])
+        case .unicorn: return pick(["유니콘 햄스터", "Unicorn Hamster", "独角兽仓鼠", "यूनिकॉर्न हैम्स्टर", "Hámster unicornio", "Hamster licorne", "هامستر وحيد القرن", "Einhorn-Hamster", "Hamster unicórnio", "Хомяк-единорог", "ユニコーンハムスター", "แฮมสเตอร์ยูนิคอร์น", "Hamster kỳ lân", "Hamster Unicorn", "獨角獸倉鼠"])
+        case .luckyCat: return pick(["복햄이", "Lucky Hamster", "招财仓鼠", "लकी हैम्स्टर", "Hámster de la suerte", "Hamster porte-bonheur", "هامستر الحظ", "Glückshamster", "Hamster da sorte", "Хомяк удачи", "まねきハムスター", "แฮมสเตอร์นำโชค", "Hamster may mắn", "Hamster Hoki", "招財倉鼠"])
         }
     }
 }
 
 func setName(_ i: Int) -> String {
     tr("\(i + 1)번 세트", "Set \(i + 1)", zh: "第 \(i + 1) 组", hi: "सेट \(i + 1)", es: "Grupo \(i + 1)", fr: "Groupe \(i + 1)",
-       ar: "المجموعة \(i + 1)", de: "Gruppe \(i + 1)", pt: "Grupo \(i + 1)", ru: "Группа \(i + 1)", ja: "\(i + 1)番セット", th: "ชุดที่ \(i + 1)", vi: "Bộ \(i + 1)", id: "Set \(i + 1)")
+       ar: "المجموعة \(i + 1)", de: "Gruppe \(i + 1)", pt: "Grupo \(i + 1)", ru: "Группа \(i + 1)", ja: "\(i + 1)番セット", th: "ชุดที่ \(i + 1)", vi: "Bộ \(i + 1)", id: "Set \(i + 1)", tw: "第 \(i + 1) 組")
 }
 
 /// 한 수 설명 문장 (안드로이드 MoveText와 같은 문구)
@@ -177,17 +186,17 @@ enum MoveText {
                      es: "\(who): \(a) (\(p)) ataca su \(b)", fr: "\(who) : \(a) (\(p)) attaque son \(b)",
                      ar: "\(who): \(a) (\(p)) يهاجم \(b) للخصم", de: "\(who): \(a) (\(p)) greift gegnerische \(b) an",
                      pt: "\(who): \(a) (\(p)) ataca o \(b) rival", ru: "\(who): \(a) (\(p)) атакует \(b) соперника",
-                     ja: "\(who)：\(a)（\(p)）で相手の\(b)を攻撃", th: "\(who): \(a) (\(p)) โจมตี \(b) ของคู่แข่ง", vi: "\(who): \(a) (\(p)) tấn công \(b) của đối thủ", id: "\(who): \(a) (\(p)) menyerang \(b) lawan")
+                     ja: "\(who)：\(a)（\(p)）で相手の\(b)を攻撃", th: "\(who): \(a) (\(p)) โจมตี \(b) ของคู่แข่ง", vi: "\(who): \(a) (\(p)) tấn công \(b) của đối thủ", id: "\(who): \(a) (\(p)) menyerang \(b) lawan", tw: "\(who)：\(a)（\(p)）攻擊對手的\(b)")
                 : tr("\(who): \(a)(\(p))로 내 \(b) 강화", "\(who): \(a) (\(p)) boosts own \(b)",
                      zh: "\(who)：\(a)（\(p)）强化自己的\(b)", hi: "\(who): \(a) (\(p)) ने अपने \(b) को बूस्ट किया",
                      es: "\(who): \(a) (\(p)) refuerza su propio \(b)", fr: "\(who) : \(a) (\(p)) renforce son propre \(b)",
                      ar: "\(who): \(a) (\(p)) يقوّي \(b) الخاص به", de: "\(who): \(a) (\(p)) stärkt eigene \(b)",
                      pt: "\(who): \(a) (\(p)) reforça o próprio \(b)", ru: "\(who): \(a) (\(p)) усиливает свою \(b)",
-                     ja: "\(who)：\(a)（\(p)）で自分の\(b)を強化", th: "\(who): \(a) (\(p)) เสริม \(b) ของตัวเอง", vi: "\(who): \(a) (\(p)) tăng cường \(b) của mình", id: "\(who): \(a) (\(p)) memperkuat \(b) sendiri")
+                     ja: "\(who)：\(a)（\(p)）で自分の\(b)を強化", th: "\(who): \(a) (\(p)) เสริม \(b) ของตัวเอง", vi: "\(who): \(a) (\(p)) tăng cường \(b) của mình", id: "\(who): \(a) (\(p)) memperkuat \(b) sendiri", tw: "\(who)：\(a)（\(p)）強化自己的\(b)")
             let tail = i.boom
                 ? tr(" → 💥 펑!", " → 💥 POP!", zh: " → 💥 啪！", hi: " → 💥 फट!", es: " → 💥 ¡PUM!", fr: " → 💥 POP !",
-                     ar: " → 💥 بوب!", de: " → 💥 PLOPP!", pt: " → 💥 POP!", ru: " → 💥 ХЛОП!", ja: " → 💥 パン！", th: " → 💥 ป๊อป!", vi: " → 💥 BỤP!", id: " → 💥 POP!")
-                : tr(" → \(i.sum)마리", " → \(i.sum)", zh: " → \(i.sum) 只", hi: " → \(i.sum)", es: " → \(i.sum)", fr: " → \(i.sum)", ar: " → \(i.sum)", de: " → \(i.sum)", pt: " → \(i.sum)", ru: " → \(i.sum)", ja: " → \(i.sum)匹", th: " → \(i.sum)", vi: " → \(i.sum)", id: " → \(i.sum)")
+                     ar: " → 💥 بوب!", de: " → 💥 PLOPP!", pt: " → 💥 POP!", ru: " → 💥 ХЛОП!", ja: " → 💥 パン！", th: " → 💥 ป๊อป!", vi: " → 💥 BỤP!", id: " → 💥 POP!", tw: " → 💥 啪！")
+                : tr(" → \(i.sum)마리", " → \(i.sum)", zh: " → \(i.sum) 只", hi: " → \(i.sum)", es: " → \(i.sum)", fr: " → \(i.sum)", ar: " → \(i.sum)", de: " → \(i.sum)", pt: " → \(i.sum)", ru: " → \(i.sum)", ja: " → \(i.sum)匹", th: " → \(i.sum)", vi: " → \(i.sum)", id: " → \(i.sum)", tw: " → \(i.sum) 隻")
             return head + tail
         case let .split(from):
             let a = setName(from), h = i.power / 2, l = i.splitsLeft
@@ -196,7 +205,7 @@ enum MoveText {
                       es: "\(who): divide \(a) → \(h), \(h) ✂️ (división -1, quedan \(l))", fr: "\(who) : divise \(a) → \(h), \(h) ✂️ (division -1, \(l) restantes)",
                       ar: "\(who): قسّم \(a) ← \(h)، \(h) ✂️ (تقسيم -1، متبقٍ \(l))", de: "\(who): teilt \(a) → \(h), \(h) ✂️ (Teilung -1, noch \(l))",
                       pt: "\(who): divide \(a) → \(h), \(h) ✂️ (divisão -1, restam \(l))", ru: "\(who): делит \(a) → \(h), \(h) ✂️ (деление -1, осталось \(l))",
-                      ja: "\(who)：\(a)を分割 → \(h)匹、\(h)匹 ✂️（分割 -1、残り\(l)回）", th: "\(who): แยก \(a) → \(h), \(h) ✂️ (แยก -1, เหลือ \(l))", vi: "\(who): chia \(a) → \(h), \(h) ✂️ (chia -1, còn \(l))", id: "\(who): belah \(a) → \(h), \(h) ✂️ (belah -1, sisa \(l))")
+                      ja: "\(who)：\(a)を分割 → \(h)匹、\(h)匹 ✂️（分割 -1、残り\(l)回）", th: "\(who): แยก \(a) → \(h), \(h) ✂️ (แยก -1, เหลือ \(l))", vi: "\(who): chia \(a) → \(h), \(h) ✂️ (chia -1, còn \(l))", id: "\(who): belah \(a) → \(h), \(h) ✂️ (belah -1, sisa \(l))", tw: "\(who)：分裂\(a) → \(h) 隻、\(h) 隻 ✂️（分裂 -1，剩 \(l) 次）")
         case let .revive(index):
             let a = setName(index)
             return tr("\(who): 💖 부활물약으로 \(a) 부활!", "\(who): 💖 revived \(a) with a potion!",
@@ -204,7 +213,7 @@ enum MoveText {
                       es: "\(who): 💖 ¡revivió \(a) con una poción!", fr: "\(who) : 💖 a ranimé \(a) avec une potion !",
                       ar: "\(who): 💖 أحيا \(a) بجرعة!", de: "\(who): 💖 hat \(a) mit einem Trank wiederbelebt!",
                       pt: "\(who): 💖 reviveu \(a) com uma poção!", ru: "\(who): 💖 оживил(а) \(a) зельем!",
-                      ja: "\(who)：💖 復活薬で\(a)が復活！", th: "\(who): 💖 ชุบชีวิต \(a) ด้วยยา!", vi: "\(who): 💖 hồi sinh \(a) bằng thuốc!", id: "\(who): 💖 menghidupkan \(a) dengan ramuan!")
+                      ja: "\(who)：💖 復活薬で\(a)が復活！", th: "\(who): 💖 ชุบชีวิต \(a) ด้วยยา!", vi: "\(who): 💖 hồi sinh \(a) bằng thuốc!", id: "\(who): 💖 menghidupkan \(a) dengan ramuan!", tw: "\(who)：💖 用復活藥水復活了\(a)！")
         }
     }
 }
@@ -214,7 +223,7 @@ enum MoveText {
 func tf(_ ko: String, _ args: Any...) -> String {
     let code = LangStore.shared.code
     let row = templateStrings[ko]
-    let tpl = code == .ko ? ko : (row?[code.rawValue] ?? row?["en"] ?? ko)
+    let tpl = code == .ko ? ko : (row?[code.rawValue] ?? (code == .tw ? row?["zh"] : nil) ?? row?["en"] ?? ko)
     var out = ""
     var i = tpl.startIndex
     while i < tpl.endIndex {

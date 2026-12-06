@@ -21,13 +21,13 @@ enum Emote: Int, CaseIterable {
     var label: String {
         switch self {
         case .hi:
-            return tr("안녕!", "Hi!", zh: "你好！", hi: "नमस्ते!", es: "¡Hola!", fr: "Salut !", ar: "مرحبًا!", de: "Hallo!", pt: "Oi!", ru: "Привет!", ja: "やあ！", th: "หวัดดี!", vi: "Xin chào!", id: "Hai!")
+            return tr("안녕!", "Hi!", zh: "你好！", hi: "नमस्ते!", es: "¡Hola!", fr: "Salut !", ar: "مرحبًا!", de: "Hallo!", pt: "Oi!", ru: "Привет!", ja: "やあ！", th: "หวัดดี!", vi: "Xin chào!", id: "Hai!", tw: "你好！")
         case .hurry:
-            return tr("빨리빨리~", "Hurry up~", zh: "快点快点~", hi: "जल्दी करो~", es: "¡Date prisa~!", fr: "Vite, vite~", ar: "أسرع~", de: "Schneller~", pt: "Anda logo~", ru: "Быстрее~", ja: "はやくはやく~", th: "เร็วๆ หน่อย~", vi: "Nhanh lên~", id: "Ayo cepat~")
+            return tr("빨리빨리~", "Hurry up~", zh: "快点快点~", hi: "जल्दी करो~", es: "¡Date prisa~!", fr: "Vite, vite~", ar: "أسرع~", de: "Schneller~", pt: "Anda logo~", ru: "Быстрее~", ja: "はやくはやく~", th: "เร็วๆ หน่อย~", vi: "Nhanh lên~", id: "Ayo cepat~", tw: "快點快點~")
         case .nice:
-            return tr("나이스!", "Nice!", zh: "漂亮！", hi: "बढ़िया!", es: "¡Bien!", fr: "Bien joué !", ar: "رائع!", de: "Stark!", pt: "Boa!", ru: "Отлично!", ja: "ナイス！", th: "เยี่ยม!", vi: "Hay quá!", id: "Mantap!")
+            return tr("나이스!", "Nice!", zh: "漂亮！", hi: "बढ़िया!", es: "¡Bien!", fr: "Bien joué !", ar: "رائع!", de: "Stark!", pt: "Boa!", ru: "Отлично!", ja: "ナイス！", th: "เยี่ยม!", vi: "Hay quá!", id: "Mantap!", tw: "漂亮！")
         case .yikes:
-            return tr("으악!", "Yikes!", zh: "啊啊！", hi: "अरे बाप रे!", es: "¡Ay no!", fr: "Aïe !", ar: "يا إلهي!", de: "Oh nein!", pt: "Ai não!", ru: "Ой-ой!", ja: "うわっ！", th: "ว้าย!", vi: "Úi trời!", id: "Waduh!")
+            return tr("으악!", "Yikes!", zh: "啊啊！", hi: "अरे बाप रे!", es: "¡Ay no!", fr: "Aïe !", ar: "يا إلهي!", de: "Oh nein!", pt: "Ai não!", ru: "Ой-ой!", ja: "うわっ！", th: "ว้าย!", vi: "Úi trời!", id: "Waduh!", tw: "啊啊！")
         }
     }
 }
@@ -135,8 +135,8 @@ struct EmoteButton: View {
                     open = false
                 } label: {
                     Text(muted
-                         ? tr("🔈 상대 이모지 다시 보기", "🔈 Show opponent emotes", zh: "🔈 显示对手表情", hi: "🔈 विरोधी के इमोजी दिखाएँ", es: "🔈 Ver emojis del rival", fr: "🔈 Afficher les émojis adverses", ar: "🔈 إظهار رموز الخصم", de: "🔈 Gegner-Emojis zeigen", pt: "🔈 Mostrar emojis do rival", ru: "🔈 Показывать эмодзи соперника", ja: "🔈 相手のスタンプを表示", th: "🔈 แสดงอีโมจิของคู่แข่ง", vi: "🔈 Hiện biểu cảm đối thủ", id: "🔈 Tampilkan emoji lawan")
-                         : tr("🔇 상대 이모지 끄기", "🔇 Mute opponent emotes", zh: "🔇 屏蔽对手表情", hi: "🔇 विरोधी के इमोजी बंद करें", es: "🔇 Silenciar emojis del rival", fr: "🔇 Masquer les émojis adverses", ar: "🔇 كتم رموز الخصم", de: "🔇 Gegner-Emojis ausblenden", pt: "🔇 Silenciar emojis do rival", ru: "🔇 Скрыть эмодзи соперника", ja: "🔇 相手のスタンプを非表示", th: "🔇 ปิดอีโมจิของคู่แข่ง", vi: "🔇 Tắt biểu cảm đối thủ", id: "🔇 Bisukan emoji lawan"))
+                         ? tr("🔈 상대 이모지 다시 보기", "🔈 Show opponent emotes", zh: "🔈 显示对手表情", hi: "🔈 विरोधी के इमोजी दिखाएँ", es: "🔈 Ver emojis del rival", fr: "🔈 Afficher les émojis adverses", ar: "🔈 إظهار رموز الخصم", de: "🔈 Gegner-Emojis zeigen", pt: "🔈 Mostrar emojis do rival", ru: "🔈 Показывать эмодзи соперника", ja: "🔈 相手のスタンプを表示", th: "🔈 แสดงอีโมจิของคู่แข่ง", vi: "🔈 Hiện biểu cảm đối thủ", id: "🔈 Tampilkan emoji lawan", tw: "🔈 顯示對手表情")
+                         : tr("🔇 상대 이모지 끄기", "🔇 Mute opponent emotes", zh: "🔇 屏蔽对手表情", hi: "🔇 विरोधी के इमोजी बंद करें", es: "🔇 Silenciar emojis del rival", fr: "🔇 Masquer les émojis adverses", ar: "🔇 كتم رموز الخصم", de: "🔇 Gegner-Emojis ausblenden", pt: "🔇 Silenciar emojis do rival", ru: "🔇 Скрыть эмодзи соперника", ja: "🔇 相手のスタンプを非表示", th: "🔇 ปิดอีโมจิของคู่แข่ง", vi: "🔇 Tắt biểu cảm đối thủ", id: "🔇 Bisukan emoji lawan", tw: "🔇 封鎖對手表情"))
                         .font(.system(size: 13, weight: .bold)).foregroundColor(UiColor.accent)
                 }
                 .buttonStyle(.plain)

@@ -57,10 +57,10 @@ final class LocalGame: GameModel {
     var friendlyMatch: Bool { false }
     var noLossPenalty: Bool { false }
     var opponentName: String {
-        if tutorial != nil { return tr("연습 친구", "Practice buddy", zh: "练习伙伴", hi: "अभ्यास साथी", es: "Compañero de práctica", fr: "Partenaire d'entraînement", ar: "رفيق التدريب", de: "Übungspartner", pt: "Parceiro de treino", ru: "Напарник для тренировки", ja: "れんしゅう相手", th: "เพื่อนซ้อม", vi: "Bạn tập", id: "Teman latihan") }
+        if tutorial != nil { return tr("연습 친구", "Practice buddy", zh: "练习伙伴", hi: "अभ्यास साथी", es: "Compañero de práctica", fr: "Partenaire d'entraînement", ar: "رفيق التدريب", de: "Übungspartner", pt: "Parceiro de treino", ru: "Напарник для тренировки", ja: "れんしゅう相手", th: "เพื่อนซ้อม", vi: "Bạn tập", id: "Teman latihan", tw: "練習夥伴") }
         return tr("AI 친구 (\(level.label))", "AI Buddy (\(level.label))", zh: "AI 伙伴（\(level.label)）", hi: "AI दोस्त (\(level.label))",
            es: "Amigo IA (\(level.label))", fr: "Copain IA (\(level.label))", ar: "رفيق الذكاء الاصطناعي (\(level.label))",
-           de: "KI-Kumpel (\(level.label))", pt: "Amigo IA (\(level.label))", ru: "ИИ-друг (\(level.label))", ja: "AIフレンド（\(level.label)）", th: "เพื่อน AI (\(level.label))", vi: "Bạn AI (\(level.label))", id: "Teman AI (\(level.label))")
+           de: "KI-Kumpel (\(level.label))", pt: "Amigo IA (\(level.label))", ru: "ИИ-друг (\(level.label))", ja: "AIフレンド（\(level.label)）", th: "เพื่อน AI (\(level.label))", vi: "Bạn AI (\(level.label))", id: "Teman AI (\(level.label))", tw: "AI 夥伴（\(level.label)）")
     }
 
     init(level: AiLevel, mySide: Side? = nil) {
@@ -123,7 +123,7 @@ final class LocalGame: GameModel {
         if let step = tutorial {
             guard step < TutorialScript.moves.count, myTurn else { return }
             guard !tutorialGreet, move == TutorialScript.moves[step] else {
-                notice = tr("👆 손가락이 가리키는 곳을 눌러 주세요", "👆 Tap where the finger points", zh: "👆 请点手指指着的地方", hi: "👆 उंगली जहाँ इशारा करे वहाँ टैप करें", es: "👆 Toca donde señala el dedo", fr: "👆 Touche là où le doigt pointe", ar: "👆 اضغط حيث يشير الإصبع", de: "👆 Tippe dorthin, wo der Finger zeigt", pt: "👆 Toque onde o dedo aponta", ru: "👆 Нажми туда, куда указывает палец", ja: "👆 指がさしているところをタップしてね", th: "👆 แตะตรงที่นิ้วชี้", vi: "👆 Chạm vào chỗ ngón tay chỉ", id: "👆 Ketuk yang ditunjuk jari")
+                notice = tr("👆 손가락이 가리키는 곳을 눌러 주세요", "👆 Tap where the finger points", zh: "👆 请点手指指着的地方", hi: "👆 उंगली जहाँ इशारा करे वहाँ टैप करें", es: "👆 Toca donde señala el dedo", fr: "👆 Touche là où le doigt pointe", ar: "👆 اضغط حيث يشير الإصبع", de: "👆 Tippe dorthin, wo der Finger zeigt", pt: "👆 Toque onde o dedo aponta", ru: "👆 Нажми туда, куда указывает палец", ja: "👆 指がさしているところをタップしてね", th: "👆 แตะตรงที่นิ้วชี้", vi: "👆 Chạm vào chỗ ngón tay chỉ", id: "👆 Ketuk yang ditunjuk jari", tw: "👆 請點手指指著的地方")
                 selected = nil
                 return
             }

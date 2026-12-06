@@ -132,7 +132,7 @@ Win battles, save up 100,000 points and buy 🌈 Land to unlock the secret indep
 🔒 FAIR AND SAFE
 • Quick sign-in with Google or Apple. Opponents only see your nickname
 • Every score and result is checked on our server, so no cheating
-• Available in 14 languages
+• Available in 15 languages
 
 💌 WHY WE MADE THIS
 As kids we played a simple finger game: add fingers, hit 5, and that hand is out. It was short, but every move made you think, and losing always meant "one more round!"
@@ -206,7 +206,7 @@ Bubble 割り箸ゲーム：ネコvsハムスター
 【安心・公平】
 ・GoogleまたはAppleでかんたんログイン。相手にはニックネームだけが表示されます
 ・スコアと勝敗はすべてサーバーで確認するので、ズルはできません
-・日本語を含む14言語に対応
+・日本語を含む15言語に対応
 
 【このゲームを作った理由】
 子どものころ、友だちと指の数を足して、5になったらその手はアウト、というシンプルな遊びをしていました。短いのに一手ごとに考えさせられて、負けると「もう一回！」。
@@ -271,7 +271,7 @@ Gewinne Duelle, spare 100.000 Punkte und kaufe das Regenbogenland, um das geheim
 FAIR UND SICHER
 - Schnelle Anmeldung mit Google oder Apple. Gegner sehen nur deinen Spitznamen
 - Jeder Punktestand und jedes Ergebnis wird auf unserem Server geprüft, Schummeln ist unmöglich
-- Verfügbar in 14 Sprachen, auch auf Deutsch
+- Verfügbar in 15 Sprachen, auch auf Deutsch
 
 WARUM WIR DAS GEMACHT HABEN
 Als Kinder haben wir ein einfaches Fingerspiel gespielt: Finger addieren, bei 5 ist die Hand raus. Es war kurz, aber jeder Zug brachte einen zum Nachdenken, und nach jeder Niederlage hieß es: "Noch eine Runde!"
@@ -336,7 +336,7 @@ Vença batalhas, junte 100.000 pontos e compre a Terra arco-íris para desbloque
 JUSTO E SEGURO
 - Login rápido com Google ou Apple. Os rivais só veem o seu apelido
 - Cada pontuação e resultado é verificado no nosso servidor, então não tem trapaça
-- Disponível em 14 idiomas, incluindo português
+- Disponível em 15 idiomas, incluindo português
 
 POR QUE CRIAMOS ESTE JOGO
 Quando éramos crianças, jogávamos um jogo de dedos bem simples: somar os dedos e, ao chegar a 5, aquela mão saía. Era curtinho, mas cada jogada fazia pensar, e perder sempre significava "mais uma!"
@@ -399,7 +399,7 @@ Bubble 碰手指：猫咪大战仓鼠
 【公平又安全】
 ・可用Google或Apple快速登录，对手只能看到你的昵称
 ・所有分数和结果都在服务器上验证，无法作弊
-・支持包括中文在内的14种语言
+・支持包括中文在内的15种语言
 
 【我们为什么做这个游戏】
 小时候我们常玩一个简单的手指游戏：把手指数加起来，到5就出局。一局很短，却每一步都要动脑，输了总想说“再来一局！”
@@ -410,6 +410,69 @@ Bubble 碰手指：猫咪大战仓鼠
 **🖼 스크린샷**: `docs/store/phone_zh` (Play) · `docs/store/iphone_63_zh` (App Store) · 그래픽 이미지 `feature_1024x500_zh.png`
 
 ---
+
+## 中文 繁體 (zh-TW · 대만 / 홍콩)
+
+> 간체 문장을 `tools/i18n/s2tw.py`로 바꾼 뒤 대만식 낱말로 다듬음 (即時 · 簡訊 · LINE). Play Console은 zh-TW, App Store는 "중국어(번체)"에 넣기.
+
+**앱 이름** (최대 30자, 지금 17자)
+Bubble 碰手指：貓咪大戰倉鼠
+
+**간단한 설명** (최대 80자, 지금 32자)
+童年的手指遊戲回來了！和全世界玩家1對1線上對戰，把泡泡啪地戳破
+
+**자세한 설명** (최대 4000자, 지금 924자 · 이모지 없이)
+還記得小時候玩的手指遊戲嗎？把手指數加起來，加到5，這隻手就出局。
+現在它變成了快節奏的1對1線上對戰，還有貓咪、倉鼠和加到5就「啪」一聲破掉的泡泡！
+
+30秒就能學會，但每一步都是腦力較量。輸了一局，就會忍不住想再來一局。
+
+【玩法（就是你熟悉的規則）】
+・雙方各有2個泡泡，每個泡泡裡1隻小動物（就像兩隻手各伸出1根手指）
+・輪到你時，把一個泡泡的數字加到對手的泡泡上（攻擊），或加到自己的另一個泡泡上（強化）
+・達到5或以上就會「啪」！泡泡破掉
+・用「分裂」可以救回破掉的泡泡（4和0變成2和2），每局最多3次
+・戳破對手的兩個泡泡就贏了！
+
+【即時1對1對戰】
+・和全世界的玩家隨機配對
+・每回合20秒，每一局都緊張又爽快
+・用表情快速互動（隨時可以靜音）
+・暫時沒有對手？一邊繼續幫你找真人玩家，一邊和AI（簡單、普通、困難）對戰
+
+【和好友對戰】
+・透過LINE、簡訊或Discord發送對戰連結，好友一點就開始對戰
+・最多30位好友，好友線上時可以直接發起挑戰
+・用邀請碼邀請好友，雙方都能獲得+30分
+・每天都能給好友送禮物
+
+【提升段位】
+・8個段位：泥土、銅、銀、金、紅寶石、藍寶石、鑽石、粉鑽
+・段位越高，每場勝利最多多拿35%的分數
+・每週一重置週排行榜，TOP 100可獲得獎勵
+・每日任務和簽到獎勵
+
+【可愛的倉鼠夥伴】
+・招財倉鼠、火焰倉鼠、連勝倉鼠、獨角獸倉鼠等等
+・每隻都有專屬的攻擊、爆破和勝利特效
+・時間倉鼠可以縮短對手的回合時間
+
+【倉鼠獨立的故事】
+雲朵之上，有一個巨大的貓咪王國，而倉鼠們想要一塊屬於自己的土地。
+贏下對戰，攢夠100,000分，買下彩虹土地，就能解鎖隱藏的獨立結局。
+
+【公平又安全】
+・可用Google或Apple快速登入，對手只能看到你的暱稱
+・所有分數和結果都在伺服器上驗證，無法作弊
+・支援包括繁體中文在內的15種語言
+
+【我們為什麼做這個遊戲】
+小時候我們常玩一個簡單的手指遊戲：把手指數加起來，到5就出局。一局很短，卻每一步都要動腦，輸了總想說「再來一局！」
+我們用倉鼠和泡泡把它重新做了出來，讓你能再次和朋友一起玩，或是和地球另一端的某個人來一局。
+
+準備好再戰一局了嗎？
+
+**🖼 스크린샷**: `docs/store/phone_tw` (Play) · `docs/store/iphone_63_tw` (App Store) · 그래픽 이미지 `feature_1024x500_tw.png`
 
 ## हिन्दी (hi-IN)
 
@@ -462,7 +525,7 @@ Bubble: बिल्ली vs हैम्स्टर 1:1
 सुरक्षित और निष्पक्ष
 - Google या Apple से झटपट लॉगिन, विरोधी को सिर्फ़ आपका निकनेम दिखता है
 - हर स्कोर और नतीजा हमारे सर्वर पर जाँचा जाता है, चीटिंग नामुमकिन
-- हिंदी समेत 14 भाषाओं में उपलब्ध
+- हिंदी समेत 15 भाषाओं में उपलब्ध
 
 हमने यह गेम क्यों बनाया
 बचपन में हम एक आसान-सा उंगलियों वाला खेल खेलते थे: उंगलियाँ जोड़ो, 5 हुआ तो वो हाथ बाहर। खेल छोटा था, पर हर चाल पर सोचना पड़ता था, और हारते ही कहते थे "एक बार और!"
@@ -525,7 +588,7 @@ Gana batallas, junta 100.000 puntos y compra la Tierra arcoíris para desbloquea
 JUSTO Y SEGURO
 - Inicio de sesión rápido con Google o Apple. Los rivales solo ven tu apodo
 - Cada puntuación y resultado se verifica en nuestro servidor, así que no hay trampas
-- Disponible en 14 idiomas, incluido el español
+- Disponible en 15 idiomas, incluido el español
 
 POR QUÉ LO HICIMOS
 De niños jugábamos un juego de dedos muy sencillo: sumar dedos y, al llegar a 5, esa mano quedaba fuera. Era cortito, pero cada jugada te hacía pensar, y perder siempre significaba "¡otra más!"
@@ -588,7 +651,7 @@ Gagne des duels, réunis 100 000 points et achète la Terre arc-en-ciel pour dé
 JUSTE ET SÛR
 - Connexion rapide avec Google ou Apple. Les adversaires ne voient que ton pseudo
 - Chaque score et chaque résultat est vérifié sur notre serveur : impossible de tricher
-- Disponible en 14 langues, dont le français
+- Disponible en 15 langues, dont le français
 
 POURQUOI NOUS L'AVONS CRÉÉ
 Enfants, on jouait à un jeu de doigts tout simple : additionner les doigts et, à 5, la main était éliminée. C'était court, mais chaque coup faisait réfléchir, et perdre voulait toujours dire « encore une ! »
@@ -651,7 +714,7 @@ Bubble: قطط ضد هامستر 1 ضد 1
 عادلة وآمنة
 - تسجيل دخول سريع عبر Google أو Apple، والخصوم لا يرون إلا اسمك المستعار
 - كل نتيجة ونقطة يتم التحقق منها على خادمنا، فلا مجال للغش
-- متوفرة بـ 14 لغة منها العربية
+- متوفرة بـ 15 لغة منها العربية
 
 لماذا صنعنا هذه اللعبة
 في طفولتنا كنا نلعب لعبة أصابع بسيطة: نجمع الأصابع، وعند 5 تخرج اليد. كانت قصيرة، لكن كل حركة تجعلك تفكر، وبعد كل خسارة نقول: "جولة أخرى!"
@@ -714,7 +777,7 @@ Bubble: Котики против хомяков
 ЧЕСТНО И БЕЗОПАСНО
 - Быстрый вход через Google или Apple. Соперники видят только твой ник
 - Каждый счёт и результат проверяется на нашем сервере, поэтому жульничать нельзя
-- Доступно на 14 языках, включая русский
+- Доступно на 15 языках, включая русский
 
 ПОЧЕМУ МЫ ЭТО СДЕЛАЛИ
 В детстве мы играли в простую игру на пальцах: складываешь пальцы, на пяти рука выбывает. Партия короткая, но каждый ход заставлял думать, а после проигрыша всегда хотелось «ещё разок!»
@@ -777,7 +840,7 @@ Bubble: แมว vs แฮมสเตอร์ 1:1
 ยุติธรรมและปลอดภัย
 - ล็อกอินง่ายด้วย Google หรือ Apple คู่แข่งเห็นแค่ชื่อเล่นของคุณ
 - ทุกคะแนนและผลการแข่งขันตรวจสอบบนเซิร์ฟเวอร์ของเรา โกงไม่ได้
-- รองรับ 14 ภาษา รวมถึงภาษาไทย
+- รองรับ 15 ภาษา รวมถึงภาษาไทย
 
 ทำไมเราถึงสร้างเกมนี้
 ตอนเด็ก ๆ เราเคยเล่นเกมนิ้วมือง่าย ๆ บวกนิ้วกัน ครบ 5 มือนั้นออก เกมสั้น แต่ทุกตาต้องคิด และแพ้ทีไรก็ต้องขอ "อีกตา!"
@@ -840,7 +903,7 @@ Thắng trận, tích đủ 100.000 điểm và mua Vùng đất cầu vồng đ
 CÔNG BẰNG VÀ AN TOÀN
 - Đăng nhập nhanh bằng Google hoặc Apple. Đối thủ chỉ thấy biệt danh của bạn
 - Mọi điểm số và kết quả đều được kiểm tra trên máy chủ, không thể gian lận
-- Hỗ trợ 14 ngôn ngữ, có tiếng Việt
+- Hỗ trợ 15 ngôn ngữ, có tiếng Việt
 
 VÌ SAO CHÚNG TÔI LÀM GAME NÀY
 Hồi nhỏ, chúng tôi hay chơi một trò ngón tay đơn giản: cộng ngón tay, đủ 5 là bàn tay đó bị loại. Trận đấu ngắn thôi nhưng nước nào cũng phải suy nghĩ, và thua là lại đòi "thêm ván nữa!"
@@ -903,7 +966,7 @@ Menangkan duel, kumpulkan 100.000 poin, dan beli Lahan pelangi untuk membuka end
 ADIL DAN AMAN
 - Masuk cepat dengan Google atau Apple. Lawan hanya melihat nama panggilanmu
 - Setiap skor dan hasil diperiksa di server kami, jadi tidak bisa curang
-- Tersedia dalam 14 bahasa, termasuk Bahasa Indonesia
+- Tersedia dalam 15 bahasa, termasuk Bahasa Indonesia
 
 KENAPA KAMI MEMBUAT GAME INI
 Waktu kecil kami suka main permainan jari sederhana: jumlahkan jari, kalau sampai 5 tangan itu keluar. Permainannya singkat, tapi setiap langkah bikin mikir, dan kalau kalah pasti bilang "sekali lagi!"
@@ -923,7 +986,7 @@ Siap balas dendam?
 - `phone_ja/1_*.jpg` ~ `8_*.jpg` — 일본어 휴대전화 스크린샷 8장 (1080×1920). 첫 장은 일본식 이름 「割り箸」(わりばし) 손가락 놀이. 다시 만들기: `SHOT_LANG=ja SCREENSHOT_DIR=/tmp/shots_ja ./gradlew testDebugUnitTest --tests '*.ScreenshotTest'` → `python3 tools/store/phone_shots.py /tmp/shots_ja <ZenMaruGothic-Black.ttf> docs/store/phone_ja ja`
 - `phone_de/1_*.jpg` ~ `8_*.jpg` — 독일어 휴대전화 스크린샷 8장 (1080×1920). 첫 장은 "Das Fingerspiel vom Schulhof"(학교 운동장 손가락 놀이). 다시 만들기: `SHOT_LANG=de SCREENSHOT_DIR=/tmp/shots_de ./gradlew testDebugUnitTest --tests '*.ScreenshotTest'` → `python3 tools/store/phone_shots.py /tmp/shots_de <fredoka-latin-700-normal.woff> docs/store/phone_de de`
 - `phone_pt/1_*.jpg` ~ `8_*.jpg` — 포르투갈어 휴대전화 스크린샷 8장 (1080×1920). 다시 만들기: `SHOT_LANG=pt SCREENSHOT_DIR=/tmp/shots_pt ./gradlew testDebugUnitTest --tests '*.ScreenshotTest'` → `python3 tools/store/phone_shots.py /tmp/shots_pt <fredoka-latin-700-normal.woff> docs/store/phone_pt pt`
-- `phone_{zh,hi,es,fr,ar,ru,th,vi,id}/` — 나머지 9개 언어 휴대전화 스크린샷 8장씩. 다시 만들기: `SHOT_LANG=<언어> SCREENSHOT_DIR=/tmp/shots_<언어> ./gradlew cleanTestDebugUnitTest testDebugUnitTest --tests '*.ScreenshotTest'` → `python3 tools/store/phone_shots.py /tmp/shots_<언어> <글꼴> docs/store/phone_<언어> <언어>` (글꼴은 phone_shots.py 맨 위 주석)
+- `phone_{zh,tw,hi,es,fr,ar,ru,th,vi,id}/` — 나머지 10개 언어 (tw = 번체 중국어) 휴대전화 스크린샷 8장씩. 다시 만들기: `SHOT_LANG=<언어> SCREENSHOT_DIR=/tmp/shots_<언어> ./gradlew cleanTestDebugUnitTest testDebugUnitTest --tests '*.ScreenshotTest'` → `python3 tools/store/phone_shots.py /tmp/shots_<언어> <글꼴> docs/store/phone_<언어> <언어>` (글꼴은 phone_shots.py 맨 위 주석)
 - 홍보 영상: `promo/promo.mp4` (24초, 1080×1920) → YouTube에 공개/일부 공개로 올려 URL 입력
 - 영어 홍보 영상: `promo/promo_en.mp4` (24초, 1080×1920, 영어 소개 페이지용) · 다시 만들기: `python3 tools/promo/make_promo_en.py <Jua latin 글꼴>` (앱 화면은 `store/phone_en` 스크린샷에서 잘라 씀)
 - 다시 만들기: `./gradlew testDebugUnitTest --tests '*StoreAssetsTest' --tests '*ScreenshotTest'` (환경변수 `STORE_ASSET_DIR`, `SCREENSHOT_DIR`)

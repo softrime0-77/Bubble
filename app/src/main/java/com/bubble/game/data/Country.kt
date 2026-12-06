@@ -26,6 +26,6 @@ object Country {
     /** "KR" → 화면 언어로 된 나라 이름 (예: 대한민국 / South Korea) */
     fun name(code: String?): String {
         val c = code?.uppercase() ?: return ""
-        return runCatching { Locale("", c).getDisplayCountry(Locale(Lang.current.tag)) }.getOrDefault(c)
+        return runCatching { Locale("", c).getDisplayCountry(Lang.current.locale) }.getOrDefault(c)
     }
 }

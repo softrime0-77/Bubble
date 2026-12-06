@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Swift tr(...) 의 언어 인자를 선언 순서(zh, hi, es, fr, ar, de, pt, ru, ja, th, vi, id)로 다시 맞춤.
+"""Swift tr(...) 의 언어 인자를 선언 순서(zh, hi, es, fr, ar, de, pt, ru, ja, th, vi, id, tw)로 다시 맞춤.
 Swift는 기본값 있는 이름 인자의 순서가 다르면 컴파일이 안 됨. l10n.py apply 뒤에 실행:
   python3 tools/i18n/swift_order.py ios/Bubble
 """
 import re,sys,pathlib
-ORDER=["zh","hi","es","fr","ar","de","pt","ru","ja","th","vi","id"]
+ORDER=["zh","hi","es","fr","ar","de","pt","ru","ja","th","vi","id","tw"]
 def skip_str(s,i):
     # s[i]=='"'; returns index after closing quote; handles \( ) interpolation recursively
     if s.startswith('"""',i):

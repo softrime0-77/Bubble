@@ -1,7 +1,7 @@
 // 📅 주간 랭킹 마감 전 푸시 (일요일 저녁) — 순수 함수 (테스트용으로 분리)
 import { weeklyCoins } from "./rewards";
 
-export const PUSH_LANGS = ["ko", "en", "zh", "hi", "es", "fr", "ar", "de", "pt", "ru", "ja", "th", "vi", "id"] as const;
+export const PUSH_LANGS = ["ko", "en", "zh", "hi", "es", "fr", "ar", "de", "pt", "ru", "ja", "th", "vi", "id", "tw"] as const;
 export type PushLang = typeof PUSH_LANGS[number];
 
 export function cleanLang(v: unknown): PushLang {
@@ -154,6 +154,14 @@ const T: Record<PushLang, Texts> = {
     top100: (p, h) => ({ title: `🎁 Kamu #${p.rank} · bisa dapat 💰${p.coins}`, body: `+${p.gap} poin lagi ke TOP 10! Sisa ${h} jam, satu laga lagi? 🫧` }),
     nearMiss: (p) => ({ title: `😿 Nyaris! Kamu #${p.rank}`, body: `Tinggal +${p.gap} poin ke TOP 100. Satu kemenangan = 💰${p.goalCoins}!` }),
     played: (p, h) => ({ title: `⏰ Peringkat mingguan berakhir dalam ${h} jam!`, body: `${signed(p.pts)} poin minggu ini. Minggu depan semua mulai dari 0 🐹` }),
+  },
+  // 번체 중국어 (대만 · 홍콩): 간체를 tools/i18n/s2tw.py로 바꿈
+  tw: {
+    top3: (p, h) => ({ title: `${medal(p.rank)} 正在守住每週排行第 ${p.rank} 名！`, body: `距截止還有 ${h} 小時，保持就能得 💰${p.coins}！追兵來了 🔥` }),
+    top10: (p) => ({ title: `🏆 目前第 ${p.rank} 名 · 已鎖定 💰${p.coins}！`, body: `再 +${p.gap} 分進前 3！一兩局就能挑戰 💰${p.goalCoins}` }),
+    top100: (p, h) => ({ title: `🎁 目前第 ${p.rank} 名 · 可得 💰${p.coins}`, body: `再 +${p.gap} 分進前 10！還剩 ${h} 小時，再來一局？🫧` }),
+    nearMiss: (p) => ({ title: `😿 好可惜！目前第 ${p.rank} 名`, body: `離前 100 只差 +${p.gap} 分，贏一局就有 💰${p.goalCoins}！` }),
+    played: (p, h) => ({ title: `⏰ 每週排行還有 ${h} 小時截止！`, body: `本週 ${signed(p.pts)} 分。下週從 0 分重新開始 🐹` }),
   },
 };
 

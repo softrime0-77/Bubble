@@ -118,6 +118,14 @@ class StoreAssetsTest {
 
     @Test
     @Config(sdk = [34], qualifiers = "w1024dp-h500dp-land-mdpi")
+    fun featureTw() {
+        rule.mainClock.autoAdvance = false
+        rule.setContent { FeatureGraphic(title = "Bubble", subtitle = "貓咪 vs 倉鼠", tagline = "童年手指遊戲變成1對1泡泡對戰！") }
+        save("feature_1024x500_tw")
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w1024dp-h500dp-land-mdpi")
     fun featureHi() {
         rule.mainClock.autoAdvance = false
         rule.setContent { FeatureGraphic(title = "Bubble", subtitle = "बिल्ली vs हैम्स्टर", tagline = "बचपन का उंगली खेल, अब 1:1 बबल मुकाबला!") }

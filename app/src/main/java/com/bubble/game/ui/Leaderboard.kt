@@ -600,7 +600,7 @@ private fun CardBody(p: RankedPlayer, me: Boolean, fx: FxCard, modifier: Modifie
             )
             Spacer(Modifier.height(2.dp))
             Text(
-                "🐾 " + (p.look?.label ?: tr("기본 햄스터", "Basic Hamster", zh = "基础仓鼠", es = "Hámster básico", fr = "Hamster de base", de = "Standardhamster", pt = "Hamster básico", ru = "Обычный хомяк", ja = "ふつうのハムスター", th = "แฮมสเตอร์พื้นฐาน", vi = "Hamster cơ bản", id = "Hamster dasar", hi = "बेसिक हैम्स्टर", ar = "هامستر أساسي", tw = "基礎倉鼠")),
+                "🐾 " + (p.look?.label ?: tr("기본 햄스터", "Basic Hamster", zh = "基础仓鼠", es = "Hámster básico", fr = "Hamster de base", de = "Standardhamster", pt = "Hamster básico", ru = "Обычный хомяк", ja = "ふつうのハムスター", th = "แฮมสเตอร์พื้นฐาน", vi = "Hamster cơ bản", id = "Hamster dasar", hi = "साधारण हैम्स्टर", ar = "هامستر عادي", tw = "基礎倉鼠")),
                 fontSize = 13.sp, color = Ui.text.copy(alpha = 0.7f),
             )
             // 🌈 독립했는지 (땅을 샀으면 칭호, 아니면 아직 고양이 왕국)
@@ -623,7 +623,7 @@ private fun CardBody(p: RankedPlayer, me: Boolean, fx: FxCard, modifier: Modifie
             if (p.wins != null && p.losses != null) {
                 Text(
                     (if (p.weekPts != null) tr("이번 주 ", "This week ", zh = "本周 ", es = "Semana: ", fr = "Semaine : ", de = "Woche: ", pt = "Semana: ", ru = "Неделя: ", ja = "今週 ", th = "สัปดาห์นี้ ", vi = "Tuần này ", id = "Minggu ini ", hi = "इस हफ़्ते ", ar = "هذا الأسبوع ", tw = "本週 ") else "") +
-                    tr("${p.wins}승 ${p.losses}패", "${p.wins}W ${p.losses}L", zh = "${p.wins}胜 ${p.losses}负", es = "${p.wins}V ${p.losses}D", fr = "${p.wins}V ${p.losses}D", de = "${p.wins}S ${p.losses}N", pt = "${p.wins}V ${p.losses}D", ru = "${p.wins}В ${p.losses}П", ja = "${p.wins}勝 ${p.losses}敗", th = "ชนะ ${p.wins} แพ้ ${p.losses}", vi = "${p.wins}T ${p.losses}B", id = "${p.wins}M ${p.losses}K", hi = "${p.wins}जीत ${p.losses}हार", ar = "${p.wins}ف ${p.losses}خ", tw = "${p.wins}勝 ${p.losses}負"),
+                    tr("${p.wins}승 ${p.losses}패", "${p.wins}W ${p.losses}L", zh = "${p.wins}胜 ${p.losses}负", es = "${p.wins}V ${p.losses}D", fr = "${p.wins}V ${p.losses}D", de = "${p.wins}S ${p.losses}N", pt = "${p.wins}V ${p.losses}D", ru = "${p.wins}В ${p.losses}П", ja = "${p.wins}勝 ${p.losses}敗", th = "ชนะ ${p.wins} แพ้ ${p.losses}", vi = "${p.wins}T ${p.losses}B", id = "${p.wins}M ${p.losses}K", hi = "${p.wins} जीत ${p.losses} हार", ar = "${p.wins} فوز ${p.losses} خسارة", tw = "${p.wins}勝 ${p.losses}負"),
                     fontSize = 14.sp, color = Ui.text.copy(alpha = 0.7f),
                 )
             }
@@ -663,7 +663,7 @@ private fun CardBody(p: RankedPlayer, me: Boolean, fx: FxCard, modifier: Modifie
 @Composable
 private fun CardTitle(p: RankedPlayer, fx: FxCard) {
     val n = p.position
-    val label = tr("${n}위", "#${n}", zh = "第${n}名", ja = "${n}位", th = "#${n}", vi = "#${n}", id = "#${n}", hi = "#${n}", es = "#${n}", fr = "#${n}", ar = "#${n}", de = "#${n}", pt = "#${n}", ru = "#${n}", tw = "第${n}名")
+    val label = tr("${n}위", "#${n}", zh = "第${n}名", ja = "${n}位", th = "#${n}", vi = "#${n}", id = "#${n}", hi = "#${n}", ar = "#${n}", es = "#${n}", fr = "#${n}", de = "#${n}", pt = "#${n}", ru = "#${n}", tw = "第${n}名")
     val text = if (n <= 3) "${medal(n)} $label" else label
     val level = fx.level
     if (level >= 1) {

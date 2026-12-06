@@ -60,6 +60,12 @@ struct FxTheme {
             return FxTheme(colors: [Color(hex: 0x8FB8F0), Color(hex: 0xD9E6F7), .white, Color(hex: 0xB9A3F0)], shapes: [.star, .ice], emoji: "🛡️")
         case .morph:
             return FxTheme(colors: [Color(hex: 0x8FAE6B), Color(hex: 0xC9B98A), Color(hex: 0x6E8B4E), .white], shapes: [.leaf, .star], emoji: "🍃")
+        case .treasure:
+            return FxTheme(colors: [Color(hex: 0xFFC21A), Color(hex: 0x9FE3FF), Color(hex: 0xD9B8FF), .white], shapes: [.coin, .star], emoji: "💎")
+        case .oracle:
+            return FxTheme(colors: [Color(hex: 0xB39DFF), Color(hex: 0x8FD3FF), Color(hex: 0xFFE680), .white], shapes: [.star, .moon], emoji: "🔮")
+        case .twin:
+            return FxTheme(colors: [Color(hex: 0xFF9EC7), Color(hex: 0xC6A8FF), Color(hex: 0xFFD7A8), .white], shapes: [.heart, .star], emoji: "💞")
         case .traitorCat:
             return FxTheme(colors: [Color(hex: 0xFF8C96), Color(hex: 0xFFE482), Color(hex: 0x8CC3FF), Color(hex: 0xA0E1A0), .white], shapes: [.paw, .star], emoji: "🐱")
         case .luckyCat:
@@ -721,13 +727,17 @@ private struct CheckinFrame: View {
             rewards.padding(.top, 16)
             if panda > 0 {
                 // 🐼 출석 판다 보너스
-                rewardChip("🐼", tr("판다 보너스 💰 +\(panda)", "Panda bonus 💰 +\(panda)", zh: "熊猫奖励 💰 +\(panda)", hi: "पांडा बोनस 💰 +\(panda)", es: "Bono panda 💰 +\(panda)", fr: "Bonus panda 💰 +\(panda)", ar: "مكافأة الباندا 💰 +\(panda)", de: "Panda-Bonus 💰 +\(panda)", pt: "Bônus panda 💰 +\(panda)", ru: "Бонус панды 💰 +\(panda)", ja: "パンダボーナス 💰 +\(panda)", th: "โบนัสแพนด้า 💰 +\(panda)", vi: "Thưởng gấu trúc 💰 +\(panda)", id: "Bonus panda 💰 +\(panda)", tw: "熊貓獎勵 💰 +\(panda)"), Color(hex: 0x6CCB5F))
+                rewardChip("🐼", tr("판다 보너스 💰 +\(panda)", "Panda bonus 💰 +\(panda)", zh: "熊猫奖励 💰 +\(panda)", hi: "पांडा बोनस 💰 +\(panda)", es: "Bono panda 💰 +\(panda)",
+                                   fr: "Bonus panda 💰 +\(panda)", ar: "مكافأة الباندا 💰 +\(panda)", de: "Panda-Bonus 💰 +\(panda)", pt: "Bônus panda 💰 +\(panda)", ru: "Бонус панды 💰 +\(panda)",
+                                   ja: "パンダボーナス 💰 +\(panda)", th: "โบนัสแพนด้า 💰 +\(panda)", vi: "Thưởng gấu trúc 💰 +\(panda)", id: "Bonus panda 💰 +\(panda)", tw: "熊貓獎勵 💰 +\(panda)"), Color(hex: 0x6CCB5F))
                     .scaleEffect(0.6 + 0.4 * countEase)
                     .padding(.top, 8)
             }
             if harvest > 0 {
                 // 🌾 독립 햄스터의 땅 수확
-                rewardChip("🌾", tr("우리 땅 수확 💰 +\(harvest)", "Land harvest 💰 +\(harvest)", zh: "土地收获 💰 +\(harvest)", hi: "ज़मीन की फ़सल 💰 +\(harvest)", es: "Cosecha de tu tierra 💰 +\(harvest)", fr: "Récolte de ta terre 💰 +\(harvest)", ar: "حصاد الأرض 💰 +\(harvest)", de: "Ernte deines Landes 💰 +\(harvest)", pt: "Colheita da sua terra 💰 +\(harvest)", ru: "Урожай с земли 💰 +\(harvest)", ja: "ぼくらの土地の収穫 💰 +\(harvest)", th: "เก็บเกี่ยวดินแดน 💰 +\(harvest)", vi: "Thu hoạch vùng đất 💰 +\(harvest)", id: "Panen lahan 💰 +\(harvest)", tw: "土地收穫 💰 +\(harvest)"), Color(hex: 0xE0A63A))
+                rewardChip("🌾", tr("우리 땅 수확 💰 +\(harvest)", "Land harvest 💰 +\(harvest)", zh: "土地收获 💰 +\(harvest)", hi: "ज़मीन की फ़सल 💰 +\(harvest)", es: "Cosecha de tu tierra 💰 +\(harvest)",
+                                   fr: "Récolte de ta terre 💰 +\(harvest)", ar: "حصاد الأرض 💰 +\(harvest)", de: "Ernte deines Landes 💰 +\(harvest)", pt: "Colheita da sua terra 💰 +\(harvest)", ru: "Урожай с земли 💰 +\(harvest)",
+                                   ja: "ぼくらの土地の収穫 💰 +\(harvest)", th: "เก็บเกี่ยวดินแดน 💰 +\(harvest)", vi: "Thu hoạch vùng đất 💰 +\(harvest)", id: "Panen lahan 💰 +\(harvest)", tw: "土地收穫 💰 +\(harvest)"), Color(hex: 0xE0A63A))
                     .scaleEffect(0.6 + 0.4 * countEase)
                     .padding(.top, 8)
             }
@@ -750,7 +760,8 @@ private struct CheckinFrame: View {
         let scale: CGFloat = 2.6 - 1.6 * s
         let angle: Double = Double(-14 * s)
         let alpha: Double = Double(min(1, s * 2))
-        let dayText = tr("\(day)일째", "DAY \(day)", zh: "第\(day)天", hi: "दिन \(day)", es: "DÍA \(day)", fr: "JOUR \(day)", ar: "اليوم \(day)", de: "TAG \(day)", pt: "DIA \(day)", ru: "ДЕНЬ \(day)", ja: "\(day)日目", th: "วันที่ \(day)", vi: "NGÀY \(day)", id: "HARI \(day)", tw: "第\(day)天")
+        let dayText = tr("\(day)일째", "DAY \(day)", zh: "第\(day)天", hi: "दिन \(day)", es: "DÍA \(day)", fr: "JOUR \(day)", ar: "اليوم \(day)", de: "TAG \(day)",
+                         pt: "DIA \(day)", ru: "ДЕНЬ \(day)", ja: "\(day)日目", th: "วันที่ \(day)", vi: "NGÀY \(day)", id: "HARI \(day)", tw: "第\(day)天")
         return ZStack {
             Canvas { ctx, sz in Self.drawStampFx(&ctx, sz, b, t0) }
                 .frame(width: 220, height: 220)
@@ -772,7 +783,8 @@ private struct CheckinFrame: View {
     }
 
     private var title: some View {
-        Text(tr("출석 완료!", "Checked in!", zh: "签到成功！", hi: "हाज़िरी लग गई!", es: "¡Asistencia lista!", fr: "Présence validée !", ar: "تم تسجيل الحضور!", de: "Eingecheckt!", pt: "Presença feita!", ru: "Вход отмечен!", ja: "出席完了！", th: "เช็กอินแล้ว!", vi: "Đã điểm danh!", id: "Sudah absen!", tw: "簽到成功！"))
+        Text(tr("출석 완료!", "Checked in!", zh: "签到成功！", hi: "हाज़िरी लग गई!", es: "¡Asistencia lista!", fr: "Présence validée !", ar: "تم تسجيل الحضور!", de: "Eingecheckt!",
+                pt: "Presença feita!", ru: "Вход отмечен!", ja: "出席完了！", th: "เช็กอินแล้ว!", vi: "Đã điểm danh!", id: "Sudah absen!", tw: "簽到成功！"))
             .font(.system(size: 30, weight: .black))
             .foregroundStyle(LinearGradient(colors: [UiColor.primaryDark, UiColor.accent], startPoint: .leading, endPoint: .trailing))
             .shadow(color: UiColor.gold.opacity(0.6), radius: 5, y: 3)
@@ -819,8 +831,13 @@ private struct CheckinFrame: View {
         let next = day % 7 + 1
         let nc = OnlineService.checkinCoins[next - 1]
         let text = day == 7
-            ? tr("🎉 7일 개근! 내일은 1일째부터 다시 시작해요", "🎉 7-day streak! Tomorrow starts again at day 1", zh: "🎉 连续 7 天！明天从第 1 天重新开始", hi: "🎉 लगातार 7 दिन! कल फिर से दिन 1 से शुरू", es: "🎉 ¡7 días seguidos! Mañana vuelves al día 1", fr: "🎉 7 jours d’affilée ! Demain, retour au jour 1", ar: "🎉 7 أيام متتالية! غدًا تبدأ من اليوم 1 مجددًا", de: "🎉 7 Tage am Stück! Morgen geht’s bei Tag 1 weiter", pt: "🎉 7 dias seguidos! Amanhã recomeça no dia 1", ru: "🎉 7 дней подряд! Завтра снова с 1-го дня", ja: "🎉 7日皆勤！明日は1日目から", th: "🎉 ต่อเนื่อง 7 วัน! พรุ่งนี้เริ่มวันที่ 1 ใหม่", vi: "🎉 Chuỗi 7 ngày! Mai bắt đầu lại từ ngày 1", id: "🎉 Beruntun 7 hari! Besok mulai lagi dari hari 1", tw: "🎉 連續 7 天！明天從第 1 天重新開始")
-            : tr("내일도 오면 💰 +\(nc)", "Come back tomorrow for 💰 +\(nc)", zh: "明天再来可得 💰 +\(nc)", hi: "कल फिर आएँ और पाएँ 💰 +\(nc)", es: "Vuelve mañana por 💰 +\(nc)", fr: "Reviens demain pour 💰 +\(nc)", ar: "عد غدًا لتحصل على 💰 +\(nc)", de: "Morgen wieder: 💰 +\(nc)", pt: "Volte amanhã por 💰 +\(nc)", ru: "Завтра: 💰 +\(nc)", ja: "明日も来ると 💰 +\(nc)", th: "พรุ่งนี้กลับมารับ 💰 +\(nc)", vi: "Mai quay lại nhận 💰 +\(nc)", id: "Kembali besok untuk 💰 +\(nc)", tw: "明天再來可得 💰 +\(nc)")
+            ? tr("🎉 7일 개근! 내일은 1일째부터 다시 시작해요", "🎉 7-day streak! Tomorrow starts again at day 1", zh: "🎉 连续 7 天！明天从第 1 天重新开始",
+                 hi: "🎉 लगातार 7 दिन! कल फिर दिन 1 से शुरू", es: "🎉 ¡7 días seguidos! Mañana vuelves al día 1", fr: "🎉 7 jours d’affilée ! Demain, retour au jour 1",
+                 ar: "🎉 7 أيام متتالية! غدًا تبدأ من اليوم 1 من جديد", de: "🎉 7 Tage am Stück! Morgen geht’s bei Tag 1 weiter", pt: "🎉 7 dias seguidos! Amanhã recomeça no dia 1",
+                 ru: "🎉 7 дней подряд! Завтра снова с 1-го дня", ja: "🎉 7日皆勤！明日は1日目から", th: "🎉 ต่อเนื่อง 7 วัน! พรุ่งนี้เริ่มวันที่ 1 ใหม่", vi: "🎉 Chuỗi 7 ngày! Mai bắt đầu lại từ ngày 1", id: "🎉 Beruntun 7 hari! Besok mulai lagi dari hari 1", tw: "🎉 連續 7 天！明天從第 1 天重新開始")
+            : tr("내일도 오면 💰 +\(nc)", "Come back tomorrow for 💰 +\(nc)", zh: "明天再来可得 💰 +\(nc)",
+                 hi: "कल आएँ और पाएँ 💰 +\(nc)", es: "Vuelve mañana por 💰 +\(nc)", fr: "Reviens demain pour 💰 +\(nc)", ar: "عُد غدًا واحصل على 💰 +\(nc)", de: "Morgen wieder: 💰 +\(nc)",
+                 pt: "Volte amanhã por 💰 +\(nc)", ru: "Завтра: 💰 +\(nc)", ja: "明日も来ると 💰 +\(nc)", th: "พรุ่งนี้กลับมารับ 💰 +\(nc)", vi: "Mai quay lại nhận 💰 +\(nc)", id: "Kembali besok untuk 💰 +\(nc)", tw: "明天再來可得 💰 +\(nc)")
         return Text(text)
             .font(.system(size: 13, weight: .semibold))
             .foregroundColor(UiColor.text.opacity(0.7))
@@ -829,7 +846,7 @@ private struct CheckinFrame: View {
 
     private var okButton: some View {
         Button(action: onClose) {
-            Text(tr("좋아요! 💕", "Yay! 💕", zh: "太好了！💕", hi: "वाह! 💕", es: "¡Genial! 💕", fr: "Super ! 💕", ar: "يااي! 💕", de: "Juhu! 💕", pt: "Oba! 💕", ru: "Ура! 💕", ja: "やった！💕", th: "เย้! 💕", vi: "Yay! 💕", id: "Asyik! 💕", tw: "太好了！💕"))
+            Text(tr("좋아요! 💕", "Yay! 💕", zh: "太好了！💕", hi: "वाह! 💕", es: "¡Genial! 💕", fr: "Super ! 💕", ar: "رائع! 💕", de: "Juhu! 💕", pt: "Oba! 💕", ru: "Ура! 💕", ja: "やった！💕", th: "เย้! 💕", vi: "Yay! 💕", id: "Asyik! 💕", tw: "太好了！💕"))
                 .font(.system(size: 18, weight: .black))
                 .foregroundColor(.white)
                 .frame(maxWidth: .infinity)
@@ -932,7 +949,9 @@ private struct MissionFrame: View {
                 .foregroundColor(UiColor.text.opacity(0.8))
                 .padding(.top, 6)
             coinChip.padding(.top, 16)
-            Text(tr("상점에서 쓸 수 있는 💰 포인트가 들어왔어요", "💰 shop points added — spend them in the shop", zh: "💰 商店积分已到账", hi: "💰 दुकान पॉइंट जुड़ गए, इन्हें दुकान में खर्च करें", es: "💰 Puntos de tienda añadidos", fr: "💰 Points boutique ajoutés", ar: "💰 أُضيفت نقاط المتجر، استخدمها في المتجر", de: "💰 Shop-Punkte gutgeschrieben", pt: "💰 Pontos da loja adicionados", ru: "💰 Очки магазина начислены", ja: "💰 ショップポイントが入りました", th: "เพิ่ม 💰 แต้มร้านค้าแล้ว — ใช้ได้ในร้านค้า", vi: "Đã cộng 💰 điểm cửa hàng — dùng trong cửa hàng", id: "💰 poin toko ditambahkan — belanjakan di toko", tw: "💰 商店積分已到帳"))
+            Text(tr("상점에서 쓸 수 있는 💰 포인트가 들어왔어요", "💰 shop points added — spend them in the shop", zh: "💰 商店积分已到账", hi: "💰 शॉप पॉइंट जुड़ गए — दुकान में खर्च करें", es: "💰 Puntos de tienda añadidos",
+                    fr: "💰 Points boutique ajoutés", ar: "💰 أُضيفت نقاط المتجر — أنفقها في المتجر", de: "💰 Shop-Punkte gutgeschrieben", pt: "💰 Pontos da loja adicionados", ru: "💰 Очки магазина начислены",
+                    ja: "💰 ショップポイントが入りました", th: "เพิ่ม 💰 แต้มร้านค้าแล้ว — ใช้ได้ในร้านค้า", vi: "Đã cộng 💰 điểm cửa hàng — dùng trong cửa hàng", id: "💰 poin toko ditambahkan — belanjakan di toko", tw: "💰 商店積分已到帳"))
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundColor(UiColor.text.opacity(0.7))
                 .multilineTextAlignment(.center)
@@ -969,7 +988,8 @@ private struct MissionFrame: View {
     }
 
     private var title: some View {
-        Text(tr("미션 완료!", "Mission complete!", zh: "任务完成！", hi: "मिशन पूरा!", es: "¡Misión cumplida!", fr: "Mission réussie !", ar: "اكتملت المهمة!", de: "Mission geschafft!", pt: "Missão cumprida!", ru: "Задание выполнено!", ja: "ミッション達成！", th: "ภารกิจสำเร็จ!", vi: "Hoàn thành nhiệm vụ!", id: "Misi selesai!", tw: "任務完成！"))
+        Text(tr("미션 완료!", "Mission complete!", zh: "任务完成！", hi: "मिशन पूरा!", es: "¡Misión cumplida!", fr: "Mission réussie !", ar: "اكتملت المهمة!", de: "Mission geschafft!",
+                pt: "Missão cumprida!", ru: "Задание выполнено!", ja: "ミッション達成！", th: "ภารกิจสำเร็จ!", vi: "Hoàn thành nhiệm vụ!", id: "Misi selesai!", tw: "任務完成！"))
             .font(.system(size: 30, weight: .black))
             .foregroundStyle(LinearGradient(colors: [Color(hex: 0x1F9E7A), UiColor.accent], startPoint: .leading, endPoint: .trailing))
             .shadow(color: UiColor.gold.opacity(0.6), radius: 5, y: 3)
@@ -991,7 +1011,7 @@ private struct MissionFrame: View {
 
     private var okButton: some View {
         Button(action: onClose) {
-            Text(tr("좋아요! 💕", "Yay! 💕", zh: "太好了！💕", hi: "वाह! 💕", es: "¡Genial! 💕", fr: "Super ! 💕", ar: "يااي! 💕", de: "Juhu! 💕", pt: "Oba! 💕", ru: "Ура! 💕", ja: "やった！💕", th: "เย้! 💕", vi: "Yay! 💕", id: "Asyik! 💕", tw: "太好了！💕"))
+            Text(tr("좋아요! 💕", "Yay! 💕", zh: "太好了！💕", hi: "वाह! 💕", es: "¡Genial! 💕", fr: "Super ! 💕", ar: "رائع! 💕", de: "Juhu! 💕", pt: "Oba! 💕", ru: "Ура! 💕", ja: "やった！💕", th: "เย้! 💕", vi: "Yay! 💕", id: "Asyik! 💕", tw: "太好了！💕"))
                 .font(.system(size: 18, weight: .black))
                 .foregroundColor(.white)
                 .frame(maxWidth: .infinity)
@@ -1228,7 +1248,7 @@ struct ReviveFx: View {
         let after: CGFloat = clamp01((t - 0.3) / 0.7)
         let scale: CGFloat = after < 0.12 ? 0.3 + after / 0.12 * 1.1 : 1.4 - (after - 0.12) * 0.4
         let alpha: Double = after <= 0 ? 0 : (after < 0.75 ? 1 : Double(clamp01((1 - after) / 0.25)))
-        return Text("💖 " + tr("부활!", "Revived!", zh: "复活！", hi: "फिर से ज़िंदा!", es: "¡Revive!", fr: "Ressuscité !", ar: "تم الإنعاش!", de: "Wiederbelebt!", pt: "Reviveu!", ru: "Ожил!", ja: "復活！", th: "ฟื้นแล้ว!", vi: "Đã hồi sinh!", id: "Hidup lagi!", tw: "復活！"))
+        return Text("💖 " + tr("부활!", "Revived!", zh: "复活！", hi: "फिर से ज़िंदा!", es: "¡Revive!", fr: "Ressuscité !", ar: "عادت للحياة!", de: "Wiederbelebt!", pt: "Reviveu!", ru: "Ожил!", ja: "復活！", th: "ฟื้นแล้ว!", vi: "Đã hồi sinh!", id: "Hidup lagi!", tw: "復活！"))
             .font(.system(size: 26, weight: .black))
             .foregroundStyle(LinearGradient(colors: [Color(hex: 0xFF7AA8), Color(hex: 0xE0115F)], startPoint: .top, endPoint: .bottom))
             .shadow(color: .white, radius: 6)
@@ -1310,6 +1330,9 @@ func winFx(_ side: Side, _ skin: Animal?) -> [WinFx] {
     case .unicorn: return [.rainbow, .fireworks]   // 🦄 무지개 + 별
     case .knight: return [.fireworks]              // 🛡️ 은빛 별 폭죽
     case .morph: return [.storm]                   // 🍃 나뭇잎 회오리
+    case .treasure: return [.fireworks]            // 💎 보석 폭죽
+    case .oracle: return [.rainbow, .fireworks]    // 🔮 무지개 + 별
+    case .twin: return [.fireworks]                // 💞 하트 폭죽
     case .traitorCat: return [.rainbow, .paws]     // 🐱 무지개 + 고양이 발자국 (햄스터 편!)
     case .sheep: return [.clouds]                  // ☁️ 구름이 둥실
     case .dog: return [.paws]                      // 🦴 발자국
@@ -1561,7 +1584,8 @@ struct RankDownNotice: View {
             .allowsHitTesting(false)
             VStack(spacing: 0) {
                 Text("😢").font(.system(size: 56))
-                Text(tr("계급이 내려갔어요", "Your rank went down", zh: "等级下降了", hi: "आपकी रैंक घट गई", es: "Bajaste de rango", fr: "Ton rang a baissé", ar: "انخفضت رتبتك", de: "Dein Rang ist gesunken", pt: "Seu rank caiu", ru: "Ранг понизился", ja: "ランクが下がりました", th: "ระดับของคุณลดลง", vi: "Hạng của bạn bị giảm", id: "Pangkatmu turun", tw: "等級下降了"))
+                Text(tr("계급이 내려갔어요", "Your rank went down", zh: "等级下降了", hi: "आपकी रैंक घट गई", es: "Bajaste de rango", fr: "Ton rang a baissé",
+                        ar: "انخفضت رتبتك", de: "Dein Rang ist gesunken", pt: "Seu rank caiu", ru: "Ранг понизился", ja: "ランクが下がりました", th: "ระดับของคุณลดลง", vi: "Hạng của bạn bị giảm", id: "Pangkatmu turun", tw: "等級下降了"))
                     .font(.system(size: 24, weight: .black)).foregroundColor(UiColor.text).padding(.top, 6)
                 HStack(spacing: 8) {
                     RankBadge(score: from.minScore).opacity(0.55)
@@ -1571,13 +1595,20 @@ struct RankDownNotice: View {
                 }
                 .padding(.top, 16)
                 Text(tr("\(need)점만 더 얻으면 다시 \(from.label)!", "Just \(need) more pts to get back to \(from.label)!",
-                        zh: "再得 \(need) 分就能回到\(from.label)！", hi: "\(from.label) पर लौटने के लिए बस \(need) अंक और!", es: "¡Solo \(need) pts para volver a \(from.label)!", fr: "Plus que \(need) pts pour revenir en \(from.label) !", ar: "تبقّى \(need) نقطة فقط للعودة إلى \(from.label)!", de: "Nur noch \(need) Pkt bis \(from.label)!", pt: "Só mais \(need) pts para voltar ao \(from.label)!", ru: "Ещё \(need) очк. — и снова \(from.label)!", ja: "あと\(need)点で\(from.label)に戻れます！", th: "อีกแค่ \(need) แต้มก็กลับไป \(from.label) ได้!", vi: "Chỉ cần thêm \(need) điểm để về lại \(from.label)!", id: "Tinggal \(need) poin lagi untuk kembali ke \(from.label)!", tw: "再得 \(need) 分就能回到\(from.label)！"))
+                        zh: "再得 \(need) 分就能回到\(from.label)！", hi: "\(from.label) पर लौटने के लिए बस \(need) अंक और!", es: "¡Solo \(need) pts para volver a \(from.label)!",
+                        fr: "Plus que \(need) pts pour revenir en \(from.label) !", ar: "\(need) نقطة فقط وتعود إلى \(from.label)!", de: "Nur noch \(need) Pkt bis \(from.label)!",
+                        pt: "Só mais \(need) pts para voltar ao \(from.label)!", ru: "Ещё \(need) очк. — и снова \(from.label)!",
+                        ja: "あと\(need)点で\(from.label)に戻れます！", th: "อีกแค่ \(need) แต้มก็กลับไป \(from.label) ได้!", vi: "Chỉ cần thêm \(need) điểm để về lại \(from.label)!", id: "Tinggal \(need) poin lagi untuk kembali ke \(from.label)!", tw: "再得 \(need) 分就能回到\(from.label)！"))
                     .font(.system(size: 16, weight: .bold)).foregroundColor(UiColor.accent).multilineTextAlignment(.center).padding(.top, 16)
                 Text(tr("지금은 \(now.label) 계급 · 계급 보너스 +\(now.bonusPercent)%", "Now \(now.label) · rank bonus +\(now.bonusPercent)%",
-                        zh: "当前\(now.label) · 等级奖励 +\(now.bonusPercent)%", hi: "अब \(now.label) · रैंक बोनस +\(now.bonusPercent)%", es: "Ahora \(now.label) · bonus +\(now.bonusPercent)%", fr: "Maintenant \(now.label) · bonus +\(now.bonusPercent)%", ar: "الآن \(now.label) · مكافأة الرتبة +\(now.bonusPercent)%", de: "Jetzt \(now.label) · Bonus +\(now.bonusPercent)%", pt: "Agora \(now.label) · bônus +\(now.bonusPercent)%", ru: "Сейчас \(now.label) · бонус +\(now.bonusPercent)%", ja: "今は\(now.label) · ランクボーナス +\(now.bonusPercent)%", th: "ตอนนี้ \(now.label) · โบนัสระดับ +\(now.bonusPercent)%", vi: "Hiện là \(now.label) · thưởng hạng +\(now.bonusPercent)%", id: "Sekarang \(now.label) · bonus pangkat +\(now.bonusPercent)%", tw: "當前\(now.label) · 等級獎勵 +\(now.bonusPercent)%"))
+                        zh: "当前\(now.label) · 等级奖励 +\(now.bonusPercent)%", hi: "अब \(now.label) · रैंक बोनस +\(now.bonusPercent)%", es: "Ahora \(now.label) · bonus +\(now.bonusPercent)%",
+                        fr: "Maintenant \(now.label) · bonus +\(now.bonusPercent)%", ar: "الآن \(now.label) · مكافأة الرتبة +\(now.bonusPercent)%", de: "Jetzt \(now.label) · Bonus +\(now.bonusPercent)%",
+                        pt: "Agora \(now.label) · bônus +\(now.bonusPercent)%", ru: "Сейчас \(now.label) · бонус +\(now.bonusPercent)%",
+                        ja: "今は\(now.label) · ランクボーナス +\(now.bonusPercent)%", th: "ตอนนี้ \(now.label) · โบนัสระดับ +\(now.bonusPercent)%", vi: "Hiện là \(now.label) · thưởng hạng +\(now.bonusPercent)%", id: "Sekarang \(now.label) · bonus pangkat +\(now.bonusPercent)%", tw: "當前\(now.label) · 等級獎勵 +\(now.bonusPercent)%"))
                     .font(.system(size: 13)).foregroundColor(UiColor.text.opacity(0.65)).padding(.top, 4)
                 Button(action: onClose) {
-                    Text(tr("다시 도전! 💪", "Let's climb back! 💪", zh: "再来挑战！💪", hi: "चलो फिर ऊपर चढ़ें! 💪", es: "¡A recuperarlo! 💪", fr: "On remonte ! 💪", ar: "لنصعد من جديد! 💪", de: "Zurück nach oben! 💪", pt: "Bora subir! 💪", ru: "Вернём ранг! 💪", ja: "もう一度！💪", th: "ไต่กลับขึ้นไปกัน! 💪", vi: "Leo lại thôi! 💪", id: "Ayo naik lagi! 💪", tw: "再來挑戰！💪"))
+                    Text(tr("다시 도전! 💪", "Let's climb back! 💪", zh: "再来挑战！💪", hi: "चलो फिर ऊपर चढ़ें! 💪", es: "¡A recuperarlo! 💪", fr: "On remonte ! 💪",
+                            ar: "هيا نصعد من جديد! 💪", de: "Zurück nach oben! 💪", pt: "Bora subir! 💪", ru: "Вернём ранг! 💪", ja: "もう一度！💪", th: "ไต่กลับขึ้นไปกัน! 💪", vi: "Leo lại thôi! 💪", id: "Ayo naik lagi! 💪", tw: "再來挑戰！💪"))
                         .font(.system(size: 18, weight: .black)).foregroundColor(.white)
                         .frame(maxWidth: .infinity).padding(.vertical, 12)
                         .background(Capsule().fill(LinearGradient(colors: [UiColor.accent, UiColor.primary], startPoint: .leading, endPoint: .trailing)))

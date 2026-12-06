@@ -1,0 +1,56 @@
+{
+ "Could not get your Google account": {
+  "ja": "Googleアカウントを取得できませんでした"
+ },
+ "Admin account: you got {0} pts. The online player count shows at the top of the lobby.": {
+  "ja": "管理者アカウントとして{0}点が付与されました。ロビー上部に同時接続数が表示されます。"
+ },
+ "Could not connect to the server: {0}": {
+  "ja": "サーバーに接続できませんでした：{0}"
+ },
+ "🤖 AI": {
+  "ja": "🤖 AI"
+ },
+ "✨ Permanent skin · no effect": {
+  "ja": "✨ 永久スキン · 効果なし"
+ },
+ "🛠 Updated {0} (score {1} · 💰 {2} · 💖 {3})": {
+  "ja": "🛠 {0} を更新しました（スコア {1} · 💰 {2} · 💖 {3}）"
+ },
+ "🔔 Test notification sent": {
+  "ja": "🔔 テスト通知を送りました"
+ },
+ "Google sign-in failed (code {0}{1})": {
+  "ja": "Googleログインに失敗しました（コード {0}{1}）"
+ },
+ "Google sign-in failed: {0}: {1}": {
+  "ja": "Googleログインに失敗しました：{0}: {1}"
+ },
+ "Enable Google sign-in in the Firebase console and add a fresh google-services.json.": {
+  "ja": "FirebaseコンソールでGoogleログインを有効にし、google-services.jsonを入れ直してください。"
+ },
+ "The server is not responding. Check your connection and try again.": {
+  "ja": "サーバーが応答しません。接続を確認してもう一度お試しください。"
+ },
+ "Online play opens once Firebase (google-services.json) is added and the app is rebuilt.\nEnjoy AI practice for now!": {
+  "ja": "Firebase（google-services.json）を入れてアプリを再ビルドするとオンライン対戦が開きます。\n今はAI練習を楽しんでください！"
+ },
+ "Win +{0} · Lose -{1}": {
+  "ja": "勝ち +{0} · 負け -{1}"
+ },
+ "Online play opens in builds with the server config (GoogleService-Info.plist). Enjoy AI practice for now!": {
+  "ja": "サーバー設定（GoogleService-Info.plist）入りのビルドでオンライン対戦が開きます。今はAI練習を楽しんでください！"
+ },
+ "Google sign-in failed: {0}": {
+  "ja": "Googleログインに失敗しました：{0}"
+ },
+ " · win: floating clouds": {
+  "ja": " · 勝つと雲がふわふわ"
+ },
+ " · win: paw prints": {
+  "ja": " · 勝つと足あとがぽんぽん"
+ },
+ " · win: leaf whirl": {
+  "ja": " · 勝つと葉っぱがくるくる"
+ }
+}

@@ -14,6 +14,7 @@ Le jeu de doigts de ton enfance devient un duel 1 contre 1 en ligne tout mignon.
 doigts,baguettes,chopsticks,amis,multijoueur,enligne,stratégie,cerveau,bulles,mignon,pvp,calcul
 
 ==== 이 버전의 새로운 기능 What's New in This Version (최대 4000자) ====
+• 3 nouveaux hamsters : 📦 Hamster au trésor, 🔮 Hamster oracle et 👯 Hamsters jumeaux
 • Désormais en 15 langues, dont le chinois traditionnel (Taïwan, Hong Kong)
 • Traduction complète dans toutes les langues : menus, tutoriel et boutique de bout en bout
 • Correction de quelques écrans qui affichaient une autre langue

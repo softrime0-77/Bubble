@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bubble · Support</title>
+<meta name="description" content="Bubble: Cats vs Hamsters, the 1:1 finger-game bubble battle. How to play, screenshots, video, FAQ and contact in 15 languages.">
+<meta property="og:title" content="Bubble · Support">
+<meta property="og:image" content="https://softrime0-77.github.io/Bubble/store/feature_1024x500_en.png">
+<meta property="og:url" content="https://softrime0-77.github.io/Bubble/support/">
+<meta name="theme-color" content="#FF7EB3">
+<link rel="icon" href="../store/icon_512.png">
+<style>
+  :root { --pink:#FF7EB3; --pinkDark:#E0518F; --violet:#7C6CF2; --text:#4A3B5C; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Apple SD Gothic Neo","Hiragino Sans","Noto Sans KR","Noto Sans JP","Noto Sans SC","Noto Sans Thai","Noto Sans Devanagari","Noto Sans Arabic",Roboto,sans-serif;
+         color:var(--text); background:linear-gradient(#FFE3F1,#DCD6FF) fixed; text-align:center; overflow-x:hidden; word-break:keep-all; overflow-wrap:anywhere; }
+  main { max-width:960px; margin:0 auto; padding:0 16px 80px; }
+  section { margin:52px 0; }
+  h2 { font-size:26px; font-weight:900; margin:0 0 16px; }
+  img { display:block; }
+  a { color:var(--violet); }
+
+  .top { display:flex; justify-content:space-between; align-items:center; padding:14px 0; gap:10px; }
+  .top a.home { font-weight:800; text-decoration:none; }
+  .top select { font:inherit; font-weight:700; color:var(--violet); background:#fff; border:2px solid #7C6CF244; border-radius:999px; padding:6px 12px; }
+
+  .bubbles { position:fixed; inset:0; pointer-events:none; z-index:-1; overflow:hidden; }
+  .bubbles i { position:absolute; bottom:-80px; border-radius:50%; background:radial-gradient(circle at 30% 30%,#fff,#ffffff55 40%,#ffffff22 70%);
+               border:1px solid #ffffff99; animation:rise linear infinite; }
+  @keyframes rise { to { transform:translateY(-120vh) translateX(30px); } }
+
+  .hero { padding:12px 0 0; }
+  .hero .icon { width:104px; height:104px; border-radius:26px; margin:0 auto; box-shadow:0 10px 30px #E0518F44; }
+  .hero h1 { font-size:clamp(40px,10vw,72px); font-weight:900; color:var(--pinkDark); margin:12px 0 0; line-height:1.05; text-shadow:0 4px 0 #fff; }
+  .hero .sub { font-size:clamp(18px,4.6vw,24px); font-weight:800; margin:10px 0 0; }
+  .hero .lead { font-size:16px; line-height:1.7; opacity:.85; max-width:620px; margin:12px auto 0; }
+  .stores { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:20px; }
+  .btn { display:inline-flex; align-items:center; gap:10px; padding:14px 26px; border-radius:999px; color:#fff; font-weight:900; font-size:17px; text-decoration:none;
+         background:linear-gradient(90deg,var(--pink),var(--violet)); box-shadow:0 10px 24px #7C6CF255; }
+  .btn.apple { background:linear-gradient(90deg,#4A3B5C,#2b2238); box-shadow:0 10px 24px #2b223855; }
+  .btn svg { width:22px; height:22px; }
+  .free { font-size:13px; opacity:.7; margin-top:10px; }
+
+  .video { width:min(72vw,300px); margin:0 auto; border-radius:30px; padding:8px; background:#2b2238; box-shadow:0 14px 30px #4A3B5C44; }
+  .video video { display:block; width:100%; border-radius:24px; aspect-ratio:9/16; background:#2b2238; }
+
+  .shots { display:flex; gap:14px; overflow-x:auto; scroll-snap-type:x mandatory; padding:6px 16px 18px; margin:0 -16px; -webkit-overflow-scrolling:touch; }
+  .shots img { flex:0 0 auto; width:min(56vw,220px); height:auto; aspect-ratio:9/16; border-radius:22px; scroll-snap-align:center; box-shadow:0 12px 26px #4A3B5C33; background:#fff6; }
+  @media (min-width:900px) { .shots { flex-wrap:wrap; justify-content:center; overflow:visible; } .shots img { width:200px; } }
+
+  .card { background:#fff; border-radius:22px; padding:18px 20px; box-shadow:0 6px 18px #7C6CF21f; text-align:start; }
+  .rules { max-width:620px; margin:0 auto; }
+  .rules ol { margin:0; padding-inline-start:22px; line-height:1.8; font-size:16px; }
+  .feats { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+  .feats .e { font-size:30px; }
+  .feats b { display:block; font-size:17px; margin:6px 0 4px; }
+  .feats p { margin:0; font-size:14px; line-height:1.6; opacity:.85; }
+
+  .faq { display:grid; gap:10px; max-width:720px; margin:0 auto; }
+  .faq details { background:#fff; border-radius:18px; padding:14px 18px; box-shadow:0 6px 18px #7C6CF21f; text-align:start; }
+  .faq summary { font-weight:800; font-size:16px; cursor:pointer; }
+  .faq p { margin:10px 0 2px; line-height:1.7; font-size:15px; opacity:.9; }
+
+  .contact { max-width:620px; margin:0 auto; text-align:center; }
+  .contact p { line-height:1.7; margin:0 0 14px; }
+  .contact .mail { font-size:18px; font-weight:900; }
+  footer { font-size:13px; opacity:.7; margin-top:40px; line-height:1.8; }
+  footer a { color:inherit; }
+  @media (prefers-reduced-motion:reduce) { .bubbles { display:none; } }
+</style>
+</head>
+<body>
+<div class="bubbles" aria-hidden="true"></div>
+<main>
+  <nav class="top">
+    <a class="home" href="../">🫧 Bubble</a>
+    <select id="lang" aria-label="Language"></select>
+  </nav>
+
+  <header class="hero">
+    <img class="icon" src="../store/icon_512.png" alt="Bubble">
+    <h1 data-t="name"></h1>
+    <p class="sub" data-t="sub"></p>
+    <p class="lead" data-t="lead"></p>
+    <div class="stores">
+      <a class="btn" href="https://play.google.com/store/apps/details?id=com.softrime.bubble" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M4 2.8v18.4c0 .5.5.8.9.6l16-9.2c.4-.2.4-.9 0-1.1L4.9 2.2C4.5 2 4 2.3 4 2.8z"/></svg>Google Play</a>
+      <a class="btn apple" href="https://apps.apple.com/app/id6837598177" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9s-1.9-.9-3.2-.8c-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8s1.9.8 3.2.8c1.3 0 2.1-1.2 2.9-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.4-3.9zM14 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z"/></svg>App Store</a>
+    </div>
+    <p class="free" data-t="free"></p>
+  </header>
+
+  <section>
+    <h2 data-t="hVideo"></h2>
+    <div class="video"><video id="video" controls playsinline muted loop preload="none"></video></div>
+  </section>
+
+  <section>
+    <h2 data-t="hShots"></h2>
+    <div class="shots" id="shots"></div>
+  </section>
+
+  <section>
+    <h2 data-t="hPlay"></h2>
+    <div class="card rules"><ol id="rules"></ol></div>
+  </section>
+
+  <section>
+    <h2 data-t="hFeat"></h2>
+    <div class="feats" id="feats"></div>
+  </section>
+
+  <section id="faq">
+    <h2 data-t="hFaq"></h2>
+    <div class="faq" id="faqs"></div>
+  </section>
+
+  <section id="contact">
+    <h2 data-t="hContact"></h2>
+    <div class="card contact">
+      <p data-t="contact"></p>
+      <a class="mail" href="mailto:softrime0@gmail.com?subject=Bubble%20Support">softrime0@gmail.com</a>
+    </div>
+  </section>
+
+  <footer>
+    © Bubble · <a href="../privacy.html" data-t="privacy"></a> · <a href="../terms.html" data-t="terms"></a>
+  </footer>
+</main>
+
+<script>
+// 언어별 스토어 스크린샷 (docs/store/phone_<언어>) · 홍보 영상 (docs/promo)
+const SHOTS = {
+  ko: ['1_prologue_1', '2_vs', '3_game', '4_shot_pop', '5_win_unicorn', '6_lobby_rabbit', '7_land_shop', '8_land_ending'],
+  other: ['1_game', '2_vs', '3_shot_pop', '4_win_unicorn', '5_lobby', '6_story', '7_land_shop', '8_land_ending'],
+};
+const video = l => { if (l === 'tw') l = 'zh'; return l === 'ko' ? ['promo.mp4', 'promo_poster.jpg'] : [`promo_${l}.mp4`, `promo_${l}_poster.jpg`]; };
+const FEAT_EMOJI = ['⚔️', '👫', '🏆', '🐹'];
+
+const T = {
+ko: { label: '한국어', name: 'Bubble 냥햄대전', sub: '냥냥 vs 햄햄, 1:1 방울 대전',
+  lead: '어릴 때 하던 손가락 게임을 귀여운 고양이와 햄스터의 1:1 온라인 대전으로! 짧고 간단하지만 한 수 한 수가 승부를 가르는 두뇌 게임이에요.',
+  free: '무료 · 앱 내 구매 있음', hVideo: '🎬 영상으로 보기', hShots: '📱 게임 화면', hPlay: '🎮 이렇게 놀아요', hFeat: '✨ 이런 게임이에요', hFaq: '❓ 자주 묻는 질문', hContact: '💌 문의하기',
+  rules: ['각자 방울 2개에 1마리씩 들고 시작해요', '내 방울의 마리 수만큼 상대 방울을 공격하거나 내 방울을 강화해요', '5마리가 되면 💥 펑! 방울이 터져요', '터진 방울은 ✂️ 분할(한 판 3번)이나 💖 부활물약으로만 살릴 수 있어요', '상대 방울을 모두 터뜨리면 승리!'],
+  feats: [['실시간 1:1 대전', '전 세계 상대와 랜덤 매칭. 상대가 없으면 AI와 먼저 겨루며 계속 찾아요.'], ['친구와 함께', '초대 링크로 바로 친구 대전. 친구는 30명까지, 초대하면 둘 다 +30점.'], ['계급과 랭킹', '흙부터 핑크다이아까지 8단계 계급. 매주 월요일 주간 랭킹 TOP 100 보상.'], ['귀여운 햄스터들', '캐릭터마다 다른 이펙트와 효과. 점수를 모아 🌈 땅을 사면 독립 엔딩!']],
+  faqs: [['로그인이 안 돼요', '인터넷 연결을 확인하고 앱을 최신 버전으로 업데이트한 뒤 다시 시도해 주세요. 같은 Google·Apple 계정으로 로그인하면 기록이 그대로 이어져요.'],
+         ['결제했는데 아이템이 안 들어왔어요', 'iPhone은 상점 아래쪽의 "구매 복원"을 눌러 주세요. 그래도 안 들어오면 닉네임, 결제 날짜, 영수증을 이메일로 보내 주세요.'],
+         ['언어를 바꾸고 싶어요', '로비 왼쪽 위의 언어 버튼을 누르면 15개 언어 중에서 고를 수 있어요.'],
+         ['나쁜 매너의 상대를 신고하고 싶어요', '랭킹이나 최근 대전에서 상대 카드를 누르고 "🚩 신고 · 🚫 차단"을 골라 주세요. 신고는 24시간 안에 확인해요.'],
+         ['매칭을 기다리다 AI와 한 판에서 졌어요', '랜덤 매칭을 찾는 중에 넘어간 AI 대결(과 거기서 누른 "한 판 더")은 져도 점수가 깎이지 않아요.'],
+         ['계정을 삭제하고 싶어요', '로비의 내 정보 카드에서 "계정 삭제"를 누르면 돼요. 점수와 기록이 모두 지워지고 되돌릴 수 없어요.']],
+  contact: '궁금한 점이나 버그는 아래 이메일로 보내 주세요. 닉네임과 기기 이름을 함께 적어 주시면 더 빨리 도와드릴 수 있어요.', privacy: '개인정보처리방침', terms: '이용약관' },
+en: { label: 'English', name: 'Bubble', sub: 'Cats vs Hamsters, 1:1 bubble battle',
+  lead: 'The classic Chopsticks finger game, reborn as a cute 1:1 online battle between cats and hamsters. Easy to learn, and every move counts.',
+  free: 'Free · In-app purchases', hVideo: '🎬 Watch the video', hShots: '📱 Screenshots', hPlay: '🎮 How to play', hFeat: '✨ Features', hFaq: '❓ FAQ', hContact: '💌 Contact us',
+  rules: ['Each side starts with 2 bubbles, 1 critter in each', 'Attack a rival bubble or boost your own by the number of critters in your bubble', 'Reach 5 and 💥 POP! The bubble bursts', 'Bring a popped bubble back only with a ✂️ Split (3 per game) or a 💖 Revive Potion', 'Pop all of your rival\'s bubbles to win!'],
+  feats: [['Real-time 1:1 battles', 'Random matches with players worldwide. No opponent yet? Play the AI while we keep searching.'], ['Play with friends', 'Send a battle link and play right away. Up to 30 friends, and you both get +30 points for an invite.'], ['Ranks & leaderboards', '8 ranks from Dirt to Pink Diamond. Weekly top 100 rewards every Monday.'], ['Cute hamsters', 'Every character has its own effects. Save up points, buy 🌈 Land and unlock the ending!']],
+  faqs: [['I can\'t sign in', 'Check your internet connection, update the app to the latest version and try again. Sign in with the same Google or Apple account to keep your progress.'],
+         ['I paid but didn\'t get my item', 'On iPhone, tap "Restore purchases" at the bottom of the Shop. If it\'s still missing, email us your nickname, the purchase date and the receipt.'],
+         ['How do I change the language?', 'Tap the language button at the top left of the lobby and choose from 15 languages.'],
+         ['How do I report a rude player?', 'Tap the player\'s card in the leaderboard or recent games and choose "🚩 Report · 🚫 Block". Reports are reviewed within 24 hours.'],
+         ['I lost an AI match while waiting for a match', 'AI matches that start while you\'re searching for a Random Match (and any "Play again" from there) never cost you points.'],
+         ['How do I delete my account?', 'Tap "Delete account" on your profile card in the lobby. All your scores and records are erased and can\'t be restored.']],
+  contact: 'Questions or bugs? Email us below. Including your nickname and device name helps us help you faster.', privacy: 'Privacy Policy', terms: 'Terms of Use' },
+ja: { label: '日本語', name: 'わりばし', sub: 'ネコvsハムスター 1対1バブル対戦',
+  lead: '子どものころに遊んだ指遊び「わりばし」が、ネコとハムスターのかわいい1対1オンライン対戦に！ルールはかんたん、でも一手一手が頭脳戦です。',
+  free: '無料 · アプリ内課金あり', hVideo: '🎬 動画で見る', hShots: '📱 ゲーム画面', hPlay: '🎮 遊び方', hFeat: '✨ ゲームの特長', hFaq: '❓ よくある質問', hContact: '💌 お問い合わせ',
+  rules: ['おたがいバブル2つに1匹ずつ入った状態からスタート', '自分のバブルの数だけ、相手のバブルを攻撃するか自分のバブルを強化', '5匹になると 💥 パン！バブルが割れます', '割れたバブルは ✂️ 分割（1ゲーム3回まで）か 💖 復活薬でしか復活できません', '相手のバブルを全部割ったら勝ち！'],
+  feats: [['リアルタイム1対1対戦', '世界中のプレイヤーとランダムマッチ。相手がいないときはAIと対戦しながら探し続けます。'], ['友だちといっしょに', '招待リンクですぐ友だち対戦。友だちは30人まで、招待するとふたりとも +30点。'], ['ランクとランキング', '土からピンクダイヤまで8ランク。毎週月曜に週間TOP100へ報酬。'], ['かわいいハムスター', 'キャラごとにちがう演出と効果。スコアを集めて 🌈 土地を買えば独立エンディング！']],
+  faqs: [['ログインできません', 'インターネット接続を確認し、アプリを最新版にアップデートしてからもう一度お試しください。同じGoogle・Appleアカウントでログインすれば記録はそのまま引き継がれます。'],
+         ['購入したのにアイテムが届きません', 'iPhoneの場合はショップ下の「購入を復元」をタップしてください。それでも届かない場合は、ニックネーム・購入日・レシートをメールでお送りください。'],
+         ['言語を変えたい', 'ロビー左上の言語ボタンをタップすると、15か国語から選べます。'],
+         ['マナーの悪い相手を通報したい', 'ランキングや最近の対戦で相手のカードをタップし、「🚩 通報 · 🚫 ブロック」を選んでください。通報は24時間以内に確認します。'],
+         ['マッチング待ちのAI対戦で負けました', 'ランダムマッチを探している間に始まったAI対戦（とそこから押した「もう一回」）は、負けてもスコアが減りません。'],
+         ['アカウントを削除したい', 'ロビーのプロフィールカードで「アカウント削除」をタップしてください。スコアと記録はすべて消え、元に戻せません。']],
+  contact: 'ご質問や不具合は下のメールアドレスまでお送りください。ニックネームと端末名を書いていただくと、より早く対応できます。', privacy: 'プライバシーポリシー', terms: '利用規約' },
+zh: { label: '简体中文', name: 'Bubble 猫鼠泡泡大战', sub: '猫咪 vs 仓鼠，1对1泡泡对战',
+  lead: '童年的手指游戏，变成了猫咪和仓鼠的可爱1对1在线对战！规则简单，每一步都是斗智。',
+  free: '免费 · 含应用内购买', hVideo: '🎬 观看视频', hShots: '📱 游戏画面', hPlay: '🎮 玩法', hFeat: '✨ 游戏特色', hFaq: '❓ 常见问题', hContact: '💌 联系我们',
+  rules: ['双方各有2个泡泡，每个里面1只', '用自己泡泡里的数量攻击对方的泡泡，或强化自己的泡泡', '到5只就 💥 砰！泡泡破了', '破掉的泡泡只能用 ✂️ 分割（每局3次）或 💖 复活药水救回', '打破对方所有泡泡就赢了！'],
+  feats: [['实时1对1对战', '与全世界玩家随机匹配。没有对手时先和AI对战，同时继续寻找。'], ['和好友一起', '发送对战链接即可开打。好友最多30人，邀请好友双方各得 +30分。'], ['段位与排行榜', '从泥土到粉钻共8个段位。每周一奖励周榜前100名。'], ['可爱的仓鼠', '每个角色都有专属特效和能力。攒分买下 🌈 土地即可解锁独立结局！']],
+  faqs: [['无法登录', '请检查网络连接，将应用更新到最新版本后重试。使用同一个Google或Apple账号登录，记录会保留。'],
+         ['付款了但没收到道具', 'iPhone请点击商店底部的"恢复购买"。如果仍未收到，请将昵称、购买日期和收据发送到我们的邮箱。'],
+         ['如何切换语言？', '点击大厅左上角的语言按钮，可从15种语言中选择。'],
+         ['如何举报没礼貌的玩家？', '在排行榜或最近对战中点击对方的卡片，选择"🚩 举报 · 🚫 屏蔽"。举报会在24小时内处理。'],
+         ['等待匹配时和AI对战输了', '在寻找随机匹配期间开始的AI对战（以及从那里点的"再来一局"）输了也不会扣分。'],
+         ['如何删除账号？', '在大厅的个人资料卡中点击"删除账号"。所有分数和记录都会被清除，且无法恢复。']],
+  contact: '如有问题或发现错误，请发送邮件至下方地址。附上昵称和设备型号，我们能更快帮到你。', privacy: '隐私政策', terms: '使用条款' },
+tw: { label: '繁體中文', name: 'Bubble 貓鼠泡泡大戰', sub: '貓咪 vs 倉鼠，1對1泡泡對戰',
+  lead: '童年的手指遊戲，變成了貓咪和倉鼠的可愛1對1線上對戰！規則簡單，每一步都是斗智。',
+  free: '免費 · 含應用內購買', hVideo: '🎬 觀看视频', hShots: '📱 遊戲畫面', hPlay: '🎮 玩法', hFeat: '✨ 遊戲特色', hFaq: '❓ 常見问题', hContact: '💌 聯繫我們',
+  rules: ['雙方各有2個泡泡，每個裡面1隻', '用自己泡泡裡的數量攻擊對方的泡泡，或強化自己的泡泡', '到5隻就 💥 砰！泡泡破了', '破掉的泡泡只能用 ✂️ 分割（每局3次）或 💖 復活藥水救回', '打破對方所有泡泡就贏了！'],
+  feats: [['即時1對1對戰', '與全世界玩家隨機配對。沒有對手時先和AI對戰，同時繼續尋找。'], ['和好友一起', '發送對戰連結即可開打。好友最多30人，邀請好友雙方各得 +30分。'], ['段位與排行榜', '從泥土到粉鑽共8個段位。每週一獎勵週榜前100名。'], ['可愛的倉鼠', '每個角色都有專屬特效和能力。攢分買下 🌈 土地即可解鎖獨立結局！']],
+  faqs: [['無法登入', '請檢查網路連接，將應用更新到最新版本後重試。使用同一個Google或Apple帳號登入，記錄會保留。'],
+         ['付款了但沒收到道具', 'iPhone請點選商店底部的"恢復購買"。如果仍未收到，請將暱稱、購買日期和收據發送到我們的邮箱。'],
+         ['如何切換語言？', '點選大廳左上角的語言按鈕，可從15種語言中選擇。'],
+         ['如何檢舉沒禮貌的玩家？', '在排行榜或最近對戰中點選對方的卡片，選擇"🚩 檢舉 · 🚫 封鎖"。檢舉會在24小時內處理。'],
+         ['等待配對時和AI對戰輸了', '在尋找隨機配對期間開始的AI對戰（以及從那裡點的"再來一局"）輸了也不會扣分。'],
+         ['如何刪除帳號？', '在大廳的個人资料卡中點選"刪除帳號"。所有分數和記錄都會被清除，且無法恢復。']],
+  contact: '如有问题或發現錯誤，請發送邮件至下方地址。附上暱稱和設備型號，我們能更快幫到你。', privacy: '隱私政策', terms: '使用條款' },
+hi: { label: 'हिन्दी', name: 'Bubble', sub: 'बिल्ली बनाम हैम्स्टर, 1:1 बबल मुकाबला',
+  lead: 'बचपन का उंगलियों वाला खेल अब बिल्लियों और हैम्स्टरों का प्यारा 1:1 ऑनलाइन मुकाबला है! सीखना आसान, पर हर चाल मायने रखती है।',
+  free: 'मुफ़्त · इन-ऐप खरीदारी', hVideo: '🎬 वीडियो देखें', hShots: '📱 गेम की झलक', hPlay: '🎮 कैसे खेलें', hFeat: '✨ ख़ासियतें', hFaq: '❓ अक्सर पूछे जाने वाले सवाल', hContact: '💌 संपर्क करें',
+  rules: ['दोनों के पास 2 बबल होते हैं, हर एक में 1', 'अपने बबल की गिनती जितना विरोधी बबल पर हमला करो या अपना बबल मज़बूत करो', '5 होते ही 💥 पॉप! बबल फूट जाता है', 'फूटा बबल सिर्फ़ ✂️ बाँटने (हर गेम में 3 बार) या 💖 रिवाइव पोशन से वापस आता है', 'विरोधी के सारे बबल फोड़ो और जीतो!'],
+  feats: [['रियल-टाइम 1:1 मुकाबले', 'दुनिया भर के खिलाड़ियों से रैंडम मैच। विरोधी न मिले तो AI से खेलते रहो, खोज जारी रहती है।'], ['दोस्तों के साथ', 'लिंक भेजो और तुरंत खेलो। 30 दोस्त तक, बुलाने पर दोनों को +30 अंक।'], ['रैंक और लीडरबोर्ड', 'मिट्टी से पिंक डायमंड तक 8 रैंक। हर सोमवार साप्ताहिक टॉप 100 को इनाम।'], ['प्यारे हैम्स्टर', 'हर किरदार के अपने इफ़ेक्ट। अंक जमा करके 🌈 ज़मीन खरीदो और एंडिंग खोलो!']],
+  faqs: [['लॉग इन नहीं हो रहा', 'इंटरनेट कनेक्शन जाँचें, ऐप को नए वर्ज़न में अपडेट करें और फिर कोशिश करें। उसी Google या Apple खाते से लॉग इन करने पर आपकी प्रगति बनी रहती है।'],
+         ['पैसे दिए पर आइटम नहीं मिला', 'iPhone पर दुकान के नीचे "खरीदारी बहाल करें" दबाएँ। फिर भी न मिले तो अपना निकनेम, खरीद की तारीख़ और रसीद ईमेल करें।'],
+         ['भाषा कैसे बदलें?', 'लॉबी के ऊपर बाईं ओर भाषा बटन दबाएँ और 15 भाषाओं में से चुनें।'],
+         ['बुरे बर्ताव वाले खिलाड़ी की शिकायत कैसे करें?', 'लीडरबोर्ड या हाल के मुकाबलों में उसका कार्ड दबाएँ और "🚩 रिपोर्ट · 🚫 ब्लॉक" चुनें। शिकायतें 24 घंटे में देखी जाती हैं।'],
+         ['मैच का इंतज़ार करते हुए AI से हार गया', 'रैंडम मैच खोजते समय शुरू हुए AI मुकाबले (और वहाँ से "एक और") में हारने पर अंक नहीं कटते।'],
+         ['खाता कैसे हटाएँ?', 'लॉबी में अपने प्रोफ़ाइल कार्ड पर "खाता हटाएँ" दबाएँ। सारे अंक और रिकॉर्ड मिट जाते हैं और वापस नहीं आते।']],
+  contact: 'सवाल या बग? नीचे दिए ईमेल पर लिखें। अपना निकनेम और डिवाइस का नाम लिखेंगे तो हम जल्दी मदद कर पाएँगे।', privacy: 'गोपनीयता नीति', terms: 'उपयोग की शर्तें' },
+es: { label: 'Español', name: 'Bubble', sub: 'Gatos vs hámsteres, duelo de burbujas 1 vs 1',
+  lead: 'El clásico juego de dedos de la infancia, convertido en un tierno duelo online 1 vs 1 entre gatos y hámsteres. Fácil de aprender, y cada jugada cuenta.',
+  free: 'Gratis · Compras dentro de la app', hVideo: '🎬 Mira el video', hShots: '📱 Capturas', hPlay: '🎮 Cómo jugar', hFeat: '✨ Características', hFaq: '❓ Preguntas frecuentes', hContact: '💌 Contacto',
+  rules: ['Cada lado empieza con 2 burbujas, con 1 en cada una', 'Ataca una burbuja rival o refuerza la tuya con la cantidad de tu burbuja', 'Al llegar a 5, 💥 ¡POP! La burbuja explota', 'Una burbuja explotada solo vuelve con ✂️ Dividir (3 por partida) o una 💖 poción de revivir', '¡Explota todas las burbujas del rival para ganar!'],
+  feats: [['Duelos 1 vs 1 en tiempo real', 'Partidas aleatorias con jugadores de todo el mundo. Si no hay rival, juega contra la IA mientras seguimos buscando.'], ['Juega con amigos', 'Envía un enlace y juega al instante. Hasta 30 amigos, y ambos ganan +30 puntos por invitar.'], ['Rangos y clasificación', '8 rangos, de Tierra a Diamante rosa. Premios semanales al top 100 cada lunes.'], ['Hámsteres adorables', 'Cada personaje tiene sus propios efectos. ¡Ahorra puntos, compra la 🌈 Tierra y desbloquea el final!']],
+  faqs: [['No puedo iniciar sesión', 'Revisa tu conexión, actualiza la app a la última versión e inténtalo de nuevo. Usa la misma cuenta de Google o Apple para conservar tu progreso.'],
+         ['Pagué pero no recibí el artículo', 'En iPhone, toca "Restaurar compras" al final de la Tienda. Si sigue sin aparecer, envíanos por correo tu apodo, la fecha de compra y el recibo.'],
+         ['¿Cómo cambio el idioma?', 'Toca el botón de idioma arriba a la izquierda del lobby y elige entre 15 idiomas.'],
+         ['¿Cómo denuncio a un jugador grosero?', 'Toca su tarjeta en la clasificación o en partidas recientes y elige "🚩 Denunciar · 🚫 Bloquear". Revisamos las denuncias en 24 horas.'],
+         ['Perdí una partida contra la IA mientras esperaba rival', 'Las partidas contra la IA que empiezan mientras buscas una partida aleatoria (y los "Otra vez" desde ahí) nunca te quitan puntos.'],
+         ['¿Cómo elimino mi cuenta?', 'Toca "Eliminar cuenta" en tu tarjeta de perfil del lobby. Se borran todos tus puntos y registros y no se pueden recuperar.']],
+  contact: '¿Dudas o errores? Escríbenos al correo de abajo. Si incluyes tu apodo y el modelo de tu dispositivo, podremos ayudarte más rápido.', privacy: 'Política de privacidad', terms: 'Términos de uso' },
+fr: { label: 'Français', name: 'Bubble', sub: 'Chats contre hamsters, duel de bulles 1 contre 1',
+  lead: 'Le jeu de doigts de notre enfance devient un adorable duel en ligne 1 contre 1 entre chats et hamsters. Facile à apprendre, et chaque coup compte.',
+  free: 'Gratuit · Achats intégrés', hVideo: '🎬 Voir la vidéo', hShots: '📱 Captures d’écran', hPlay: '🎮 Comment jouer', hFeat: '✨ Points forts', hFaq: '❓ FAQ', hContact: '💌 Nous contacter',
+  rules: ['Chaque camp commence avec 2 bulles, 1 dans chacune', 'Attaque une bulle adverse ou renforce la tienne du nombre de ta bulle', 'À 5, 💥 POP ! La bulle éclate', 'Une bulle éclatée ne revient qu’avec ✂️ Diviser (3 par partie) ou une 💖 potion de résurrection', 'Fais éclater toutes les bulles adverses pour gagner !'],
+  feats: [['Duels 1 contre 1 en direct', 'Parties aléatoires avec des joueurs du monde entier. Pas d’adversaire ? Joue contre l’IA pendant qu’on continue de chercher.'], ['Entre amis', 'Envoie un lien et jouez tout de suite. Jusqu’à 30 amis, et +30 points pour vous deux à chaque invitation.'], ['Rangs et classements', '8 rangs, de Terre à Diamant rose. Récompenses hebdo pour le top 100 chaque lundi.'], ['Hamsters adorables', 'Chaque personnage a ses propres effets. Économise des points, achète la 🌈 Terre et débloque la fin !']],
+  faqs: [['Je n’arrive pas à me connecter', 'Vérifie ta connexion, mets l’app à jour puis réessaie. Connecte-toi avec le même compte Google ou Apple pour garder ta progression.'],
+         ['J’ai payé mais je n’ai pas reçu l’objet', 'Sur iPhone, touche « Restaurer les achats » en bas de la Boutique. Si rien n’arrive, envoie-nous par e-mail ton pseudo, la date d’achat et le reçu.'],
+         ['Comment changer de langue ?', 'Touche le bouton de langue en haut à gauche du lobby et choisis parmi 15 langues.'],
+         ['Comment signaler un joueur impoli ?', 'Touche sa carte dans le classement ou les parties récentes, puis « 🚩 Signaler · 🚫 Bloquer ». Les signalements sont traités sous 24 heures.'],
+         ['J’ai perdu contre l’IA en attendant un adversaire', 'Les parties contre l’IA lancées pendant la recherche d’un match aléatoire (et les « Rejouer » qui suivent) ne coûtent jamais de points.'],
+         ['Comment supprimer mon compte ?', 'Touche « Supprimer le compte » sur ta carte de profil dans le lobby. Tous tes points et données sont effacés définitivement.']],
+  contact: 'Une question ou un bug ? Écris-nous à l’adresse ci-dessous. Indique ton pseudo et ton modèle d’appareil pour une aide plus rapide.', privacy: 'Politique de confidentialité', terms: 'Conditions d’utilisation' },
+ar: { label: 'العربية', name: 'Bubble', sub: 'قطط ضد هامستر، معركة فقاعات 1 ضد 1', dir: 'rtl',
+  lead: 'لعبة الأصابع التي لعبناها في الطفولة أصبحت مواجهة لطيفة 1 ضد 1 عبر الإنترنت بين القطط والهامستر. سهلة التعلّم، وكل حركة مهمة.',
+  free: 'مجانية · تتضمن مشتريات داخل التطبيق', hVideo: '🎬 شاهد الفيديو', hShots: '📱 لقطات الشاشة', hPlay: '🎮 طريقة اللعب', hFeat: '✨ المميزات', hFaq: '❓ الأسئلة الشائعة', hContact: '💌 تواصل معنا',
+  rules: ['يبدأ كل طرف بفقاعتين، في كل منهما واحد', 'هاجم فقاعة الخصم أو قوِّ فقاعتك بعدد ما في فقاعتك', 'عند الوصول إلى 5، 💥 فرقعة! تنفجر الفقاعة', 'الفقاعة المنفجرة تعود فقط بـ ✂️ التقسيم (3 مرات في المباراة) أو 💖 جرعة الإحياء', 'فجّر كل فقاعات الخصم لتفوز!'],
+  feats: [['مباريات 1 ضد 1 مباشرة', 'مباريات عشوائية مع لاعبين من كل العالم. لا يوجد خصم؟ العب ضد الذكاء الاصطناعي بينما نواصل البحث.'], ['العب مع أصدقائك', 'أرسل رابطًا والعب فورًا. حتى 30 صديقًا، وتحصلان معًا على +30 نقطة عند الدعوة.'], ['الرتب والتصنيف', '8 رتب من التراب إلى الماس الوردي. مكافآت أسبوعية لأفضل 100 كل يوم اثنين.'], ['هامستر لطيف', 'لكل شخصية تأثيراتها الخاصة. اجمع النقاط واشترِ 🌈 الأرض وافتح النهاية!']],
+  faqs: [['لا أستطيع تسجيل الدخول', 'تحقق من اتصال الإنترنت، وحدّث التطبيق إلى آخر إصدار ثم حاول مجددًا. سجّل الدخول بحساب Google أو Apple نفسه للاحتفاظ بتقدمك.'],
+         ['دفعت ولم يصلني العنصر', 'على iPhone، اضغط "استعادة المشتريات" أسفل المتجر. إن لم يصل بعد، أرسل لنا اسمك المستعار وتاريخ الشراء والإيصال عبر البريد.'],
+         ['كيف أغيّر اللغة؟', 'اضغط زر اللغة أعلى الردهة واختر من بين 15 لغة.'],
+         ['كيف أبلّغ عن لاعب سيئ السلوك؟', 'اضغط بطاقته في التصنيف أو المباريات الأخيرة واختر "🚩 إبلاغ · 🚫 حظر". نراجع البلاغات خلال 24 ساعة.'],
+         ['خسرت مباراة ضد الذكاء الاصطناعي أثناء انتظار خصم', 'مباريات الذكاء الاصطناعي التي تبدأ أثناء البحث عن مباراة عشوائية (و"مرة أخرى" منها) لا تُنقص نقاطك أبدًا.'],
+         ['كيف أحذف حسابي؟', 'اضغط "حذف الحساب" في بطاقة ملفك الشخصي في الردهة. تُمسح كل نقاطك وسجلاتك ولا يمكن استعادتها.']],
+  contact: 'لديك سؤال أو وجدت خطأ؟ راسلنا على البريد أدناه. اذكر اسمك المستعار ونوع جهازك لنساعدك أسرع.', privacy: 'سياسة الخصوصية', terms: 'شروط الاستخدام' },
+de: { label: 'Deutsch', name: 'Bubble', sub: 'Katzen gegen Hamster, Blasen-Duell 1 gegen 1',
+  lead: 'Das Fingerspiel aus der Kindheit, neu als süßes 1-gegen-1-Onlineduell zwischen Katzen und Hamstern. Schnell gelernt, und jeder Zug zählt.',
+  free: 'Kostenlos · In-App-Käufe', hVideo: '🎬 Video ansehen', hShots: '📱 Screenshots', hPlay: '🎮 So wird gespielt', hFeat: '✨ Highlights', hFaq: '❓ Häufige Fragen', hContact: '💌 Kontakt',
+  rules: ['Jede Seite startet mit 2 Blasen, in jeder 1', 'Greif eine gegnerische Blase an oder stärke deine eigene um die Zahl deiner Blase', 'Bei 5 macht es 💥 PLOPP! Die Blase platzt', 'Eine geplatzte Blase kommt nur mit ✂️ Teilen (3-mal pro Spiel) oder einem 💖 Wiederbelebungstrank zurück', 'Bring alle gegnerischen Blasen zum Platzen und gewinne!'],
+  feats: [['1-gegen-1 in Echtzeit', 'Zufallsmatches mit Spielern weltweit. Kein Gegner da? Spiel gegen die KI, während wir weitersuchen.'], ['Mit Freunden', 'Link schicken und sofort spielen. Bis zu 30 Freunde, und für eine Einladung bekommt ihr beide +30 Punkte.'], ['Ränge & Bestenlisten', '8 Ränge von Erde bis Pinkdiamant. Jeden Montag Belohnungen für die Wochen-Top-100.'], ['Süße Hamster', 'Jeder Charakter hat eigene Effekte. Sammle Punkte, kauf das 🌈 Land und schalte das Ende frei!']],
+  faqs: [['Ich kann mich nicht anmelden', 'Prüfe deine Internetverbindung, aktualisiere die App und versuche es erneut. Melde dich mit demselben Google- oder Apple-Konto an, um deinen Fortschritt zu behalten.'],
+         ['Ich habe bezahlt, aber nichts erhalten', 'Tippe auf dem iPhone unten im Shop auf „Käufe wiederherstellen“. Fehlt es weiterhin, schick uns deinen Spitznamen, das Kaufdatum und den Beleg per E-Mail.'],
+         ['Wie ändere ich die Sprache?', 'Tippe oben links in der Lobby auf die Sprachtaste und wähle aus 15 Sprachen.'],
+         ['Wie melde ich einen unhöflichen Spieler?', 'Tippe in der Bestenliste oder bei letzten Spielen auf seine Karte und wähle „🚩 Melden · 🚫 Blockieren“. Meldungen prüfen wir innerhalb von 24 Stunden.'],
+         ['Ich habe beim Warten auf ein Match gegen die KI verloren', 'KI-Spiele, die während der Suche nach einem Zufallsmatch starten (und „Nochmal“ von dort), kosten dich nie Punkte.'],
+         ['Wie lösche ich mein Konto?', 'Tippe in der Lobby auf deiner Profilkarte auf „Konto löschen“. Alle Punkte und Daten werden endgültig gelöscht.']],
+  contact: 'Fragen oder Fehler? Schreib uns an die Adresse unten. Mit Spitznamen und Gerätemodell können wir schneller helfen.', privacy: 'Datenschutz', terms: 'Nutzungsbedingungen' },
+pt: { label: 'Português', name: 'Bubble', sub: 'Gatos x hamsters, duelo de bolhas 1 x 1',
+  lead: 'O jogo de dedos da infância virou um duelo online 1 x 1 fofinho entre gatos e hamsters. Fácil de aprender, e cada jogada conta.',
+  free: 'Grátis · Compras no app', hVideo: '🎬 Veja o vídeo', hShots: '📱 Capturas de tela', hPlay: '🎮 Como jogar', hFeat: '✨ Destaques', hFaq: '❓ Perguntas frequentes', hContact: '💌 Fale conosco',
+  rules: ['Cada lado começa com 2 bolhas, com 1 em cada', 'Ataque uma bolha rival ou reforce a sua com o número da sua bolha', 'Chegou a 5, 💥 POP! A bolha estoura', 'Uma bolha estourada só volta com ✂️ Dividir (3 por partida) ou uma 💖 poção de reviver', 'Estoure todas as bolhas do rival para vencer!'],
+  feats: [['Duelos 1 x 1 em tempo real', 'Partidas aleatórias com jogadores do mundo todo. Sem rival? Jogue contra a IA enquanto continuamos procurando.'], ['Jogue com amigos', 'Envie um link e jogue na hora. Até 30 amigos, e os dois ganham +30 pontos por convite.'], ['Ranks e ranking', '8 ranks, de Terra a Diamante rosa. Prêmios semanais para o top 100 toda segunda.'], ['Hamsters fofos', 'Cada personagem tem seus efeitos. Junte pontos, compre a 🌈 Terra e desbloqueie o final!']],
+  faqs: [['Não consigo entrar', 'Verifique sua conexão, atualize o app para a versão mais recente e tente de novo. Entre com a mesma conta Google ou Apple para manter seu progresso.'],
+         ['Paguei mas não recebi o item', 'No iPhone, toque em "Restaurar compras" no fim da Loja. Se ainda faltar, envie por e-mail seu apelido, a data da compra e o recibo.'],
+         ['Como mudo o idioma?', 'Toque no botão de idioma no canto superior esquerdo do lobby e escolha entre 15 idiomas.'],
+         ['Como denuncio um jogador mal-educado?', 'Toque no cartão dele no ranking ou nas partidas recentes e escolha "🚩 Denunciar · 🚫 Bloquear". As denúncias são analisadas em até 24 horas.'],
+         ['Perdi para a IA enquanto esperava um rival', 'Partidas contra a IA que começam enquanto você procura uma partida aleatória (e os "Jogar de novo" a partir dali) nunca tiram pontos.'],
+         ['Como excluo minha conta?', 'Toque em "Excluir conta" no seu cartão de perfil no lobby. Todos os pontos e registros são apagados para sempre.']],
+  contact: 'Dúvidas ou bugs? Escreva para o e-mail abaixo. Informe seu apelido e o modelo do aparelho para ajudarmos mais rápido.', privacy: 'Política de privacidade', terms: 'Termos de uso' },
+ru: { label: 'Русский', name: 'Bubble', sub: 'Кошки против хомяков, пузырьковая дуэль 1 на 1',
+  lead: 'Игра на пальцах из детства превратилась в милую онлайн-дуэль 1 на 1 между кошками и хомяками. Легко научиться, а каждый ход важен.',
+  free: 'Бесплатно · Есть покупки в приложении', hVideo: '🎬 Смотреть видео', hShots: '📱 Скриншоты', hPlay: '🎮 Как играть', hFeat: '✨ Особенности', hFaq: '❓ Частые вопросы', hContact: '💌 Связаться с нами',
+  rules: ['У каждой стороны 2 пузыря, в каждом по 1', 'Атакуй пузырь соперника или усиль свой на число в своём пузыре', 'Набрал 5 — 💥 ПУФ! Пузырь лопается', 'Лопнувший пузырь возвращается только через ✂️ Деление (3 раза за игру) или 💖 зелье оживления', 'Лопни все пузыри соперника и победи!'],
+  feats: [['Дуэли 1 на 1 онлайн', 'Случайные матчи с игроками со всего мира. Нет соперника? Играй с ИИ, пока мы ищем дальше.'], ['С друзьями', 'Отправь ссылку и играй сразу. До 30 друзей, за приглашение оба получают +30 очков.'], ['Ранги и рейтинг', '8 рангов: от Земли до Розового алмаза. Каждый понедельник награды топ-100 недели.'], ['Милые хомяки', 'У каждого персонажа свои эффекты. Копи очки, купи 🌈 Землю и открой концовку!']],
+  faqs: [['Не могу войти', 'Проверьте подключение к интернету, обновите приложение до последней версии и попробуйте снова. Входите через тот же аккаунт Google или Apple, чтобы сохранить прогресс.'],
+         ['Я заплатил, но не получил предмет', 'На iPhone нажмите «Восстановить покупки» внизу Магазина. Если предмета всё нет, пришлите нам на почту ник, дату покупки и чек.'],
+         ['Как сменить язык?', 'Нажмите кнопку языка в левом верхнем углу лобби и выберите один из 15 языков.'],
+         ['Как пожаловаться на грубого игрока?', 'Нажмите его карточку в рейтинге или недавних матчах и выберите «🚩 Жалоба · 🚫 Блок». Жалобы проверяются в течение 24 часов.'],
+         ['Я проиграл ИИ, пока ждал соперника', 'Матчи с ИИ, начатые во время поиска случайного матча (и «Ещё раз» оттуда), никогда не отнимают очки.'],
+         ['Как удалить аккаунт?', 'Нажмите «Удалить аккаунт» в карточке профиля в лобби. Все очки и данные удалятся без возможности восстановления.']],
+  contact: 'Вопросы или ошибки? Напишите нам на почту ниже. Укажите ник и модель устройства — так мы поможем быстрее.', privacy: 'Политика конфиденциальности', terms: 'Условия использования' },
+th: { label: 'ไทย', name: 'Bubble', sub: 'แมว ปะทะ แฮมสเตอร์ ศึกฟองสบู่ 1 ต่อ 1',
+  lead: 'เกมนิ้วมือสมัยเด็กกลายเป็นการดวลออนไลน์ 1 ต่อ 1 สุดน่ารักระหว่างแมวกับแฮมสเตอร์ เรียนรู้ง่าย แต่ทุกตาสำคัญ',
+  free: 'ฟรี · มีการซื้อในแอป', hVideo: '🎬 ดูวิดีโอ', hShots: '📱 ภาพหน้าจอ', hPlay: '🎮 วิธีเล่น', hFeat: '✨ จุดเด่น', hFaq: '❓ คำถามที่พบบ่อย', hContact: '💌 ติดต่อเรา',
+  rules: ['แต่ละฝ่ายเริ่มด้วยฟอง 2 ลูก ลูกละ 1 ตัว', 'โจมตีฟองของคู่แข่งหรือเพิ่มพลังฟองตัวเองตามจำนวนในฟองของเรา', 'ครบ 5 ตัว 💥 ป๊อป! ฟองแตก', 'ฟองที่แตกจะกลับมาได้ด้วย ✂️ แยก (3 ครั้งต่อเกม) หรือ 💖 ยาชุบชีวิตเท่านั้น', 'ทำให้ฟองของคู่แข่งแตกหมดเพื่อชนะ!'],
+  feats: [['ดวล 1 ต่อ 1 แบบเรียลไทม์', 'จับคู่แบบสุ่มกับผู้เล่นทั่วโลก ไม่มีคู่แข่ง? เล่นกับ AI ไปก่อนระหว่างที่เราหาต่อ'], ['เล่นกับเพื่อน', 'ส่งลิงก์แล้วเล่นได้ทันที เพื่อนได้สูงสุด 30 คน ชวนเพื่อนได้ +30 แต้มทั้งคู่'], ['แรงก์และอันดับ', '8 แรงก์ ตั้งแต่ดินจนถึงเพชรชมพู รางวัลท็อป 100 ประจำสัปดาห์ทุกวันจันทร์'], ['แฮมสเตอร์น่ารัก', 'แต่ละตัวมีเอฟเฟกต์ของตัวเอง สะสมแต้มซื้อ 🌈 ที่ดินแล้วปลดล็อกตอนจบ!']],
+  faqs: [['เข้าสู่ระบบไม่ได้', 'ตรวจสอบอินเทอร์เน็ต อัปเดตแอปเป็นเวอร์ชันล่าสุดแล้วลองใหม่ เข้าสู่ระบบด้วยบัญชี Google หรือ Apple เดิมเพื่อเก็บความคืบหน้าไว้'],
+         ['จ่ายเงินแล้วแต่ไม่ได้ไอเทม', 'บน iPhone ให้แตะ "กู้คืนการซื้อ" ด้านล่างของร้านค้า ถ้ายังไม่ได้ ส่งชื่อเล่น วันที่ซื้อ และใบเสร็จมาทางอีเมล'],
+         ['เปลี่ยนภาษาอย่างไร?', 'แตะปุ่มภาษาที่มุมซ้ายบนของล็อบบี้ แล้วเลือกจาก 15 ภาษา'],
+         ['รายงานผู้เล่นที่ไม่สุภาพอย่างไร?', 'แตะการ์ดของผู้เล่นในอันดับหรือการแข่งล่าสุด แล้วเลือก "🚩 รายงาน · 🚫 บล็อก" เราจะตรวจสอบภายใน 24 ชั่วโมง'],
+         ['แพ้ AI ระหว่างรอจับคู่', 'เกม AI ที่เริ่มระหว่างค้นหาการจับคู่แบบสุ่ม (และ "เล่นอีกครั้ง" จากตรงนั้น) แพ้ก็ไม่เสียแต้ม'],
+         ['ลบบัญชีอย่างไร?', 'แตะ "ลบบัญชี" ในการ์ดโปรไฟล์ที่ล็อบบี้ แต้มและบันทึกทั้งหมดจะถูกลบและกู้คืนไม่ได้']],
+  contact: 'มีคำถามหรือเจอบั๊ก? ส่งอีเมลมาที่อยู่ด้านล่าง แจ้งชื่อเล่นและรุ่นอุปกรณ์ด้วยจะช่วยให้เราช่วยได้เร็วขึ้น', privacy: 'นโยบายความเป็นส่วนตัว', terms: 'ข้อกำหนดการใช้งาน' },
+vi: { label: 'Tiếng Việt', name: 'Bubble', sub: 'Mèo đấu hamster, đại chiến bong bóng 1 vs 1',
+  lead: 'Trò chơi ngón tay tuổi thơ nay thành trận đấu online 1 vs 1 dễ thương giữa mèo và hamster. Dễ học, nhưng nước nào cũng quan trọng.',
+  free: 'Miễn phí · Có mua trong ứng dụng', hVideo: '🎬 Xem video', hShots: '📱 Ảnh màn hình', hPlay: '🎮 Cách chơi', hFeat: '✨ Điểm nổi bật', hFaq: '❓ Câu hỏi thường gặp', hContact: '💌 Liên hệ',
+  rules: ['Mỗi bên bắt đầu với 2 bong bóng, mỗi quả 1 con', 'Tấn công bong bóng đối thủ hoặc tăng sức cho bong bóng mình bằng số con trong bong bóng của bạn', 'Đủ 5 là 💥 BỤP! Bong bóng vỡ', 'Bong bóng vỡ chỉ hồi lại bằng ✂️ Tách (3 lần mỗi trận) hoặc 💖 thuốc hồi sinh', 'Làm vỡ hết bong bóng của đối thủ để thắng!'],
+  feats: [['Đấu 1 vs 1 thời gian thực', 'Ghép trận ngẫu nhiên với người chơi khắp thế giới. Chưa có đối thủ? Đấu với AI trong lúc tiếp tục tìm.'], ['Chơi cùng bạn bè', 'Gửi link là chơi ngay. Tối đa 30 bạn, mời bạn thì cả hai được +30 điểm.'], ['Hạng và bảng xếp hạng', '8 hạng từ Đất đến Kim cương hồng. Thưởng top 100 hằng tuần vào thứ Hai.'], ['Hamster đáng yêu', 'Mỗi nhân vật có hiệu ứng riêng. Tích điểm mua 🌈 Đất và mở khóa cái kết!']],
+  faqs: [['Tôi không đăng nhập được', 'Kiểm tra kết nối mạng, cập nhật ứng dụng lên bản mới nhất rồi thử lại. Đăng nhập bằng cùng tài khoản Google hoặc Apple để giữ tiến trình.'],
+         ['Đã thanh toán nhưng chưa nhận vật phẩm', 'Trên iPhone, chạm "Khôi phục giao dịch" ở cuối Cửa hàng. Nếu vẫn chưa có, hãy gửi email cho chúng tôi kèm biệt danh, ngày mua và hóa đơn.'],
+         ['Đổi ngôn ngữ thế nào?', 'Chạm nút ngôn ngữ ở góc trên bên trái sảnh và chọn trong 15 ngôn ngữ.'],
+         ['Báo cáo người chơi thiếu lịch sự thế nào?', 'Chạm thẻ của họ trong bảng xếp hạng hoặc trận gần đây và chọn "🚩 Báo cáo · 🚫 Chặn". Báo cáo được xem xét trong 24 giờ.'],
+         ['Tôi thua AI trong lúc chờ ghép trận', 'Trận AI bắt đầu khi bạn đang tìm trận ngẫu nhiên (và "Chơi lại" từ đó) thua cũng không bị trừ điểm.'],
+         ['Xóa tài khoản thế nào?', 'Chạm "Xóa tài khoản" trên thẻ hồ sơ ở sảnh. Toàn bộ điểm và dữ liệu sẽ bị xóa vĩnh viễn.']],
+  contact: 'Có câu hỏi hoặc lỗi? Hãy gửi email đến địa chỉ bên dưới. Kèm biệt danh và tên thiết bị để chúng tôi hỗ trợ nhanh hơn.', privacy: 'Chính sách quyền riêng tư', terms: 'Điều khoản sử dụng' },
+id: { label: 'Bahasa Indonesia', name: 'Bubble', sub: 'Kucing vs hamster, duel gelembung 1 lawan 1',
+  lead: 'Permainan jari masa kecil kini jadi duel online 1 lawan 1 yang lucu antara kucing dan hamster. Mudah dipelajari, dan setiap langkah berarti.',
+  free: 'Gratis · Ada pembelian dalam aplikasi', hVideo: '🎬 Tonton video', hShots: '📱 Tangkapan layar', hPlay: '🎮 Cara bermain', hFeat: '✨ Keunggulan', hFaq: '❓ Pertanyaan umum', hContact: '💌 Hubungi kami',
+  rules: ['Setiap pihak mulai dengan 2 gelembung, masing-masing berisi 1', 'Serang gelembung lawan atau perkuat gelembungmu sebanyak isi gelembungmu', 'Sampai 5, 💥 POP! Gelembung pecah', 'Gelembung pecah hanya bisa kembali dengan ✂️ Belah (3 kali per laga) atau 💖 ramuan hidup', 'Pecahkan semua gelembung lawan untuk menang!'],
+  feats: [['Duel 1 lawan 1 real-time', 'Laga acak dengan pemain di seluruh dunia. Belum ada lawan? Main lawan AI sambil kami terus mencari.'], ['Main bareng teman', 'Kirim tautan dan langsung main. Hingga 30 teman, dan kalian berdua dapat +30 poin untuk undangan.'], ['Peringkat & papan skor', '8 peringkat dari Tanah sampai Berlian Merah Muda. Hadiah mingguan untuk 100 teratas setiap Senin.'], ['Hamster lucu', 'Setiap karakter punya efek sendiri. Kumpulkan poin, beli 🌈 Tanah, dan buka endingnya!']],
+  faqs: [['Saya tidak bisa masuk', 'Periksa koneksi internet, perbarui aplikasi ke versi terbaru, lalu coba lagi. Masuk dengan akun Google atau Apple yang sama agar progresmu tetap ada.'],
+         ['Sudah bayar tapi item belum masuk', 'Di iPhone, ketuk "Pulihkan pembelian" di bagian bawah Toko. Jika masih belum ada, kirim email berisi nama panggilan, tanggal pembelian, dan struk.'],
+         ['Bagaimana mengganti bahasa?', 'Ketuk tombol bahasa di kiri atas lobi dan pilih dari 15 bahasa.'],
+         ['Bagaimana melaporkan pemain yang tidak sopan?', 'Ketuk kartunya di papan peringkat atau laga terakhir, lalu pilih "🚩 Laporkan · 🚫 Blokir". Laporan ditinjau dalam 24 jam.'],
+         ['Saya kalah lawan AI saat menunggu lawan', 'Laga AI yang dimulai saat kamu mencari laga acak (dan "Main lagi" dari situ) tidak pernah mengurangi poin.'],
+         ['Bagaimana menghapus akun?', 'Ketuk "Hapus akun" di kartu profil pada lobi. Semua poin dan catatan akan terhapus permanen.']],
+  contact: 'Ada pertanyaan atau bug? Kirim email ke alamat di bawah. Sertakan nama panggilan dan nama perangkat agar kami bisa membantu lebih cepat.', privacy: 'Kebijakan Privasi', terms: 'Ketentuan Penggunaan' },
+};
+const ORDER = ['ko', 'en', 'ja', 'zh', 'tw', 'hi', 'es', 'fr', 'ar', 'de', 'pt', 'ru', 'th', 'vi', 'id'];
+
+function pickLang() {
+  const q = new URLSearchParams(location.search).get('lang');
+  if (q && T[q]) return q;
+  try { const s = localStorage.getItem('bubbleSupportLang'); if (s && T[s]) return s; } catch (e) {}
+  for (const l of navigator.languages || [navigator.language || 'en']) {
+    const low = l.toLowerCase();
+    if (/^zh-(hant|tw|hk|mo)/.test(low)) return 'tw';
+    const c = low.split('-')[0];
+    if (T[c]) return c;
+  }
+  return 'en';
+}
+
+const el = (tag, props = {}, text) => { const e = document.createElement(tag); Object.assign(e, props); if (text != null) e.textContent = text; return e; };
+
+function render(l) {
+  const t = T[l];
+  document.documentElement.lang = l;
+  document.documentElement.dir = t.dir || 'ltr';
+  document.title = `${t.name} · ${t.hFaq.replace(/^\S+\s/, '')}`;
+  document.querySelectorAll('[data-t]').forEach(n => { n.textContent = t[n.dataset.t]; });
+  // 영상
+  const [mp4, poster] = video(l);
+  const v = document.getElementById('video');
+  v.poster = '../promo/' + poster; v.src = '../promo/' + mp4;
+  // 스크린샷
+  const box = document.getElementById('shots'); box.replaceChildren();
+  (l === 'ko' ? SHOTS.ko : SHOTS.other).forEach((n, i) =>
+    box.append(el('img', { src: `../store/phone_${l}/${n}.jpg`, alt: `${t.hShots.replace(/^\S+\s/, '')} ${i + 1}`, loading: 'lazy', width: 1080, height: 1920 })));
+  // 놀이 방법 · 특징 · 질문
+  const rules = document.getElementById('rules'); rules.replaceChildren(...t.rules.map(r => el('li', {}, r)));
+  const feats = document.getElementById('feats');
+  feats.replaceChildren(...t.feats.map(([h, p], i) => { const d = el('div', { className: 'card' }); d.append(el('div', { className: 'e' }, FEAT_EMOJI[i]), el('b', {}, h), el('p', {}, p)); return d; }));
+  const faqs = document.getElementById('faqs');
+  faqs.replaceChildren(...t.faqs.map(([q, a]) => { const d = el('details'); d.append(el('summary', {}, q), el('p', {}, a)); return d; }));
+  document.getElementById('lang').value = l;
+}
+
+const sel = document.getElementById('lang');
+ORDER.forEach(l => sel.append(el('option', { value: l }, T[l].label)));
+sel.addEventListener('change', () => {
+  const l = sel.value;
+  try { localStorage.setItem('bubbleSupportLang', l); } catch (e) {}
+  history.replaceState(null, '', '?lang=' + l + location.hash);
+  render(l);
+});
+render(pickLang());
+
+// 비눗방울
+const bb = document.querySelector('.bubbles');
+for (let i = 0; i < 12; i++) {
+  const b = document.createElement('i');
+  const s = 14 + Math.random() * 46;
+  b.style.cssText = `width:${s}px;height:${s}px;left:${Math.random() * 100}%;animation-duration:${10 + Math.random() * 14}s;animation-delay:${-Math.random() * 20}s`;
+  bb.appendChild(b);
+}
+</script>
+</body>
+</html>

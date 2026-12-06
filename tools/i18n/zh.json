@@ -1,0 +1,62 @@
+{
+ "Could not get your Google account": {
+  "zh": "无法获取你的 Google 账号"
+ },
+ "Admin account: you got {0} pts. The online player count shows at the top of the lobby.": {
+  "zh": "管理员账号：已获得 {0} 分。大厅顶部会显示在线人数。"
+ },
+ "{0}W {1}L · 💖 {2} · 💰 {3}": {
+  "zh": "{0}胜 {1}负 · 💖 {2} · 💰 {3}"
+ },
+ "Could not connect to the server: {0}": {
+  "zh": "无法连接服务器：{0}"
+ },
+ "🤖 AI": {
+  "zh": "🤖 AI"
+ },
+ "✨ Permanent skin · no effect": {
+  "zh": "✨ 永久皮肤 · 无效果"
+ },
+ "🛠 Updated {0} (score {1} · 💰 {2} · 💖 {3})": {
+  "zh": "🛠 已更新 {0}（分数 {1} · 💰 {2} · 💖 {3}）"
+ },
+ "🔔 Test notification sent": {
+  "zh": "🔔 已发送测试通知"
+ },
+ "Google sign-in failed (code {0}{1})": {
+  "zh": "Google 登录失败（代码 {0}{1}）"
+ },
+ "Google sign-in failed: {0}: {1}": {
+  "zh": "Google 登录失败：{0}: {1}"
+ },
+ "Enable Google sign-in in the Firebase console and add a fresh google-services.json.": {
+  "zh": "请在 Firebase 控制台启用 Google 登录，并重新放入 google-services.json。"
+ },
+ "The server is not responding. Check your connection and try again.": {
+  "zh": "服务器没有响应。请检查网络后重试。"
+ },
+ "Online play opens once Firebase (google-services.json) is added and the app is rebuilt.\nEnjoy AI practice for now!": {
+  "zh": "添加 Firebase（google-services.json）并重新构建应用后即可在线对战。\n现在先享受 AI 练习吧！"
+ },
+ "Win +{0} · Lose -{1}": {
+  "zh": "胜 +{0} · 负 -{1}"
+ },
+ "🐾 Hit bubbles get a cat paw print! (look only)": {
+  "zh": "🐾 被攻击的泡泡会留下猫爪印！（仅外观）"
+ },
+ "Online play opens in builds with the server config (GoogleService-Info.plist). Enjoy AI practice for now!": {
+  "zh": "带服务器配置（GoogleService-Info.plist）的版本才能在线对战。现在先享受 AI 练习吧！"
+ },
+ "Google sign-in failed: {0}": {
+  "zh": "Google 登录失败：{0}"
+ },
+ " · win: floating clouds": {
+  "zh": " · 获胜：云朵飘飘"
+ },
+ " · win: paw prints": {
+  "zh": " · 获胜：小脚印"
+ },
+ " · win: leaf whirl": {
+  "zh": " · 获胜：树叶旋风"
+ }
+}

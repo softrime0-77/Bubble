@@ -376,6 +376,17 @@ THEMES = {
     "morph": dict(bpm=120, key=0, scale=DORIAN, prog=[0, 3, 1, 4], seed=151, lead="pluck", lead2="bell", lead_gain=0.15,
                   rhythm=R_BOUNCY, bass=BASS_WALK, bass_wave="sine", stabs=[(1.5, 0.25), (3.5, 0.25)], swing=0.25, wood=1000,
                   echo=0.3, arp=True, arp_wave="bell", arp_gain=0.05, shaker=0.05, kicks=(0, 2)),
+    # 📦 보물 햄스터: 반짝반짝 보물찾기 (오음계 종소리 + 동전)
+    "treasure": dict(bpm=130, key=7, scale=PENTA, prog=[0, 3, 4, 3], seed=161, lead="bell", lead2="square", lead_gain=0.14,
+                     rhythm=R_BOUNCY, bass=BASS_BOUNCE, stabs=OFF_STABS, arp=True, arp_wave="bell", arp_gain=0.05,
+                     coin=0.16, shaker=0.05),
+    # 🔮 예언 햄스터: 신비로운 수정구슬 (리디안 + 메아리 + 느린 반짝임)
+    "oracle": dict(bpm=108, key=2, scale=LYDIAN, prog=LYDIAN_PROG, seed=171, lead="sine", lead2="bell", lead_gain=0.15, vib=0.008,
+                   rhythm=R_CALM, bass=BASS_4, bass_wave="sine", arp=True, arp_wave="bell", arp_gain=0.07, stabs=[], pad=0.06,
+                   echo=0.4, hats=False, kicks=(0, 2)),
+    # 👯 쌍둥이 햄스터: 둘이 손잡고 깡충 (주고받는 두 멜로디)
+    "twin": dict(bpm=136, key=5, scale=MAJOR, prog=POP2, seed=181, lead="tri", lead2="square", duty=0.25, lead_gain=0.14,
+                 rhythm=R_BOUNCY, bass=BASS_8, stabs=OFF_STABS, arp=True, arp_wave="pluck", arp_gain=0.06, shaker=0.06, wood=1100),
     # 🌈 독립 엔딩: 느리고 따뜻한 승리의 노래 (종소리 + 넓은 화음)
     "ending": dict(bpm=92, key=7, scale=MAJOR, prog=[0, 4, 5, 3], seed=131, lead="bell", lead2="sine", lead_gain=0.14,
                    rhythm=R_CALM, bass=BASS_4, bass_wave="sine", arp=True, arp_wave="bell", arp_gain=0.06, stabs=[], pad=0.06,

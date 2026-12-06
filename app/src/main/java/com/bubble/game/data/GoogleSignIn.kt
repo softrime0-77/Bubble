@@ -66,7 +66,7 @@ object GoogleSignIn {
         } catch (e: ApiException) {
             throw LegacySignInException(e.statusCode)
         }
-        return account?.idToken ?: error(tr("구글 계정 정보를 받지 못했어요", "Could not get your Google account", th = "ไม่สามารถรับบัญชี Google ได้", vi = "Không lấy được tài khoản Google", id = "Tidak bisa mengambil akun Google", zh = "无法获取你的 Google 账号", hi = "आपका Google खाता नहीं मिल सका", es = "No se pudo obtener tu cuenta de Google", fr = "Impossible de récupérer ton compte Google", ar = "تعذّر الحصول على حساب Google الخاص بك", de = "Dein Google-Konto konnte nicht abgerufen werden", pt = "Não foi possível obter sua conta Google", ru = "Не удалось получить аккаунт Google", ja = "Googleアカウントを取得できませんでした", tw = "無法取得你的 Google 帳號"))
+        return account?.idToken ?: error(tr("구글 계정 정보를 받지 못했어요", "Could not get your Google account", th = "ไม่สามารถรับบัญชี Google ได้", vi = "Không lấy được tài khoản Google", id = "Tidak bisa mengambil akun Google", hi = "आपका Google खाता नहीं मिल सका", ar = "تعذّر الحصول على حسابك في Google", zh = "无法获取你的 Google 账号", es = "No se pudo obtener tu cuenta de Google", fr = "Impossible de récupérer ton compte Google", de = "Dein Google-Konto konnte nicht abgerufen werden", pt = "Não foi possível obter sua conta Google", ru = "Не удалось получить аккаунт Google", ja = "Googleアカウントを取得できませんでした", tw = "無法取得你的 Google 帳號"))
     }
 
     /** 예전 로그인 창 실패: 12501 = 사용자가 닫음 */

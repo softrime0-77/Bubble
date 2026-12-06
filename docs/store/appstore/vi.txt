@@ -14,6 +14,7 @@ Trò chơi ngón tay tuổi thơ giờ là trận đấu 1:1 online siêu dễ t
 đũa,chopsticks,bạn bè,nhiều người,online,chiến thuật,trí tuệ,bong bóng,dễ thương,pvp,đối kháng
 
 ==== 이 버전의 새로운 기능 What's New in This Version (최대 4000자) ====
+• 3 hamster mới: 📦 Hamster kho báu, 🔮 Hamster tiên tri và 👯 Hamster sinh đôi
 • Hỗ trợ 15 ngôn ngữ, thêm tiếng Trung phồn thể (Đài Loan, Hồng Kông)
 • Dịch đầy đủ mọi ngôn ngữ: menu, hướng dẫn và cửa hàng từ đầu đến cuối
 • Sửa một số màn hình hiện chữ ngôn ngữ khác

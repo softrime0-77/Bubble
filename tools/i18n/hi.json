@@ -1,0 +1,1250 @@
+{
+ "Could not get your Google account": {
+  "hi": "आपका Google खाता नहीं मिल सका"
+ },
+ "Me": {
+  "hi": "मैं"
+ },
+ " (me)": {
+  "hi": " (मैं)"
+ },
+ "{0} pts": {
+  "hi": "{0} अंक"
+ },
+ "Close": {
+  "hi": "बंद करें"
+ },
+ "Cancel": {
+  "hi": "रद्द करें"
+ },
+ "✅ Equipped": {
+  "hi": "✅ लगाया हुआ"
+ },
+ "Owned: {0}": {
+  "hi": "पास में: {0}"
+ },
+ "Buy for {0} pts": {
+  "hi": "{0} अंक में खरीदें"
+ },
+ "Unequip": {
+  "hi": "हटाएँ"
+ },
+ "Equip": {
+  "hi": "लगाएँ"
+ },
+ "Claim": {
+  "hi": "लें"
+ },
+ "Got it!": {
+  "hi": "मिल गया!"
+ },
+ "🎉 Found a real opponent! The AI game ended with no score change": {
+  "hi": "🎉 असली विरोधी मिल गया! AI गेम बिना अंकों के खत्म हुआ"
+ },
+ "Victory!": {
+  "hi": "जीत!"
+ },
+ "Leaving counts as a loss, but you won't lose points in this game. We'll keep looking for a real opponent.": {
+  "hi": "छोड़ने पर हार मानी जाएगी, पर इस गेम में अंक नहीं कटेंगे। असली विरोधी की खोज जारी रहेगी।"
+ },
+ "Leaving now counts as a forfeit (-{0} pts).": {
+  "hi": "अभी छोड़ने पर हार मानी जाएगी (-{0} अंक)।"
+ },
+ "✂️ Split ({0} + {1}) · {2} left": {
+  "hi": "✂️ स्प्लिट ({0} + {1}) · {2} बाकी"
+ },
+ "✨ Includes rank bonus +{0}": {
+  "hi": "✨ रैंक बोनस +{0} शामिल"
+ },
+ "Play 3 battles": {
+  "hi": "3 मुकाबले खेलें"
+ },
+ "Win 2 battles": {
+  "hi": "2 मुकाबले जीतें"
+ },
+ "Play 1 random match": {
+  "hi": "1 रैंडम मैच खेलें"
+ },
+ "🎯 Today's missions": {
+  "hi": "🎯 आज के मिशन"
+ },
+ "📅 Daily check-in": {
+  "hi": "📅 रोज़ की हाज़िरी"
+ },
+ "🟢 {0} online": {
+  "hi": "🟢 {0} ऑनलाइन"
+ },
+ "1:1 vs an anonymous player · Win +{0} · Lose -{1}": {
+  "hi": "गुमनाम खिलाड़ी से 1:1 · जीत +{0} · हार -{1}"
+ },
+ "No opponent in 10s? Face 🤖 AI (Normal) · No points lost if you lose": {
+  "hi": "10 सेकंड में विरोधी नहीं तो 🤖 AI (सामान्य) · हारने पर अंक नहीं कटेंगे"
+ },
+ "👫  Battle a Friend": {
+  "hi": "👫  दोस्त से मुकाबला"
+ },
+ "Send a link, play 1:1 · Win +{0} · Lose -{1}": {
+  "hi": "लिंक भेजें, 1:1 · जीत +{0} · हार -{1}"
+ },
+ "📍 My rank: #{0}": {
+  "hi": "📍 मेरी रैंक: #{0}"
+ },
+ "🏆 Weekly ranking reward!": {
+  "hi": "🏆 साप्ताहिक रैंकिंग इनाम!"
+ },
+ "Thanks for playing in last week's ranking! Here are 💰 {0} shop points 🎉": {
+  "hi": "पिछले हफ़्ते की रैंकिंग में खेलने का इनाम! 💰 {0} शॉप पॉइंट 🎉"
+ },
+ "You were #{0} last week! Here are 💰 {1} shop points 🎉": {
+  "hi": "पिछले हफ़्ते #{0}! 💰 {1} शॉप पॉइंट 🎉"
+ },
+ "Admin account: you got {0} pts. The online player count shows at the top of the lobby.": {
+  "hi": "एडमिन खाता: आपको {0} अंक मिले। ऑनलाइन खिलाड़ियों की संख्या लॉबी में ऊपर दिखेगी।"
+ },
+ "You start with {0} pts. Climb the ranks in random matches and AI battles!": {
+  "hi": "आप {0} अंकों से शुरू करते हैं। रैंडम मैच और AI मुकाबलों से रैंक बढ़ाइए!"
+ },
+ "{0}W {1}L · 💖 {2} · 💰 {3}": {
+  "hi": "{0}जीत {1}हार · 💖 {2} · 💰 {3}"
+ },
+ "AI Buddy ({0})": {
+  "hi": "AI दोस्त ({0})"
+ },
+ "Could not connect to the server: {0}": {
+  "hi": "सर्वर से कनेक्ट नहीं हो सका: {0}"
+ },
+ "No opponent in {0}s? You'll face 🤖 AI (Normal)": {
+  "hi": "{0} सेकंड में विरोधी नहीं मिला तो 🤖 AI (सामान्य) से मुकाबला"
+ },
+ "🔁 We'll keep looking for a real opponent for up to 10 min while you play the AI": {
+  "hi": "🔁 AI से खेलते समय भी 10 मिनट तक असली विरोधी खोजते रहेंगे"
+ },
+ "No opponent found, so you'll face 🤖 AI (Normal)": {
+  "hi": "विरोधी नहीं मिला, इसलिए 🤖 AI (सामान्य) से मुकाबला"
+ },
+ "🔁 Still searching meanwhile. If someone shows up, this game ends with no score change and you jump in": {
+  "hi": "🔁 इस बीच भी खोज जारी है। कोई मिला तो यह गेम बिना अंकों के खत्म होकर सीधे वहाँ चले जाएँगे"
+ },
+ "📣 Share my win": {
+  "hi": "📣 जीत शेयर करें"
+ },
+ "🔍 Finding player": {
+  "hi": "🔍 खिलाड़ी खोज रहे"
+ },
+ "🔍 Still looking for a real opponent": {
+  "hi": "🔍 असली विरोधी अब भी खोज रहे हैं"
+ },
+ "🐹 Hamster": {
+  "hi": "🐹 हैम्स्टर"
+ },
+ "🎁 Free! Turn your character into a hamster.\nNo effect and never used up (look only, in every battle)": {
+  "hi": "🎁 मुफ़्त! अपने किरदार को हैम्स्टर बनाएँ।\nकोई असर नहीं, कभी खत्म नहीं होता (हर मुकाबले में सिर्फ़ रूप)"
+ },
+ "Equip for free": {
+  "hi": "मुफ़्त में लगाएँ"
+ },
+ "✓ Works": {
+  "hi": "✓ असर"
+ },
+ "— None": {
+  "hi": "— नहीं"
+ },
+ "👀 Look only": {
+  "hi": "👀 सिर्फ़ रूप"
+ },
+ "💖 Potion": {
+  "hi": "💖 पोशन"
+ },
+ "🚀 x3 Booster": {
+  "hi": "🚀 ×3 बूस्टर"
+ },
+ "🐾 Animals": {
+  "hi": "🐾 जानवर"
+ },
+ "🎲 Random": {
+  "hi": "🎲 रैंडम"
+ },
+ "👫 Friend": {
+  "hi": "👫 दोस्त"
+ },
+ "✨ Where do items work?": {
+  "hi": "✨ आइटम कहाँ काम करते हैं?"
+ },
+ "🤖 AI and 👫 friend battles don't use boosters or animals, so you won't lose any!": {
+  "hi": "🤖 AI और 👫 दोस्त मुकाबलों में बूस्टर और जानवर इस्तेमाल नहीं होते, इसलिए घटते भी नहीं!"
+ },
+ "🎁 First purchase x2! Your first top-up is doubled": {
+  "hi": "🎁 पहली खरीद ×2! पहली बार के अंक दोगुने"
+ },
+ "✅ Ads removed · no full-screen ads": {
+  "hi": "✅ विज्ञापन हटाए गए"
+ },
+ "🚫 Remove ads": {
+  "hi": "🚫 विज्ञापन हटाएँ"
+ },
+ "✨ Skins (yours forever)": {
+  "hi": "✨ स्किन (हमेशा के लिए)"
+ },
+ "Ads removed! No more full-screen ads 🎉": {
+  "hi": "विज्ञापन हटाए गए! अब फ़ुल-स्क्रीन विज्ञापन नहीं 🎉"
+ },
+ " → {0}": {
+  "hi": " → {0}"
+ },
+ "📅 Weekly ranking": {
+  "hi": "📅 साप्ताहिक रैंकिंग"
+ },
+ "Reminder before the weekly ranking ends (Sunday evening)": {
+  "hi": "साप्ताहिक रैंकिंग खत्म होने से पहले याद दिलाना (रविवार शाम)"
+ },
+ "🛠 Updated {0} (score {1} · 💰 {2} · 💖 {3})": {
+  "hi": "🛠 {0} अपडेट हुआ (स्कोर {1} · 💰 {2} · 💖 {3})"
+ },
+ "🔔 Test notification sent": {
+  "hi": "🔔 टेस्ट सूचना भेजी गई"
+ },
+ "🌈 We have our own land! Hamster independence!": {
+  "hi": "🌈 हमारी अपनी ज़मीन! हैम्स्टर आज़ाद!"
+ },
+ "Google sign-in failed (code {0}{1})": {
+  "hi": "Google साइन इन विफल (कोड {0}{1})"
+ },
+ "Google sign-in failed: {0}: {1}": {
+  "hi": "Google साइन इन विफल: {0}: {1}"
+ },
+ "Enable Google sign-in in the Firebase console and add a fresh google-services.json.": {
+  "hi": "Firebase कंसोल में Google साइन इन चालू करें और नई google-services.json डालें।"
+ },
+ "⛔ This account has been suspended. Contact: softrime0@gmail.com": {
+  "hi": "⛔ यह खाता निलंबित है। संपर्क: softrime0@gmail.com"
+ },
+ "The server is not responding. Check your connection and try again.": {
+  "hi": "सर्वर जवाब नहीं दे रहा। कनेक्शन जाँचकर फिर कोशिश करें।"
+ },
+ "Your sign-in has expired. Please sign in again": {
+  "hi": "आपका साइन इन खत्म हो गया। कृपया फिर से साइन इन करें"
+ },
+ "Your connection is unstable. Check it and try again.": {
+  "hi": "कनेक्शन अस्थिर है। जाँचकर फिर कोशिश करें।"
+ },
+ "{0} declined your battle request": {
+  "hi": "{0} ने आपका मुकाबला अनुरोध ठुकरा दिया"
+ },
+ "{0} didn't answer": {
+  "hi": "{0} ने जवाब नहीं दिया"
+ },
+ "Your friend didn't come, so the room was closed": {
+  "hi": "दोस्त नहीं आया, इसलिए कमरा बंद कर दिया गया"
+ },
+ "Sign in to start the battle with your friend ⚔️": {
+  "hi": "दोस्त से मुकाबला शुरू करने के लिए साइन इन करें ⚔️"
+ },
+ "🎉 You and {0} are now friends!": {
+  "hi": "🎉 आप और {0} अब दोस्त हैं!"
+ },
+ "📨 Friend request sent to {0}": {
+  "hi": "📨 {0} को दोस्ती अनुरोध भेजा"
+ },
+ "🚩 Report received. We'll review it within 24 hours. Tap 🚫 Block to stop seeing this player": {
+  "hi": "🚩 रिपोर्ट मिल गई। हम 24 घंटे में जाँच करेंगे। इस खिलाड़ी को न देखने के लिए 🚫 ब्लॉक दबाएँ"
+ },
+ "🚫 Blocked {0}. You won't be matched or receive requests from them (unblock in Friends)": {
+  "hi": "🚫 {0} को ब्लॉक किया। उनसे मैच या अनुरोध नहीं आएँगे (दोस्त में अनब्लॉक करें)"
+ },
+ "Unblocked": {
+  "hi": "अनब्लॉक किया"
+ },
+ "🎁 Gave {0} {1} pts!": {
+  "hi": "🎁 {0} को {1} अंक दिए!"
+ },
+ "🎁 You got {0} pts from friends!": {
+  "hi": "🎁 दोस्तों से {0} अंक मिले!"
+ },
+ "You already gifted all your friends today": {
+  "hi": "आज आप सभी दोस्तों को तोहफ़ा दे चुके हैं"
+ },
+ "🎁 Gave {0} pts to {1} friends!": {
+  "hi": "🎁 {1} दोस्तों को {0} अंक दिए!"
+ },
+ "✏️ Nickname changed!": {
+  "hi": "✏️ निकनेम बदल गया!"
+ },
+ "🎭 Transform… fail! Staying as is this time": {
+  "hi": "🎭 रूप बदलना… विफल! इस बार वैसे ही रहेंगे"
+ },
+ "🎭 Rival's transform… failed!": {
+  "hi": "🎭 विरोधी का रूप बदलना… विफल!"
+ },
+ "🎭 Poof! You became {0} — its effect is on!": {
+  "hi": "🎭 पूफ़! आप {0} बन गए — उसका असर चालू है!"
+ },
+ "🎭 Poof! Your rival became {0}": {
+  "hi": "🎭 पूफ़! विरोधी {0} बन गया"
+ },
+ "🎁 This account already got its starter pack": {
+  "hi": "🎁 इस खाते को स्टार्टर पैक पहले ही मिल चुका है"
+ },
+ "🎉 All of today's missions done! Bonus +{0} pts": {
+  "hi": "🎉 आज के सारे मिशन पूरे! बोनस +{0} अंक"
+ },
+ "📺 Checking… your 💖 potion arrives soon": {
+  "hi": "📺 जाँच हो रही है… आपका 💖 पोशन जल्द आएगा"
+ },
+ "Practice buddy": {
+  "hi": "अभ्यास साथी"
+ },
+ "👆 Tap where the finger points": {
+  "hi": "👆 जहाँ उंगली दिखा रही है वहाँ दबाएँ"
+ },
+ "🎓 Tutorial done! You also got a 💖 revive potion": {
+  "hi": "🎓 ट्यूटोरियल पूरा! साथ में 💖 रिवाइव पोशन भी मिला"
+ },
+ "DAY {0}": {
+  "hi": "दिन {0}"
+ },
+ "Checked in!": {
+  "hi": "हाज़िरी लग गई!"
+ },
+ "Panda bonus 💰 +{0}": {
+  "hi": "पांडा बोनस 💰 +{0}"
+ },
+ "Land harvest 💰 +{0}": {
+  "hi": "ज़मीन की फ़सल 💰 +{0}"
+ },
+ "🎉 7-day streak! Tomorrow starts again at day 1": {
+  "hi": "🎉 लगातार 7 दिन! कल फिर दिन 1 से शुरू"
+ },
+ "Come back tomorrow for 💰 +{0}": {
+  "hi": "कल आएँ और पाएँ 💰 +{0}"
+ },
+ "Yay! 💕": {
+  "hi": "वाह! 💕"
+ },
+ "Mission complete!": {
+  "hi": "मिशन पूरा!"
+ },
+ "💰 shop points added — spend them in the shop": {
+  "hi": "💰 शॉप पॉइंट जुड़ गए — दुकान में खर्च करें"
+ },
+ "Revived!": {
+  "hi": "फिर से ज़िंदा!"
+ },
+ "Your rank went down": {
+  "hi": "आपकी रैंक घट गई"
+ },
+ "Just {0} more pts to get back to {1}!": {
+  "hi": "{1} पर लौटने के लिए बस {0} अंक और!"
+ },
+ "Now {0} · rank bonus +{1}%": {
+  "hi": "अब {0} · रैंक बोनस +{1}%"
+ },
+ "Let's climb back! 💪": {
+  "hi": "चलो फिर ऊपर चढ़ें! 💪"
+ },
+ "Unknown": {
+  "hi": "अज्ञात"
+ },
+ "Basic Hamster": {
+  "hi": "साधारण हैम्स्टर"
+ },
+ "📅 This week ": {
+  "hi": "📅 इस हफ़्ते "
+ },
+ "This week ": {
+  "hi": "इस हफ़्ते "
+ },
+ "{0}W {1}L": {
+  "hi": "{0} जीत {1} हार"
+ },
+ "#{0}": {
+  "hi": "#{0}"
+ },
+ "Inappropriate nickname": {
+  "hi": "अनुचित निकनेम"
+ },
+ "Cheating or stalling": {
+  "hi": "धोखा या जानबूझकर देर"
+ },
+ "Harassment or spam": {
+  "hi": "परेशान करना या स्पैम"
+ },
+ "Other": {
+  "hi": "अन्य"
+ },
+ "🚫 Blocked player": {
+  "hi": "🚫 ब्लॉक किया खिलाड़ी"
+ },
+ "🚩 Report": {
+  "hi": "🚩 रिपोर्ट"
+ },
+ "🚫 Block": {
+  "hi": "🚫 ब्लॉक"
+ },
+ "Unblock": {
+  "hi": "अनब्लॉक"
+ },
+ "🚩 Report {0}": {
+  "hi": "🚩 {0} की रिपोर्ट करें"
+ },
+ "Choose a reason": {
+  "hi": "कारण चुनें"
+ },
+ "Block {0}?": {
+  "hi": "{0} को ब्लॉक करें?"
+ },
+ "They'll be removed from friends, neither of you can send friend or battle requests, and you won't be matched. Their nickname is hidden in rankings.": {
+  "hi": "वे दोस्तों से हट जाएँगे, आप दोनों दोस्ती या मुकाबला अनुरोध नहीं भेज पाएँगे और मैच नहीं होगा। रैंकिंग में उनका निकनेम छिपा रहेगा।"
+ },
+ "Block": {
+  "hi": "ब्लॉक करें"
+ },
+ "🏠 Default lobby song": {
+  "hi": "🏠 लॉबी का डिफ़ॉल्ट गाना"
+ },
+ "🐱 Basic cat": {
+  "hi": "🐱 साधारण बिल्ली"
+ },
+ "🎵 Lobby music": {
+  "hi": "🎵 लॉबी संगीत"
+ },
+ "Play any character's song you own in the lobby. Tap to listen!": {
+  "hi": "अपने किसी भी किरदार का गाना लॉबी में बजाएँ। सुनने के लिए दबाएँ!"
+ },
+ "🔒 Shop": {
+  "hi": "🔒 दुकान"
+ },
+ "🛒 Go to shop": {
+  "hi": "🛒 दुकान पर जाएँ"
+ },
+ "🐾 Change character": {
+  "hi": "🐾 किरदार बदलें"
+ },
+ "Tap one to switch": {
+  "hi": "बदलने के लिए किसी एक को दबाएँ"
+ },
+ "Basic hamster": {
+  "hi": "साधारण हैम्स्टर"
+ },
+ "×{0}": {
+  "hi": "×{0}"
+ },
+ "📖 See each character's details in the shop": {
+  "hi": "📖 हर किरदार की जानकारी दुकान में देखें"
+ },
+ "🎵 Playing in lobby · back to default": {
+  "hi": "🎵 लॉबी में बज रहा है · डिफ़ॉल्ट पर लौटें"
+ },
+ "🎵 Use this song in the lobby": {
+  "hi": "🎵 यह गाना लॉबी में लगाएँ"
+ },
+ "📜 Story": {
+  "hi": "📜 कहानी"
+ },
+ "🎮 Tutorial": {
+  "hi": "🎮 ट्यूटोरियल"
+ },
+ "Online play opens once Firebase (google-services.json) is added and the app is rebuilt.\nEnjoy AI practice for now!": {
+  "hi": "Firebase (google-services.json) जोड़कर ऐप दोबारा बनाने पर ऑनलाइन खेल खुलेगा।\nतब तक AI के साथ अभ्यास का मज़ा लें!"
+ },
+ "🏆 Ranked by total score (your rank points)": {
+  "hi": "🏆 कुल स्कोर के हिसाब से रैंकिंग (आपके रैंक अंक)"
+ },
+ "🔄 Updates every minute · tap a name for their card": {
+  "hi": "🔄 हर मिनट अपडेट · कार्ड देखने के लिए नाम दबाएँ"
+ },
+ "🎁 Your first change is free!": {
+  "hi": "🎁 पहली बार बदलना मुफ़्त है!"
+ },
+ "✏️ Uses 1 rename ticket (you have {0})": {
+  "hi": "✏️ 1 निकनेम टिकट लगेगा (आपके पास {0})"
+ },
+ "✏️ You need a rename ticket · {0} pts in the shop": {
+  "hi": "✏️ निकनेम टिकट चाहिए · दुकान में {0} अंक"
+ },
+ "{0}d {1}h": {
+  "hi": "{0} दिन {1} घंटे"
+ },
+ "{0}h {1}m": {
+  "hi": "{0} घंटे {1} मिनट"
+ },
+ "{0}m": {
+  "hi": "{0} मिनट"
+ },
+ "Ranked by points won in battles this week (from Monday 00:00 KST). Everyone restarts at 0 each week!": {
+  "hi": "इस हफ़्ते मुकाबलों में जीते अंकों से रैंकिंग (सोमवार 00:00 KST से)। हर हफ़्ते सब 0 से शुरू!"
+ },
+ "🎁 Rewards arrive Monday 00:05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · Everyone else with 1+ battle 50": {
+  "hi": "🎁 इनाम सोमवार 00:05 (KST) को · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · 1+ मुकाबला खेलने वाले बाकी सभी 50"
+ },
+ "Loading…": {
+  "hi": "लोड हो रहा है…"
+ },
+ "⏳ Ends in {0}": {
+  "hi": "⏳ {0} में खत्म"
+ },
+ "📍 No battles yet this week. Play one to get on the board!": {
+  "hi": "📍 इस हफ़्ते अभी कोई मुकाबला नहीं। बोर्ड पर आने के लिए एक खेलें!"
+ },
+ "📍 My rank: #{0} · {1}": {
+  "hi": "📍 मेरी रैंक: #{0} · {1}"
+ },
+ "Finish like this and get 💰 {0}!": {
+  "hi": "ऐसे ही खत्म करें और पाएँ 💰 {0}!"
+ },
+ "Play 1 random or ranked friend battle for 💰50! Reach the TOP 100 (over 0 pts) for more": {
+  "hi": "💰50 के लिए 1 रैंडम या अंकों वाला दोस्त मुकाबला खेलें! और ज़्यादा के लिए TOP 100 (0 अंक से ऊपर) में आएँ"
+ },
+ "Be this week's first #1! 🏆": {
+  "hi": "इस हफ़्ते के पहले #1 बनें! 🏆"
+ },
+ "🎮 Play the tutorial": {
+  "hi": "🎮 ट्यूटोरियल खेलें"
+ },
+ "Battle me in Bubble: Cats vs Hamsters! ⚔️🐱🐹\nBattle code: {0}\n{1}": {
+  "hi": "Bubble: बिल्ली बनाम हैम्स्टर में मुझसे मुकाबला करो! ⚔️🐱🐹\nमुकाबला कोड: {0}\n{1}"
+ },
+ "Creating a room…": {
+  "hi": "कमरा बन रहा है…"
+ },
+ "Battle request sent to {0}": {
+  "hi": "{0} को मुकाबला अनुरोध भेजा"
+ },
+ "Waiting for them to accept": {
+  "hi": "उनके स्वीकार करने का इंतज़ार"
+ },
+ "s": {
+  "hi": "से"
+ },
+ "Win +{0} · Lose -{1}": {
+  "hi": "जीत +{0} · हार -{1}"
+ },
+ "Send this link to a friend": {
+  "hi": "यह लिंक दोस्त को भेजें"
+ },
+ "💬 Send link": {
+  "hi": "💬 लिंक भेजें"
+ },
+ "🔗 Copy link": {
+  "hi": "🔗 लिंक कॉपी करें"
+ },
+ "Waiting for your friend": {
+  "hi": "दोस्त का इंतज़ार"
+ },
+ "Win +{0} · Lose -{1}\nOnly {2} scored games per friend per day": {
+  "hi": "जीत +{0} · हार -{1}\nहर दोस्त के साथ दिन में सिर्फ़ {2} अंकों वाले गेम"
+ },
+ "👋 Say hi with 💬 first": {
+  "hi": "👋 पहले 💬 से नमस्ते कहें"
+ },
+ "🤝 Friendly match (you've played today's {0} scored games with this friend)": {
+  "hi": "🤝 दोस्ताना मैच (आज इस दोस्त के साथ {0} अंकों वाले गेम हो चुके)"
+ },
+ "🛡️ Knight's shield! First loss today — no points lost": {
+  "hi": "🛡️ नाइट की ढाल! आज की पहली हार — कोई अंक नहीं कटे"
+ },
+ "Battle cancelled": {
+  "hi": "मुकाबला रद्द"
+ },
+ "Your opponent never joined, so the battle was cancelled. No points changed": {
+  "hi": "विरोधी कभी नहीं आया, इसलिए मुकाबला रद्द हुआ। अंक नहीं बदले"
+ },
+ "+{0} pts · ": {
+  "hi": "+{0} अंक · "
+ },
+ "👫 Friend battle": {
+  "hi": "👫 दोस्त से मुकाबला"
+ },
+ "🤖 AI battle": {
+  "hi": "🤖 AI मुकाबला"
+ },
+ "🎲 Random match": {
+  "hi": "🎲 रैंडम मैच"
+ },
+ "Code {0} · we both get +30 🎁": {
+  "hi": "कोड {0} · हम दोनों को +30 🎁"
+ },
+ "Cats vs Hamsters 1:1 bubble battle": {
+  "hi": "बिल्ली बनाम हैम्स्टर 1:1 बबल बैटल"
+ },
+ "🤖 AI": {
+  "hi": "🤖 AI"
+ },
+ "✏️ Rename Ticket": {
+  "hi": "✏️ निकनेम टिकट"
+ },
+ "Change your nickname once. Your first change is free!": {
+  "hi": "अपना निकनेम एक बार बदलें। पहली बार मुफ़्त!"
+ },
+ "🎁 You still have a free change": {
+  "hi": "🎁 आपके पास अभी एक मुफ़्त बदलाव बाकी है"
+ },
+ "Rename Ticket": {
+  "hi": "निकनेम टिकट"
+ },
+ "No effect on winning. 💰 Lucky, 📜 Check-in and 🔥 Fire Hamsters give shop-point bonuses": {
+  "hi": "जीत पर कोई असर नहीं। 💰 लकी, 📜 हाज़िरी और 🔥 आग हैम्स्टर शॉप पॉइंट बोनस देते हैं"
+ },
+ "💎 Owned": {
+  "hi": "💎 आपके पास है"
+ },
+ "💎 Unlocked": {
+  "hi": "💎 खुल गया"
+ },
+ "🔒 {0} pts to go": {
+  "hi": "🔒 {0} अंक बाकी"
+ },
+ "🐾 Consumable animals": {
+  "hi": "🐾 उपभोग्य जानवर"
+ },
+ "Land": {
+  "hi": "ज़मीन"
+ },
+ "🌈 Land": {
+  "hi": "🌈 ज़मीन"
+ },
+ "A small patch of land in the middle of the Cat Kingdom.\nIf you buy it… independence?!\n🎮 Score earned in games only (💰 shop points can't be used)": {
+  "hi": "बिल्ली राज्य के बीचों-बीच ज़मीन का एक छोटा टुकड़ा।\nअगर इसे खरीद लें… तो आज़ादी?!\n🎮 सिर्फ़ गेम में कमाया स्कोर (💰 शॉप पॉइंट नहीं चलेंगे)"
+ },
+ "🌾 💰 +{0} harvest every check-in · 🚩 rainbow flag on attacks · 🏳️ battle entrance": {
+  "hi": "🌾 हर हाज़िरी पर 💰 +{0} फ़सल · 🚩 हमले पर इंद्रधनुषी झंडा · 🏳️ मुकाबले में खास एंट्री"
+ },
+ "🌈 Ours!": {
+  "hi": "🌈 हमारी है!"
+ },
+ "Watch the ending again": {
+  "hi": "अंत फिर से देखें"
+ },
+ "Buy for {0} score": {
+  "hi": "{0} स्कोर में खरीदें"
+ },
+ "{0} more to go": {
+  "hi": "{0} और चाहिए"
+ },
+ "⏰ {0} used!\nYour rival's turn is {1}s": {
+  "hi": "⏰ {0} इस्तेमाल हुआ!\nविरोधी की बारी {1} सेकंड"
+ },
+ "⏰ Your rival used {0}!\nYour turn is {1}s": {
+  "hi": "⏰ विरोधी ने {0} इस्तेमाल किया!\nआपकी बारी {1} सेकंड"
+ },
+ "✅ See you tomorrow!": {
+  "hi": "✅ कल मिलते हैं!"
+ },
+ "Claim 💰+{0}": {
+  "hi": "💰+{0} लें"
+ },
+ "D{0}": {
+  "hi": "D{0}"
+ },
+ "Miss a day and it restarts at day 1 · Day 7 adds a 💖 potion!": {
+  "hi": "एक दिन छूटा तो दिन 1 से फिर शुरू · दिन 7 पर 💖 पोशन भी!"
+ },
+ "Gift {0} pts to 3 friends": {
+  "hi": "3 दोस्तों को {0} अंक तोहफ़ा दें"
+ },
+ "🎉 All done! You got the +{0} pts bonus": {
+  "hi": "🎉 सब पूरा! आपको +{0} अंक बोनस मिला"
+ },
+ "🎁 Claim all 3 for a +{0} pts bonus": {
+  "hi": "🎁 तीनों लें और पाएँ +{0} अंक बोनस"
+ },
+ "AI and scored friend battles count too · resets daily at 00:00 (KST)": {
+  "hi": "AI और अंकों वाले दोस्त मुकाबले भी गिने जाते हैं · रोज़ 00:00 (KST) पर रीसेट"
+ },
+ "💧 A splash of water when you split · water-drop fireworks when you win · no effect on winning": {
+  "hi": "💧 बाँटने पर पानी की छींटें · जीतने पर पानी की बूँदों की आतिशबाज़ी · जीत पर कोई असर नहीं"
+ },
+ "🐧 Attacks ride a red sled — snow spray, ice shards and an icy crash\nWin: sled parade in a snowstorm · no effect on winning": {
+  "hi": "🐧 हमले लाल स्लेज पर — बर्फ़ की बौछार, बर्फ़ के टुकड़े और बर्फ़ीली टक्कर\nजीत: बर्फ़ीले तूफ़ान में स्लेज परेड · जीत पर कोई असर नहीं"
+ },
+ "📜 Check in while equipped for 💰 +{0} more (once a day) · permanent": {
+  "hi": "📜 लगाए रखकर हाज़िरी लगाएँ और पाएँ 💰 +{0} और (दिन में एक बार) · हमेशा के लिए"
+ },
+ "🔥 💰 +{0} every time you pop a rival bubble\n(max {1} a day · today {2}/{3}) · permanent": {
+  "hi": "🔥 विरोधी का बबल फोड़ने पर हर बार 💰 +{0}\n(दिन में अधिकतम {1} · आज {2}/{3}) · हमेशा के लिए"
+ },
+ "✨ Permanent skin · 💗 Heart timer, heart rain when you win (no effect on winning)": {
+  "hi": "✨ हमेशा की स्किन · 💗 दिल वाला टाइमर, जीतने पर दिलों की बारिश (जीत पर कोई असर नहीं)"
+ },
+ "✨ Permanent skin · 🌙 Night-sky timer, moons and stars rain when you win (no effect on winning)": {
+  "hi": "✨ हमेशा की स्किन · 🌙 रात के आसमान वाला टाइमर, जीतने पर चाँद-तारों की बारिश (जीत पर कोई असर नहीं)"
+ },
+ "✨ Permanent skin · ❄️ Icy timer, snow rain when you win (no effect on winning)": {
+  "hi": "✨ हमेशा की स्किन · ❄️ बर्फ़ीला टाइमर, जीतने पर बर्फ़ की बारिश (जीत पर कोई असर नहीं)"
+ },
+ "✨ Permanent skin · 🏆 Golden timer, gold fireworks when you win (no effect on winning)": {
+  "hi": "✨ हमेशा की स्किन · 🏆 सुनहरा टाइमर, जीतने पर सुनहरी आतिशबाज़ी (जीत पर कोई असर नहीं)"
+ },
+ "✨ Permanent skin · 🐱 A cat who betrayed the Cat Kingdom to help the hamsters win independence! Rainbow scarf and hamster badge (no effect on winning)": {
+  "hi": "✨ हमेशा की स्किन · 🐱 बिल्ली राज्य से बगावत करके हैम्स्टरों की आज़ादी में मदद करने वाली बिल्ली! इंद्रधनुषी दुपट्टा और हैम्स्टर बैज (जीत पर कोई असर नहीं)"
+ },
+ "✨ Permanent skin · no effect": {
+  "hi": "✨ हमेशा की स्किन · कोई असर नहीं"
+ },
+ "❄️ Hit bubbles freeze over, then shatter! (look only)": {
+  "hi": "❄️ चोट खाए बबल जम जाते हैं, फिर चकनाचूर! (सिर्फ़ रूप)"
+ },
+ "✨ Hit bubbles get a shiny gold coat (look only)": {
+  "hi": "✨ चोट खाए बबल पर चमकदार सुनहरी परत (सिर्फ़ रूप)"
+ },
+ "💕 Hit bubbles blush and float hearts (look only)": {
+  "hi": "💕 चोट खाए बबल शरमाते हैं और दिल उड़ते हैं (सिर्फ़ रूप)"
+ },
+ "🐾 Hit bubbles get claw marks (look only)": {
+  "hi": "🐾 चोट खाए बबल पर पंजों के निशान (सिर्फ़ रूप)"
+ },
+ "🧧 Hit bubbles get a red 福 stamp! (look only)": {
+  "hi": "🧧 चोट खाए बबल पर लाल 福 मोहर! (सिर्फ़ रूप)"
+ },
+ "💧 Hit bubbles get a splash of water (look only)": {
+  "hi": "💧 चोट खाए बबल पर पानी की छींटें (सिर्फ़ रूप)"
+ },
+ "☃️ Snow piles up on hit bubbles, then shakes off (look only)": {
+  "hi": "☃️ चोट खाए बबल पर बर्फ़ जमती है, फिर झड़ जाती है (सिर्फ़ रूप)"
+ },
+ "💮 Hit bubbles get a red check-in stamp (look only)": {
+  "hi": "💮 चोट खाए बबल पर लाल हाज़िरी मोहर (सिर्फ़ रूप)"
+ },
+ "🔥 Hit bubbles catch fire and smoke (look only)": {
+  "hi": "🔥 चोट खाए बबल में आग और धुआँ (सिर्फ़ रूप)"
+ },
+ "🚩 A \"Win\" flag gets planted on hit bubbles (look only)": {
+  "hi": "🚩 चोट खाए बबल पर \"जीत\" का झंडा गड़ता है (सिर्फ़ रूप)"
+ },
+ "⚔️ Hit bubbles get a swift sword slash and sparks (look only)": {
+  "hi": "⚔️ चोट खाए बबल पर तलवार का तेज़ वार और चिंगारियाँ (सिर्फ़ रूप)"
+ },
+ "🐾 Hit bubbles get a cat paw print! (look only)": {
+  "hi": "🐾 चोट खाए बबल पर बिल्ली के पंजे की छाप! (सिर्फ़ रूप)"
+ },
+ "🍃 Leaves flutter onto hit bubbles, then poof! (look only)": {
+  "hi": "🍃 चोट खाए बबल पर पत्तियाँ उड़कर गिरती हैं, फिर पूफ़! (सिर्फ़ रूप)"
+ },
+ "🌈 Rainbow rings and stardust swirl on hit bubbles (look only)": {
+  "hi": "🌈 चोट खाए बबल पर इंद्रधनुषी छल्ले और तारों की धूल घूमती है (सिर्फ़ रूप)"
+ },
+ "🌈 Rainbow blessing!\n· 💰 +{0} per win (max {1} a day · today {2}/{3})\n· Rivals see \"A Diamond-only Unicorn appears!\"\n· Rainbow name on the leaderboard · rainbow & star fireworks when you win\n· Not for sale: free from 💎 Diamond ({4} pts)\n· Random & scored friend matches": {
+  "hi": "🌈 इंद्रधनुषी आशीर्वाद!\n· हर जीत पर 💰 +{0} (दिन में अधिकतम {1} · आज {2}/{3})\n· विरोधी को दिखेगा \"सिर्फ़ डायमंड वाला यूनिकॉर्न आया!\"\n· लीडरबोर्ड पर इंद्रधनुषी नाम · जीतने पर इंद्रधनुष और तारों की आतिशबाज़ी\n· बिक्री के लिए नहीं: 💎 डायमंड ({4} अंक) से मुफ़्त\n· रैंडम और अंकों वाले दोस्त मैच"
+ },
+ "🎭 A random transformation every match!\n· At the start, poof! into one of the characters you own (or stays as itself)\n· That character's match effect works too (Lucky 💰 · Fire 💰 · streak ribbons · knight shield · 💎 Unicorn)\n· 📜 The check-in bonus still needs the Check-in Hamster equipped\n· The more characters you own, the more fun · permanent": {
+  "hi": "🎭 हर मैच में अचानक रूप बदलना!\n· शुरुआत में पूफ़! आपके किसी किरदार में बदल जाता है (या वैसा ही रहता है)\n· उस किरदार का मैच असर भी चलता है (लकी 💰 · आग 💰 · जीत के रिबन · नाइट की ढाल · 💎 यूनिकॉर्न)\n· 📜 हाज़िरी बोनस के लिए हाज़िरी हैम्स्टर लगा होना ज़रूरी है\n· जितने ज़्यादा किरदार, उतना ज़्यादा मज़ा · हमेशा के लिए"
+ },
+ "🚩 Win streaks pay 💰!\n· 3 wins +{0} · 5 wins +{1} · from 6, +{2} per win\n· A loss resets the streak (3 again = +{3} again)\n· Max {4} a day (today {5}/{6})\n· A ribbon per win with the Streak Hamster, golden at 5\n· Random, scored friend & AI matches · streak {7}": {
+  "hi": "🚩 लगातार जीत पर 💰!\n· 3 जीत +{0} · 5 जीत +{1} · 6 से हर जीत पर +{2}\n· हारने पर सिलसिला रीसेट (फिर 3 = फिर +{3})\n· दिन में अधिकतम {4} (आज {5}/{6})\n· जीत हैम्स्टर के साथ हर जीत पर एक रिबन, 5 पर सुनहरा\n· रैंडम, अंकों वाले दोस्त और AI मैच · सिलसिला {7}"
+ },
+ "your character": {
+  "hi": "आपका किरदार"
+ },
+ "💰 +{0} this game from {1}": {
+  "hi": "💰 इस गेम में {1} से +{0}"
+ },
+ "💰 Total this game +{0}": {
+  "hi": "💰 इस गेम में कुल +{0}"
+ },
+ "🦄 Rainbow blessing 💰+{0}!": {
+  "hi": "🦄 इंद्रधनुषी आशीर्वाद 💰+{0}!"
+ },
+ "🚩 {0}-win streak reward 💰+{1}!": {
+  "hi": "🚩 लगातार {0} जीत का इनाम 💰+{1}!"
+ },
+ "🚩 {0} in a row! 3 wins = 💰+{1}": {
+  "hi": "🚩 लगातार {0}! 3 जीत = 💰+{1}"
+ },
+ "🚩 4 in a row! One more win = 💰+{0}": {
+  "hi": "🚩 लगातार 4! एक और जीत = 💰+{0}"
+ },
+ "🚩 {0} in a row! Today's streak rewards are maxed (💰{1})": {
+  "hi": "🚩 लगातार {0}! आज के सिलसिला इनाम पूरे (💰{1})"
+ },
+ "💰 Each attack has a {0}% chance to give +1 shop point\n(max {1} a day · today {2}/{3}) · permanent": {
+  "hi": "💰 हर हमले पर {0}% संभावना कि +1 शॉप पॉइंट मिले\n(दिन में अधिकतम {1} · आज {2}/{3}) · हमेशा के लिए"
+ },
+ "⏰ First 7 days only · {0}d {1}h left": {
+  "hi": "⏰ सिर्फ़ पहले 7 दिन · {0} दिन {1} घंटे बाकी"
+ },
+ "⏰ First 7 days only · {0}h {1}m left!": {
+  "hi": "⏰ सिर्फ़ पहले 7 दिन · {0} घंटे {1} मिनट बाकी!"
+ },
+ "One-time · no ads between games (optional reward ads stay)": {
+  "hi": "एक बार · गेम के बीच विज्ञापन नहीं (अपनी मर्ज़ी के इनाम वाले विज्ञापन रहेंगे)"
+ },
+ "📺 Watch ad for 1 ({0}/{1})": {
+  "hi": "📺 विज्ञापन देखकर 1 पाएँ ({0}/{1})"
+ },
+ "📺 All used today (more tomorrow!)": {
+  "hi": "📺 आज के सब इस्तेमाल हो गए (कल और!)"
+ },
+ "👫 Friend battle!": {
+  "hi": "👫 दोस्त से मुकाबला!"
+ },
+ "🚩 Free Hamster vs Free Hamster!": {
+  "hi": "🚩 आज़ाद हैम्स्टर बनाम आज़ाद हैम्स्टर!"
+ },
+ "🚩 You've met a Free Hamster!": {
+  "hi": "🚩 आपका सामना एक आज़ाद हैम्स्टर से है!"
+ },
+ "🚩 A Free Hamster enters!": {
+  "hi": "🚩 एक आज़ाद हैम्स्टर आया!"
+ },
+ "⏱ Your rival used a {0}! Your turn is {1}s": {
+  "hi": "⏱ विरोधी ने {0} इस्तेमाल किया! आपकी बारी {1} सेकंड"
+ },
+ "✨ Your {0}: rival's turn is {1}s": {
+  "hi": "✨ आपका {0}: विरोधी की बारी {1} सेकंड"
+ },
+ "🎭 Make your first move and — poof! What will you become?": {
+  "hi": "🎭 पहली चाल चलें और — पूफ़! आप क्या बनेंगे?"
+ },
+ "🎭 Your rival is a Morph Hamster! What will it become after its first move?": {
+  "hi": "🎭 विरोधी रूप बदलू हैम्स्टर है! पहली चाल के बाद क्या बनेगा?"
+ },
+ "🛡️ Knight's shield: today's first loss costs no points": {
+  "hi": "🛡️ नाइट की ढाल: आज की पहली हार पर अंक नहीं कटेंगे"
+ },
+ "🦄 A Diamond-only Unicorn Hamster appears!": {
+  "hi": "🦄 सिर्फ़ डायमंड वाला यूनिकॉर्न हैम्स्टर आया!"
+ },
+ "🌈 Rainbow blessing: win = 💰+{0}": {
+  "hi": "🌈 इंद्रधनुषी आशीर्वाद: जीत = 💰+{0}"
+ },
+ "🔥 Your rival's Streak Hamster is on a 5+ win streak!": {
+  "hi": "🔥 विरोधी का जीत हैम्स्टर लगातार 5+ जीत पर है!"
+ },
+ "🔥 Your Streak Hamster is on 5+ wins! Win = 💰+{0}": {
+  "hi": "🔥 आपका जीत हैम्स्टर लगातार 5+ जीत पर है! जीत = 💰+{0}"
+ },
+ "🐰 {0} in a row · {1} wins = 💰+{2}": {
+  "hi": "🐰 लगातार {0} · {1} जीत = 💰+{2}"
+ },
+ "🎀 {0} in a row": {
+  "hi": "🎀 लगातार {0}"
+ },
+ "Online": {
+  "hi": "ऑनलाइन"
+ },
+ "Offline": {
+  "hi": "ऑफ़लाइन"
+ },
+ " pts": {
+  "hi": " अंक"
+ },
+ "⚔️ Battle": {
+  "hi": "⚔️ मुकाबला"
+ },
+ "⚔️ Recent battles": {
+  "hi": "⚔️ हाल के मुकाबले"
+ },
+ "Friends": {
+  "hi": "दोस्त"
+ },
+ "No battles yet. Try a random match or a friend battle!": {
+  "hi": "अभी कोई मुकाबला नहीं। रैंडम मैच या दोस्त से मुकाबला आज़माएँ!"
+ },
+ "🏆 Won": {
+  "hi": "🏆 जीते"
+ },
+ "💔 Lost": {
+  "hi": "💔 हारे"
+ },
+ "Sent": {
+  "hi": "भेजा"
+ },
+ "+Friend": {
+  "hi": "+दोस्त"
+ },
+ "🟢 Challenge online players to a 1:1 · Win +{0} · Lose -{1} ({2} scored games per person per day)": {
+  "hi": "🟢 ऑनलाइन खिलाड़ियों को 1:1 की चुनौती दें · जीत +{0} · हार -{1} (हर व्यक्ति के साथ दिन में {2} अंकों वाले गेम)"
+ },
+ "Remove friend?": {
+  "hi": "दोस्त हटाएँ?"
+ },
+ "{0} will be removed from your friends": {
+  "hi": "{0} आपके दोस्तों से हट जाएँगे"
+ },
+ "Remove": {
+  "hi": "हटाएँ"
+ },
+ "🎁 {0} friend gifts · +{1} pts": {
+  "hi": "🎁 {0} दोस्तों के तोहफ़े · +{1} अंक"
+ },
+ "🎁 Show a popup for friend gifts": {
+  "hi": "🎁 दोस्तों के तोहफ़ों के लिए पॉपअप दिखाएँ"
+ },
+ "Find by nickname": {
+  "hi": "निकनेम से खोजें"
+ },
+ "No one with that nickname (type it exactly)": {
+  "hi": "इस निकनेम का कोई नहीं (पूरा सही लिखें)"
+ },
+ "Friend": {
+  "hi": "दोस्त"
+ },
+ "📨 Friend requests": {
+  "hi": "📨 दोस्ती अनुरोध"
+ },
+ "Accept": {
+  "hi": "स्वीकार करें"
+ },
+ "Decline": {
+  "hi": "ठुकराएँ"
+ },
+ "My friends": {
+  "hi": "मेरे दोस्त"
+ },
+ "🎁 Once a day, give each friend +{0} pts (goes to them)": {
+  "hi": "🎁 दिन में एक बार हर दोस्त को +{0} अंक दें (उन्हें मिलते हैं)"
+ },
+ "Gift all ({0})": {
+  "hi": "सबको दें ({0})"
+ },
+ "No friends yet. Tap +Friend on a recent opponent or search by nickname": {
+  "hi": "अभी कोई दोस्त नहीं। हाल के विरोधी पर +दोस्त दबाएँ या निकनेम से खोजें"
+ },
+ "💝 gave you +{0}": {
+  "hi": "💝 ने आपको +{0} दिए"
+ },
+ "Remove friend": {
+  "hi": "दोस्त हटाएँ"
+ },
+ "Up to {0} friends · You can only challenge 🟢 online friends (app open)": {
+  "hi": "अधिकतम {0} दोस्त · सिर्फ़ 🟢 ऑनलाइन दोस्तों (ऐप खुला हो) को चुनौती दे सकते हैं"
+ },
+ "{0} and {1} more": {
+  "hi": "{0} और {1} अन्य"
+ },
+ "🎁 Friends sent you points!": {
+  "hi": "🎁 दोस्तों ने आपको अंक भेजे!"
+ },
+ "{0} sent you +{1} pts.\nGo grab them!": {
+  "hi": "{0} ने आपको +{1} अंक भेजे।\nजाकर ले लीजिए!"
+ },
+ "Don't show this popup (turn it back on in Friends)": {
+  "hi": "यह पॉपअप न दिखाएँ (दोस्त में फिर से चालू करें)"
+ },
+ "Later": {
+  "hi": "बाद में"
+ },
+ "⚔️ Battle request!": {
+  "hi": "⚔️ मुकाबला अनुरोध!"
+ },
+ "{0} wants a 1:1 battle": {
+  "hi": "{0} 1:1 मुकाबला चाहते हैं"
+ },
+ "High above the clouds lies the great Cat Kingdom.\nLittle hamsters lived there too, alongside the cats.": {
+  "hi": "बादलों के ऊपर एक बड़ा बिल्ली राज्य है।\nवहाँ बिल्लियों के साथ छोटे हैम्स्टर भी रहते थे।"
+ },
+ "One day, the hamsters cried out:\n\"We want a land of our own! Independence!\"": {
+  "hi": "एक दिन हैम्स्टर चिल्ला उठे:\n\"हमें अपनी ज़मीन चाहिए! आज़ादी!\""
+ },
+ "The Cat Kingdom was shocked!\nAnd so the 💥 bubble battle between cats and hamsters began.": {
+  "hi": "बिल्ली राज्य हैरान रह गया!\nऔर बिल्लियों और हैम्स्टरों के बीच 💥 बबल बैटल शुरू हो गई।"
+ },
+ "Little hamster, beat the cats, collect points,\nand win back 🌈 our own land!": {
+  "hi": "छोटे हैम्स्टर, बिल्लियों को हराओ, अंक जमा करो,\nऔर 🌈 अपनी ज़मीन वापस जीतो!"
+ },
+ "Skip ▶▶": {
+  "hi": "छोड़ें ▶▶"
+ },
+ "Next ▶": {
+  "hi": "आगे ▶"
+ },
+ "🐹 Let's go!": {
+  "hi": "🐹 चलो चलें!"
+ },
+ "Shocking news reached the Cat Palace.\n\"A little hamster collected… 100,000 points?!\"": {
+  "hi": "बिल्ली महल में चौंकाने वाली ख़बर पहुँची।\n\"एक छोटे हैम्स्टर ने… 1,00,000 अंक जमा कर लिए?!\""
+ },
+ "Right in the middle of the Cat Kingdom,\n{0} planted the 🚩 flag with a THUD!": {
+  "hi": "बिल्ली राज्य के ठीक बीच में\n{0} ने धम्म से 🚩 झंडा गाड़ दिया!"
+ },
+ "Hamsters came out of hiding one by one.\nThe 🎆 Independence Festival lasted all night!": {
+  "hi": "हैम्स्टर एक-एक करके छिपने की जगहों से निकले।\n🎆 आज़ादी का उत्सव पूरी रात चला!"
+ },
+ "The Cat King tipped his crown.\n\"…Well played, little one. This land is yours.\"": {
+  "hi": "बिल्ली राजा ने अपना मुकुट झुकाया।\n\"…शाबाश, नन्हे। यह ज़मीन तुम्हारी है।\""
+ },
+ "One by one, lights came on in the little houses…\nThis is now 🏡 '{0} Village'.": {
+  "hi": "छोटे घरों में एक-एक करके बत्तियाँ जलीं…\nअब यह 🏡 '{0} गाँव' है।"
+ },
+ "…but beyond the clouds, other Cat Kingdoms\nheard the news too. 👀": {
+  "hi": "…पर बादलों के पार, दूसरे बिल्ली राज्यों ने\nभी यह ख़बर सुन ली। 👀"
+ },
+ "Little Hamster": {
+  "hi": "नन्हा हैम्स्टर"
+ },
+ "🌈 Back to my village": {
+  "hi": "🌈 अपने गाँव लौटें"
+ },
+ "🏡 {0} Village": {
+  "hi": "🏡 {0} गाँव"
+ },
+ "🗓 Freed on {0}": {
+  "hi": "🗓 {0} को आज़ाद हुए"
+ },
+ "🏆 {0} wins": {
+  "hi": "🏆 {0} जीत"
+ },
+ "Free Hamster perks": {
+  "hi": "आज़ाद हैम्स्टर के फ़ायदे"
+ },
+ "🌾 Land harvest: 💰 +{0} every check-in": {
+  "hi": "🌾 ज़मीन की फ़सल: हर हाज़िरी पर 💰 +{0}"
+ },
+ "🚩 Rainbow flag on bubbles you hit": {
+  "hi": "🚩 जिन बबल पर हमला करें उन पर इंद्रधनुषी झंडा"
+ },
+ "🏳️ Rainbow card & flag when a battle starts": {
+  "hi": "🏳️ मुकाबला शुरू होने पर इंद्रधनुषी कार्ड और झंडा"
+ },
+ "🌈 'Free Hamster' title · flag on the ranking": {
+  "hi": "🌈 'आज़ाद हैम्स्टर' खिताब · रैंकिंग में झंडा"
+ },
+ "🌈 Free Hamster": {
+  "hi": "🌈 आज़ाद हैम्स्टर"
+ },
+ "🏰 Not free yet": {
+  "hi": "🏰 अभी आज़ाद नहीं"
+ },
+ "👆 Tap your bubble with 2 to pick it": {
+  "hi": "👆 चुनने के लिए 2 वाले अपने बबल को दबाएँ"
+ },
+ "👆 Now tap a rival bubble! Your count gets added (1+2=3)": {
+  "hi": "👆 अब विरोधी के बबल को दबाएँ! आपकी गिनती जुड़ जाएगी (1+2=3)"
+ },
+ "😮 They attacked back! Your bubble grew to 1+3=4.\n👆 Pick your bubble with 4": {
+  "hi": "😮 उन्होंने पलटवार किया! आपका बबल 1+3=4 हो गया।\n👆 4 वाला अपना बबल चुनें"
+ },
+ "👆 Tap their bubble with 3! 3+4=7, 5 or more = 💥 POP!": {
+  "hi": "👆 उनके 3 वाले बबल को दबाएँ! 3+4=7, 5 या ज़्यादा = 💥 फट!"
+ },
+ "💥 Oops, they popped your bubble!\n👆 Pick your remaining bubble with 2": {
+  "hi": "💥 अरे, उन्होंने आपका बबल फोड़ दिया!\n👆 2 वाला बचा हुआ बबल चुनें"
+ },
+ "✂️ You can split only when the bubble is even (2 or 4) and the other is empty. Up to {0} per game!\n👆 Tap the ✂️ Split button below": {
+  "hi": "✂️ बाँट तभी सकते हैं जब बबल सम (2 या 4) हो और दूसरा खाली हो। हर गेम में अधिकतम {0}!\n👆 नीचे ✂️ बाँटें बटन दबाएँ"
+ },
+ "😱 Popped again! A 💖 revive potion brings it back with 1.\nPotions are consumables bought in the shop, used up when you drink one (this one is for practice!)\n👆 Tap the 💖 button below": {
+  "hi": "😱 फिर फट गया! 💖 रिवाइव पोशन उसे 1 के साथ वापस लाता है।\nपोशन दुकान से खरीदी जाने वाली उपभोग्य चीज़ है, पीने पर खत्म होती है (यह वाली अभ्यास के लिए है!)\n👆 नीचे 💖 बटन दबाएँ"
+ },
+ "😤 Popped again, but it's fine! They only have one bubble of 4.\n👆 Pick your bubble with 1": {
+  "hi": "😤 फिर फट गया, पर कोई बात नहीं! उनके पास 4 वाला सिर्फ़ एक बबल है।\n👆 1 वाला अपना बबल चुनें"
+ },
+ "👆 Tap their bubble with 4! 4+1=5 💥 POP! Pop them all to win!": {
+  "hi": "👆 उनके 4 वाले बबल को दबाएँ! 4+1=5 💥 फट! सबको फोड़ो और जीतो!"
+ },
+ "👋 The battle begins! Say hi to your opponent first.\n👆 Tap 💬 at the top right and pick 👋 Hi!": {
+  "hi": "👋 मुकाबला शुरू! पहले विरोधी को नमस्ते कहें।\n👆 ऊपर दाईं ओर 💬 दबाएँ और 👋 नमस्ते चुनें!"
+ },
+ "🤔 Their turn now! They attack you too…": {
+  "hi": "🤔 अब उनकी बारी! वे भी आप पर हमला करते हैं…"
+ },
+ "🎓 Tutorial {0}/{1}": {
+  "hi": "🎓 ट्यूटोरियल {0}/{1}"
+ },
+ "Skip ›": {
+  "hi": "छोड़ें ›"
+ },
+ "Victory! You know the basics!": {
+  "hi": "जीत! आपने बुनियादी बातें सीख लीं!"
+ },
+ "⚔️ Attacking adds to their bubble. They attack you the same way": {
+  "hi": "⚔️ हमला करने पर आपकी गिनती उनके बबल में जुड़ती है। वे भी ऐसे ही हमला करते हैं"
+ },
+ "💥 5 or more = POP! Lose both bubbles and you lose": {
+  "hi": "💥 5 या ज़्यादा = फट! दोनों बबल गए तो आप हारे"
+ },
+ "✂️ Split: only when your bubble is even (2 or 4) and the other is empty, halve it. Up to {0} per game!": {
+  "hi": "✂️ बाँटना: सिर्फ़ तब जब आपका बबल सम (2 या 4) हो और दूसरा खाली हो, उसे आधा करें। हर गेम में अधिकतम {0}!"
+ },
+ "💖 Revive potion: a consumable you buy in the shop. Each use spends one and brings a popped bubble back with 1. Up to {0} per game (1 in random matches)": {
+  "hi": "💖 रिवाइव पोशन: दुकान से खरीदी जाने वाली उपभोग्य चीज़। हर इस्तेमाल पर एक खर्च होता है और फटा बबल 1 के साथ लौटता है। हर गेम में अधिकतम {0} (रैंडम मैच में 1)"
+ },
+ "⏱ Online turns are {0}s. Run out of time and you lose!": {
+  "hi": "⏱ ऑनलाइन बारी {0} सेकंड की है। समय खत्म तो आप हारे!"
+ },
+ "Ways to play": {
+  "hi": "खेलने के तरीके"
+ },
+ "🎲 Random Match: 1:1 with a stranger anywhere in the world! Win +{0}, lose -{1}": {
+  "hi": "🎲 रैंडम मैच: दुनिया में कहीं के भी अजनबी से 1:1! जीत +{0}, हार -{1}"
+ },
+ "👫 Battle a Friend: send a link, they tap it, and you're 1:1! (+{0} / -{1})": {
+  "hi": "👫 दोस्त से मुकाबला: लिंक भेजें, वे दबाएँ, और आप 1:1! (+{0} / -{1})"
+ },
+ "🤖 AI Battle: pick {0} and play anytime! Sign in to earn points too": {
+  "hi": "🤖 AI मुकाबला: {0} चुनें और कभी भी खेलें! साइन इन करने पर अंक भी मिलते हैं"
+ },
+ "💡 Warm up against the Easy AI, then try a Random Match when you're ready!": {
+  "hi": "💡 आसान AI से अभ्यास करें, फिर तैयार होने पर रैंडम मैच आज़माएँ!"
+ },
+ "Rankings & ranks": {
+  "hi": "रैंकिंग और रैंक"
+ },
+ "📈 Wins raise your score and your spot on the lobby 🏆 all-time leaderboard (updates every minute)": {
+  "hi": "📈 जीतने से आपका स्कोर और लॉबी के 🏆 ऑल-टाइम लीडरबोर्ड पर जगह बढ़ती है (हर मिनट अपडेट)"
+ },
+ "📅 The weekly ranking restarts at 0 every week! Monday 00:05 (KST) the TOP 100 get 💰 · #1 1000 · #2 700 · #3 500": {
+  "hi": "📅 साप्ताहिक रैंकिंग हर हफ़्ते 0 से शुरू! सोमवार 00:05 (KST) को TOP 100 को 💰 · #1 1000 · #2 700 · #3 500"
+ },
+ "🎖 Your rank goes up with your score. Higher ranks earn bonus points on every win!": {
+  "hi": "🎖 स्कोर के साथ रैंक बढ़ती है। ऊँची रैंक पर हर जीत में बोनस अंक!"
+ },
+ "Shop & characters": {
+  "hi": "दुकान और किरदार"
+ },
+ "💖 Revive potions · 🚀 x3 boosters · ✏️ rename tickets, bought with 💰 shop points or score": {
+  "hi": "💖 रिवाइव पोशन · 🚀 ×3 बूस्टर · ✏️ निकनेम टिकट, 💰 शॉप पॉइंट या स्कोर से खरीदें"
+ },
+ "⏰ Time Hamsters (consumable): shorten your opponent's turn in random matches (1 per game)": {
+  "hi": "⏰ टाइम हैम्स्टर (उपभोग्य): रैंडम मैच में विरोधी की बारी छोटी करते हैं (हर गेम में 1)"
+ },
+ "✨ Skins are yours forever! 💰 Lucky · 📜 Check-in · 🔥 Fire Hamsters give point bonuses, 🚩 Streak Hamster wears win-streak ribbons": {
+  "hi": "✨ स्किन हमेशा आपकी! 💰 लकी · 📜 हाज़िरी · 🔥 आग हैम्स्टर अंक बोनस देते हैं, 🚩 जीत हैम्स्टर लगातार जीत के रिबन पहनता है"
+ },
+ "🦄 The Unicorn Hamster isn't for sale. Reach Diamond rank to get it free!": {
+  "hi": "🦄 यूनिकॉर्न हैम्स्टर बिक्री के लिए नहीं है। डायमंड रैंक पर पहुँचें और मुफ़्त पाएँ!"
+ },
+ "👆 Tap your character in the lobby to switch to one you own": {
+  "hi": "👆 अपने किरदार में बदलने के लिए लॉबी में किरदार को दबाएँ"
+ },
+ "‹ Back": {
+  "hi": "‹ पीछे"
+ },
+ "Next ›": {
+  "hi": "आगे ›"
+ },
+ "✅ Reward already claimed": {
+  "hi": "✅ इनाम पहले ही ले लिया"
+ },
+ "🎁 Reward: 💰 +{0} · 💖 +1": {
+  "hi": "🎁 इनाम: 💰 +{0} · 💖 +1"
+ },
+ "Claim & ": {
+  "hi": "लें और "
+ },
+ "visit the shop": {
+  "hi": "दुकान देखें"
+ },
+ "back to lobby": {
+  "hi": "लॉबी पर लौटें"
+ },
+ "🎓 Shop tour": {
+  "hi": "🎓 दुकान की सैर"
+ },
+ "1️⃣ Up top: 💖 revive potions · ✏️ rename tickets · 🚀 x3 boosters": {
+  "hi": "1️⃣ ऊपर: 💖 रिवाइव पोशन · ✏️ निकनेम टिकट · 🚀 ×3 बूस्टर"
+ },
+ "2️⃣ Scroll down for characters! 🐹 Hamster is free, ✨ skins are yours forever": {
+  "hi": "2️⃣ नीचे स्क्रॉल करें, किरदार वहाँ हैं! 🐹 हैम्स्टर मुफ़्त है, ✨ स्किन हमेशा आपकी"
+ },
+ "3️⃣ Each card lists its power (💰 bonuses, ribbons…) and the mark it leaves on bubbles": {
+  "hi": "3️⃣ हर कार्ड पर उसकी ताकत (💰 बोनस, रिबन…) और बबल पर छोड़ा जाने वाला निशान लिखा है"
+ },
+ "4️⃣ ⏰ Time Hamsters shorten your opponent's turn in random matches": {
+  "hi": "4️⃣ ⏰ टाइम हैम्स्टर रैंडम मैच में विरोधी की बारी छोटी करते हैं"
+ },
+ "5️⃣ Tap your character in the lobby to switch to one you own": {
+  "hi": "5️⃣ अपने किरदार में बदलने के लिए लॉबी में किरदार को दबाएँ"
+ },
+ "🎓 1-minute tutorial": {
+  "hi": "🎓 1 मिनट का ट्यूटोरियल"
+ },
+ "New to bubble battles? Learn by playing along!\nFinish it for 💰 +{0} and a 💖 revive potion!": {
+  "hi": "बबल बैटल में नए हैं? साथ खेलकर सीखें!\nपूरा करें और पाएँ 💰 +{0} और 💖 रिवाइव पोशन!"
+ },
+ "Start!": {
+  "hi": "शुरू!"
+ },
+ "\nUse my code {0} and we both get +30 pts 🎁": {
+  "hi": "\nमेरा कोड {0} डालो, हम दोनों को +30 अंक 🎁"
+ },
+ "I beat {0} in Bubble: Cats vs Hamsters! 🏆 Wanna try?": {
+  "hi": "मैंने Bubble: बिल्ली बनाम हैम्स्टर में {0} को हराया! 🏆 तुम भी आज़माओगे?"
+ },
+ "Leaving now counts as a loss.": {
+  "hi": "अभी छोड़ने पर हार मानी जाएगी।"
+ },
+ "🚩 Report · 🚫 Block": {
+  "hi": "🚩 रिपोर्ट · 🚫 ब्लॉक"
+ },
+ "Your score, rank, record, potions and animal friends will be gone for good.\nAny game in progress counts as a forfeit.\n\nSigning in again with the same account starts fresh at 0 pts.": {
+  "hi": "आपका स्कोर, रैंक, रिकॉर्ड, पोशन और जानवर दोस्त हमेशा के लिए चले जाएँगे।\nचल रहा गेम हार माना जाएगा।\n\nउसी खाते से फिर साइन इन करने पर 0 अंक से नई शुरुआत होगी।"
+ },
+ "Online play opens in builds with the server config (GoogleService-Info.plist). Enjoy AI practice for now!": {
+  "hi": "सर्वर सेटिंग (GoogleService-Info.plist) वाले बिल्ड में ऑनलाइन खेल खुलेगा। तब तक AI के साथ अभ्यास का मज़ा लें!"
+ },
+ "Sign in to save\nyour score and record": {
+  "hi": "अपना स्कोर और रिकॉर्ड\nसहेजने के लिए साइन इन करें"
+ },
+ "Opponents only see your nickname, not your account name": {
+  "hi": "विरोधी सिर्फ़ आपका निकनेम देखते हैं, खाते का नाम नहीं"
+ },
+ "Report": {
+  "hi": "रिपोर्ट करें"
+ },
+ "Google sign-in failed: {0}": {
+  "hi": "Google साइन इन विफल: {0}"
+ },
+ "Apple sign-in failed: {0}": {
+  "hi": "Apple साइन इन विफल: {0}"
+ },
+ "🦄 A Diamond-only Unicorn appears!": {
+  "hi": "🦄 सिर्फ़ डायमंड वाला यूनिकॉर्न आया!"
+ },
+ "🔥 Your rival's Streak Bunny is on a 5+ win streak!": {
+  "hi": "🔥 विरोधी का जीत खरगोश लगातार 5+ जीत पर है!"
+ },
+ "🔥 Your bunny is on 5+ wins! Win = 💰+{0}": {
+  "hi": "🔥 आपका खरगोश लगातार 5+ जीत पर है! जीत = 💰+{0}"
+ },
+ " · win: floating clouds": {
+  "hi": " · जीत: तैरते बादल"
+ },
+ " · win: paw prints": {
+  "hi": " · जीत: पंजों के निशान"
+ },
+ " · win: leaf whirl": {
+  "hi": " · जीत: पत्तियों का भँवर"
+ },
+ "Restore purchases": {
+  "hi": "खरीदारी बहाल करें"
+ },
+ "Checking purchases…": {
+  "hi": "खरीदारी जाँची जा रही है…"
+ },
+ "🚩 Win streaks pay 💰!\n· 3 wins +{0} · 5 wins +{1} · from 6, +{2} per win\n· A loss resets the streak (3 again = +{3} again)\n· Max {4} a day (today {5}/{6})\n· A ribbon per win with the rabbit, golden at 5\n· Random, scored friend & AI matches · streak {7}": {
+  "hi": "🚩 लगातार जीत पर 💰!\n· 3 जीत +{0} · 5 जीत +{1} · 6 से हर जीत पर +{2}\n· हारने पर सिलसिला रीसेट (फिर 3 = फिर +{3})\n· दिन में अधिकतम {4} (आज {5}/{6})\n· खरगोश के साथ हर जीत पर एक रिबन, 5 पर सुनहरा\n· रैंडम, अंकों वाले दोस्त और AI मैच · सिलसिला {7}"
+ },
+ "already used today (recharges tomorrow)": {
+  "hi": "आज इस्तेमाल हो चुकी (कल फिर मिलेगी)"
+ },
+ "shield ready today": {
+  "hi": "आज ढाल तैयार है"
+ },
+ "🛡️ Knight's shield!\n· Your first loss of the day costs no points (once a day)\n· Random & scored friend matches · {0}\n· No effect on winning · permanent": {
+  "hi": "🛡️ नाइट की ढाल!\n· दिन की पहली हार पर अंक नहीं कटते (दिन में एक बार)\n· रैंडम और अंकों वाले दोस्त मैच · {0}\n· जीत पर कोई असर नहीं · हमेशा के लिए"
+ },
+ "🚫 Blocked players": {
+  "hi": "🚫 ब्लॉक किए खिलाड़ी"
+ },
+ "Friends sent you points!": {
+  "hi": "दोस्तों ने आपको अंक भेजे!"
+ },
+ "Can't load products from the App Store right now. Please try again later": {
+  "hi": "अभी App Store से उत्पाद लोड नहीं हो पा रहे। बाद में फिर कोशिश करें"
+ },
+ "Waiting for payment approval. Points arrive once it's approved": {
+  "hi": "भुगतान की मंज़ूरी का इंतज़ार। मंज़ूरी मिलते ही अंक आ जाएँगे"
+ },
+ "Couldn't reach the App Store. Please try again later": {
+  "hi": "App Store तक नहीं पहुँच पाए। बाद में फिर कोशिश करें"
+ },
+ "✅ Ad removal restored": {
+  "hi": "✅ विज्ञापन हटाना बहाल हुआ"
+ },
+ "No purchases to restore for this Apple ID (💰 point packs are used right away and can't be restored)": {
+  "hi": "इस Apple ID के लिए बहाल करने लायक कोई खरीदारी नहीं (💰 पॉइंट पैक तुरंत इस्तेमाल होते हैं और बहाल नहीं होते)"
+ },
+ "⏱ Online turns are 20s. Run out of time and you lose!": {
+  "hi": "⏱ ऑनलाइन बारी 20 सेकंड की है। समय खत्म तो आप हारे!"
+ }
+}

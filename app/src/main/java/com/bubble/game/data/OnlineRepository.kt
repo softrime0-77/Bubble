@@ -84,6 +84,11 @@ data class Profile(
     val unicornCoins: Int = 0,
     /** 🛡️ 기사의 방패를 마지막으로 쓴 날 (오늘이면 오늘은 이미 씀) */
     val knightDay: String? = null,
+    /** 📦 보물상자를 오늘 연 횟수 (treasureDay가 오늘일 때만 유효) */
+    val treasureDay: String? = null,
+    val treasureCount: Int = 0,
+    /** 👯 쌍둥이 햄스터가 같이 쓸 캐릭터 (null이면 아직 안 고름 → 서버가 앞의 2개) */
+    val twinPick: List<String>? = null,
     /** 🐰 연승 (랜덤 매칭·점수 걸린 친구 대전) */
     val winStreak: Int = 0,
     /** ✏️ 닉네임: 첫 무료 변경을 썼는지, 가진 변경권 수 */
@@ -269,7 +274,19 @@ data class OnlineGame(
     /** 🎭 첫 수를 두고 변신을 마쳤는지 (변신 실패면 skin은 그대로 MORPH) */
     val catMorphed: Boolean = false,
     val hamMorphed: Boolean = false,
+    /** 👯 쌍둥이 햄스터가 이번 판에 같이 쓰는 효과 */
+    val catFx: List<Animal> = emptyList(),
+    val hamFx: List<Animal> = emptyList(),
+    /** 🔮 예언 힌트를 썼는지 (이기면 점수 절반)와 그 수 */
+    val hintUsed: Boolean = false,
+    val hintMove: Move? = null,
+    /** 📦 이긴 쪽이 보물상자에서 받은 것 */
+    val treasureCoins: Int = 0,
+    val treasurePotions: Int = 0,
 ) {
+    /** 이 판에서 [side]에게 적용되는 캐릭터 효과 (지금 캐릭터 + 👯 쌍둥이가 고른 것). 서버 fxOf와 같게 */
+    fun fxOf(side: Side): List<Animal> = listOfNotNull(skinOf(side)) + (if (side == Side.CAT) catFx else hamFx)
+
     fun landOf(side: Side): Boolean = if (side == Side.CAT) catLand else hamLand
 
     fun boostOf(side: Side): Boolean = if (side == Side.CAT) catBoost else hamBoost
@@ -770,6 +787,17 @@ class OnlineRepository(context: Context) {
         call("equipAnimal", mapOf("animal" to animal?.name))
     }
 
+    /** 👯 쌍둥이 햄스터가 같이 쓸 캐릭터 고르기 (최대 2개) */
+    suspend fun setTwinPick(pick: List<Animal>) {
+        call("setTwinPick", mapOf("skins" to pick.map { it.name }))
+    }
+
+    /** 🔮 예언 힌트: AI 대전 내 차례에 한 판 1번. 서버가 고른 가장 좋은 수 */
+    suspend fun oracleHint(gameId: String): Move? {
+        val r = call("oracleHint", mapOf("gameId" to gameId))
+        return (r["move"] as? String)?.let { Move.decode(it) }
+    }
+
     /** 🔥 보상 함수 미리 깨우기 (서버는 아무것도 바꾸지 않고 바로 응답). 실패해도 무시 */
     suspend fun warmUp() {
         for (name in listOf("claimDaily", "claimMission", "claimGifts")) runCatching { call(name, mapOf("warm" to true)) }
@@ -819,6 +847,9 @@ class OnlineRepository(context: Context) {
         unicornDay = getString("unicornDay"),
         unicornCoins = (getLong("unicornCoins") ?: 0).toInt(),
         knightDay = getString("knightDay"),
+        treasureDay = getString("treasureDay"),
+        treasureCount = (getLong("treasureCount") ?: 0).toInt(),
+        twinPick = (get("twinPick") as? List<*>)?.mapNotNull { it as? String },
         winStreak = (getLong("winStreak") ?: 0).toInt(),
         freeRenameUsed = getBoolean("freeRenameUsed") ?: false,
         renameTickets = (getLong("renameTickets") ?: 0).toInt(),
@@ -912,6 +943,12 @@ class OnlineRepository(context: Context) {
             hamMorph = getBoolean("hamMorph") ?: false,
             catMorphed = getBoolean("catMorphed") ?: false,
             hamMorphed = getBoolean("hamMorphed") ?: false,
+            catFx = (get("catFx") as? List<*>).orEmpty().mapNotNull { Animal.of(it as? String) },
+            hamFx = (get("hamFx") as? List<*>).orEmpty().mapNotNull { Animal.of(it as? String) },
+            hintUsed = getBoolean("hintUsed") ?: false,
+            hintMove = getString("hintMove")?.let { Move.decode(it) },
+            treasureCoins = (getLong("treasureCoins") ?: 0).toInt(),
+            treasurePotions = (getLong("treasurePotions") ?: 0).toInt(),
             turnStartedAt = getLong("turnStartedAt") ?: System.currentTimeMillis(),
             catDelta = getLong("catDelta")?.toInt(),
             hamDelta = getLong("hamDelta")?.toInt(),

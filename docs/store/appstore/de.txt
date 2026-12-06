@@ -14,6 +14,7 @@ Das Fingerspiel vom Schulhof wird zum niedlichen 1:1-Online-Duell. Jetzt in 15 S
 Stäbchen,Chopsticks,Freunde,Mehrspieler,online,Strategie,Denkspiel,Blasen,süß,pvp,Rechnen,Brettspiel
 
 ==== 이 버전의 새로운 기능 What's New in This Version (최대 4000자) ====
+• 3 neue Hamster: 📦 Schatzhamster, 🔮 Orakelhamster und 👯 Zwillingshamster
 • Jetzt in 15 Sprachen, neu: traditionelles Chinesisch (Taiwan, Hongkong)
 • Alle Sprachen vollständig übersetzt: Menüs, Tutorial und Shop von Anfang bis Ende
 • Einige Bildschirme zeigten Text in einer anderen Sprache – behoben

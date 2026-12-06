@@ -4,6 +4,7 @@ import {
   COSMETIC_SKINS, DRAGON_DAILY_MAX, dragonCoins, isCosmetic, isRankSkin, lookSkin, PANDA_CHECKIN_BONUS, pandaEquipped, RANK_SKINS,
   RABBIT_DAILY_MAX, rabbitCoins, UNICORN_DAILY_MAX, unicornCoins,
   knightShield, morphPool, morphPick,
+  treasureRoll, TREASURE_DAILY_MAX, oracleWin, twinPool, twinFx,
 } from "../src/catalog";
 
 test("new characters prices", () => {
@@ -84,4 +85,41 @@ test("morph: picks from itself + owned skins (+ unicorn at diamond)", () => {
   assert.equal(morphPick(owned, 0, 0), "MORPH");
   assert.equal(morphPick(owned, 0, 0.5), "DRAGON");
   assert.equal(morphPick(owned, 0, 0.9999), "LUCKY_CAT");
+});
+
+test("treasure / oracle / twin prices", () => {
+  assert.deepEqual(["TREASURE", "ORACLE", "TWIN"].map((k) => COSMETIC_SKINS[k]), [1000, 2000, 2000]);
+});
+
+test("treasure chest: 20% chance, twice a day, potion or coins", () => {
+  assert.equal(treasureRoll(0, 0.2, 0, 0), null);
+  assert.equal(treasureRoll(TREASURE_DAILY_MAX, 0, 0, 0), null);
+  assert.deepEqual(treasureRoll(0, 0.1, 0.1, 0.9), { coins: 0, potions: 1 });
+  assert.deepEqual(treasureRoll(1, 0.19, 0.5, 0), { coins: 5, potions: 0 });
+  assert.deepEqual(treasureRoll(1, 0.0, 0.99, 0.999), { coins: 30, potions: 0 });
+});
+
+test("oracle hint halves the win points (rounded up)", () => {
+  assert.equal(oracleWin(10, false), 10);
+  assert.equal(oracleWin(11, true), 6);
+  assert.equal(oracleWin(1, true), 1);
+  assert.equal(oracleWin(-2, true), -2);
+});
+
+test("twin uses two owned characters' effects", () => {
+  const owned = ["TWIN", "MORPH", "KNIGHT", "LUCKY_CAT", "PANDA"];
+  assert.deepEqual(twinPool(owned, 1000), ["KNIGHT", "LUCKY_CAT", "PANDA"]);
+  assert.deepEqual(twinPool(owned, 10001), ["KNIGHT", "LUCKY_CAT", "PANDA", "UNICORN"]);
+  // 안 골랐으면 앞의 2개
+  assert.deepEqual(twinFx(undefined, owned, 1000), ["KNIGHT", "LUCKY_CAT"]);
+  // 고른 것 중 가진 것만, 최대 2개
+  assert.deepEqual(twinFx(["PANDA", "DRAGON", "KNIGHT"], owned, 1000), ["PANDA", "KNIGHT"]);
+  assert.deepEqual(twinFx(["UNICORN", "PANDA"], owned, 1000), ["PANDA"]);
+  assert.deepEqual(twinFx([], owned, 1000), []);
+  // 변신 후보에 쌍둥이는 안 들어감
+  assert.equal(morphPool(owned, 1000).includes("TWIN"), false);
+  // 쌍둥이가 판다를 고르면 출석 보너스
+  assert.equal(pandaEquipped("TWIN", owned, ["PANDA", "KNIGHT"]), true);
+  assert.equal(pandaEquipped("TWIN", owned, ["KNIGHT"]), false);
+  assert.equal(pandaEquipped("TWIN", ["TWIN"], ["PANDA"]), false);
 });

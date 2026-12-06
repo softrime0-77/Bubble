@@ -2,7 +2,7 @@ import BubbleCore
 import Foundation
 import SwiftUI
 
-/// 화면 언어. 안드로이드 앱과 같은 15개 언어 (tw = 번체 중국어). 처음에는 기기 언어, 로비 메뉴에서 바꾸면 저장.
+/// 화면 언어. 안드로이드 앱과 같은 14개 언어. 처음에는 기기 언어, 로비 메뉴에서 바꾸면 저장.
 enum LangCode: String, CaseIterable, Identifiable {
     case ko, en, zh, hi, es, fr, ar, de, pt, ru, ja, th, vi, id, tw
 
@@ -98,7 +98,7 @@ func tr(
     }
 }
 
-/// 언어 순서(ko, en, zh, hi, es, fr, ar, de, pt, ru, ja, th, vi, id, tw)대로 된 목록에서 고르기. 번체가 없으면 간체
+/// 언어 순서(ko, en, zh, hi, es, fr, ar, de, pt, ru, ja)대로 된 목록에서 고르기
 func pick(_ names: [String]) -> String {
     let code = LangStore.shared.code
     let i = LangCode.allCases.firstIndex(of: code) ?? 1
@@ -106,7 +106,7 @@ func pick(_ names: [String]) -> String {
 }
 
 func secs(_ n: Int) -> String {
-    tr("\(n)초", "\(n)s", zh: "\(n)秒", hi: "\(n)से", es: "\(n) s", fr: "\(n) s", ar: "\(n)ث", de: "\(n)s", pt: "\(n)s", ru: "\(n)с", ja: "\(n)秒", th: "\(n) วิ", vi: "\(n)s", id: "\(n) dtk", tw: "\(n)秒")
+    tr("\(n)초", "\(n)s", zh: "\(n)秒", hi: "\(n)से", es: "\(n) s", fr: "\(n) s", ar: "\(n)ث", de: "\(n) s", pt: "\(n) s", ru: "\(n)с", ja: "\(n)秒", th: "\(n) วิ", vi: "\(n)s", id: "\(n) dtk", tw: "\(n)秒")
 }
 
 func pts(_ n: Int) -> String {
@@ -162,6 +162,9 @@ extension Animal {
         case .rabbit: return pick(["연승 햄스터", "Streak Hamster", "连胜仓鼠", "जीत हैम्स्टर", "Hámster racha", "Hamster série", "هامستر الانتصارات", "Siegeshamster", "Hamster da sequência", "Хомяк-серия", "れんしょうハムスター", "แฮมสเตอร์ชนะรวด", "Hamster chuỗi thắng", "Hamster Beruntun", "連勝倉鼠"])
         case .knight: return pick(["기사 햄스터", "Knight Hamster", "骑士仓鼠", "नाइट हैम्स्टर", "Hámster caballero", "Hamster chevalier", "هامستر الفارس", "Ritterhamster", "Hamster cavaleiro", "Хомяк-рыцарь", "きしハムスター", "แฮมสเตอร์อัศวิน", "Hamster hiệp sĩ", "Hamster Ksatria", "騎士倉鼠"])
         case .morph: return pick(["변신 햄스터", "Morph Hamster", "变身仓鼠", "रूप बदलू हैम्स्टर", "Hámster cambiaformas", "Hamster métamorphe", "هامستر المتحوّل", "Verwandlungshamster", "Hamster transformista", "Хомяк-оборотень", "へんしんハムスター", "แฮมสเตอร์แปลงร่าง", "Hamster biến hình", "Hamster Berubah", "變身倉鼠"])
+        case .treasure: return pick(["보물 햄스터", "Treasure Hamster", "宝藏仓鼠", "खज़ाना हैम्स्टर", "Hámster del tesoro", "Hamster au trésor", "هامستر الكنز", "Schatzhamster", "Hamster do tesouro", "Хомяк-кладоискатель", "たからハムスター", "แฮมสเตอร์สมบัติ", "Hamster kho báu", "Hamster Harta", "寶藏倉鼠"])
+        case .oracle: return pick(["예언 햄스터", "Oracle Hamster", "预言仓鼠", "भविष्यवक्ता हैम्स्टर", "Hámster oráculo", "Hamster oracle", "هامستر العرّاف", "Orakelhamster", "Hamster oráculo", "Хомяк-провидец", "よげんハムスター", "แฮมสเตอร์พยากรณ์", "Hamster tiên tri", "Hamster Peramal", "預言倉鼠"])
+        case .twin: return pick(["쌍둥이 햄스터", "Twin Hamsters", "双胞胎仓鼠", "जुड़वाँ हैम्स्टर", "Hámsteres gemelos", "Hamsters jumeaux", "الهامستر التوأم", "Zwillingshamster", "Hamsters gêmeos", "Хомяки-близнецы", "ふたごハムスター", "แฮมสเตอร์ฝาแฝด", "Hamster sinh đôi", "Hamster Kembar", "雙胞胎倉鼠"])
         case .unicorn: return pick(["유니콘 햄스터", "Unicorn Hamster", "独角兽仓鼠", "यूनिकॉर्न हैम्स्टर", "Hámster unicornio", "Hamster licorne", "هامستر وحيد القرن", "Einhorn-Hamster", "Hamster unicórnio", "Хомяк-единорог", "ユニコーンハムスター", "แฮมสเตอร์ยูนิคอร์น", "Hamster kỳ lân", "Hamster Unicorn", "獨角獸倉鼠"])
         case .luckyCat: return pick(["복햄이", "Lucky Hamster", "招财仓鼠", "लकी हैम्स्टर", "Hámster de la suerte", "Hamster porte-bonheur", "هامستر الحظ", "Glückshamster", "Hamster da sorte", "Хомяк удачи", "まねきハムスター", "แฮมสเตอร์นำโชค", "Hamster may mắn", "Hamster Hoki", "招財倉鼠"])
         }

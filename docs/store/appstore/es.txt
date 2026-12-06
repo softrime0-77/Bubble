@@ -14,6 +14,7 @@ El juego de dedos de tu infancia ahora es una tierna batalla 1 vs 1 online. ¡Ya
 dedos,palillos,chopsticks,amigos,multijugador,online,estrategia,mente,burbujas,lindo,duelo,pvp,mates
 
 ==== 이 버전의 새로운 기능 What's New in This Version (최대 4000자) ====
+• 3 hámsteres nuevos: 📦 Hámster del tesoro, 🔮 Hámster oráculo y 👯 Hámsteres gemelos
 • Ahora en 15 idiomas, con chino tradicional (Taiwán y Hong Kong)
 • Traducción completa en todos los idiomas: menús, tutorial y tienda, de principio a fin
 • Corregidas algunas pantallas que mostraban texto en otro idioma

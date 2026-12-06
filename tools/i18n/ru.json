@@ -1,0 +1,638 @@
+{
+ "Could not get your Google account": {
+  "ru": "Не удалось получить аккаунт Google"
+ },
+ "Me": {
+  "ru": "Я"
+ },
+ "Close": {
+  "ru": "Закрыть"
+ },
+ "🛒 Go to shop": {
+  "ru": "🛒 В магазин"
+ },
+ "✅ Equipped": {
+  "ru": "✅ Надето"
+ },
+ " (me)": {
+  "ru": " (я)"
+ },
+ "Loading…": {
+  "ru": "Загрузка…"
+ },
+ "Cancel": {
+  "ru": "Отмена"
+ },
+ "Claim": {
+  "ru": "Забрать"
+ },
+ "Got it!": {
+  "ru": "Ура!"
+ },
+ "Admin account: you got {0} pts. The online player count shows at the top of the lobby.": {
+  "ru": "Аккаунт администратора: начислено {0} очк. Число игроков в сети видно вверху лобби."
+ },
+ "{0}W {1}L · 💖 {2} · 💰 {3}": {
+  "ru": "{0}П {1}Пр · 💖 {2} · 💰 {3}"
+ },
+ "AI Buddy ({0})": {
+  "ru": "ИИ-друг ({0})"
+ },
+ "Could not connect to the server: {0}": {
+  "ru": "Не удалось подключиться к серверу: {0}"
+ },
+ "✨ Permanent skin · no effect": {
+  "ru": "✨ Навсегда · без эффекта"
+ },
+ "🛠 Updated {0} (score {1} · 💰 {2} · 💖 {3})": {
+  "ru": "🛠 {0} обновлён (очки {1} · 💰 {2} · 💖 {3})"
+ },
+ "🔔 Test notification sent": {
+  "ru": "🔔 Тестовое уведомление отправлено"
+ },
+ "Google sign-in failed (code {0}{1})": {
+  "ru": "Не удалось войти через Google (код {0}{1})"
+ },
+ "Google sign-in failed: {0}: {1}": {
+  "ru": "Не удалось войти через Google: {0}: {1}"
+ },
+ "Enable Google sign-in in the Firebase console and add a fresh google-services.json.": {
+  "ru": "Включите вход через Google в консоли Firebase и добавьте новый google-services.json."
+ },
+ "The server is not responding. Check your connection and try again.": {
+  "ru": "Сервер не отвечает. Проверьте подключение и попробуйте снова."
+ },
+ "Online play opens once Firebase (google-services.json) is added and the app is rebuilt.\nEnjoy AI practice for now!": {
+  "ru": "Онлайн-игра откроется после добавления Firebase (google-services.json) и пересборки приложения.\nПока тренируйтесь с ИИ!"
+ },
+ "Win +{0} · Lose -{1}": {
+  "ru": "Победа +{0} · Поражение -{1}"
+ },
+ "🐾 Hit bubbles get a cat paw print! (look only)": {
+  "ru": "🐾 На пузырях после удара остаётся кошачья лапка! (только вид)"
+ },
+ "Online play opens in builds with the server config (GoogleService-Info.plist). Enjoy AI practice for now!": {
+  "ru": "Онлайн-игра доступна в сборках с настройками сервера (GoogleService-Info.plist). Пока тренируйтесь с ИИ!"
+ },
+ "Google sign-in failed: {0}": {
+  "ru": "Не удалось войти через Google: {0}"
+ },
+ " · win: floating clouds": {
+  "ru": " · победа: плывущие облака"
+ },
+ " · win: paw prints": {
+  "ru": " · победа: следы лапок"
+ },
+ " · win: leaf whirl": {
+  "ru": " · победа: вихрь листьев"
+ },
+ " → {0}": {
+  "ru": " → {0}"
+ },
+ "📅 Weekly ranking": {
+  "ru": "📅 Недельный рейтинг"
+ },
+ "Reminder before the weekly ranking ends (Sunday evening)": {
+  "ru": "Напоминание перед концом недельного рейтинга (вечер воскресенья)"
+ },
+ "🌈 We have our own land! Hamster independence!": {
+  "ru": "🌈 У нас своя земля! Хомяки свободны!"
+ },
+ "Practice buddy": {
+  "ru": "Напарник по тренировке"
+ },
+ "👆 Tap where the finger points": {
+  "ru": "👆 Нажмите туда, куда показывает палец"
+ },
+ "🎓 Tutorial done! You also got a 💖 revive potion": {
+  "ru": "🎓 Обучение пройдено! А ещё вы получили 💖 зелье оживления"
+ },
+ "#{0}": {
+  "ru": "#{0}"
+ },
+ "🏠 Default lobby song": {
+  "ru": "🏠 Стандартная музыка лобби"
+ },
+ "🐱 Basic cat": {
+  "ru": "🐱 Обычный кот"
+ },
+ "🎵 Lobby music": {
+  "ru": "🎵 Музыка лобби"
+ },
+ "Play any character's song you own in the lobby. Tap to listen!": {
+  "ru": "Включайте в лобби песню любого вашего персонажа. Нажмите, чтобы послушать!"
+ },
+ "🔒 Shop": {
+  "ru": "🔒 Магазин"
+ },
+ "🐾 Change character": {
+  "ru": "🐾 Сменить персонажа"
+ },
+ "Tap one to switch": {
+  "ru": "Нажмите, чтобы сменить"
+ },
+ "Basic hamster": {
+  "ru": "Обычный хомяк"
+ },
+ "×{0}": {
+  "ru": "×{0}"
+ },
+ "📖 See each character's details in the shop": {
+  "ru": "📖 Подробности о каждом персонаже — в магазине"
+ },
+ "🎵 Playing in lobby · back to default": {
+  "ru": "🎵 Играет в лобби · вернуть стандартную"
+ },
+ "🎵 Use this song in the lobby": {
+  "ru": "🎵 Включить эту песню в лобби"
+ },
+ "📜 Story": {
+  "ru": "📜 История"
+ },
+ "🎮 Tutorial": {
+  "ru": "🎮 Обучение"
+ },
+ "{0}d {1}h": {
+  "ru": "{0} д {1} ч"
+ },
+ "{0}h {1}m": {
+  "ru": "{0} ч {1} мин"
+ },
+ "{0}m": {
+  "ru": "{0} мин"
+ },
+ "🎮 Play the tutorial": {
+  "ru": "🎮 Пройти обучение"
+ },
+ "👋 Say hi with 💬 first": {
+  "ru": "👋 Сначала поздоровайтесь через 💬"
+ },
+ "+{0} pts · ": {
+  "ru": "+{0} очк. · "
+ },
+ "Land": {
+  "ru": "Земля"
+ },
+ "🌈 Land": {
+  "ru": "🌈 Земля"
+ },
+ "A small patch of land in the middle of the Cat Kingdom.\nIf you buy it… independence?!\n🎮 Score earned in games only (💰 shop points can't be used)": {
+  "ru": "Маленький участок земли посреди Кошачьего королевства.\nКупите его… и независимость?!\n🎮 Только за очки из игр (💰 очки магазина не подходят)"
+ },
+ "🌾 💰 +{0} harvest every check-in · 🚩 rainbow flag on attacks · 🏳️ battle entrance": {
+  "ru": "🌾 Урожай 💰 +{0} за каждую отметку · 🚩 радужный флаг при атаке · 🏳️ выход на бой"
+ },
+ "🌈 Ours!": {
+  "ru": "🌈 Наша!"
+ },
+ "Watch the ending again": {
+  "ru": "Посмотреть финал снова"
+ },
+ "Buy for {0} score": {
+  "ru": "Купить за {0} очков"
+ },
+ "{0} more to go": {
+  "ru": "Осталось {0}"
+ },
+ "⏰ {0} used!\nYour rival's turn is {1}s": {
+  "ru": "⏰ {0} использован!\nХод соперника — {1} с"
+ },
+ "⏰ Your rival used {0}!\nYour turn is {1}s": {
+  "ru": "⏰ Соперник использовал {0}!\nВаш ход — {1} с"
+ },
+ "D{0}": {
+  "ru": "Д{0}"
+ },
+ "💧 A splash of water when you split · water-drop fireworks when you win · no effect on winning": {
+  "ru": "💧 Брызги воды при делении · салют из капель при победе · на победу не влияет"
+ },
+ "❄️ Hit bubbles freeze over, then shatter! (look only)": {
+  "ru": "❄️ Пузыри после удара замерзают и разбиваются! (только вид)"
+ },
+ "✨ Hit bubbles get a shiny gold coat (look only)": {
+  "ru": "✨ Пузыри после удара покрываются блестящим золотом (только вид)"
+ },
+ "💕 Hit bubbles blush and float hearts (look only)": {
+  "ru": "💕 Пузыри после удара краснеют, вокруг летают сердечки (только вид)"
+ },
+ "🐾 Hit bubbles get claw marks (look only)": {
+  "ru": "🐾 На пузырях после удара остаются царапины (только вид)"
+ },
+ "🧧 Hit bubbles get a red 福 stamp! (look only)": {
+  "ru": "🧧 На пузырях после удара — красная печать 福! (только вид)"
+ },
+ "💧 Hit bubbles get a splash of water (look only)": {
+  "ru": "💧 Пузыри после удара обрызгивает водой (только вид)"
+ },
+ "☃️ Snow piles up on hit bubbles, then shakes off (look only)": {
+  "ru": "☃️ На пузырях после удара копится снег, а потом осыпается (только вид)"
+ },
+ "💮 Hit bubbles get a red check-in stamp (look only)": {
+  "ru": "💮 На пузырях после удара — красная печать отметки (только вид)"
+ },
+ "🔥 Hit bubbles catch fire and smoke (look only)": {
+  "ru": "🔥 Пузыри после удара горят и дымятся (только вид)"
+ },
+ "🚩 A \"Win\" flag gets planted on hit bubbles (look only)": {
+  "ru": "🚩 На пузырях после удара втыкается флаг «Победа» (только вид)"
+ },
+ "⚔️ Hit bubbles get a swift sword slash and sparks (look only)": {
+  "ru": "⚔️ По пузырям после удара — быстрый взмах меча и искры (только вид)"
+ },
+ "🍃 Leaves flutter onto hit bubbles, then poof! (look only)": {
+  "ru": "🍃 На пузыри после удара слетают листья — и пуф! (только вид)"
+ },
+ "🌈 Rainbow rings and stardust swirl on hit bubbles (look only)": {
+  "ru": "🌈 Вокруг пузырей после удара кружат радужные кольца и звёздная пыль (только вид)"
+ },
+ " pts": {
+  "ru": " очк."
+ },
+ "🟢 Challenge online players to a 1:1 · Win +{0} · Lose -{1} ({2} scored games per person per day)": {
+  "ru": "🟢 Вызывайте игроков онлайн на бой 1:1 · Победа +{0} · Поражение -{1} ({2} игр на очки с каждым в день)"
+ },
+ "High above the clouds lies the great Cat Kingdom.\nLittle hamsters lived there too, alongside the cats.": {
+  "ru": "Высоко над облаками лежит великое Кошачье королевство.\nТам рядом с кошками жили и маленькие хомяки."
+ },
+ "One day, the hamsters cried out:\n\"We want a land of our own! Independence!\"": {
+  "ru": "Однажды хомяки закричали:\n«Мы хотим свою землю! Независимость!»"
+ },
+ "The Cat Kingdom was shocked!\nAnd so the 💥 bubble battle between cats and hamsters began.": {
+  "ru": "Кошачье королевство было потрясено!\nТак началась 💥 пузырьковая битва кошек и хомяков."
+ },
+ "Little hamster, beat the cats, collect points,\nand win back 🌈 our own land!": {
+  "ru": "Маленький хомяк, побеждай кошек, копи очки\nи верни 🌈 нашу землю!"
+ },
+ "Skip ▶▶": {
+  "ru": "Пропустить ▶▶"
+ },
+ "Next ▶": {
+  "ru": "Далее ▶"
+ },
+ "🐹 Let's go!": {
+  "ru": "🐹 Вперёд!"
+ },
+ "Shocking news reached the Cat Palace.\n\"A little hamster collected… 100,000 points?!\"": {
+  "ru": "В Кошачий дворец пришла шокирующая весть.\n«Маленький хомяк набрал… 100 000 очков?!»"
+ },
+ "Right in the middle of the Cat Kingdom,\n{0} planted the 🚩 flag with a THUD!": {
+  "ru": "В самом центре Кошачьего королевства\n{0} с размаху водрузил 🚩 флаг!"
+ },
+ "Hamsters came out of hiding one by one.\nThe 🎆 Independence Festival lasted all night!": {
+  "ru": "Хомяки один за другим выбрались из укрытий.\n🎆 Праздник независимости длился всю ночь!"
+ },
+ "The Cat King tipped his crown.\n\"…Well played, little one. This land is yours.\"": {
+  "ru": "Кошачий король склонил корону.\n«…Славно сыграно, малыш. Эта земля твоя»."
+ },
+ "One by one, lights came on in the little houses…\nThis is now 🏡 '{0} Village'.": {
+  "ru": "Один за другим в домиках зажглись огни…\nТеперь это 🏡 «Деревня {0}»."
+ },
+ "…but beyond the clouds, other Cat Kingdoms\nheard the news too. 👀": {
+  "ru": "…но за облаками другие Кошачьи королевства\nтоже услышали эту весть. 👀"
+ },
+ "Little Hamster": {
+  "ru": "Маленький хомяк"
+ },
+ "🌈 Back to my village": {
+  "ru": "🌈 Назад в мою деревню"
+ },
+ "🏡 {0} Village": {
+  "ru": "🏡 Деревня {0}"
+ },
+ "🗓 Freed on {0}": {
+  "ru": "🗓 Свободен с {0}"
+ },
+ "🏆 {0} wins": {
+  "ru": "🏆 Побед: {0}"
+ },
+ "Free Hamster perks": {
+  "ru": "Бонусы свободного хомяка"
+ },
+ "🌾 Land harvest: 💰 +{0} every check-in": {
+  "ru": "🌾 Урожай с земли: 💰 +{0} за каждую отметку"
+ },
+ "🚩 Rainbow flag on bubbles you hit": {
+  "ru": "🚩 Радужный флаг на пузырях, по которым вы бьёте"
+ },
+ "🏳️ Rainbow card & flag when a battle starts": {
+  "ru": "🏳️ Радужная карточка и флаг в начале боя"
+ },
+ "🌈 'Free Hamster' title · flag on the ranking": {
+  "ru": "🌈 Титул «Свободный хомяк» · флаг в рейтинге"
+ },
+ "🌈 Free Hamster": {
+  "ru": "🌈 Свободный хомяк"
+ },
+ "🏰 Not free yet": {
+  "ru": "🏰 Пока не свободен"
+ },
+ "👆 Tap your bubble with 2 to pick it": {
+  "ru": "👆 Нажмите на свой пузырь с 2, чтобы выбрать его"
+ },
+ "👆 Now tap a rival bubble! Your count gets added (1+2=3)": {
+  "ru": "👆 Теперь нажмите на пузырь соперника! Ваше число прибавится (1+2=3)"
+ },
+ "😮 They attacked back! Your bubble grew to 1+3=4.\n👆 Pick your bubble with 4": {
+  "ru": "😮 Ответный удар! Ваш пузырь вырос до 1+3=4.\n👆 Выберите свой пузырь с 4"
+ },
+ "👆 Tap their bubble with 3! 3+4=7, 5 or more = 💥 POP!": {
+  "ru": "👆 Нажмите на его пузырь с 3! 3+4=7, 5 и больше = 💥 ХЛОП!"
+ },
+ "💥 Oops, they popped your bubble!\n👆 Pick your remaining bubble with 2": {
+  "ru": "💥 Ой, ваш пузырь лопнул!\n👆 Выберите оставшийся пузырь с 2"
+ },
+ "✂️ You can split only when the bubble is even (2 or 4) and the other is empty. Up to {0} per game!\n👆 Tap the ✂️ Split button below": {
+  "ru": "✂️ Делить можно, только если в пузыре чётное число (2 или 4), а другой пуст. До {0} за игру!\n👆 Нажмите кнопку ✂️ Разделить внизу"
+ },
+ "😱 Popped again! A 💖 revive potion brings it back with 1.\nPotions are consumables bought in the shop, used up when you drink one (this one is for practice!)\n👆 Tap the 💖 button below": {
+  "ru": "😱 Снова лопнул! 💖 Зелье оживления вернёт его с 1.\nЗелья — расходники из магазина, тратятся при использовании (это — тренировочное!)\n👆 Нажмите кнопку 💖 внизу"
+ },
+ "😤 Popped again, but it's fine! They only have one bubble of 4.\n👆 Pick your bubble with 1": {
+  "ru": "😤 Снова лопнул, но не страшно! У него только один пузырь с 4.\n👆 Выберите свой пузырь с 1"
+ },
+ "👆 Tap their bubble with 4! 4+1=5 💥 POP! Pop them all to win!": {
+  "ru": "👆 Нажмите на его пузырь с 4! 4+1=5 💥 ХЛОП! Лопните все, чтобы победить!"
+ },
+ "👋 The battle begins! Say hi to your opponent first.\n👆 Tap 💬 at the top right and pick 👋 Hi!": {
+  "ru": "👋 Бой начинается! Сначала поздоровайтесь с соперником.\n👆 Нажмите 💬 вверху справа и выберите 👋 Привет!"
+ },
+ "🤔 Their turn now! They attack you too…": {
+  "ru": "🤔 Теперь его ход! Он тоже атакует…"
+ },
+ "🎓 Tutorial {0}/{1}": {
+  "ru": "🎓 Обучение {0}/{1}"
+ },
+ "Skip ›": {
+  "ru": "Пропустить ›"
+ },
+ "Victory! You know the basics!": {
+  "ru": "Победа! Основы вы знаете!"
+ },
+ "⚔️ Attacking adds to their bubble. They attack you the same way": {
+  "ru": "⚔️ Атака прибавляет к его пузырю. Он атакует вас так же"
+ },
+ "💥 5 or more = POP! Lose both bubbles and you lose": {
+  "ru": "💥 5 и больше = ХЛОП! Потеряли оба пузыря — проиграли"
+ },
+ "✂️ Split: only when your bubble is even (2 or 4) and the other is empty, halve it. Up to {0} per game!": {
+  "ru": "✂️ Деление: только если в пузыре чётное число (2 или 4), а другой пуст, — разделите пополам. До {0} за игру!"
+ },
+ "💖 Revive potion: a consumable you buy in the shop. Each use spends one and brings a popped bubble back with 1. Up to {0} per game (1 in random matches)": {
+  "ru": "💖 Зелье оживления: расходник из магазина. Каждое использование тратит одно и возвращает лопнувший пузырь с 1. До {0} за игру (1 в случайном матче)"
+ },
+ "⏱ Online turns are {0}s. Run out of time and you lose!": {
+  "ru": "⏱ В онлайне ход длится {0} с. Время вышло — поражение!"
+ },
+ "Ways to play": {
+  "ru": "Как играть"
+ },
+ "🎲 Random Match: 1:1 with a stranger anywhere in the world! Win +{0}, lose -{1}": {
+  "ru": "🎲 Случайный матч: 1:1 с незнакомцем со всего мира! Победа +{0}, поражение -{1}"
+ },
+ "👫 Battle a Friend: send a link, they tap it, and you're 1:1! (+{0} / -{1})": {
+  "ru": "👫 Бой с другом: отправьте ссылку, друг нажмёт — и вы играете 1:1! (+{0} / -{1})"
+ },
+ "🤖 AI Battle: pick {0} and play anytime! Sign in to earn points too": {
+  "ru": "🤖 Бой с ИИ: выберите {0} и играйте когда угодно! Войдите, чтобы получать и очки"
+ },
+ "💡 Warm up against the Easy AI, then try a Random Match when you're ready!": {
+  "ru": "💡 Разомнитесь с лёгким ИИ, а когда будете готовы — попробуйте случайный матч!"
+ },
+ "Rankings & ranks": {
+  "ru": "Рейтинги и ранги"
+ },
+ "📈 Wins raise your score and your spot on the lobby 🏆 all-time leaderboard (updates every minute)": {
+  "ru": "📈 Победы повышают очки и место в 🏆 общем рейтинге в лобби (обновляется каждую минуту)"
+ },
+ "📅 The weekly ranking restarts at 0 every week! Monday 00:05 (KST) the TOP 100 get 💰 · #1 1000 · #2 700 · #3 500": {
+  "ru": "📅 Недельный рейтинг каждую неделю начинается с 0! В понедельник 00:05 (KST) ТОП-100 получают 💰 · #1 1000 · #2 700 · #3 500"
+ },
+ "🎖 Your rank goes up with your score. Higher ranks earn bonus points on every win!": {
+  "ru": "🎖 Ранг растёт вместе с очками. На высоких рангах за каждую победу — бонусные очки!"
+ },
+ "Shop & characters": {
+  "ru": "Магазин и персонажи"
+ },
+ "💖 Revive potions · 🚀 x3 boosters · ✏️ rename tickets, bought with 💰 shop points or score": {
+  "ru": "💖 Зелья оживления · 🚀 бустеры x3 · ✏️ талоны на смену ника — за 💰 очки магазина или очки"
+ },
+ "⏰ Time Hamsters (consumable): shorten your opponent's turn in random matches (1 per game)": {
+  "ru": "⏰ Хомяки времени (расходники): сокращают ход соперника в случайных матчах (1 за игру)"
+ },
+ "✨ Skins are yours forever! 💰 Lucky · 📜 Check-in · 🔥 Fire Hamsters give point bonuses, 🚩 Streak Hamster wears win-streak ribbons": {
+  "ru": "✨ Скины ваши навсегда! 💰 Удача · 📜 Отметка · 🔥 Огненный дают бонусные очки, а 🚩 Хомяк-серия носит ленточки за серии"
+ },
+ "🦄 The Unicorn Hamster isn't for sale. Reach Diamond rank to get it free!": {
+  "ru": "🦄 Хомяк-единорог не продаётся. Достигните ранга «Алмаз» — и он ваш бесплатно!"
+ },
+ "👆 Tap your character in the lobby to switch to one you own": {
+  "ru": "👆 Нажмите на персонажа в лобби, чтобы сменить его на другого из ваших"
+ },
+ "‹ Back": {
+  "ru": "‹ Назад"
+ },
+ "Next ›": {
+  "ru": "Далее ›"
+ },
+ "✅ Reward already claimed": {
+  "ru": "✅ Награда уже получена"
+ },
+ "🎁 Reward: 💰 +{0} · 💖 +1": {
+  "ru": "🎁 Награда: 💰 +{0} · 💖 +1"
+ },
+ "Claim & ": {
+  "ru": "Забрать и "
+ },
+ "visit the shop": {
+  "ru": "в магазин"
+ },
+ "back to lobby": {
+  "ru": "в лобби"
+ },
+ "🎓 Shop tour": {
+  "ru": "🎓 Экскурсия по магазину"
+ },
+ "1️⃣ Up top: 💖 revive potions · ✏️ rename tickets · 🚀 x3 boosters": {
+  "ru": "1️⃣ Вверху: 💖 зелья оживления · ✏️ талоны на ник · 🚀 бустеры x3"
+ },
+ "2️⃣ Scroll down for characters! 🐹 Hamster is free, ✨ skins are yours forever": {
+  "ru": "2️⃣ Листайте вниз к персонажам! 🐹 Хомяк бесплатный, ✨ скины — навсегда"
+ },
+ "3️⃣ Each card lists its power (💰 bonuses, ribbons…) and the mark it leaves on bubbles": {
+  "ru": "3️⃣ На каждой карточке — его сила (бонусы 💰, ленточки…) и след на пузырях"
+ },
+ "4️⃣ ⏰ Time Hamsters shorten your opponent's turn in random matches": {
+  "ru": "4️⃣ ⏰ Хомяки времени сокращают ход соперника в случайных матчах"
+ },
+ "5️⃣ Tap your character in the lobby to switch to one you own": {
+  "ru": "5️⃣ Нажмите на персонажа в лобби, чтобы сменить его на другого из ваших"
+ },
+ "🎓 1-minute tutorial": {
+  "ru": "🎓 Обучение за 1 минуту"
+ },
+ "New to bubble battles? Learn by playing along!\nFinish it for 💰 +{0} and a 💖 revive potion!": {
+  "ru": "Впервые в пузырьковых битвах? Учитесь, играя!\nПройдите и получите 💰 +{0} и 💖 зелье оживления!"
+ },
+ "Start!": {
+  "ru": "Начать!"
+ },
+ "⏱ Online turns are 20s. Run out of time and you lose!": {
+  "ru": "⏱ В онлайне ход длится 20 с. Время вышло — поражение!"
+ },
+ "{0} declined your battle request": {
+  "ru": "{0} отклонил ваш вызов"
+ },
+ "{0} didn't answer": {
+  "ru": "{0} не ответил"
+ },
+ "🎉 You and {0} are now friends!": {
+  "ru": "🎉 Вы с {0} теперь друзья!"
+ },
+ "📨 Friend request sent to {0}": {
+  "ru": "📨 Заявка в друзья отправлена: {0}"
+ },
+ "🎁 Gave {0} {1} pts!": {
+  "ru": "🎁 Вы подарили {0} {1} очк.!"
+ },
+ "🎁 You got {0} pts from friends!": {
+  "ru": "🎁 Друзья подарили вам {0} очк.!"
+ },
+ "You already gifted all your friends today": {
+  "ru": "Сегодня вы уже подарили очки всем друзьям"
+ },
+ "🎁 Gave {0} pts to {1} friends!": {
+  "ru": "🎁 {0} очк. подарено {1} друзьям!"
+ },
+ "🎁 This account already got its starter pack": {
+  "ru": "🎁 Этот аккаунт уже получил стартовый набор"
+ },
+ "🎉 All of today's missions done! Bonus +{0} pts": {
+  "ru": "🎉 Все задания дня выполнены! Бонус +{0} очк."
+ },
+ "Battle request sent to {0}": {
+  "ru": "Вызов отправлен: {0}"
+ },
+ "Waiting for them to accept": {
+  "ru": "Ждём, пока примет"
+ },
+ "s": {
+  "ru": " с"
+ },
+ "Gift {0} pts to 3 friends": {
+  "ru": "Подарите {0} очк. 3 друзьям"
+ },
+ "🎉 All done! You got the +{0} pts bonus": {
+  "ru": "🎉 Всё готово! Вы получили бонус +{0} очк."
+ },
+ "🎁 Claim all 3 for a +{0} pts bonus": {
+  "ru": "🎁 Заберите все 3 — бонус +{0} очк."
+ },
+ "Online": {
+  "ru": "В сети"
+ },
+ "Offline": {
+  "ru": "Не в сети"
+ },
+ "⚔️ Battle": {
+  "ru": "⚔️ Бой"
+ },
+ "⚔️ Recent battles": {
+  "ru": "⚔️ Последние бои"
+ },
+ "Friends": {
+  "ru": "Друзья"
+ },
+ "No battles yet. Try a random match or a friend battle!": {
+  "ru": "Боёв пока нет. Попробуйте случайный матч или бой с другом!"
+ },
+ "🏆 Won": {
+  "ru": "🏆 Победа"
+ },
+ "💔 Lost": {
+  "ru": "💔 Поражение"
+ },
+ "Sent": {
+  "ru": "Отправлено"
+ },
+ "+Friend": {
+  "ru": "+Друг"
+ },
+ "Remove friend?": {
+  "ru": "Удалить из друзей?"
+ },
+ "{0} will be removed from your friends": {
+  "ru": "{0} будет удалён из друзей"
+ },
+ "Remove": {
+  "ru": "Удалить"
+ },
+ "🎁 {0} friend gifts · +{1} pts": {
+  "ru": "🎁 Подарков от друзей: {0} · +{1} очк."
+ },
+ "🎁 Show a popup for friend gifts": {
+  "ru": "🎁 Показывать окно о подарках друзей"
+ },
+ "Find by nickname": {
+  "ru": "Найти по нику"
+ },
+ "No one with that nickname (type it exactly)": {
+  "ru": "Нет никого с таким ником (введите точно)"
+ },
+ "Friend": {
+  "ru": "Друг"
+ },
+ "📨 Friend requests": {
+  "ru": "📨 Заявки в друзья"
+ },
+ "Accept": {
+  "ru": "Принять"
+ },
+ "Decline": {
+  "ru": "Отклонить"
+ },
+ "My friends": {
+  "ru": "Мои друзья"
+ },
+ "🎁 Once a day, give each friend +{0} pts (goes to them)": {
+  "ru": "🎁 Раз в день дарите каждому другу +{0} очк. (они уходят ему)"
+ },
+ "Gift all ({0})": {
+  "ru": "Подарить всем ({0})"
+ },
+ "No friends yet. Tap +Friend on a recent opponent or search by nickname": {
+  "ru": "Друзей пока нет. Нажмите +Друг у недавнего соперника или найдите по нику"
+ },
+ "💝 gave you +{0}": {
+  "ru": "💝 подарил вам +{0}"
+ },
+ "Remove friend": {
+  "ru": "Удалить из друзей"
+ },
+ "Up to {0} friends · You can only challenge 🟢 online friends (app open)": {
+  "ru": "До {0} друзей · Вызывать можно только 🟢 друзей в сети (приложение открыто)"
+ },
+ "{0} and {1} more": {
+  "ru": "{0} и ещё {1}"
+ },
+ "🎁 Friends sent you points!": {
+  "ru": "🎁 Друзья прислали вам очки!"
+ },
+ "{0} sent you +{1} pts.\nGo grab them!": {
+  "ru": "{0} прислал вам +{1} очк.\nЗаберите их!"
+ },
+ "Don't show this popup (turn it back on in Friends)": {
+  "ru": "Больше не показывать (включить снова в «Друзьях»)"
+ },
+ "Later": {
+  "ru": "Позже"
+ },
+ "⚔️ Battle request!": {
+  "ru": "⚔️ Вызов на бой!"
+ },
+ "{0} wants a 1:1 battle": {
+  "ru": "{0} вызывает вас на бой 1:1"
+ },
+ "Friends sent you points!": {
+  "ru": "Друзья прислали вам очки!"
+ }
+}

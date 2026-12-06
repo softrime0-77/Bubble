@@ -14,6 +14,7 @@ Permainan jari masa kecil kini jadi duel 1v1 online yang lucu. Kini dalam 15 bah
 jari,sumpit,chopsticks,teman,multiplayer,strategi,otak,gelembung,lucu,pvp,berhitung,papan
 
 ==== 이 버전의 새로운 기능 What's New in This Version (최대 4000자) ====
+• 3 hamster baru: 📦 Hamster Harta, 🔮 Hamster Peramal, dan 👯 Hamster Kembar
 • Kini tersedia dalam 15 bahasa, termasuk Mandarin Tradisional (Taiwan, Hong Kong)
 • Terjemahan lengkap di semua bahasa: menu, tutorial, dan toko dari awal sampai akhir
 • Perbaikan beberapa layar yang menampilkan teks bahasa lain

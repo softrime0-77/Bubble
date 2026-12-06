@@ -14,6 +14,7 @@ O jogo de dedos da sua infância virou uma batalha 1x1 online fofa. Agora em 15 
 dedos,palitinhos,chopsticks,amigos,multiplayer,online,estratégia,raciocínio,bolhas,fofo,duelo,pvp
 
 ==== 이 버전의 새로운 기능 What's New in This Version (최대 4000자) ====
+• 3 hamsters novos: 📦 Hamster do tesouro, 🔮 Hamster oráculo e 👯 Hamsters gêmeos
 • Agora em 15 idiomas, com chinês tradicional (Taiwan e Hong Kong)
 • Tradução completa em todos os idiomas: menus, tutorial e loja do começo ao fim
 • Corrigidas telas que mostravam texto em outro idioma

@@ -14,6 +14,7 @@ The Chopsticks finger game you played as a kid is now a cute 1:1 online battle. 
 finger,hand,sticks,split,math,strategy,friends,multiplayer,pvp,online,bubble,cute,recess,duel,brain
 
 ==== 이 버전의 새로운 기능 What's New in This Version (최대 4000자) ====
+• 3 new hamsters: 📦 Treasure Hamster, 🔮 Oracle Hamster and 👯 Twin Hamsters
 • Now in 15 languages, including Traditional Chinese
 • Every menu, tutorial and shop screen is now fully translated in all languages
 • Fixed some screens that showed text in the wrong language

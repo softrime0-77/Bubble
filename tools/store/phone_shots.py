@@ -5,10 +5,15 @@
 # 2) 합성:
 #    python3 tools/store/phone_shots.py /tmp/shots_en <Jua 글꼴(.woff/.ttf)> docs/store/phone_en
 #    (Jua: npm pack @fontsource/jua → package/files/jua-latin-400-normal.woff · 이모지: Noto Color Emoji)
+#
+# 일본어: SHOT_LANG=ja 로 찍은 뒤, 넷째 인자에 ja
+#    python3 tools/store/phone_shots.py /tmp/shots_ja <M PLUS Rounded 1c 800 .ttf> docs/store/phone_ja ja
+#    (글꼴: npm pack @fontsource/m-plus-rounded-1c → files/*-800-normal.woff 조각들을 fontTools로 합쳐 한 .ttf로)
 import os, random, re, sys
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 SRC, FONT, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
+LANG = sys.argv[4] if len(sys.argv) > 4 else "en"
 EMOJI = "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf"
 W, H = 1080, 1920
 VIOLET, PINK = (124, 108, 242), (224, 81, 143)
@@ -24,6 +29,20 @@ SHOTS = [
     ("7_land_shop", "land_shop", "Collect cute hamsters", "and save up for 🌈 Land"),
     ("8_land_ending", "land_ending_6", "Our very own land at last", "🚩 unlock the ending"),
 ]
+
+# 일본어판: 일본에서는 이 손가락 놀이를 「わりばし」라고 부름
+SHOTS_JA = [
+    ("1_game", "game", "あの指遊び「わりばし」が", "5になったら 💥 パン！"),
+    ("2_vs", "vs", "リアルタイム1対1バトル", "世界中のプレイヤーと"),
+    ("3_shot_pop", "shot_pop", "攻撃・分割・復活", "一手で形勢逆転！"),
+    ("4_win_unicorn", "win_unicorn", "ハムスターごとにちがう", "🌈 勝利の演出"),
+    ("5_lobby", "lobby_rabbit", "ランク・友だち対戦", "AI対戦もここで遊べる"),
+    ("6_story", "prologue_1", "大きなネコ王国 vs", "🐹 ハムスターの独立大作戦"),
+    ("7_land_shop", "land_shop", "かわいいハムスターを集めて", "🌈 土地を目指そう"),
+    ("8_land_ending", "land_ending_6", "ついに自分たちの土地！", "🚩 エンディングを解放"),
+]
+if LANG == "ja":
+    SHOTS = SHOTS_JA
 
 EMOJI_RE = re.compile("[\U0001F000-\U0001FFFF☀-➿]️?")
 

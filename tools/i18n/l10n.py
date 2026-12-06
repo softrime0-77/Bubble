@@ -17,7 +17,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 NEW = ["th", "vi", "id"]
 TABLE = ROOT / "tools/i18n/new_langs.json"
 # iOS tr(...)의 이름 붙은 인자 순서 (Swift는 이 순서대로만 넘길 수 있음)
-ORDER = ["zh", "hi", "es", "fr", "ar", "de", "pt", "ru", "ja", "th", "vi", "id"]
+ORDER = ["zh", "hi", "es", "fr", "ar", "de", "pt", "ru", "ja", "th", "vi", "id", "tw"]
 if len(sys.argv) > 2:
     NEW = sys.argv[2].split(",")
     TABLE = ROOT / f"tools/i18n/{'_'.join(NEW)}.json"

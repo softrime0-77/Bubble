@@ -85,7 +85,7 @@ data class RankedPlayer(
 /** 주간 점수 표시: +120점 / -10점 */
 fun weekPtsText(pts: Int): String {
     val s = if (pts > 0) "+$pts" else "$pts"
-    return tr("${s}점", "$s pts", zh = "$s 分", hi = "$s अंक", es = "$s pts", fr = "$s pts", ar = "$s نقطة", de = "$s Pkt", pt = "$s pts", ru = "$s очк.", ja = "${s}点", th = "${s} แต้ม", vi = "${s} điểm", id = "${s} poin")
+    return tr("${s}점", "$s pts", zh = "$s 分", hi = "$s अंक", es = "$s pts", fr = "$s pts", ar = "$s نقطة", de = "$s Pkt", pt = "$s pts", ru = "$s очк.", ja = "${s}点", th = "${s} แต้ม", vi = "${s} điểm", id = "${s} poin", tw = "${s} 分")
 }
 
 /** 다른 사람에게 보이는 내 캐릭터: 장착했고 실제로 쓸 수 있는 것만 (서버 lookSkin과 같은 규칙 + 남은 동물) */
@@ -165,7 +165,7 @@ fun RankingRow(p: RankedPlayer, me: Boolean, onClick: () -> Unit) {
                 )
             }
             Text(Country.flag(p.country), fontSize = if (first) 18.sp else 16.sp, modifier = Modifier.width(26.dp))
-            val name = (if (p.land) "🌈 " else "") + Blocked.shown(p.uid, p.name) + if (me) tr(" (나)", " (me)", zh = " (我)", hi = " (मैं)", es = " (yo)", fr = " (moi)", ar = " (أنا)", de = " (ich)", pt = " (eu)", ru = " (я)", ja = " (自分)", th = " (ฉัน)", vi = " (tôi)", id = " (aku)") else ""
+            val name = (if (p.land) "🌈 " else "") + Blocked.shown(p.uid, p.name) + if (me) tr(" (나)", " (me)", zh = " (我)", hi = " (मैं)", es = " (yo)", fr = " (moi)", ar = " (أنا)", de = " (ich)", pt = " (eu)", ru = " (я)", ja = " (自分)", th = " (ฉัน)", vi = " (tôi)", id = " (aku)", tw = " (我)") else ""
             if (first) {
                 // 금빛 그라데이션 글자가 흐르듯 움직임
                 val x = goldShift * 600f
@@ -202,7 +202,7 @@ fun RankingRow(p: RankedPlayer, me: Boolean, onClick: () -> Unit) {
             Spacer(Modifier.width(8.dp))
             Text(
                 p.weekPts?.let(::weekPtsText)
-                    ?: tr("${p.score}점", "${p.score} pts", zh = "${p.score} 分", hi = "${p.score} अंक", es = "${p.score} pts", fr = "${p.score} pts", ar = "${p.score} نقطة", de = "${p.score} Pkt", pt = "${p.score} pts", ru = "${p.score} очк.", ja = "${p.score}点", th = "${p.score} แต้ม", vi = "${p.score} điểm", id = "${p.score} poin"),
+                    ?: tr("${p.score}점", "${p.score} pts", zh = "${p.score} 分", hi = "${p.score} अंक", es = "${p.score} pts", fr = "${p.score} pts", ar = "${p.score} نقطة", de = "${p.score} Pkt", pt = "${p.score} pts", ru = "${p.score} очк.", ja = "${p.score}点", th = "${p.score} แต้ม", vi = "${p.score} điểm", id = "${p.score} poin", tw = "${p.score} 分"),
                 color = if (first) Color(0xFFC77700) else Ui.primaryDark, fontWeight = FontWeight.Black,
                 fontSize = if (first) 16.sp else 14.sp,
             )
@@ -576,7 +576,7 @@ private fun CardBody(p: RankedPlayer, me: Boolean, fx: FxCard, modifier: Modifie
             CardCritter(p, me, fx)
             Spacer(Modifier.height(6.dp))
             // 닉네임 전체 (잘리지 않게 줄바꿈)
-            val name = (if (p.land) "🌈 " else "") + Blocked.shown(p.uid, p.name) + if (me) tr(" (나)", " (me)", zh = " (我)", es = " (yo)", fr = " (moi)", de = " (ich)", pt = " (eu)", ru = " (я)", ja = " (自分)", th = " (ฉัน)", vi = " (tôi)", id = " (aku)", hi = " (मैं)", ar = " (أنا)") else ""
+            val name = (if (p.land) "🌈 " else "") + Blocked.shown(p.uid, p.name) + if (me) tr(" (나)", " (me)", zh = " (我)", es = " (yo)", fr = " (moi)", de = " (ich)", pt = " (eu)", ru = " (я)", ja = " (自分)", th = " (ฉัน)", vi = " (tôi)", id = " (aku)", hi = " (मैं)", ar = " (أنا)", tw = " (我)") else ""
             if (p.position == 1) {
                 val x = fx.shine * 400f
                 Text(
@@ -595,12 +595,12 @@ private fun CardBody(p: RankedPlayer, me: Boolean, fx: FxCard, modifier: Modifie
             }
             Spacer(Modifier.height(4.dp))
             Text(
-                "${Country.flag(p.country)} ${Country.name(p.country).ifBlank { tr("알 수 없음", "Unknown", zh = "未知", es = "Desconocido", fr = "Inconnu", de = "Unbekannt", pt = "Desconhecido", ru = "Неизвестно", ja = "不明", th = "ไม่ทราบ", vi = "Không rõ", id = "Tidak diketahui", hi = "अज्ञात", ar = "غير معروف") }}",
+                "${Country.flag(p.country)} ${Country.name(p.country).ifBlank { tr("알 수 없음", "Unknown", zh = "未知", es = "Desconocido", fr = "Inconnu", de = "Unbekannt", pt = "Desconhecido", ru = "Неизвестно", ja = "不明", th = "ไม่ทราบ", vi = "Không rõ", id = "Tidak diketahui", hi = "अज्ञात", ar = "غير معروف", tw = "未知") }}",
                 fontSize = 15.sp, color = Ui.text.copy(alpha = 0.8f), textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(2.dp))
             Text(
-                "🐾 " + (p.look?.label ?: tr("기본 햄스터", "Basic Hamster", zh = "基础仓鼠", es = "Hámster básico", fr = "Hamster de base", de = "Standardhamster", pt = "Hamster básico", ru = "Обычный хомяк", ja = "ふつうのハムスター", th = "แฮมสเตอร์พื้นฐาน", vi = "Hamster cơ bản", id = "Hamster dasar", hi = "साधारण हैम्स्टर", ar = "هامستر عادي")),
+                "🐾 " + (p.look?.label ?: tr("기본 햄스터", "Basic Hamster", zh = "基础仓鼠", es = "Hámster básico", fr = "Hamster de base", de = "Standardhamster", pt = "Hamster básico", ru = "Обычный хомяк", ja = "ふつうのハムスター", th = "แฮมสเตอร์พื้นฐาน", vi = "Hamster cơ bản", id = "Hamster dasar", hi = "साधारण हैम्स्टर", ar = "هامستر عادي", tw = "基礎倉鼠")),
                 fontSize = 13.sp, color = Ui.text.copy(alpha = 0.7f),
             )
             // 🌈 독립했는지 (땅을 샀으면 칭호, 아니면 아직 고양이 왕국)
@@ -610,20 +610,20 @@ private fun CardBody(p: RankedPlayer, me: Boolean, fx: FxCard, modifier: Modifie
             RankBadge(p.score, large = true)
             Spacer(Modifier.height(8.dp))
             Text(
-                tr("${p.score}점", "${p.score} pts", zh = "${p.score} 分", es = "${p.score} pts", fr = "${p.score} pts", de = "${p.score} Pkt", pt = "${p.score} pts", ru = "${p.score} очк.", ja = "${p.score}点", th = "${p.score} แต้ม", vi = "${p.score} điểm", id = "${p.score} poin", hi = "${p.score} अंक", ar = "${p.score} نقطة"),
+                tr("${p.score}점", "${p.score} pts", zh = "${p.score} 分", es = "${p.score} pts", fr = "${p.score} pts", de = "${p.score} Pkt", pt = "${p.score} pts", ru = "${p.score} очк.", ja = "${p.score}点", th = "${p.score} แต้ม", vi = "${p.score} điểm", id = "${p.score} poin", hi = "${p.score} अंक", ar = "${p.score} نقطة", tw = "${p.score} 分"),
                 fontSize = if (p.position == 1) 26.sp else 22.sp, fontWeight = FontWeight.Black,
                 color = if (p.position == 1) Color(0xFFC77700) else Ui.primaryDark,
             )
             if (p.weekPts != null) {
                 Text(
-                    tr("📅 이번 주 ", "📅 This week ", zh = "📅 本周 ", es = "📅 Esta semana ", fr = "📅 Cette semaine ", de = "📅 Diese Woche ", pt = "📅 Esta semana ", ru = "📅 За неделю ", ja = "📅 今週 ", th = "📅 สัปดาห์นี้ ", vi = "📅 Tuần này ", id = "📅 Minggu ini ", hi = "📅 इस हफ़्ते ", ar = "📅 هذا الأسبوع ") + weekPtsText(p.weekPts),
+                    tr("📅 이번 주 ", "📅 This week ", zh = "📅 本周 ", es = "📅 Esta semana ", fr = "📅 Cette semaine ", de = "📅 Diese Woche ", pt = "📅 Esta semana ", ru = "📅 За неделю ", ja = "📅 今週 ", th = "📅 สัปดาห์นี้ ", vi = "📅 Tuần này ", id = "📅 Minggu ini ", hi = "📅 इस हफ़्ते ", ar = "📅 هذا الأسبوع ", tw = "📅 本週 ") + weekPtsText(p.weekPts),
                     fontSize = 15.sp, fontWeight = FontWeight.Black, color = Ui.accent,
                 )
             }
             if (p.wins != null && p.losses != null) {
                 Text(
-                    (if (p.weekPts != null) tr("이번 주 ", "This week ", zh = "本周 ", es = "Semana: ", fr = "Semaine : ", de = "Woche: ", pt = "Semana: ", ru = "Неделя: ", ja = "今週 ", th = "สัปดาห์นี้ ", vi = "Tuần này ", id = "Minggu ini ", hi = "इस हफ़्ते ", ar = "هذا الأسبوع ") else "") +
-                    tr("${p.wins}승 ${p.losses}패", "${p.wins}W ${p.losses}L", zh = "${p.wins}胜 ${p.losses}负", es = "${p.wins}V ${p.losses}D", fr = "${p.wins}V ${p.losses}D", de = "${p.wins}S ${p.losses}N", pt = "${p.wins}V ${p.losses}D", ru = "${p.wins}В ${p.losses}П", ja = "${p.wins}勝 ${p.losses}敗", th = "ชนะ ${p.wins} แพ้ ${p.losses}", vi = "${p.wins}T ${p.losses}B", id = "${p.wins}M ${p.losses}K", hi = "${p.wins} जीत ${p.losses} हार", ar = "${p.wins} فوز ${p.losses} خسارة"),
+                    (if (p.weekPts != null) tr("이번 주 ", "This week ", zh = "本周 ", es = "Semana: ", fr = "Semaine : ", de = "Woche: ", pt = "Semana: ", ru = "Неделя: ", ja = "今週 ", th = "สัปดาห์นี้ ", vi = "Tuần này ", id = "Minggu ini ", hi = "इस हफ़्ते ", ar = "هذا الأسبوع ", tw = "本週 ") else "") +
+                    tr("${p.wins}승 ${p.losses}패", "${p.wins}W ${p.losses}L", zh = "${p.wins}胜 ${p.losses}负", es = "${p.wins}V ${p.losses}D", fr = "${p.wins}V ${p.losses}D", de = "${p.wins}S ${p.losses}N", pt = "${p.wins}V ${p.losses}D", ru = "${p.wins}В ${p.losses}П", ja = "${p.wins}勝 ${p.losses}敗", th = "ชนะ ${p.wins} แพ้ ${p.losses}", vi = "${p.wins}T ${p.losses}B", id = "${p.wins}M ${p.losses}K", hi = "${p.wins} जीत ${p.losses} हार", ar = "${p.wins} فوز ${p.losses} خسارة", tw = "${p.wins}勝 ${p.losses}負"),
                     fontSize = 14.sp, color = Ui.text.copy(alpha = 0.7f),
                 )
             }
@@ -642,7 +642,7 @@ private fun CardBody(p: RankedPlayer, me: Boolean, fx: FxCard, modifier: Modifie
                     .padding(vertical = 11.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(tr("닫기", "Close", zh = "关闭", es = "Cerrar", fr = "Fermer", de = "Schließen", pt = "Fechar", ru = "Закрыть", ja = "閉じる", th = "ปิด", vi = "Đóng", id = "Tutup", hi = "बंद करें", ar = "إغلاق"), color = Color.White, fontWeight = FontWeight.Black, fontSize = 16.sp)
+                Text(tr("닫기", "Close", zh = "关闭", es = "Cerrar", fr = "Fermer", de = "Schließen", pt = "Fechar", ru = "Закрыть", ja = "閉じる", th = "ปิด", vi = "Đóng", id = "Tutup", hi = "बंद करें", ar = "إغلاق", tw = "關閉"), color = Color.White, fontWeight = FontWeight.Black, fontSize = 16.sp)
             }
         }
         // 카드 모서리에서 반짝이는 별 (1~10위)
@@ -663,7 +663,7 @@ private fun CardBody(p: RankedPlayer, me: Boolean, fx: FxCard, modifier: Modifie
 @Composable
 private fun CardTitle(p: RankedPlayer, fx: FxCard) {
     val n = p.position
-    val label = tr("${n}위", "#${n}", zh = "第${n}名", ja = "${n}位", th = "#${n}", vi = "#${n}", id = "#${n}", hi = "#${n}", ar = "#${n}", es = "#${n}", fr = "#${n}", de = "#${n}", pt = "#${n}", ru = "#${n}")
+    val label = tr("${n}위", "#${n}", zh = "第${n}名", ja = "${n}位", th = "#${n}", vi = "#${n}", id = "#${n}", hi = "#${n}", ar = "#${n}", es = "#${n}", fr = "#${n}", de = "#${n}", pt = "#${n}", ru = "#${n}", tw = "第${n}名")
     val text = if (n <= 3) "${medal(n)} $label" else label
     val level = fx.level
     if (level >= 1) {

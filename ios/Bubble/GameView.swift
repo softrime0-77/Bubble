@@ -43,21 +43,21 @@ struct GameView<M: GameModel>: View {
                zh: "\n输入我的邀请码 \(c)，我们各得 +30 分 🎁", hi: "\nमेरा कोड \(c) डालो, हम दोनों को +30 अंक 🎁", es: "\nUsa mi código \(c) y ambos ganamos +30 pts 🎁",
                fr: "\nAvec mon code \(c), on gagne +30 pts chacun 🎁", ar: "\nاستخدم رمزي \(c) ونحصل كلانا على +30 نقطة 🎁", de: "\nMit meinem Code \(c) bekommen wir beide +30 Pkt 🎁",
                pt: "\nUse meu código \(c) e nós dois ganhamos +30 pts 🎁", ru: "\nВведи мой код \(c) — получим по +30 очк. 🎁",
-               ja: "\n招待コード \(c) を入れると2人とも +30点 🎁", th: "\nใช้รหัสของฉัน \(c) แล้วเราได้ +30 แต้มทั้งคู่ 🎁", vi: "\nDùng mã \(c) của mình, cả hai được +30 điểm 🎁", id: "\nPakai kodeku \(c), kita sama-sama dapat +30 poin 🎁")
+               ja: "\n招待コード \(c) を入れると2人とも +30点 🎁", th: "\nใช้รหัสของฉัน \(c) แล้วเราได้ +30 แต้มทั้งคู่ 🎁", vi: "\nDùng mã \(c) của mình, cả hai được +30 điểm 🎁", id: "\nPakai kodeku \(c), kita sama-sama dapat +30 poin 🎁", tw: "\n輸入我的邀請碼 \(c)，我們各得 +30 分 🎁")
         } ?? ""
         let message = tr("Bubble 냥햄대전에서 \(opp)을(를) 이겼어! 🏆 너도 한 판 해볼래?", "I beat \(opp) in Bubble: Cats vs Hamsters! 🏆 Wanna try?",
                          zh: "我在 Bubble 猫咪大战仓鼠里赢了 \(opp)！🏆 你也来一局？", hi: "मैंने Bubble: बिल्ली बनाम हैम्स्टर में \(opp) को हराया! 🏆 तुम भी आज़माओगे?", es: "¡Le gané a \(opp) en Bubble! 🏆 ¿Te animas?",
                          fr: "J’ai battu \(opp) dans Bubble ! 🏆 Tu tentes ?", ar: "هزمت \(opp) في Bubble: القطط ضد الهامستر! 🏆 تريد أن تجرّب؟", de: "Ich habe \(opp) in Bubble besiegt! 🏆 Probierst du’s?",
                          pt: "Venci \(opp) no Bubble! 🏆 Bora jogar?", ru: "Я победил \(opp) в Bubble! 🏆 Сыграешь?",
-                         ja: "Bubble で \(opp) に勝ったよ！🏆 一緒にやろう？", th: "ฉันชนะ \(opp) ใน Bubble: แมว vs แฮมสเตอร์! 🏆 ลองเล่นไหม?", vi: "Mình đã thắng \(opp) trong Bubble: Mèo vs Hamster! 🏆 Thử không?", id: "Aku mengalahkan \(opp) di Bubble: Kucing vs Hamster! 🏆 Mau coba?") + codeLine + "\n" + link
+                         ja: "Bubble で \(opp) に勝ったよ！🏆 一緒にやろう？", th: "ฉันชนะ \(opp) ใน Bubble: แมว vs แฮมสเตอร์! 🏆 ลองเล่นไหม?", vi: "Mình đã thắng \(opp) trong Bubble: Mèo vs Hamster! 🏆 Thử không?", id: "Aku mengalahkan \(opp) di Bubble: Kucing vs Hamster! 🏆 Mau coba?", tw: "我在 Bubble 貓咪大戰倉鼠裡贏了 \(opp)！🏆 你也來一局？") + codeLine + "\n" + link
         let footer = code.map { c in
             tr("추천 코드 \(c) · 둘 다 +30점 🎁", "Code \(c) · we both get +30 🎁", zh: "邀请码 \(c) · 双方各 +30 🎁", hi: "कोड \(c) · हम दोनों को +30 🎁", es: "Código \(c) · ambos +30 🎁",
                fr: "Code \(c) · +30 pour nous deux 🎁", ar: "الرمز \(c) · كلانا يحصل على +30 🎁", de: "Code \(c) · beide +30 🎁", pt: "Código \(c) · os dois +30 🎁", ru: "Код \(c) · обоим +30 🎁",
-               ja: "招待コード \(c) · 2人とも+30 🎁", th: "รหัส \(c) · ได้ +30 ทั้งคู่ 🎁", vi: "Mã \(c) · cả hai được +30 🎁", id: "Kode \(c) · kita sama-sama +30 🎁")
+               ja: "招待コード \(c) · 2人とも+30 🎁", th: "รหัส \(c) · ได้ +30 ทั้งคู่ 🎁", vi: "Mã \(c) · cả hai được +30 🎁", id: "Kode \(c) · kita sama-sama +30 🎁", tw: "邀請碼 \(c) · 雙方各 +30 🎁")
         } ?? tr("고양이 vs 햄스터 1:1 방울 대결", "Cats vs Hamsters 1:1 bubble battle", zh: "猫咪 vs 仓鼠 1:1 泡泡对决", hi: "बिल्ली बनाम हैम्स्टर 1:1 बबल बैटल", es: "Gatos vs Hámsteres 1:1",
-                fr: "Chats contre Hamsters 1:1", ar: "القطط ضد الهامستر: معركة فقاعات 1:1", de: "Katzen gegen Hamster 1:1", pt: "Gatos vs Hamsters 1:1", ru: "Котики против хомяков 1:1", ja: "ネコ vs ハムスター 1対1", th: "ศึกฟองสบู่ 1:1 แมว vs แฮมสเตอร์", vi: "Đại chiến bong bóng 1:1 Mèo vs Hamster", id: "Duel gelembung 1:1 Kucing vs Hamster")
+                fr: "Chats contre Hamsters 1:1", ar: "القطط ضد الهامستر: معركة فقاعات 1:1", de: "Katzen gegen Hamster 1:1", pt: "Gatos vs Hamsters 1:1", ru: "Котики против хомяков 1:1", ja: "ネコ vs ハムスター 1対1", th: "ศึกฟองสบู่ 1:1 แมว vs แฮมสเตอร์", vi: "Đại chiến bong bóng 1:1 Mèo vs Hamster", id: "Duel gelembung 1:1 Kucing vs Hamster", tw: "貓咪 vs 倉鼠 1:1 泡泡對決")
         return WinShare(
-            title: tr("승리!", "Victory!", zh: "胜利！", hi: "जीत!", es: "¡Victoria!", fr: "Victoire !", ar: "فوز!", de: "Sieg!", pt: "Vitória!", ru: "Победа!", ja: "勝利！", th: "ชนะ!", vi: "Chiến thắng!", id: "Menang!"),
+            title: tr("승리!", "Victory!", zh: "胜利！", hi: "जीत!", es: "¡Victoria!", fr: "Victoire !", ar: "فوز!", de: "Sieg!", pt: "Vitória!", ru: "Победа!", ja: "勝利！", th: "ชนะ!", vi: "Chiến thắng!", id: "Menang!", tw: "勝利！"),
             matchLine: "\(game.myName) vs \(opp)",
             scoreLine: gain + "\(rank.emoji) \(rank.label)",
             side: game.mySide,
@@ -276,15 +276,15 @@ struct GameView<M: GameModel>: View {
                                 fr: "Partir compte comme une défaite, mais tu ne perds pas de points sur cette partie. On continue de chercher un vrai adversaire.", ar: "المغادرة تُحتسب خسارة، لكن لن تخسر نقاطًا في هذه المباراة. سنواصل البحث عن خصم حقيقي.", de: "Verlassen zählt als Niederlage, aber in dieser Partie verlierst du keine Punkte. Wir suchen weiter nach einem echten Gegner.",
                                 pt: "Sair conta como derrota, mas nesta partida você não perde pontos. Vamos continuar procurando um rival de verdade.", ru: "Выход — поражение, но очки в этой игре не снимут. Мы продолжим искать живого соперника.",
                                 ja: "退出すると負けになりますが、この対戦は減点なしです。人の相手は引き続きさがします。", th: "ออกตอนนี้นับเป็นแพ้ แต่ตานี้ไม่เสียแต้ม เราจะหาคู่แข่งตัวจริงต่อให้",
-                                vi: "Rời trận sẽ tính là thua, nhưng trận này không bị trừ điểm. Chúng tôi vẫn tiếp tục tìm đối thủ thật.", id: "Keluar dihitung kalah, tapi laga ini tak mengurangi poin. Kami tetap mencari lawan sungguhan.")
+                                vi: "Rời trận sẽ tính là thua, nhưng trận này không bị trừ điểm. Chúng tôi vẫn tiếp tục tìm đối thủ thật.", id: "Keluar dihitung kalah, tapi laga ini tak mengurangi poin. Kami tetap mencari lawan sungguhan.", tw: "現在離開會判負，但這局不扣分。會繼續為你尋找真人對手。")
                  : game.isAi ? tr("지금 나가면 패배로 처리돼요.", "Leaving now counts as a loss.", zh: "现在离开将判负。", hi: "अभी छोड़ने पर हार मानी जाएगी।", es: "Salir ahora cuenta como derrota.",
                                 fr: "Partir maintenant compte comme une défaite.", ar: "المغادرة الآن تُحتسب خسارة.", de: "Jetzt zu gehen zählt als Niederlage.",
-                                pt: "Sair agora conta como derrota.", ru: "Выход сейчас — поражение.", ja: "今退出すると負けになります。", th: "ออกตอนนี้นับเป็นแพ้", vi: "Rời bây giờ sẽ tính là thua.", id: "Keluar sekarang dihitung kalah.")
+                                pt: "Sair agora conta como derrota.", ru: "Выход сейчас — поражение.", ja: "今退出すると負けになります。", th: "ออกตอนนี้นับเป็นแพ้", vi: "Rời bây giờ sẽ tính là thua.", id: "Keluar sekarang dihitung kalah.", tw: "現在離開將判負。")
                  : tr("지금 나가면 기권패로 처리돼요 (-\(Shop.losePoints)점).", "Leaving now counts as a forfeit (-\(Shop.losePoints) pts).",
                       zh: "现在离开将判为弃权（-\(Shop.losePoints) 分）。", hi: "अभी छोड़ने पर हार मानी जाएगी (-\(Shop.losePoints) अंक)।", es: "Salir ahora cuenta como abandono (-\(Shop.losePoints) pts).",
                       fr: "Partir maintenant compte comme un abandon (-\(Shop.losePoints) pts).", ar: "المغادرة الآن تُحتسب انسحابًا (-\(Shop.losePoints) نقطة).", de: "Jetzt zu gehen zählt als Aufgabe (-\(Shop.losePoints) Pkt).",
                       pt: "Sair agora conta como desistência (-\(Shop.losePoints) pts).", ru: "Выход сейчас — техническое поражение (-\(Shop.losePoints) очк.).",
-                      ja: "今退出すると棄権負けになります（-\(Shop.losePoints)点）。", th: "ออกตอนนี้นับเป็นยอมแพ้ (-\(Shop.losePoints) แต้ม)", vi: "Rời bây giờ sẽ tính là bỏ cuộc (-\(Shop.losePoints) điểm).", id: "Keluar sekarang dihitung menyerah (-\(Shop.losePoints) poin)."))
+                      ja: "今退出すると棄権負けになります（-\(Shop.losePoints)点）。", th: "ออกตอนนี้นับเป็นยอมแพ้ (-\(Shop.losePoints) แต้ม)", vi: "Rời bây giờ sẽ tính là bỏ cuộc (-\(Shop.losePoints) điểm).", id: "Keluar sekarang dihitung menyerah (-\(Shop.losePoints) poin).", tw: "現在離開將判為棄權（-\(Shop.losePoints) 分）。"))
         }
     }
 
@@ -451,7 +451,7 @@ struct GameView<M: GameModel>: View {
     private var turnBanner: some View {
         let text: String
         if game.tutorialGreet {
-            text = tr("👋 먼저 💬로 인사해요", "👋 Say hi with 💬 first", zh: "👋 先用 💬 打个招呼", hi: "👋 पहले 💬 से नमस्ते कहें", es: "👋 Saluda primero con 💬", fr: "👋 Dis d’abord bonjour avec 💬", ar: "👋 قل مرحبًا بـ 💬 أولًا", de: "👋 Sag zuerst Hallo mit 💬", pt: "👋 Diga oi primeiro com 💬", ru: "👋 Сначала поздоровайтесь через 💬", ja: "👋 まず💬であいさつ", th: "👋 ทักทายด้วย 💬 ก่อน", vi: "👋 Chào bằng 💬 trước nhé", id: "👋 Sapa dulu dengan 💬")
+            text = tr("👋 먼저 💬로 인사해요", "👋 Say hi with 💬 first", zh: "👋 先用 💬 打个招呼", hi: "👋 पहले 💬 से नमस्ते कहें", es: "👋 Saluda primero con 💬", fr: "👋 Dis d’abord bonjour avec 💬", ar: "👋 قل مرحبًا بـ 💬 أولًا", de: "👋 Sag zuerst Hallo mit 💬", pt: "👋 Diga oi primeiro com 💬", ru: "👋 Сначала поздоровайтесь через 💬", ja: "👋 まず💬であいさつ", th: "👋 ทักทายด้วย 💬 ก่อน", vi: "👋 Chào bằng 💬 trước nhé", id: "👋 Sapa dulu dengan 💬", tw: "👋 先用 💬 打個招呼")
         } else if game.finished {
             text = t("게임 끝!")
         } else if game.turn != me {
@@ -482,7 +482,7 @@ struct GameView<M: GameModel>: View {
                           zh: "✂️ 分裂 (\(power / 2) + \(power / 2)) · 剩 \(left) 次", hi: "✂️ स्प्लिट (\(power / 2) + \(power / 2)) · \(left) बाकी", es: "✂️ Dividir (\(power / 2) + \(power / 2)) · quedan \(left)",
                           fr: "✂️ Diviser (\(power / 2) + \(power / 2)) · \(left) restantes", ar: "✂️ تقسيم (\(power / 2) + \(power / 2)) · متبقٍ \(left)", de: "✂️ Teilen (\(power / 2) + \(power / 2)) · noch \(left)",
                           pt: "✂️ Dividir (\(power / 2) + \(power / 2)) · restam \(left)", ru: "✂️ Разделить (\(power / 2) + \(power / 2)) · осталось \(left)",
-                          ja: "✂️ 分割 (\(power / 2) + \(power / 2)) · 残り\(left)回", th: "✂️ แยก (\(power / 2) + \(power / 2)) · เหลือ \(left)", vi: "✂️ Chia (\(power / 2) + \(power / 2)) · còn \(left)", id: "✂️ Belah (\(power / 2) + \(power / 2)) · sisa \(left)")
+                          ja: "✂️ 分割 (\(power / 2) + \(power / 2)) · 残り\(left)回", th: "✂️ แยก (\(power / 2) + \(power / 2)) · เหลือ \(left)", vi: "✂️ Chia (\(power / 2) + \(power / 2)) · còn \(left)", id: "✂️ Belah (\(power / 2) + \(power / 2)) · sisa \(left)", tw: "✂️ 分裂 (\(power / 2) + \(power / 2)) · 剩 \(left) 次")
                      : t("✂️ 분할 횟수를 모두 썼어요"))
                     .font(.system(size: 15, weight: .bold))
                     .foregroundColor(.white)
@@ -504,7 +504,7 @@ struct GameView<M: GameModel>: View {
             Button {
                 playWithFx(.revive(index: target))
             } label: {
-                Text(tf("💖 부활물약으로 {0} 살리기 · 남은 {1}개", setName(target), game.board.revivesLeft(me)))
+                Text(tf("💖 {0} 살리기 · 물약 {1}개", setName(target), game.board.revivesLeft(me)))
                     .font(.system(size: 15, weight: .bold)).foregroundColor(.white)
                     .padding(.horizontal, 18).padding(.vertical, 10)
                     .background(Capsule().fill(Color(hex: 0xE0457B)))
@@ -569,11 +569,11 @@ struct ResultOverlay: View {
     @ViewBuilder private var coinSummary: some View {
         let bonus = won ? rabbitCoins + unicornCoins + treasureCoins : 0
         if gameCoins > 0 {
-            let who = skin?.label ?? tr("내 캐릭터", "your character", zh: "我的角色", hi: "आपका किरदार", es: "tu personaje", fr: "ton perso", ar: "شخصيتك", de: "deinem Charakter", pt: "seu personagem", ru: "персонаж", ja: "キャラ", th: "ตัวละครของคุณ", vi: "nhân vật của bạn", id: "karaktermu")
+            let who = skin?.label ?? tr("내 캐릭터", "your character", zh: "我的角色", hi: "आपका किरदार", es: "tu personaje", fr: "ton perso", ar: "شخصيتك", de: "deinem Charakter", pt: "seu personagem", ru: "персонаж", ja: "キャラ", th: "ตัวละครของคุณ", vi: "nhân vật của bạn", id: "karaktermu", tw: "我的角色")
             let n = gameCoins
             Text(tr("💰 이번 판 \(who) 효과로 +\(n)", "💰 +\(n) this game from \(who)", zh: "💰 本局 \(who) 效果 +\(n)", hi: "💰 इस गेम में \(who) से +\(n)", es: "💰 +\(n) en esta partida con \(who)",
                     fr: "💰 +\(n) cette partie grâce à \(who)", ar: "💰 +\(n) في هذه المباراة من \(who)", de: "💰 +\(n) in dieser Partie durch \(who)", pt: "💰 +\(n) nesta partida com \(who)",
-                    ru: "💰 +\(n) за партию: \(who)", ja: "💰 この対戦で\(who)の効果 +\(n)", th: "💰 +\(n) ในเกมนี้จาก \(who)", vi: "💰 +\(n) trận này từ \(who)", id: "💰 +\(n) di laga ini dari \(who)"))
+                    ru: "💰 +\(n) за партию: \(who)", ja: "💰 この対戦で\(who)の効果 +\(n)", th: "💰 +\(n) ในเกมนี้จาก \(who)", vi: "💰 +\(n) trận này từ \(who)", id: "💰 +\(n) di laga ini dari \(who)", tw: "💰 本局 \(who) 效果 +\(n)"))
                 .font(.system(size: 16, weight: .black)).multilineTextAlignment(.center).foregroundColor(Color(hex: 0xC77700))
                 .padding(.horizontal, 12).padding(.vertical, 6)
                 .background(RoundedRectangle(cornerRadius: 14).fill(Color(hex: 0xFFF3C4)))
@@ -583,7 +583,7 @@ struct ResultOverlay: View {
             let total = gameCoins + bonus
             Text(tr("💰 이번 판 총 +\(total)", "💰 Total this game +\(total)", zh: "💰 本局合计 +\(total)", hi: "💰 इस गेम में कुल +\(total)", es: "💰 Total de la partida +\(total)",
                     fr: "💰 Total de la partie +\(total)", ar: "💰 المجموع في هذه المباراة +\(total)", de: "💰 Gesamt in dieser Partie +\(total)", pt: "💰 Total da partida +\(total)",
-                    ru: "💰 Всего за партию +\(total)", ja: "💰 この対戦の合計 +\(total)", th: "💰 รวมเกมนี้ +\(total)", vi: "💰 Tổng trận này +\(total)", id: "💰 Total laga ini +\(total)"))
+                    ru: "💰 Всего за партию +\(total)", ja: "💰 この対戦の合計 +\(total)", th: "💰 รวมเกมนี้ +\(total)", vi: "💰 Tổng trận này +\(total)", id: "💰 Total laga ini +\(total)", tw: "💰 本局合計 +\(total)"))
                 .font(.system(size: 18, weight: .black)).foregroundColor(Color(hex: 0xC77700)).padding(.top, 4)
         }
     }
@@ -593,7 +593,7 @@ struct ResultOverlay: View {
         let c = unicornCoins
         let text = tr("🦄 무지개 축복 💰+\(c)!", "🦄 Rainbow blessing 💰+\(c)!", zh: "🦄 彩虹祝福 💰+\(c)！", hi: "🦄 इंद्रधनुषी आशीर्वाद 💰+\(c)!", es: "🦄 ¡Bendición arcoíris 💰+\(c)!",
                       fr: "🦄 Bénédiction arc-en-ciel 💰+\(c) !", ar: "🦄 بركة قوس قزح 💰+\(c)!", de: "🦄 Regenbogensegen 💰+\(c)!", pt: "🦄 Bênção arco-íris 💰+\(c)!",
-                      ru: "🦄 Радужное благословение 💰+\(c)!", ja: "🦄 にじの祝福 💰+\(c)！", th: "🦄 พรสายรุ้ง 💰+\(c)!", vi: "🦄 Phước lành cầu vồng 💰+\(c)!", id: "🦄 Berkah pelangi 💰+\(c)!")
+                      ru: "🦄 Радужное благословение 💰+\(c)!", ja: "🦄 にじの祝福 💰+\(c)！", th: "🦄 พรสายรุ้ง 💰+\(c)!", vi: "🦄 Phước lành cầu vồng 💰+\(c)!", id: "🦄 Berkah pelangi 💰+\(c)!", tw: "🦄 彩虹祝福 💰+\(c)！")
         return RainbowText(text: text, size: 17)
             .padding(.horizontal, 12).padding(.vertical, 6)
             .background(RoundedRectangle(cornerRadius: 14).fill(Color(hex: 0xF6EEFF)))
@@ -608,21 +608,21 @@ struct ResultOverlay: View {
         if c > 0 {
             text = tr("🚩 \(n)연승 보상 💰+\(c)!", "🚩 \(n)-win streak reward 💰+\(c)!", zh: "🚩 \(n)连胜奖励 💰+\(c)！",
                       hi: "🚩 लगातार \(n) जीत का इनाम 💰+\(c)!", es: "🚩 ¡Premio por \(n) seguidas 💰+\(c)!", fr: "🚩 Récompense \(n) victoires 💰+\(c) !", ar: "🚩 مكافأة \(n) انتصارات متتالية 💰+\(c)!", de: "🚩 \(n) Siege in Folge 💰+\(c)!",
-                      pt: "🚩 Prêmio por \(n) seguidas 💰+\(c)!", ru: "🚩 Награда за \(n) побед подряд 💰+\(c)!", ja: "🚩 \(n)連勝ボーナス 💰+\(c)！", th: "🚩 รางวัลชนะรวด \(n) ครั้ง 💰+\(c)!", vi: "🚩 Thưởng chuỗi \(n) trận thắng 💰+\(c)!", id: "🚩 Hadiah \(n) menang beruntun 💰+\(c)!")
+                      pt: "🚩 Prêmio por \(n) seguidas 💰+\(c)!", ru: "🚩 Награда за \(n) побед подряд 💰+\(c)!", ja: "🚩 \(n)連勝ボーナス 💰+\(c)！", th: "🚩 รางวัลชนะรวด \(n) ครั้ง 💰+\(c)!", vi: "🚩 Thưởng chuỗi \(n) trận thắng 💰+\(c)!", id: "🚩 Hadiah \(n) menang beruntun 💰+\(c)!", tw: "🚩 \(n)連勝獎勵 💰+\(c)！")
         } else if n < 3 {
             let a = Shop.rabbit3Coins
             text = tr("🚩 \(n)연승! 3연승이면 💰+\(a)", "🚩 \(n) in a row! 3 wins = 💰+\(a)", zh: "🚩 \(n)连胜！3连胜 💰+\(a)",
                       hi: "🚩 लगातार \(n)! 3 जीत = 💰+\(a)", es: "🚩 ¡\(n) seguidas! 3 = 💰+\(a)", fr: "🚩 \(n) d’affilée ! 3 = 💰+\(a)", ar: "🚩 \(n) على التوالي! 3 انتصارات = 💰+\(a)", de: "🚩 \(n) in Folge! 3 = 💰+\(a)",
-                      pt: "🚩 \(n) seguidas! 3 = 💰+\(a)", ru: "🚩 \(n) подряд! 3 = 💰+\(a)", ja: "🚩 \(n)連勝！3連勝で 💰+\(a)", th: "🚩 ชนะรวด \(n)! ชนะ 3 = 💰+\(a)", vi: "🚩 Thắng \(n) liên tiếp! 3 trận = 💰+\(a)", id: "🚩 \(n) beruntun! 3 menang = 💰+\(a)")
+                      pt: "🚩 \(n) seguidas! 3 = 💰+\(a)", ru: "🚩 \(n) подряд! 3 = 💰+\(a)", ja: "🚩 \(n)連勝！3連勝で 💰+\(a)", th: "🚩 ชนะรวด \(n)! ชนะ 3 = 💰+\(a)", vi: "🚩 Thắng \(n) liên tiếp! 3 trận = 💰+\(a)", id: "🚩 \(n) beruntun! 3 menang = 💰+\(a)", tw: "🚩 \(n)連勝！3連勝 💰+\(a)")
         } else if n == 4 {
             let b = Shop.rabbit5Coins
             text = tr("🚩 4연승! 한 번 더 이기면 💰+\(b)", "🚩 4 in a row! One more win = 💰+\(b)", zh: "🚩 4连胜！再赢一次 💰+\(b)",
                       hi: "🚩 लगातार 4! एक और जीत = 💰+\(b)", es: "🚩 ¡4 seguidas! Una más = 💰+\(b)", fr: "🚩 4 d’affilée ! Encore une = 💰+\(b)", ar: "🚩 4 على التوالي! فوز آخر = 💰+\(b)", de: "🚩 4 in Folge! Noch einer = 💰+\(b)",
-                      pt: "🚩 4 seguidas! Mais uma = 💰+\(b)", ru: "🚩 4 подряд! Ещё одна = 💰+\(b)", ja: "🚩 4連勝！あと1勝で 💰+\(b)", th: "🚩 ชนะรวด 4! ชนะอีก 1 = 💰+\(b)", vi: "🚩 Thắng 4 liên tiếp! Thêm 1 trận = 💰+\(b)", id: "🚩 4 beruntun! Menang sekali lagi = 💰+\(b)")
+                      pt: "🚩 4 seguidas! Mais uma = 💰+\(b)", ru: "🚩 4 подряд! Ещё одна = 💰+\(b)", ja: "🚩 4連勝！あと1勝で 💰+\(b)", th: "🚩 ชนะรวด 4! ชนะอีก 1 = 💰+\(b)", vi: "🚩 Thắng 4 liên tiếp! Thêm 1 trận = 💰+\(b)", id: "🚩 4 beruntun! Menang sekali lagi = 💰+\(b)", tw: "🚩 4連勝！再贏一次 💰+\(b)")
         } else {
             text = tr("🚩 \(n)연승! 오늘 연승 보상은 다 받았어요 (최대 💰\(Shop.rabbitDailyMax))", "🚩 \(n) in a row! Today's streak rewards are maxed (💰\(Shop.rabbitDailyMax))",
                       zh: "🚩 \(n)连胜！今天的连胜奖励已领满", hi: "🚩 लगातार \(n)! आज के सिलसिला इनाम पूरे (💰\(Shop.rabbitDailyMax))", es: "🚩 ¡\(n) seguidas! Premios de hoy al máximo", fr: "🚩 \(n) d’affilée ! Récompenses du jour au max",
-                      ar: "🚩 \(n) على التوالي! بلغت مكافآت اليوم حدّها (💰\(Shop.rabbitDailyMax))", de: "🚩 \(n) in Folge! Tagesmaximum erreicht", pt: "🚩 \(n) seguidas! Prêmios de hoje no máximo", ru: "🚩 \(n) подряд! Лимит наград на сегодня", ja: "🚩 \(n)連勝！今日の連勝ボーナスは上限です", th: "🚩 ชนะรวด \(n)! รางวัลชนะรวดวันนี้เต็มแล้ว (💰\(Shop.rabbitDailyMax))", vi: "🚩 Thắng \(n) liên tiếp! Thưởng chuỗi hôm nay đã đầy (💰\(Shop.rabbitDailyMax))", id: "🚩 \(n) beruntun! Hadiah beruntun hari ini sudah maksimal (💰\(Shop.rabbitDailyMax))")
+                      ar: "🚩 \(n) على التوالي! بلغت مكافآت اليوم حدّها (💰\(Shop.rabbitDailyMax))", de: "🚩 \(n) in Folge! Tagesmaximum erreicht", pt: "🚩 \(n) seguidas! Prêmios de hoje no máximo", ru: "🚩 \(n) подряд! Лимит наград на сегодня", ja: "🚩 \(n)連勝！今日の連勝ボーナスは上限です", th: "🚩 ชนะรวด \(n)! รางวัลชนะรวดวันนี้เต็มแล้ว (💰\(Shop.rabbitDailyMax))", vi: "🚩 Thắng \(n) liên tiếp! Thưởng chuỗi hôm nay đã đầy (💰\(Shop.rabbitDailyMax))", id: "🚩 \(n) beruntun! Hadiah beruntun hari ini sudah maksimal (💰\(Shop.rabbitDailyMax))", tw: "🚩 \(n)連勝！今天的連勝獎勵已領滿")
         }
         return Text(text)
             .font(.system(size: c > 0 ? 17 : 14, weight: .black)).multilineTextAlignment(.center)
@@ -635,7 +635,7 @@ struct ResultOverlay: View {
 
     private func ribbonText(_ n: Int) -> String {
         tr("🎀 \(n)연승", "🎀 \(n) in a row", zh: "🎀 \(n)连胜", hi: "🎀 लगातार \(n)", es: "🎀 \(n) seguidas", fr: "🎀 \(n) d’affilée",
-           ar: "🎀 \(n) على التوالي", de: "🎀 \(n) in Folge", pt: "🎀 \(n) seguidas", ru: "🎀 \(n) подряд", ja: "🎀 \(n)連勝", th: "🎀 ชนะรวด \(n)", vi: "🎀 \(n) liên tiếp", id: "🎀 \(n) beruntun")
+           ar: "🎀 \(n) على التوالي", de: "🎀 \(n) in Folge", pt: "🎀 \(n) seguidas", ru: "🎀 \(n) подряд", ja: "🎀 \(n)連勝", th: "🎀 ชนะรวด \(n)", vi: "🎀 \(n) liên tiếp", id: "🎀 \(n) beruntun", tw: "🎀 \(n)連勝")
     }
 
     var body: some View {
@@ -673,13 +673,13 @@ struct ResultOverlay: View {
                     if bonus > 0 {
                         Text(tr("✨ 계급 보너스 +\(bonus)점 포함", "✨ Includes rank bonus +\(bonus)", zh: "✨ 含等级奖励 +\(bonus)",
                                 hi: "✨ रैंक बोनस +\(bonus) शामिल", es: "✨ Incluye bonus de rango +\(bonus)", fr: "✨ Bonus de rang inclus +\(bonus)", ar: "✨ يشمل مكافأة الرتبة +\(bonus)", de: "✨ Inkl. Rangbonus +\(bonus)",
-                                pt: "✨ Inclui bônus de rank +\(bonus)", ru: "✨ С бонусом ранга +\(bonus)", ja: "✨ ランクボーナス +\(bonus) 込み", th: "✨ รวมโบนัสระดับ +\(bonus)", vi: "✨ Gồm thưởng hạng +\(bonus)", id: "✨ Termasuk bonus pangkat +\(bonus)"))
+                                pt: "✨ Inclui bônus de rank +\(bonus)", ru: "✨ С бонусом ранга +\(bonus)", ja: "✨ ランクボーナス +\(bonus) 込み", th: "✨ รวมโบนัสระดับ +\(bonus)", vi: "✨ Gồm thưởng hạng +\(bonus)", id: "✨ Termasuk bonus pangkat +\(bonus)", tw: "✨ 含等級獎勵 +\(bonus)"))
                             .font(.system(size: 14, weight: .bold)).foregroundColor(Color(hex: 0xD08A00))
                     }
                     if noLoss {
-                        Text(tr("😌 사람 찾는 중에 하는 판이라 져도 감점 없어요", "😌 You're still searching for a player, so losing this game costs no points", zh: "😌 正在寻找真人对手，这局输了也不扣分", hi: "😌 खिलाड़ी की खोज जारी है, इसलिए यह गेम हारने पर अंक नहीं कटेंगे", es: "😌 Sigues buscando rival, así que perder esta partida no resta puntos", fr: "😌 La recherche d’un joueur continue : perdre cette partie ne coûte aucun point", ar: "😌 ما زال البحث عن لاعب جاريًا، لذا لن تخسر نقاطًا إذا خسرت هذه المباراة", de: "😌 Die Suche nach einem Spieler läuft noch – eine Niederlage kostet hier keine Punkte", pt: "😌 Ainda procurando um jogador, então perder esta partida não tira pontos", ru: "😌 Поиск игрока продолжается, поэтому за поражение в этой игре очки не снимаются", ja: "😌 人をさがしている間の対戦なので、負けても減点なし", th: "😌 ยังหาผู้เล่นอยู่ แพ้เกมนี้ก็ไม่เสียแต้ม", vi: "😌 Vẫn đang tìm người chơi nên thua trận này không bị trừ điểm", id: "😌 Masih mencari pemain, jadi kalah di laga ini tidak mengurangi poin"))
+                        Text(tr("😌 사람 찾는 중에 하는 판이라 져도 감점 없어요", "😌 You're still searching for a player, so losing this game costs no points", zh: "😌 正在寻找真人对手，这局输了也不扣分", hi: "😌 खिलाड़ी की खोज जारी है, इसलिए यह गेम हारने पर अंक नहीं कटेंगे", es: "😌 Sigues buscando rival, así que perder esta partida no resta puntos", fr: "😌 La recherche d’un joueur continue : perdre cette partie ne coûte aucun point", ar: "😌 ما زال البحث عن لاعب جاريًا، لذا لن تخسر نقاطًا إذا خسرت هذه المباراة", de: "😌 Die Suche nach einem Spieler läuft noch – eine Niederlage kostet hier keine Punkte", pt: "😌 Ainda procurando um jogador, então perder esta partida não tira pontos", ru: "😌 Поиск игрока продолжается, поэтому за поражение в этой игре очки не снимаются", ja: "😌 人をさがしている間の対戦なので、負けても減点なし", th: "😌 ยังหาผู้เล่นอยู่ แพ้เกมนี้ก็ไม่เสียแต้ม", vi: "😌 Vẫn đang tìm người chơi nên thua trận này không bị trừ điểm", id: "😌 Masih mencari pemain, jadi kalah di laga ini tidak mengurangi poin", tw: "😌 正在尋找真人對手，這局輸了也不扣分"))
                             .font(.system(size: 13, weight: .bold)).foregroundColor(UiColor.accent).multilineTextAlignment(.center)
-                        Text(tr("⏱ 사람 찾기가 끝나면 (10분이 지나거나 멈추면) 다음 판부터는 감점돼요", "⏱ Once the search ends (after 10 min or if you stop it), losses cost points again from the next game", zh: "⏱ 寻找结束后（10 分钟到了或手动停止），从下一局起输了会扣分", hi: "⏱ खोज खत्म होने पर (10 मिनट बाद या रोकने पर) अगले गेम से हार पर अंक कटेंगे", es: "⏱ Cuando termine la búsqueda (a los 10 min o si la detienes), desde la siguiente partida perder resta puntos", fr: "⏱ Une fois la recherche terminée (après 10 min ou si tu l’arrêtes), perdre coûte des points dès la partie suivante", ar: "⏱ عند انتهاء البحث (بعد 10 دقائق أو إذا أوقفته) ستُخصم النقاط عند الخسارة بدءًا من المباراة التالية", de: "⏱ Endet die Suche (nach 10 Min. oder wenn du sie stoppst), kosten Niederlagen ab der nächsten Partie wieder Punkte", pt: "⏱ Quando a busca terminar (após 10 min ou se você parar), perder tira pontos a partir da próxima partida", ru: "⏱ Когда поиск закончится (через 10 мин или если остановить), со следующей игры за поражение снова снимаются очки", ja: "⏱ さがすのが終わったら（10分たつか止めたら）、次の対戦から負けると減点されます", th: "⏱ เมื่อเลิกหา (ครบ 10 นาทีหรือกดหยุด) ตั้งแต่เกมถัดไปแพ้จะเสียแต้ม", vi: "⏱ Khi ngừng tìm (sau 10 phút hoặc khi bạn dừng), từ trận sau thua sẽ bị trừ điểm", id: "⏱ Setelah pencarian selesai (10 menit atau kamu hentikan), mulai laga berikutnya kalah akan mengurangi poin"))
+                        Text(tr("⏱ 사람 찾기가 끝나면 (10분이 지나거나 멈추면) 다음 판부터는 감점돼요", "⏱ Once the search ends (after 10 min or if you stop it), losses cost points again from the next game", zh: "⏱ 寻找结束后（10 分钟到了或手动停止），从下一局起输了会扣分", hi: "⏱ खोज खत्म होने पर (10 मिनट बाद या रोकने पर) अगले गेम से हार पर अंक कटेंगे", es: "⏱ Cuando termine la búsqueda (a los 10 min o si la detienes), desde la siguiente partida perder resta puntos", fr: "⏱ Une fois la recherche terminée (après 10 min ou si tu l’arrêtes), perdre coûte des points dès la partie suivante", ar: "⏱ عند انتهاء البحث (بعد 10 دقائق أو إذا أوقفته) ستُخصم النقاط عند الخسارة بدءًا من المباراة التالية", de: "⏱ Endet die Suche (nach 10 Min. oder wenn du sie stoppst), kosten Niederlagen ab der nächsten Partie wieder Punkte", pt: "⏱ Quando a busca terminar (após 10 min ou se você parar), perder tira pontos a partir da próxima partida", ru: "⏱ Когда поиск закончится (через 10 мин или если остановить), со следующей игры за поражение снова снимаются очки", ja: "⏱ さがすのが終わったら（10分たつか止めたら）、次の対戦から負けると減点されます", th: "⏱ เมื่อเลิกหา (ครบ 10 นาทีหรือกดหยุด) ตั้งแต่เกมถัดไปแพ้จะเสียแต้ม", vi: "⏱ Khi ngừng tìm (sau 10 phút hoặc khi bạn dừng), từ trận sau thua sẽ bị trừ điểm", id: "⏱ Setelah pencarian selesai (10 menit atau kamu hentikan), mulai laga berikutnya kalah akan mengurangi poin", tw: "⏱ 尋找結束後（10 分鐘到了或手動停止），從下一局起輸了會扣分"))
                             .font(.system(size: 12)).foregroundColor(UiColor.text.opacity(0.7)).multilineTextAlignment(.center)
                     }
                     if !won && shield {
@@ -687,7 +687,7 @@ struct ResultOverlay: View {
                                 zh: "🛡️ 骑士之盾！今天第一次输，分数保住了", hi: "🛡️ नाइट की ढाल! आज की पहली हार — कोई अंक नहीं कटे", es: "🛡️ ¡Escudo de caballero! Primera derrota de hoy: sin perder puntos",
                                 fr: "🛡️ Bouclier du chevalier ! 1re défaite du jour : aucun point perdu", ar: "🛡️ درع الفارس! أول خسارة اليوم — لم تخسر نقاطًا", de: "🛡️ Ritterschild! Erste Niederlage heute – keine Punkte verloren",
                                 pt: "🛡️ Escudo do cavaleiro! 1ª derrota de hoje: sem perder pontos", ru: "🛡️ Щит рыцаря! Первое поражение сегодня — очки сохранены",
-                                ja: "🛡️ 騎士の盾！今日最初の負けなので点数を守ったよ", th: "🛡️ โล่อัศวิน! แพ้ครั้งแรกของวันนี้ — ไม่เสียแต้ม", vi: "🛡️ Khiên hiệp sĩ! Thua lần đầu hôm nay — không mất điểm", id: "🛡️ Perisai ksatria! Kalah pertama hari ini — poin aman"))
+                                ja: "🛡️ 騎士の盾！今日最初の負けなので点数を守ったよ", th: "🛡️ โล่อัศวิน! แพ้ครั้งแรกของวันนี้ — ไม่เสียแต้ม", vi: "🛡️ Khiên hiệp sĩ! Thua lần đầu hôm nay — không mất điểm", id: "🛡️ Perisai ksatria! Kalah pertama hari ini — poin aman", tw: "🛡️ 騎士之盾！今天第一次輸，分數保住了"))
                             .font(.system(size: 15, weight: .black)).multilineTextAlignment(.center).foregroundColor(Color(hex: 0x4F6FB8))
                     }
                     if won && rabbitStreak > 0 { rabbitResult }
@@ -706,7 +706,7 @@ struct ResultOverlay: View {
                                 ar: "🤝 مباراة ودية (لعبت اليوم \(Shop.friendRatedPerDay) مباريات بنقاط مع هذا الصديق)", de: "🤝 Freundschaftsspiel (die \(Shop.friendRatedPerDay) gewerteten Partien mit diesem Freund sind heute gespielt)",
                                 pt: "🤝 Amistoso (as \(Shop.friendRatedPerDay) partidas com pontos de hoje com este amigo já foram jogadas)",
                                 ru: "🤝 Товарищеский матч (сегодняшние \(Shop.friendRatedPerDay) игр на очки с этим другом сыграны)",
-                                ja: "🤝 フレンドリーマッチ（今日はこの友だちとの点数付き\(Shop.friendRatedPerDay)戦を終えました）", th: "🤝 แมตช์มิตรภาพ (วันนี้เล่นนับแต้มกับเพื่อนคนนี้ครบ \(Shop.friendRatedPerDay) เกมแล้ว)", vi: "🤝 Trận giao hữu (hôm nay đã đủ \(Shop.friendRatedPerDay) trận tính điểm với bạn này)", id: "🤝 Laga persahabatan (sudah \(Shop.friendRatedPerDay) laga berpoin dengan teman ini hari ini)"))
+                                ja: "🤝 フレンドリーマッチ（今日はこの友だちとの点数付き\(Shop.friendRatedPerDay)戦を終えました）", th: "🤝 แมตช์มิตรภาพ (วันนี้เล่นนับแต้มกับเพื่อนคนนี้ครบ \(Shop.friendRatedPerDay) เกมแล้ว)", vi: "🤝 Trận giao hữu (hôm nay đã đủ \(Shop.friendRatedPerDay) trận tính điểm với bạn này)", id: "🤝 Laga persahabatan (sudah \(Shop.friendRatedPerDay) laga berpoin dengan teman ini hari ini)", tw: "🤝 友誼賽（今天與這位好友的 \(Shop.friendRatedPerDay) 局計分賽已用完）"))
                             .font(.system(size: 13, weight: .bold)).foregroundColor(UiColor.text.opacity(0.75)).multilineTextAlignment(.center)
                     }
                     if boosted, (delta ?? 0) > 0 {
@@ -755,13 +755,13 @@ struct AbortOverlay: View {
         ZStack {
             Color(red: 0x30 / 255, green: 0x20 / 255, blue: 0x40 / 255).opacity(0.53).ignoresSafeArea()
             VStack(spacing: 10) {
-                Text(tr("대전 취소", "Battle cancelled", zh: "对战已取消", hi: "मुकाबला रद्द", es: "Batalla cancelada", fr: "Duel annulé", ar: "أُلغيت المباراة", de: "Duell abgebrochen", pt: "Batalha cancelada", ru: "Бой отменён", ja: "対戦キャンセル", th: "ยกเลิกการแข่ง", vi: "Đã hủy trận", id: "Laga dibatalkan"))
+                Text(tr("대전 취소", "Battle cancelled", zh: "对战已取消", hi: "मुकाबला रद्द", es: "Batalla cancelada", fr: "Duel annulé", ar: "أُلغيت المباراة", de: "Duell abgebrochen", pt: "Batalha cancelada", ru: "Бой отменён", ja: "対戦キャンセル", th: "ยกเลิกการแข่ง", vi: "Đã hủy trận", id: "Laga dibatalkan", tw: "對戰已取消"))
                     .font(.system(size: 28, weight: .black)).foregroundColor(UiColor.text)
                 Text(tr("상대가 들어오지 않아 대전을 취소했어요. 점수는 그대로예요", "Your opponent never joined, so the battle was cancelled. No points changed",
                         zh: "对手没有进入，对战已取消，分数不变", hi: "विरोधी कभी नहीं आया, इसलिए मुकाबला रद्द हुआ। अंक नहीं बदले", es: "Tu rival no entró, así que se canceló. Sin cambios de puntos",
                         fr: "Ton adversaire n’est pas venu, le duel est annulé. Aucun point changé", ar: "لم ينضم خصمك أبدًا، لذا أُلغيت المباراة. لم تتغير النقاط", de: "Dein Gegner kam nicht, das Duell wurde abgebrochen. Keine Punkte verändert",
                         pt: "Seu rival não entrou, a batalha foi cancelada. Pontos sem mudança", ru: "Соперник не зашёл, бой отменён. Очки не изменились",
-                        ja: "相手が入ってこなかったので対戦をキャンセルしました。点数は変わりません", th: "คู่แข่งไม่เข้ามา การแข่งจึงถูกยกเลิก แต้มไม่เปลี่ยน", vi: "Đối thủ không vào nên trận bị hủy. Điểm không đổi", id: "Lawan tidak masuk, jadi laga dibatalkan. Poin tidak berubah"))
+                        ja: "相手が入ってこなかったので対戦をキャンセルしました。点数は変わりません", th: "คู่แข่งไม่เข้ามา การแข่งจึงถูกยกเลิก แต้มไม่เปลี่ยน", vi: "Đối thủ không vào nên trận bị hủy. Điểm không đổi", id: "Lawan tidak masuk, jadi laga dibatalkan. Poin tidak berubah", tw: "對手沒有進入，對戰已取消，分數不變"))
                     .foregroundColor(UiColor.text.opacity(0.7)).multilineTextAlignment(.center)
                 Button(t("로비로"), action: onLobby)
                     .foregroundColor(.white)

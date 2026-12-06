@@ -1,0 +1,72 @@
+App Store Connect · 인도네시아어 (id)
+App Store Connect의 이 언어 칸에 그대로 복사해 넣으세요.
+
+==== 이름 Name (최대 30자 · 지금 29자) ====
+Bubble: Kucing vs Hamster 1v1
+
+==== 부제 Subtitle (최대 30자 · 지금 26자) ====
+Game jari, duel 1v1 online
+
+==== 프로모션 텍스트 Promotional Text (최대 170자 · 지금 116자 · 심사 없이 언제든 바꿀 수 있음) ====
+Permainan jari masa kecil kini jadi duel 1v1 online yang lucu. Kini dalam 15 bahasa, tantang teman di seluruh dunia!
+
+==== 키워드 Keywords (최대 100자 · 지금 89자 · 쉼표로 구분, 이름·부제에 있는 낱말은 빼도 검색됨) ====
+jari,sumpit,chopsticks,teman,multiplayer,strategi,otak,gelembung,lucu,pvp,berhitung,papan
+
+==== 이 버전의 새로운 기능 What's New in This Version (최대 4000자) ====
+• 3 hamster baru: 📦 Hamster Harta, 🔮 Hamster Peramal, dan 👯 Hamster Kembar
+• Kini tersedia dalam 15 bahasa, termasuk Mandarin Tradisional (Taiwan, Hong Kong)
+• Terjemahan lengkap di semua bahasa: menu, tutorial, dan toko dari awal sampai akhir
+• Perbaikan beberapa layar yang menampilkan teks bahasa lain
+• Peningkatan kecil
+
+==== 설명 Description (최대 4000자 · 지금 2701자) ====
+Ingat permainan jari waktu kecil? Jumlahkan jari, kalau sampai 5, tangan itu keluar.
+Sekarang hadir kembali sebagai duel online 1 lawan 1 yang seru, dengan kucing, hamster, dan gelembung yang meletus POP saat mencapai 5!
+
+Bisa dipelajari dalam 30 detik, tapi setiap langkah adalah adu otak. Kalah sekali, pasti langsung ingin balas dendam.
+
+CARA BERMAIN (aturan yang sudah kamu kenal)
+- Tiap pihak mulai dengan 2 gelembung, masing-masing berisi 1 hewan (seperti 1 jari di tiap tangan)
+- Saat giliranmu, tambahkan angka satu gelembung ke gelembung lawan (serang) atau ke gelembungmu yang lain (perkuat)
+- Sampai 5 atau lebih? POP! Gelembungnya meletus
+- Gunakan Belah untuk menghidupkan lagi gelembung yang meletus (4 dan 0 jadi 2 dan 2), hingga 3 kali per permainan
+- Pecahkan kedua gelembung lawan untuk menang!
+
+DUEL 1 LAWAN 1 REAL-TIME
+- Pertandingan acak dengan pemain dari seluruh dunia
+- Giliran 20 detik bikin setiap permainan cepat dan menegangkan
+- Reaksi cepat dengan emote (bisa dibisukan kapan saja)
+- Belum ada lawan? Main melawan AI (Mudah, Normal, Sulit) sambil kami terus mencarikan pemain sungguhan
+
+TANTANG TEMANMU
+- Kirim link duel lewat WhatsApp, pesan, atau Discord. Temanmu tinggal ketuk dan duel dimulai
+- Hingga 30 teman, tantang mereka saat sedang online
+- Undang teman dengan kodemu: KALIAN BERDUA dapat +30 poin
+- Kirim hadiah untuk teman setiap hari
+
+NAIKKAN PANGKATMU
+- 8 pangkat: Tanah, Tembaga, Perak, Emas, Rubi, Safir, Berlian, dan Berlian Pink
+- Pangkat lebih tinggi dapat bonus poin hingga 35% setiap menang
+- Peringkat mingguan diulang setiap Senin, dan TOP 100 dapat hadiah
+- Misi harian dan hadiah absen
+
+GENG HAMSTER LUCU
+- Hamster Hoki, Hamster Api, Hamster Beruntun, Hamster Unicorn, dan masih banyak lagi
+- Masing-masing punya efek serangan, letusan, dan kemenangan sendiri
+- Hamster Waktu memperpendek giliran lawan
+
+KISAH KEMERDEKAAN HAMSTER
+Jauh di atas awan ada Kerajaan Kucing yang megah, dan para hamster ingin punya lahan sendiri.
+Menangkan duel, kumpulkan 100.000 poin, dan beli Lahan pelangi untuk membuka ending rahasia kemerdekaan.
+
+ADIL DAN AMAN
+- Masuk cepat dengan Google atau Apple. Lawan hanya melihat nama panggilanmu
+- Setiap skor dan hasil diperiksa di server kami, jadi tidak bisa curang
+- Tersedia dalam 15 bahasa, termasuk Bahasa Indonesia
+
+KENAPA KAMI MEMBUAT GAME INI
+Waktu kecil kami suka main permainan jari sederhana: jumlahkan jari, kalau sampai 5 tangan itu keluar. Permainannya singkat, tapi setiap langkah bikin mikir, dan kalau kalah pasti bilang "sekali lagi!"
+Kami membuatnya ulang dengan hamster dan gelembung supaya kamu bisa memainkannya lagi bersama teman, atau dengan seseorang di belahan dunia lain.
+
+Siap balas dendam?

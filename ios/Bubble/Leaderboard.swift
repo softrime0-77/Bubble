@@ -28,7 +28,7 @@ struct RankedPlayer: Identifiable, Equatable {
 /// 주간 점수 표시: +120점 / -10점
 func weekPtsText(_ n: Int) -> String {
     let s = n > 0 ? "+\(n)" : "\(n)"
-    return tr("\(s)점", "\(s) pts", zh: "\(s) 分", hi: "\(s) अंक", es: "\(s) pts", fr: "\(s) pts", ar: "\(s) نقطة", de: "\(s) Pkt", pt: "\(s) pts", ru: "\(s) очк.", ja: "\(s)点", th: "\(s) แต้ม", vi: "\(s) điểm", id: "\(s) poin")
+    return tr("\(s)점", "\(s) pts", zh: "\(s) 分", hi: "\(s) अंक", es: "\(s) pts", fr: "\(s) pts", ar: "\(s) نقطة", de: "\(s) Pkt", pt: "\(s) pts", ru: "\(s) очк.", ja: "\(s)点", th: "\(s) แต้ม", vi: "\(s) điểm", id: "\(s) poin", tw: "\(s) 分")
 }
 
 extension Profile {
@@ -563,7 +563,7 @@ struct PlayerCardView: View {
                 PlayerActionsMenu(uid: p.uid, name: p.name,
                                   label: AnyView(Text(tr("🚩 신고 · 🚫 차단", "🚩 Report · 🚫 Block", zh: "🚩 举报 · 🚫 屏蔽", hi: "🚩 रिपोर्ट · 🚫 ब्लॉक", es: "🚩 Denunciar · 🚫 Bloquear",
                                                          fr: "🚩 Signaler · 🚫 Bloquer", ar: "🚩 إبلاغ · 🚫 حظر", de: "🚩 Melden · 🚫 Blockieren", pt: "🚩 Denunciar · 🚫 Bloquear",
-                                                         ru: "🚩 Жалоба · 🚫 Блок", ja: "🚩 通報 · 🚫 ブロック", th: "🚩 รายงาน · 🚫 บล็อก", vi: "🚩 Báo cáo · 🚫 Chặn", id: "🚩 Laporkan · 🚫 Blokir"))
+                                                         ru: "🚩 Жалоба · 🚫 Блок", ja: "🚩 通報 · 🚫 ブロック", th: "🚩 รายงาน · 🚫 บล็อก", vi: "🚩 Báo cáo · 🚫 Chặn", id: "🚩 Laporkan · 🚫 Blokir", tw: "🚩 檢舉 · 🚫 封鎖"))
                                     .font(.system(size: 12, weight: .bold)).foregroundColor(UiColor.text.opacity(0.6))
                                     .padding(.horizontal, 12).padding(.vertical, 6)
                                     .overlay(Capsule().stroke(UiColor.text.opacity(0.25)))),
@@ -610,7 +610,7 @@ struct PlayerCardView: View {
     /// 순위 리본
     @ViewBuilder private func title(_ g: CGFloat) -> some View {
         let n = p.position
-        let label = tr("\(n)위", "#\(n)", zh: "第\(n)名", hi: "#\(n)", es: "#\(n)", fr: "#\(n)", ar: "#\(n)", de: "#\(n)", pt: "#\(n)", ru: "#\(n)", ja: "\(n)位", th: "#\(n)", vi: "#\(n)", id: "#\(n)")
+        let label = tr("\(n)위", "#\(n)", zh: "第\(n)名", hi: "#\(n)", es: "#\(n)", fr: "#\(n)", ar: "#\(n)", de: "#\(n)", pt: "#\(n)", ru: "#\(n)", ja: "\(n)位", th: "#\(n)", vi: "#\(n)", id: "#\(n)", tw: "第\(n)名")
         let text = n <= 3 ? "\(medal(n)) \(label)" : label
         if level >= 1 {
             let cols: [Color] = n == 1 ? [Color(hex: 0xFFB300), Color(hex: 0xFFE082), Color(hex: 0xFFB300)]
@@ -692,9 +692,9 @@ struct PlayerCardView: View {
     private func info(_ time: CGFloat) -> some View {
         VStack(spacing: 4) {
             nameView(time)
-            Text("\(flag(p.country)) \(countryName(p.country).isEmpty ? tr("알 수 없음", "Unknown", zh: "未知", hi: "अज्ञात", es: "Desconocido", fr: "Inconnu", ar: "غير معروف", de: "Unbekannt", pt: "Desconhecido", ru: "Неизвестно", ja: "不明", th: "ไม่ทราบ", vi: "Không rõ", id: "Tidak diketahui") : countryName(p.country))")
+            Text("\(flag(p.country)) \(countryName(p.country).isEmpty ? tr("알 수 없음", "Unknown", zh: "未知", hi: "अज्ञात", es: "Desconocido", fr: "Inconnu", ar: "غير معروف", de: "Unbekannt", pt: "Desconhecido", ru: "Неизвестно", ja: "不明", th: "ไม่ทราบ", vi: "Không rõ", id: "Tidak diketahui", tw: "未知") : countryName(p.country))")
                 .font(.system(size: 15)).foregroundColor(UiColor.text.opacity(0.8))
-            Text("🐾 " + (p.look?.label ?? tr("기본 햄스터", "Basic Hamster", zh: "基础仓鼠", hi: "साधारण हैम्स्टर", es: "Hámster básico", fr: "Hamster de base", ar: "هامستر عادي", de: "Standardhamster", pt: "Hamster básico", ru: "Обычный хомяк", ja: "ふつうのハムスター", th: "แฮมสเตอร์พื้นฐาน", vi: "Hamster cơ bản", id: "Hamster dasar")))
+            Text("🐾 " + (p.look?.label ?? tr("기본 햄스터", "Basic Hamster", zh: "基础仓鼠", hi: "साधारण हैम्स्टर", es: "Hámster básico", fr: "Hamster de base", ar: "هامستر عادي", de: "Standardhamster", pt: "Hamster básico", ru: "Обычный хомяк", ja: "ふつうのハムスター", th: "แฮมสเตอร์พื้นฐาน", vi: "Hamster cơ bản", id: "Hamster dasar", tw: "基礎倉鼠")))
                 .font(.system(size: 13)).foregroundColor(UiColor.text.opacity(0.7))
             // 🌈 독립했는지 (땅을 샀으면 칭호, 아니면 아직 고양이 왕국)
             Group { if p.land { IndependentBadge() } else { NotIndependentBadge() } }.padding(.top, 2)
@@ -702,11 +702,11 @@ struct PlayerCardView: View {
             Text(pts(p.score)).font(.system(size: first ? 26 : 22, weight: .black))
                 .foregroundColor(first ? Color(hex: 0xC77700) : UiColor.primaryDark).padding(.top, 4)
             if let wp = p.weekPts {
-                Text(tr("📅 이번 주 ", "📅 This week ", zh: "📅 本周 ", hi: "📅 इस हफ़्ते ", es: "📅 Esta semana ", fr: "📅 Cette semaine ", ar: "📅 هذا الأسبوع ", de: "📅 Diese Woche ", pt: "📅 Esta semana ", ru: "📅 За неделю ", ja: "📅 今週 ", th: "📅 สัปดาห์นี้ ", vi: "📅 Tuần này ", id: "📅 Minggu ini ") + weekPtsText(wp))
+                Text(tr("📅 이번 주 ", "📅 This week ", zh: "📅 本周 ", hi: "📅 इस हफ़्ते ", es: "📅 Esta semana ", fr: "📅 Cette semaine ", ar: "📅 هذا الأسبوع ", de: "📅 Diese Woche ", pt: "📅 Esta semana ", ru: "📅 За неделю ", ja: "📅 今週 ", th: "📅 สัปดาห์นี้ ", vi: "📅 Tuần này ", id: "📅 Minggu ini ", tw: "📅 本週 ") + weekPtsText(wp))
                     .font(.system(size: 15, weight: .black)).foregroundColor(UiColor.accent)
             }
             if let w = p.wins, let l = p.losses {
-                Text((p.weekPts != nil ? tr("이번 주 ", "This week ", zh: "本周 ", hi: "इस हफ़्ते ", es: "Semana: ", fr: "Semaine : ", ar: "هذا الأسبوع ", de: "Woche: ", pt: "Semana: ", ru: "Неделя: ", ja: "今週 ", th: "สัปดาห์นี้ ", vi: "Tuần này ", id: "Minggu ini ") : "") + tr("\(w)승 \(l)패", "\(w)W \(l)L", zh: "\(w)胜 \(l)负", hi: "\(w) जीत \(l) हार", es: "\(w)V \(l)D", fr: "\(w)V \(l)D", ar: "\(w) فوز \(l) خسارة", de: "\(w)S \(l)N", pt: "\(w)V \(l)D", ru: "\(w)В \(l)П", ja: "\(w)勝 \(l)敗", th: "ชนะ \(w) แพ้ \(l)", vi: "\(w)T \(l)B", id: "\(w)M \(l)K"))
+                Text((p.weekPts != nil ? tr("이번 주 ", "This week ", zh: "本周 ", hi: "इस हफ़्ते ", es: "Semana: ", fr: "Semaine : ", ar: "هذا الأسبوع ", de: "Woche: ", pt: "Semana: ", ru: "Неделя: ", ja: "今週 ", th: "สัปดาห์นี้ ", vi: "Tuần này ", id: "Minggu ini ", tw: "本週 ") : "") + tr("\(w)승 \(l)패", "\(w)W \(l)L", zh: "\(w)胜 \(l)负", hi: "\(w) जीत \(l) हार", es: "\(w)V \(l)D", fr: "\(w)V \(l)D", ar: "\(w) فوز \(l) خسارة", de: "\(w)S \(l)N", pt: "\(w)V \(l)D", ru: "\(w)В \(l)П", ja: "\(w)勝 \(l)敗", th: "ชนะ \(w) แพ้ \(l)", vi: "\(w)T \(l)B", id: "\(w)M \(l)K", tw: "\(w)勝 \(l)負"))
                     .font(.system(size: 14)).foregroundColor(UiColor.text.opacity(0.7))
             }
         }
@@ -715,7 +715,7 @@ struct PlayerCardView: View {
     private var closeButton: some View {
         let cols: [Color] = first ? [Color(hex: 0xFFB300), Color(hex: 0xFF7EB3), Color(hex: 0x7C6CF2)] : [UiColor.primary, UiColor.accent]
         return Button(action: onClose) {
-            Text(tr("닫기", "Close", zh: "关闭", hi: "बंद करें", es: "Cerrar", fr: "Fermer", ar: "إغلاق", de: "Schließen", pt: "Fechar", ru: "Закрыть", ja: "閉じる", th: "ปิด", vi: "Đóng", id: "Tutup"))
+            Text(tr("닫기", "Close", zh: "关闭", hi: "बंद करें", es: "Cerrar", fr: "Fermer", ar: "إغلاق", de: "Schließen", pt: "Fechar", ru: "Закрыть", ja: "閉じる", th: "ปิด", vi: "Đóng", id: "Tutup", tw: "關閉"))
                 .font(.system(size: 16, weight: .black)).foregroundColor(.white)
                 .frame(maxWidth: .infinity).padding(.vertical, 11)
                 .background(Capsule().fill(LinearGradient(colors: cols, startPoint: .leading, endPoint: .trailing)))
@@ -758,8 +758,8 @@ struct RankTabsView: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            tab(true, tr("📅 주간 랭킹", "📅 Weekly", zh: "📅 每周排行", hi: "📅 साप्ताहिक", es: "📅 Semanal", fr: "📅 Hebdo", ar: "📅 أسبوعي", de: "📅 Woche", pt: "📅 Semanal", ru: "📅 Неделя", ja: "📅 週間", th: "📅 รายสัปดาห์", vi: "📅 Tuần", id: "📅 Mingguan"))
-            tab(false, tr("🏆 누적 랭킹", "🏆 All-time", zh: "🏆 累计排行", hi: "🏆 कुल", es: "🏆 Total", fr: "🏆 Total", ar: "🏆 الإجمالي", de: "🏆 Gesamt", pt: "🏆 Geral", ru: "🏆 Всё время", ja: "🏆 累計", th: "🏆 ตลอดกาล", vi: "🏆 Mọi thời đại", id: "🏆 Sepanjang masa"))
+            tab(true, tr("📅 주간 랭킹", "📅 Weekly", zh: "📅 每周排行", hi: "📅 साप्ताहिक", es: "📅 Semanal", fr: "📅 Hebdo", ar: "📅 أسبوعي", de: "📅 Woche", pt: "📅 Semanal", ru: "📅 Неделя", ja: "📅 週間", th: "📅 รายสัปดาห์", vi: "📅 Tuần", id: "📅 Mingguan", tw: "📅 每週排行"))
+            tab(false, tr("🏆 누적 랭킹", "🏆 All-time", zh: "🏆 累计排行", hi: "🏆 कुल", es: "🏆 Total", fr: "🏆 Total", ar: "🏆 الإجمالي", de: "🏆 Gesamt", pt: "🏆 Geral", ru: "🏆 Всё время", ja: "🏆 累計", th: "🏆 ตลอดกาล", vi: "🏆 Mọi thời đại", id: "🏆 Sepanjang masa", tw: "🏆 累計排行"))
         }
         .padding(3)
         .background(Capsule().fill(UiColor.primary.opacity(0.10)))
@@ -781,9 +781,9 @@ struct RankTabsView: View {
 private func leftText(_ sec: TimeInterval) -> String {
     let m = max(0, Int(sec / 60))
     let d = m / 1440, h = (m % 1440) / 60, mm = m % 60
-    if d > 0 { return tr("\(d)일 \(h)시간", "\(d)d \(h)h", zh: "\(d)天\(h)小时", hi: "\(d) दिन \(h) घंटे", es: "\(d) d \(h) h", fr: "\(d) j \(h) h", ar: "\(d) ي \(h) س", de: "\(d) T \(h) Std", pt: "\(d) d \(h) h", ru: "\(d) д \(h) ч", ja: "\(d)日\(h)時間", th: "\(d) วัน \(h) ชม.", vi: "\(d) ngày \(h) giờ", id: "\(d) hr \(h) j") }
-    if h > 0 { return tr("\(h)시간 \(mm)분", "\(h)h \(mm)m", zh: "\(h)小时\(mm)分", hi: "\(h) घंटे \(mm) मिनट", es: "\(h) h \(mm) min", fr: "\(h) h \(mm) min", ar: "\(h) س \(mm) د", de: "\(h) Std \(mm) Min", pt: "\(h) h \(mm) min", ru: "\(h) ч \(mm) мин", ja: "\(h)時間\(mm)分", th: "\(h) ชม. \(mm) นาที", vi: "\(h) giờ \(mm) phút", id: "\(h) j \(mm) m") }
-    return tr("\(mm)분", "\(mm)m", zh: "\(mm)分", hi: "\(mm) मिनट", es: "\(mm) min", fr: "\(mm) min", ar: "\(mm) د", de: "\(mm) Min", pt: "\(mm) min", ru: "\(mm) мин", ja: "\(mm)分", th: "\(mm) นาที", vi: "\(mm) phút", id: "\(mm) m")
+    if d > 0 { return tr("\(d)일 \(h)시간", "\(d)d \(h)h", zh: "\(d)天\(h)小时", hi: "\(d) दिन \(h) घंटे", es: "\(d) d \(h) h", fr: "\(d) j \(h) h", ar: "\(d) ي \(h) س", de: "\(d) T \(h) Std", pt: "\(d) d \(h) h", ru: "\(d) д \(h) ч", ja: "\(d)日\(h)時間", th: "\(d) วัน \(h) ชม.", vi: "\(d) ngày \(h) giờ", id: "\(d) hr \(h) j", tw: "\(d)天\(h)小時") }
+    if h > 0 { return tr("\(h)시간 \(mm)분", "\(h)h \(mm)m", zh: "\(h)小时\(mm)分", hi: "\(h) घंटे \(mm) मिनट", es: "\(h) h \(mm) min", fr: "\(h) h \(mm) min", ar: "\(h) س \(mm) د", de: "\(h) Std \(mm) Min", pt: "\(h) h \(mm) min", ru: "\(h) ч \(mm) мин", ja: "\(h)時間\(mm)分", th: "\(h) ชม. \(mm) นาที", vi: "\(h) giờ \(mm) phút", id: "\(h) j \(mm) m", tw: "\(h)小時\(mm)分") }
+    return tr("\(mm)분", "\(mm)m", zh: "\(mm)分", hi: "\(mm) मिनट", es: "\(mm) min", fr: "\(mm) min", ar: "\(mm) د", de: "\(mm) Min", pt: "\(mm) min", ru: "\(mm) мин", ja: "\(mm)分", th: "\(mm) นาที", vi: "\(mm) phút", id: "\(mm) m", tw: "\(mm)分")
 }
 
 /// 📅 주간 랭킹: 남은 시간 · 보상표 · 내 순위/예상 보상 · TOP 100
@@ -804,7 +804,7 @@ struct WeeklyRankingView: View {
                     ar: "الترتيب حسب النقاط المكتسبة في مباريات هذا الأسبوع (من الاثنين 00:00 بتوقيت كوريا). الجميع يبدأ من 0 كل أسبوع!", de: "Punkte aus Duellen dieser Woche (ab Montag 0 Uhr KST). Jede Woche startet alle bei 0!",
                     pt: "Pontos ganhos em batalhas nesta semana (desde segunda 00h KST). Toda semana recomeça do 0!",
                     ru: "Очки за бои на этой неделе (с понедельника 00:00 KST). Каждую неделю все начинают с 0!",
-                    ja: "今週（韓国時間の月曜0時から）対戦で得た点数の順位。毎週0点から再スタート！", th: "จัดอันดับตามแต้มที่ได้จากการแข่งสัปดาห์นี้ (ตั้งแต่จันทร์ 00:00 เวลาเกาหลี) ทุกคนเริ่มจาก 0 ใหม่ทุกสัปดาห์!", vi: "Xếp theo điểm thắng được trong tuần (từ 00:00 thứ Hai giờ Hàn Quốc). Mọi người về 0 mỗi tuần!", id: "Diurutkan dari poin yang didapat di laga minggu ini (sejak Senin 00:00 KST). Semua mulai dari 0 tiap minggu!"))
+                    ja: "今週（韓国時間の月曜0時から）対戦で得た点数の順位。毎週0点から再スタート！", th: "จัดอันดับตามแต้มที่ได้จากการแข่งสัปดาห์นี้ (ตั้งแต่จันทร์ 00:00 เวลาเกาหลี) ทุกคนเริ่มจาก 0 ใหม่ทุกสัปดาห์!", vi: "Xếp theo điểm thắng được trong tuần (từ 00:00 thứ Hai giờ Hàn Quốc). Mọi người về 0 mỗi tuần!", id: "Diurutkan dari poin yang didapat di laga minggu ini (sejak Senin 00:00 KST). Semua mulai dari 0 tiap minggu!", tw: "按本週（韓國時間週一 0 點起）對戰獲得的分數排名。每週從 0 分重新開始！"))
                 .font(.system(size: 12)).foregroundColor(UiColor.text.opacity(0.8))
                 .frame(maxWidth: .infinity, alignment: .leading)
             Text(tr("🎁 보상은 월요일 0시 5분에 들어와요 · 1위 💰1000 · 2위 700 · 3위 500 · 4~10위 300 · 11~100위 100 · 그 밖에 대전 1판 이상 50",
@@ -815,7 +815,7 @@ struct WeeklyRankingView: View {
                     ar: "🎁 تصل المكافآت الاثنين 00:05 (بتوقيت كوريا) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · كل من لعب مباراة واحدة على الأقل 50", de: "🎁 Belohnung Montag 0:05 Uhr (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · Alle anderen ab 1 Duell 50",
                     pt: "🎁 Prêmios chegam segunda 00h05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · Demais com 1+ batalha 50",
                     ru: "🎁 Награды в пн в 00:05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · Остальным за 1+ бой 50",
-                    ja: "🎁 報酬は月曜0時5分に届くよ · 1位💰1000 · 2位700 · 3位500 · 4〜10位300 · 11〜100位100 · それ以外も対戦1回以上で50", th: "🎁 รางวัลมาถึงวันจันทร์ 00:05 (เวลาเกาหลี) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · คนอื่นที่แข่ง 1 ครั้งขึ้นไป 50", vi: "🎁 Thưởng phát lúc 00:05 thứ Hai (giờ Hàn) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · Người khác chơi 1+ trận 50", id: "🎁 Hadiah tiba Senin 00:05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · Lainnya dengan 1+ laga 50"))
+                    ja: "🎁 報酬は月曜0時5分に届くよ · 1位💰1000 · 2位700 · 3位500 · 4〜10位300 · 11〜100位100 · それ以外も対戦1回以上で50", th: "🎁 รางวัลมาถึงวันจันทร์ 00:05 (เวลาเกาหลี) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · คนอื่นที่แข่ง 1 ครั้งขึ้นไป 50", vi: "🎁 Thưởng phát lúc 00:05 thứ Hai (giờ Hàn) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · Người khác chơi 1+ trận 50", id: "🎁 Hadiah tiba Senin 00:05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · Lainnya dengan 1+ laga 50", tw: "🎁 獎勵在週一 0:05（韓國時間）發放 · 第1名 💰1000 · 第2名 700 · 第3名 500 · 4–10名 300 · 11–100名 100 · 其他對戰 1 局以上 50"))
                 .font(.system(size: 11)).foregroundColor(UiColor.text.opacity(0.7))
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let w {
@@ -825,7 +825,7 @@ struct WeeklyRankingView: View {
                 }
                 PushToggleRow(autoAsk: autoAskPush)
                 if w.rows.isEmpty {
-                    Text(tr("이번 주 첫 1위의 주인공이 되어 보세요! 🏆", "Be this week's first #1! 🏆", zh: "成为本周第一个第 1 名吧！🏆", hi: "इस हफ़्ते के पहले #1 बनें! 🏆", es: "¡Sé el primer #1 de la semana! 🏆", fr: "Sois le premier #1 de la semaine ! 🏆", ar: "كن أول #1 هذا الأسبوع! 🏆", de: "Werde die erste Nr. 1 der Woche! 🏆", pt: "Seja o primeiro #1 da semana! 🏆", ru: "Станьте первым #1 недели! 🏆", ja: "今週最初の1位になろう！🏆", th: "มาเป็นที่ 1 คนแรกของสัปดาห์นี้! 🏆", vi: "Hãy là người #1 đầu tiên tuần này! 🏆", id: "Jadilah #1 pertama minggu ini! 🏆"))
+                    Text(tr("이번 주 첫 1위의 주인공이 되어 보세요! 🏆", "Be this week's first #1! 🏆", zh: "成为本周第一个第 1 名吧！🏆", hi: "इस हफ़्ते के पहले #1 बनें! 🏆", es: "¡Sé el primer #1 de la semana! 🏆", fr: "Sois le premier #1 de la semaine ! 🏆", ar: "كن أول #1 هذا الأسبوع! 🏆", de: "Werde die erste Nr. 1 der Woche! 🏆", pt: "Seja o primeiro #1 da semana! 🏆", ru: "Станьте первым #1 недели! 🏆", ja: "今週最初の1位になろう！🏆", th: "มาเป็นที่ 1 คนแรกของสัปดาห์นี้! 🏆", vi: "Hãy là người #1 đầu tiên tuần này! 🏆", id: "Jadilah #1 pertama minggu ini! 🏆", tw: "成為本週第一個第 1 名吧！🏆"))
                         .font(.system(size: 13)).foregroundColor(UiColor.text.opacity(0.7))
                 }
                 ForEach(w.rows) { row in
@@ -833,7 +833,7 @@ struct WeeklyRankingView: View {
                     RankingRowView(p: r, me: row.uid == myUid) { onCard(r) }
                 }
             } else {
-                Text(tr("불러오는 중…", "Loading…", zh: "加载中…", hi: "लोड हो रहा है…", es: "Cargando…", fr: "Chargement…", ar: "جارٍ التحميل…", de: "Lädt…", pt: "Carregando…", ru: "Загрузка…", ja: "読み込み中…", th: "กำลังโหลด…", vi: "Đang tải…", id: "Memuat…"))
+                Text(tr("불러오는 중…", "Loading…", zh: "加载中…", hi: "लोड हो रहा है…", es: "Cargando…", fr: "Chargement…", ar: "جارٍ التحميل…", de: "Lädt…", pt: "Carregando…", ru: "Загрузка…", ja: "読み込み中…", th: "กำลังโหลด…", vi: "Đang tải…", id: "Memuat…", tw: "載入中…"))
                     .font(.system(size: 13)).foregroundColor(UiColor.text.opacity(0.6))
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -844,26 +844,26 @@ struct WeeklyRankingView: View {
         let lt = leftText(left)
         return VStack(alignment: .leading, spacing: 2) {
             Text(tr("⏳ 마감까지 \(lt) 남음", "⏳ Ends in \(lt)", zh: "⏳ 距离截止还有 \(lt)", hi: "⏳ \(lt) में खत्म", es: "⏳ Termina en \(lt)", fr: "⏳ Fin dans \(lt)",
-                    ar: "⏳ ينتهي خلال \(lt)", de: "⏳ Endet in \(lt)", pt: "⏳ Termina em \(lt)", ru: "⏳ До конца \(lt)", ja: "⏳ 締め切りまであと\(lt)", th: "⏳ ปิดในอีก \(lt)", vi: "⏳ Kết thúc sau \(lt)", id: "⏳ Berakhir dalam \(lt)"))
+                    ar: "⏳ ينتهي خلال \(lt)", de: "⏳ Endet in \(lt)", pt: "⏳ Termina em \(lt)", ru: "⏳ До конца \(lt)", ja: "⏳ 締め切りまであと\(lt)", th: "⏳ ปิดในอีก \(lt)", vi: "⏳ Kết thúc sau \(lt)", id: "⏳ Berakhir dalam \(lt)", tw: "⏳ 距離截止還有 \(lt)"))
                 .font(.system(size: 14, weight: .black)).foregroundColor(Color(hex: 0x8A5A00))
             if let r = w.myRank {
                 let p = weekPtsText(w.myPts)
                 Text(tr("📍 내 순위: \(r)위 · \(p)", "📍 My rank: #\(r) · \(p)", zh: "📍 我的排名：第 \(r) 名 · \(p)", hi: "📍 मेरी रैंक: #\(r) · \(p)", es: "📍 Mi puesto: #\(r) · \(p)", fr: "📍 Mon rang : #\(r) · \(p)",
-                        ar: "📍 ترتيبي: #\(r) · \(p)", de: "📍 Mein Platz: #\(r) · \(p)", pt: "📍 Minha posição: #\(r) · \(p)", ru: "📍 Моё место: #\(r) · \(p)", ja: "📍 自分の順位：\(r)位 · \(p)", th: "📍 อันดับของฉัน: #\(r) · \(p)", vi: "📍 Hạng của tôi: #\(r) · \(p)", id: "📍 Peringkatku: #\(r) · \(p)"))
+                        ar: "📍 ترتيبي: #\(r) · \(p)", de: "📍 Mein Platz: #\(r) · \(p)", pt: "📍 Minha posição: #\(r) · \(p)", ru: "📍 Моё место: #\(r) · \(p)", ja: "📍 自分の順位：\(r)位 · \(p)", th: "📍 อันดับของฉัน: #\(r) · \(p)", vi: "📍 Hạng của tôi: #\(r) · \(p)", id: "📍 Peringkatku: #\(r) · \(p)", tw: "📍 我的排名：第 \(r) 名 · \(p)"))
                     .font(.system(size: 13, weight: .bold)).foregroundColor(UiColor.text)
                 Text(w.myCoins > 0
                      ? tr("이대로 끝나면 💰 \(w.myCoins) 받아요!", "Finish like this and get 💰 \(w.myCoins)!", zh: "保持这样就能获得 💰 \(w.myCoins)！", hi: "ऐसे ही खत्म करें और पाएँ 💰 \(w.myCoins)!", es: "¡Si terminas así, ganas 💰 \(w.myCoins)!", fr: "Finis comme ça et gagne 💰 \(w.myCoins) !",
-                          ar: "أنهِ هكذا واحصل على 💰 \(w.myCoins)!", de: "So ins Ziel: 💰 \(w.myCoins)!", pt: "Terminando assim, ganha 💰 \(w.myCoins)!", ru: "Так держать — получите 💰 \(w.myCoins)!", ja: "このままなら💰 \(w.myCoins)もらえる！", th: "จบแบบนี้รับ 💰 \(w.myCoins)!", vi: "Giữ vậy đến cuối để nhận 💰 \(w.myCoins)!", id: "Selesai begini dapat 💰 \(w.myCoins)!")
+                          ar: "أنهِ هكذا واحصل على 💰 \(w.myCoins)!", de: "So ins Ziel: 💰 \(w.myCoins)!", pt: "Terminando assim, ganha 💰 \(w.myCoins)!", ru: "Так держать — получите 💰 \(w.myCoins)!", ja: "このままなら💰 \(w.myCoins)もらえる！", th: "จบแบบนี้รับ 💰 \(w.myCoins)!", vi: "Giữ vậy đến cuối để nhận 💰 \(w.myCoins)!", id: "Selesai begini dapat 💰 \(w.myCoins)!", tw: "保持這樣就能獲得 💰 \(w.myCoins)！")
                      : tr("랜덤 매칭이나 점수 걸린 친구 대전을 1판만 해도 💰50! TOP 100(이번 주 0점 초과)이면 더 많이 받아요", "Play 1 random or ranked friend battle for 💰50! Reach the TOP 100 (over 0 pts) for more",
                           zh: "随机匹配或计分好友对战打 1 局就有 💰50！进入 TOP 100（本周分数大于 0）奖励更多", hi: "💰50 के लिए 1 रैंडम या अंकों वाला दोस्त मुकाबला खेलें! और ज़्यादा के लिए TOP 100 (0 अंक से ऊपर) में आएँ", es: "¡Juega 1 batalla aleatoria o con amigos por puntos y gana 💰50! En el TOP 100 (más de 0 pts) ganas más", fr: "Fais 1 combat aléatoire ou entre amis avec points pour 💰50 ! Dans le TOP 100 (plus de 0 pt), c'est plus",
                           ar: "العب مباراة عشوائية أو مباراة أصدقاء بنقاط واحدة لتحصل على 💰50! وادخل أفضل 100 (فوق 0 نقطة) لتحصل على أكثر", de: "1 Zufalls- oder Freundesduell um Punkte = 💰50! In den TOP 100 (über 0 Pkt) gibt's mehr", pt: "Jogue 1 batalha aleatória ou com amigo valendo pontos e ganhe 💰50! No TOP 100 (mais de 0 pts) ganha mais", ru: "Сыграйте 1 случайный бой или бой с другом на очки — 💰50! В ТОП-100 (больше 0 очков) — больше",
-                          ja: "ランダムマッチかポイントを賭けた友だち対戦を1回で💰50！TOP100（今週0点より多い）ならもっと", th: "แข่งแบบสุ่มหรือแข่งเดิมพันแต้มกับเพื่อน 1 ครั้งรับ 💰50! ติด TOP 100 (แต้มมากกว่า 0) ได้มากกว่า", vi: "Chơi 1 trận ngẫu nhiên hoặc đấu bạn có cược điểm để nhận 💰50! Vào TOP 100 (hơn 0 điểm) nhận nhiều hơn", id: "Main 1 laga acak atau laga teman berpoin dapat 💰50! Masuk TOP 100 (lebih dari 0 poin) dapat lebih"))
+                          ja: "ランダムマッチかポイントを賭けた友だち対戦を1回で💰50！TOP100（今週0点より多い）ならもっと", th: "แข่งแบบสุ่มหรือแข่งเดิมพันแต้มกับเพื่อน 1 ครั้งรับ 💰50! ติด TOP 100 (แต้มมากกว่า 0) ได้มากกว่า", vi: "Chơi 1 trận ngẫu nhiên hoặc đấu bạn có cược điểm để nhận 💰50! Vào TOP 100 (hơn 0 điểm) nhận nhiều hơn", id: "Main 1 laga acak atau laga teman berpoin dapat 💰50! Masuk TOP 100 (lebih dari 0 poin) dapat lebih", tw: "隨機配對或計分好友對戰打 1 局就有 💰50！進入 TOP 100（本週分數大於 0）獎勵更多"))
                     .font(.system(size: 12)).foregroundColor(UiColor.text.opacity(0.75))
             } else {
                 Text(tr("📍 이번 주 아직 대전 기록이 없어요. 한 판 하고 순위에 올라 보세요!", "📍 No battles yet this week. Play one to get on the board!",
                         zh: "📍 本周还没有对战记录。打一局上榜吧！", hi: "📍 इस हफ़्ते अभी कोई मुकाबला नहीं। बोर्ड पर आने के लिए एक खेलें!", es: "📍 Aún no has jugado esta semana. ¡Juega para aparecer!", fr: "📍 Pas encore de combat cette semaine. Joue pour apparaître !",
                         ar: "📍 لا مباريات بعد هذا الأسبوع. العب واحدة لتظهر في اللوحة!", de: "📍 Diese Woche noch kein Duell. Spiel eins, um aufzutauchen!", pt: "📍 Nenhuma batalha nesta semana. Jogue para aparecer!",
-                        ru: "📍 На этой неделе ещё нет боёв. Сыграйте, чтобы попасть в рейтинг!", ja: "📍 今週はまだ対戦がありません。1戦してランクインしよう！", th: "📍 สัปดาห์นี้ยังไม่ได้แข่ง เล่นสักตาเพื่อขึ้นกระดาน!", vi: "📍 Tuần này chưa đấu trận nào. Chơi một trận để lên bảng!", id: "📍 Belum ada laga minggu ini. Main satu untuk masuk papan!"))
+                        ru: "📍 На этой неделе ещё нет боёв. Сыграйте, чтобы попасть в рейтинг!", ja: "📍 今週はまだ対戦がありません。1戦してランクインしよう！", th: "📍 สัปดาห์นี้ยังไม่ได้แข่ง เล่นสักตาเพื่อขึ้นกระดาน!", vi: "📍 Tuần này chưa đấu trận nào. Chơi một trận để lên bảng!", id: "📍 Belum ada laga minggu ini. Main satu untuk masuk papan!", tw: "📍 本週還沒有對戰記錄。打一局上榜吧！"))
                     .font(.system(size: 13, weight: .bold)).foregroundColor(UiColor.text)
             }
         }
@@ -880,7 +880,7 @@ struct LastWeekPodium: View {
 
     var body: some View {
         VStack(spacing: 6) {
-            Text(tr("🏆 지난주 TOP 3", "🏆 Last week's TOP 3", zh: "🏆 上周 TOP 3", hi: "🏆 पिछले हफ़्ते के TOP 3", es: "🏆 TOP 3 de la semana pasada", fr: "🏆 TOP 3 de la semaine dernière", ar: "🏆 أفضل 3 الأسبوع الماضي", de: "🏆 TOP 3 der letzten Woche", pt: "🏆 TOP 3 da semana passada", ru: "🏆 ТОП-3 прошлой недели", ja: "🏆 先週のTOP3", th: "🏆 TOP 3 สัปดาห์ที่แล้ว", vi: "🏆 TOP 3 tuần trước", id: "🏆 TOP 3 minggu lalu"))
+            Text(tr("🏆 지난주 TOP 3", "🏆 Last week's TOP 3", zh: "🏆 上周 TOP 3", hi: "🏆 पिछले हफ़्ते के TOP 3", es: "🏆 TOP 3 de la semana pasada", fr: "🏆 TOP 3 de la semaine dernière", ar: "🏆 أفضل 3 الأسبوع الماضي", de: "🏆 TOP 3 der letzten Woche", pt: "🏆 TOP 3 da semana passada", ru: "🏆 ТОП-3 прошлой недели", ja: "🏆 先週のTOP3", th: "🏆 TOP 3 สัปดาห์ที่แล้ว", vi: "🏆 TOP 3 tuần trước", id: "🏆 TOP 3 minggu lalu", tw: "🏆 上週 TOP 3"))
                 .font(.system(size: 14, weight: .black)).foregroundColor(Color(hex: 0x8A5A00))
             HStack(alignment: .bottom, spacing: 0) {
                 // 가운데가 1위 (2위 · 1위 · 3위)
@@ -889,7 +889,7 @@ struct LastWeekPodium: View {
                         if i < top.count {
                             let r = top[i]
                             Text(["🥇", "🥈", "🥉"][i]).font(.system(size: i == 0 ? 30 : 24))
-                            Text((r.land ? "🌈 " : "") + OnlineService.shared.shownName(r.uid, r.name) + (r.uid == myUid ? tr(" (나)", " (me)", zh: " (我)", hi: " (मैं)", es: " (yo)", fr: " (moi)", ar: " (أنا)", de: " (ich)", pt: " (eu)", ru: " (я)", ja: " (自分)", th: " (ฉัน)", vi: " (tôi)", id: " (aku)") : ""))
+                            Text((r.land ? "🌈 " : "") + OnlineService.shared.shownName(r.uid, r.name) + (r.uid == myUid ? tr(" (나)", " (me)", zh: " (我)", hi: " (मैं)", es: " (yo)", fr: " (moi)", ar: " (أنا)", de: " (ich)", pt: " (eu)", ru: " (я)", ja: " (自分)", th: " (ฉัน)", vi: " (tôi)", id: " (aku)", tw: " (我)") : ""))
                                 .font(.system(size: i == 0 ? 14 : 13, weight: .black)).foregroundColor(UiColor.text).lineLimit(1)
                             Text(weekPtsText(r.weekPts ?? 0)).font(.system(size: 12, weight: .bold)).foregroundColor(UiColor.accent)
                             Text("💰\([1000, 700, 500][i])").font(.system(size: 11)).foregroundColor(UiColor.text.opacity(0.6))

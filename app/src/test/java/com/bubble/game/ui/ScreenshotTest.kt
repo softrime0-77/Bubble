@@ -43,10 +43,10 @@ class ScreenshotTest {
         }
         /** VS 화면의 내 나라 (그 나라 스토어 스크린샷처럼) */
         val MY_COUNTRY = mapOf("ko" to "KR", "en" to "KR", "ja" to "JP", "zh" to "CN", "hi" to "IN", "es" to "ES", "fr" to "FR", "ar" to "SA",
-            "de" to "DE", "pt" to "BR", "ru" to "RU", "th" to "TH", "vi" to "VN", "id" to "ID").getValue(LANG.tag)
+            "de" to "DE", "pt" to "BR", "ru" to "RU", "th" to "TH", "vi" to "VN", "id" to "ID", "tw" to "TW").getValue(LANG.tag)
         val OPP_COUNTRY = if (LANG == com.bubble.game.i18n.Lang.Code.JA) "TW" else "JP"
-        fun nextLabel() = com.bubble.game.i18n.tr("다음 ▶", "Next ▶", zh = "下一页 ▶", ja = "つぎ ▶", th = "ถัดไป ▶", vi = "Tiếp ▶", id = "Lanjut ▶", hi = "आगे ▶", ar = "التالي ▶", es = "Siguiente ▶", fr = "Suivant ▶", de = "Weiter ▶", pt = "Próximo ▶", ru = "Далее ▶")
-        fun shopLabel() = com.bubble.game.i18n.tr("🛒 상점", "🛒 Shop", zh = "🛒 商店", hi = "🛒 दुकान", es = "🛒 Tienda", fr = "🛒 Boutique", ar = "🛒 المتجر", de = "🛒 Shop", pt = "🛒 Loja", ru = "🛒 Магазин", ja = "🛒 ショップ", th = "🛒 ร้านค้า", vi = "🛒 Cửa hàng", id = "🛒 Toko")
+        fun nextLabel() = com.bubble.game.i18n.tr("다음 ▶", "Next ▶", zh = "下一页 ▶", ja = "つぎ ▶", th = "ถัดไป ▶", vi = "Tiếp ▶", id = "Lanjut ▶", hi = "आगे ▶", ar = "التالي ▶", es = "Siguiente ▶", fr = "Suivant ▶", de = "Weiter ▶", pt = "Próximo ▶", ru = "Далее ▶", tw = "下一頁 ▶")
+        fun shopLabel() = com.bubble.game.i18n.tr("🛒 상점", "🛒 Shop", zh = "🛒 商店", hi = "🛒 दुकान", es = "🛒 Tienda", fr = "🛒 Boutique", ar = "🛒 المتجر", de = "🛒 Shop", pt = "🛒 Loja", ru = "🛒 Магазин", ja = "🛒 ショップ", th = "🛒 ร้านค้า", vi = "🛒 Cửa hàng", id = "🛒 Toko", tw = "🛒 商店")
     }
 
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()

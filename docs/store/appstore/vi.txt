@@ -1,0 +1,72 @@
+App Store Connect · 베트남어 (vi)
+App Store Connect의 이 언어 칸에 그대로 복사해 넣으세요.
+
+==== 이름 Name (최대 30자 · 지금 29자) ====
+Bubble: Mèo đại chiến Hamster
+
+==== 부제 Subtitle (최대 30자 · 지금 25자) ====
+Trò chơi ngón tay đấu 1:1
+
+==== 프로모션 텍스트 Promotional Text (최대 170자 · 지금 121자 · 심사 없이 언제든 바꿀 수 있음) ====
+Trò chơi ngón tay tuổi thơ giờ là trận đấu 1:1 online siêu dễ thương. Nay có 15 ngôn ngữ, thách đấu bạn bè khắp thế giới!
+
+==== 키워드 Keywords (최대 100자 · 지금 94자 · 쉼표로 구분, 이름·부제에 있는 낱말은 빼도 검색됨) ====
+đũa,chopsticks,bạn bè,nhiều người,online,chiến thuật,trí tuệ,bong bóng,dễ thương,pvp,đối kháng
+
+==== 이 버전의 새로운 기능 What's New in This Version (최대 4000자) ====
+• 3 hamster mới: 📦 Hamster kho báu, 🔮 Hamster tiên tri và 👯 Hamster sinh đôi
+• Hỗ trợ 15 ngôn ngữ, thêm tiếng Trung phồn thể (Đài Loan, Hồng Kông)
+• Dịch đầy đủ mọi ngôn ngữ: menu, hướng dẫn và cửa hàng từ đầu đến cuối
+• Sửa một số màn hình hiện chữ ngôn ngữ khác
+• Cải thiện nhỏ
+
+==== 설명 Description (최대 4000자 · 지금 2514자) ====
+Bạn còn nhớ trò chơi ngón tay hồi nhỏ không? Cộng số ngón tay, đủ 5 là bàn tay đó bị loại.
+Giờ đây nó trở lại thành trận đấu online 1:1 siêu nhanh, với mèo, hamster và những quả bong bóng nổ BỤP khi đủ 5!
+
+Học trong 30 giây, nhưng mỗi nước đi là một màn đấu trí. Thua một lần là muốn phục thù ngay.
+
+CÁCH CHƠI (luật chơi bạn đã biết)
+- Mỗi bên bắt đầu với 2 bong bóng, mỗi quả có 1 con vật (như mỗi tay giơ 1 ngón)
+- Đến lượt bạn, cộng số của một bong bóng vào bong bóng đối thủ (tấn công) hoặc vào bong bóng còn lại của mình (tăng cường)
+- Đủ 5 trở lên là BỤP! Bong bóng vỡ
+- Dùng Chia để hồi lại bong bóng đã vỡ (4 và 0 thành 2 và 2), tối đa 3 lần mỗi trận
+- Làm vỡ cả hai bong bóng của đối thủ là thắng!
+
+ĐẤU 1:1 THỜI GIAN THỰC
+- Ghép trận ngẫu nhiên với người chơi khắp thế giới
+- Mỗi lượt 20 giây, trận nào cũng nhanh và gay cấn
+- Phản ứng nhanh bằng biểu cảm (tắt tiếng bất cứ lúc nào)
+- Chưa có đối thủ? Đấu với AI (Dễ, Thường, Khó) trong lúc chúng tôi tiếp tục tìm người chơi thật
+
+THÁCH ĐẤU BẠN BÈ
+- Gửi link thách đấu qua Zalo, Messenger hoặc Discord. Bạn bè chạm vào là trận đấu bắt đầu
+- Tối đa 30 bạn bè, thách đấu ngay khi họ online
+- Mời bạn bằng mã của bạn: CẢ HAI đều nhận +30 điểm
+- Mỗi ngày gửi quà cho bạn bè
+
+LEO HẠNG
+- 8 hạng: Đất, Đồng, Bạc, Vàng, Hồng ngọc, Lam ngọc, Kim cương, Kim cương hồng
+- Hạng càng cao, mỗi trận thắng nhận thêm tới 35% điểm
+- Bảng xếp hạng tuần làm mới mỗi thứ Hai, TOP 100 nhận thưởng
+- Nhiệm vụ hằng ngày và thưởng điểm danh
+
+BIỆT ĐỘI HAMSTER DỄ THƯƠNG
+- Hamster may mắn, Hamster lửa, Hamster chuỗi thắng, Hamster kỳ lân và nhiều nữa
+- Mỗi bé có hiệu ứng tấn công, nổ bong bóng và chiến thắng riêng
+- Hamster đồng hồ rút ngắn thời gian lượt của đối thủ
+
+CÂU CHUYỆN HAMSTER GIÀNH ĐỘC LẬP
+Trên những tầng mây cao là Vương quốc Mèo rộng lớn, và bầy hamster muốn có vùng đất của riêng mình.
+Thắng trận, tích đủ 100.000 điểm và mua Vùng đất cầu vồng để mở khóa kết thúc bí mật về độc lập.
+
+CÔNG BẰNG VÀ AN TOÀN
+- Đăng nhập nhanh bằng Google hoặc Apple. Đối thủ chỉ thấy biệt danh của bạn
+- Mọi điểm số và kết quả đều được kiểm tra trên máy chủ, không thể gian lận
+- Hỗ trợ 15 ngôn ngữ, có tiếng Việt
+
+VÌ SAO CHÚNG TÔI LÀM GAME NÀY
+Hồi nhỏ, chúng tôi hay chơi một trò ngón tay đơn giản: cộng ngón tay, đủ 5 là bàn tay đó bị loại. Trận đấu ngắn thôi nhưng nước nào cũng phải suy nghĩ, và thua là lại đòi "thêm ván nữa!"
+Chúng tôi làm lại trò chơi ấy với hamster và bong bóng để bạn có thể chơi lại cùng bạn bè, hoặc với ai đó ở bên kia thế giới.
+
+Sẵn sàng phục thù chưa?

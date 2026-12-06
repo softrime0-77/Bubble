@@ -1,0 +1,72 @@
+App Store Connect · 영어(미국) (en)
+App Store Connect의 이 언어 칸에 그대로 복사해 넣으세요.
+
+==== 이름 Name (최대 30자 · 지금 28자) ====
+Chopsticks: Cats vs Hamsters
+
+==== 부제 Subtitle (최대 30자 · 지금 27자) ====
+The finger game, 1:1 online
+
+==== 프로모션 텍스트 Promotional Text (최대 170자 · 지금 139자 · 심사 없이 언제든 바꿀 수 있음) ====
+The Chopsticks finger game you played as a kid is now a cute 1:1 online battle. Now in 15 languages, so you can challenge friends anywhere!
+
+==== 키워드 Keywords (최대 100자 · 지금 99자 · 쉼표로 구분, 이름·부제에 있는 낱말은 빼도 검색됨) ====
+finger,hand,sticks,split,math,strategy,friends,multiplayer,pvp,online,bubble,cute,recess,duel,brain
+
+==== 이 버전의 새로운 기능 What's New in This Version (최대 4000자) ====
+• 3 new hamsters: 📦 Treasure Hamster, 🔮 Oracle Hamster and 👯 Twin Hamsters
+• Now in 15 languages, including Traditional Chinese
+• Every menu, tutorial and shop screen is now fully translated in all languages
+• Fixed some screens that showed text in the wrong language
+• Small improvements
+
+==== 설명 Description (최대 4000자 · 지금 2414자) ====
+Remember Chopsticks, the finger game everyone played at recess? 🖐️✌️
+It's back as a fast 1:1 online battle, now with cats, hamsters and bubbles that go 💥 POP!
+
+Easy to learn in 30 seconds. Every match is a battle of wits. Lose once and you'll want a rematch.
+
+🎮 HOW TO PLAY (same rules you know)
+• Each side starts with 2 bubbles, 1 critter in each (like 1 finger on each hand)
+• On your turn, add one bubble's count to a rival bubble (⚔️ attack) or to your other bubble (💪 boost)
+• Hit 5 or more and 💥 POP! The bubble bursts
+• ✂️ Split to bring a popped bubble back (4·0 → 2·2), up to 3 times a game
+• Pop both of your rival's bubbles to win!
+
+⚔️ REAL-TIME 1:1 BATTLES
+• Random matchmaking with players around the world
+• 20-second turns keep every game fast and tense
+• Quick emoji reactions: 👋 👍 😱 ⏰ (mute them anytime)
+• No opponent? Play the AI on Easy, Normal or Hard while we keep searching for a real player
+
+👫 BEAT YOUR FRIENDS
+• Send a battle link by text, iMessage, Snapchat or Discord. Your friend taps it and the match starts
+• Add up to 30 friends and challenge them when they're online
+• Invite a friend with your code: you BOTH get +30 points
+• Send friends a daily gift
+
+🏆 CLIMB THE RANKS
+• 8 ranks: Dirt → Copper → Silver → Gold → Ruby → Sapphire → Diamond → Pink Diamond
+• Higher ranks earn up to +35% bonus points per win
+• Weekly leaderboard resets every Monday, and the top 100 get rewards
+• Daily missions and check-in rewards
+
+🐹 CUTE HAMSTER SQUAD
+• Lucky Hamster 💰, Fire Hamster 🔥, Streak Hamster 🚩, Water Hamster 💧, Unicorn Hamster 🦄 and more
+• Each one has its own attack, pop and victory effects
+• Time Hamsters ⏱ shrink your rival's turn timer
+
+🚩 THE HAMSTER INDEPENDENCE STORY
+High above the clouds lies the great Cat Kingdom, and the hamsters want a land of their own.
+Win battles, save up 100,000 points and buy 🌈 Land to unlock the secret independence ending.
+
+🔒 FAIR AND SAFE
+• Quick sign-in with Google or Apple. Opponents only see your nickname
+• Every score and result is checked on our server, so no cheating
+• Available in 15 languages
+
+💌 WHY WE MADE THIS
+As kids we played a simple finger game: add fingers, hit 5, and that hand is out. It was short, but every move made you think, and losing always meant "one more round!"
+We rebuilt it with hamsters and bubbles so you can play it again with friends, or with someone on the other side of the world.
+
+Ready for a rematch? 🫧

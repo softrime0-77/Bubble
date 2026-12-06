@@ -1,0 +1,72 @@
+App Store Connect · 프랑스어 (fr)
+App Store Connect의 이 언어 칸에 그대로 복사해 넣으세요.
+
+==== 이름 Name (최대 30자 · 지금 26자) ====
+Bubble : Chats vs Hamsters
+
+==== 부제 Subtitle (최대 30자 · 지금 30자) ====
+Le jeu de doigts en 1 contre 1
+
+==== 프로모션 텍스트 Promotional Text (최대 170자 · 지금 131자 · 심사 없이 언제든 바꿀 수 있음) ====
+Le jeu de doigts de ton enfance devient un duel 1 contre 1 en ligne tout mignon. Désormais en 15 langues : défie tes amis partout !
+
+==== 키워드 Keywords (최대 100자 · 지금 95자 · 쉼표로 구분, 이름·부제에 있는 낱말은 빼도 검색됨) ====
+doigts,baguettes,chopsticks,amis,multijoueur,enligne,stratégie,cerveau,bulles,mignon,pvp,calcul
+
+==== 이 버전의 새로운 기능 What's New in This Version (최대 4000자) ====
+• 3 nouveaux hamsters : 📦 Hamster au trésor, 🔮 Hamster oracle et 👯 Hamsters jumeaux
+• Désormais en 15 langues, dont le chinois traditionnel (Taïwan, Hong Kong)
+• Traduction complète dans toutes les langues : menus, tutoriel et boutique de bout en bout
+• Correction de quelques écrans qui affichaient une autre langue
+• Petites améliorations
+
+==== 설명 Description (최대 4000자 · 지금 2890자) ====
+Tu te souviens du jeu de doigts de la récré ? On additionne les doigts et, à 5, la main est éliminée.
+Le voilà de retour en duel en ligne 1 contre 1 ultra rapide, avec des chats, des hamsters et des bulles qui font POP à 5 !
+
+Il s'apprend en 30 secondes, mais chaque coup est un duel de cerveaux. Une défaite, et tu voudras ta revanche tout de suite.
+
+COMMENT JOUER (les règles que tu connais)
+- Chaque camp commence avec 2 bulles, avec 1 petite bête dans chacune (comme 1 doigt sur chaque main)
+- À ton tour, ajoute le nombre d'une bulle à une bulle adverse (attaque) ou à ton autre bulle (renfort)
+- À 5 ou plus, POP ! La bulle éclate
+- Divise pour récupérer une bulle éclatée (4 et 0 deviennent 2 et 2), jusqu'à 3 fois par partie
+- Éclate les deux bulles de ton adversaire pour gagner !
+
+DUELS 1 CONTRE 1 EN TEMPS RÉEL
+- Matchs aléatoires contre des joueurs du monde entier
+- Des tours de 20 secondes pour des parties rapides et intenses
+- Réactions rapides avec des emotes (désactivables à tout moment)
+- Pas d'adversaire pour l'instant ? Joue contre l'IA (Facile, Normal ou Difficile) pendant qu'on continue de chercher un vrai joueur
+
+DÉFIE TES AMIS
+- Envoie un lien de duel par WhatsApp, message ou Discord. Ton ami touche le lien et la partie commence
+- Jusqu'à 30 amis, défie-les dès qu'ils sont en ligne
+- Invite des amis avec ton code : vous recevez TOUS LES DEUX +30 points
+- Envoie un cadeau à tes amis chaque jour
+
+GRIMPE DANS LES RANGS
+- 8 rangs : Terre, Cuivre, Argent, Or, Rubis, Saphir, Diamant et Diamant rose
+- Les rangs élevés gagnent jusqu'à 35 % de points en plus par victoire
+- Le classement hebdomadaire repart à zéro chaque lundi, et le TOP 100 est récompensé
+- Missions quotidiennes et récompenses de présence
+
+TA BANDE DE HAMSTERS
+- Hamster porte-bonheur, Hamster de feu, Hamster série, Hamster licorne et bien d'autres
+- Chacun a ses propres effets d'attaque, d'éclatement et de victoire
+- Les hamsters du temps raccourcissent le tour de ton adversaire
+
+L'HISTOIRE DE L'INDÉPENDANCE DES HAMSTERS
+Tout là-haut, au-dessus des nuages, se trouve le grand Royaume des Chats, et les hamsters veulent leur propre terre.
+Gagne des duels, réunis 100 000 points et achète la Terre arc-en-ciel pour débloquer la fin secrète de l'indépendance.
+
+JUSTE ET SÛR
+- Connexion rapide avec Google ou Apple. Les adversaires ne voient que ton pseudo
+- Chaque score et chaque résultat est vérifié sur notre serveur : impossible de tricher
+- Disponible en 15 langues, dont le français
+
+POURQUOI NOUS L'AVONS CRÉÉ
+Enfants, on jouait à un jeu de doigts tout simple : additionner les doigts et, à 5, la main était éliminée. C'était court, mais chaque coup faisait réfléchir, et perdre voulait toujours dire « encore une ! »
+Nous l'avons recréé avec des hamsters et des bulles pour que tu puisses y rejouer avec tes amis, ou avec quelqu'un à l'autre bout du monde.
+
+Prêt pour la revanche ?

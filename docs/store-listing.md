@@ -1,5 +1,7 @@
 # Play 스토어 등록 문구 / Store listing
 
+> 🍎 App Store Connect에 넣을 15개 언어 문구(이름 · 부제 · 프로모션 텍스트 · 키워드 · 이 버전의 새로운 기능 · 설명)는 `docs/store/appstore/<언어>.txt`
+
 ## 한국어 (ko-KR)
 
 **앱 이름** (최대 30자, 지금 23자)
@@ -132,7 +134,7 @@ Win battles, save up 100,000 points and buy 🌈 Land to unlock the secret indep
 🔒 FAIR AND SAFE
 • Quick sign-in with Google or Apple. Opponents only see your nickname
 • Every score and result is checked on our server, so no cheating
-• Available in 14 languages
+• Available in 15 languages
 
 💌 WHY WE MADE THIS
 As kids we played a simple finger game: add fingers, hit 5, and that hand is out. It was short, but every move made you think, and losing always meant "one more round!"
@@ -217,7 +219,7 @@ finger,hand,sticks,split,math,strategy,friends,multiplayer,pvp,online,bubble,cut
 🔒 安心して遊べます
 • GoogleまたはAppleでかんたんログイン。相手に見えるのはニックネームだけ
 • スコアと勝敗はすべてサーバーで確認するので、ズルはできません
-• 日本語をふくむ14か国語に対応
+• 日本語をふくむ15か国語に対応
 
 💌 つくった理由
 子どものころ、友だちと指で遊んだ「わりばし」。短いのに毎回考えさせられて、負けると「もう一回！」と言いたくなる遊びでした。
@@ -232,9 +234,74 @@ finger,hand,sticks,split,math,strategy,friends,multiplayer,pvp,online,bubble,cut
 
 ---
 
+## 中文 繁體 (zh-TW · 대만 / 홍콩)
+
+> 간체 문장을 `tools/i18n/s2tw.py`로 바꾼 뒤 대만식 낱말로 다듬음 (即時 · 簡訊 · LINE). Play Console은 zh-TW, App Store는 "중국어(번체)"에 넣기. App Store 문구는 `docs/store/appstore/tw.txt`
+
+**앱 이름** (최대 30자, 지금 17자)
+Bubble 碰手指：貓咪大戰倉鼠
+
+**간단한 설명** (최대 80자, 지금 32자)
+童年的手指遊戲回來了！和全世界玩家1對1線上對戰，把泡泡啪地戳破
+
+**자세한 설명** (최대 4000자, 지금 924자 · 이모지 없이)
+還記得小時候玩的手指遊戲嗎？把手指數加起來，加到5，這隻手就出局。
+現在它變成了快節奏的1對1線上對戰，還有貓咪、倉鼠和加到5就「啪」一聲破掉的泡泡！
+
+30秒就能學會，但每一步都是腦力較量。輸了一局，就會忍不住想再來一局。
+
+【玩法（就是你熟悉的規則）】
+・雙方各有2個泡泡，每個泡泡裡1隻小動物（就像兩隻手各伸出1根手指）
+・輪到你時，把一個泡泡的數字加到對手的泡泡上（攻擊），或加到自己的另一個泡泡上（強化）
+・達到5或以上就會「啪」！泡泡破掉
+・用「分裂」可以救回破掉的泡泡（4和0變成2和2），每局最多3次
+・戳破對手的兩個泡泡就贏了！
+
+【即時1對1對戰】
+・和全世界的玩家隨機配對
+・每回合20秒，每一局都緊張又爽快
+・用表情快速互動（隨時可以靜音）
+・暫時沒有對手？一邊繼續幫你找真人玩家，一邊和AI（簡單、普通、困難）對戰
+
+【和好友對戰】
+・透過LINE、簡訊或Discord發送對戰連結，好友一點就開始對戰
+・最多30位好友，好友線上時可以直接發起挑戰
+・用邀請碼邀請好友，雙方都能獲得+30分
+・每天都能給好友送禮物
+
+【提升段位】
+・8個段位：泥土、銅、銀、金、紅寶石、藍寶石、鑽石、粉鑽
+・段位越高，每場勝利最多多拿35%的分數
+・每週一重置週排行榜，TOP 100可獲得獎勵
+・每日任務和簽到獎勵
+
+【可愛的倉鼠夥伴】
+・招財倉鼠、火焰倉鼠、連勝倉鼠、獨角獸倉鼠等等
+・每隻都有專屬的攻擊、爆破和勝利特效
+・時間倉鼠可以縮短對手的回合時間
+
+【倉鼠獨立的故事】
+雲朵之上，有一個巨大的貓咪王國，而倉鼠們想要一塊屬於自己的土地。
+贏下對戰，攢夠100,000分，買下彩虹土地，就能解鎖隱藏的獨立結局。
+
+【公平又安全】
+・可用Google或Apple快速登入，對手只能看到你的暱稱
+・所有分數和結果都在伺服器上驗證，無法作弊
+・支援包括繁體中文在內的15種語言
+
+【我們為什麼做這個遊戲】
+小時候我們常玩一個簡單的手指遊戲：把手指數加起來，到5就出局。一局很短，卻每一步都要動腦，輸了總想說「再來一局！」
+我們用倉鼠和泡泡把它重新做了出來，讓你能再次和朋友一起玩，或是和地球另一端的某個人來一局。
+
+準備好再戰一局了嗎？
+
+**🖼 스크린샷**: `docs/store/phone_tw` (Play) · `docs/store/iphone_63_tw` (App Store) · 그래픽 이미지 `feature_1024x500_tw.png`
+
+---
+
 ## 스토어 이미지 / Images (`docs/store/`)
 - `icon_512.png` — 앱 아이콘 512×512
-- `feature_1024x500_ko.png` / `feature_1024x500_en.png` — 그래픽 이미지 1024×500
+- `feature_1024x500_<언어>.png` — 그래픽 이미지 1024×500 (15개 언어)
 - `phone_ko/1_*.jpg` ~ `8_*.jpg` — 휴대전화 스크린샷 8장 (1080×1920, 9:16)
 - `phone_en/1_*.jpg` ~ `8_*.jpg` — 영어 휴대전화 스크린샷 8장 (1080×1920). 첫 장은 "The Chopsticks finger game". 다시 만들기: `SHOT_LANG=en SCREENSHOT_DIR=/tmp/shots_en ./gradlew testDebugUnitTest --tests '*.ScreenshotTest'` → `python3 tools/store/phone_shots.py /tmp/shots_en <Jua 글꼴> docs/store/phone_en`
 - 홍보 영상: `promo/promo.mp4` (24초, 1080×1920) → YouTube에 공개/일부 공개로 올려 URL 입력
@@ -245,9 +312,9 @@ finger,hand,sticks,split,math,strategy,friends,multiplayer,pvp,online,bubble,cut
 - `iphone_63_ko/1_*.png` ~ `8_*.png` — iPhone 6.3인치(Dynamic Island 중형) 스크린샷 1206×2622 · `tools/appstore/shots.py`
 - `iphone_63_en/1_*.png` ~ `8_*.png` — 영어 iPhone 6.3인치 스크린샷 1206×2622 · `python3 tools/appstore/shots.py docs/store/phone_en docs/store/iphone_63_en`
 - `iphone_63_ja/1_*.png` ~ `8_*.png` — 일본어 iPhone 6.3인치 스크린샷 1206×2622 · `SHOT_LANG=ja SCREENSHOT_DIR=/tmp/shots_ja ./gradlew testDebugUnitTest --tests '*.ScreenshotTest'` → `python3 tools/store/phone_shots.py /tmp/shots_ja <M PLUS Rounded 1c 800 .ttf> docs/store/phone_ja ja` → `python3 tools/appstore/shots.py docs/store/phone_ja docs/store/iphone_63_ja`
-- 다른 언어(zh hi es fr ar de pt ru th vi id)도 같은 방법: `SHOT_LANG=<언어>`로 찍고 `phone_shots.py … docs/store/phone_<언어> <언어>` → `iphone_63_<언어>` (글꼴은 phone_shots.py 맨 위 설명)
+- 다른 언어(zh tw hi es fr ar de pt ru th vi id)도 같은 방법: `SHOT_LANG=<언어>`로 찍고 `phone_shots.py … docs/store/phone_<언어> <언어>` → `iphone_63_<언어>` (글꼴은 phone_shots.py 맨 위 설명)
 - 언어별 홍보 영상: `docs/promo/promo_<언어>.mp4` · `python3 tools/promo/make_promo_i18n.py <언어> <글꼴>`
-- 14개 언어 지원 페이지(App Store 지원 URL): https://softrime0-77.github.io/Bubble/support/ (`docs/support/index.html`, 브라우저 언어로 자동 선택 · `?lang=ja`처럼 지정 가능)
+- 15개 언어 지원 페이지(App Store 지원 URL): https://softrime0-77.github.io/Bubble/support/ (`docs/support/index.html`, 브라우저 언어로 자동 선택 · `?lang=ja`처럼 지정 가능)
 - `appstore_header/header_5244x2950.png`, `header_3840x1646.png` — 제품 페이지 헤더 · `tools/appstore/header.py`
 
 ## 개인정보처리방침 · 이용약관 URL

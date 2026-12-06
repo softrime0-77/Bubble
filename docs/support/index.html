@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bubble · Support</title>
-<meta name="description" content="Bubble: Cats vs Hamsters, the 1:1 finger-game bubble battle. How to play, screenshots, video, FAQ and contact in 14 languages.">
+<meta name="description" content="Bubble: Cats vs Hamsters, the 1:1 finger-game bubble battle. How to play, screenshots, video, FAQ and contact in 15 languages.">
 <meta property="og:title" content="Bubble · Support">
 <meta property="og:image" content="https://softrime0-77.github.io/Bubble/store/feature_1024x500_en.png">
 <meta property="og:url" content="https://softrime0-77.github.io/Bubble/support/">
@@ -134,7 +134,7 @@ const SHOTS = {
   ko: ['1_prologue_1', '2_vs', '3_game', '4_shot_pop', '5_win_unicorn', '6_lobby_rabbit', '7_land_shop', '8_land_ending'],
   other: ['1_game', '2_vs', '3_shot_pop', '4_win_unicorn', '5_lobby', '6_story', '7_land_shop', '8_land_ending'],
 };
-const video = l => l === 'ko' ? ['promo.mp4', 'promo_poster.jpg'] : [`promo_${l}.mp4`, `promo_${l}_poster.jpg`];
+const video = l => { if (l === 'tw') l = 'zh'; return l === 'ko' ? ['promo.mp4', 'promo_poster.jpg'] : [`promo_${l}.mp4`, `promo_${l}_poster.jpg`]; };
 const FEAT_EMOJI = ['⚔️', '👫', '🏆', '🐹'];
 
 const T = {
@@ -145,7 +145,7 @@ ko: { label: '한국어', name: 'Bubble 냥햄대전', sub: '냥냥 vs 햄햄, 1
   feats: [['실시간 1:1 대전', '전 세계 상대와 랜덤 매칭. 상대가 없으면 AI와 먼저 겨루며 계속 찾아요.'], ['친구와 함께', '초대 링크로 바로 친구 대전. 친구는 30명까지, 초대하면 둘 다 +30점.'], ['계급과 랭킹', '흙부터 핑크다이아까지 8단계 계급. 매주 월요일 주간 랭킹 TOP 100 보상.'], ['귀여운 햄스터들', '캐릭터마다 다른 이펙트와 효과. 점수를 모아 🌈 땅을 사면 독립 엔딩!']],
   faqs: [['로그인이 안 돼요', '인터넷 연결을 확인하고 앱을 최신 버전으로 업데이트한 뒤 다시 시도해 주세요. 같은 Google·Apple 계정으로 로그인하면 기록이 그대로 이어져요.'],
          ['결제했는데 아이템이 안 들어왔어요', 'iPhone은 상점 아래쪽의 "구매 복원"을 눌러 주세요. 그래도 안 들어오면 닉네임, 결제 날짜, 영수증을 이메일로 보내 주세요.'],
-         ['언어를 바꾸고 싶어요', '로비 왼쪽 위의 언어 버튼을 누르면 14개 언어 중에서 고를 수 있어요.'],
+         ['언어를 바꾸고 싶어요', '로비 왼쪽 위의 언어 버튼을 누르면 15개 언어 중에서 고를 수 있어요.'],
          ['나쁜 매너의 상대를 신고하고 싶어요', '랭킹이나 최근 대전에서 상대 카드를 누르고 "🚩 신고 · 🚫 차단"을 골라 주세요. 신고는 24시간 안에 확인해요.'],
          ['매칭을 기다리다 AI와 한 판에서 졌어요', '랜덤 매칭을 찾는 중에 넘어간 AI 대결(과 거기서 누른 "한 판 더")은 져도 점수가 깎이지 않아요.'],
          ['계정을 삭제하고 싶어요', '로비의 내 정보 카드에서 "계정 삭제"를 누르면 돼요. 점수와 기록이 모두 지워지고 되돌릴 수 없어요.']],
@@ -157,7 +157,7 @@ en: { label: 'English', name: 'Bubble', sub: 'Cats vs Hamsters, 1:1 bubble battl
   feats: [['Real-time 1:1 battles', 'Random matches with players worldwide. No opponent yet? Play the AI while we keep searching.'], ['Play with friends', 'Send a battle link and play right away. Up to 30 friends, and you both get +30 points for an invite.'], ['Ranks & leaderboards', '8 ranks from Dirt to Pink Diamond. Weekly top 100 rewards every Monday.'], ['Cute hamsters', 'Every character has its own effects. Save up points, buy 🌈 Land and unlock the ending!']],
   faqs: [['I can\'t sign in', 'Check your internet connection, update the app to the latest version and try again. Sign in with the same Google or Apple account to keep your progress.'],
          ['I paid but didn\'t get my item', 'On iPhone, tap "Restore purchases" at the bottom of the Shop. If it\'s still missing, email us your nickname, the purchase date and the receipt.'],
-         ['How do I change the language?', 'Tap the language button at the top left of the lobby and choose from 14 languages.'],
+         ['How do I change the language?', 'Tap the language button at the top left of the lobby and choose from 15 languages.'],
          ['How do I report a rude player?', 'Tap the player\'s card in the leaderboard or recent games and choose "🚩 Report · 🚫 Block". Reports are reviewed within 24 hours.'],
          ['I lost an AI match while waiting for a match', 'AI matches that start while you\'re searching for a Random Match (and any "Play again" from there) never cost you points.'],
          ['How do I delete my account?', 'Tap "Delete account" on your profile card in the lobby. All your scores and records are erased and can\'t be restored.']],
@@ -169,23 +169,35 @@ ja: { label: '日本語', name: 'わりばし', sub: 'ネコvsハムスター 1�
   feats: [['リアルタイム1対1対戦', '世界中のプレイヤーとランダムマッチ。相手がいないときはAIと対戦しながら探し続けます。'], ['友だちといっしょに', '招待リンクですぐ友だち対戦。友だちは30人まで、招待するとふたりとも +30点。'], ['ランクとランキング', '土からピンクダイヤまで8ランク。毎週月曜に週間TOP100へ報酬。'], ['かわいいハムスター', 'キャラごとにちがう演出と効果。スコアを集めて 🌈 土地を買えば独立エンディング！']],
   faqs: [['ログインできません', 'インターネット接続を確認し、アプリを最新版にアップデートしてからもう一度お試しください。同じGoogle・Appleアカウントでログインすれば記録はそのまま引き継がれます。'],
          ['購入したのにアイテムが届きません', 'iPhoneの場合はショップ下の「購入を復元」をタップしてください。それでも届かない場合は、ニックネーム・購入日・レシートをメールでお送りください。'],
-         ['言語を変えたい', 'ロビー左上の言語ボタンをタップすると、14か国語から選べます。'],
+         ['言語を変えたい', 'ロビー左上の言語ボタンをタップすると、15か国語から選べます。'],
          ['マナーの悪い相手を通報したい', 'ランキングや最近の対戦で相手のカードをタップし、「🚩 通報 · 🚫 ブロック」を選んでください。通報は24時間以内に確認します。'],
          ['マッチング待ちのAI対戦で負けました', 'ランダムマッチを探している間に始まったAI対戦（とそこから押した「もう一回」）は、負けてもスコアが減りません。'],
          ['アカウントを削除したい', 'ロビーのプロフィールカードで「アカウント削除」をタップしてください。スコアと記録はすべて消え、元に戻せません。']],
   contact: 'ご質問や不具合は下のメールアドレスまでお送りください。ニックネームと端末名を書いていただくと、より早く対応できます。', privacy: 'プライバシーポリシー', terms: '利用規約' },
-zh: { label: '中文', name: 'Bubble 猫鼠泡泡大战', sub: '猫咪 vs 仓鼠，1对1泡泡对战',
+zh: { label: '简体中文', name: 'Bubble 猫鼠泡泡大战', sub: '猫咪 vs 仓鼠，1对1泡泡对战',
   lead: '童年的手指游戏，变成了猫咪和仓鼠的可爱1对1在线对战！规则简单，每一步都是斗智。',
   free: '免费 · 含应用内购买', hVideo: '🎬 观看视频', hShots: '📱 游戏画面', hPlay: '🎮 玩法', hFeat: '✨ 游戏特色', hFaq: '❓ 常见问题', hContact: '💌 联系我们',
   rules: ['双方各有2个泡泡，每个里面1只', '用自己泡泡里的数量攻击对方的泡泡，或强化自己的泡泡', '到5只就 💥 砰！泡泡破了', '破掉的泡泡只能用 ✂️ 分割（每局3次）或 💖 复活药水救回', '打破对方所有泡泡就赢了！'],
   feats: [['实时1对1对战', '与全世界玩家随机匹配。没有对手时先和AI对战，同时继续寻找。'], ['和好友一起', '发送对战链接即可开打。好友最多30人，邀请好友双方各得 +30分。'], ['段位与排行榜', '从泥土到粉钻共8个段位。每周一奖励周榜前100名。'], ['可爱的仓鼠', '每个角色都有专属特效和能力。攒分买下 🌈 土地即可解锁独立结局！']],
   faqs: [['无法登录', '请检查网络连接，将应用更新到最新版本后重试。使用同一个Google或Apple账号登录，记录会保留。'],
          ['付款了但没收到道具', 'iPhone请点击商店底部的"恢复购买"。如果仍未收到，请将昵称、购买日期和收据发送到我们的邮箱。'],
-         ['如何切换语言？', '点击大厅左上角的语言按钮，可从14种语言中选择。'],
+         ['如何切换语言？', '点击大厅左上角的语言按钮，可从15种语言中选择。'],
          ['如何举报没礼貌的玩家？', '在排行榜或最近对战中点击对方的卡片，选择"🚩 举报 · 🚫 屏蔽"。举报会在24小时内处理。'],
          ['等待匹配时和AI对战输了', '在寻找随机匹配期间开始的AI对战（以及从那里点的"再来一局"）输了也不会扣分。'],
          ['如何删除账号？', '在大厅的个人资料卡中点击"删除账号"。所有分数和记录都会被清除，且无法恢复。']],
   contact: '如有问题或发现错误，请发送邮件至下方地址。附上昵称和设备型号，我们能更快帮到你。', privacy: '隐私政策', terms: '使用条款' },
+tw: { label: '繁體中文', name: 'Bubble 貓鼠泡泡大戰', sub: '貓咪 vs 倉鼠，1對1泡泡對戰',
+  lead: '童年的手指遊戲，變成了貓咪和倉鼠的可愛1對1線上對戰！規則簡單，每一步都是斗智。',
+  free: '免費 · 含應用內購買', hVideo: '🎬 觀看视频', hShots: '📱 遊戲畫面', hPlay: '🎮 玩法', hFeat: '✨ 遊戲特色', hFaq: '❓ 常見问题', hContact: '💌 聯繫我們',
+  rules: ['雙方各有2個泡泡，每個裡面1隻', '用自己泡泡裡的數量攻擊對方的泡泡，或強化自己的泡泡', '到5隻就 💥 砰！泡泡破了', '破掉的泡泡只能用 ✂️ 分割（每局3次）或 💖 復活藥水救回', '打破對方所有泡泡就贏了！'],
+  feats: [['即時1對1對戰', '與全世界玩家隨機配對。沒有對手時先和AI對戰，同時繼續尋找。'], ['和好友一起', '發送對戰連結即可開打。好友最多30人，邀請好友雙方各得 +30分。'], ['段位與排行榜', '從泥土到粉鑽共8個段位。每週一獎勵週榜前100名。'], ['可愛的倉鼠', '每個角色都有專屬特效和能力。攢分買下 🌈 土地即可解鎖獨立結局！']],
+  faqs: [['無法登入', '請檢查網路連接，將應用更新到最新版本後重試。使用同一個Google或Apple帳號登入，記錄會保留。'],
+         ['付款了但沒收到道具', 'iPhone請點選商店底部的"恢復購買"。如果仍未收到，請將暱稱、購買日期和收據發送到我們的邮箱。'],
+         ['如何切換語言？', '點選大廳左上角的語言按鈕，可從15種語言中選擇。'],
+         ['如何檢舉沒禮貌的玩家？', '在排行榜或最近對戰中點選對方的卡片，選擇"🚩 檢舉 · 🚫 封鎖"。檢舉會在24小時內處理。'],
+         ['等待配對時和AI對戰輸了', '在尋找隨機配對期間開始的AI對戰（以及從那裡點的"再來一局"）輸了也不會扣分。'],
+         ['如何刪除帳號？', '在大廳的個人资料卡中點選"刪除帳號"。所有分數和記錄都會被清除，且無法恢復。']],
+  contact: '如有问题或發現錯誤，請發送邮件至下方地址。附上暱稱和設備型號，我們能更快幫到你。', privacy: '隱私政策', terms: '使用條款' },
 hi: { label: 'हिन्दी', name: 'Bubble', sub: 'बिल्ली बनाम हैम्स्टर, 1:1 बबल मुकाबला',
   lead: 'बचपन का उंगलियों वाला खेल अब बिल्लियों और हैम्स्टरों का प्यारा 1:1 ऑनलाइन मुकाबला है! सीखना आसान, पर हर चाल मायने रखती है।',
   free: 'मुफ़्त · इन-ऐप खरीदारी', hVideo: '🎬 वीडियो देखें', hShots: '📱 गेम की झलक', hPlay: '🎮 कैसे खेलें', hFeat: '✨ ख़ासियतें', hFaq: '❓ अक्सर पूछे जाने वाले सवाल', hContact: '💌 संपर्क करें',
@@ -193,7 +205,7 @@ hi: { label: 'हिन्दी', name: 'Bubble', sub: 'बिल्ली ब�
   feats: [['रियल-टाइम 1:1 मुकाबले', 'दुनिया भर के खिलाड़ियों से रैंडम मैच। विरोधी न मिले तो AI से खेलते रहो, खोज जारी रहती है।'], ['दोस्तों के साथ', 'लिंक भेजो और तुरंत खेलो। 30 दोस्त तक, बुलाने पर दोनों को +30 अंक।'], ['रैंक और लीडरबोर्ड', 'मिट्टी से पिंक डायमंड तक 8 रैंक। हर सोमवार साप्ताहिक टॉप 100 को इनाम।'], ['प्यारे हैम्स्टर', 'हर किरदार के अपने इफ़ेक्ट। अंक जमा करके 🌈 ज़मीन खरीदो और एंडिंग खोलो!']],
   faqs: [['लॉग इन नहीं हो रहा', 'इंटरनेट कनेक्शन जाँचें, ऐप को नए वर्ज़न में अपडेट करें और फिर कोशिश करें। उसी Google या Apple खाते से लॉग इन करने पर आपकी प्रगति बनी रहती है।'],
          ['पैसे दिए पर आइटम नहीं मिला', 'iPhone पर दुकान के नीचे "खरीदारी बहाल करें" दबाएँ। फिर भी न मिले तो अपना निकनेम, खरीद की तारीख़ और रसीद ईमेल करें।'],
-         ['भाषा कैसे बदलें?', 'लॉबी के ऊपर बाईं ओर भाषा बटन दबाएँ और 14 भाषाओं में से चुनें।'],
+         ['भाषा कैसे बदलें?', 'लॉबी के ऊपर बाईं ओर भाषा बटन दबाएँ और 15 भाषाओं में से चुनें।'],
          ['बुरे बर्ताव वाले खिलाड़ी की शिकायत कैसे करें?', 'लीडरबोर्ड या हाल के मुकाबलों में उसका कार्ड दबाएँ और "🚩 रिपोर्ट · 🚫 ब्लॉक" चुनें। शिकायतें 24 घंटे में देखी जाती हैं।'],
          ['मैच का इंतज़ार करते हुए AI से हार गया', 'रैंडम मैच खोजते समय शुरू हुए AI मुकाबले (और वहाँ से "एक और") में हारने पर अंक नहीं कटते।'],
          ['खाता कैसे हटाएँ?', 'लॉबी में अपने प्रोफ़ाइल कार्ड पर "खाता हटाएँ" दबाएँ। सारे अंक और रिकॉर्ड मिट जाते हैं और वापस नहीं आते।']],
@@ -205,7 +217,7 @@ es: { label: 'Español', name: 'Bubble', sub: 'Gatos vs hámsteres, duelo de bur
   feats: [['Duelos 1 vs 1 en tiempo real', 'Partidas aleatorias con jugadores de todo el mundo. Si no hay rival, juega contra la IA mientras seguimos buscando.'], ['Juega con amigos', 'Envía un enlace y juega al instante. Hasta 30 amigos, y ambos ganan +30 puntos por invitar.'], ['Rangos y clasificación', '8 rangos, de Tierra a Diamante rosa. Premios semanales al top 100 cada lunes.'], ['Hámsteres adorables', 'Cada personaje tiene sus propios efectos. ¡Ahorra puntos, compra la 🌈 Tierra y desbloquea el final!']],
   faqs: [['No puedo iniciar sesión', 'Revisa tu conexión, actualiza la app a la última versión e inténtalo de nuevo. Usa la misma cuenta de Google o Apple para conservar tu progreso.'],
          ['Pagué pero no recibí el artículo', 'En iPhone, toca "Restaurar compras" al final de la Tienda. Si sigue sin aparecer, envíanos por correo tu apodo, la fecha de compra y el recibo.'],
-         ['¿Cómo cambio el idioma?', 'Toca el botón de idioma arriba a la izquierda del lobby y elige entre 14 idiomas.'],
+         ['¿Cómo cambio el idioma?', 'Toca el botón de idioma arriba a la izquierda del lobby y elige entre 15 idiomas.'],
          ['¿Cómo denuncio a un jugador grosero?', 'Toca su tarjeta en la clasificación o en partidas recientes y elige "🚩 Denunciar · 🚫 Bloquear". Revisamos las denuncias en 24 horas.'],
          ['Perdí una partida contra la IA mientras esperaba rival', 'Las partidas contra la IA que empiezan mientras buscas una partida aleatoria (y los "Otra vez" desde ahí) nunca te quitan puntos.'],
          ['¿Cómo elimino mi cuenta?', 'Toca "Eliminar cuenta" en tu tarjeta de perfil del lobby. Se borran todos tus puntos y registros y no se pueden recuperar.']],
@@ -217,7 +229,7 @@ fr: { label: 'Français', name: 'Bubble', sub: 'Chats contre hamsters, duel de b
   feats: [['Duels 1 contre 1 en direct', 'Parties aléatoires avec des joueurs du monde entier. Pas d’adversaire ? Joue contre l’IA pendant qu’on continue de chercher.'], ['Entre amis', 'Envoie un lien et jouez tout de suite. Jusqu’à 30 amis, et +30 points pour vous deux à chaque invitation.'], ['Rangs et classements', '8 rangs, de Terre à Diamant rose. Récompenses hebdo pour le top 100 chaque lundi.'], ['Hamsters adorables', 'Chaque personnage a ses propres effets. Économise des points, achète la 🌈 Terre et débloque la fin !']],
   faqs: [['Je n’arrive pas à me connecter', 'Vérifie ta connexion, mets l’app à jour puis réessaie. Connecte-toi avec le même compte Google ou Apple pour garder ta progression.'],
          ['J’ai payé mais je n’ai pas reçu l’objet', 'Sur iPhone, touche « Restaurer les achats » en bas de la Boutique. Si rien n’arrive, envoie-nous par e-mail ton pseudo, la date d’achat et le reçu.'],
-         ['Comment changer de langue ?', 'Touche le bouton de langue en haut à gauche du lobby et choisis parmi 14 langues.'],
+         ['Comment changer de langue ?', 'Touche le bouton de langue en haut à gauche du lobby et choisis parmi 15 langues.'],
          ['Comment signaler un joueur impoli ?', 'Touche sa carte dans le classement ou les parties récentes, puis « 🚩 Signaler · 🚫 Bloquer ». Les signalements sont traités sous 24 heures.'],
          ['J’ai perdu contre l’IA en attendant un adversaire', 'Les parties contre l’IA lancées pendant la recherche d’un match aléatoire (et les « Rejouer » qui suivent) ne coûtent jamais de points.'],
          ['Comment supprimer mon compte ?', 'Touche « Supprimer le compte » sur ta carte de profil dans le lobby. Tous tes points et données sont effacés définitivement.']],
@@ -229,7 +241,7 @@ ar: { label: 'العربية', name: 'Bubble', sub: 'قطط ضد هامستر، 
   feats: [['مباريات 1 ضد 1 مباشرة', 'مباريات عشوائية مع لاعبين من كل العالم. لا يوجد خصم؟ العب ضد الذكاء الاصطناعي بينما نواصل البحث.'], ['العب مع أصدقائك', 'أرسل رابطًا والعب فورًا. حتى 30 صديقًا، وتحصلان معًا على +30 نقطة عند الدعوة.'], ['الرتب والتصنيف', '8 رتب من التراب إلى الماس الوردي. مكافآت أسبوعية لأفضل 100 كل يوم اثنين.'], ['هامستر لطيف', 'لكل شخصية تأثيراتها الخاصة. اجمع النقاط واشترِ 🌈 الأرض وافتح النهاية!']],
   faqs: [['لا أستطيع تسجيل الدخول', 'تحقق من اتصال الإنترنت، وحدّث التطبيق إلى آخر إصدار ثم حاول مجددًا. سجّل الدخول بحساب Google أو Apple نفسه للاحتفاظ بتقدمك.'],
          ['دفعت ولم يصلني العنصر', 'على iPhone، اضغط "استعادة المشتريات" أسفل المتجر. إن لم يصل بعد، أرسل لنا اسمك المستعار وتاريخ الشراء والإيصال عبر البريد.'],
-         ['كيف أغيّر اللغة؟', 'اضغط زر اللغة أعلى الردهة واختر من بين 14 لغة.'],
+         ['كيف أغيّر اللغة؟', 'اضغط زر اللغة أعلى الردهة واختر من بين 15 لغة.'],
          ['كيف أبلّغ عن لاعب سيئ السلوك؟', 'اضغط بطاقته في التصنيف أو المباريات الأخيرة واختر "🚩 إبلاغ · 🚫 حظر". نراجع البلاغات خلال 24 ساعة.'],
          ['خسرت مباراة ضد الذكاء الاصطناعي أثناء انتظار خصم', 'مباريات الذكاء الاصطناعي التي تبدأ أثناء البحث عن مباراة عشوائية (و"مرة أخرى" منها) لا تُنقص نقاطك أبدًا.'],
          ['كيف أحذف حسابي؟', 'اضغط "حذف الحساب" في بطاقة ملفك الشخصي في الردهة. تُمسح كل نقاطك وسجلاتك ولا يمكن استعادتها.']],
@@ -241,7 +253,7 @@ de: { label: 'Deutsch', name: 'Bubble', sub: 'Katzen gegen Hamster, Blasen-Duell
   feats: [['1-gegen-1 in Echtzeit', 'Zufallsmatches mit Spielern weltweit. Kein Gegner da? Spiel gegen die KI, während wir weitersuchen.'], ['Mit Freunden', 'Link schicken und sofort spielen. Bis zu 30 Freunde, und für eine Einladung bekommt ihr beide +30 Punkte.'], ['Ränge & Bestenlisten', '8 Ränge von Erde bis Pinkdiamant. Jeden Montag Belohnungen für die Wochen-Top-100.'], ['Süße Hamster', 'Jeder Charakter hat eigene Effekte. Sammle Punkte, kauf das 🌈 Land und schalte das Ende frei!']],
   faqs: [['Ich kann mich nicht anmelden', 'Prüfe deine Internetverbindung, aktualisiere die App und versuche es erneut. Melde dich mit demselben Google- oder Apple-Konto an, um deinen Fortschritt zu behalten.'],
          ['Ich habe bezahlt, aber nichts erhalten', 'Tippe auf dem iPhone unten im Shop auf „Käufe wiederherstellen“. Fehlt es weiterhin, schick uns deinen Spitznamen, das Kaufdatum und den Beleg per E-Mail.'],
-         ['Wie ändere ich die Sprache?', 'Tippe oben links in der Lobby auf die Sprachtaste und wähle aus 14 Sprachen.'],
+         ['Wie ändere ich die Sprache?', 'Tippe oben links in der Lobby auf die Sprachtaste und wähle aus 15 Sprachen.'],
          ['Wie melde ich einen unhöflichen Spieler?', 'Tippe in der Bestenliste oder bei letzten Spielen auf seine Karte und wähle „🚩 Melden · 🚫 Blockieren“. Meldungen prüfen wir innerhalb von 24 Stunden.'],
          ['Ich habe beim Warten auf ein Match gegen die KI verloren', 'KI-Spiele, die während der Suche nach einem Zufallsmatch starten (und „Nochmal“ von dort), kosten dich nie Punkte.'],
          ['Wie lösche ich mein Konto?', 'Tippe in der Lobby auf deiner Profilkarte auf „Konto löschen“. Alle Punkte und Daten werden endgültig gelöscht.']],
@@ -253,7 +265,7 @@ pt: { label: 'Português', name: 'Bubble', sub: 'Gatos x hamsters, duelo de bolh
   feats: [['Duelos 1 x 1 em tempo real', 'Partidas aleatórias com jogadores do mundo todo. Sem rival? Jogue contra a IA enquanto continuamos procurando.'], ['Jogue com amigos', 'Envie um link e jogue na hora. Até 30 amigos, e os dois ganham +30 pontos por convite.'], ['Ranks e ranking', '8 ranks, de Terra a Diamante rosa. Prêmios semanais para o top 100 toda segunda.'], ['Hamsters fofos', 'Cada personagem tem seus efeitos. Junte pontos, compre a 🌈 Terra e desbloqueie o final!']],
   faqs: [['Não consigo entrar', 'Verifique sua conexão, atualize o app para a versão mais recente e tente de novo. Entre com a mesma conta Google ou Apple para manter seu progresso.'],
          ['Paguei mas não recebi o item', 'No iPhone, toque em "Restaurar compras" no fim da Loja. Se ainda faltar, envie por e-mail seu apelido, a data da compra e o recibo.'],
-         ['Como mudo o idioma?', 'Toque no botão de idioma no canto superior esquerdo do lobby e escolha entre 14 idiomas.'],
+         ['Como mudo o idioma?', 'Toque no botão de idioma no canto superior esquerdo do lobby e escolha entre 15 idiomas.'],
          ['Como denuncio um jogador mal-educado?', 'Toque no cartão dele no ranking ou nas partidas recentes e escolha "🚩 Denunciar · 🚫 Bloquear". As denúncias são analisadas em até 24 horas.'],
          ['Perdi para a IA enquanto esperava um rival', 'Partidas contra a IA que começam enquanto você procura uma partida aleatória (e os "Jogar de novo" a partir dali) nunca tiram pontos.'],
          ['Como excluo minha conta?', 'Toque em "Excluir conta" no seu cartão de perfil no lobby. Todos os pontos e registros são apagados para sempre.']],
@@ -265,7 +277,7 @@ ru: { label: 'Русский', name: 'Bubble', sub: 'Кошки против х�
   feats: [['Дуэли 1 на 1 онлайн', 'Случайные матчи с игроками со всего мира. Нет соперника? Играй с ИИ, пока мы ищем дальше.'], ['С друзьями', 'Отправь ссылку и играй сразу. До 30 друзей, за приглашение оба получают +30 очков.'], ['Ранги и рейтинг', '8 рангов: от Земли до Розового алмаза. Каждый понедельник награды топ-100 недели.'], ['Милые хомяки', 'У каждого персонажа свои эффекты. Копи очки, купи 🌈 Землю и открой концовку!']],
   faqs: [['Не могу войти', 'Проверьте подключение к интернету, обновите приложение до последней версии и попробуйте снова. Входите через тот же аккаунт Google или Apple, чтобы сохранить прогресс.'],
          ['Я заплатил, но не получил предмет', 'На iPhone нажмите «Восстановить покупки» внизу Магазина. Если предмета всё нет, пришлите нам на почту ник, дату покупки и чек.'],
-         ['Как сменить язык?', 'Нажмите кнопку языка в левом верхнем углу лобби и выберите один из 14 языков.'],
+         ['Как сменить язык?', 'Нажмите кнопку языка в левом верхнем углу лобби и выберите один из 15 языков.'],
          ['Как пожаловаться на грубого игрока?', 'Нажмите его карточку в рейтинге или недавних матчах и выберите «🚩 Жалоба · 🚫 Блок». Жалобы проверяются в течение 24 часов.'],
          ['Я проиграл ИИ, пока ждал соперника', 'Матчи с ИИ, начатые во время поиска случайного матча (и «Ещё раз» оттуда), никогда не отнимают очки.'],
          ['Как удалить аккаунт?', 'Нажмите «Удалить аккаунт» в карточке профиля в лобби. Все очки и данные удалятся без возможности восстановления.']],
@@ -277,7 +289,7 @@ th: { label: 'ไทย', name: 'Bubble', sub: 'แมว ปะทะ แฮม
   feats: [['ดวล 1 ต่อ 1 แบบเรียลไทม์', 'จับคู่แบบสุ่มกับผู้เล่นทั่วโลก ไม่มีคู่แข่ง? เล่นกับ AI ไปก่อนระหว่างที่เราหาต่อ'], ['เล่นกับเพื่อน', 'ส่งลิงก์แล้วเล่นได้ทันที เพื่อนได้สูงสุด 30 คน ชวนเพื่อนได้ +30 แต้มทั้งคู่'], ['แรงก์และอันดับ', '8 แรงก์ ตั้งแต่ดินจนถึงเพชรชมพู รางวัลท็อป 100 ประจำสัปดาห์ทุกวันจันทร์'], ['แฮมสเตอร์น่ารัก', 'แต่ละตัวมีเอฟเฟกต์ของตัวเอง สะสมแต้มซื้อ 🌈 ที่ดินแล้วปลดล็อกตอนจบ!']],
   faqs: [['เข้าสู่ระบบไม่ได้', 'ตรวจสอบอินเทอร์เน็ต อัปเดตแอปเป็นเวอร์ชันล่าสุดแล้วลองใหม่ เข้าสู่ระบบด้วยบัญชี Google หรือ Apple เดิมเพื่อเก็บความคืบหน้าไว้'],
          ['จ่ายเงินแล้วแต่ไม่ได้ไอเทม', 'บน iPhone ให้แตะ "กู้คืนการซื้อ" ด้านล่างของร้านค้า ถ้ายังไม่ได้ ส่งชื่อเล่น วันที่ซื้อ และใบเสร็จมาทางอีเมล'],
-         ['เปลี่ยนภาษาอย่างไร?', 'แตะปุ่มภาษาที่มุมซ้ายบนของล็อบบี้ แล้วเลือกจาก 14 ภาษา'],
+         ['เปลี่ยนภาษาอย่างไร?', 'แตะปุ่มภาษาที่มุมซ้ายบนของล็อบบี้ แล้วเลือกจาก 15 ภาษา'],
          ['รายงานผู้เล่นที่ไม่สุภาพอย่างไร?', 'แตะการ์ดของผู้เล่นในอันดับหรือการแข่งล่าสุด แล้วเลือก "🚩 รายงาน · 🚫 บล็อก" เราจะตรวจสอบภายใน 24 ชั่วโมง'],
          ['แพ้ AI ระหว่างรอจับคู่', 'เกม AI ที่เริ่มระหว่างค้นหาการจับคู่แบบสุ่ม (และ "เล่นอีกครั้ง" จากตรงนั้น) แพ้ก็ไม่เสียแต้ม'],
          ['ลบบัญชีอย่างไร?', 'แตะ "ลบบัญชี" ในการ์ดโปรไฟล์ที่ล็อบบี้ แต้มและบันทึกทั้งหมดจะถูกลบและกู้คืนไม่ได้']],
@@ -289,7 +301,7 @@ vi: { label: 'Tiếng Việt', name: 'Bubble', sub: 'Mèo đấu hamster, đại
   feats: [['Đấu 1 vs 1 thời gian thực', 'Ghép trận ngẫu nhiên với người chơi khắp thế giới. Chưa có đối thủ? Đấu với AI trong lúc tiếp tục tìm.'], ['Chơi cùng bạn bè', 'Gửi link là chơi ngay. Tối đa 30 bạn, mời bạn thì cả hai được +30 điểm.'], ['Hạng và bảng xếp hạng', '8 hạng từ Đất đến Kim cương hồng. Thưởng top 100 hằng tuần vào thứ Hai.'], ['Hamster đáng yêu', 'Mỗi nhân vật có hiệu ứng riêng. Tích điểm mua 🌈 Đất và mở khóa cái kết!']],
   faqs: [['Tôi không đăng nhập được', 'Kiểm tra kết nối mạng, cập nhật ứng dụng lên bản mới nhất rồi thử lại. Đăng nhập bằng cùng tài khoản Google hoặc Apple để giữ tiến trình.'],
          ['Đã thanh toán nhưng chưa nhận vật phẩm', 'Trên iPhone, chạm "Khôi phục giao dịch" ở cuối Cửa hàng. Nếu vẫn chưa có, hãy gửi email cho chúng tôi kèm biệt danh, ngày mua và hóa đơn.'],
-         ['Đổi ngôn ngữ thế nào?', 'Chạm nút ngôn ngữ ở góc trên bên trái sảnh và chọn trong 14 ngôn ngữ.'],
+         ['Đổi ngôn ngữ thế nào?', 'Chạm nút ngôn ngữ ở góc trên bên trái sảnh và chọn trong 15 ngôn ngữ.'],
          ['Báo cáo người chơi thiếu lịch sự thế nào?', 'Chạm thẻ của họ trong bảng xếp hạng hoặc trận gần đây và chọn "🚩 Báo cáo · 🚫 Chặn". Báo cáo được xem xét trong 24 giờ.'],
          ['Tôi thua AI trong lúc chờ ghép trận', 'Trận AI bắt đầu khi bạn đang tìm trận ngẫu nhiên (và "Chơi lại" từ đó) thua cũng không bị trừ điểm.'],
          ['Xóa tài khoản thế nào?', 'Chạm "Xóa tài khoản" trên thẻ hồ sơ ở sảnh. Toàn bộ điểm và dữ liệu sẽ bị xóa vĩnh viễn.']],
@@ -301,20 +313,22 @@ id: { label: 'Bahasa Indonesia', name: 'Bubble', sub: 'Kucing vs hamster, duel g
   feats: [['Duel 1 lawan 1 real-time', 'Laga acak dengan pemain di seluruh dunia. Belum ada lawan? Main lawan AI sambil kami terus mencari.'], ['Main bareng teman', 'Kirim tautan dan langsung main. Hingga 30 teman, dan kalian berdua dapat +30 poin untuk undangan.'], ['Peringkat & papan skor', '8 peringkat dari Tanah sampai Berlian Merah Muda. Hadiah mingguan untuk 100 teratas setiap Senin.'], ['Hamster lucu', 'Setiap karakter punya efek sendiri. Kumpulkan poin, beli 🌈 Tanah, dan buka endingnya!']],
   faqs: [['Saya tidak bisa masuk', 'Periksa koneksi internet, perbarui aplikasi ke versi terbaru, lalu coba lagi. Masuk dengan akun Google atau Apple yang sama agar progresmu tetap ada.'],
          ['Sudah bayar tapi item belum masuk', 'Di iPhone, ketuk "Pulihkan pembelian" di bagian bawah Toko. Jika masih belum ada, kirim email berisi nama panggilan, tanggal pembelian, dan struk.'],
-         ['Bagaimana mengganti bahasa?', 'Ketuk tombol bahasa di kiri atas lobi dan pilih dari 14 bahasa.'],
+         ['Bagaimana mengganti bahasa?', 'Ketuk tombol bahasa di kiri atas lobi dan pilih dari 15 bahasa.'],
          ['Bagaimana melaporkan pemain yang tidak sopan?', 'Ketuk kartunya di papan peringkat atau laga terakhir, lalu pilih "🚩 Laporkan · 🚫 Blokir". Laporan ditinjau dalam 24 jam.'],
          ['Saya kalah lawan AI saat menunggu lawan', 'Laga AI yang dimulai saat kamu mencari laga acak (dan "Main lagi" dari situ) tidak pernah mengurangi poin.'],
          ['Bagaimana menghapus akun?', 'Ketuk "Hapus akun" di kartu profil pada lobi. Semua poin dan catatan akan terhapus permanen.']],
   contact: 'Ada pertanyaan atau bug? Kirim email ke alamat di bawah. Sertakan nama panggilan dan nama perangkat agar kami bisa membantu lebih cepat.', privacy: 'Kebijakan Privasi', terms: 'Ketentuan Penggunaan' },
 };
-const ORDER = ['ko', 'en', 'ja', 'zh', 'hi', 'es', 'fr', 'ar', 'de', 'pt', 'ru', 'th', 'vi', 'id'];
+const ORDER = ['ko', 'en', 'ja', 'zh', 'tw', 'hi', 'es', 'fr', 'ar', 'de', 'pt', 'ru', 'th', 'vi', 'id'];
 
 function pickLang() {
   const q = new URLSearchParams(location.search).get('lang');
   if (q && T[q]) return q;
   try { const s = localStorage.getItem('bubbleSupportLang'); if (s && T[s]) return s; } catch (e) {}
   for (const l of navigator.languages || [navigator.language || 'en']) {
-    const c = l.toLowerCase().split('-')[0];
+    const low = l.toLowerCase();
+    if (/^zh-(hant|tw|hk|mo)/.test(low)) return 'tw';
+    const c = low.split('-')[0];
     if (T[c]) return c;
   }
   return 'en';

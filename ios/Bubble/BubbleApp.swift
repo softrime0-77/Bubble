@@ -299,7 +299,7 @@ struct RootView: View {
                        fr: "🎉 Un vrai adversaire est là ! La partie contre l’IA s’arrête sans points", ar: "🎉 وجدنا خصمًا حقيقيًا! انتهت مباراة الذكاء الاصطناعي بلا نقاط", de: "🎉 Echter Gegner gefunden! Die KI-Partie endet ohne Punkte",
                        pt: "🎉 Rival de verdade encontrado! A partida contra a IA terminou sem pontos", ru: "🎉 Найден живой соперник! Игра с ИИ закончилась без очков",
                        ja: "🎉 人の相手が見つかった！AI対戦は点数なしで終了", th: "🎉 เจอคู่แข่งตัวจริงแล้ว! เกม AI จบแบบไม่นับแต้ม",
-                       vi: "🎉 Đã tìm thấy đối thủ thật! Trận với AI kết thúc không tính điểm", id: "🎉 Lawan sungguhan ditemukan! Laga AI selesai tanpa poin"))
+                       vi: "🎉 Đã tìm thấy đối thủ thật! Trận với AI kết thúc không tính điểm", id: "🎉 Lawan sungguhan ditemukan! Laga AI selesai tanpa poin", tw: "🎉 找到真人對手了！AI 對戰不計分結束"))
     }
 
     /// 🔁 뒤에서 사람 상대 찾기 그만 (대기열에서 빠짐). 하던 대전·화면은 그대로
@@ -336,7 +336,7 @@ struct RootView: View {
                         online.show(tr("친구가 오지 않아 대전방을 닫았어요", "Your friend didn't come, so the room was closed",
                                        zh: "朋友没有来，房间已关闭", hi: "दोस्त नहीं आया, इसलिए कमरा बंद कर दिया गया", es: "Tu amigo no llegó, así que se cerró la sala",
                                        fr: "Ton ami n’est pas venu, la salle est fermée", ar: "لم يحضر صديقك، لذا أُغلقت الغرفة", de: "Dein Freund kam nicht, der Raum wurde geschlossen",
-                                       pt: "Seu amigo não veio, a sala foi fechada", ru: "Друг не пришёл, комната закрыта", ja: "友だちが来なかったのでルームを閉じました", th: "เพื่อนไม่มา ห้องจึงถูกปิด", vi: "Bạn bè không vào nên phòng đã đóng", id: "Temanmu tidak datang, jadi ruang ditutup"))
+                                       pt: "Seu amigo não veio, a sala foi fechada", ru: "Друг не пришёл, комната закрыта", ja: "友だちが来なかったのでルームを閉じました", th: "เพื่อนไม่มา ห้องจึงถูกปิด", vi: "Bạn bè không vào nên phòng đã đóng", id: "Temanmu tidak datang, jadi ruang ditutup", tw: "朋友沒有來，房間已關閉"))
                         screen = .lobby
                         return
                     }
@@ -376,8 +376,8 @@ struct RootView: View {
                         if !st.expired { await online.cancelFriendRoom(c) }
                         code = nil
                         online.show(st.declined
-                                    ? tr("\(p.name)님이 대전을 거절했어요", "\(p.name) declined your battle request", zh: "\(p.name) 拒绝了对战请求", hi: "\(p.name) ने आपका मुकाबला अनुरोध ठुकरा दिया", es: "\(p.name) rechazó tu desafío", fr: "\(p.name) a refusé ta demande de combat", ar: "رفض \(p.name) طلب المباراة", de: "\(p.name) hat deine Duellanfrage abgelehnt", pt: "\(p.name) recusou seu pedido de batalha", ru: "\(p.name) отклонил ваш вызов", ja: "\(p.name)さんが対戦を断りました", th: "\(p.name) ปฏิเสธคำท้าของคุณ", vi: "\(p.name) đã từ chối lời thách đấu", id: "\(p.name) menolak tantanganmu")
-                                    : tr("\(p.name)님이 응답하지 않았어요", "\(p.name) didn't answer", zh: "\(p.name) 没有回应", hi: "\(p.name) ने जवाब नहीं दिया", es: "\(p.name) no respondió", fr: "\(p.name) n’a pas répondu", ar: "لم يردّ \(p.name)", de: "\(p.name) hat nicht geantwortet", pt: "\(p.name) não respondeu", ru: "\(p.name) не ответил", ja: "\(p.name)さんから返事がありませんでした", th: "\(p.name) ไม่ตอบ", vi: "\(p.name) không trả lời", id: "\(p.name) tidak menjawab"))
+                                    ? tr("\(p.name)님이 대전을 거절했어요", "\(p.name) declined your battle request", zh: "\(p.name) 拒绝了对战请求", hi: "\(p.name) ने आपका मुकाबला अनुरोध ठुकरा दिया", es: "\(p.name) rechazó tu desafío", fr: "\(p.name) a refusé ta demande de combat", ar: "رفض \(p.name) طلب المباراة", de: "\(p.name) hat deine Duellanfrage abgelehnt", pt: "\(p.name) recusou seu pedido de batalha", ru: "\(p.name) отклонил ваш вызов", ja: "\(p.name)さんが対戦を断りました", th: "\(p.name) ปฏิเสธคำท้าของคุณ", vi: "\(p.name) đã từ chối lời thách đấu", id: "\(p.name) menolak tantanganmu", tw: "\(p.name) 拒絕了對戰請求")
+                                    : tr("\(p.name)님이 응답하지 않았어요", "\(p.name) didn't answer", zh: "\(p.name) 没有回应", hi: "\(p.name) ने जवाब नहीं दिया", es: "\(p.name) no respondió", fr: "\(p.name) n’a pas répondu", ar: "لم يردّ \(p.name)", de: "\(p.name) hat nicht geantwortet", pt: "\(p.name) não respondeu", ru: "\(p.name) не ответил", ja: "\(p.name)さんから返事がありませんでした", th: "\(p.name) ไม่ตอบ", vi: "\(p.name) không trả lời", id: "\(p.name) tidak menjawab", tw: "\(p.name) 沒有回應"))
                         screen = .lobby
                         return
                     }
@@ -523,7 +523,7 @@ struct RootView: View {
             online.checkin = CheckinReward(day: 7, coins: 100, potion: true)
         case "mission":
             online.setDemoProfile(profile)
-            online.mission = MissionReward(label: t("2판 이기기"), coins: 30)
+            online.mission = MissionReward(label: tr("2판 이기기", "Win 2 battles", zh: "赢 2 场", hi: "2 मुकाबले जीतें", es: "Gana 2 batallas", fr: "Gagne 2 combats", ar: "اربح معركتين", de: "Gewinne 2 Duelle", pt: "Vença 2 batalhas", ru: "Выиграйте 2 боя", ja: "2回勝つ", th: "ชนะ 2 เกม", vi: "Thắng 2 trận", id: "Menangkan 2 laga", tw: "贏 2 場"), coins: 30)
         default:
             break
         }

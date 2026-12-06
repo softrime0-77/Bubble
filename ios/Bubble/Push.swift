@@ -134,11 +134,11 @@ struct PushToggleRow: View {
         } label: {
             HStack(spacing: 8) {
                 Text(push.on ? "🔔" : "🔕").font(.system(size: 18))
-                Text(tr("일요일 저녁 마감 전 알림", "Sunday reminder before it ends", zh: "周日截止前提醒", hi: "रविवार को खत्म होने से पहले याद", es: "Aviso el domingo antes del cierre", fr: "Rappel dimanche avant la fin", ar: "تذكير يوم الأحد قبل الانتهاء", de: "Sonntags-Erinnerung vor Ende", pt: "Lembrete no domingo antes do fim", ru: "Напоминание в воскресенье", ja: "日曜夜の締め切り前のお知らせ", th: "เตือนวันอาทิตย์ก่อนปิด", vi: "Nhắc vào Chủ nhật trước khi kết thúc", id: "Pengingat Minggu sebelum berakhir"))
+                Text(tr("일요일 저녁 마감 전 알림", "Sunday reminder before it ends", zh: "周日截止前提醒", hi: "रविवार को खत्म होने से पहले याद", es: "Aviso el domingo antes del cierre", fr: "Rappel dimanche avant la fin", ar: "تذكير يوم الأحد قبل الانتهاء", de: "Sonntags-Erinnerung vor Ende", pt: "Lembrete no domingo antes do fim", ru: "Напоминание в воскресенье", ja: "日曜夜の締め切り前のお知らせ", th: "เตือนวันอาทิตย์ก่อนปิด", vi: "Nhắc vào Chủ nhật trước khi kết thúc", id: "Pengingat Minggu sebelum berakhir", tw: "週日截止前提醒"))
                     .font(.system(size: 13, weight: .bold)).foregroundColor(UiColor.text)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Text(push.on ? tr("켜짐", "On", zh: "开", hi: "चालू", es: "Sí", fr: "Oui", ar: "تشغيل", de: "An", pt: "Lig.", ru: "Вкл", ja: "オン", th: "เปิด", vi: "Bật", id: "Aktif")
-                             : tr("꺼짐", "Off", zh: "关", hi: "बंद", es: "No", fr: "Non", ar: "إيقاف", de: "Aus", pt: "Desl.", ru: "Выкл", ja: "オフ", th: "ปิด", vi: "Tắt", id: "Mati"))
+                Text(push.on ? tr("켜짐", "On", zh: "开", hi: "चालू", es: "Sí", fr: "Oui", ar: "تشغيل", de: "An", pt: "Lig.", ru: "Вкл", ja: "オン", th: "เปิด", vi: "Bật", id: "Aktif", tw: "開")
+                             : tr("꺼짐", "Off", zh: "关", hi: "बंद", es: "No", fr: "Non", ar: "إيقاف", de: "Aus", pt: "Desl.", ru: "Выкл", ja: "オフ", th: "ปิด", vi: "Tắt", id: "Mati", tw: "關"))
                     .font(.system(size: 13, weight: .black)).foregroundColor(.white)
                     .padding(.horizontal, 12).padding(.vertical, 3)
                     .background(Capsule().fill(push.on ? UiColor.primary : UiColor.text.opacity(0.35)))

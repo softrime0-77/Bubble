@@ -62,7 +62,7 @@ final class PointStore: ObservableObject {
                               ar: "تعذّر تحميل المنتجات من App Store الآن. حاول لاحقًا", de: "Produkte aus dem App Store können gerade nicht geladen werden. Bitte später erneut versuchen",
                               pt: "Não foi possível carregar os produtos da App Store agora. Tente mais tarde",
                               ru: "Сейчас не удаётся загрузить товары из App Store. Попробуйте позже",
-                              ja: "現在 App Store から商品を読み込めません。しばらくしてからお試しください", th: "ตอนนี้โหลดสินค้าจาก App Store ไม่ได้ ลองใหม่ภายหลัง", vi: "Hiện không tải được sản phẩm từ App Store. Vui lòng thử lại sau", id: "Tidak bisa memuat produk dari App Store saat ini. Coba lagi nanti")
+                              ja: "現在 App Store から商品を読み込めません。しばらくしてからお試しください", th: "ตอนนี้โหลดสินค้าจาก App Store ไม่ได้ ลองใหม่ภายหลัง", vi: "Hiện không tải được sản phẩm từ App Store. Vui lòng thử lại sau", id: "Tidak bisa memuat produk dari App Store saat ini. Coba lagi nanti", tw: "暫時無法從 App Store 載入商品，請稍後再試")
             return
         }
         purchasing = id
@@ -79,7 +79,7 @@ final class PointStore: ObservableObject {
                                ar: "بانتظار الموافقة على الدفع. ستصل النقاط بعد الموافقة", de: "Zahlung wartet auf Freigabe. Die Punkte kommen danach",
                                pt: "Aguardando aprovação do pagamento. Os pontos chegam depois",
                                ru: "Ожидаем подтверждения оплаты. Очки придут после него",
-                               ja: "支払いの承認待ちです。承認されるとポイントが届きます", th: "รอการอนุมัติชำระเงิน แต้มจะเข้าเมื่ออนุมัติแล้ว", vi: "Đang chờ duyệt thanh toán. Điểm sẽ vào khi được duyệt", id: "Menunggu persetujuan pembayaran. Poin masuk setelah disetujui"))
+                               ja: "支払いの承認待ちです。承認されるとポイントが届きます", th: "รอการอนุมัติชำระเงิน แต้มจะเข้าเมื่ออนุมัติแล้ว", vi: "Đang chờ duyệt thanh toán. Điểm sẽ vào khi được duyệt", id: "Menunggu persetujuan pembayaran. Poin masuk setelah disetujui", tw: "正在等待付款批准，批准後積分到帳"))
             case .userCancelled:
                 break
             @unknown default:
@@ -114,7 +114,7 @@ final class PointStore: ObservableObject {
             } else if transaction.productID == Self.removeAds {
                 online.show(tr("광고 제거 완료! 이제 전면 광고가 나오지 않아요 🎉", "Ads removed! No more full-screen ads 🎉",
                                zh: "已去除广告！不再显示全屏广告 🎉", hi: "विज्ञापन हटाए गए! अब फ़ुल-स्क्रीन विज्ञापन नहीं 🎉", es: "¡Anuncios eliminados! 🎉", fr: "Pubs supprimées ! 🎉",
-                               ar: "تمت إزالة الإعلانات! لا مزيد من الإعلانات بملء الشاشة 🎉", de: "Werbung entfernt! 🎉", pt: "Anúncios removidos! 🎉", ru: "Реклама отключена! 🎉", ja: "広告を削除しました！🎉", th: "ลบโฆษณาแล้ว! ไม่มีโฆษณาเต็มจออีก 🎉", vi: "Đã gỡ quảng cáo! Không còn quảng cáo toàn màn hình 🎉", id: "Iklan dihapus! Tak ada lagi iklan layar penuh 🎉"))
+                               ar: "تمت إزالة الإعلانات! لا مزيد من الإعلانات بملء الشاشة 🎉", de: "Werbung entfernt! 🎉", pt: "Anúncios removidos! 🎉", ru: "Реклама отключена! 🎉", ja: "広告を削除しました！🎉", th: "ลบโฆษณาแล้ว! ไม่มีโฆษณาเต็มจออีก 🎉", vi: "Đã gỡ quảng cáo! Không còn quảng cáo toàn màn hình 🎉", id: "Iklan dihapus! Tak ada lagi iklan layar penuh 🎉", tw: "已去除廣告！不再顯示全螢幕廣告 🎉"))
             } else if granted > 0 {
                 online.show(tf("결제 완료! 💰 상점 포인트 +{0} 🎉", granted))
             }
@@ -153,7 +153,7 @@ final class PointStore: ObservableObject {
                                   fr: "Impossible de joindre l’App Store. Réessaie plus tard", ar: "تعذّر الوصول إلى App Store. حاول لاحقًا", de: "App Store nicht erreichbar. Bitte später erneut versuchen",
                                   pt: "Não foi possível acessar a App Store. Tente mais tarde", ru: "Не удалось связаться с App Store. Попробуйте позже",
                                   ja: "App Store に接続できませんでした。しばらくしてからお試しください", th: "เชื่อมต่อ App Store ไม่ได้ ลองใหม่ภายหลัง",
-                                  vi: "Không kết nối được App Store. Vui lòng thử lại sau", id: "Tidak bisa terhubung ke App Store. Coba lagi nanti")
+                                  vi: "Không kết nối được App Store. Vui lòng thử lại sau", id: "Tidak bisa terhubung ke App Store. Coba lagi nanti", tw: "無法連接 App Store，請稍後再試")
                 return
             }
             r = await restoreRemoveAds()
@@ -162,7 +162,7 @@ final class PointStore: ObservableObject {
             online.show(tr("✅ 광고 제거를 복원했어요", "✅ Ad removal restored", zh: "✅ 已恢复去除广告", hi: "✅ विज्ञापन हटाना बहाल हुआ", es: "✅ Eliminación de anuncios restaurada",
                            fr: "✅ Suppression des pubs restaurée", ar: "✅ تمت استعادة إزالة الإعلانات", de: "✅ Werbefreiheit wiederhergestellt", pt: "✅ Remoção de anúncios restaurada",
                            ru: "✅ Отключение рекламы восстановлено", ja: "✅ 広告削除を復元しました", th: "✅ กู้คืนการลบโฆษณาแล้ว",
-                           vi: "✅ Đã khôi phục gỡ quảng cáo", id: "✅ Hapus iklan dipulihkan"))
+                           vi: "✅ Đã khôi phục gỡ quảng cáo", id: "✅ Hapus iklan dipulihkan", tw: "✅ 已恢復去除廣告"))
         } else if !r.found {
             online.show(tr("이 Apple ID로 복원할 구매가 없어요 (💰 포인트 충전은 바로 쓰는 상품이라 복원되지 않아요)",
                            "No purchases to restore for this Apple ID (💰 point packs are used right away and can't be restored)",
@@ -174,7 +174,7 @@ final class PointStore: ObservableObject {
                            ja: "この Apple ID で復元できる購入はありません（💰 ポイントは消耗品のため復元できません）",
                            th: "ไม่มีการซื้อที่กู้คืนได้สำหรับ Apple ID นี้ (แพ็กแต้ม 💰 กู้คืนไม่ได้)",
                            vi: "Không có giao dịch để khôi phục cho Apple ID này (gói 💰 điểm không khôi phục được)",
-                           id: "Tidak ada pembelian untuk dipulihkan di Apple ID ini (paket 💰 poin tidak bisa dipulihkan)"))
+                           id: "Tidak ada pembelian untuk dipulihkan di Apple ID ini (paket 💰 poin tidak bisa dipulihkan)", tw: "此 Apple ID 沒有可恢復的購買（💰 積分為消耗品，無法恢復）"))
         }
         // found && !ok: deliver()가 서버 오류(예: 다른 계정으로 산 결제)를 이미 띄움
     }

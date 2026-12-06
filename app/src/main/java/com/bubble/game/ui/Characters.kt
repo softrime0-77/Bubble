@@ -105,7 +105,7 @@ fun Critter(
                 Animal.DRAGON -> drawDragon(eyesClosed, happy)
                 Animal.RABBIT -> drawRabbit(eyesClosed, happy, ribbons)
                 Animal.UNICORN -> drawUnicorn(eyesClosed, happy)
-                Animal.KNIGHT, Animal.MORPH -> drawHamster(eyesClosed, happy)
+                Animal.KNIGHT, Animal.MORPH, Animal.TREASURE, Animal.ORACLE, Animal.TWIN -> drawHamster(eyesClosed, happy)
                 Animal.TRAITOR_CAT -> drawCat(eyesClosed, happy)
                 Animal.LUCKY_CAT -> {
                     drawCat(eyesClosed, happy, fur = Color(0xFFFFFBF2), stripe = Color(0xFFF2A33A), muzzle = Color(0xFFFFFFFF))
@@ -134,6 +134,9 @@ private fun skinArt(skin: Animal, happy: Boolean): Int? = when (skin) {
     Animal.UNICORN -> if (happy) R.drawable.skin_unicorn_happy else R.drawable.skin_unicorn_idle
     Animal.KNIGHT -> if (happy) R.drawable.skin_knight_happy else R.drawable.skin_knight_idle
     Animal.MORPH -> if (happy) R.drawable.skin_morph_happy else R.drawable.skin_morph_idle
+    Animal.TREASURE -> if (happy) R.drawable.skin_treasure_happy else R.drawable.skin_treasure_idle
+    Animal.ORACLE -> if (happy) R.drawable.skin_oracle_happy else R.drawable.skin_oracle_idle
+    Animal.TWIN -> if (happy) R.drawable.skin_twin_happy else R.drawable.skin_twin_idle
     Animal.TRAITOR_CAT -> if (happy) R.drawable.skin_traitor_cat_happy else R.drawable.skin_traitor_cat_idle
     else -> null // 🐧 펭귄은 아직 그림 없음
 }

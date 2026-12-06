@@ -34,12 +34,12 @@ enum class ReportReason(val id: String) {
     val label: String
         get() = when (this) {
             NAME -> tr("부적절한 닉네임", "Inappropriate nickname", zh = "不当昵称", es = "Apodo inapropiado", fr = "Pseudo inapproprié",
-                de = "Unangemessener Spitzname", pt = "Apelido impróprio", ru = "Неприемлемый ник", ja = "不適切なニックネーム", th = "ชื่อเล่นไม่เหมาะสม", vi = "Biệt danh không phù hợp", id = "Nama panggilan tidak pantas")
+                de = "Unangemessener Spitzname", pt = "Apelido impróprio", ru = "Неприемлемый ник", ja = "不適切なニックネーム", th = "ชื่อเล่นไม่เหมาะสม", vi = "Biệt danh không phù hợp", id = "Nama panggilan tidak pantas", hi = "अनुचित निकनेम", ar = "اسم مستعار غير لائق")
             CHEAT -> tr("부정행위 · 고의 지연", "Cheating or stalling", zh = "作弊或故意拖延", es = "Trampas o retrasos", fr = "Triche ou obstruction",
-                de = "Schummeln oder Verzögern", pt = "Trapaça ou enrolação", ru = "Жульничество или затягивание", ja = "不正行為・故意の遅延", th = "โกงหรือถ่วงเวลา", vi = "Gian lận hoặc câu giờ", id = "Curang atau mengulur waktu")
+                de = "Schummeln oder Verzögern", pt = "Trapaça ou enrolação", ru = "Жульничество или затягивание", ja = "不正行為・故意の遅延", th = "โกงหรือถ่วงเวลา", vi = "Gian lận hoặc câu giờ", id = "Curang atau mengulur waktu", hi = "धोखा या जानबूझकर देर", ar = "غش أو مماطلة")
             ABUSE -> tr("괴롭힘 · 스팸", "Harassment or spam", zh = "骚扰或垃圾信息", es = "Acoso o spam", fr = "Harcèlement ou spam",
-                de = "Belästigung oder Spam", pt = "Assédio ou spam", ru = "Травля или спам", ja = "嫌がらせ・スパム", th = "ก่อกวนหรือสแปม", vi = "Quấy rối hoặc spam", id = "Pelecehan atau spam")
-            OTHER -> tr("기타", "Other", zh = "其他", es = "Otro", fr = "Autre", de = "Sonstiges", pt = "Outro", ru = "Другое", ja = "その他", th = "อื่นๆ", vi = "Khác", id = "Lainnya")
+                de = "Belästigung oder Spam", pt = "Assédio ou spam", ru = "Травля или спам", ja = "嫌がらせ・スパム", th = "ก่อกวนหรือสแปม", vi = "Quấy rối hoặc spam", id = "Pelecehan atau spam", hi = "परेशान करना या स्पैम", ar = "مضايقة أو رسائل مزعجة")
+            OTHER -> tr("기타", "Other", zh = "其他", es = "Otro", fr = "Autre", de = "Sonstiges", pt = "Outro", ru = "Другое", ja = "その他", th = "อื่นๆ", vi = "Khác", id = "Lainnya", hi = "अन्य", ar = "أخرى")
         }
 }
 
@@ -56,13 +56,13 @@ object Blocked {
     fun shown(uid: String, name: String): String = if (uid in ids) blockedName() else name
 
     fun blockedName() = tr("🚫 차단한 플레이어", "🚫 Blocked player", zh = "🚫 已屏蔽的玩家", es = "🚫 Jugador bloqueado", fr = "🚫 Joueur bloqué",
-        de = "🚫 Blockierter Spieler", pt = "🚫 Jogador bloqueado", ru = "🚫 Заблокированный игрок", ja = "🚫 ブロックしたプレイヤー", th = "🚫 ผู้เล่นที่บล็อก", vi = "🚫 Người chơi đã chặn", id = "🚫 Pemain diblokir")
+        de = "🚫 Blockierter Spieler", pt = "🚫 Jogador bloqueado", ru = "🚫 Заблокированный игрок", ja = "🚫 ブロックしたプレイヤー", th = "🚫 ผู้เล่นที่บล็อก", vi = "🚫 Người chơi đã chặn", id = "🚫 Pemain diblokir", hi = "🚫 ब्लॉक किया खिलाड़ी", ar = "🚫 لاعب محظور")
 }
 
-private fun reportText() = tr("🚩 신고하기", "🚩 Report", zh = "🚩 举报", es = "🚩 Denunciar", fr = "🚩 Signaler", de = "🚩 Melden", pt = "🚩 Denunciar", ru = "🚩 Пожаловаться", ja = "🚩 通報する", th = "🚩 รายงาน", vi = "🚩 Báo cáo", id = "🚩 Laporkan")
-private fun blockText() = tr("🚫 차단하기", "🚫 Block", zh = "🚫 屏蔽", es = "🚫 Bloquear", fr = "🚫 Bloquer", de = "🚫 Blockieren", pt = "🚫 Bloquear", ru = "🚫 Заблокировать", ja = "🚫 ブロックする", th = "🚫 บล็อก", vi = "🚫 Chặn", id = "🚫 Blokir")
-private fun unblockText() = tr("차단 해제", "Unblock", zh = "解除屏蔽", es = "Desbloquear", fr = "Débloquer", de = "Blockierung aufheben", pt = "Desbloquear", ru = "Разблокировать", ja = "ブロック解除", th = "ปลดบล็อก", vi = "Bỏ chặn", id = "Buka blokir")
-private fun cancelText() = tr("취소", "Cancel", zh = "取消", es = "Cancelar", fr = "Annuler", de = "Abbrechen", pt = "Cancelar", ru = "Отмена", ja = "キャンセル", th = "ยกเลิก", vi = "Hủy", id = "Batal")
+private fun reportText() = tr("🚩 신고하기", "🚩 Report", zh = "🚩 举报", es = "🚩 Denunciar", fr = "🚩 Signaler", de = "🚩 Melden", pt = "🚩 Denunciar", ru = "🚩 Пожаловаться", ja = "🚩 通報する", th = "🚩 รายงาน", vi = "🚩 Báo cáo", id = "🚩 Laporkan", hi = "🚩 रिपोर्ट", ar = "🚩 إبلاغ")
+private fun blockText() = tr("🚫 차단하기", "🚫 Block", zh = "🚫 屏蔽", es = "🚫 Bloquear", fr = "🚫 Bloquer", de = "🚫 Blockieren", pt = "🚫 Bloquear", ru = "🚫 Заблокировать", ja = "🚫 ブロックする", th = "🚫 บล็อก", vi = "🚫 Chặn", id = "🚫 Blokir", hi = "🚫 ब्लॉक", ar = "🚫 حظر")
+private fun unblockText() = tr("차단 해제", "Unblock", zh = "解除屏蔽", es = "Desbloquear", fr = "Débloquer", de = "Blockierung aufheben", pt = "Desbloquear", ru = "Разблокировать", ja = "ブロック解除", th = "ปลดบล็อก", vi = "Bỏ chặn", id = "Buka blokir", hi = "अनब्लॉक", ar = "إلغاء الحظر")
+private fun cancelText() = tr("취소", "Cancel", zh = "取消", es = "Cancelar", fr = "Annuler", de = "Abbrechen", pt = "Cancelar", ru = "Отмена", ja = "キャンセル", th = "ยกเลิก", vi = "Hủy", id = "Batal", hi = "रद्द करें", ar = "إلغاء")
 
 /** 메뉴에 더 넣을 항목 (예: 친구 끊기) */
 data class ExtraAction(val label: String, val onClick: () -> Unit)
@@ -109,11 +109,11 @@ fun PlayerActionsMenu(
         AlertDialog(
             onDismissRequest = { reporting = false },
             title = { Text(tr("🚩 $name 신고", "🚩 Report $name", zh = "🚩 举报 $name", es = "🚩 Denunciar a $name", fr = "🚩 Signaler $name", de = "🚩 $name melden",
-                pt = "🚩 Denunciar $name", ru = "🚩 Жалоба на $name", ja = "🚩 ${name}を通報", th = "🚩 รายงาน ${name}", vi = "🚩 Báo cáo ${name}", id = "🚩 Laporkan ${name}"), fontWeight = FontWeight.Black) },
+                pt = "🚩 Denunciar $name", ru = "🚩 Жалоба на $name", ja = "🚩 ${name}を通報", th = "🚩 รายงาน ${name}", vi = "🚩 Báo cáo ${name}", id = "🚩 Laporkan ${name}", hi = "🚩 ${name} की रिपोर्ट करें", ar = "🚩 الإبلاغ عن ${name}"), fontWeight = FontWeight.Black) },
             text = {
                 Column {
                     Text(tr("이유를 골라 주세요", "Choose a reason", zh = "请选择原因", es = "Elige un motivo", fr = "Choisis un motif", de = "Grund wählen",
-                        pt = "Escolha o motivo", ru = "Выберите причину", ja = "理由を選んでください", th = "เลือกเหตุผล", vi = "Chọn lý do", id = "Pilih alasan"), fontSize = 13.sp, color = Ui.text.copy(alpha = 0.7f))
+                        pt = "Escolha o motivo", ru = "Выберите причину", ja = "理由を選んでください", th = "เลือกเหตุผล", vi = "Chọn lý do", id = "Pilih alasan", hi = "कारण चुनें", ar = "اختر السبب"), fontSize = 13.sp, color = Ui.text.copy(alpha = 0.7f))
                     ReportReason.entries.forEach { r ->
                         Text(
                             r.label, fontSize = 16.sp, color = Ui.text,
@@ -131,7 +131,7 @@ fun PlayerActionsMenu(
         AlertDialog(
             onDismissRequest = { confirmBlock = false },
             title = { Text(tr("${name}님을 차단할까요?", "Block $name?", zh = "屏蔽 $name？", es = "¿Bloquear a $name?", fr = "Bloquer $name ?", de = "$name blockieren?",
-                pt = "Bloquear $name?", ru = "Заблокировать $name?", ja = "${name}さんをブロックしますか？", th = "บล็อก ${name} ไหม?", vi = "Chặn ${name}?", id = "Blokir ${name}?"), fontWeight = FontWeight.Black) },
+                pt = "Bloquear $name?", ru = "Заблокировать $name?", ja = "${name}さんをブロックしますか？", th = "บล็อก ${name} ไหม?", vi = "Chặn ${name}?", id = "Blokir ${name}?", hi = "${name} को ब्लॉक करें?", ar = "حظر ${name}؟"), fontWeight = FontWeight.Black) },
             text = {
                 Text(tr("친구에서 지워지고, 서로 친구 요청·대전 요청을 보낼 수 없고, 랜덤 매칭에서도 만나지 않아요. 랭킹에서는 닉네임이 가려져요.",
                     "They'll be removed from friends, neither of you can send friend or battle requests, and you won't be matched. Their nickname is hidden in rankings.",
@@ -141,11 +141,11 @@ fun PlayerActionsMenu(
                     de = "Er wird aus deinen Freunden entfernt, ihr könnt euch keine Anfragen senden und werdet nicht gematcht. Sein Spitzname wird in der Rangliste ausgeblendet.",
                     pt = "Ele sai dos amigos, ninguém pode enviar pedidos e vocês não serão pareados. O apelido fica oculto no ranking.",
                     ru = "Игрок будет удалён из друзей, вы не сможете отправлять друг другу заявки и не встретитесь в матчах. Его ник скроется в рейтинге.",
-                    ja = "友だちから外れ、お互いに申請できず、ランダムマッチでも当たりません。ランキングではニックネームが隠れます。", th = "เขาจะถูกลบจากเพื่อน ทั้งสองฝ่ายส่งคำขอเป็นเพื่อนหรือท้าแข่งไม่ได้ และจะไม่ถูกจับคู่กัน ชื่อเล่นของเขาจะถูกซ่อนในอันดับ", vi = "Họ sẽ bị xóa khỏi bạn bè, hai bên không thể gửi lời mời kết bạn hay thách đấu, và sẽ không bị ghép trận. Biệt danh của họ bị ẩn trên bảng xếp hạng.", id = "Dia akan dihapus dari teman, kalian tak bisa saling kirim permintaan teman atau tantangan, dan tak akan dipasangkan. Nama panggilannya disembunyikan di peringkat."))
+                    ja = "友だちから外れ、お互いに申請できず、ランダムマッチでも当たりません。ランキングではニックネームが隠れます。", th = "เขาจะถูกลบจากเพื่อน ทั้งสองฝ่ายส่งคำขอเป็นเพื่อนหรือท้าแข่งไม่ได้ และจะไม่ถูกจับคู่กัน ชื่อเล่นของเขาจะถูกซ่อนในอันดับ", vi = "Họ sẽ bị xóa khỏi bạn bè, hai bên không thể gửi lời mời kết bạn hay thách đấu, và sẽ không bị ghép trận. Biệt danh của họ bị ẩn trên bảng xếp hạng.", id = "Dia akan dihapus dari teman, kalian tak bisa saling kirim permintaan teman atau tantangan, dan tak akan dipasangkan. Nama panggilannya disembunyikan di peringkat.", hi = "वे दोस्तों से हट जाएँगे, आप दोनों दोस्ती या मुकाबला अनुरोध नहीं भेज पाएँगे और मैच नहीं होगा। रैंकिंग में उनका निकनेम छिपा रहेगा।", ar = "ستتم إزالته من الأصدقاء، ولن يستطيع أيٌّ منكما إرسال طلبات صداقة أو مباراة، ولن تتم مطابقتكما. سيُخفى اسمه المستعار في الترتيب."))
             },
             confirmButton = {
                 TextButton(onClick = { confirmBlock = false; vm.blockPlayer(uid, name); onBlocked() }) {
-                    Text(tr("차단", "Block", zh = "屏蔽", es = "Bloquear", fr = "Bloquer", de = "Blockieren", pt = "Bloquear", ru = "Заблокировать", ja = "ブロック", th = "บล็อก", vi = "Chặn", id = "Blokir"),
+                    Text(tr("차단", "Block", zh = "屏蔽", es = "Bloquear", fr = "Bloquer", de = "Blockieren", pt = "Bloquear", ru = "Заблокировать", ja = "ブロック", th = "บล็อก", vi = "Chặn", id = "Blokir", hi = "ब्लॉक करें", ar = "حظر"),
                         color = Ui.danger, fontWeight = FontWeight.Black)
                 }
             },

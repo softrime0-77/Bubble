@@ -119,25 +119,25 @@ private fun prologueText(page: Int): String = when (page) {
         "구름 위 거대한 고양이 왕국.\n작은 햄스터들도 그곳에서\n고양이들과 함께 살았어요.",
         "High above the clouds lies the great Cat Kingdom.\nLittle hamsters lived there too, alongside the cats.",
         zh = "云朵之上，有一个巨大的猫咪王国。\n小仓鼠们也和猫咪们一起住在那里。",
-        ja = "雲の上の大きなネコ王国。\n小さなハムスターたちも、ネコといっしょに暮らしていました。", th = "เหนือเมฆสูงลิบมีอาณาจักรแมวอันยิ่งใหญ่\nแฮมสเตอร์ตัวน้อยก็อาศัยอยู่ที่นั่นกับแมวด้วย", vi = "Trên những tầng mây cao là Vương quốc Mèo rộng lớn.\nNhững chú hamster nhỏ cũng sống ở đó cùng loài mèo.", id = "Jauh di atas awan ada Kerajaan Kucing yang megah.\nHamster-hamster kecil juga tinggal di sana bersama para kucing.",
+        ja = "雲の上の大きなネコ王国。\n小さなハムスターたちも、ネコといっしょに暮らしていました。", th = "เหนือเมฆสูงลิบมีอาณาจักรแมวอันยิ่งใหญ่\nแฮมสเตอร์ตัวน้อยก็อาศัยอยู่ที่นั่นกับแมวด้วย", vi = "Trên những tầng mây cao là Vương quốc Mèo rộng lớn.\nNhững chú hamster nhỏ cũng sống ở đó cùng loài mèo.", id = "Jauh di atas awan ada Kerajaan Kucing yang megah.\nHamster-hamster kecil juga tinggal di sana bersama para kucing.", hi = "बादलों के ऊपर एक बड़ा बिल्ली राज्य है।\nवहाँ बिल्लियों के साथ छोटे हैम्स्टर भी रहते थे।", ar = "فوق السحاب تقع مملكة القطط العظيمة.\nوكان يعيش فيها هامسترات صغيرة إلى جانب القطط.", es = "Muy por encima de las nubes está el gran Reino Gatuno.\nAllí también vivían pequeños hámsteres, junto a los gatos.", fr = "Bien au-dessus des nuages se trouve le grand Royaume des chats.\nDe petits hamsters y vivaient aussi, aux côtés des chats.", de = "Hoch über den Wolken liegt das große Katzenreich.\nDort lebten auch kleine Hamster, Seite an Seite mit den Katzen.", pt = "Muito acima das nuvens fica o grande Reino dos Gatos.\nAli também viviam pequenos hamsters, ao lado dos gatos.", ru = "Высоко над облаками лежит великое Кошачье королевство.\nТам рядом с кошками жили и маленькие хомяки.",
     )
     1 -> tr(
         "어느 날, 햄스터들이 외쳤어요.\n\"우리도 우리 땅을 갖고 싶다! 독립이다!\"",
         "One day, the hamsters cried out:\n\"We want a land of our own! Independence!\"",
         zh = "有一天，仓鼠们大喊：\n“我们也想要自己的土地！我们要独立！”",
-        ja = "ある日、ハムスターたちがさけびました。\n「ぼくらも自分の土地がほしい！独立だ！」", th = "วันหนึ่ง เหล่าแฮมสเตอร์ตะโกนขึ้น:\n\"เราอยากมีดินแดนของตัวเอง! อิสรภาพ!\"", vi = "Một ngày nọ, bầy hamster hô vang:\n\"Chúng tôi muốn có vùng đất riêng! Độc lập!\"", id = "Suatu hari, para hamster berseru:\n\"Kami ingin lahan sendiri! Merdeka!\"",
+        ja = "ある日、ハムスターたちがさけびました。\n「ぼくらも自分の土地がほしい！独立だ！」", th = "วันหนึ่ง เหล่าแฮมสเตอร์ตะโกนขึ้น:\n\"เราอยากมีดินแดนของตัวเอง! อิสรภาพ!\"", vi = "Một ngày nọ, bầy hamster hô vang:\n\"Chúng tôi muốn có vùng đất riêng! Độc lập!\"", id = "Suatu hari, para hamster berseru:\n\"Kami ingin lahan sendiri! Merdeka!\"", hi = "एक दिन हैम्स्टर चिल्ला उठे:\n\"हमें अपनी ज़मीन चाहिए! आज़ादी!\"", ar = "وذات يوم صرخت الهامسترات:\n\"نريد أرضًا لنا! الاستقلال!\"", es = "Un día, los hámsteres gritaron:\n\"¡Queremos una tierra propia! ¡Independencia!\"", fr = "Un jour, les hamsters s’écrièrent :\n« Nous voulons notre propre terre ! L’indépendance ! »", de = "Eines Tages riefen die Hamster:\n„Wir wollen ein eigenes Land! Unabhängigkeit!“", pt = "Um dia, os hamsters gritaram:\n\"Queremos uma terra nossa! Independência!\"", ru = "Однажды хомяки закричали:\n«Мы хотим свою землю! Независимость!»",
     )
     2 -> tr(
         "깜짝 놀란 고양이 왕국!\n그렇게 고양이와 햄스터의\n💥 방울 대결이 시작됐어요.",
         "The Cat Kingdom was shocked!\nAnd so the 💥 bubble battle between cats and hamsters began.",
         zh = "猫咪王国大吃一惊！\n猫咪和仓鼠的 💥 泡泡对决就此开始。",
-        ja = "びっくりしたネコ王国！\nこうしてネコとハムスターの💥バブル対決がはじまりました。", th = "อาณาจักรแมวตกตะลึง!\nศึก 💥 ฟองสบู่ระหว่างแมวกับแฮมสเตอร์จึงเริ่มขึ้น", vi = "Vương quốc Mèo bàng hoàng!\nVà thế là trận 💥 chiến bong bóng giữa mèo và hamster bắt đầu.", id = "Kerajaan Kucing terkejut!\nMaka dimulailah 💥 duel gelembung antara kucing dan hamster.",
+        ja = "びっくりしたネコ王国！\nこうしてネコとハムスターの💥バブル対決がはじまりました。", th = "อาณาจักรแมวตกตะลึง!\nศึก 💥 ฟองสบู่ระหว่างแมวกับแฮมสเตอร์จึงเริ่มขึ้น", vi = "Vương quốc Mèo bàng hoàng!\nVà thế là trận 💥 chiến bong bóng giữa mèo và hamster bắt đầu.", id = "Kerajaan Kucing terkejut!\nMaka dimulailah 💥 duel gelembung antara kucing dan hamster.", hi = "बिल्ली राज्य हैरान रह गया!\nऔर बिल्लियों और हैम्स्टरों के बीच 💥 बबल बैटल शुरू हो गई।", ar = "صُدمت مملكة القطط!\nوهكذا بدأت 💥 معركة الفقاعات بين القطط والهامستر.", es = "¡El Reino Gatuno quedó en shock!\nY así empezó la 💥 batalla de burbujas entre gatos y hámsteres.", fr = "Le Royaume des chats fut sous le choc !\nAinsi commença la 💥 bataille de bulles entre chats et hamsters.", de = "Das Katzenreich war geschockt!\nUnd so begann der 💥 Blasenkampf zwischen Katzen und Hamstern.", pt = "O Reino dos Gatos ficou chocado!\nE assim começou a 💥 batalha de bolhas entre gatos e hamsters.", ru = "Кошачье королевство было потрясено!\nТак началась 💥 пузырьковая битва кошек и хомяков.",
     )
     else -> tr(
         "꼬마 햄스터야, 고양이들을 이기고\n점수를 모아 🌈 우리 땅을 되찾자!",
         "Little hamster, beat the cats, collect points,\nand win back 🌈 our own land!",
         zh = "小仓鼠，打败猫咪、收集分数，\n夺回 🌈 我们的土地吧！",
-        ja = "ちびハムスター、ネコたちに勝ってスコアを集めて、\n🌈 ぼくらの土地を取りもどそう！", th = "แฮมสเตอร์น้อยเอ๋ย เอาชนะแมว สะสมแต้ม\nแล้วชิง 🌈 ดินแดนของเรากลับมา!", vi = "Hamster nhỏ ơi, hãy đánh bại mèo, gom điểm\nvà giành lại 🌈 vùng đất của chúng ta!", id = "Hamster kecil, kalahkan kucing, kumpulkan poin,\ndan rebut kembali 🌈 lahan kita!",
+        ja = "ちびハムスター、ネコたちに勝ってスコアを集めて、\n🌈 ぼくらの土地を取りもどそう！", th = "แฮมสเตอร์น้อยเอ๋ย เอาชนะแมว สะสมแต้ม\nแล้วชิง 🌈 ดินแดนของเรากลับมา!", vi = "Hamster nhỏ ơi, hãy đánh bại mèo, gom điểm\nvà giành lại 🌈 vùng đất của chúng ta!", id = "Hamster kecil, kalahkan kucing, kumpulkan poin,\ndan rebut kembali 🌈 lahan kita!", hi = "छोटे हैम्स्टर, बिल्लियों को हराओ, अंक जमा करो,\nऔर 🌈 अपनी ज़मीन वापस जीतो!", ar = "أيها الهامستر الصغير، اهزم القطط واجمع النقاط،\nواستعد 🌈 أرضنا!", es = "Pequeño hámster, vence a los gatos, junta puntos\n¡y recupera 🌈 nuestra tierra!", fr = "Petit hamster, bats les chats, gagne des points\net reprends 🌈 notre terre !", de = "Kleiner Hamster, besiege die Katzen, sammle Punkte\nund hol dir 🌈 unser Land zurück!", pt = "Pequeno hamster, vença os gatos, junte pontos\ne reconquiste 🌈 nossa terra!", ru = "Маленький хомяк, побеждай кошек, копи очки\nи верни 🌈 нашу землю!",
     )
 }
 
@@ -173,7 +173,7 @@ fun PrologueScreen(onDone: () -> Unit) {
                 }
                 Spacer(Modifier.weight(1f))
                 TextButton(onClick = onDone) {
-                    Text(tr("건너뛰기 ▶▶", "Skip ▶▶", zh = "跳过 ▶▶", ja = "スキップ ▶▶", th = "ข้าม ▶▶", vi = "Bỏ qua ▶▶", id = "Lewati ▶▶"), color = Color.White, fontWeight = FontWeight.Bold)
+                    Text(tr("건너뛰기 ▶▶", "Skip ▶▶", zh = "跳过 ▶▶", ja = "スキップ ▶▶", th = "ข้าม ▶▶", vi = "Bỏ qua ▶▶", id = "Lewati ▶▶", hi = "छोड़ें ▶▶", ar = "تخطَّ ▶▶", es = "Saltar ▶▶", fr = "Passer ▶▶", de = "Überspringen ▶▶", pt = "Pular ▶▶", ru = "Пропустить ▶▶"), color = Color.White, fontWeight = FontWeight.Bold)
                 }
             }
             AnimatedContent(
@@ -212,8 +212,8 @@ fun PrologueScreen(onDone: () -> Unit) {
                 modifier = Modifier.fillMaxWidth().height(54.dp),
             ) {
                 Text(
-                    if (page < PROLOGUE_PAGES - 1) tr("다음 ▶", "Next ▶", zh = "下一页 ▶", ja = "つぎ ▶", th = "ถัดไป ▶", vi = "Tiếp ▶", id = "Lanjut ▶")
-                    else tr("🐹 독립하러 가자!", "🐹 Let's go!", zh = "🐹 出发吧！", ja = "🐹 独立しにいこう！", th = "🐹 ไปกันเลย!", vi = "🐹 Đi thôi!", id = "🐹 Ayo!"),
+                    if (page < PROLOGUE_PAGES - 1) tr("다음 ▶", "Next ▶", zh = "下一页 ▶", ja = "つぎ ▶", th = "ถัดไป ▶", vi = "Tiếp ▶", id = "Lanjut ▶", hi = "आगे ▶", ar = "التالي ▶", es = "Siguiente ▶", fr = "Suivant ▶", de = "Weiter ▶", pt = "Próximo ▶", ru = "Далее ▶")
+                    else tr("🐹 독립하러 가자!", "🐹 Let's go!", zh = "🐹 出发吧！", ja = "🐹 独立しにいこう！", th = "🐹 ไปกันเลย!", vi = "🐹 Đi thôi!", id = "🐹 Ayo!", hi = "🐹 चलो चलें!", ar = "🐹 هيا بنا!", es = "🐹 ¡Vamos!", fr = "🐹 C’est parti !", de = "🐹 Los geht’s!", pt = "🐹 Vamos lá!", ru = "🐹 Вперёд!"),
                     fontSize = 18.sp, fontWeight = FontWeight.Black,
                 )
             }
@@ -343,37 +343,37 @@ private fun endingText(page: Int, n: String): String = when (page) {
         "고양이 왕궁에 놀라운 소식이 날아들었어요.\n\"꼬마 햄스터가… 10만 점을 모았다고?!\"",
         "Shocking news reached the Cat Palace.\n\"A little hamster collected… 100,000 points?!\"",
         zh = "惊人的消息传到了猫咪王宫。\n“一只小仓鼠……攒到了 10 万分？！”",
-        ja = "ネコ王宮におどろきの知らせが届きました。\n「ちびハムスターが…10万点を集めただと！？」", th = "ข่าวช็อกถึงวังแมว\n\"แฮมสเตอร์ตัวน้อยสะสมได้… 100,000 แต้ม?!\"", vi = "Tin sốc truyền đến Cung điện Mèo.\n\"Một chú hamster nhỏ đã gom được… 100.000 điểm?!\"", id = "Kabar mengejutkan sampai ke Istana Kucing.\n\"Seekor hamster kecil mengumpulkan… 100.000 poin?!\"",
+        ja = "ネコ王宮におどろきの知らせが届きました。\n「ちびハムスターが…10万点を集めただと！？」", th = "ข่าวช็อกถึงวังแมว\n\"แฮมสเตอร์ตัวน้อยสะสมได้… 100,000 แต้ม?!\"", vi = "Tin sốc truyền đến Cung điện Mèo.\n\"Một chú hamster nhỏ đã gom được… 100.000 điểm?!\"", id = "Kabar mengejutkan sampai ke Istana Kucing.\n\"Seekor hamster kecil mengumpulkan… 100.000 poin?!\"", hi = "बिल्ली महल में चौंकाने वाली ख़बर पहुँची।\n\"एक छोटे हैम्स्टर ने… 1,00,000 अंक जमा कर लिए?!\"", ar = "وصل خبر صادم إلى قصر القطط.\n\"هامستر صغير جمع… 100,000 نقطة؟!\"", es = "Una noticia impactante llegó al Palacio Gatuno.\n\"¿Un pequeño hámster juntó… 100.000 puntos?!\"", fr = "Une nouvelle choc parvint au Palais des chats.\n« Un petit hamster a réuni… 100 000 points ?! »", de = "Eine Schocknachricht erreichte den Katzenpalast.\n„Ein kleiner Hamster hat … 100.000 Punkte gesammelt?!“", pt = "Uma notícia chocante chegou ao Palácio dos Gatos.\n\"Um pequeno hamster juntou… 100.000 pontos?!\"", ru = "В Кошачий дворец пришла шокирующая весть.\n«Маленький хомяк набрал… 100 000 очков?!»",
     )
     1 -> tr(
         "고양이 왕국 한가운데,\n🚩 깃발을 쿵! 꽂은 건 바로 $n!",
         "Right in the middle of the Cat Kingdom,\n$n planted the 🚩 flag with a THUD!",
         zh = "在猫咪王国的正中央，\n“咚！”插下 🚩 旗帜的正是 $n！",
-        ja = "ネコ王国のまんなかに\n🚩 旗をドン！と立てたのは $n！", th = "กลางอาณาจักรแมว\n${n} ปัก 🚩 ธงลงไป ปึก!", vi = "Ngay giữa Vương quốc Mèo,\n${n} cắm 🚩 lá cờ xuống, PHẬP!", id = "Tepat di tengah Kerajaan Kucing,\n${n} menancapkan 🚩 bendera, JLEB!",
+        ja = "ネコ王国のまんなかに\n🚩 旗をドン！と立てたのは $n！", th = "กลางอาณาจักรแมว\n${n} ปัก 🚩 ธงลงไป ปึก!", vi = "Ngay giữa Vương quốc Mèo,\n${n} cắm 🚩 lá cờ xuống, PHẬP!", id = "Tepat di tengah Kerajaan Kucing,\n${n} menancapkan 🚩 bendera, JLEB!", hi = "बिल्ली राज्य के ठीक बीच में\n${n} ने धम्म से 🚩 झंडा गाड़ दिया!", ar = "في قلب مملكة القطط تمامًا،\nغرس ${n} 🚩 العلم بقوة!", es = "Justo en medio del Reino Gatuno,\n¡${n} clavó la 🚩 bandera de un golpe!", fr = "En plein milieu du Royaume des chats,\n${n} planta le 🚩 drapeau d’un grand coup !", de = "Mitten im Katzenreich\nrammte ${n} mit einem RUMS die 🚩 Flagge in den Boden!", pt = "Bem no meio do Reino dos Gatos,\n${n} fincou a 🚩 bandeira com tudo!", ru = "В самом центре Кошачьего королевства\n${n} с размаху водрузил 🚩 флаг!",
     )
     2 -> tr(
         "숨어 있던 햄스터들이 하나둘 모여들었어요.\n밤새도록 🎆 독립 축제가 열렸답니다!",
         "Hamsters came out of hiding one by one.\nThe 🎆 Independence Festival lasted all night!",
         zh = "躲起来的仓鼠们一只只聚了过来。\n🎆 独立庆典热闹了一整夜！",
-        ja = "かくれていたハムスターたちが集まってきて、\n🎆 独立のお祭りは夜どおし続きました！", th = "แฮมสเตอร์ออกมาจากที่ซ่อนทีละตัว\n🎆 เทศกาลอิสรภาพจัดกันทั้งคืน!", vi = "Từng chú hamster rời chỗ trốn bước ra.\n🎆 Lễ hội Độc lập kéo dài suốt đêm!", id = "Satu per satu hamster keluar dari persembunyian.\n🎆 Pesta Kemerdekaan berlangsung semalaman!",
+        ja = "かくれていたハムスターたちが集まってきて、\n🎆 独立のお祭りは夜どおし続きました！", th = "แฮมสเตอร์ออกมาจากที่ซ่อนทีละตัว\n🎆 เทศกาลอิสรภาพจัดกันทั้งคืน!", vi = "Từng chú hamster rời chỗ trốn bước ra.\n🎆 Lễ hội Độc lập kéo dài suốt đêm!", id = "Satu per satu hamster keluar dari persembunyian.\n🎆 Pesta Kemerdekaan berlangsung semalaman!", hi = "हैम्स्टर एक-एक करके छिपने की जगहों से निकले।\n🎆 आज़ादी का उत्सव पूरी रात चला!", ar = "خرجت الهامسترات من مخابئها واحدًا تلو الآخر.\nواستمر 🎆 مهرجان الاستقلال طوال الليل!", es = "Los hámsteres salieron de sus escondites uno a uno.\n¡El 🎆 Festival de la Independencia duró toda la noche!", fr = "Les hamsters sortirent de leurs cachettes un à un.\nLa 🎆 Fête de l’indépendance dura toute la nuit !", de = "Die Hamster kamen einer nach dem anderen aus ihren Verstecken.\nDas 🎆 Unabhängigkeitsfest dauerte die ganze Nacht!", pt = "Os hamsters saíram dos esconderijos um a um.\nA 🎆 Festa da Independência durou a noite toda!", ru = "Хомяки один за другим выбрались из укрытий.\n🎆 Праздник независимости длился всю ночь!",
     )
     3 -> tr(
         "고양이 왕이 왕관을 살짝 들어 인사했어요.\n\"…인정한다, 꼬마. 이제 너희 땅이다.\"",
         "The Cat King tipped his crown.\n\"…Well played, little one. This land is yours.\"",
         zh = "猫咪国王轻轻抬起王冠致意。\n“……我认了，小家伙。这是你们的土地了。”",
-        ja = "ネコの王さまが王冠をちょっと上げてあいさつ。\n「…みとめよう、ちびすけ。ここはおまえたちの土地だ」", th = "ราชาแมวถอดมงกุฎคำนับ\n\"…เก่งมาก เจ้าตัวน้อย ดินแดนนี้เป็นของเจ้า\"", vi = "Vua Mèo ngả mũ miện.\n\"…Giỏi lắm, nhóc. Vùng đất này là của ngươi.\"", id = "Raja Kucing mengangkat mahkotanya.\n\"…Hebat, si kecil. Lahan ini milikmu.\"",
+        ja = "ネコの王さまが王冠をちょっと上げてあいさつ。\n「…みとめよう、ちびすけ。ここはおまえたちの土地だ」", th = "ราชาแมวถอดมงกุฎคำนับ\n\"…เก่งมาก เจ้าตัวน้อย ดินแดนนี้เป็นของเจ้า\"", vi = "Vua Mèo ngả mũ miện.\n\"…Giỏi lắm, nhóc. Vùng đất này là của ngươi.\"", id = "Raja Kucing mengangkat mahkotanya.\n\"…Hebat, si kecil. Lahan ini milikmu.\"", hi = "बिल्ली राजा ने अपना मुकुट झुकाया।\n\"…शाबाश, नन्हे। यह ज़मीन तुम्हारी है।\"", ar = "أمال ملك القطط تاجه.\n\"…أحسنت أيها الصغير. هذه الأرض لك.\"", es = "El Rey Gato inclinó su corona.\n\"…Bien jugado, pequeño. Esta tierra es tuya.\"", fr = "Le Roi des chats inclina sa couronne.\n« …Bien joué, petit. Cette terre est à toi. »", de = "Der Katzenkönig neigte seine Krone.\n„… Gut gespielt, Kleiner. Dieses Land gehört dir.“", pt = "O Rei Gato inclinou a coroa.\n\"…Muito bem, pequeno. Esta terra é sua.\"", ru = "Кошачий король склонил корону.\n«…Славно сыграно, малыш. Эта земля твоя».",
     )
     4 -> tr(
         "작은 집들에 하나둘 불이 켜지고…\n이곳은 이제 🏡 '$n 마을'이에요.",
         "One by one, lights came on in the little houses…\nThis is now 🏡 '$n Village'.",
         zh = "小房子里一盏盏亮起了灯……\n这里现在是 🏡「$n 村」。",
-        ja = "小さな家にひとつ、またひとつと明かりがともり…\nここはもう 🏡「$n 村」です。", th = "ไฟในบ้านหลังน้อยค่อยๆ สว่างขึ้นทีละหลัง…\nที่นี่คือ 🏡 'หมู่บ้าน${n}' แล้ว", vi = "Từng ngọn đèn sáng lên trong những ngôi nhà nhỏ…\nNơi đây giờ là 🏡 'Làng ${n}'.", id = "Satu per satu lampu menyala di rumah-rumah kecil…\nKini inilah 🏡 'Desa ${n}'.",
+        ja = "小さな家にひとつ、またひとつと明かりがともり…\nここはもう 🏡「$n 村」です。", th = "ไฟในบ้านหลังน้อยค่อยๆ สว่างขึ้นทีละหลัง…\nที่นี่คือ 🏡 'หมู่บ้าน${n}' แล้ว", vi = "Từng ngọn đèn sáng lên trong những ngôi nhà nhỏ…\nNơi đây giờ là 🏡 'Làng ${n}'.", id = "Satu per satu lampu menyala di rumah-rumah kecil…\nKini inilah 🏡 'Desa ${n}'.", hi = "छोटे घरों में एक-एक करके बत्तियाँ जलीं…\nअब यह 🏡 '${n} गाँव' है।", ar = "أُضيئت الأنوار في البيوت الصغيرة واحدًا تلو الآخر…\nهذه الآن 🏡 'قرية ${n}'.", es = "Una a una, se encendieron las luces de las casitas…\nAhora esto es 🏡 'Aldea ${n}'.", fr = "Une à une, les lumières s’allumèrent dans les petites maisons…\nC’est désormais 🏡 « Village de ${n} ».", de = "Nach und nach gingen in den kleinen Häusern die Lichter an …\nDas ist jetzt 🏡 „${n}-Dorf“.", pt = "Uma a uma, as luzes das casinhas se acenderam…\nAgora aqui é 🏡 'Vila ${n}'.", ru = "Один за другим в домиках зажглись огни…\nТеперь это 🏡 «Деревня ${n}».",
     )
     6 -> tr(
         "…그런데 구름 너머 다른 고양이 왕국에도\n이 소식이 전해졌어요. 👀",
         "…but beyond the clouds, other Cat Kingdoms\nheard the news too. 👀",
         zh = "……然而，云的另一边，其他猫咪王国\n也听说了这个消息。👀",
-        ja = "…でも、雲の向こうのほかのネコ王国にも\nこの知らせが届いていました。👀", th = "…แต่ไกลออกไปหลังเมฆ อาณาจักรแมวอื่นๆ\nก็ได้ยินข่าวนี้เหมือนกัน 👀", vi = "…nhưng bên kia những đám mây, các Vương quốc Mèo khác\ncũng đã nghe tin. 👀", id = "…tapi di balik awan, Kerajaan Kucing lainnya\njuga mendengar kabar ini. 👀",
+        ja = "…でも、雲の向こうのほかのネコ王国にも\nこの知らせが届いていました。👀", th = "…แต่ไกลออกไปหลังเมฆ อาณาจักรแมวอื่นๆ\nก็ได้ยินข่าวนี้เหมือนกัน 👀", vi = "…nhưng bên kia những đám mây, các Vương quốc Mèo khác\ncũng đã nghe tin. 👀", id = "…tapi di balik awan, Kerajaan Kucing lainnya\njuga mendengar kabar ini. 👀", hi = "…पर बादलों के पार, दूसरे बिल्ली राज्यों ने\nभी यह ख़बर सुन ली। 👀", ar = "…لكن خلف السحاب، سمعت ممالك قطط أخرى\nالخبر أيضًا. 👀", es = "…pero más allá de las nubes, otros Reinos Gatunos\ntambién oyeron la noticia. 👀", fr = "…mais au-delà des nuages, d’autres Royaumes des chats\nont aussi entendu la nouvelle. 👀", de = "… doch jenseits der Wolken haben auch andere Katzenreiche\ndavon gehört. 👀", pt = "…mas além das nuvens, outros Reinos dos Gatos\ntambém ouviram a notícia. 👀", ru = "…но за облаками другие Кошачьи королевства\nтоже услышали эту весть. 👀",
     )
     else -> ""
 }
@@ -383,7 +383,7 @@ private fun endingText(page: Int, n: String): String = when (page) {
 fun LandEnding(name: String?, onDismiss: () -> Unit, wins: Int? = null, landAt: Long? = null) {
     var page by remember { mutableIntStateOf(0) }
     BackHandler(onBack = onDismiss)
-    val n = name ?: tr("꼬마 햄스터", "Little Hamster", zh = "小仓鼠", ja = "ちびハムスター", th = "แฮมสเตอร์ตัวน้อย", vi = "Hamster Nhỏ", id = "Hamster Kecil")
+    val n = name ?: tr("꼬마 햄스터", "Little Hamster", zh = "小仓鼠", ja = "ちびハムスター", th = "แฮมสเตอร์ตัวน้อย", vi = "Hamster Nhỏ", id = "Hamster Kecil", hi = "नन्हा हैम्स्टर", ar = "الهامستر الصغير", es = "Pequeño Hámster", fr = "Petit Hamster", de = "Kleiner Hamster", pt = "Pequeno Hamster", ru = "Маленький хомяк")
     val next: () -> Unit = { if (page < ENDING_PAGES - 1) page++ else onDismiss() }
     // 컷마다 하늘색이 천천히 바뀜
     val sky = endingSky(page).map { androidx.compose.animation.animateColorAsState(it, tween(700), label = "sky").value }
@@ -409,7 +409,7 @@ fun LandEnding(name: String?, onDismiss: () -> Unit, wins: Int? = null, landAt: 
                 }
                 Spacer(Modifier.weight(1f))
                 TextButton(onClick = onDismiss) {
-                    Text(tr("건너뛰기 ▶▶", "Skip ▶▶", zh = "跳过 ▶▶", ja = "スキップ ▶▶", th = "ข้าม ▶▶", vi = "Bỏ qua ▶▶", id = "Lewati ▶▶"), color = Color.White, fontWeight = FontWeight.Bold)
+                    Text(tr("건너뛰기 ▶▶", "Skip ▶▶", zh = "跳过 ▶▶", ja = "スキップ ▶▶", th = "ข้าม ▶▶", vi = "Bỏ qua ▶▶", id = "Lewati ▶▶", hi = "छोड़ें ▶▶", ar = "تخطَّ ▶▶", es = "Saltar ▶▶", fr = "Passer ▶▶", de = "Überspringen ▶▶", pt = "Pular ▶▶", ru = "Пропустить ▶▶"), color = Color.White, fontWeight = FontWeight.Bold)
                 }
             }
             AnimatedContent(
@@ -444,7 +444,7 @@ fun LandEnding(name: String?, onDismiss: () -> Unit, wins: Int? = null, landAt: 
                             Spacer(Modifier.height(12.dp))
                             val t = rememberInfiniteTransition(label = "tbc")
                             val a by t.animateFloat(0.35f, 1f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "a")
-                            Text("To be continued…", color = Color.White.copy(alpha = a), fontSize = 20.sp, fontWeight = FontWeight.Black)
+                            Text(tr("다음 이야기에 계속…", "To be continued…", zh = "未完待续…", hi = "कहानी जारी रहेगी…", es = "Continuará…", fr = "À suivre…", ar = "يتبع…", de = "Fortsetzung folgt…", pt = "Continua…", ru = "Продолжение следует…", ja = "つづく…", th = "โปรดติดตามตอนต่อไป…", vi = "Còn tiếp…", id = "Bersambung…"), color = Color.White.copy(alpha = a), fontSize = 20.sp, fontWeight = FontWeight.Black)
                         }
                     }
                 }
@@ -456,8 +456,8 @@ fun LandEnding(name: String?, onDismiss: () -> Unit, wins: Int? = null, landAt: 
                 modifier = Modifier.fillMaxWidth().height(54.dp),
             ) {
                 Text(
-                    if (page < ENDING_PAGES - 1) tr("다음 ▶", "Next ▶", zh = "下一页 ▶", ja = "つぎ ▶", th = "ถัดไป ▶", vi = "Tiếp ▶", id = "Lanjut ▶")
-                    else tr("🌈 우리 마을로", "🌈 Back to my village", zh = "🌈 回到我们的村子", ja = "🌈 ぼくらの村へ", th = "🌈 กลับหมู่บ้านของฉัน", vi = "🌈 Về làng của tôi", id = "🌈 Kembali ke desaku"),
+                    if (page < ENDING_PAGES - 1) tr("다음 ▶", "Next ▶", zh = "下一页 ▶", ja = "つぎ ▶", th = "ถัดไป ▶", vi = "Tiếp ▶", id = "Lanjut ▶", hi = "आगे ▶", ar = "التالي ▶", es = "Siguiente ▶", fr = "Suivant ▶", de = "Weiter ▶", pt = "Próximo ▶", ru = "Далее ▶")
+                    else tr("🌈 우리 마을로", "🌈 Back to my village", zh = "🌈 回到我们的村子", ja = "🌈 ぼくらの村へ", th = "🌈 กลับหมู่บ้านของฉัน", vi = "🌈 Về làng của tôi", id = "🌈 Kembali ke desaku", hi = "🌈 अपने गाँव लौटें", ar = "🌈 العودة إلى قريتي", es = "🌈 Volver a mi aldea", fr = "🌈 Retour à mon village", de = "🌈 Zurück in mein Dorf", pt = "🌈 Voltar à minha vila", ru = "🌈 Назад в мою деревню"),
                     fontSize = 18.sp, fontWeight = FontWeight.Black,
                 )
             }
@@ -649,7 +649,7 @@ private fun NightVillage(n: String) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                tr("🏡 $n 마을", "🏡 $n Village", zh = "🏡 $n 村", ja = "🏡 $n 村", th = "🏡 หมู่บ้าน${n}", vi = "🏡 Làng ${n}", id = "🏡 Desa ${n}"),
+                tr("🏡 $n 마을", "🏡 $n Village", zh = "🏡 $n 村", ja = "🏡 $n 村", th = "🏡 หมู่บ้าน${n}", vi = "🏡 Làng ${n}", id = "🏡 Desa ${n}", hi = "🏡 ${n} गाँव", ar = "🏡 قرية ${n}", es = "🏡 Aldea ${n}", fr = "🏡 Village de ${n}", de = "🏡 ${n}-Dorf", pt = "🏡 Vila ${n}", ru = "🏡 Деревня ${n}"),
                 fontSize = 15.sp, fontWeight = FontWeight.Black, color = Color(0xFF5A3A1E), maxLines = 1,
                 modifier = Modifier.background(Color(0xFFE9C38E), RoundedCornerShape(8.dp)).padding(horizontal = 10.dp, vertical = 6.dp),
             )
@@ -733,16 +733,16 @@ private fun EndingCredits(n: String, wins: Int?, landAt: Long?) {
             val stats = listOfNotNull(
                 landAt?.let {
                     val d = java.text.SimpleDateFormat("yyyy.MM.dd", java.util.Locale.ROOT).format(java.util.Date(it))
-                    tr("🗓 독립한 날 $d", "🗓 Freed on $d", zh = "🗓 独立日 $d", ja = "🗓 独立した日 $d", th = "🗓 ได้อิสรภาพเมื่อ ${d}", vi = "🗓 Độc lập ngày ${d}", id = "🗓 Merdeka pada ${d}")
+                    tr("🗓 독립한 날 $d", "🗓 Freed on $d", zh = "🗓 独立日 $d", ja = "🗓 独立した日 $d", th = "🗓 ได้อิสรภาพเมื่อ ${d}", vi = "🗓 Độc lập ngày ${d}", id = "🗓 Merdeka pada ${d}", hi = "🗓 ${d} को आज़ाद हुए", ar = "🗓 تحرّرت في ${d}", es = "🗓 Libre desde ${d}", fr = "🗓 Libéré le ${d}", de = "🗓 Befreit am ${d}", pt = "🗓 Livre desde ${d}", ru = "🗓 Свободен с ${d}")
                 },
-                wins?.takeIf { it > 0 }?.let { tr("🏆 승리 ${it}번", "🏆 $it wins", zh = "🏆 胜利 $it 次", ja = "🏆 勝利 ${it}回", th = "🏆 ชนะ ${it} ครั้ง", vi = "🏆 ${it} trận thắng", id = "🏆 ${it} kemenangan") },
+                wins?.takeIf { it > 0 }?.let { tr("🏆 승리 ${it}번", "🏆 $it wins", zh = "🏆 胜利 $it 次", ja = "🏆 勝利 ${it}回", th = "🏆 ชนะ ${it} ครั้ง", vi = "🏆 ${it} trận thắng", id = "🏆 ${it} kemenangan", hi = "🏆 ${it} जीत", ar = "🏆 ${it} انتصارات", es = "🏆 ${it} victorias", fr = "🏆 ${it} victoires", de = "🏆 ${it} Siege", pt = "🏆 ${it} vitórias", ru = "🏆 Побед: ${it}") },
             )
             if (stats.isNotEmpty()) {
                 Text(stats.joinToString("  ·  "), fontSize = 14.sp, color = Color(0xFF8A6FA8), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             }
             Spacer(Modifier.height(12.dp))
             Text(
-                tr("독립 햄스터 특권", "Free Hamster perks", zh = "独立仓鼠特权", ja = "独立ハムスターの特典", th = "สิทธิพิเศษแฮมสเตอร์อิสระ", vi = "Đặc quyền Hamster Độc lập", id = "Keistimewaan Hamster Merdeka"),
+                tr("독립 햄스터 특권", "Free Hamster perks", zh = "独立仓鼠特权", ja = "独立ハムスターの特典", th = "สิทธิพิเศษแฮมสเตอร์อิสระ", vi = "Đặc quyền Hamster Độc lập", id = "Keistimewaan Hamster Merdeka", hi = "आज़ाद हैम्स्टर के फ़ायदे", ar = "مزايا الهامستر الحر", es = "Ventajas del Hámster Libre", fr = "Avantages du Hamster libre", de = "Vorteile des freien Hamsters", pt = "Vantagens do Hamster Livre", ru = "Бонусы свободного хомяка"),
                 fontSize = 15.sp, fontWeight = FontWeight.Black, color = Color(0xFF4A3466),
             )
             Spacer(Modifier.height(6.dp))
@@ -756,10 +756,10 @@ private fun EndingCredits(n: String, wins: Int?, landAt: Long?) {
 /** 독립 햄스터가 받는 효과 목록 (엔딩 크레딧 · 상점 설명) */
 fun landPerks(): List<String> = listOf(
     tr("🌾 매일 출석하면 땅 수확 💰 +${com.bubble.game.game.Shop.LAND_HARVEST_COINS}", "🌾 Land harvest: 💰 +${com.bubble.game.game.Shop.LAND_HARVEST_COINS} every check-in",
-        zh = "🌾 每天签到收获 💰 +${com.bubble.game.game.Shop.LAND_HARVEST_COINS}", ja = "🌾 毎日の出席で収穫 💰 +${com.bubble.game.game.Shop.LAND_HARVEST_COINS}", th = "🌾 เก็บเกี่ยวดินแดน: 💰 +${com.bubble.game.game.Shop.LAND_HARVEST_COINS} ทุกครั้งที่เช็กอิน", vi = "🌾 Thu hoạch vùng đất: 💰 +${com.bubble.game.game.Shop.LAND_HARVEST_COINS} mỗi lần điểm danh", id = "🌾 Panen lahan: 💰 +${com.bubble.game.game.Shop.LAND_HARVEST_COINS} tiap absen"),
-    tr("🚩 공격하면 상대 방울에 무지개 깃발", "🚩 Rainbow flag on bubbles you hit", zh = "🚩 攻击时在对方泡泡插上彩虹旗", ja = "🚩 攻撃した泡に虹の旗", th = "🚩 ธงสายรุ้งบนฟองที่คุณโจมตี", vi = "🚩 Cờ cầu vồng trên bong bóng bạn đánh trúng", id = "🚩 Bendera pelangi di gelembung yang kamu serang"),
-    tr("🏳️ 대전 입장 때 무지개 카드와 깃발", "🏳️ Rainbow card & flag when a battle starts", zh = "🏳️ 对战入场时的彩虹卡片和旗帜", ja = "🏳️ 対戦入場で虹のカードと旗", th = "🏳️ การ์ดและธงสายรุ้งเมื่อเริ่มแข่ง", vi = "🏳️ Thẻ & cờ cầu vồng khi trận bắt đầu", id = "🏳️ Kartu & bendera pelangi saat laga dimulai"),
-    tr("🌈 칭호 '독립 햄스터' · 랭킹 깃발", "🌈 'Free Hamster' title · flag on the ranking", zh = "🌈 称号“独立仓鼠”· 排行榜旗帜", ja = "🌈 称号「独立ハムスター」· ランキングの旗", th = "🌈 ฉายา 'แฮมสเตอร์อิสระ' · ธงในกระดานอันดับ", vi = "🌈 Danh hiệu 'Hamster Độc lập' · cờ trên bảng xếp hạng", id = "🌈 Gelar 'Hamster Merdeka' · bendera di peringkat"),
+        zh = "🌾 每天签到收获 💰 +${com.bubble.game.game.Shop.LAND_HARVEST_COINS}", ja = "🌾 毎日の出席で収穫 💰 +${com.bubble.game.game.Shop.LAND_HARVEST_COINS}", th = "🌾 เก็บเกี่ยวดินแดน: 💰 +${com.bubble.game.game.Shop.LAND_HARVEST_COINS} ทุกครั้งที่เช็กอิน", vi = "🌾 Thu hoạch vùng đất: 💰 +${com.bubble.game.game.Shop.LAND_HARVEST_COINS} mỗi lần điểm danh", id = "🌾 Panen lahan: 💰 +${com.bubble.game.game.Shop.LAND_HARVEST_COINS} tiap absen", hi = "🌾 ज़मीन की फ़सल: हर हाज़िरी पर 💰 +${com.bubble.game.game.Shop.LAND_HARVEST_COINS}", ar = "🌾 حصاد الأرض: 💰 +${com.bubble.game.game.Shop.LAND_HARVEST_COINS} مع كل تسجيل حضور", es = "🌾 Cosecha de la tierra: 💰 +${com.bubble.game.game.Shop.LAND_HARVEST_COINS} en cada asistencia", fr = "🌾 Récolte : 💰 +${com.bubble.game.game.Shop.LAND_HARVEST_COINS} à chaque présence", de = "🌾 Landernte: 💰 +${com.bubble.game.game.Shop.LAND_HARVEST_COINS} bei jedem Check-in", pt = "🌾 Colheita da terra: 💰 +${com.bubble.game.game.Shop.LAND_HARVEST_COINS} a cada presença", ru = "🌾 Урожай с земли: 💰 +${com.bubble.game.game.Shop.LAND_HARVEST_COINS} за каждую отметку"),
+    tr("🚩 공격하면 상대 방울에 무지개 깃발", "🚩 Rainbow flag on bubbles you hit", zh = "🚩 攻击时在对方泡泡插上彩虹旗", ja = "🚩 攻撃した泡に虹の旗", th = "🚩 ธงสายรุ้งบนฟองที่คุณโจมตี", vi = "🚩 Cờ cầu vồng trên bong bóng bạn đánh trúng", id = "🚩 Bendera pelangi di gelembung yang kamu serang", hi = "🚩 जिन बबल पर हमला करें उन पर इंद्रधनुषी झंडा", ar = "🚩 علم قوس قزح على الفقاعات التي تصيبها", es = "🚩 Bandera arcoíris en las burbujas que golpeas", fr = "🚩 Drapeau arc-en-ciel sur les bulles que tu touches", de = "🚩 Regenbogenflagge auf Blasen, die du triffst", pt = "🚩 Bandeira arco-íris nas bolhas que você atinge", ru = "🚩 Радужный флаг на пузырях, по которым вы бьёте"),
+    tr("🏳️ 대전 입장 때 무지개 카드와 깃발", "🏳️ Rainbow card & flag when a battle starts", zh = "🏳️ 对战入场时的彩虹卡片和旗帜", ja = "🏳️ 対戦入場で虹のカードと旗", th = "🏳️ การ์ดและธงสายรุ้งเมื่อเริ่มแข่ง", vi = "🏳️ Thẻ & cờ cầu vồng khi trận bắt đầu", id = "🏳️ Kartu & bendera pelangi saat laga dimulai", hi = "🏳️ मुकाबला शुरू होने पर इंद्रधनुषी कार्ड और झंडा", ar = "🏳️ بطاقة وعلم قوس قزح عند بدء المباراة", es = "🏳️ Tarjeta y bandera arcoíris al empezar la batalla", fr = "🏳️ Carte et drapeau arc-en-ciel au début du combat", de = "🏳️ Regenbogenkarte und -flagge zum Duellstart", pt = "🏳️ Cartão e bandeira arco-íris no início da batalha", ru = "🏳️ Радужная карточка и флаг в начале боя"),
+    tr("🌈 칭호 '독립 햄스터' · 랭킹 깃발", "🌈 'Free Hamster' title · flag on the ranking", zh = "🌈 称号“独立仓鼠”· 排行榜旗帜", ja = "🌈 称号「独立ハムスター」· ランキングの旗", th = "🌈 ฉายา 'แฮมสเตอร์อิสระ' · ธงในกระดานอันดับ", vi = "🌈 Danh hiệu 'Hamster Độc lập' · cờ trên bảng xếp hạng", id = "🌈 Gelar 'Hamster Merdeka' · bendera di peringkat", hi = "🌈 'आज़ाद हैम्स्टर' खिताब · रैंकिंग में झंडा", ar = "🌈 لقب 'الهامستر الحر' · علم في الترتيب", es = "🌈 Título de 'Hámster Libre' · bandera en el ranking", fr = "🌈 Titre « Hamster libre » · drapeau dans le classement", de = "🌈 Titel „Freier Hamster“ · Flagge im Ranking", pt = "🌈 Título 'Hamster Livre' · bandeira no ranking", ru = "🌈 Титул «Свободный хомяк» · флаг в рейтинге"),
 )
 
 /** 초록 언덕 + 작은 꽃 ([night]면 어둡게) */
@@ -784,7 +784,7 @@ private fun Hill(modifier: Modifier, night: Boolean = false) {
 @Composable
 fun IndependentBadge(modifier: Modifier = Modifier) {
     Text(
-        tr("🌈 독립 햄스터", "🌈 Free Hamster", zh = "🌈 独立仓鼠", ja = "🌈 独立ハムスター", th = "🌈 แฮมสเตอร์อิสระ", vi = "🌈 Hamster Độc lập", id = "🌈 Hamster Merdeka"),
+        tr("🌈 독립 햄스터", "🌈 Free Hamster", zh = "🌈 独立仓鼠", ja = "🌈 独立ハムスター", th = "🌈 แฮมสเตอร์อิสระ", vi = "🌈 Hamster Độc lập", id = "🌈 Hamster Merdeka", hi = "🌈 आज़ाद हैम्स्टर", ar = "🌈 الهامستر الحر", es = "🌈 Hámster Libre", fr = "🌈 Hamster libre", de = "🌈 Freier Hamster", pt = "🌈 Hamster Livre", ru = "🌈 Свободный хомяк"),
         fontSize = 13.sp, fontWeight = FontWeight.Black, color = Color.White,
         modifier = modifier
             .background(Brush.horizontalGradient(listOf(Color(0xFFFF7FAE), Color(0xFFB58CFF))), RoundedCornerShape(50))
@@ -796,7 +796,7 @@ fun IndependentBadge(modifier: Modifier = Modifier) {
 @Composable
 fun NotIndependentBadge(modifier: Modifier = Modifier) {
     Text(
-        tr("🏰 아직 고양이 왕국", "🏰 Not free yet", zh = "🏰 尚未独立", ja = "🏰 まだネコ王国", th = "🏰 ยังไม่อิสระ", vi = "🏰 Chưa độc lập", id = "🏰 Belum merdeka"),
+        tr("🏰 아직 고양이 왕국", "🏰 Not free yet", zh = "🏰 尚未独立", ja = "🏰 まだネコ王国", th = "🏰 ยังไม่อิสระ", vi = "🏰 Chưa độc lập", id = "🏰 Belum merdeka", hi = "🏰 अभी आज़ाद नहीं", ar = "🏰 لست حرًّا بعد", es = "🏰 Aún no eres libre", fr = "🏰 Pas encore libre", de = "🏰 Noch nicht frei", pt = "🏰 Ainda não é livre", ru = "🏰 Пока не свободен"),
         fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Ui.text.copy(alpha = 0.6f),
         modifier = modifier
             .background(Ui.text.copy(alpha = 0.08f), RoundedCornerShape(50))

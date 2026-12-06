@@ -141,6 +141,12 @@ export const COSMETIC_SKINS: Record<string, number> = {
   KNIGHT: 1000,
   // 🎭 변신 햄스터: 판마다 가진 캐릭터 중 하나로 랜덤 변신 (그 캐릭터의 대전 효과도 같이)
   MORPH: 2000,
+  // 📦 보물 햄스터: 랜덤 매칭에서 이기면 20% 확률로 보물상자 (💰 5~30 또는 💖 1개, 하루 2번)
+  TREASURE: 1000,
+  // 🔮 예언 햄스터: AI 대전에서 한 판에 1번 추천 수 힌트 (힌트를 쓴 판은 이겨도 점수 절반)
+  ORACLE: 2000,
+  // 👯 쌍둥이 햄스터: 가진 캐릭터 2개를 골라 그 효과를 같이 씀
+  TWIN: 2000,
 };
 
 /** 계급 캐릭터: 팔지 않고, 점수가 이 이상이면 장착 가능 (🦄 유니콘 = 다이아 이상) */
@@ -199,7 +205,7 @@ export const MORPH_SKIN = "MORPH";
  * 그 캐릭터의 효과(복햄이·불꽃·연승·유니콘·기사)가 그대로 적용돼요. 🐼 출석 효과는 장착 기준이라 안 됨.
  */
 export function morphPool(ownedSkins: unknown, score: number): string[] {
-  const owned = Array.isArray(ownedSkins) ? ownedSkins.filter((s): s is string => isCosmetic(s) && s !== MORPH_SKIN) : [];
+  const owned = Array.isArray(ownedSkins) ? ownedSkins.filter((s): s is string => isCosmetic(s) && s !== MORPH_SKIN && s !== TWIN_SKIN) : [];
   const rank = Object.keys(RANK_SKINS).filter((k) => score >= RANK_SKINS[k]);
   return [MORPH_SKIN, ...new Set([...owned, ...rank])];
 }
@@ -208,6 +214,55 @@ export function morphPool(ownedSkins: unknown, score: number): string[] {
 export function morphPick(ownedSkins: unknown, score: number, rand: number): string {
   const pool = morphPool(ownedSkins, score);
   return pool[Math.min(pool.length - 1, Math.floor(rand * pool.length))];
+}
+
+/** 📦 보물 햄스터 */
+export const TREASURE_SKIN = "TREASURE";
+export const TREASURE_CHANCE = 0.2;
+export const TREASURE_DAILY_MAX = 2;
+/** 보물상자에서 💖 부활물약이 나올 확률 (아니면 💰) */
+export const TREASURE_POTION_CHANCE = 0.3;
+export const TREASURE_COINS = [5, 10, 15, 20, 30];
+
+/**
+ * 📦 랜덤 매칭을 이긴 뒤 보물상자 굴리기. 오늘 이미 연 [todayCount]가 하루 최대면 안 열림.
+ * [r1]: 상자가 열리는지, [r2]: 물약인지, [r3]: 💰 양 (모두 0 이상 1 미만). 안 열리면 null
+ */
+export function treasureRoll(todayCount: number, r1: number, r2: number, r3: number): { coins: number; potions: number } | null {
+  if (todayCount >= TREASURE_DAILY_MAX || r1 >= TREASURE_CHANCE) return null;
+  if (r2 < TREASURE_POTION_CHANCE) return { coins: 0, potions: 1 };
+  return { coins: TREASURE_COINS[Math.min(TREASURE_COINS.length - 1, Math.floor(r3 * TREASURE_COINS.length))], potions: 0 };
+}
+
+/** 🔮 예언 햄스터 */
+export const ORACLE_SKIN = "ORACLE";
+
+/** 🔮 힌트를 쓴 AI 대전은 이겨도 얻는 점수가 절반 (올림) */
+export function oracleWin(points: number, hinted: boolean): number {
+  return hinted && points > 0 ? Math.ceil(points / 2) : points;
+}
+
+/** 👯 쌍둥이 햄스터 */
+export const TWIN_SKIN = "TWIN";
+export const TWIN_COUNT = 2;
+
+/** 👯 쌍둥이가 고를 수 있는 캐릭터: 가진 유료 스킨(쌍둥이·변신 빼고) + 계급이 되는 계급 캐릭터 */
+export function twinPool(ownedSkins: unknown, score: number): string[] {
+  const owned = Array.isArray(ownedSkins)
+    ? ownedSkins.filter((s): s is string => isCosmetic(s) && s !== TWIN_SKIN && s !== MORPH_SKIN)
+    : [];
+  const rank = Object.keys(RANK_SKINS).filter((k) => score >= RANK_SKINS[k]);
+  return [...new Set([...owned, ...rank])];
+}
+
+/**
+ * 👯 이번 판에 쌍둥이가 쓸 효과 2개: 고른 것([pick]) 중 아직 쓸 수 있는 것.
+ * 하나도 안 골랐으면 고를 수 있는 것 중 앞의 2개
+ */
+export function twinFx(pick: unknown, ownedSkins: unknown, score: number): string[] {
+  const pool = twinPool(ownedSkins, score);
+  if (!Array.isArray(pick)) return pool.slice(0, TWIN_COUNT);
+  return [...new Set(pick.filter((s): s is string => typeof s === "string" && pool.includes(s)))].slice(0, TWIN_COUNT);
 }
 
 /** 🎓 튜토리얼 완료 보상 (계정당 한 번) */
@@ -224,9 +279,11 @@ export function unicornCoins(todayCoins: number): number {
   return Math.max(0, Math.min(UNICORN_WIN_COINS, UNICORN_DAILY_MAX - todayCoins));
 }
 
-/** 장착한 판다를 실제로 가졌는지 */
-export function pandaEquipped(equipped: unknown, ownedSkins: unknown): boolean {
-  return equipped === PANDA_SKIN && Array.isArray(ownedSkins) && ownedSkins.includes(PANDA_SKIN);
+/** 장착한 판다를 실제로 가졌는지 (👯 쌍둥이가 판다를 골랐어도) */
+export function pandaEquipped(equipped: unknown, ownedSkins: unknown, twinPick: unknown = null): boolean {
+  const owns = (s: string) => Array.isArray(ownedSkins) && ownedSkins.includes(s);
+  if (equipped === TWIN_SKIN && owns(TWIN_SKIN)) return Array.isArray(twinPick) && twinPick.includes(PANDA_SKIN) && owns(PANDA_SKIN);
+  return equipped === PANDA_SKIN && owns(PANDA_SKIN);
 }
 
 /** 복냥이 효과 */

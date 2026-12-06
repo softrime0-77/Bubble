@@ -41,7 +41,7 @@ class LangScreenshotTest(private val lang: Lang.Code) {
     companion object {
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
-        fun langs(): List<Array<Any>> = listOf(Lang.Code.TH, Lang.Code.VI, Lang.Code.ID).map { arrayOf<Any>(it) }
+        fun langs(): List<Array<Any>> = Lang.Code.entries.map { arrayOf<Any>(it) }
     }
 
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
@@ -225,7 +225,7 @@ class LangScreenshotTest(private val lang: Lang.Code) {
     @Test
     fun mission() {
         rule.mainClock.autoAdvance = false
-        val vm = lobbyVm { it.copy(mission = MissionReward("2판 이기기", 30)) }
+        val vm = lobbyVm { it.copy(mission = MissionReward(com.bubble.game.i18n.tr("2판 이기기", "Win 2 games", zh = "赢 2 局", hi = "2 गेम जीतें", es = "Gana 2 partidas", fr = "Gagne 2 parties", ar = "اربح مباراتين", de = "Gewinne 2 Spiele", pt = "Vença 2 partidas", ru = "Выиграйте 2 игры", ja = "2回勝つ", th = "ชนะ 2 เกม", vi = "Thắng 2 ván", id = "Menangkan 2 game"), 30)) }
         rule.setContent { BubbleApp(vm) }
         shot("mission", 1400)
     }
@@ -391,7 +391,8 @@ class LangScreenshotTest(private val lang: Lang.Code) {
         val vm = gameVm()
         vm.debugSetGame { it.copy(online = true, aiLevel = null, showIntro = false, mySide = Side.CAT, turn = Side.CAT, busy = false) }
         rule.mainClock.advanceTimeBy(300)
-        rule.onAllNodesWithText("←", substring = true).onFirst().performClick()
+        // 오른쪽→왼쪽 언어(아랍어)는 나가기 화살표가 →
+        rule.onAllNodesWithText(if (lang.rtl) "→" else "←", substring = true).onFirst().performClick()
         settle()
         shot("leave", 300)
     }
@@ -472,5 +473,62 @@ class LangScreenshotTest(private val lang: Lang.Code) {
                 rule.onAllNodesWithText("▶", substring = true)[it.size - 1].performClick()
             }
         }
+    }
+
+    /** 🔮 예언 힌트: 버튼을 누른 뒤 점선 화살표 + 설명 */
+    @Test
+    @Config(sdk = [34], qualifiers = "w360dp-h640dp-xxhdpi")
+    fun gameOracleHint() {
+        rule.mainClock.autoAdvance = false
+        val vm = gameVm()
+        vm.debugSetGame {
+            it.copy(
+                online = true, aiLevel = AiLevel.HARD, showIntro = false,
+                board = Board(cat = listOf(3, 1), ham = listOf(2, 4)),
+                mySide = Side.CAT, turn = Side.CAT, busy = false,
+                myName = "SleepyHamster42", opponentName = "AI",
+                mySkin = Animal.ORACLE, myFx = listOf(Animal.ORACLE), hintUsed = true,
+                hint = com.bubble.game.game.Move.Add(0, true, 1),
+            )
+        }
+        shot("oracle_hint", 900)
+        vm.debugSetGame { it.copy(hint = null, hintUsed = false) }
+        shot("oracle_button", 600)
+    }
+
+    /** 📦 보물상자 결과 */
+    @Test
+    fun resultTreasure() {
+        rule.mainClock.autoAdvance = false
+        val vm = gameVm()
+        vm.debugSetGame {
+            it.copy(
+                online = true, aiLevel = null, showIntro = false, board = Board(cat = listOf(2, 0), ham = listOf(0, 0)),
+                mySide = Side.CAT, finished = true, winner = Side.CAT, reason = "normal", busy = false,
+                scoreDelta = 25, mySkin = Animal.TWIN, myFx = listOf(Animal.TWIN, Animal.TREASURE, Animal.RABBIT),
+                treasureCoins = 20, treasurePotions = 1, gameCoins = 4,
+            )
+        }
+        shot("result_treasure", 1500)
+    }
+
+    /** 👯 쌍둥이 효과 고르기 창 */
+    @Test
+    @Config(sdk = [34], qualifiers = "w360dp-h7600dp-xhdpi")
+    fun twinPicker() {
+        rule.mainClock.autoAdvance = false
+        val vm = lobbyVm {
+            it.copy(profile = profile().copy(
+                skins = setOf(Animal.TWIN, Animal.TREASURE, Animal.ORACLE, Animal.RABBIT, Animal.KNIGHT, Animal.PANDA),
+                equipped = Animal.TWIN, twinPick = listOf("TREASURE", "RABBIT"),
+            ))
+        }
+        rule.setContent { BubbleApp(vm) }
+        vm.openShop()
+        rule.mainClock.advanceTimeBy(900)
+        shot("shop_twin", 300)
+        rule.onAllNodesWithText(CharText.twinPickButton).onFirst().performClick()
+        settle()
+        shot("twin_picker", 300)
     }
 }

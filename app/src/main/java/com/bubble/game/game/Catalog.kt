@@ -90,6 +90,12 @@ enum class Animal(
     KNIGHT("기사 햄스터", "Knight Hamster", 1000, Shop.DEFAULT_TURN_SEC, cosmetic = true),
     /** 🎭 변신 햄스터: 판마다 가진 캐릭터 중 하나로 랜덤 변신 (그 캐릭터의 대전 효과도 같이) */
     MORPH("변신 햄스터", "Morph Hamster", 2000, Shop.DEFAULT_TURN_SEC, cosmetic = true),
+    /** 📦 보물 햄스터: 랜덤 매칭에서 이기면 20% 확률로 보물상자 (💰 5~30 또는 💖 1개, 하루 2번) */
+    TREASURE("보물 햄스터", "Treasure Hamster", 1000, Shop.DEFAULT_TURN_SEC, cosmetic = true),
+    /** 🔮 예언 햄스터: AI 대전에서 한 판 1번 추천 수 힌트 (쓴 판은 이겨도 점수 절반) */
+    ORACLE("예언 햄스터", "Oracle Hamster", 2000, Shop.DEFAULT_TURN_SEC, cosmetic = true),
+    /** 👯 쌍둥이 햄스터: 가진 캐릭터 2개를 골라 그 효과를 같이 씀 */
+    TWIN("쌍둥이 햄스터", "Twin Hamsters", 2000, Shop.DEFAULT_TURN_SEC, cosmetic = true),
     /** 🦄 유니콘: 팔지 않음. 다이아 계급 이상이면 장착 */
     UNICORN("유니콘 햄스터", "Unicorn Hamster", 0, Shop.DEFAULT_TURN_SEC),
     ;
@@ -133,6 +139,9 @@ enum class Animal(
             RABBIT -> listOf("连胜仓鼠", "जीत हैम्स्टर", "Hámster racha", "Hamster série", "هامستر الانتصارات", "Siegeshamster", "Hamster da sequência", "Хомяк-серия", "れんしょうハムスター", "แฮมสเตอร์ชนะรวด", "Hamster chuỗi thắng", "Hamster Beruntun")
             KNIGHT -> listOf("骑士仓鼠", "नाइट हैम्स्टर", "Hámster caballero", "Hamster chevalier", "هامستر الفارس", "Ritterhamster", "Hamster cavaleiro", "Хомяк-рыцарь", "きしハムスター", "แฮมสเตอร์อัศวิน", "Hamster hiệp sĩ", "Hamster Ksatria")
             MORPH -> listOf("变身仓鼠", "रूप बदलू हैम्स्टर", "Hámster cambiaformas", "Hamster métamorphe", "هامستر المتحوّل", "Verwandlungshamster", "Hamster transformista", "Хомяк-оборотень", "へんしんハムスター", "แฮมสเตอร์แปลงร่าง", "Hamster biến hình", "Hamster Berubah")
+            TREASURE -> listOf("宝藏仓鼠", "खज़ाना हैम्स्टर", "Hámster del tesoro", "Hamster au trésor", "هامستر الكنز", "Schatzhamster", "Hamster do tesouro", "Хомяк-кладоискатель", "たからハムスター", "แฮมสเตอร์สมบัติ", "Hamster kho báu", "Hamster Harta")
+            ORACLE -> listOf("预言仓鼠", "भविष्यवक्ता हैम्स्टर", "Hámster oráculo", "Hamster oracle", "هامستر العرّاف", "Orakelhamster", "Hamster oráculo", "Хомяк-провидец", "よげんハムスター", "แฮมสเตอร์พยากรณ์", "Hamster tiên tri", "Hamster Peramal")
+            TWIN -> listOf("双胞胎仓鼠", "जुड़वाँ हैम्स्टर", "Hámsteres gemelos", "Hamsters jumeaux", "الهامستر التوأم", "Zwillingshamster", "Hamsters gêmeos", "Хомяки-близнецы", "ふたごハムスター", "แฮมสเตอร์ฝาแฝด", "Hamster sinh đôi", "Hamster Kembar")
             UNICORN -> listOf("独角兽仓鼠", "यूनिकॉर्न हैम्स्टर", "Hámster unicornio", "Hamster licorne", "هامستر وحيد القرن", "Einhorn-Hamster", "Hamster unicórnio", "Хомяк-единорог", "ユニコーンハムスター", "แฮมสเตอร์ยูนิคอร์น", "Hamster kỳ lân", "Hamster Unicorn")
         }
 
@@ -188,6 +197,22 @@ object Shop {
     /** 🦄 유니콘 무지개 축복: 이길 때마다 💰3, 하루 최대 30 (functions/src/catalog.ts와 같게) */
     const val UNICORN_WIN_COINS = 3
     const val UNICORN_DAILY_MAX = 30
+    /** 📦 보물 햄스터: 랜덤 매칭 승리 때 상자가 열릴 확률(%), 하루 최대 (functions/src/catalog.ts TREASURE_*와 같게) */
+    const val TREASURE_CHANCE_PCT = 20
+    const val TREASURE_DAILY_MAX = 2
+    /** 👯 쌍둥이가 같이 쓰는 효과 수 */
+    const val TWIN_COUNT = 2
+
+    /** 👯 쌍둥이가 고를 수 있는 캐릭터: 가진 유료 스킨(쌍둥이·변신 빼고) + 계급이 되는 계급 캐릭터 (functions/src/catalog.ts twinPool과 같게) */
+    fun twinPool(owned: Collection<Animal>, score: Int): List<Animal> =
+        Animal.entries.filter { (it.cosmetic && it in owned && it != Animal.TWIN && it != Animal.MORPH) || (it.rankOnly && score >= it.rankMin) }
+
+    /** 👯 이번 판에 쓸 효과: 고른 것 중 가진 것, 안 골랐으면([pick] null) 앞의 2개 (functions/src/catalog.ts twinFx와 같게) */
+    fun twinFx(pick: List<String>?, owned: Collection<Animal>, score: Int): List<Animal> {
+        val pool = twinPool(owned, score)
+        if (pick == null) return pool.take(TWIN_COUNT)
+        return pick.mapNotNull { Animal.of(it) }.filter { it in pool }.distinct().take(TWIN_COUNT)
+    }
 
     /** 한 판에서 쓸 수 있는 부활물약 최대 개수 */
     const val MAX_REVIVES_PER_GAME = 3

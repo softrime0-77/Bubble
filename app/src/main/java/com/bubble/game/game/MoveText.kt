@@ -50,7 +50,7 @@ object MoveText {
                         ru = " → 💥 ХЛОП!", ja = " → 💥 パン！", th = " → 💥 ป๊อป!", vi = " → 💥 BỤP!", id = " → 💥 POP!",
                     )
                 } else {
-                    tr(" → ${s}마리", " → $s", zh = " → $s 只", ja = " → ${s}匹", th = " → ${s}", vi = " → ${s}", id = " → ${s}")
+                    tr(" → ${s}마리", " → $s", zh = " → $s 只", ja = " → ${s}匹", th = " → ${s}", vi = " → ${s}", id = " → ${s}", hi = " → ${s}", ar = " → ${s}", es = " → ${s}", fr = " → ${s}", de = " → ${s}", pt = " → ${s}", ru = " → ${s}")
                 }
             }
             is Move.Split -> {

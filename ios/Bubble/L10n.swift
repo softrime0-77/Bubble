@@ -97,11 +97,11 @@ func pick(_ names: [String]) -> String {
 }
 
 func secs(_ n: Int) -> String {
-    tr("\(n)초", "\(n)s", zh: "\(n)秒", hi: "\(n)से", ar: "\(n)ث", ru: "\(n)с", ja: "\(n)秒", th: "\(n) วิ", vi: "\(n)s", id: "\(n) dtk")
+    tr("\(n)초", "\(n)s", zh: "\(n)秒", hi: "\(n)से", es: "\(n) s", fr: "\(n) s", ar: "\(n)ث", de: "\(n) s", pt: "\(n) s", ru: "\(n)с", ja: "\(n)秒", th: "\(n) วิ", vi: "\(n)s", id: "\(n) dtk")
 }
 
 func pts(_ n: Int) -> String {
-    tr("\(n)점", "\(n) pts", zh: "\(n) 分", hi: "\(n) अंक", ar: "\(n) نقطة", de: "\(n) Pkt", ru: "\(n) очк.", ja: "\(n)点", th: "\(n) แต้ม", vi: "\(n) điểm", id: "\(n) poin")
+    tr("\(n)점", "\(n) pts", zh: "\(n) 分", hi: "\(n) अंक", es: "\(n) pts", fr: "\(n) pts", ar: "\(n) نقطة", de: "\(n) Pkt", pt: "\(n) pts", ru: "\(n) очк.", ja: "\(n)点", th: "\(n) แต้ม", vi: "\(n) điểm", id: "\(n) poin")
 }
 
 extension Side {
@@ -153,6 +153,9 @@ extension Animal {
         case .rabbit: return pick(["연승 햄스터", "Streak Hamster", "连胜仓鼠", "जीत हैम्स्टर", "Hámster racha", "Hamster série", "هامستر الانتصارات", "Siegeshamster", "Hamster da sequência", "Хомяк-серия", "れんしょうハムスター", "แฮมสเตอร์ชนะรวด", "Hamster chuỗi thắng", "Hamster Beruntun"])
         case .knight: return pick(["기사 햄스터", "Knight Hamster", "骑士仓鼠", "नाइट हैम्स्टर", "Hámster caballero", "Hamster chevalier", "هامستر الفارس", "Ritterhamster", "Hamster cavaleiro", "Хомяк-рыцарь", "きしハムスター", "แฮมสเตอร์อัศวิน", "Hamster hiệp sĩ", "Hamster Ksatria"])
         case .morph: return pick(["변신 햄스터", "Morph Hamster", "变身仓鼠", "रूप बदलू हैम्स्टर", "Hámster cambiaformas", "Hamster métamorphe", "هامستر المتحوّل", "Verwandlungshamster", "Hamster transformista", "Хомяк-оборотень", "へんしんハムスター", "แฮมสเตอร์แปลงร่าง", "Hamster biến hình", "Hamster Berubah"])
+        case .treasure: return pick(["보물 햄스터", "Treasure Hamster", "宝藏仓鼠", "खज़ाना हैम्स्टर", "Hámster del tesoro", "Hamster au trésor", "هامستر الكنز", "Schatzhamster", "Hamster do tesouro", "Хомяк-кладоискатель", "たからハムスター", "แฮมสเตอร์สมบัติ", "Hamster kho báu", "Hamster Harta"])
+        case .oracle: return pick(["예언 햄스터", "Oracle Hamster", "预言仓鼠", "भविष्यवक्ता हैम्स्टर", "Hámster oráculo", "Hamster oracle", "هامستر العرّاف", "Orakelhamster", "Hamster oráculo", "Хомяк-провидец", "よげんハムスター", "แฮมสเตอร์พยากรณ์", "Hamster tiên tri", "Hamster Peramal"])
+        case .twin: return pick(["쌍둥이 햄스터", "Twin Hamsters", "双胞胎仓鼠", "जुड़वाँ हैम्स्टर", "Hámsteres gemelos", "Hamsters jumeaux", "الهامستر التوأم", "Zwillingshamster", "Hamsters gêmeos", "Хомяки-близнецы", "ふたごハムスター", "แฮมสเตอร์ฝาแฝด", "Hamster sinh đôi", "Hamster Kembar"])
         case .unicorn: return pick(["유니콘 햄스터", "Unicorn Hamster", "独角兽仓鼠", "यूनिकॉर्न हैम्स्टर", "Hámster unicornio", "Hamster licorne", "هامستر وحيد القرن", "Einhorn-Hamster", "Hamster unicórnio", "Хомяк-единорог", "ユニコーンハムスター", "แฮมสเตอร์ยูนิคอร์น", "Hamster kỳ lân", "Hamster Unicorn"])
         case .luckyCat: return pick(["복햄이", "Lucky Hamster", "招财仓鼠", "लकी हैम्स्टर", "Hámster de la suerte", "Hamster porte-bonheur", "هامستر الحظ", "Glückshamster", "Hamster da sorte", "Хомяк удачи", "まねきハムスター", "แฮมสเตอร์นำโชค", "Hamster may mắn", "Hamster Hoki"])
         }
@@ -187,7 +190,7 @@ enum MoveText {
             let tail = i.boom
                 ? tr(" → 💥 펑!", " → 💥 POP!", zh: " → 💥 啪！", hi: " → 💥 फट!", es: " → 💥 ¡PUM!", fr: " → 💥 POP !",
                      ar: " → 💥 بوب!", de: " → 💥 PLOPP!", pt: " → 💥 POP!", ru: " → 💥 ХЛОП!", ja: " → 💥 パン！", th: " → 💥 ป๊อป!", vi: " → 💥 BỤP!", id: " → 💥 POP!")
-                : tr(" → \(i.sum)마리", " → \(i.sum)", zh: " → \(i.sum) 只", ja: " → \(i.sum)匹", th: " → \(i.sum)", vi: " → \(i.sum)", id: " → \(i.sum)")
+                : tr(" → \(i.sum)마리", " → \(i.sum)", zh: " → \(i.sum) 只", hi: " → \(i.sum)", es: " → \(i.sum)", fr: " → \(i.sum)", ar: " → \(i.sum)", de: " → \(i.sum)", pt: " → \(i.sum)", ru: " → \(i.sum)", ja: " → \(i.sum)匹", th: " → \(i.sum)", vi: " → \(i.sum)", id: " → \(i.sum)")
             return head + tail
         case let .split(from):
             let a = setName(from), h = i.power / 2, l = i.splitsLeft

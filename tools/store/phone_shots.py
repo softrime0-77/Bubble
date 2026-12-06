@@ -9,6 +9,10 @@
 # 일본어: SHOT_LANG=ja 로 찍은 뒤, 넷째 인자에 ja
 #    python3 tools/store/phone_shots.py /tmp/shots_ja <M PLUS Rounded 1c 800 .ttf> docs/store/phone_ja ja
 #    (글꼴: npm pack @fontsource/m-plus-rounded-1c → files/*-800-normal.woff 조각들을 fontTools로 합쳐 한 .ttf로)
+#
+# 다른 언어도 같은 방법 (넷째 인자 = 언어 코드). 글꼴은 fontsource 조각을 합친 것:
+#    es fr de pt ru vi id: m-plus-rounded-1c 800 · zh: zcool-kuaile 400 · hi: baloo-2 800
+#    ar: baloo-bhaijaan-2 800 (Pillow raqm 필요) · th: mitr 600
 import os, random, re, sys
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
@@ -30,19 +34,60 @@ SHOTS = [
     ("8_land_ending", "land_ending_6", "Our very own land at last", "🚩 unlock the ending"),
 ]
 
-# 일본어판: 일본에서는 이 손가락 놀이를 「わりばし」라고 부름
-SHOTS_JA = [
-    ("1_game", "game", "あの指遊び「わりばし」が", "5になったら 💥 パン！"),
-    ("2_vs", "vs", "リアルタイム1対1バトル", "世界中のプレイヤーと"),
-    ("3_shot_pop", "shot_pop", "攻撃・分割・復活", "一手で形勢逆転！"),
-    ("4_win_unicorn", "win_unicorn", "ハムスターごとにちがう", "🌈 勝利の演出"),
-    ("5_lobby", "lobby_rabbit", "ランク・友だち対戦", "AI対戦もここで遊べる"),
-    ("6_story", "prologue_1", "大きなネコ王国 vs", "🐹 ハムスターの独立大作戦"),
-    ("7_land_shop", "land_shop", "かわいいハムスターを集めて", "🌈 土地を目指そう"),
-    ("8_land_ending", "land_ending_6", "ついに自分たちの土地！", "🚩 エンディングを解放"),
-]
-if LANG == "ja":
-    SHOTS = SHOTS_JA
+# 언어별 문구 (첫 줄, 둘째 줄) · 순서는 SHOTS와 같음. 일본에서는 이 손가락 놀이를 「わりばし」라고 부름
+CAPTIONS = {
+    "ja": [("あの指遊び「わりばし」が", "5になったら 💥 パン！"), ("リアルタイム1対1バトル", "世界中のプレイヤーと"),
+           ("攻撃・分割・復活", "一手で形勢逆転！"), ("ハムスターごとにちがう", "🌈 勝利の演出"),
+           ("ランク・友だち対戦", "AI対戦もここで遊べる"), ("大きなネコ王国 vs", "🐹 ハムスターの独立大作戦"),
+           ("かわいいハムスターを集めて", "🌈 土地を目指そう"), ("ついに自分たちの土地！", "🚩 エンディングを解放")],
+    "zh": [("童年的手指游戏", "加到5就 💥 砰！"), ("实时1对1对战", "和全世界玩家一起"),
+           ("攻击、分割、复活", "一步扭转局势！"), ("每只仓鼠都有专属", "🌈 胜利表演"),
+           ("段位、好友对战", "AI对战也在这里"), ("巨大的猫咪王国 vs", "🐹 仓鼠独立大作战"),
+           ("收集可爱的仓鼠", "攒分买下 🌈 土地"), ("终于有了自己的土地！", "🚩 解锁结局")],
+    "hi": [("बचपन का उंगलियों वाला खेल", "5 होते ही 💥 पॉप!"), ("रियल-टाइम 1:1 मुकाबले", "दुनिया भर के खिलाड़ियों से"),
+           ("हमला, बाँटना, वापस लाना", "एक चाल से बाज़ी पलटो!"), ("हर हैम्स्टर का अपना", "🌈 जीत का जश्न"),
+           ("रैंक, दोस्तों से मुकाबला", "और AI मुकाबले भी"), ("बड़ा बिल्ली साम्राज्य बनाम", "🐹 हैम्स्टरों की आज़ादी"),
+           ("प्यारे हैम्स्टर इकट्ठा करो", "और 🌈 ज़मीन के लिए बचत करो"), ("आख़िरकार अपनी ज़मीन!", "🚩 एंडिंग अनलॉक करो")],
+    "es": [("El clásico juego de dedos", "¡Llega a 5 y 💥 POP!"), ("Duelos 1 vs 1 en vivo", "con todo el mundo"),
+           ("Ataca, divide, revive", "¡una jugada lo cambia todo!"), ("Cada hámster tiene su propio", "🌈 show de victoria"),
+           ("Rangos, duelos con amigos", "y partidas contra la IA"), ("El Reino de los Gatos vs", "🐹 la revolución hámster"),
+           ("Colecciona hámsteres", "y ahorra para la 🌈 Tierra"), ("¡Por fin, nuestra tierra!", "🚩 desbloquea el final")],
+    "fr": [("Le jeu de doigts d’enfance", "Atteins 5 et 💥 POP !"), ("Duels 1 contre 1 en direct", "contre le monde entier"),
+           ("Attaque, divise, ressuscite", "un coup peut tout changer !"), ("Chaque hamster a son propre", "🌈 show de victoire"),
+           ("Rangs, duels entre amis", "et parties contre l’IA"), ("Le Royaume des Chats vs", "🐹 la révolte des hamsters"),
+           ("Collectionne les hamsters", "et économise pour la 🌈 Terre"), ("Enfin notre propre terre !", "🚩 débloque la fin")],
+    "ar": [("لعبة الأصابع الكلاسيكية", "اوصل إلى 5 و 💥 فرقعة!"), ("مباريات 1 ضد 1 مباشرة", "مع لاعبين من كل العالم"),
+           ("هجوم، تقسيم، إحياء", "حركة واحدة تقلب اللعبة!"), ("لكل هامستر عرض خاص", "🌈 للفوز"),
+           ("رتب ومباريات مع الأصدقاء", "ومباريات ضد الذكاء الاصطناعي"), ("مملكة القطط ضد", "🐹 ثورة الهامستر"),
+           ("اجمع هامسترات لطيفة", "وادّخر لشراء 🌈 الأرض"), ("أخيرًا أرض خاصة بنا!", "🚩 افتح النهاية")],
+    "de": [("Das Fingerspiel von früher", "Bei 5 macht es 💥 PLOPP!"), ("1-gegen-1 in Echtzeit", "gegen Spieler weltweit"),
+           ("Angreifen, teilen, retten", "ein Zug dreht alles!"), ("Jeder Hamster hat seine eigene", "🌈 Siegesshow"),
+           ("Ränge, Duelle mit Freunden", "und KI-Matches"), ("Das Katzenkönigreich vs", "🐹 die Hamster-Revolte"),
+           ("Sammle süße Hamster", "und spare für das 🌈 Land"), ("Endlich unser eigenes Land!", "🚩 schalte das Ende frei")],
+    "pt": [("O jogo de dedos da infância", "Chegou a 5, 💥 POP!"), ("Duelos 1 x 1 ao vivo", "com o mundo todo"),
+           ("Ataque, divida, reviva", "uma jogada vira o jogo!"), ("Cada hamster tem seu próprio", "🌈 show de vitória"),
+           ("Ranks, duelos com amigos", "e partidas contra a IA"), ("O Reino dos Gatos vs", "🐹 a revolta dos hamsters"),
+           ("Colecione hamsters fofos", "e junte para a 🌈 Terra"), ("Enfim, nossa própria terra!", "🚩 desbloqueie o final")],
+    "ru": [("Игра на пальцах из детства", "Набрал 5 — 💥 ПУФ!"), ("Дуэли 1 на 1 онлайн", "с игроками всего мира"),
+           ("Атакуй, дели, возрождай", "один ход решает всё!"), ("У каждого хомяка своё", "🌈 шоу победы"),
+           ("Ранги, бои с друзьями", "и матчи против ИИ"), ("Королевство кошек против", "🐹 восстания хомяков"),
+           ("Собирай милых хомяков", "и копи на 🌈 Землю"), ("Наконец своя земля!", "🚩 открой концовку")],
+    "th": [("เกมนิ้วมือสมัยเด็ก", "ครบ 5 แล้ว 💥 ป๊อป!"), ("ดวล 1 ต่อ 1 แบบเรียลไทม์", "กับผู้เล่นทั่วโลก"),
+           ("โจมตี แยก ชุบชีวิต", "ตาเดียวพลิกเกมได้!"), ("แฮมสเตอร์แต่ละตัวมี", "🌈 โชว์ชัยชนะของตัวเอง"),
+           ("แรงก์ ดวลกับเพื่อน", "และเล่นกับ AI ได้ที่นี่"), ("อาณาจักรแมวยักษ์ ปะทะ", "🐹 การปฏิวัติของแฮมสเตอร์"),
+           ("สะสมแฮมสเตอร์น่ารัก", "แล้วเก็บแต้มซื้อ 🌈 ที่ดิน"), ("ในที่สุดก็มีที่ดินของเรา!", "🚩 ปลดล็อกตอนจบ")],
+    "vi": [("Trò chơi ngón tay tuổi thơ", "Chạm 5 là 💥 BỤP!"), ("Đấu 1 vs 1 thời gian thực", "với người chơi khắp thế giới"),
+           ("Tấn công, tách, hồi sinh", "một nước lật ngược thế cờ!"), ("Mỗi hamster có riêng", "🌈 màn mừng chiến thắng"),
+           ("Hạng, đấu với bạn bè", "và đấu với AI"), ("Vương quốc Mèo khổng lồ vs", "🐹 cuộc nổi dậy của hamster"),
+           ("Sưu tầm hamster dễ thương", "và tích điểm mua 🌈 Đất"), ("Cuối cùng cũng có đất riêng!", "🚩 mở khóa cái kết")],
+    "id": [("Permainan jari masa kecil", "Sampai 5, 💥 POP!"), ("Duel 1 lawan 1 real-time", "dengan pemain di seluruh dunia"),
+           ("Serang, belah, hidupkan lagi", "satu langkah membalik keadaan!"), ("Setiap hamster punya", "🌈 aksi menang sendiri"),
+           ("Peringkat, duel dengan teman", "dan lawan AI di sini"), ("Kerajaan Kucing raksasa vs", "🐹 pemberontakan hamster"),
+           ("Kumpulkan hamster lucu", "dan menabung untuk 🌈 Tanah"), ("Akhirnya tanah kita sendiri!", "🚩 buka endingnya")],
+}
+RTL = LANG == "ar"
+if LANG in CAPTIONS:
+    SHOTS = [(n, src, *CAPTIONS[LANG][i]) for i, (n, src, _, _) in enumerate(SHOTS)]
 
 EMOJI_RE = re.compile("[\U0001F000-\U0001FFFF☀-➿]️?")
 
@@ -97,6 +142,8 @@ def line_width(parts, f, size):
 
 def draw_line(base, text, y, color, size):
     parts = runs(text)
+    if RTL:  # 아랍어: 글자 덩어리 순서를 뒤집어 오른쪽부터 (각 덩어리 안은 raqm이 알아서)
+        parts = parts[::-1]
     while True:
         f = ImageFont.truetype(FONT, size)
         w = line_width(parts, f, size)

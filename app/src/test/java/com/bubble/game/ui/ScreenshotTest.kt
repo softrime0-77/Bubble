@@ -31,10 +31,22 @@ import java.io.File
 @Config(sdk = [34], qualifiers = "w400dp-h860dp-xxhdpi")
 class ScreenshotTest {
     private companion object {
-        val EN = System.getenv("SHOT_LANG") == "en"
-        val JA = System.getenv("SHOT_LANG") == "ja"
-        /** 스토어 스크린샷 언어별 문구 (기본 한국어) */
-        fun pick(ko: String, en: String, ja: String) = if (EN) en else if (JA) ja else ko
+        /** SHOT_LANG=en/ja/zh/… 이면 그 언어 화면으로 (스토어 스크린샷용, 기본은 한국어) */
+        val LANG = com.bubble.game.i18n.Lang.Code.entries.firstOrNull { it.tag == System.getenv("SHOT_LANG") } ?: com.bubble.game.i18n.Lang.Code.KO
+        val EN = LANG == com.bubble.game.i18n.Lang.Code.EN
+        val KO = LANG == com.bubble.game.i18n.Lang.Code.KO
+        /** 스토어 스크린샷 언어별 문구 (한국어 · 영어 · 일본어, 나머지 언어는 영어 이름) */
+        fun pick(ko: String, en: String, ja: String) = when (LANG) {
+            com.bubble.game.i18n.Lang.Code.KO -> ko
+            com.bubble.game.i18n.Lang.Code.JA -> ja
+            else -> en
+        }
+        /** VS 화면의 내 나라 (그 나라 스토어 스크린샷처럼) */
+        val MY_COUNTRY = mapOf("ko" to "KR", "en" to "KR", "ja" to "JP", "zh" to "CN", "hi" to "IN", "es" to "ES", "fr" to "FR", "ar" to "SA",
+            "de" to "DE", "pt" to "BR", "ru" to "RU", "th" to "TH", "vi" to "VN", "id" to "ID").getValue(LANG.tag)
+        val OPP_COUNTRY = if (LANG == com.bubble.game.i18n.Lang.Code.JA) "TW" else "JP"
+        fun nextLabel() = com.bubble.game.i18n.tr("다음 ▶", "Next ▶", zh = "下一页 ▶", ja = "つぎ ▶", th = "ถัดไป ▶", vi = "Tiếp ▶", id = "Lanjut ▶", hi = "आगे ▶", ar = "التالي ▶", es = "Siguiente ▶", fr = "Suivant ▶", de = "Weiter ▶", pt = "Próximo ▶", ru = "Далее ▶")
+        fun shopLabel() = com.bubble.game.i18n.tr("🛒 상점", "🛒 Shop", zh = "🛒 商店", hi = "🛒 दुकान", es = "🛒 Tienda", fr = "🛒 Boutique", ar = "🛒 المتجر", de = "🛒 Shop", pt = "🛒 Loja", ru = "🛒 Магазин", ja = "🛒 ショップ", th = "🛒 ร้านค้า", vi = "🛒 Cửa hàng", id = "🛒 Toko")
     }
 
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
@@ -42,7 +54,7 @@ class ScreenshotTest {
     @org.junit.Before
     fun korean() {
         // SHOT_LANG=en/ja 이면 그 언어 화면으로 (스토어 스크린샷용, 기본은 한국어)
-        com.bubble.game.i18n.Lang.setForTest(if (EN) com.bubble.game.i18n.Lang.Code.EN else if (JA) com.bubble.game.i18n.Lang.Code.JA else com.bubble.game.i18n.Lang.Code.KO)
+        com.bubble.game.i18n.Lang.setForTest(LANG)
         // 다른 화면 스크린샷이 📜 프롤로그에 가려지지 않게 (프롤로그 테스트는 직접 띄움)
         ApplicationProvider.getApplicationContext<android.content.Context>()
             .getSharedPreferences("bubble_prefs", android.content.Context.MODE_PRIVATE).edit().putBoolean("prologueSeen", true).commit()
@@ -57,7 +69,7 @@ class ScreenshotTest {
         vm.showPrologue()
         for (page in 1..4) {
             shot("prologue_$page", 1_200)
-            if (page < 4) rule.onNodeWithText(pick("다음 ▶", "Next ▶", "つぎ ▶")).performClick()
+            if (page < 4) rule.onNodeWithText(nextLabel()).performClick()
         }
     }
 
@@ -70,7 +82,7 @@ class ScreenshotTest {
         // 7컷: 다음 ▶ 으로 넘기며 한 장씩
         for (page in 1..7) {
             shot("land_ending_$page", 2_500)
-            if (page < 7) rule.onNodeWithText(pick("다음 ▶", "Next ▶", "つぎ ▶")).performClick()
+            if (page < 7) rule.onNodeWithText(nextLabel()).performClick()
         }
     }
 
@@ -138,7 +150,7 @@ class ScreenshotTest {
         rule.mainClock.advanceTimeBy(900)
         // 상점 맨 아래(🚩 땅)까지 쓸어 올리기
         repeat(8) {
-            rule.onNodeWithText(pick("🛒 상점", "🛒 Shop", "🛒 ショップ"), useUnmergedTree = true).performTouchInput { swipeUp(startY = bottom + 1500f, endY = top - 1500f) }
+            rule.onNodeWithText(shopLabel(), useUnmergedTree = true).performTouchInput { swipeUp(startY = bottom + 1500f, endY = top - 1500f) }
             rule.mainClock.advanceTimeBy(400)
         }
         shot("land_shop", 900)
@@ -158,7 +170,7 @@ class ScreenshotTest {
         // 상점을 조금씩 쓸어 올리며 캐릭터 카드들 찍기
         for (i in 1..4) {
             repeat(2) {
-                rule.onNodeWithText(pick("🛒 상점", "🛒 Shop", "🛒 ショップ"), useUnmergedTree = true).performTouchInput { swipeUp(startY = bottom + 1400f, endY = top - 600f) }
+                rule.onNodeWithText(shopLabel(), useUnmergedTree = true).performTouchInput { swipeUp(startY = bottom + 1400f, endY = top - 600f) }
                 rule.mainClock.advanceTimeBy(300)
             }
             shot("shop_skins_$i", 600)
@@ -456,7 +468,7 @@ class ScreenshotTest {
         vm.debugSetGame {
             it.copy(
                 online = true, aiLevel = null, gameId = "g1", myName = pick("말랑고양이42", "FluffyCat42", "ふわふわネコ42"), opponentName = "SleepyCat77",
-                myCountry = pick("KR", "KR", "JP"), opponentCountry = pick("JP", "JP", "TW"), myScore = 7300, opponentScore = 2400,
+                myCountry = MY_COUNTRY, opponentCountry = OPP_COUNTRY, myScore = 7300, opponentScore = 2400,
                 mySide = Side.CAT, turn = Side.CAT, busy = false, mySkin = com.bubble.game.game.Animal.SHEEP, opponentSkin = com.bubble.game.game.Animal.GIRAFFE,
             )
         }
@@ -572,7 +584,7 @@ class ScreenshotTest {
                 mySide = Side.CAT, turn = Side.CAT, busy = false,
                 turnSec = 15, turnDeadline = System.currentTimeMillis() + 9_400,
                 mySkin = com.bubble.game.game.Animal.GIRAFFE, opponentSkin = com.bubble.game.game.Animal.DOG,
-                log = if (JA) listOf(com.bubble.game.game.MoveText.describe(com.bubble.game.game.MoveInfo(Side.HAMSTER, com.bubble.game.game.Move.Add(1, true, 1), 3, 7, true, 3)), com.bubble.game.game.MoveText.describe(com.bubble.game.game.MoveInfo(Side.CAT, com.bubble.game.game.Move.Split(0), 4, 2, false, 1))) else if (EN) listOf("Hamster: Set 2 (3) attacks their Set 2 → 💥 POP!", "Cat: split Set 1 → 2 and 2 ✂️ (1 split left)") else listOf("햄스터: 2번 세트(3)로 상대 2번 세트 공격 → 💥 펑!", "고양이: 1번 세트 분할 → 2마리, 2마리 ✂️ (분할 -1, 남은 1회)"),
+                log = if (!EN && !KO) listOf(com.bubble.game.game.MoveText.describe(com.bubble.game.game.MoveInfo(Side.HAMSTER, com.bubble.game.game.Move.Add(1, true, 1), 3, 7, true, 3)), com.bubble.game.game.MoveText.describe(com.bubble.game.game.MoveInfo(Side.CAT, com.bubble.game.game.Move.Split(0), 4, 2, false, 1))) else if (EN) listOf("Hamster: Set 2 (3) attacks their Set 2 → 💥 POP!", "Cat: split Set 1 → 2 and 2 ✂️ (1 split left)") else listOf("햄스터: 2번 세트(3)로 상대 2번 세트 공격 → 💥 펑!", "고양이: 1번 세트 분할 → 2마리, 2마리 ✂️ (분할 -1, 남은 1회)"),
             )
         }
         shot("game", 1200)

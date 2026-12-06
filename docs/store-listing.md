@@ -245,6 +245,9 @@ finger,hand,sticks,split,math,strategy,friends,multiplayer,pvp,online,bubble,cut
 - `iphone_63_ko/1_*.png` ~ `8_*.png` — iPhone 6.3인치(Dynamic Island 중형) 스크린샷 1206×2622 · `tools/appstore/shots.py`
 - `iphone_63_en/1_*.png` ~ `8_*.png` — 영어 iPhone 6.3인치 스크린샷 1206×2622 · `python3 tools/appstore/shots.py docs/store/phone_en docs/store/iphone_63_en`
 - `iphone_63_ja/1_*.png` ~ `8_*.png` — 일본어 iPhone 6.3인치 스크린샷 1206×2622 · `SHOT_LANG=ja SCREENSHOT_DIR=/tmp/shots_ja ./gradlew testDebugUnitTest --tests '*.ScreenshotTest'` → `python3 tools/store/phone_shots.py /tmp/shots_ja <M PLUS Rounded 1c 800 .ttf> docs/store/phone_ja ja` → `python3 tools/appstore/shots.py docs/store/phone_ja docs/store/iphone_63_ja`
+- 다른 언어(zh hi es fr ar de pt ru th vi id)도 같은 방법: `SHOT_LANG=<언어>`로 찍고 `phone_shots.py … docs/store/phone_<언어> <언어>` → `iphone_63_<언어>` (글꼴은 phone_shots.py 맨 위 설명)
+- 언어별 홍보 영상: `docs/promo/promo_<언어>.mp4` · `python3 tools/promo/make_promo_i18n.py <언어> <글꼴>`
+- 14개 언어 지원 페이지(App Store 지원 URL): https://softrime0-77.github.io/Bubble/support/ (`docs/support/index.html`, 브라우저 언어로 자동 선택 · `?lang=ja`처럼 지정 가능)
 - `appstore_header/header_5244x2950.png`, `header_3840x1646.png` — 제품 페이지 헤더 · `tools/appstore/header.py`
 
 ## 개인정보처리방침 · 이용약관 URL

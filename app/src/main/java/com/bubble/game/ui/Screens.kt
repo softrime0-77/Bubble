@@ -125,19 +125,19 @@ internal fun ownsMusic(p: com.bubble.game.data.Profile?, a: Animal?): Boolean = 
 private fun MusicPicker(p: com.bubble.game.data.Profile?, onClose: () -> Unit) {
     val choice = com.bubble.game.audio.Music.lobbyChoice
     val options: List<Pair<String?, String>> = listOf(
-        null to tr("🏠 기본 로비 곡", "🏠 Default lobby song", ja = "🏠 いつものロビー曲", zh = "🏠 默认大厅音乐", th = "🏠 เพลงล็อบบี้พื้นฐาน", vi = "🏠 Nhạc sảnh mặc định", id = "🏠 Lagu lobi bawaan"),
-        "CAT" to tr("🐱 기본 고양이", "🐱 Basic cat", ja = "🐱 ふつうのネコ", zh = "🐱 基础猫咪", th = "🐱 แมวพื้นฐาน", vi = "🐱 Mèo cơ bản", id = "🐱 Kucing dasar"),
+        null to tr("🏠 기본 로비 곡", "🏠 Default lobby song", ja = "🏠 いつものロビー曲", zh = "🏠 默认大厅音乐", th = "🏠 เพลงล็อบบี้พื้นฐาน", vi = "🏠 Nhạc sảnh mặc định", id = "🏠 Lagu lobi bawaan", hi = "🏠 लॉबी का डिफ़ॉल्ट गाना", es = "🏠 Canción de la sala por defecto", fr = "🏠 Musique d'accueil par défaut", ar = "🏠 أغنية الردهة الافتراضية", de = "🏠 Standard-Lobbysong", pt = "🏠 Música padrão do lobby", ru = "🏠 Мелодия лобби по умолчанию"),
+        "CAT" to tr("🐱 기본 고양이", "🐱 Basic cat", ja = "🐱 ふつうのネコ", zh = "🐱 基础猫咪", th = "🐱 แมวพื้นฐาน", vi = "🐱 Mèo cơ bản", id = "🐱 Kucing dasar", hi = "🐱 बेसिक बिल्ली", es = "🐱 Gato básico", fr = "🐱 Chat de base", ar = "🐱 قطة أساسية", de = "🐱 Basis-Katze", pt = "🐱 Gato básico", ru = "🐱 Обычный котик"),
         Animal.HAMSTER.name to "🐹 ${Animal.HAMSTER.label}",
     ) + (Animal.entries.filter { it.cosmetic && !it.retired && it != Animal.TRAITOR_CAT } + Animal.entries.filter { it.rankOnly }).map { it.name to it.label } // 배신냥은 기본 고양이 곡과 같아서 뺌
     AlertDialog(
         onDismissRequest = onClose,
-        confirmButton = { TextButton(onClick = onClose) { Text(tr("닫기", "Close", ja = "閉じる", zh = "关闭", th = "ปิด", vi = "Đóng", id = "Tutup")) } },
-        title = { Text(tr("🎵 로비 음악", "🎵 Lobby music", ja = "🎵 ロビーの音楽", zh = "🎵 大厅音乐", th = "🎵 เพลงล็อบบี้", vi = "🎵 Nhạc sảnh", id = "🎵 Musik lobi"), fontWeight = FontWeight.Black) },
+        confirmButton = { TextButton(onClick = onClose) { Text(tr("닫기", "Close", ja = "閉じる", zh = "关闭", th = "ปิด", vi = "Đóng", id = "Tutup", hi = "बंद करें", es = "Cerrar", fr = "Fermer", ar = "إغلاق", de = "Schließen", pt = "Fechar", ru = "Закрыть")) } },
+        title = { Text(tr("🎵 로비 음악", "🎵 Lobby music", ja = "🎵 ロビーの音楽", zh = "🎵 大厅音乐", th = "🎵 เพลงล็อบบี้", vi = "🎵 Nhạc sảnh", id = "🎵 Musik lobi", hi = "🎵 लॉबी संगीत", es = "🎵 Música de la sala", fr = "🎵 Musique d'accueil", ar = "🎵 موسيقى الردهة", de = "🎵 Lobbymusik", pt = "🎵 Música do lobby", ru = "🎵 Музыка лобби"), fontWeight = FontWeight.Black) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(
                     tr("산 캐릭터의 음악을 로비에서 들을 수 있어요. 눌러서 바로 들어 보세요!", "Play any character's song you own in the lobby. Tap to listen!",
-                        ja = "買ったキャラの曲をロビーで流せるよ。タップですぐ聞ける！", zh = "可以在大厅播放已拥有角色的音乐，点一下就能听！", th = "เปิดเพลงของตัวละครที่มีในล็อบบี้ได้ แตะเพื่อฟัง!", vi = "Phát nhạc của nhân vật bạn có ở sảnh. Chạm để nghe!", id = "Putar lagu karakter milikmu di lobi. Ketuk untuk dengar!"),
+                        ja = "買ったキャラの曲をロビーで流せるよ。タップですぐ聞ける！", zh = "可以在大厅播放已拥有角色的音乐，点一下就能听！", th = "เปิดเพลงของตัวละครที่มีในล็อบบี้ได้ แตะเพื่อฟัง!", vi = "Phát nhạc của nhân vật bạn có ở sảnh. Chạm để nghe!", id = "Putar lagu karakter milikmu di lobi. Ketuk untuk dengar!", hi = "अपने किसी भी किरदार का गाना लॉबी में बजाएँ। सुनने के लिए टैप करें!", es = "Pon en la sala la canción de cualquier personaje que tengas. ¡Tócala para escucharla!", fr = "Joue dans l'accueil la musique de n'importe quel personnage que tu possèdes. Touche pour écouter !", ar = "شغّل أغنية أي شخصية تملكها في الردهة. اضغط للاستماع!", de = "Spiel in der Lobby den Song jeder Figur, die du besitzt. Tippe zum Anhören!", pt = "Toque no lobby a música de qualquer personagem que você tem. Toque para ouvir!", ru = "Включай в лобби мелодию любого своего персонажа. Нажми, чтобы послушать!"),
                     fontSize = 13.sp, color = Ui.text.copy(alpha = 0.7f),
                 )
                 Spacer(Modifier.height(8.dp))
@@ -158,7 +158,7 @@ private fun MusicPicker(p: com.bubble.game.data.Profile?, onClose: () -> Unit) {
                             when {
                                 on -> "▶"
                                 unlocked -> ""
-                                else -> tr("🔒 상점", "🔒 Shop", ja = "🔒 ショップ", zh = "🔒 商店", th = "🔒 ร้านค้า", vi = "🔒 Cửa hàng", id = "🔒 Toko")
+                                else -> tr("🔒 상점", "🔒 Shop", ja = "🔒 ショップ", zh = "🔒 商店", th = "🔒 ร้านค้า", vi = "🔒 Cửa hàng", id = "🔒 Toko", hi = "🔒 दुकान", es = "🔒 Tienda", fr = "🔒 Boutique", ar = "🔒 المتجر", de = "🔒 Shop", pt = "🔒 Loja", ru = "🔒 Магазин")
                             },
                             color = if (on) Ui.primaryDark else Ui.text.copy(alpha = 0.45f), fontSize = 13.sp, fontWeight = FontWeight.Bold,
                         )
@@ -191,13 +191,13 @@ private fun CharacterPicker(
     val list = equippable(p)
     AlertDialog(
         onDismissRequest = onClose,
-        confirmButton = { TextButton(onClick = onClose) { Text(tr("닫기", "Close", ja = "閉じる", zh = "关闭", th = "ปิด", vi = "Đóng", id = "Tutup")) } },
-        dismissButton = { TextButton(onClick = onShop) { Text(tr("🛒 상점 가기", "🛒 Go to shop", ja = "🛒 ショップへ", zh = "🛒 去商店", th = "🛒 ไปร้านค้า", vi = "🛒 Tới cửa hàng", id = "🛒 Ke toko"), color = Ui.accent, fontWeight = FontWeight.Bold) } },
-        title = { Text(tr("🐾 캐릭터 바꾸기", "🐾 Change character", ja = "🐾 キャラを変える", zh = "🐾 更换角色", th = "🐾 เปลี่ยนตัวละคร", vi = "🐾 Đổi nhân vật", id = "🐾 Ganti karakter"), fontWeight = FontWeight.Black) },
+        confirmButton = { TextButton(onClick = onClose) { Text(tr("닫기", "Close", ja = "閉じる", zh = "关闭", th = "ปิด", vi = "Đóng", id = "Tutup", hi = "बंद करें", es = "Cerrar", fr = "Fermer", ar = "إغلاق", de = "Schließen", pt = "Fechar", ru = "Закрыть")) } },
+        dismissButton = { TextButton(onClick = onShop) { Text(tr("🛒 상점 가기", "🛒 Go to shop", ja = "🛒 ショップへ", zh = "🛒 去商店", th = "🛒 ไปร้านค้า", vi = "🛒 Tới cửa hàng", id = "🛒 Ke toko", hi = "🛒 दुकान पर जाएँ", es = "🛒 Ir a la tienda", fr = "🛒 Aller à la boutique", ar = "🛒 اذهب إلى المتجر", de = "🛒 Zum Shop", pt = "🛒 Ir à loja", ru = "🛒 В магазин"), color = Ui.accent, fontWeight = FontWeight.Bold) } },
+        title = { Text(tr("🐾 캐릭터 바꾸기", "🐾 Change character", ja = "🐾 キャラを変える", zh = "🐾 更换角色", th = "🐾 เปลี่ยนตัวละคร", vi = "🐾 Đổi nhân vật", id = "🐾 Ganti karakter", hi = "🐾 किरदार बदलें", es = "🐾 Cambiar personaje", fr = "🐾 Changer de personnage", ar = "🐾 تغيير الشخصية", de = "🐾 Figur wechseln", pt = "🐾 Trocar personagem", ru = "🐾 Сменить персонажа"), fontWeight = FontWeight.Black) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(
-                    tr("눌러서 바로 바꿔요", "Tap one to switch", ja = "タップですぐ変更", zh = "点一下就能更换", th = "แตะเพื่อเปลี่ยน", vi = "Chạm để đổi", id = "Ketuk untuk ganti"),
+                    tr("눌러서 바로 바꿔요", "Tap one to switch", ja = "タップですぐ変更", zh = "点一下就能更换", th = "แตะเพื่อเปลี่ยน", vi = "Chạm để đổi", id = "Ketuk untuk ganti", hi = "बदलने के लिए किसी पर टैप करें", es = "Toca uno para cambiar", fr = "Touche-en un pour changer", ar = "اضغط على واحدة للتبديل", de = "Tippe auf eine, um zu wechseln", pt = "Toque em um para trocar", ru = "Нажми, чтобы выбрать"),
                     fontSize = 13.sp, color = Ui.text.copy(alpha = 0.7f),
                 )
                 Spacer(Modifier.height(8.dp))
@@ -217,13 +217,13 @@ private fun CharacterPicker(
                             ) {
                                 Critter(Side.HAMSTER, Modifier.size(56.dp), skin = a, happy = on, ribbons = if (a == Animal.RABBIT) p.winStreak.coerceIn(0, Shop.RABBIT_MAX_RIBBONS) else 0)
                                 Text(
-                                    a?.label ?: tr("기본 햄스터", "Basic hamster", ja = "ふつうのハムスター", zh = "基础仓鼠", th = "แฮมสเตอร์พื้นฐาน", vi = "Hamster cơ bản", id = "Hamster dasar"),
+                                    a?.label ?: tr("기본 햄스터", "Basic hamster", ja = "ふつうのハムスター", zh = "基础仓鼠", th = "แฮมสเตอร์พื้นฐาน", vi = "Hamster cơ bản", id = "Hamster dasar", hi = "बेसिक हैम्स्टर", es = "Hámster básico", fr = "Hamster de base", ar = "هامستر أساسي", de = "Basis-Hamster", pt = "Hamster básico", ru = "Обычный хомяк"),
                                     fontSize = 12.sp, fontWeight = if (on) FontWeight.Black else FontWeight.SemiBold, color = Ui.text,
                                     textAlign = TextAlign.Center, maxLines = 2, lineHeight = 14.sp,
                                 )
                                 when {
-                                    on -> Text(tr("✅ 장착 중", "✅ Equipped", ja = "✅ 装備中", zh = "✅ 已装备", th = "✅ ใส่อยู่", vi = "✅ Đang dùng", id = "✅ Dipakai"), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Ui.primaryDark)
-                                    a != null && a.consumable -> Text(tr("${p.animalCount(a)}개", "×${p.animalCount(a)}", ja = "${p.animalCount(a)}個", zh = "${p.animalCount(a)}个", th = "×${p.animalCount(a)}", vi = "×${p.animalCount(a)}", id = "×${p.animalCount(a)}"), fontSize = 11.sp, color = Ui.text.copy(alpha = 0.6f))
+                                    on -> Text(tr("✅ 장착 중", "✅ Equipped", ja = "✅ 装備中", zh = "✅ 已装备", th = "✅ ใส่อยู่", vi = "✅ Đang dùng", id = "✅ Dipakai", hi = "✅ लगाया हुआ", es = "✅ Equipado", fr = "✅ Équipé", ar = "✅ مُجهَّز", de = "✅ Ausgerüstet", pt = "✅ Equipado", ru = "✅ Надет"), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Ui.primaryDark)
+                                    a != null && a.consumable -> Text(tr("${p.animalCount(a)}개", "×${p.animalCount(a)}", ja = "${p.animalCount(a)}個", zh = "${p.animalCount(a)}个", th = "×${p.animalCount(a)}", vi = "×${p.animalCount(a)}", id = "×${p.animalCount(a)}", hi = "×${p.animalCount(a)}", es = "×${p.animalCount(a)}", fr = "×${p.animalCount(a)}", ar = "×${p.animalCount(a)}", de = "×${p.animalCount(a)}", pt = "×${p.animalCount(a)}", ru = "×${p.animalCount(a)}"), fontSize = 11.sp, color = Ui.text.copy(alpha = 0.6f))
                                 }
                             }
                         }
@@ -232,7 +232,7 @@ private fun CharacterPicker(
                 }
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    tr("📖 캐릭터별 상세 설명은 상점에서 볼 수 있어요", "📖 See each character's details in the shop", ja = "📖 キャラごとの詳しい説明はショップで見られるよ", zh = "📖 各角色的详细说明可在商店查看", th = "📖 ดูรายละเอียดตัวละครในร้านค้า", vi = "📖 Xem chi tiết nhân vật trong cửa hàng", id = "📖 Lihat detail karakter di toko"),
+                    tr("📖 캐릭터별 상세 설명은 상점에서 볼 수 있어요", "📖 See each character's details in the shop", ja = "📖 キャラごとの詳しい説明はショップで見られるよ", zh = "📖 各角色的详细说明可在商店查看", th = "📖 ดูรายละเอียดตัวละครในร้านค้า", vi = "📖 Xem chi tiết nhân vật trong cửa hàng", id = "📖 Lihat detail karakter di toko", hi = "📖 हर किरदार की जानकारी दुकान में देखें", es = "📖 Mira los detalles de cada personaje en la tienda", fr = "📖 Les détails de chaque personnage sont dans la boutique", ar = "📖 شاهد تفاصيل كل شخصية في المتجر", de = "📖 Details zu jeder Figur findest du im Shop", pt = "📖 Veja os detalhes de cada personagem na loja", ru = "📖 Подробности о каждом персонаже — в магазине"),
                     fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Ui.accent, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -246,8 +246,8 @@ private fun LobbyMusicButton(a: Animal) {
     val on = com.bubble.game.audio.Music.lobbyChoice == a.name
     TextButton(onClick = { com.bubble.game.audio.Music.chooseLobby(if (on) null else a.name) }) {
         Text(
-            if (on) tr("🎵 로비에서 재생 중 · 기본 곡으로", "🎵 Playing in lobby · back to default", ja = "🎵 ロビーで再生中 · いつもの曲に戻す", zh = "🎵 大厅播放中 · 换回默认", th = "🎵 กำลังเล่นในล็อบบี้ · กลับเป็นค่าเริ่มต้น", vi = "🎵 Đang phát ở sảnh · về mặc định", id = "🎵 Diputar di lobi · kembali ke bawaan")
-            else tr("🎵 이 캐릭터 음악을 로비에서 듣기", "🎵 Use this song in the lobby", ja = "🎵 この曲をロビーで流す", zh = "🎵 在大厅播放这首", th = "🎵 ใช้เพลงนี้ในล็อบบี้", vi = "🎵 Dùng nhạc này ở sảnh", id = "🎵 Pakai lagu ini di lobi"),
+            if (on) tr("🎵 로비에서 재생 중 · 기본 곡으로", "🎵 Playing in lobby · back to default", ja = "🎵 ロビーで再生中 · いつもの曲に戻す", zh = "🎵 大厅播放中 · 换回默认", th = "🎵 กำลังเล่นในล็อบบี้ · กลับเป็นค่าเริ่มต้น", vi = "🎵 Đang phát ở sảnh · về mặc định", id = "🎵 Diputar di lobi · kembali ke bawaan", hi = "🎵 लॉबी में बज रहा है · डिफ़ॉल्ट पर लौटें", es = "🎵 Sonando en la sala · volver a la de siempre", fr = "🎵 Joue dans l'accueil · revenir à la musique par défaut", ar = "🎵 تعمل في الردهة · العودة إلى الافتراضية", de = "🎵 Läuft in der Lobby · zurück zum Standard", pt = "🎵 Tocando no lobby · voltar ao padrão", ru = "🎵 Играет в лобби · вернуть стандартную")
+            else tr("🎵 이 캐릭터 음악을 로비에서 듣기", "🎵 Use this song in the lobby", ja = "🎵 この曲をロビーで流す", zh = "🎵 在大厅播放这首", th = "🎵 ใช้เพลงนี้ในล็อบบี้", vi = "🎵 Dùng nhạc này ở sảnh", id = "🎵 Pakai lagu ini di lobi", hi = "🎵 यह गाना लॉबी में लगाएँ", es = "🎵 Usar esta canción en la sala", fr = "🎵 Utiliser cette musique dans l'accueil", ar = "🎵 استخدم هذه الأغنية في الردهة", de = "🎵 Diesen Song in der Lobby nutzen", pt = "🎵 Usar esta música no lobby", ru = "🎵 Поставить эту мелодию в лобби"),
             fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (on) Ui.primaryDark else Ui.accent,
         )
     }
@@ -496,11 +496,11 @@ private fun LobbyScreen(vm: AppViewModel) {
         androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.Center) {
             TextButton(onClick = { showRules = true }) { Text(tr("📖 게임 규칙 보기", "📖 How to play", zh = "📖 游戏规则", hi = "📖 कैसे खेलें", es = "📖 Cómo jugar", fr = "📖 Règles du jeu", ar = "📖 طريقة اللعب", de = "📖 Spielregeln", pt = "📖 Como jogar", ru = "📖 Как играть", ja = "📖 遊び方", th = "📖 วิธีเล่น", vi = "📖 Cách chơi", id = "📖 Cara bermain"), color = Ui.text) }
             // 📜 프롤로그 다시 보기
-            TextButton(onClick = vm::showPrologue) { Text(tr("📜 이야기", "📜 Story", zh = "📜 故事", ja = "📜 ストーリー", th = "📜 เรื่องราว", vi = "📜 Câu chuyện", id = "📜 Cerita"), color = Ui.text) }
+            TextButton(onClick = vm::showPrologue) { Text(tr("📜 이야기", "📜 Story", zh = "📜 故事", ja = "📜 ストーリー", th = "📜 เรื่องราว", vi = "📜 Câu chuyện", id = "📜 Cerita", hi = "📜 कहानी", es = "📜 Historia", fr = "📜 Histoire", ar = "📜 القصة", de = "📜 Geschichte", pt = "📜 História", ru = "📜 История"), color = Ui.text) }
             // 🎓 튜토리얼 (보상을 아직 안 받았으면 🎁 표시)
             TextButton(onClick = vm::startTutorial) {
                 Text(
-                    tr("🎮 튜토리얼", "🎮 Tutorial", zh = "🎮 教程", ja = "🎮 チュートリアル", th = "🎮 บทสอน", vi = "🎮 Hướng dẫn", id = "🎮 Tutorial") + if (ui.profile?.tutorialDone == false) " 🎁" else "",
+                    tr("🎮 튜토리얼", "🎮 Tutorial", zh = "🎮 教程", ja = "🎮 チュートリアル", th = "🎮 บทสอน", vi = "🎮 Hướng dẫn", id = "🎮 Tutorial", hi = "🎮 ट्यूटोरियल", es = "🎮 Tutorial", fr = "🎮 Tutoriel", ar = "🎮 الشرح", de = "🎮 Tutorial", pt = "🎮 Tutorial", ru = "🎮 Обучение") + if (ui.profile?.tutorialDone == false) " 🎁" else "",
                     color = Ui.accent, fontWeight = FontWeight.Bold,
                 )
             }
@@ -520,7 +520,7 @@ private fun LobbyScreen(vm: AppViewModel) {
         SoftCard {
             when {
                 !ui.onlineAvailable -> Text(
-                    tr("온라인 대전은 Firebase 설정(google-services.json)을 넣고 다시 빌드하면 열려요.\n지금은 AI 연습을 즐겨 주세요!", "Online play opens once Firebase (google-services.json) is added and the app is rebuilt.\nEnjoy AI practice for now!", th = "โหมดออนไลน์จะเปิดเมื่อเพิ่ม Firebase (google-services.json) และบิลด์แอปใหม่\nตอนนี้ฝึกกับ AI ไปก่อนนะ!", vi = "Chơi online sẽ mở khi thêm Firebase (google-services.json) và build lại app.\nGiờ hãy luyện với AI nhé!", id = "Mode online terbuka setelah Firebase (google-services.json) ditambahkan dan aplikasi dibangun ulang.\nMain latihan AI dulu ya!"),
+                    tr("온라인 대전은 Firebase 설정(google-services.json)을 넣고 다시 빌드하면 열려요.\n지금은 AI 연습을 즐겨 주세요!", "Online play opens once Firebase (google-services.json) is added and the app is rebuilt.\nEnjoy AI practice for now!", th = "โหมดออนไลน์จะเปิดเมื่อเพิ่ม Firebase (google-services.json) และบิลด์แอปใหม่\nตอนนี้ฝึกกับ AI ไปก่อนนะ!", vi = "Chơi online sẽ mở khi thêm Firebase (google-services.json) và build lại app.\nGiờ hãy luyện với AI nhé!", id = "Mode online terbuka setelah Firebase (google-services.json) ditambahkan dan aplikasi dibangun ulang.\nMain latihan AI dulu ya!", zh = "添加 Firebase（google-services.json）并重新构建应用后即可开启在线对战。\n现在先和 AI 练习吧！", hi = "Firebase (google-services.json) जोड़कर ऐप दोबारा बनाने पर ऑनलाइन खेल शुरू होगा।\nतब तक AI के साथ अभ्यास करें!", es = "El juego online se activa al añadir Firebase (google-services.json) y recompilar la app.\n¡Por ahora, practica contra la IA!", fr = "Le jeu en ligne s'active une fois Firebase (google-services.json) ajouté et l'appli recompilée.\nEn attendant, entraîne-toi contre l'IA !", ar = "يُفتح اللعب أونلاين بعد إضافة Firebase (google-services.json) وإعادة بناء التطبيق.\nاستمتع بالتدريب ضد الذكاء الاصطناعي حاليًا!", de = "Online-Spiele gibt es, sobald Firebase (google-services.json) eingebunden und die App neu gebaut ist.\nÜbe bis dahin gegen die KI!", pt = "O jogo online abre quando o Firebase (google-services.json) for adicionado e o app recompilado.\nPor enquanto, treine contra a IA!", ru = "Онлайн-игра появится, когда добавят Firebase (google-services.json) и пересоберут приложение.\nПока тренируйся с ИИ!", ja = "Firebase（google-services.json）を追加してアプリをビルドし直すとオンライン対戦が開きます。\n今はAIと練習しよう！"),
                     color = Ui.text, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
                 )
                 ui.needsLogin && !ui.loading -> Column(
@@ -687,7 +687,7 @@ zh = "10 秒内没有对手将与 🤖 AI（普通）对战 · 输了也不扣�
                         de = "Link senden, 1:1 · Sieg +${OnlineRepository.FRIEND_WIN_POINTS} · Niederlage -${OnlineRepository.FRIEND_LOSE_POINTS}",
                         pt = "Envie um link, 1:1 · Vitória +${OnlineRepository.FRIEND_WIN_POINTS} · Derrota -${OnlineRepository.FRIEND_LOSE_POINTS}",
                         ru = "Отправьте ссылку, 1:1 · Победа +${OnlineRepository.FRIEND_WIN_POINTS} · Поражение -${OnlineRepository.FRIEND_LOSE_POINTS}",
-                        ja = "リンクを送って1対1 · 勝ち +${OnlineRepository.FRIEND_WIN_POINTS} · 負け -${OnlineRepository.FRIEND_LOSE_POINTS}", th = "ส่งลิงก์ เล่น 1:1 · ชนะ +${OnlineRepository.FRIEND_WIN_POINTS} · แพ้ -${OnlineRepository.FRIEND_LOSE_POINTS}", vi = "Gửi link, đấu 1:1 · Thắng +${OnlineRepository.FRIEND_WIN_POINTS} · Thua -${OnlineRepository.FRIEND_LOSE_POINTS}", id = "Kirim link, main 1:1 · Menang +${OnlineRepository.FRIEND_WIN_POINTS} · Kalah -${OnlineRepository.FRIEND_LOSE_POINTS}",
+                        ja = "リンクを送って1対1 · 勝ち +${OnlineRepository.FRIEND_WIN_POINTS} · 負け -${OnlineRepository.FRIEND_LOSE_POINTS}", th = "ส่งลิงก์ เล่น 1:1 · ชนะ +${OnlineRepository.FRIEND_WIN_POINTS} · แพ้ -${OnlineRepository.FRIEND_LOSE_POINTS}", vi = "Gửi link, đấu 1:1 · Thắng +${OnlineRepository.FRIEND_WIN_POINTS} · Thua -${OnlineRepository.FRIEND_LOSE_POINTS}", id = "Kirim link, main 1:1 · Menang +${OnlineRepository.FRIEND_WIN_POINTS} · Kalah -${OnlineRepository.FRIEND_LOSE_POINTS}", ar = "أرسل رابطًا والعب 1 ضد 1 · الفوز +${OnlineRepository.FRIEND_WIN_POINTS} · الخسارة -${OnlineRepository.FRIEND_LOSE_POINTS}",
                     ),
                     fontSize = 12.sp, textAlign = TextAlign.Center, lineHeight = 15.sp,
                 )
@@ -722,7 +722,7 @@ zh = "10 秒内没有对手将与 🤖 AI（普通）对战 · 输了也不扣�
                         }
                         Text(
                             "⏱ " + tr("${lv.turnSec}초", "${lv.turnSec}s", zh = "${lv.turnSec}秒", hi = "${lv.turnSec}से",
-                                ar = "${lv.turnSec}ث", ru = "${lv.turnSec}с", ja = "${lv.turnSec}秒", th = "${lv.turnSec} วิ", vi = "${lv.turnSec}s", id = "${lv.turnSec} dtk"),
+                                ar = "${lv.turnSec}ث", ru = "${lv.turnSec}с", ja = "${lv.turnSec}秒", th = "${lv.turnSec} วิ", vi = "${lv.turnSec}s", id = "${lv.turnSec} dtk", es = "${lv.turnSec} s", fr = "${lv.turnSec} s", de = "${lv.turnSec}s", pt = "${lv.turnSec}s"),
                             fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Ui.accent, maxLines = 1,
                         )
                     }
@@ -767,14 +767,14 @@ zh = "10 秒内没有对手将与 🤖 AI（普通）对战 · 输了也不扣�
                     Text(
                         tr("🏆 처음부터 모은 점수(계급 점수) 순위예요", "🏆 Ranked by total score (your rank points)",
                             zh = "🏆 按累计总分（段位分）排名", es = "🏆 Clasificación por puntuación total", fr = "🏆 Classement au score total",
-                            de = "🏆 Rangliste nach Gesamtpunkten", pt = "🏆 Ranking pela pontuação total", ru = "🏆 Рейтинг по общему счёту", ja = "🏆 累計スコア（ランク点）の順位", th = "🏆 จัดอันดับตามคะแนนรวม (แต้มระดับของคุณ)", vi = "🏆 Xếp theo tổng điểm (điểm hạng của bạn)", id = "🏆 Diurutkan berdasarkan skor total (poin pangkatmu)"),
+                            de = "🏆 Rangliste nach Gesamtpunkten", pt = "🏆 Ranking pela pontuação total", ru = "🏆 Рейтинг по общему счёту", ja = "🏆 累計スコア（ランク点）の順位", th = "🏆 จัดอันดับตามคะแนนรวม (แต้มระดับของคุณ)", vi = "🏆 Xếp theo tổng điểm (điểm hạng của bạn)", id = "🏆 Diurutkan berdasarkan skor total (poin pangkatmu)", hi = "🏆 कुल स्कोर (आपके रैंक अंक) के हिसाब से", ar = "🏆 الترتيب حسب مجموع النقاط (نقاط رتبتك)"),
                         fontSize = 11.sp, color = Ui.text.copy(alpha = 0.7f), lineHeight = 15.sp,
                     )
                     Text(
                         tr("🔄 1분마다 갱신 · 이름을 누르면 프로필 카드", "🔄 Updates every minute · tap a name for their card",
                             zh = "🔄 每分钟更新 · 点名字查看名片", es = "🔄 Se actualiza cada minuto · toca un nombre", fr = "🔄 Mis à jour chaque minute · touche un nom",
                             de = "🔄 Jede Minute aktualisiert · Namen antippen", pt = "🔄 Atualiza a cada minuto · toque num nome",
-                            ru = "🔄 Обновляется каждую минуту · нажмите на имя", ja = "🔄 1分ごとに更新 · 名前をタップでカード", th = "🔄 อัปเดตทุกนาที · แตะชื่อเพื่อดูการ์ด", vi = "🔄 Cập nhật mỗi phút · chạm tên để xem thẻ", id = "🔄 Diperbarui tiap menit · ketuk nama untuk lihat kartunya"),
+                            ru = "🔄 Обновляется каждую минуту · нажмите на имя", ja = "🔄 1分ごとに更新 · 名前をタップでカード", th = "🔄 อัปเดตทุกนาที · แตะชื่อเพื่อดูการ์ด", vi = "🔄 Cập nhật mỗi phút · chạm tên để xem thẻ", id = "🔄 Diperbarui tiap menit · ketuk nama untuk lihat kartunya", hi = "🔄 हर मिनट अपडेट · कार्ड देखने के लिए नाम पर टैप करें", ar = "🔄 يتحدّث كل دقيقة · اضغط على الاسم لعرض بطاقته"),
                         fontSize = 11.sp, color = Ui.text.copy(alpha = 0.55f),
                     )
                     Spacer(Modifier.height(6.dp))
@@ -885,15 +885,15 @@ zh = "10 秒内没有对手将与 🤖 AI（普通）对战 · 输了也不扣�
                     Text(
                         when {
                             p0 == null || !p0.freeRenameUsed -> tr("🎁 첫 변경은 무료예요!", "🎁 Your first change is free!", zh = "🎁 第一次修改免费！", es = "🎁 ¡El primer cambio es gratis!",
-                                fr = "🎁 Le premier changement est gratuit !", de = "🎁 Die erste Änderung ist gratis!", pt = "🎁 A primeira troca é grátis!", ru = "🎁 Первая смена бесплатно!", ja = "🎁 最初の変更は無料！", th = "🎁 เปลี่ยนครั้งแรกฟรี!", vi = "🎁 Lần đổi đầu tiên miễn phí!", id = "🎁 Ganti pertama gratis!")
+                                fr = "🎁 Le premier changement est gratuit !", de = "🎁 Die erste Änderung ist gratis!", pt = "🎁 A primeira troca é grátis!", ru = "🎁 Первая смена бесплатно!", ja = "🎁 最初の変更は無料！", th = "🎁 เปลี่ยนครั้งแรกฟรี!", vi = "🎁 Lần đổi đầu tiên miễn phí!", id = "🎁 Ganti pertama gratis!", hi = "🎁 पहली बार बदलना मुफ़्त है!", ar = "🎁 التغيير الأول مجاني!")
                             p0.renameTickets > 0 -> tr("✏️ 변경권 1장을 써요 (보유 ${p0.renameTickets}장)", "✏️ Uses 1 rename ticket (you have ${p0.renameTickets})",
                                 zh = "✏️ 使用 1 张改名券（拥有 ${p0.renameTickets} 张）", es = "✏️ Usa 1 cupón de cambio (tienes ${p0.renameTickets})", fr = "✏️ Utilise 1 ticket (tu en as ${p0.renameTickets})",
-                                de = "✏️ Nutzt 1 Namensticket (du hast ${p0.renameTickets})", pt = "✏️ Usa 1 cupom de troca (você tem ${p0.renameTickets})", ru = "✏️ Тратится 1 талон (у вас ${p0.renameTickets})", ja = "✏️ 変更券を1枚使います（所持${p0.renameTickets}枚）", th = "✏️ ใช้ตั๋วเปลี่ยนชื่อ 1 ใบ (มี ${p0.renameTickets} ใบ)", vi = "✏️ Dùng 1 vé đổi tên (bạn có ${p0.renameTickets})", id = "✏️ Pakai 1 tiket ganti nama (punya ${p0.renameTickets})")
+                                de = "✏️ Nutzt 1 Namensticket (du hast ${p0.renameTickets})", pt = "✏️ Usa 1 cupom de troca (você tem ${p0.renameTickets})", ru = "✏️ Тратится 1 талон (у вас ${p0.renameTickets})", ja = "✏️ 変更券を1枚使います（所持${p0.renameTickets}枚）", th = "✏️ ใช้ตั๋วเปลี่ยนชื่อ 1 ใบ (มี ${p0.renameTickets} ใบ)", vi = "✏️ Dùng 1 vé đổi tên (bạn có ${p0.renameTickets})", id = "✏️ Pakai 1 tiket ganti nama (punya ${p0.renameTickets})", hi = "✏️ 1 नाम-बदल टिकट लगेगा (आपके पास ${p0.renameTickets})", ar = "✏️ يستخدم تذكرة تغيير اسم واحدة (لديك ${p0.renameTickets})")
                             else -> tr("✏️ 닉네임 변경권이 필요해요 · 상점에서 ${Shop.RENAME_PRICE}점", "✏️ You need a rename ticket · ${Shop.RENAME_PRICE} pts in the shop",
                                 zh = "✏️ 需要改名券 · 商店 ${Shop.RENAME_PRICE} 分", es = "✏️ Necesitas un cupón de cambio · ${Shop.RENAME_PRICE} pts en la tienda",
                                 fr = "✏️ Il faut un ticket de pseudo · ${Shop.RENAME_PRICE} pts en boutique", de = "✏️ Du brauchst ein Namensticket · ${Shop.RENAME_PRICE} Pkt im Shop",
                                 pt = "✏️ Precisa de um cupom de troca · ${Shop.RENAME_PRICE} pts na loja", ru = "✏️ Нужен талон смены ника · ${Shop.RENAME_PRICE} очк. в магазине",
-                                ja = "✏️ ニックネーム変更券が必要です · ショップで${Shop.RENAME_PRICE}点", th = "✏️ ต้องใช้ตั๋วเปลี่ยนชื่อ · ${Shop.RENAME_PRICE} แต้มในร้านค้า", vi = "✏️ Cần vé đổi tên · ${Shop.RENAME_PRICE} điểm trong cửa hàng", id = "✏️ Perlu tiket ganti nama · ${Shop.RENAME_PRICE} poin di toko")
+                                ja = "✏️ ニックネーム変更券が必要です · ショップで${Shop.RENAME_PRICE}点", th = "✏️ ต้องใช้ตั๋วเปลี่ยนชื่อ · ${Shop.RENAME_PRICE} แต้มในร้านค้า", vi = "✏️ Cần vé đổi tên · ${Shop.RENAME_PRICE} điểm trong cửa hàng", id = "✏️ Perlu tiket ganti nama · ${Shop.RENAME_PRICE} poin di toko", hi = "✏️ नाम-बदल टिकट चाहिए · दुकान में ${Shop.RENAME_PRICE} अंक", ar = "✏️ تحتاج تذكرة تغيير الاسم · ${Shop.RENAME_PRICE} نقطة في المتجر")
                         },
                         fontSize = 13.sp, fontWeight = FontWeight.Bold,
                         color = if (p0 != null && p0.freeRenameUsed && p0.renameTickets == 0) Ui.danger else Ui.accent,
@@ -906,7 +906,7 @@ zh = "10 秒内没有对手将与 🤖 AI（普通）对战 · 输了也不扣�
                 if (canRename) {
                     TextButton(onClick = { vm.rename(name); renaming = false }) { Text(tr("저장", "Save", zh = "保存", hi = "सेव करें", es = "Guardar", fr = "Enregistrer", ar = "حفظ", de = "Speichern", pt = "Salvar", ru = "Сохранить", ja = "保存", th = "บันทึก", vi = "Lưu", id = "Simpan")) }
                 } else {
-                    TextButton(onClick = { renaming = false; vm.openShop() }) { Text(tr("🛒 상점 가기", "🛒 Go to shop", zh = "🛒 去商店", es = "🛒 Ir a la tienda", fr = "🛒 Aller à la boutique", de = "🛒 Zum Shop", pt = "🛒 Ir à loja", ru = "🛒 В магазин", ja = "🛒 ショップへ", th = "🛒 ไปร้านค้า", vi = "🛒 Tới cửa hàng", id = "🛒 Ke toko"), fontWeight = FontWeight.Bold) }
+                    TextButton(onClick = { renaming = false; vm.openShop() }) { Text(tr("🛒 상점 가기", "🛒 Go to shop", zh = "🛒 去商店", es = "🛒 Ir a la tienda", fr = "🛒 Aller à la boutique", de = "🛒 Zum Shop", pt = "🛒 Ir à loja", ru = "🛒 В магазин", ja = "🛒 ショップへ", th = "🛒 ไปร้านค้า", vi = "🛒 Tới cửa hàng", id = "🛒 Ke toko", hi = "🛒 दुकान पर जाएँ", ar = "🛒 اذهب إلى المتجر"), fontWeight = FontWeight.Bold) }
                 }
             },
             dismissButton = { TextButton(onClick = { renaming = false }) { Text(tr("취소", "Cancel", zh = "取消", hi = "रद्द करें", es = "Cancelar", fr = "Annuler", ar = "إلغاء", de = "Abbrechen", pt = "Cancelar", ru = "Отмена", ja = "キャンセル", th = "ยกเลิก", vi = "Hủy", id = "Batal")) } },
@@ -1037,7 +1037,7 @@ private fun LastWeekPodium(top: List<com.bubble.game.data.RankRow>, myUid: Strin
                     if (r != null) {
                         Text(listOf("🥇", "🥈", "🥉")[i], fontSize = if (i == 0) 30.sp else 24.sp)
                         Text(
-                            (if (r.land) "🌈 " else "") + Blocked.shown(r.uid, r.name) + if (r.uid == myUid) tr(" (나)", " (me)", zh = " (我)", ja = " (自分)", th = " (ฉัน)", vi = " (tôi)", id = " (aku)") else "",
+                            (if (r.land) "🌈 " else "") + Blocked.shown(r.uid, r.name) + if (r.uid == myUid) tr(" (나)", " (me)", zh = " (我)", ja = " (自分)", th = " (ฉัน)", vi = " (tôi)", id = " (aku)", hi = " (मैं)", es = " (yo)", fr = " (moi)", ar = " (أنا)", de = " (ich)", pt = " (eu)", ru = " (я)") else "",
                             fontWeight = FontWeight.Black, fontSize = if (i == 0) 14.sp else 13.sp, color = Ui.text,
                             maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
                         )
@@ -1060,9 +1060,9 @@ private fun leftText(ms: Long): String {
     val m = (ms / 60_000L).coerceAtLeast(0)
     val d = m / 1440; val h = (m % 1440) / 60; val mm = m % 60
     return when {
-        d > 0 -> tr("${d}일 ${h}시간", "${d}d ${h}h", zh = "${d}天${h}小时", ja = "${d}日${h}時間", th = "${d} วัน ${h} ชม.", vi = "${d} ngày ${h} giờ", id = "${d} hr ${h} j")
-        h > 0 -> tr("${h}시간 ${mm}분", "${h}h ${mm}m", zh = "${h}小时${mm}分", ja = "${h}時間${mm}分", th = "${h} ชม. ${mm} นาที", vi = "${h} giờ ${mm} phút", id = "${h} j ${mm} m")
-        else -> tr("${mm}분", "${mm}m", zh = "${mm}分", ja = "${mm}分", th = "${mm} นาที", vi = "${mm} phút", id = "${mm} m")
+        d > 0 -> tr("${d}일 ${h}시간", "${d}d ${h}h", zh = "${d}天${h}小时", ja = "${d}日${h}時間", th = "${d} วัน ${h} ชม.", vi = "${d} ngày ${h} giờ", id = "${d} hr ${h} j", hi = "${d}दिन ${h}घं", es = "${d} d ${h} h", fr = "${d} j ${h} h", ar = "${d}ي ${h}س", de = "${d} T ${h} Std", pt = "${d}d ${h}h", ru = "${d} д ${h} ч")
+        h > 0 -> tr("${h}시간 ${mm}분", "${h}h ${mm}m", zh = "${h}小时${mm}分", ja = "${h}時間${mm}分", th = "${h} ชม. ${mm} นาที", vi = "${h} giờ ${mm} phút", id = "${h} j ${mm} m", hi = "${h}घं ${mm}मि", es = "${h} h ${mm} min", fr = "${h} h ${mm} min", ar = "${h}س ${mm}د", de = "${h} Std ${mm} Min", pt = "${h}h ${mm}min", ru = "${h} ч ${mm} мин")
+        else -> tr("${mm}분", "${mm}m", zh = "${mm}分", ja = "${mm}分", th = "${mm} นาที", vi = "${mm} phút", id = "${mm} m", hi = "${mm}मि", es = "${mm} min", fr = "${mm} min", ar = "${mm}د", de = "${mm} Min", pt = "${mm}min", ru = "${mm} мин")
     }
 }
 
@@ -1080,7 +1080,7 @@ private fun WeeklyRankingBody(w: WeeklyRanking?, myUid: String, onCard: (RankedP
             de = "Punkte aus Duellen dieser Woche (ab Montag 0 Uhr KST). Jede Woche startet alle bei 0!",
             pt = "Pontos ganhos em batalhas nesta semana (desde segunda 00h KST). Toda semana recomeça do 0!",
             ru = "Очки за бои на этой неделе (с понедельника 00:00 KST). Каждую неделю все начинают с 0!",
-            ja = "今週（韓国時間の月曜0時から）対戦で得た点数の順位。毎週0点から再スタート！", th = "จัดอันดับตามแต้มที่ได้จากการแข่งสัปดาห์นี้ (ตั้งแต่จันทร์ 00:00 เวลาเกาหลี) ทุกคนเริ่มจาก 0 ใหม่ทุกสัปดาห์!", vi = "Xếp theo điểm thắng được trong tuần (từ 00:00 thứ Hai giờ Hàn Quốc). Mọi người về 0 mỗi tuần!", id = "Diurutkan dari poin yang didapat di laga minggu ini (sejak Senin 00:00 KST). Semua mulai dari 0 tiap minggu!"),
+            ja = "今週（韓国時間の月曜0時から）対戦で得た点数の順位。毎週0点から再スタート！", th = "จัดอันดับตามแต้มที่ได้จากการแข่งสัปดาห์นี้ (ตั้งแต่จันทร์ 00:00 เวลาเกาหลี) ทุกคนเริ่มจาก 0 ใหม่ทุกสัปดาห์!", vi = "Xếp theo điểm thắng được trong tuần (từ 00:00 thứ Hai giờ Hàn Quốc). Mọi người về 0 mỗi tuần!", id = "Diurutkan dari poin yang didapat di laga minggu ini (sejak Senin 00:00 KST). Semua mulai dari 0 tiap minggu!", hi = "इस हफ़्ते मुकाबलों में जीते अंकों के हिसाब से (सोमवार 00:00 KST से)। हर हफ़्ते सब 0 से शुरू करते हैं!", ar = "الترتيب حسب النقاط المكتسبة في المعارك هذا الأسبوع (من الاثنين 00:00 بتوقيت كوريا). الجميع يبدأ من 0 كل أسبوع!"),
         fontSize = 12.sp, color = Ui.text.copy(alpha = 0.8f), lineHeight = 16.sp,
     )
     Spacer(Modifier.height(4.dp))
@@ -1093,12 +1093,12 @@ private fun WeeklyRankingBody(w: WeeklyRanking?, myUid: String, onCard: (RankedP
             de = "🎁 Belohnung Montag 0:05 Uhr (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · Alle anderen ab 1 Duell 50",
             pt = "🎁 Prêmios chegam segunda 00h05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · Demais com 1+ batalha 50",
             ru = "🎁 Награды в пн в 00:05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · Остальным за 1+ бой 50",
-            ja = "🎁 報酬は月曜0時5分に届くよ · 1位💰1000 · 2位700 · 3位500 · 4〜10位300 · 11〜100位100 · それ以外も対戦1回以上で50", th = "🎁 รางวัลมาถึงวันจันทร์ 00:05 (เวลาเกาหลี) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · คนอื่นที่แข่ง 1 ครั้งขึ้นไป 50", vi = "🎁 Thưởng phát lúc 00:05 thứ Hai (giờ Hàn) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · Người khác chơi 1+ trận 50", id = "🎁 Hadiah tiba Senin 00:05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · Lainnya dengan 1+ laga 50"),
+            ja = "🎁 報酬は月曜0時5分に届くよ · 1位💰1000 · 2位700 · 3位500 · 4〜10位300 · 11〜100位100 · それ以外も対戦1回以上で50", th = "🎁 รางวัลมาถึงวันจันทร์ 00:05 (เวลาเกาหลี) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · คนอื่นที่แข่ง 1 ครั้งขึ้นไป 50", vi = "🎁 Thưởng phát lúc 00:05 thứ Hai (giờ Hàn) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · Người khác chơi 1+ trận 50", id = "🎁 Hadiah tiba Senin 00:05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · Lainnya dengan 1+ laga 50", hi = "🎁 इनाम सोमवार 00:05 (KST) को · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · 1+ मुकाबला खेलने वाले बाकी सब 50", ar = "🎁 تصل المكافآت الاثنين 00:05 (بتوقيت كوريا) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · وكل من لعب معركة واحدة على الأقل 50"),
         fontSize = 11.sp, color = Ui.text.copy(alpha = 0.7f), lineHeight = 15.sp,
     )
     if (w == null) {
         Spacer(Modifier.height(10.dp))
-        Text(tr("불러오는 중…", "Loading…", zh = "加载中…", es = "Cargando…", fr = "Chargement…", de = "Lädt…", pt = "Carregando…", ru = "Загрузка…", ja = "読み込み中…", th = "กำลังโหลด…", vi = "Đang tải…", id = "Memuat…"),
+        Text(tr("불러오는 중…", "Loading…", zh = "加载中…", es = "Cargando…", fr = "Chargement…", de = "Lädt…", pt = "Carregando…", ru = "Загрузка…", ja = "読み込み中…", th = "กำลังโหลด…", vi = "Đang tải…", id = "Memuat…", hi = "लोड हो रहा है…", ar = "جارٍ التحميل…"),
             fontSize = 13.sp, color = Ui.text.copy(alpha = 0.6f))
         return
     }
@@ -1118,7 +1118,7 @@ private fun WeeklyRankingBody(w: WeeklyRanking?, myUid: String, onCard: (RankedP
             tr("⏳ 마감까지 ${leftText(w.endsAt - now)} 남음", "⏳ Ends in ${leftText(w.endsAt - now)}",
                 zh = "⏳ 距离截止还有 ${leftText(w.endsAt - now)}", es = "⏳ Termina en ${leftText(w.endsAt - now)}", fr = "⏳ Fin dans ${leftText(w.endsAt - now)}",
                 de = "⏳ Endet in ${leftText(w.endsAt - now)}", pt = "⏳ Termina em ${leftText(w.endsAt - now)}", ru = "⏳ До конца ${leftText(w.endsAt - now)}",
-                ja = "⏳ 締め切りまであと${leftText(w.endsAt - now)}", th = "⏳ ปิดในอีก ${leftText(w.endsAt - now)}", vi = "⏳ Kết thúc sau ${leftText(w.endsAt - now)}", id = "⏳ Berakhir dalam ${leftText(w.endsAt - now)}"),
+                ja = "⏳ 締め切りまであと${leftText(w.endsAt - now)}", th = "⏳ ปิดในอีก ${leftText(w.endsAt - now)}", vi = "⏳ Kết thúc sau ${leftText(w.endsAt - now)}", id = "⏳ Berakhir dalam ${leftText(w.endsAt - now)}", hi = "⏳ ${leftText(w.endsAt - now)} में खत्म", ar = "⏳ ينتهي خلال ${leftText(w.endsAt - now)}"),
             fontWeight = FontWeight.Black, color = Color(0xFF8A5A00), fontSize = 14.sp,
         )
         Spacer(Modifier.height(2.dp))
@@ -1127,22 +1127,22 @@ private fun WeeklyRankingBody(w: WeeklyRanking?, myUid: String, onCard: (RankedP
             if (r == null) tr("📍 이번 주 아직 대전 기록이 없어요. 한 판 하고 순위에 올라 보세요!", "📍 No battles yet this week. Play one to get on the board!",
                 zh = "📍 本周还没有对战记录。打一局上榜吧！", es = "📍 Aún no has jugado esta semana. ¡Juega para aparecer!", fr = "📍 Pas encore de combat cette semaine. Joue pour apparaître !",
                 de = "📍 Diese Woche noch kein Duell. Spiel eins, um aufzutauchen!", pt = "📍 Nenhuma batalha nesta semana. Jogue para aparecer!",
-                ru = "📍 На этой неделе ещё нет боёв. Сыграйте, чтобы попасть в рейтинг!", ja = "📍 今週はまだ対戦がありません。1戦してランクインしよう！", th = "📍 สัปดาห์นี้ยังไม่ได้แข่ง เล่นสักตาเพื่อขึ้นกระดาน!", vi = "📍 Tuần này chưa đấu trận nào. Chơi một trận để lên bảng!", id = "📍 Belum ada laga minggu ini. Main satu untuk masuk papan!")
+                ru = "📍 На этой неделе ещё нет боёв. Сыграйте, чтобы попасть в рейтинг!", ja = "📍 今週はまだ対戦がありません。1戦してランクインしよう！", th = "📍 สัปดาห์นี้ยังไม่ได้แข่ง เล่นสักตาเพื่อขึ้นกระดาน!", vi = "📍 Tuần này chưa đấu trận nào. Chơi một trận để lên bảng!", id = "📍 Belum ada laga minggu ini. Main satu untuk masuk papan!", hi = "📍 इस हफ़्ते अभी कोई मुकाबला नहीं। बोर्ड पर आने के लिए एक खेलें!", ar = "📍 لا معارك بعد هذا الأسبوع. العب واحدة لتظهر في اللوحة!")
             else tr("📍 내 순위: ${r}위 · ${weekPtsText(w.myPts)}", "📍 My rank: #$r · ${weekPtsText(w.myPts)}",
                 zh = "📍 我的排名：第 $r 名 · ${weekPtsText(w.myPts)}", es = "📍 Mi puesto: #$r · ${weekPtsText(w.myPts)}", fr = "📍 Mon rang : #$r · ${weekPtsText(w.myPts)}",
                 de = "📍 Mein Platz: #$r · ${weekPtsText(w.myPts)}", pt = "📍 Minha posição: #$r · ${weekPtsText(w.myPts)}", ru = "📍 Моё место: #$r · ${weekPtsText(w.myPts)}",
-                ja = "📍 自分の順位：${r}位 · ${weekPtsText(w.myPts)}", th = "📍 อันดับของฉัน: #${r} · ${weekPtsText(w.myPts)}", vi = "📍 Hạng của tôi: #${r} · ${weekPtsText(w.myPts)}", id = "📍 Peringkatku: #${r} · ${weekPtsText(w.myPts)}"),
+                ja = "📍 自分の順位：${r}位 · ${weekPtsText(w.myPts)}", th = "📍 อันดับของฉัน: #${r} · ${weekPtsText(w.myPts)}", vi = "📍 Hạng của tôi: #${r} · ${weekPtsText(w.myPts)}", id = "📍 Peringkatku: #${r} · ${weekPtsText(w.myPts)}", hi = "📍 मेरी रैंक: #${r} · ${weekPtsText(w.myPts)}", ar = "📍 ترتيبي: #${r} · ${weekPtsText(w.myPts)}"),
             fontWeight = FontWeight.Bold, color = Ui.text, fontSize = 13.sp,
         )
         if (r != null) {
             Text(
                 if (w.myCoins > 0) tr("이대로 끝나면 💰 ${w.myCoins} 받아요!", "Finish like this and get 💰 ${w.myCoins}!",
                     zh = "保持这样就能获得 💰 ${w.myCoins}！", es = "¡Si terminas así, ganas 💰 ${w.myCoins}!", fr = "Finis comme ça et gagne 💰 ${w.myCoins} !",
-                    de = "So ins Ziel: 💰 ${w.myCoins}!", pt = "Terminando assim, ganha 💰 ${w.myCoins}!", ru = "Так держать — получите 💰 ${w.myCoins}!", ja = "このままなら💰 ${w.myCoins}もらえる！", th = "จบแบบนี้รับ 💰 ${w.myCoins}!", vi = "Giữ vậy đến cuối để nhận 💰 ${w.myCoins}!", id = "Selesai begini dapat 💰 ${w.myCoins}!")
+                    de = "So ins Ziel: 💰 ${w.myCoins}!", pt = "Terminando assim, ganha 💰 ${w.myCoins}!", ru = "Так держать — получите 💰 ${w.myCoins}!", ja = "このままなら💰 ${w.myCoins}もらえる！", th = "จบแบบนี้รับ 💰 ${w.myCoins}!", vi = "Giữ vậy đến cuối để nhận 💰 ${w.myCoins}!", id = "Selesai begini dapat 💰 ${w.myCoins}!", hi = "ऐसे ही खत्म करें और पाएँ 💰 ${w.myCoins}!", ar = "أنهِ هكذا واحصل على 💰 ${w.myCoins}!")
                 else tr("랜덤 매칭이나 점수 걸린 친구 대전을 1판만 해도 💰50! TOP 100(이번 주 0점 초과)이면 더 많이 받아요", "Play 1 random or ranked friend battle for 💰50! Reach the TOP 100 (over 0 pts) for more",
                     zh = "随机匹配或计分好友对战打 1 局就有 💰50！进入 TOP 100（本周分数大于 0）奖励更多", es = "¡Juega 1 batalla aleatoria o con amigos por puntos y gana 💰50! En el TOP 100 (más de 0 pts) ganas más", fr = "Fais 1 combat aléatoire ou entre amis avec points pour 💰50 ! Dans le TOP 100 (plus de 0 pt), c'est plus",
                     de = "1 Zufalls- oder Freundesduell um Punkte = 💰50! In den TOP 100 (über 0 Pkt) gibt's mehr", pt = "Jogue 1 batalha aleatória ou com amigo valendo pontos e ganhe 💰50! No TOP 100 (mais de 0 pts) ganha mais", ru = "Сыграйте 1 случайный бой или бой с другом на очки — 💰50! В ТОП-100 (больше 0 очков) — больше",
-                    ja = "ランダムマッチかポイントを賭けた友だち対戦を1回で💰50！TOP100（今週0点より多い）ならもっと", th = "แข่งแบบสุ่มหรือแข่งเดิมพันแต้มกับเพื่อน 1 ครั้งรับ 💰50! ติด TOP 100 (แต้มมากกว่า 0) ได้มากกว่า", vi = "Chơi 1 trận ngẫu nhiên hoặc đấu bạn có cược điểm để nhận 💰50! Vào TOP 100 (hơn 0 điểm) nhận nhiều hơn", id = "Main 1 laga acak atau laga teman berpoin dapat 💰50! Masuk TOP 100 (lebih dari 0 poin) dapat lebih"),
+                    ja = "ランダムマッチかポイントを賭けた友だち対戦を1回で💰50！TOP100（今週0点より多い）ならもっと", th = "แข่งแบบสุ่มหรือแข่งเดิมพันแต้มกับเพื่อน 1 ครั้งรับ 💰50! ติด TOP 100 (แต้มมากกว่า 0) ได้มากกว่า", vi = "Chơi 1 trận ngẫu nhiên hoặc đấu bạn có cược điểm để nhận 💰50! Vào TOP 100 (hơn 0 điểm) nhận nhiều hơn", id = "Main 1 laga acak atau laga teman berpoin dapat 💰50! Masuk TOP 100 (lebih dari 0 poin) dapat lebih", hi = "1 रैंडम या अंक वाला दोस्त मुकाबला खेलें और पाएँ 💰50! TOP 100 (0 से ज़्यादा अंक) में आएँ तो और भी", ar = "العب مباراة عشوائية واحدة أو معركة أصدقاء محتسبة لتحصل على 💰50! وادخل أفضل 100 (فوق 0 نقطة) لتحصل على المزيد"),
                 fontSize = 12.sp, color = Ui.text.copy(alpha = 0.75f),
             )
         }
@@ -1151,7 +1151,7 @@ private fun WeeklyRankingBody(w: WeeklyRanking?, myUid: String, onCard: (RankedP
     push()
     Spacer(Modifier.height(6.dp))
     if (w.rows.isEmpty()) {
-        Text(tr("이번 주 첫 1위의 주인공이 되어 보세요! 🏆", "Be this week's first #1! 🏆", zh = "成为本周第一个第 1 名吧！🏆", es = "¡Sé el primer #1 de la semana! 🏆", fr = "Sois le premier #1 de la semaine ! 🏆", de = "Werde die erste Nr. 1 der Woche! 🏆", pt = "Seja o primeiro #1 da semana! 🏆", ru = "Станьте первым #1 недели! 🏆", ja = "今週最初の1位になろう！🏆", th = "มาเป็นที่ 1 คนแรกของสัปดาห์นี้! 🏆", vi = "Hãy là người #1 đầu tiên tuần này! 🏆", id = "Jadilah #1 pertama minggu ini! 🏆"),
+        Text(tr("이번 주 첫 1위의 주인공이 되어 보세요! 🏆", "Be this week's first #1! 🏆", zh = "成为本周第一个第 1 名吧！🏆", es = "¡Sé el primer #1 de la semana! 🏆", fr = "Sois le premier #1 de la semaine ! 🏆", de = "Werde die erste Nr. 1 der Woche! 🏆", pt = "Seja o primeiro #1 da semana! 🏆", ru = "Станьте первым #1 недели! 🏆", ja = "今週最初の1位になろう！🏆", th = "มาเป็นที่ 1 คนแรกของสัปดาห์นี้! 🏆", vi = "Hãy là người #1 đầu tiên tuần này! 🏆", id = "Jadilah #1 pertama minggu ini! 🏆", hi = "इस हफ़्ते के पहले #1 बनें! 🏆", ar = "كن أول #1 هذا الأسبوع! 🏆"),
             fontSize = 13.sp, color = Ui.text.copy(alpha = 0.7f), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     }
     w.rows.forEach { row ->
@@ -1196,7 +1196,7 @@ private fun BigButton(text: String, sub: String, enabled: Boolean, onClick: () -
 private fun RulesDialog(onTutorial: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        dismissButton = { TextButton(onClick = onTutorial) { Text(tr("🎮 튜토리얼 해 보기", "🎮 Play the tutorial", ja = "🎮 チュートリアルをやる", zh = "🎮 玩教程", th = "🎮 เล่นบทสอน", vi = "🎮 Chơi hướng dẫn", id = "🎮 Main tutorial"), color = Ui.accent, fontWeight = FontWeight.Bold) } },
+        dismissButton = { TextButton(onClick = onTutorial) { Text(tr("🎮 튜토리얼 해 보기", "🎮 Play the tutorial", ja = "🎮 チュートリアルをやる", zh = "🎮 玩教程", th = "🎮 เล่นบทสอน", vi = "🎮 Chơi hướng dẫn", id = "🎮 Main tutorial", hi = "🎮 ट्यूटोरियल खेलें", es = "🎮 Jugar el tutorial", fr = "🎮 Lancer le tutoriel", ar = "🎮 العب الشرح", de = "🎮 Tutorial spielen", pt = "🎮 Jogar o tutorial", ru = "🎮 Пройти обучение"), color = Ui.accent, fontWeight = FontWeight.Bold) } },
         confirmButton = { TextButton(onClick = onDismiss) { Text(tr("알겠어요!", "Got it!", zh = "知道了！", hi = "समझ गया!", es = "¡Entendido!", fr = "Compris !", ar = "فهمت!", de = "Alles klar!", pt = "Entendi!", ru = "Понятно!", ja = "わかった！", th = "รับแล้ว!", vi = "Đã nhận!", id = "Siap!")) } },
         title = { Text(tr("게임 규칙", "How to play", zh = "游戏规则", hi = "कैसे खेलें", es = "Cómo jugar", fr = "Règles du jeu", ar = "طريقة اللعب", de = "Spielregeln", pt = "Como jogar", ru = "Как играть", ja = "遊び方", th = "วิธีเล่น", vi = "Cách chơi", id = "Cara bermain"), fontWeight = FontWeight.Black, fontSize = 24.sp) },
         text = {
@@ -1312,7 +1312,7 @@ private fun FriendWaitScreen(code: String?, startedAt: Long, target: String?, wa
         de = "Spiel eine Runde Bubble gegen mich! ⚔️🐱🐹\nCode: $c\n${Invite.battleLink(c)}",
         pt = "Jogue uma partida de Bubble comigo! ⚔️🐱🐹\nCódigo: $c\n${Invite.battleLink(c)}",
         ru = "Сразись со мной в Bubble! ⚔️🐱🐹\nКод боя: $c\n${Invite.battleLink(c)}",
-        ja = "Bubble で一緒に対戦しよう！⚔️🐱🐹\n対戦コード：$c\n${Invite.battleLink(c)}", th = "มาแข่งกับฉันใน Bubble: แมว vs แฮมสเตอร์! ⚔️🐱🐹\nรหัสแข่ง: ${c}\n${Invite.battleLink(c)}", vi = "Đấu với mình trong Bubble: Mèo vs Hamster! ⚔️🐱🐹\nMã trận: ${c}\n${Invite.battleLink(c)}", id = "Lawan aku di Bubble: Kucing vs Hamster! ⚔️🐱🐹\nKode tanding: ${c}\n${Invite.battleLink(c)}",
+        ja = "Bubble で一緒に対戦しよう！⚔️🐱🐹\n対戦コード：$c\n${Invite.battleLink(c)}", th = "มาแข่งกับฉันใน Bubble: แมว vs แฮมสเตอร์! ⚔️🐱🐹\nรหัสแข่ง: ${c}\n${Invite.battleLink(c)}", vi = "Đấu với mình trong Bubble: Mèo vs Hamster! ⚔️🐱🐹\nMã trận: ${c}\n${Invite.battleLink(c)}", id = "Lawan aku di Bubble: Kucing vs Hamster! ⚔️🐱🐹\nKode tanding: ${c}\n${Invite.battleLink(c)}", hi = "Bubble: बिल्ली vs हैम्स्टर में मुझसे मुकाबला करो! ⚔️🐱🐹\nमुकाबला कोड: ${c}\n${Invite.battleLink(c)}", ar = "تحدَّني في Bubble: قطط ضد هامستر! ⚔️🐱🐹\nرمز المعركة: ${c}\n${Invite.battleLink(c)}",
     )
 
     Column(
@@ -1329,24 +1329,24 @@ private fun FriendWaitScreen(code: String?, startedAt: Long, target: String?, wa
         if (code == null) {
             CircularProgressIndicator(color = Ui.accent)
             Spacer(Modifier.height(10.dp))
-            Text(tr("대전방을 만드는 중…", "Creating a room…", zh = "正在创建房间…", es = "Creando sala…", fr = "Création de la salle…", de = "Raum wird erstellt…", pt = "Criando sala…", ru = "Создаём комнату…", ja = "ルームを作成中…", th = "กำลังสร้างห้อง…", vi = "Đang tạo phòng…", id = "Membuat ruang…"), color = Ui.text)
+            Text(tr("대전방을 만드는 중…", "Creating a room…", zh = "正在创建房间…", es = "Creando sala…", fr = "Création de la salle…", de = "Raum wird erstellt…", pt = "Criando sala…", ru = "Создаём комнату…", ja = "ルームを作成中…", th = "กำลังสร้างห้อง…", vi = "Đang tạo phòng…", id = "Membuat ruang…", hi = "रूम बन रहा है…", ar = "جارٍ إنشاء الغرفة…"), color = Ui.text)
         } else if (target != null) {
             // ⚔️ 대전 요청: 상대가 수락할 때까지 기다림
             Text(
-                tr("${target}님에게 대전을 신청했어요", "Battle request sent to $target", zh = "已向 ${target} 发起对战", es = "Desafío enviado a $target", ja = "${target}さんに対戦を申し込みました", th = "ส่งคำท้าถึง ${target} แล้ว", vi = "Đã gửi lời thách đấu tới ${target}", id = "Tantangan terkirim ke ${target}"),
+                tr("${target}님에게 대전을 신청했어요", "Battle request sent to $target", zh = "已向 ${target} 发起对战", es = "Desafío enviado a $target", ja = "${target}さんに対戦を申し込みました", th = "ส่งคำท้าถึง ${target} แล้ว", vi = "Đã gửi lời thách đấu tới ${target}", id = "Tantangan terkirim ke ${target}", hi = "${target} को मुकाबले का अनुरोध भेजा", fr = "Défi envoyé à ${target}", ar = "تم إرسال طلب المعركة إلى ${target}", de = "Duellanfrage an ${target} gesendet", pt = "Desafio enviado para ${target}", ru = "Вызов на бой отправлен: ${target}"),
                 fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ui.text, textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(14.dp))
             CircularProgressIndicator(color = Ui.accent)
             Spacer(Modifier.height(14.dp))
-            Text(tr("수락을 기다리는 중", "Waiting for them to accept", zh = "等待对方接受", es = "Esperando respuesta", ja = "返事を待っています", th = "รอให้เขาตอบรับ", vi = "Đang chờ họ chấp nhận", id = "Menunggu dia menerima") + ".".repeat(((now / 1000) % 4).toInt()) + "  ${left}" + tr("초", "s", zh = "秒", ja = "秒", th = "วิ", vi = "s", id = "dtk"), color = Ui.text.copy(alpha = 0.75f))
+            Text(tr("수락을 기다리는 중", "Waiting for them to accept", zh = "等待对方接受", es = "Esperando respuesta", ja = "返事を待っています", th = "รอให้เขาตอบรับ", vi = "Đang chờ họ chấp nhận", id = "Menunggu dia menerima", hi = "उनके स्वीकार करने का इंतज़ार", fr = "En attente de sa réponse", ar = "بانتظار قبوله", de = "Warte auf Annahme", pt = "Aguardando aceitar", ru = "Ждём ответа") + ".".repeat(((now / 1000) % 4).toInt()) + "  ${left}" + tr("초", "s", zh = "秒", ja = "秒", th = "วิ", vi = "s", id = "dtk", hi = "से.", es = " s", fr = " s", ar = "ث", de = "s", pt = "s", ru = " с"), color = Ui.text.copy(alpha = 0.75f))
             Spacer(Modifier.height(8.dp))
             Text(
-                tr("승리 +${OnlineRepository.FRIEND_WIN_POINTS}점 · 패배 -${OnlineRepository.FRIEND_LOSE_POINTS}점", "Win +${OnlineRepository.FRIEND_WIN_POINTS} · Lose -${OnlineRepository.FRIEND_LOSE_POINTS}", th = "ชนะ +${OnlineRepository.FRIEND_WIN_POINTS} · แพ้ -${OnlineRepository.FRIEND_LOSE_POINTS}", vi = "Thắng +${OnlineRepository.FRIEND_WIN_POINTS} · Thua -${OnlineRepository.FRIEND_LOSE_POINTS}", id = "Menang +${OnlineRepository.FRIEND_WIN_POINTS} · Kalah -${OnlineRepository.FRIEND_LOSE_POINTS}"),
+                tr("승리 +${OnlineRepository.FRIEND_WIN_POINTS}점 · 패배 -${OnlineRepository.FRIEND_LOSE_POINTS}점", "Win +${OnlineRepository.FRIEND_WIN_POINTS} · Lose -${OnlineRepository.FRIEND_LOSE_POINTS}", th = "ชนะ +${OnlineRepository.FRIEND_WIN_POINTS} · แพ้ -${OnlineRepository.FRIEND_LOSE_POINTS}", vi = "Thắng +${OnlineRepository.FRIEND_WIN_POINTS} · Thua -${OnlineRepository.FRIEND_LOSE_POINTS}", id = "Menang +${OnlineRepository.FRIEND_WIN_POINTS} · Kalah -${OnlineRepository.FRIEND_LOSE_POINTS}", zh = "胜 +${OnlineRepository.FRIEND_WIN_POINTS} · 负 -${OnlineRepository.FRIEND_LOSE_POINTS}", hi = "जीत +${OnlineRepository.FRIEND_WIN_POINTS} · हार -${OnlineRepository.FRIEND_LOSE_POINTS}", es = "Victoria +${OnlineRepository.FRIEND_WIN_POINTS} · Derrota -${OnlineRepository.FRIEND_LOSE_POINTS}", fr = "Victoire +${OnlineRepository.FRIEND_WIN_POINTS} · Défaite -${OnlineRepository.FRIEND_LOSE_POINTS}", ar = "الفوز +${OnlineRepository.FRIEND_WIN_POINTS} · الخسارة -${OnlineRepository.FRIEND_LOSE_POINTS}", de = "Sieg +${OnlineRepository.FRIEND_WIN_POINTS} · Niederlage -${OnlineRepository.FRIEND_LOSE_POINTS}", pt = "Vitória +${OnlineRepository.FRIEND_WIN_POINTS} · Derrota -${OnlineRepository.FRIEND_LOSE_POINTS}", ru = "Победа +${OnlineRepository.FRIEND_WIN_POINTS} · Поражение -${OnlineRepository.FRIEND_LOSE_POINTS}", ja = "勝ち +${OnlineRepository.FRIEND_WIN_POINTS} · 負け -${OnlineRepository.FRIEND_LOSE_POINTS}"),
                 fontSize = 13.sp, color = Ui.accent, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
             )
         } else {
-            Text(tr("친구에게 링크를 보내 주세요", "Send this link to a friend", zh = "把链接发给朋友", es = "Envía este enlace a un amigo", fr = "Envoie ce lien à un ami", de = "Schick diesen Link an einen Freund", pt = "Envie este link para um amigo", ru = "Отправьте ссылку другу", ja = "友だちにリンクを送ってください", th = "ส่งลิงก์นี้ให้เพื่อน", vi = "Gửi link này cho bạn bè", id = "Kirim link ini ke teman"), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ui.text, textAlign = TextAlign.Center)
+            Text(tr("친구에게 링크를 보내 주세요", "Send this link to a friend", zh = "把链接发给朋友", es = "Envía este enlace a un amigo", fr = "Envoie ce lien à un ami", de = "Schick diesen Link an einen Freund", pt = "Envie este link para um amigo", ru = "Отправьте ссылку другу", ja = "友だちにリンクを送ってください", th = "ส่งลิงก์นี้ให้เพื่อน", vi = "Gửi link này cho bạn bè", id = "Kirim link ini ke teman", hi = "यह लिंक दोस्त को भेजें", ar = "أرسل هذا الرابط إلى صديق"), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ui.text, textAlign = TextAlign.Center)
             Spacer(Modifier.height(12.dp))
             Text(
                 code, fontSize = 32.sp, fontWeight = FontWeight.Black, color = Ui.primaryDark, letterSpacing = 4.sp,
@@ -1364,19 +1364,19 @@ private fun FriendWaitScreen(code: String?, startedAt: Long, target: String?, wa
                 },
                 shape = RoundedCornerShape(20.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Ui.accent),
-            ) { Text(tr("💬 링크 보내기", "💬 Send link", zh = "💬 发送链接", es = "💬 Enviar enlace", fr = "💬 Envoyer le lien", de = "💬 Link senden", pt = "💬 Enviar link", ru = "💬 Отправить ссылку", ja = "💬 リンクを送る", th = "💬 ส่งลิงก์", vi = "💬 Gửi link", id = "💬 Kirim link"), fontWeight = FontWeight.Bold) }
+            ) { Text(tr("💬 링크 보내기", "💬 Send link", zh = "💬 发送链接", es = "💬 Enviar enlace", fr = "💬 Envoyer le lien", de = "💬 Link senden", pt = "💬 Enviar link", ru = "💬 Отправить ссылку", ja = "💬 リンクを送る", th = "💬 ส่งลิงก์", vi = "💬 Gửi link", id = "💬 Kirim link", hi = "💬 लिंक भेजें", ar = "💬 إرسال الرابط"), fontWeight = FontWeight.Bold) }
             TextButton(onClick = {
                 clipboard.setText(androidx.compose.ui.text.AnnotatedString(Invite.battleLink(code)))
                 copied = true
             }) {
                 Text(
                     if (copied) tr("✅ 링크를 복사했어요", "✅ Link copied", zh = "✅ 链接已复制", hi = "✅ लिंक कॉपी हो गया", es = "✅ Enlace copiado", fr = "✅ Lien copié", ar = "✅ تم نسخ الرابط", de = "✅ Link kopiert", pt = "✅ Link copiado", ru = "✅ Ссылка скопирована", ja = "✅ リンクをコピーしました", th = "✅ คัดลอกลิงก์แล้ว", vi = "✅ Đã sao chép link", id = "✅ Link disalin")
-                    else tr("🔗 링크 복사", "🔗 Copy link", zh = "🔗 复制链接", es = "🔗 Copiar enlace", fr = "🔗 Copier le lien", de = "🔗 Link kopieren", pt = "🔗 Copiar link", ru = "🔗 Скопировать ссылку", ja = "🔗 リンクをコピー", th = "🔗 คัดลอกลิงก์", vi = "🔗 Sao chép link", id = "🔗 Salin link"),
+                    else tr("🔗 링크 복사", "🔗 Copy link", zh = "🔗 复制链接", es = "🔗 Copiar enlace", fr = "🔗 Copier le lien", de = "🔗 Link kopieren", pt = "🔗 Copiar link", ru = "🔗 Скопировать ссылку", ja = "🔗 リンクをコピー", th = "🔗 คัดลอกลิงก์", vi = "🔗 Sao chép link", id = "🔗 Salin link", hi = "🔗 लिंक कॉपी करें", ar = "🔗 نسخ الرابط"),
                     color = Ui.accent, fontWeight = FontWeight.Bold,
                 )
             }
             Spacer(Modifier.height(8.dp))
-            Text(tr("친구를 기다리는 중", "Waiting for your friend", zh = "正在等待朋友", es = "Esperando a tu amigo", fr = "En attente de ton ami", de = "Warte auf deinen Freund", pt = "Esperando seu amigo", ru = "Ждём друга", ja = "友だちを待っています", th = "รอเพื่อนอยู่", vi = "Đang chờ bạn bè", id = "Menunggu temanmu") + ".".repeat(((now / 1000) % 4).toInt()) + "  %d:%02d".format(left / 60, left % 60), color = Ui.text.copy(alpha = 0.75f))
+            Text(tr("친구를 기다리는 중", "Waiting for your friend", zh = "正在等待朋友", es = "Esperando a tu amigo", fr = "En attente de ton ami", de = "Warte auf deinen Freund", pt = "Esperando seu amigo", ru = "Ждём друга", ja = "友だちを待っています", th = "รอเพื่อนอยู่", vi = "Đang chờ bạn bè", id = "Menunggu temanmu", hi = "दोस्त का इंतज़ार", ar = "بانتظار صديقك") + ".".repeat(((now / 1000) % 4).toInt()) + "  %d:%02d".format(left / 60, left % 60), color = Ui.text.copy(alpha = 0.75f))
             Spacer(Modifier.height(8.dp))
             Text(
                 tr(
@@ -1388,7 +1388,7 @@ private fun FriendWaitScreen(code: String?, startedAt: Long, target: String?, wa
                     de = "Sieg +${OnlineRepository.FRIEND_WIN_POINTS} · Niederlage -${OnlineRepository.FRIEND_LOSE_POINTS}\nNur ${OnlineRepository.FRIEND_RATED_PER_DAY} gewertete Partien pro Freund und Tag",
                     pt = "Vitória +${OnlineRepository.FRIEND_WIN_POINTS} · Derrota -${OnlineRepository.FRIEND_LOSE_POINTS}\nSó ${OnlineRepository.FRIEND_RATED_PER_DAY} partidas valendo pontos por amigo por dia",
                     ru = "Победа +${OnlineRepository.FRIEND_WIN_POINTS} · Поражение -${OnlineRepository.FRIEND_LOSE_POINTS}\nНе больше ${OnlineRepository.FRIEND_RATED_PER_DAY} игр на очки с одним другом в день",
-                    ja = "勝ち +${OnlineRepository.FRIEND_WIN_POINTS}点 · 負け -${OnlineRepository.FRIEND_LOSE_POINTS}点\n同じ友だちとは1日${OnlineRepository.FRIEND_RATED_PER_DAY}戦まで点数がかかります", th = "ชนะ +${OnlineRepository.FRIEND_WIN_POINTS} · แพ้ -${OnlineRepository.FRIEND_LOSE_POINTS}\nนับแต้มได้แค่ ${OnlineRepository.FRIEND_RATED_PER_DAY} เกมต่อเพื่อนต่อวัน", vi = "Thắng +${OnlineRepository.FRIEND_WIN_POINTS} · Thua -${OnlineRepository.FRIEND_LOSE_POINTS}\nChỉ ${OnlineRepository.FRIEND_RATED_PER_DAY} trận tính điểm mỗi bạn mỗi ngày", id = "Menang +${OnlineRepository.FRIEND_WIN_POINTS} · Kalah -${OnlineRepository.FRIEND_LOSE_POINTS}\nHanya ${OnlineRepository.FRIEND_RATED_PER_DAY} laga berpoin per teman per hari",
+                    ja = "勝ち +${OnlineRepository.FRIEND_WIN_POINTS}点 · 負け -${OnlineRepository.FRIEND_LOSE_POINTS}点\n同じ友だちとは1日${OnlineRepository.FRIEND_RATED_PER_DAY}戦まで点数がかかります", th = "ชนะ +${OnlineRepository.FRIEND_WIN_POINTS} · แพ้ -${OnlineRepository.FRIEND_LOSE_POINTS}\nนับแต้มได้แค่ ${OnlineRepository.FRIEND_RATED_PER_DAY} เกมต่อเพื่อนต่อวัน", vi = "Thắng +${OnlineRepository.FRIEND_WIN_POINTS} · Thua -${OnlineRepository.FRIEND_LOSE_POINTS}\nChỉ ${OnlineRepository.FRIEND_RATED_PER_DAY} trận tính điểm mỗi bạn mỗi ngày", id = "Menang +${OnlineRepository.FRIEND_WIN_POINTS} · Kalah -${OnlineRepository.FRIEND_LOSE_POINTS}\nHanya ${OnlineRepository.FRIEND_RATED_PER_DAY} laga berpoin per teman per hari", hi = "जीत +${OnlineRepository.FRIEND_WIN_POINTS} · हार -${OnlineRepository.FRIEND_LOSE_POINTS}\nहर दोस्त से रोज़ सिर्फ़ ${OnlineRepository.FRIEND_RATED_PER_DAY} अंक वाले मैच", ar = "الفوز +${OnlineRepository.FRIEND_WIN_POINTS} · الخسارة -${OnlineRepository.FRIEND_LOSE_POINTS}\nفقط ${OnlineRepository.FRIEND_RATED_PER_DAY} مباريات محتسبة مع كل صديق يوميًا",
                 ),
                 fontSize = 13.sp, color = Ui.accent, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
             )
@@ -2017,7 +2017,7 @@ private fun PlayerTag(
 @Composable
 private fun TurnBanner(g: GameUi, selecting: Boolean) {
     val text = when {
-        g.tutorialGreet -> tr("👋 먼저 💬로 인사해요", "👋 Say hi with 💬 first", ja = "👋 まず💬であいさつ", zh = "👋 先用 💬 打个招呼", th = "👋 ทักทายด้วย 💬 ก่อน", vi = "👋 Chào bằng 💬 trước nhé", id = "👋 Sapa dulu dengan 💬")
+        g.tutorialGreet -> tr("👋 먼저 💬로 인사해요", "👋 Say hi with 💬 first", ja = "👋 まず💬であいさつ", zh = "👋 先用 💬 打个招呼", th = "👋 ทักทายด้วย 💬 ก่อน", vi = "👋 Chào bằng 💬 trước nhé", id = "👋 Sapa dulu dengan 💬", hi = "👋 पहले 💬 से हाय बोलें", es = "👋 Saluda primero con 💬", fr = "👋 Dis bonjour d'abord avec 💬", ar = "👋 قل مرحبًا أولًا عبر 💬", de = "👋 Sag zuerst Hallo mit 💬", pt = "👋 Diga oi primeiro com 💬", ru = "👋 Сначала поздоровайся через 💬")
         g.finished -> tr("게임 끝!", "Game over!", zh = "游戏结束！", hi = "गेम खत्म!", es = "¡Fin de la partida!", fr = "Partie terminée !", ar = "انتهت المباراة!", de = "Spiel vorbei!", pt = "Fim de jogo!", ru = "Игра окончена!", ja = "ゲーム終了！", th = "จบเกม!", vi = "Hết trận!", id = "Laga selesai!")
         g.busy && g.turn == g.mySide -> tr("보내는 중…", "Sending…", zh = "发送中…", hi = "भेज रहे हैं…", es = "Enviando…", fr = "Envoi…", ar = "جارٍ الإرسال…", de = "Sende…", pt = "Enviando…", ru = "Отправка…", ja = "送信中…", th = "กำลังส่ง…", vi = "Đang gửi…", id = "Mengirim…")
         g.turn != g.mySide -> if (g.aiLevel != null) tr("AI가 생각 중… 🤔", "AI is thinking… 🤔", zh = "AI 正在思考… 🤔", hi = "AI सोच रहा है… 🤔", es = "La IA está pensando… 🤔", fr = "L’IA réfléchit… 🤔", ar = "الذكاء الاصطناعي يفكّر… 🤔", de = "Die KI denkt nach… 🤔", pt = "A IA está pensando… 🤔", ru = "ИИ думает… 🤔", ja = "AIが考え中… 🤔", th = "AI กำลังคิด… 🤔", vi = "AI đang suy nghĩ… 🤔", id = "AI sedang berpikir… 🤔") else tr("상대가 고민 중이에요…", "Opponent is thinking…", zh = "对手正在思考…", hi = "विरोधी सोच रहा है…", es = "El rival está pensando…", fr = "L’adversaire réfléchit…", ar = "الخصم يفكّر…", de = "Der Gegner denkt nach…", pt = "O rival está pensando…", ru = "Соперник думает…", ja = "相手が考え中…", th = "คู่แข่งกำลังคิด…", vi = "Đối thủ đang suy nghĩ…", id = "Lawan sedang berpikir…")
@@ -2102,7 +2102,7 @@ private fun ResultOverlay(g: GameUi, refCode: String?, rewardOffer: Int?, onLobb
                                 zh = "🤝 友谊赛（今天与这位好友的 ${OnlineRepository.FRIEND_RATED_PER_DAY} 局计分赛已用完）", es = "🤝 Amistoso (ya jugaste las ${OnlineRepository.FRIEND_RATED_PER_DAY} partidas con puntos de hoy con este amigo)",
                                 fr = "🤝 Match amical (les ${OnlineRepository.FRIEND_RATED_PER_DAY} parties notées du jour avec cet ami sont jouées)", de = "🤝 Freundschaftsspiel (die ${OnlineRepository.FRIEND_RATED_PER_DAY} gewerteten Partien mit diesem Freund sind heute schon gespielt)",
                                 pt = "🤝 Amistoso (as ${OnlineRepository.FRIEND_RATED_PER_DAY} partidas com pontos de hoje com este amigo já foram jogadas)", ru = "🤝 Товарищеский матч (сегодняшние ${OnlineRepository.FRIEND_RATED_PER_DAY} игр на очки с этим другом сыграны)",
-                                ja = "🤝 フレンドリーマッチ（今日はこの友だちとの点数付き${OnlineRepository.FRIEND_RATED_PER_DAY}戦を終えました）", th = "🤝 แมตช์มิตรภาพ (วันนี้เล่นนับแต้มกับเพื่อนคนนี้ครบ ${OnlineRepository.FRIEND_RATED_PER_DAY} เกมแล้ว)", vi = "🤝 Trận giao hữu (hôm nay đã đủ ${OnlineRepository.FRIEND_RATED_PER_DAY} trận tính điểm với bạn này)", id = "🤝 Laga persahabatan (sudah ${OnlineRepository.FRIEND_RATED_PER_DAY} laga berpoin dengan teman ini hari ini)"),
+                                ja = "🤝 フレンドリーマッチ（今日はこの友だちとの点数付き${OnlineRepository.FRIEND_RATED_PER_DAY}戦を終えました）", th = "🤝 แมตช์มิตรภาพ (วันนี้เล่นนับแต้มกับเพื่อนคนนี้ครบ ${OnlineRepository.FRIEND_RATED_PER_DAY} เกมแล้ว)", vi = "🤝 Trận giao hữu (hôm nay đã đủ ${OnlineRepository.FRIEND_RATED_PER_DAY} trận tính điểm với bạn này)", id = "🤝 Laga persahabatan (sudah ${OnlineRepository.FRIEND_RATED_PER_DAY} laga berpoin dengan teman ini hari ini)", hi = "🤝 दोस्ताना मैच (आज इस दोस्त से ${OnlineRepository.FRIEND_RATED_PER_DAY} अंक वाले मैच हो चुके)", ar = "🤝 مباراة ودية (لعبت اليوم ${OnlineRepository.FRIEND_RATED_PER_DAY} مباريات محتسبة مع هذا الصديق)"),
                             fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Ui.text.copy(alpha = 0.75f), textAlign = TextAlign.Center,
                         )
                     }
@@ -2127,7 +2127,7 @@ private fun ResultOverlay(g: GameUi, refCode: String?, rewardOffer: Int?, onLobb
                                 zh = "🛡️ 骑士之盾！今天第一次输，分数保住了", es = "🛡️ ¡Escudo de caballero! Primera derrota de hoy: sin perder puntos",
                                 fr = "🛡️ Bouclier du chevalier ! 1re défaite du jour : aucun point perdu", de = "🛡️ Ritterschild! Erste Niederlage heute – keine Punkte verloren",
                                 pt = "🛡️ Escudo do cavaleiro! 1ª derrota de hoje: sem perder pontos", ru = "🛡️ Щит рыцаря! Первое поражение сегодня — очки сохранены",
-                                ja = "🛡️ 騎士の盾！今日最初の負けなので点数を守ったよ", th = "🛡️ โล่อัศวิน! แพ้ครั้งแรกของวันนี้ — ไม่เสียแต้ม", vi = "🛡️ Khiên hiệp sĩ! Thua lần đầu hôm nay — không mất điểm", id = "🛡️ Perisai ksatria! Kalah pertama hari ini — poin aman"),
+                                ja = "🛡️ 騎士の盾！今日最初の負けなので点数を守ったよ", th = "🛡️ โล่อัศวิน! แพ้ครั้งแรกของวันนี้ — ไม่เสียแต้ม", vi = "🛡️ Khiên hiệp sĩ! Thua lần đầu hôm nay — không mất điểm", id = "🛡️ Perisai ksatria! Kalah pertama hari ini — poin aman", hi = "🛡️ नाइट की ढाल! आज की पहली हार, कोई अंक नहीं कटे", ar = "🛡️ درع الفارس! أول خسارة اليوم، لم تُخصم أي نقاط"),
                             fontSize = 15.sp, fontWeight = FontWeight.Black, color = Color(0xFF4F6FB8), textAlign = TextAlign.Center,
                         )
                     }
@@ -2183,7 +2183,7 @@ private fun AbortOverlay(onLobby: () -> Unit) {
         ) {
             Column(Modifier.padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    tr("대전 취소", "Battle cancelled", zh = "对战已取消", es = "Batalla cancelada", fr = "Duel annulé", de = "Duell abgebrochen", pt = "Batalha cancelada", ru = "Бой отменён", ja = "対戦キャンセル", th = "ยกเลิกการแข่ง", vi = "Đã hủy trận", id = "Laga dibatalkan"),
+                    tr("대전 취소", "Battle cancelled", zh = "对战已取消", es = "Batalla cancelada", fr = "Duel annulé", de = "Duell abgebrochen", pt = "Batalha cancelada", ru = "Бой отменён", ja = "対戦キャンセル", th = "ยกเลิกการแข่ง", vi = "Đã hủy trận", id = "Laga dibatalkan", hi = "मुकाबला रद्द", ar = "أُلغيت المعركة"),
                     fontSize = 28.sp, fontWeight = FontWeight.Black, color = Ui.text,
                 )
                 Spacer(Modifier.height(8.dp))
@@ -2192,7 +2192,7 @@ private fun AbortOverlay(onLobby: () -> Unit) {
                         zh = "对手没有进入，对战已取消，分数不变", es = "Tu rival no entró, así que se canceló. Sin cambios de puntos",
                         fr = "Ton adversaire n’est pas venu, le duel est annulé. Aucun point changé", de = "Dein Gegner kam nicht, das Duell wurde abgebrochen. Keine Punkte verändert",
                         pt = "Seu rival não entrou, a batalha foi cancelada. Pontos sem mudança", ru = "Соперник не зашёл, бой отменён. Очки не изменились",
-                        ja = "相手が入ってこなかったので対戦をキャンセルしました。点数は変わりません", th = "คู่แข่งไม่เข้ามา การแข่งจึงถูกยกเลิก แต้มไม่เปลี่ยน", vi = "Đối thủ không vào nên trận bị hủy. Điểm không đổi", id = "Lawan tidak masuk, jadi laga dibatalkan. Poin tidak berubah"),
+                        ja = "相手が入ってこなかったので対戦をキャンセルしました。点数は変わりません", th = "คู่แข่งไม่เข้ามา การแข่งจึงถูกยกเลิก แต้มไม่เปลี่ยน", vi = "Đối thủ không vào nên trận bị hủy. Điểm không đổi", id = "Lawan tidak masuk, jadi laga dibatalkan. Poin tidak berubah", hi = "विरोधी कभी आया ही नहीं, इसलिए मुकाबला रद्द हुआ। अंक नहीं बदले", ar = "لم ينضم خصمك، لذا أُلغيت المعركة. لم تتغير النقاط"),
                     color = Ui.text.copy(alpha = 0.7f), textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(16.dp))
@@ -2212,19 +2212,19 @@ private fun winCard(g: GameUi, refCode: String?): ShareCard.Win {
     val rank = Rank.of(after)
     val pts = when {
         d == null || !g.online -> ""
-        d > 0 -> tr("+${d}점 · ", "+$d pts · ", zh = "+$d 分 · ", ja = "+${d}点 · ", th = "+${d} แต้ม · ", vi = "+${d} điểm · ", id = "+${d} poin · ")
+        d > 0 -> tr("+${d}점 · ", "+$d pts · ", zh = "+$d 分 · ", ja = "+${d}点 · ", th = "+${d} แต้ม · ", vi = "+${d} điểm · ", id = "+${d} poin · ", hi = "+${d} अंक · ", es = "+${d} pts · ", fr = "+${d} pts · ", ar = "+${d} نقطة · ", de = "+${d} Pkt · ", pt = "+${d} pts · ", ru = "+${d} очк. · ")
         else -> ""
     }
     val vs = when {
-        g.friend -> tr("👫 친구 대전", "👫 Friend battle", zh = "👫 好友对战", es = "👫 Duelo entre amigos", fr = "👫 Duel entre amis", de = "👫 Freundesduell", pt = "👫 Duelo entre amigos", ru = "👫 Бой с другом", ja = "👫 友だち対戦", th = "👫 แข่งกับเพื่อน", vi = "👫 Đấu bạn bè", id = "👫 Tanding teman")
-        g.aiLevel != null -> tr("🤖 AI 대전", "🤖 AI battle", zh = "🤖 AI 对战", es = "🤖 Batalla IA", fr = "🤖 Combat IA", de = "🤖 KI-Duell", pt = "🤖 Batalha IA", ru = "🤖 Бой с ИИ", ja = "🤖 AI対戦", th = "🤖 แข่งกับ AI", vi = "🤖 Đấu AI", id = "🤖 Laga AI")
-        else -> tr("🎲 랜덤 매칭", "🎲 Random match", zh = "🎲 随机匹配", es = "🎲 Partida aleatoria", fr = "🎲 Match aléatoire", de = "🎲 Zufallsmatch", pt = "🎲 Partida aleatória", ru = "🎲 Случайный матч", ja = "🎲 ランダムマッチ", th = "🎲 จับคู่สุ่ม", vi = "🎲 Ghép ngẫu nhiên", id = "🎲 Laga acak")
+        g.friend -> tr("👫 친구 대전", "👫 Friend battle", zh = "👫 好友对战", es = "👫 Duelo entre amigos", fr = "👫 Duel entre amis", de = "👫 Freundesduell", pt = "👫 Duelo entre amigos", ru = "👫 Бой с другом", ja = "👫 友だち対戦", th = "👫 แข่งกับเพื่อน", vi = "👫 Đấu bạn bè", id = "👫 Tanding teman", hi = "👫 दोस्त मुकाबला", ar = "👫 معركة أصدقاء")
+        g.aiLevel != null -> tr("🤖 AI 대전", "🤖 AI battle", zh = "🤖 AI 对战", es = "🤖 Batalla IA", fr = "🤖 Combat IA", de = "🤖 KI-Duell", pt = "🤖 Batalha IA", ru = "🤖 Бой с ИИ", ja = "🤖 AI対戦", th = "🤖 แข่งกับ AI", vi = "🤖 Đấu AI", id = "🤖 Laga AI", hi = "🤖 AI मुकाबला", ar = "🤖 معركة ضد الذكاء الاصطناعي")
+        else -> tr("🎲 랜덤 매칭", "🎲 Random match", zh = "🎲 随机匹配", es = "🎲 Partida aleatoria", fr = "🎲 Match aléatoire", de = "🎲 Zufallsmatch", pt = "🎲 Partida aleatória", ru = "🎲 Случайный матч", ja = "🎲 ランダムマッチ", th = "🎲 จับคู่สุ่ม", vi = "🎲 Ghép ngẫu nhiên", id = "🎲 Laga acak", hi = "🎲 रैंडम मैच", ar = "🎲 مباراة عشوائية")
     }
     val link = refCode?.let { Invite.link(it) } ?: Invite.PAGE
     val footer = if (refCode != null) {
-        tr("추천 코드 $refCode · 둘 다 +30점 🎁", "Code $refCode · we both get +30 🎁", zh = "邀请码 $refCode · 双方各 +30 🎁", es = "Código $refCode · ambos +30 🎁", fr = "Code $refCode · +30 pour nous deux 🎁", de = "Code $refCode · beide +30 🎁", pt = "Código $refCode · os dois +30 🎁", ru = "Код $refCode · обоим +30 🎁", ja = "招待コード $refCode · 2人とも+30 🎁", th = "รหัส ${refCode} · ได้ +30 ทั้งคู่ 🎁", vi = "Mã ${refCode} · cả hai được +30 🎁", id = "Kode ${refCode} · kita sama-sama +30 🎁")
+        tr("추천 코드 $refCode · 둘 다 +30점 🎁", "Code $refCode · we both get +30 🎁", zh = "邀请码 $refCode · 双方各 +30 🎁", es = "Código $refCode · ambos +30 🎁", fr = "Code $refCode · +30 pour nous deux 🎁", de = "Code $refCode · beide +30 🎁", pt = "Código $refCode · os dois +30 🎁", ru = "Код $refCode · обоим +30 🎁", ja = "招待コード $refCode · 2人とも+30 🎁", th = "รหัส ${refCode} · ได้ +30 ทั้งคู่ 🎁", vi = "Mã ${refCode} · cả hai được +30 🎁", id = "Kode ${refCode} · kita sama-sama +30 🎁", hi = "कोड ${refCode} · हम दोनों को +30 🎁", ar = "الرمز ${refCode} · كلانا يحصل على +30 🎁")
     } else {
-        tr("고양이 vs 햄스터 1:1 방울 대결", "Cats vs Hamsters 1:1 bubble battle", zh = "猫咪 vs 仓鼠 1:1 泡泡对决", es = "Gatos vs Hámsteres 1:1", fr = "Chats contre Hamsters 1:1", de = "Katzen gegen Hamster 1:1", pt = "Gatos vs Hamsters 1:1", ru = "Котики против хомяков 1:1", ja = "ネコ vs ハムスター 1対1", th = "ศึกฟองสบู่ 1:1 แมว vs แฮมสเตอร์", vi = "Đại chiến bong bóng 1:1 Mèo vs Hamster", id = "Duel gelembung 1:1 Kucing vs Hamster")
+        tr("고양이 vs 햄스터 1:1 방울 대결", "Cats vs Hamsters 1:1 bubble battle", zh = "猫咪 vs 仓鼠 1:1 泡泡对决", es = "Gatos vs Hámsteres 1:1", fr = "Chats contre Hamsters 1:1", de = "Katzen gegen Hamster 1:1", pt = "Gatos vs Hamsters 1:1", ru = "Котики против хомяков 1:1", ja = "ネコ vs ハムスター 1対1", th = "ศึกฟองสบู่ 1:1 แมว vs แฮมสเตอร์", vi = "Đại chiến bong bóng 1:1 Mèo vs Hamster", id = "Duel gelembung 1:1 Kucing vs Hamster", hi = "बिल्ली vs हैम्स्टर 1:1 बबल मुकाबला", ar = "قطط ضد هامستر · معركة فقاعات 1 ضد 1")
     }
     val message = tr(
         "Bubble 냥햄대전에서 ${g.opponentName}을(를) 이겼어! 🏆 너도 한 판 해볼래?" + (refCode?.let { "\n내 추천 코드 $it 넣으면 우리 둘 다 +30점 🎁" } ?: "") + "\n$link",
@@ -2239,6 +2239,8 @@ private fun winCard(g: GameUi, refCode: String?): ShareCard.Win {
         th = "ฉันชนะ ${g.opponentName} ใน Bubble: แมว vs แฮมสเตอร์! 🏆 ลองเล่นไหม?" + (refCode?.let { "\nใช้รหัสของฉัน $it แล้วเราได้ +30 แต้มทั้งคู่ 🎁" } ?: "") + "\n$link",
         vi = "Mình đã thắng ${g.opponentName} trong Bubble: Mèo vs Hamster! 🏆 Thử không?" + (refCode?.let { "\nDùng mã $it của mình, cả hai được +30 điểm 🎁" } ?: "") + "\n$link",
         id = "Aku mengalahkan ${g.opponentName} di Bubble: Kucing vs Hamster! 🏆 Mau coba?" + (refCode?.let { "\nPakai kodeku $it, kita sama-sama dapat +30 poin 🎁" } ?: "") + "\n$link",
+        hi = "मैंने बबल: बिल्ली बनाम हैम्स्टर में ${g.opponentName} को हराया! 🏆 तुम भी आज़माओगे?" + (refCode?.let { "\nमेरा कोड $it इस्तेमाल करो, हम दोनों को +30 अंक 🎁" } ?: "") + "\n$link",
+        ar = "هزمت ${g.opponentName} في Bubble: القطط ضد الهامستر! 🏆 تريد أن تجرّب؟" + (refCode?.let { "\nاستخدم رمزي $it ونحصل كلانا على +30 نقطة 🎁" } ?: "") + "\n$link",
     )
     return ShareCard.Win(
         title = tr("승리!", "Victory!", zh = "胜利！", hi = "जीत!", es = "¡Victoria!", fr = "Victoire !", ar = "فوز!", de = "Sieg!", pt = "Vitória!", ru = "Победа!", ja = "勝利！", th = "ชนะ!", vi = "Chiến thắng!", id = "Menang!"),
@@ -2422,7 +2424,7 @@ private fun ItemUsageCard() {
             Spacer(Modifier.weight(1.3f))
             listOf(
                 tr("🎲 랜덤", "🎲 Random", zh = "🎲 随机", hi = "🎲 रैंडम", es = "🎲 Aleatoria", fr = "🎲 Aléatoire", ar = "🎲 عشوائي", de = "🎲 Zufall", pt = "🎲 Aleatória", ru = "🎲 Случайный", ja = "🎲 ランダム", th = "🎲 สุ่ม", vi = "🎲 Ngẫu nhiên", id = "🎲 Acak"),
-                tr("🤖 AI", "🤖 AI", zh = "🤖 AI", es = "🤖 IA", fr = "🤖 IA", ar = "🤖 AI", de = "🤖 KI", pt = "🤖 IA", ru = "🤖 ИИ", ja = "🤖 AI", th = "🤖 AI", vi = "🤖 AI", id = "🤖 AI"),
+                tr("🤖 AI", "🤖 AI", zh = "🤖 AI", es = "🤖 IA", fr = "🤖 IA", ar = "🤖 AI", de = "🤖 KI", pt = "🤖 IA", ru = "🤖 ИИ", ja = "🤖 AI", th = "🤖 AI", vi = "🤖 AI", id = "🤖 AI", hi = "🤖 AI"),
                 tr("👫 친구", "👫 Friend", zh = "👫 好友", hi = "👫 दोस्त", es = "👫 Amigo", fr = "👫 Ami", ar = "👫 صديق", de = "👫 Freund", pt = "👫 Amigo", ru = "👫 Друг", ja = "👫 友だち", th = "👫 เพื่อน", vi = "👫 Bạn bè", id = "👫 Teman"),
             ).forEach { h ->
                 Text(h, Modifier.weight(1f), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Ui.text.copy(alpha = 0.75f), textAlign = TextAlign.Center, maxLines = 1)
@@ -2540,25 +2542,25 @@ zh = "在你的回合，让一个破掉（空）的泡泡带着 1 只复活。\n
         // ✏️ 닉네임 변경권
         ShopCard(
             title = tr("✏️ 닉네임 변경권", "✏️ Rename Ticket", zh = "✏️ 改名券", es = "✏️ Cupón de cambio de apodo", fr = "✏️ Ticket de pseudo",
-                de = "✏️ Namensticket", pt = "✏️ Cupom de troca de apelido", ru = "✏️ Талон смены ника", ja = "✏️ ニックネーム変更券", th = "✏️ ตั๋วเปลี่ยนชื่อ", vi = "✏️ Vé đổi tên", id = "✏️ Tiket Ganti Nama"),
+                de = "✏️ Namensticket", pt = "✏️ Cupom de troca de apelido", ru = "✏️ Талон смены ника", ja = "✏️ ニックネーム変更券", th = "✏️ ตั๋วเปลี่ยนชื่อ", vi = "✏️ Vé đổi tên", id = "✏️ Tiket Ganti Nama", hi = "✏️ नाम-बदल टिकट", ar = "✏️ تذكرة تغيير الاسم"),
             desc = tr("닉네임을 한 번 바꿀 수 있어요. 첫 변경은 무료!", "Change your nickname once. Your first change is free!",
                 zh = "可以修改一次昵称。第一次免费！", es = "Cambia tu apodo una vez. ¡El primer cambio es gratis!", fr = "Change ton pseudo une fois. Le premier est gratuit !",
                 de = "Ändere deinen Namen einmal. Die erste Änderung ist gratis!", pt = "Troque seu apelido uma vez. A primeira é grátis!",
-                ru = "Смените ник один раз. Первая смена бесплатно!", ja = "ニックネームを1回変更できます。最初の変更は無料！", th = "เปลี่ยนชื่อเล่นได้ 1 ครั้ง ครั้งแรกฟรี!", vi = "Đổi biệt danh 1 lần. Lần đầu miễn phí!", id = "Ganti nama panggilan sekali. Ganti pertama gratis!") +
+                ru = "Смените ник один раз. Первая смена бесплатно!", ja = "ニックネームを1回変更できます。最初の変更は無料！", th = "เปลี่ยนชื่อเล่นได้ 1 ครั้ง ครั้งแรกฟรี!", vi = "Đổi biệt danh 1 lần. Lần đầu miễn phí!", id = "Ganti nama panggilan sekali. Ganti pertama gratis!", hi = "अपना निकनेम एक बार बदलें। पहली बार मुफ़्त!", ar = "غيّر اسمك المستعار مرة واحدة. التغيير الأول مجاني!") +
                 (if (!p.freeRenameUsed) "\n" + tr("🎁 아직 무료 변경이 남아 있어요", "🎁 You still have a free change", zh = "🎁 你还有一次免费修改", es = "🎁 Aún tienes un cambio gratis",
                     fr = "🎁 Il te reste un changement gratuit", de = "🎁 Du hast noch eine Gratis-Änderung", pt = "🎁 Você ainda tem uma troca grátis",
-                    ru = "🎁 У вас ещё есть бесплатная смена", ja = "🎁 無料変更がまだ残っています", th = "🎁 คุณยังเปลี่ยนฟรีได้", vi = "🎁 Bạn vẫn còn 1 lần đổi miễn phí", id = "🎁 Kamu masih punya ganti gratis") else ""),
+                    ru = "🎁 У вас ещё есть бесплатная смена", ja = "🎁 無料変更がまだ残っています", th = "🎁 คุณยังเปลี่ยนฟรีได้", vi = "🎁 Bạn vẫn còn 1 lần đổi miễn phí", id = "🎁 Kamu masih punya ganti gratis", hi = "🎁 आपके पास अभी एक मुफ़्त बदलाव है", ar = "🎁 لا يزال لديك تغيير مجاني") else ""),
             price = Shop.RENAME_PRICE,
             owned = if (p.renameTickets > 0) tr("보유 ${p.renameTickets}장", "Owned: ${p.renameTickets}", zh = "拥有 ${p.renameTickets} 张", es = "Tienes: ${p.renameTickets}",
-                fr = "Possédés : ${p.renameTickets}", de = "Im Besitz: ${p.renameTickets}", pt = "Você tem: ${p.renameTickets}", ru = "Есть: ${p.renameTickets}", ja = "所持 ${p.renameTickets}枚", th = "มี ${p.renameTickets}", vi = "Có: ${p.renameTickets}", id = "Punya: ${p.renameTickets}") else null,
+                fr = "Possédés : ${p.renameTickets}", de = "Im Besitz: ${p.renameTickets}", pt = "Você tem: ${p.renameTickets}", ru = "Есть: ${p.renameTickets}", ja = "所持 ${p.renameTickets}枚", th = "มี ${p.renameTickets}", vi = "Có: ${p.renameTickets}", id = "Punya: ${p.renameTickets}", hi = "आपके पास: ${p.renameTickets}", ar = "لديك: ${p.renameTickets}") else null,
             art = { Text("✏️", fontSize = 54.sp) },
         ) {
             Button(
-                onClick = { confirm = Purchase("RENAME", tr("닉네임 변경권", "Rename Ticket", zh = "改名券", es = "Cupón de cambio", fr = "Ticket de pseudo", de = "Namensticket", pt = "Cupom de troca", ru = "Талон смены ника", ja = "変更券", th = "ตั๋วเปลี่ยนชื่อ", vi = "Vé đổi tên", id = "Tiket Ganti Nama"), Shop.RENAME_PRICE) },
+                onClick = { confirm = Purchase("RENAME", tr("닉네임 변경권", "Rename Ticket", zh = "改名券", es = "Cupón de cambio", fr = "Ticket de pseudo", de = "Namensticket", pt = "Cupom de troca", ru = "Талон смены ника", ja = "変更券", th = "ตั๋วเปลี่ยนชื่อ", vi = "Vé đổi tên", id = "Tiket Ganti Nama", hi = "नाम-बदल टिकट", ar = "تذكرة تغيير الاسم"), Shop.RENAME_PRICE) },
                 enabled = !ui.shopBusy && p.score + p.coins >= Shop.RENAME_PRICE,
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Ui.primary),
-            ) { Text(tr("${Shop.RENAME_PRICE}점에 사기", "Buy for ${Shop.RENAME_PRICE} pts", zh = "${Shop.RENAME_PRICE} 分购买", es = "Comprar por ${Shop.RENAME_PRICE} pts", fr = "Acheter pour ${Shop.RENAME_PRICE} pts", de = "Für ${Shop.RENAME_PRICE} Pkt kaufen", pt = "Comprar por ${Shop.RENAME_PRICE} pts", ru = "Купить за ${Shop.RENAME_PRICE} очк.", ja = "${Shop.RENAME_PRICE}点で買う", th = "ซื้อ ${Shop.RENAME_PRICE} แต้ม", vi = "Mua ${Shop.RENAME_PRICE} điểm", id = "Beli ${Shop.RENAME_PRICE} poin"), fontWeight = FontWeight.Bold) }
+            ) { Text(tr("${Shop.RENAME_PRICE}점에 사기", "Buy for ${Shop.RENAME_PRICE} pts", zh = "${Shop.RENAME_PRICE} 分购买", es = "Comprar por ${Shop.RENAME_PRICE} pts", fr = "Acheter pour ${Shop.RENAME_PRICE} pts", de = "Für ${Shop.RENAME_PRICE} Pkt kaufen", pt = "Comprar por ${Shop.RENAME_PRICE} pts", ru = "Купить за ${Shop.RENAME_PRICE} очк.", ja = "${Shop.RENAME_PRICE}点で買う", th = "ซื้อ ${Shop.RENAME_PRICE} แต้ม", vi = "Mua ${Shop.RENAME_PRICE} điểm", id = "Beli ${Shop.RENAME_PRICE} poin", hi = "${Shop.RENAME_PRICE} अंक में खरीदें", ar = "اشترِ بـ ${Shop.RENAME_PRICE} نقطة"), fontWeight = FontWeight.Bold) }
         }
 
         // ×3 점수 부스터
@@ -2675,7 +2677,7 @@ zh = "在你的回合，让一个破掉（空）的泡泡带着 1 只复活。\n
                 zh = "不影响胜负。💰 招财猫 · 🐼 熊猫 · 🔥 火焰仓鼠有商店积分奖励", es = "No afectan al resultado. 💰 Gato, 🐼 Panda y 🔥 Hámster de fuego dan puntos de tienda",
                 fr = "Aucun effet sur la victoire. 💰 Chat, 🐼 Panda et 🔥 Hamster de feu donnent des points boutique", de = "Kein Einfluss auf Sieg. 💰 Katze, 🐼 Panda und 🔥 Feuerhamster geben Shop-Punkte",
                 pt = "Não afetam a vitória. 💰 Gato, 🐼 Panda e 🔥 Hamster de fogo dão pontos da loja", ru = "На победу не влияют. 💰 Котик, 🐼 Панда и 🔥 Огненный хомяк дают очки магазина",
-                ja = "勝敗には影響なし。💰 まねきネコ · 🐼 パンダ · 🔥 ほのおハムスターはポイントボーナスあり", th = "ไม่มีผลต่อการชนะ แฮมสเตอร์ 💰 นำโชค 📜 เช็กอิน และ 🔥 ไฟ ให้โบนัสแต้มร้านค้า", vi = "Không ảnh hưởng thắng thua. Hamster 💰 May mắn, 📜 Điểm danh và 🔥 Lửa cho thưởng điểm cửa hàng", id = "Tidak memengaruhi menang. Hamster 💰 Hoki, 📜 Absen, dan 🔥 Api memberi bonus poin toko"),
+                ja = "勝敗には影響なし。💰 まねきネコ · 🐼 パンダ · 🔥 ほのおハムスターはポイントボーナスあり", th = "ไม่มีผลต่อการชนะ แฮมสเตอร์ 💰 นำโชค 📜 เช็กอิน และ 🔥 ไฟ ให้โบนัสแต้มร้านค้า", vi = "Không ảnh hưởng thắng thua. Hamster 💰 May mắn, 📜 Điểm danh và 🔥 Lửa cho thưởng điểm cửa hàng", id = "Tidak memengaruhi menang. Hamster 💰 Hoki, 📜 Absen, dan 🔥 Api memberi bonus poin toko", hi = "जीत पर कोई असर नहीं। 💰 लकी, 📜 हाज़िरी और 🔥 आग हैम्स्टर दुकान पॉइंट बोनस देते हैं", ar = "لا يؤثر على الفوز. هامستر 💰 الحظ و📜 الحضور و🔥 النار يمنحون مكافأة نقاط المتجر"),
             fontSize = 12.sp, color = Ui.text.copy(alpha = 0.7f), modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(6.dp))
@@ -2690,7 +2692,7 @@ zh = "在你的回合，让一个破掉（空）的泡泡带着 1 只复活。\n
                 price = if (have) null else a.price,
                 owned = when {
                     on -> tr("✅ 장착 중", "✅ Equipped", zh = "✅ 已装备", hi = "✅ लगाया हुआ", es = "✅ Equipado", fr = "✅ Équipé", ar = "✅ مُجهَّز", de = "✅ Ausgerüstet", pt = "✅ Equipado", ru = "✅ Надето", ja = "✅ 装備中", th = "✅ ใส่อยู่", vi = "✅ Đang dùng", id = "✅ Dipakai")
-                    have -> tr("💎 보유 중", "💎 Owned", zh = "💎 已拥有", es = "💎 Tuyo", fr = "💎 Possédé", de = "💎 Im Besitz", pt = "💎 Seu", ru = "💎 Есть", ja = "💎 所持中", th = "💎 มีแล้ว", vi = "💎 Đã có", id = "💎 Dimiliki")
+                    have -> tr("💎 보유 중", "💎 Owned", zh = "💎 已拥有", es = "💎 Tuyo", fr = "💎 Possédé", de = "💎 Im Besitz", pt = "💎 Seu", ru = "💎 Есть", ja = "💎 所持中", th = "💎 มีแล้ว", vi = "💎 Đã có", id = "💎 Dimiliki", hi = "💎 आपके पास है", ar = "💎 تملكه")
                     else -> null
                 },
                 art = { Critter(side, Modifier.size(84.dp), skin = a, happy = on, ribbons = if (a == Animal.RABBIT) p.winStreak.coerceIn(0, Shop.RABBIT_MAX_RIBBONS).coerceAtLeast(if (have) 0 else 3) else 0) },
@@ -2723,27 +2725,27 @@ zh = "在你的回合，让一个破掉（空）的泡泡带着 1 只复活。\n
                 desc = unicornDesc(p, a.rankMin) + "\n" + markDesc(a),
                 price = null,
                 owned = when {
-                    on -> tr("✅ 장착 중", "✅ Equipped", zh = "✅ 已装备", es = "✅ Equipado", fr = "✅ Équipé", de = "✅ Ausgerüstet", pt = "✅ Equipado", ru = "✅ Надето", ja = "✅ 装備中", th = "✅ ใส่อยู่", vi = "✅ Đang dùng", id = "✅ Dipakai")
-                    unlocked -> tr("💎 해금됨", "💎 Unlocked", zh = "💎 已解锁", es = "💎 Desbloqueado", fr = "💎 Débloqué", de = "💎 Freigeschaltet", pt = "💎 Desbloqueado", ru = "💎 Открыто", ja = "💎 解放済み", th = "💎 ปลดล็อกแล้ว", vi = "💎 Đã mở khóa", id = "💎 Terbuka")
+                    on -> tr("✅ 장착 중", "✅ Equipped", zh = "✅ 已装备", es = "✅ Equipado", fr = "✅ Équipé", de = "✅ Ausgerüstet", pt = "✅ Equipado", ru = "✅ Надето", ja = "✅ 装備中", th = "✅ ใส่อยู่", vi = "✅ Đang dùng", id = "✅ Dipakai", hi = "✅ लगाया हुआ", ar = "✅ مُجهَّز")
+                    unlocked -> tr("💎 해금됨", "💎 Unlocked", zh = "💎 已解锁", es = "💎 Desbloqueado", fr = "💎 Débloqué", de = "💎 Freigeschaltet", pt = "💎 Desbloqueado", ru = "💎 Открыто", ja = "💎 解放済み", th = "💎 ปลดล็อกแล้ว", vi = "💎 Đã mở khóa", id = "💎 Terbuka", hi = "💎 खुल गया", ar = "💎 مفتوح")
                     else -> tr("🔒 앞으로 ${a.rankMin - p.score}점", "🔒 ${a.rankMin - p.score} pts to go", zh = "🔒 还差 ${a.rankMin - p.score} 分", es = "🔒 Faltan ${a.rankMin - p.score} pts",
-                        fr = "🔒 Encore ${a.rankMin - p.score} pts", de = "🔒 Noch ${a.rankMin - p.score} Pkt", pt = "🔒 Faltam ${a.rankMin - p.score} pts", ru = "🔒 Ещё ${a.rankMin - p.score} очк.", ja = "🔒 あと${a.rankMin - p.score}点", th = "🔒 อีก ${a.rankMin - p.score} แต้ม", vi = "🔒 Còn ${a.rankMin - p.score} điểm", id = "🔒 Kurang ${a.rankMin - p.score} poin")
+                        fr = "🔒 Encore ${a.rankMin - p.score} pts", de = "🔒 Noch ${a.rankMin - p.score} Pkt", pt = "🔒 Faltam ${a.rankMin - p.score} pts", ru = "🔒 Ещё ${a.rankMin - p.score} очк.", ja = "🔒 あと${a.rankMin - p.score}点", th = "🔒 อีก ${a.rankMin - p.score} แต้ม", vi = "🔒 Còn ${a.rankMin - p.score} điểm", id = "🔒 Kurang ${a.rankMin - p.score} poin", hi = "🔒 ${a.rankMin - p.score} अंक और चाहिए", ar = "🔒 باقي ${a.rankMin - p.score} نقطة")
                 },
                 art = { Critter(Side.HAMSTER, Modifier.size(84.dp).alpha(if (unlocked) 1f else 0.55f), skin = a, happy = on) },
             ) {
                 when {
                     on -> OutlinedButton(onClick = { vm.equip(null) }, enabled = !ui.shopBusy, shape = RoundedCornerShape(16.dp)) {
-                        Text(tr("장착 해제", "Unequip", zh = "卸下", es = "Quitar", fr = "Retirer", de = "Ablegen", pt = "Desequipar", ru = "Снять", ja = "外す", th = "ถอด", vi = "Tháo", id = "Lepas"), color = Ui.text)
+                        Text(tr("장착 해제", "Unequip", zh = "卸下", es = "Quitar", fr = "Retirer", de = "Ablegen", pt = "Desequipar", ru = "Снять", ja = "外す", th = "ถอด", vi = "Tháo", id = "Lepas", hi = "हटाएँ", ar = "نزع"), color = Ui.text)
                     }
                     else -> Button(
                         onClick = { vm.equip(a) }, enabled = unlocked && !ui.shopBusy, shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Ui.accent),
-                    ) { Text(if (unlocked) tr("장착하기", "Equip", zh = "装备", es = "Equipar", fr = "Équiper", de = "Ausrüsten", pt = "Equipar", ru = "Надеть", ja = "装備する", th = "ใส่", vi = "Trang bị", id = "Pakai") else "🔒", fontWeight = FontWeight.Bold) }
+                    ) { Text(if (unlocked) tr("장착하기", "Equip", zh = "装备", es = "Equipar", fr = "Équiper", de = "Ausrüsten", pt = "Equipar", ru = "Надеть", ja = "装備する", th = "ใส่", vi = "Trang bị", id = "Pakai", hi = "लगाएँ", ar = "تجهيز") else "🔒", fontWeight = FontWeight.Bold) }
                 }
             }
         }
 
         Text(tr("🐾 소모품 동물", "🐾 Consumable animals", zh = "🐾 消耗品动物", es = "🐾 Animales consumibles", fr = "🐾 Animaux consommables",
-            de = "🐾 Verbrauchs-Tiere", pt = "🐾 Animais consumíveis", ru = "🐾 Расходные зверята", ja = "🐾 消耗品どうぶつ", th = "🐾 สัตว์แบบใช้แล้วหมด", vi = "🐾 Thú tiêu hao", id = "🐾 Hewan habis pakai"),
+            de = "🐾 Verbrauchs-Tiere", pt = "🐾 Animais consumíveis", ru = "🐾 Расходные зверята", ja = "🐾 消耗品どうぶつ", th = "🐾 สัตว์แบบใช้แล้วหมด", vi = "🐾 Thú tiêu hao", id = "🐾 Hewan habis pakai", hi = "🐾 इस्तेमाल होने वाले जानवर", ar = "🐾 حيوانات مستهلكة"),
             fontWeight = FontWeight.Black, fontSize = 17.sp, color = Ui.text, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
         Animal.entries.filter { it.consumable }.forEach { a ->
             val count = p.animalCount(a)
@@ -2882,9 +2884,9 @@ private fun TimeHamsterAlert(a: Animal, mine: Boolean) {
         Spacer(Modifier.width(10.dp))
         Text(
             if (mine) tr("⏰ ${a.label} 사용!\n상대 턴이 ${a.opponentTurnSec}초로 줄어요", "⏰ ${a.label} used!\nYour rival's turn is ${a.opponentTurnSec}s",
-                zh = "⏰ 使用了${a.label}！\n对手回合缩短为 ${a.opponentTurnSec} 秒", pt = "⏰ Você usou ${a.label}!\nTurno do rival: ${a.opponentTurnSec}s", es = "⏰ ¡Usaste ${a.label}!\nTurno del rival: ${a.opponentTurnSec} s", fr = "⏰ Tu as utilisé ${a.label} !\nTour de l'adversaire : ${a.opponentTurnSec} s", ar = "⏰ استخدمت ${a.label}!\nدور الخصم: ${a.opponentTurnSec} ث", ru = "⏰ Ты использовал ${a.label}!\nХод соперника: ${a.opponentTurnSec} с", hi = "⏰ तुमने ${a.label} इस्तेमाल किया!\nविरोधी की बारी: ${a.opponentTurnSec} से.", ja = "⏰ ${a.label}を使った！\n相手のターンは${a.opponentTurnSec}秒", th = "⏰ ใช้ ${a.label} แล้ว!\nตาของคู่แข่งเหลือ ${a.opponentTurnSec} วิ", vi = "⏰ Đã dùng ${a.label}!\nLượt đối thủ còn ${a.opponentTurnSec}s", id = "⏰ ${a.label} dipakai!\nGiliran lawan ${a.opponentTurnSec} dtk")
+                zh = "⏰ 使用了${a.label}！\n对手回合缩短为 ${a.opponentTurnSec} 秒", pt = "⏰ Você usou ${a.label}!\nTurno do rival: ${a.opponentTurnSec}s", es = "⏰ ¡Usaste ${a.label}!\nTurno del rival: ${a.opponentTurnSec} s", fr = "⏰ Tu as utilisé ${a.label} !\nTour de l'adversaire : ${a.opponentTurnSec} s", ar = "⏰ استخدمت ${a.label}!\nدور الخصم: ${a.opponentTurnSec} ث", ru = "⏰ Ты использовал ${a.label}!\nХод соперника: ${a.opponentTurnSec} с", hi = "⏰ तुमने ${a.label} इस्तेमाल किया!\nविरोधी की बारी: ${a.opponentTurnSec} से.", ja = "⏰ ${a.label}を使った！\n相手のターンは${a.opponentTurnSec}秒", th = "⏰ ใช้ ${a.label} แล้ว!\nตาของคู่แข่งเหลือ ${a.opponentTurnSec} วิ", vi = "⏰ Đã dùng ${a.label}!\nLượt đối thủ còn ${a.opponentTurnSec}s", id = "⏰ ${a.label} dipakai!\nGiliran lawan ${a.opponentTurnSec} dtk", de = "⏰ ${a.label} eingesetzt!\nZug des Gegners: ${a.opponentTurnSec} s")
             else tr("⏰ 상대가 ${a.label}을(를) 썼어요!\n내 턴이 ${a.opponentTurnSec}초로 줄어요", "⏰ Your rival used ${a.label}!\nYour turn is ${a.opponentTurnSec}s",
-                zh = "⏰ 对手用了${a.label}！\n你的回合缩短为 ${a.opponentTurnSec} 秒", pt = "⏰ Seu rival usou ${a.label}!\nSeu turno: ${a.opponentTurnSec}s", es = "⏰ ¡Tu rival usó ${a.label}!\nTu turno: ${a.opponentTurnSec} s", fr = "⏰ Ton adversaire a utilisé ${a.label} !\nTon tour : ${a.opponentTurnSec} s", ar = "⏰ استخدم خصمك ${a.label}!\nدورك: ${a.opponentTurnSec} ث", ru = "⏰ Соперник использовал ${a.label}!\nТвой ход: ${a.opponentTurnSec} с", hi = "⏰ विरोधी ने ${a.label} इस्तेमाल किया!\nतुम्हारी बारी: ${a.opponentTurnSec} से.", ja = "⏰ 相手が${a.label}を使った！\n自分のターンは${a.opponentTurnSec}秒", th = "⏰ คู่แข่งใช้ ${a.label}!\nตาของคุณเหลือ ${a.opponentTurnSec} วิ", vi = "⏰ Đối thủ dùng ${a.label}!\nLượt của bạn còn ${a.opponentTurnSec}s", id = "⏰ Lawan memakai ${a.label}!\nGiliranmu ${a.opponentTurnSec} dtk"),
+                zh = "⏰ 对手用了${a.label}！\n你的回合缩短为 ${a.opponentTurnSec} 秒", pt = "⏰ Seu rival usou ${a.label}!\nSeu turno: ${a.opponentTurnSec}s", es = "⏰ ¡Tu rival usó ${a.label}!\nTu turno: ${a.opponentTurnSec} s", fr = "⏰ Ton adversaire a utilisé ${a.label} !\nTon tour : ${a.opponentTurnSec} s", ar = "⏰ استخدم خصمك ${a.label}!\nدورك: ${a.opponentTurnSec} ث", ru = "⏰ Соперник использовал ${a.label}!\nТвой ход: ${a.opponentTurnSec} с", hi = "⏰ विरोधी ने ${a.label} इस्तेमाल किया!\nतुम्हारी बारी: ${a.opponentTurnSec} से.", ja = "⏰ 相手が${a.label}を使った！\n自分のターンは${a.opponentTurnSec}秒", th = "⏰ คู่แข่งใช้ ${a.label}!\nตาของคุณเหลือ ${a.opponentTurnSec} วิ", vi = "⏰ Đối thủ dùng ${a.label}!\nLượt của bạn còn ${a.opponentTurnSec}s", id = "⏰ Lawan memakai ${a.label}!\nGiliranmu ${a.opponentTurnSec} dtk", de = "⏰ Dein Gegner hat ${a.label} eingesetzt!\nDein Zug: ${a.opponentTurnSec} s"),
             fontWeight = FontWeight.Black, fontSize = 16.sp, lineHeight = 22.sp, color = Ui.text,
         )
     }
@@ -2914,12 +2916,12 @@ private fun BundleButtons(item: String, budget: Int, enabled: Boolean, onPick: (
                         // 글자 크기를 키운 폰에서도 잘리지 않게: 개수 / 가격 / 할인을 줄을 나눠 표시
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
-                                tr("${qty}개", "×$qty", zh = "${qty} 个", ja = "${qty}個", th = "×${qty}", vi = "×${qty}", id = "×${qty}"),
+                                tr("${qty}개", "×$qty", zh = "${qty} 个", ja = "${qty}個", th = "×${qty}", vi = "×${qty}", id = "×${qty}", hi = "×${qty}", es = "×${qty}", fr = "×${qty}", ar = "×${qty}", de = "×${qty}", pt = "×${qty}", ru = "×${qty}"),
                                 fontWeight = FontWeight.Black, fontSize = 14.sp, maxLines = 1, softWrap = false,
                             )
                             Text(
                                 tr("${price}점", "$price pts", zh = "${price} 分", es = "$price pts", fr = "$price pts",
-                                    de = "$price Pkt", pt = "$price pts", ru = "$price очк.", ja = "${price}点", th = "${price} แต้ม", vi = "${price} điểm", id = "${price} poin"),
+                                    de = "$price Pkt", pt = "$price pts", ru = "$price очк.", ja = "${price}点", th = "${price} แต้ม", vi = "${price} điểm", id = "${price} poin", hi = "${price} अंक", ar = "${price} نقطة"),
                                 fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1, softWrap = false,
                             )
                             if (off > 0) Text("🔥 −$off%", fontWeight = FontWeight.Black, fontSize = 11.sp, color = Ui.gold, maxLines = 1, softWrap = false)
@@ -3230,8 +3232,8 @@ private fun DailyCard(vm: AppViewModel, p: com.bubble.game.data.Profile, busy: B
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
             ) {
                 Text(
-                    if (nextDay == null) tr("✅ 내일 또!", "✅ See you tomorrow!", zh = "✅ 明天见！", es = "✅ ¡Hasta mañana!", fr = "✅ À demain !", de = "✅ Bis morgen!", pt = "✅ Até amanhã!", ru = "✅ До завтра!", ja = "✅ また明日！", th = "✅ พรุ่งนี้เจอกัน!", vi = "✅ Mai gặp lại!", id = "✅ Sampai besok!")
-                    else tr("받기 💰+${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", "Claim 💰+${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", zh = "领取 💰+${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", es = "Recoger 💰+${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", fr = "Prendre 💰+${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", de = "Holen 💰+${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", pt = "Pegar 💰+${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", ru = "Забрать 💰+${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", ja = "受け取る 💰+${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", th = "รับ 💰+${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", vi = "Nhận 💰+${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", id = "Ambil 💰+${OnlineRepository.CHECKIN_COINS[nextDay - 1]}"),
+                    if (nextDay == null) tr("✅ 내일 또!", "✅ See you tomorrow!", zh = "✅ 明天见！", es = "✅ ¡Hasta mañana!", fr = "✅ À demain !", de = "✅ Bis morgen!", pt = "✅ Até amanhã!", ru = "✅ До завтра!", ja = "✅ また明日！", th = "✅ พรุ่งนี้เจอกัน!", vi = "✅ Mai gặp lại!", id = "✅ Sampai besok!", hi = "✅ कल मिलते हैं!", ar = "✅ نراك غدًا!")
+                    else tr("받기 💰+${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", "Claim 💰+${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", zh = "领取 💰+${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", es = "Recoger 💰+${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", fr = "Prendre 💰+${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", de = "Holen 💰+${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", pt = "Pegar 💰+${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", ru = "Забрать 💰+${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", ja = "受け取る 💰+${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", th = "รับ 💰+${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", vi = "Nhận 💰+${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", id = "Ambil 💰+${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", hi = "लें 💰+${OnlineRepository.CHECKIN_COINS[nextDay - 1]}", ar = "استلم 💰+${OnlineRepository.CHECKIN_COINS[nextDay - 1]}"),
                     fontWeight = FontWeight.Bold, fontSize = 13.sp,
                 )
             }
@@ -3256,7 +3258,7 @@ private fun DailyCard(vm: AppViewModel, p: com.bubble.game.data.Profile, busy: B
                         .padding(vertical = 5.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Text(tr("${d}일", "D$d", zh = "第${d}天", ja = "${d}日目", th = "D${d}", vi = "N${d}", id = "H${d}"), fontSize = 10.sp, color = Ui.text.copy(alpha = 0.7f), maxLines = 1)
+                    Text(tr("${d}일", "D$d", zh = "第${d}天", ja = "${d}日目", th = "D${d}", vi = "N${d}", id = "H${d}", hi = "दिन${d}", es = "D${d}", fr = "J${d}", ar = "ي${d}", de = "T${d}", pt = "D${d}", ru = "Д${d}"), fontSize = 10.sp, color = Ui.text.copy(alpha = 0.7f), maxLines = 1)
                     Text(if (done) "✅" else if (d == 7) "💖" else "💰", fontSize = 14.sp)
                     Text("$coins", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Ui.text, maxLines = 1)
                 }
@@ -3267,7 +3269,7 @@ private fun DailyCard(vm: AppViewModel, p: com.bubble.game.data.Profile, busy: B
                 zh = "中断一天就从第 1 天重新开始 · 第 7 天还送 💖 复活药水！", es = "Si fallas un día, vuelves al día 1 · ¡El día 7 trae una 💖 poción!",
                 fr = "Un jour manqué et tout recommence au jour 1 · Le jour 7 donne une 💖 potion !", de = "Ein Tag verpasst – zurück zu Tag 1 · Tag 7 gibt einen 💖 Trank!",
                 pt = "Perdeu um dia, volta ao dia 1 · O dia 7 dá uma 💖 poção!", ru = "Пропустите день — начнёте с 1-го · На 7-й день ещё 💖 зелье!",
-                ja = "1日でも休むと1日目から · 7日目は 💖 復活薬も！", th = "ขาดวันเดียวจะเริ่มวันที่ 1 ใหม่ · วันที่ 7 ได้ 💖 ยาด้วย!", vi = "Bỏ một ngày là về lại ngày 1 · Ngày 7 thêm 💖 thuốc!", id = "Bolos sehari, mulai lagi dari hari 1 · Hari 7 dapat 💖 ramuan!"),
+                ja = "1日でも休むと1日目から · 7日目は 💖 復活薬も！", th = "ขาดวันเดียวจะเริ่มวันที่ 1 ใหม่ · วันที่ 7 ได้ 💖 ยาด้วย!", vi = "Bỏ một ngày là về lại ngày 1 · Ngày 7 thêm 💖 thuốc!", id = "Bolos sehari, mulai lagi dari hari 1 · Hari 7 dapat 💖 ramuan!", hi = "एक दिन छूटा तो फिर दिन 1 से · दिन 7 पर 💖 पोशन भी!", ar = "إن فاتك يوم تبدأ من اليوم 1 · اليوم 7 يضيف 💖 جرعة!"),
             fontSize = 11.sp, color = Ui.text.copy(alpha = 0.6f), modifier = Modifier.padding(top = 4.dp),
         )
 
@@ -3279,7 +3281,7 @@ private fun DailyCard(vm: AppViewModel, p: com.bubble.game.data.Profile, busy: B
             Triple("PLAY3", tr("아무 대전 3판 하기", "Play 3 battles", zh = "进行 3 场对战", hi = "3 मुकाबले खेलें", es = "Juega 3 batallas", fr = "Joue 3 combats", ar = "العب 3 معارك", de = "Spiele 3 Duelle", pt = "Jogue 3 batalhas", ru = "Сыграйте 3 боя", ja = "対戦を3回する", th = "เล่น 3 เกม", vi = "Chơi 3 trận", id = "Main 3 laga"), Triple(if (sameDay) p.mPlay else 0, 3, 20)),
             Triple("WIN2", tr("2판 이기기", "Win 2 battles", zh = "赢 2 场", hi = "2 मुकाबले जीतें", es = "Gana 2 batallas", fr = "Gagne 2 combats", ar = "اربح معركتين", de = "Gewinne 2 Duelle", pt = "Vença 2 batalhas", ru = "Выиграйте 2 боя", ja = "2回勝つ", th = "ชนะ 2 เกม", vi = "Thắng 2 trận", id = "Menang 2 laga"), Triple(if (sameDay) p.mWin else 0, 2, 30)),
             Triple("RANDOM1", tr("랜덤 매칭 1판 하기", "Play 1 random match", zh = "进行 1 场随机匹配", hi = "1 रैंडम मैच खेलें", es = "Juega 1 partida aleatoria", fr = "Joue 1 match aléatoire", ar = "العب مباراة عشوائية واحدة", de = "Spiele 1 Zufallsmatch", pt = "Jogue 1 partida aleatória", ru = "Сыграйте 1 случайный матч", ja = "ランダムマッチを1回する", th = "เล่นจับคู่สุ่ม 1 เกม", vi = "Chơi 1 trận ngẫu nhiên", id = "Main 1 laga acak"), Triple(if (sameDay) p.mRandom else 0, 1, 20)),
-            Triple("GIFT3", tr("친구 3명에게 ${OnlineRepository.GIFT_POINTS}점 선물하기", "Gift ${OnlineRepository.GIFT_POINTS} pts to 3 friends", zh = "给 3 位好友各送 ${OnlineRepository.GIFT_POINTS} 分", es = "Regala ${OnlineRepository.GIFT_POINTS} pts a 3 amigos", ja = "友だち3人に${OnlineRepository.GIFT_POINTS}点プレゼント", th = "ให้ ${OnlineRepository.GIFT_POINTS} แต้มแก่เพื่อน 3 คน", vi = "Tặng ${OnlineRepository.GIFT_POINTS} điểm cho 3 bạn", id = "Beri ${OnlineRepository.GIFT_POINTS} poin ke 3 teman"), Triple(if (sameDay) p.mGift else 0, 3, 20)),
+            Triple("GIFT3", tr("친구 3명에게 ${OnlineRepository.GIFT_POINTS}점 선물하기", "Gift ${OnlineRepository.GIFT_POINTS} pts to 3 friends", zh = "给 3 位好友各送 ${OnlineRepository.GIFT_POINTS} 分", es = "Regala ${OnlineRepository.GIFT_POINTS} pts a 3 amigos", ja = "友だち3人に${OnlineRepository.GIFT_POINTS}点プレゼント", th = "ให้ ${OnlineRepository.GIFT_POINTS} แต้มแก่เพื่อน 3 คน", vi = "Tặng ${OnlineRepository.GIFT_POINTS} điểm cho 3 bạn", id = "Beri ${OnlineRepository.GIFT_POINTS} poin ke 3 teman", hi = "3 दोस्तों को ${OnlineRepository.GIFT_POINTS} अंक तोहफ़े में दें", fr = "Offre ${OnlineRepository.GIFT_POINTS} pts à 3 amis", ar = "أهدِ ${OnlineRepository.GIFT_POINTS} نقطة إلى 3 أصدقاء", de = "Schenke 3 Freunden je ${OnlineRepository.GIFT_POINTS} Pkt", pt = "Dê ${OnlineRepository.GIFT_POINTS} pts para 3 amigos", ru = "Подари ${OnlineRepository.GIFT_POINTS} очк. трём друзьям"), Triple(if (sameDay) p.mGift else 0, 3, 20)),
         ).let { all ->
             // 4가지 중 오늘 나오는 3가지 (사람마다·날마다 다름, 서버와 같은 식)
             val todays = OnlineRepository.dailyMissions(p.uid, today)
@@ -3311,9 +3313,9 @@ private fun DailyCard(vm: AppViewModel, p: com.bubble.game.data.Profile, busy: B
         val allDone = sameDay && missions.all { it.first in p.mClaimed }
         Text(
             if (allDone) tr("🎉 오늘의 미션 완료! 보너스 +${OnlineRepository.MISSION_ALL_BONUS}점 받았어요", "🎉 All done! You got the +${OnlineRepository.MISSION_ALL_BONUS} pts bonus",
-                zh = "🎉 全部完成！已获得 +${OnlineRepository.MISSION_ALL_BONUS} 分奖励", es = "🎉 ¡Todo hecho! Ganaste el bono de +${OnlineRepository.MISSION_ALL_BONUS} pts", ja = "🎉 全部達成！ボーナス +${OnlineRepository.MISSION_ALL_BONUS}点ゲット", th = "🎉 ครบแล้ว! ได้โบนัส +${OnlineRepository.MISSION_ALL_BONUS} แต้ม", vi = "🎉 Xong hết! Bạn nhận thưởng +${OnlineRepository.MISSION_ALL_BONUS} điểm", id = "🎉 Selesai! Kamu dapat bonus +${OnlineRepository.MISSION_ALL_BONUS} poin")
+                zh = "🎉 全部完成！已获得 +${OnlineRepository.MISSION_ALL_BONUS} 分奖励", es = "🎉 ¡Todo hecho! Ganaste el bono de +${OnlineRepository.MISSION_ALL_BONUS} pts", ja = "🎉 全部達成！ボーナス +${OnlineRepository.MISSION_ALL_BONUS}点ゲット", th = "🎉 ครบแล้ว! ได้โบนัส +${OnlineRepository.MISSION_ALL_BONUS} แต้ม", vi = "🎉 Xong hết! Bạn nhận thưởng +${OnlineRepository.MISSION_ALL_BONUS} điểm", id = "🎉 Selesai! Kamu dapat bonus +${OnlineRepository.MISSION_ALL_BONUS} poin", hi = "🎉 सब पूरा! आपको +${OnlineRepository.MISSION_ALL_BONUS} अंक बोनस मिला", fr = "🎉 Tout est fait ! Tu as reçu le bonus de +${OnlineRepository.MISSION_ALL_BONUS} pts", ar = "🎉 أنجزت الكل! حصلت على مكافأة +${OnlineRepository.MISSION_ALL_BONUS} نقطة", de = "🎉 Alles erledigt! Du hast den Bonus von +${OnlineRepository.MISSION_ALL_BONUS} Pkt bekommen", pt = "🎉 Tudo feito! Você ganhou o bônus de +${OnlineRepository.MISSION_ALL_BONUS} pts", ru = "🎉 Всё выполнено! Ты получил бонус +${OnlineRepository.MISSION_ALL_BONUS} очк.")
             else tr("🎁 3개 모두 받으면 보너스 +${OnlineRepository.MISSION_ALL_BONUS}점", "🎁 Claim all 3 for a +${OnlineRepository.MISSION_ALL_BONUS} pts bonus",
-                zh = "🎁 3 个全部领取可额外 +${OnlineRepository.MISSION_ALL_BONUS} 分", es = "🎁 Reclama las 3 para un bono de +${OnlineRepository.MISSION_ALL_BONUS} pts", ja = "🎁 3つ全部受け取るとボーナス +${OnlineRepository.MISSION_ALL_BONUS}点", th = "🎁 รับครบ 3 อย่างได้โบนัส +${OnlineRepository.MISSION_ALL_BONUS} แต้ม", vi = "🎁 Nhận đủ cả 3 để được thưởng +${OnlineRepository.MISSION_ALL_BONUS} điểm", id = "🎁 Ambil ketiganya untuk bonus +${OnlineRepository.MISSION_ALL_BONUS} poin"),
+                zh = "🎁 3 个全部领取可额外 +${OnlineRepository.MISSION_ALL_BONUS} 分", es = "🎁 Reclama las 3 para un bono de +${OnlineRepository.MISSION_ALL_BONUS} pts", ja = "🎁 3つ全部受け取るとボーナス +${OnlineRepository.MISSION_ALL_BONUS}点", th = "🎁 รับครบ 3 อย่างได้โบนัส +${OnlineRepository.MISSION_ALL_BONUS} แต้ม", vi = "🎁 Nhận đủ cả 3 để được thưởng +${OnlineRepository.MISSION_ALL_BONUS} điểm", id = "🎁 Ambil ketiganya untuk bonus +${OnlineRepository.MISSION_ALL_BONUS} poin", hi = "🎁 तीनों लें और पाएँ +${OnlineRepository.MISSION_ALL_BONUS} अंक बोनस", fr = "🎁 Récupère les 3 pour un bonus de +${OnlineRepository.MISSION_ALL_BONUS} pts", ar = "🎁 استلم الثلاثة لتحصل على مكافأة +${OnlineRepository.MISSION_ALL_BONUS} نقطة", de = "🎁 Hol dir alle 3 für +${OnlineRepository.MISSION_ALL_BONUS} Pkt Bonus", pt = "🎁 Resgate as 3 para um bônus de +${OnlineRepository.MISSION_ALL_BONUS} pts", ru = "🎁 Забери все 3 и получи бонус +${OnlineRepository.MISSION_ALL_BONUS} очк."),
             fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (allDone) Ui.accent else Ui.primaryDark, modifier = Modifier.padding(top = 8.dp),
         )
         Text(
@@ -3321,7 +3323,7 @@ private fun DailyCard(vm: AppViewModel, p: com.bubble.game.data.Profile, busy: B
                 zh = "AI 对战和计分好友对战也算 · 每天 0 点（韩国时间）重置", es = "Cuentan la IA y los duelos con puntos · se reinicia a las 00:00 (KST)",
                 fr = "L’IA et les duels notés comptent aussi · remise à zéro à 00h (KST)", de = "KI- und gewertete Freundesduelle zählen · Neustart um 0 Uhr (KST)",
                 pt = "IA e duelos valendo pontos contam · reinicia às 00h (KST)", ru = "Бои с ИИ и с друзьями на очки тоже считаются · сброс в 00:00 (KST)",
-                ja = "AI対戦・点数付きの友だち対戦も対象 · 毎日0時（韓国時間）にリセット", th = "แข่ง AI และแข่งเพื่อนแบบนับแต้มก็นับ · รีเซ็ตทุกวัน 00:00 (เวลาเกาหลี)", vi = "Đấu AI và đấu bạn bè tính điểm cũng được tính · đặt lại lúc 00:00 mỗi ngày (giờ Hàn)", id = "Laga AI dan tanding teman berpoin juga dihitung · reset tiap hari 00:00 (KST)"),
+                ja = "AI対戦・点数付きの友だち対戦も対象 · 毎日0時（韓国時間）にリセット", th = "แข่ง AI และแข่งเพื่อนแบบนับแต้มก็นับ · รีเซ็ตทุกวัน 00:00 (เวลาเกาหลี)", vi = "Đấu AI và đấu bạn bè tính điểm cũng được tính · đặt lại lúc 00:00 mỗi ngày (giờ Hàn)", id = "Laga AI dan tanding teman berpoin juga dihitung · reset tiap hari 00:00 (KST)", hi = "AI और अंक वाले दोस्त मुकाबले भी गिने जाते हैं · रोज़ 00:00 (KST) पर रीसेट", ar = "تُحتسب أيضًا معارك الذكاء الاصطناعي ومعارك الأصدقاء المحتسبة · تُعاد يوميًا عند 00:00 (بتوقيت كوريا)"),
             fontSize = 11.sp, color = Ui.text.copy(alpha = 0.6f), modifier = Modifier.padding(top = 6.dp),
         )
     }
@@ -3453,7 +3455,7 @@ private fun InviteCard(vm: AppViewModel, p: com.bubble.game.data.Profile, busy: 
 private fun skinDesc(a: Animal, p: com.bubble.game.data.Profile): String = when (a) {
     Animal.LUCKY_CAT -> luckyDesc(p)
     Animal.OCTOPUS -> tr("💧 분할하면 물보라가 촤악! · 이기면 화면에 물방울 폭죽 · 승패 영향 없음", "💧 A splash of water when you split · water-drop fireworks when you win · no effect on winning", zh = "💧 分裂时水花四溅！· 赢了满屏水滴烟花 · 仅外观",
-        ja = "💧 分割で水しぶきザバッ！· 勝つと水玉の花火 · 見た目だけ", th = "💧 น้ำกระเซ็นเมื่อแยก · พลุหยดน้ำเมื่อชนะ · ไม่มีผลต่อการชนะ", vi = "💧 Té nước khi chia · pháo hoa giọt nước khi thắng · không ảnh hưởng thắng thua", id = "💧 Cipratan air saat belah · kembang api tetes air saat menang · tak memengaruhi menang")
+        ja = "💧 分割で水しぶきザバッ！· 勝つと水玉の花火 · 見た目だけ", th = "💧 น้ำกระเซ็นเมื่อแยก · พลุหยดน้ำเมื่อชนะ · ไม่มีผลต่อการชนะ", vi = "💧 Té nước khi chia · pháo hoa giọt nước khi thắng · không ảnh hưởng thắng thua", id = "💧 Cipratan air saat belah · kembang api tetes air saat menang · tak memengaruhi menang", hi = "💧 बाँटने पर पानी की छींटें · जीतने पर पानी की बूँदों की आतिशबाज़ी · जीत पर कोई असर नहीं", es = "💧 Un chapoteo de agua al dividir · fuegos artificiales de gotas al ganar · no afecta a la victoria", fr = "💧 Une giclée d'eau quand tu divises · feu d'artifice de gouttes quand tu gagnes · aucun effet sur la victoire", ar = "💧 رذاذ ماء عند التقسيم · ألعاب نارية من القطرات عند الفوز · لا يؤثر على الفوز", de = "💧 Ein Wasserspritzer beim Teilen · Tropfen-Feuerwerk beim Sieg · kein Einfluss auf den Sieg", pt = "💧 Um respingo de água ao dividir · fogos de gotas ao vencer · não afeta a vitória", ru = "💧 Брызги воды при делении · фейерверк из капель при победе · на победу не влияет")
     Animal.PENGUIN -> tr("🐧 공격하면 빨간 썰매를 타고 쌩! 눈가루·얼음 조각이 튀고 부딪히면 얼음이 와장창\n이기면 썰매 퍼레이드와 눈보라 · 승패 영향 없음",
         "🐧 Attacks ride a red sled — snow spray, ice shards and an icy crash\nWin: sled parade in a snowstorm · no effect on winning",
         zh = "🐧 攻击时坐红色雪橇冲过去！雪粉冰片飞溅，撞上时冰块碎裂\n获胜：雪橇游行与暴风雪 · 不影响胜负",
@@ -3462,12 +3464,12 @@ private fun skinDesc(a: Animal, p: com.bubble.game.data.Profile): String = when 
         de = "🐧 Angriff auf rotem Schlitten: Schnee, Eissplitter, eisiger Aufprall\nSieg: Schlittenparade im Schneesturm · kein Effekt",
         pt = "🐧 Ataca de trenó vermelho: neve, lascas de gelo e choque gelado\nVitória: desfile de trenó na nevasca · sem efeito",
         ru = "🐧 Атака на красных санках: снег, осколки льда, ледяной удар\nПобеда: парад на санках в метель · без эффекта",
-        ja = "🐧 攻撃は赤いソリでシュー！雪と氷のかけら、当たると氷がパリーン\n勝利：ソリのパレードと吹雪 · 勝敗に影響なし", th = "🐧 โจมตีด้วยเลื่อนสีแดง — หิมะฟุ้ง เศษน้ำแข็ง และชนแบบเยือกแข็ง\nชนะ: ขบวนเลื่อนกลางพายุหิมะ · ไม่มีผลต่อการชนะ", vi = "🐧 Tấn công bằng xe trượt đỏ — tuyết tung, mảnh băng và cú va băng giá\nThắng: diễu hành xe trượt trong bão tuyết · không ảnh hưởng thắng thua", id = "🐧 Serangan naik kereta salju merah — semburan salju, pecahan es, dan tabrakan beku\nMenang: parade kereta di badai salju · tak memengaruhi menang")
+        ja = "🐧 攻撃は赤いソリでシュー！雪と氷のかけら、当たると氷がパリーン\n勝利：ソリのパレードと吹雪 · 勝敗に影響なし", th = "🐧 โจมตีด้วยเลื่อนสีแดง — หิมะฟุ้ง เศษน้ำแข็ง และชนแบบเยือกแข็ง\nชนะ: ขบวนเลื่อนกลางพายุหิมะ · ไม่มีผลต่อการชนะ", vi = "🐧 Tấn công bằng xe trượt đỏ — tuyết tung, mảnh băng và cú va băng giá\nThắng: diễu hành xe trượt trong bão tuyết · không ảnh hưởng thắng thua", id = "🐧 Serangan naik kereta salju merah — semburan salju, pecahan es, dan tabrakan beku\nMenang: parade kereta di badai salju · tak memengaruhi menang", hi = "🐧 हमले लाल स्लेज पर — बर्फ़ की बौछार, बर्फ़ के टुकड़े और बर्फ़ीली टक्कर\nजीत: बर्फ़ीले तूफ़ान में स्लेज परेड · जीत पर कोई असर नहीं", ar = "🐧 الهجمات تركب زلاجة حمراء — رذاذ ثلج وشظايا جليد واصطدام جليدي\nالفوز: موكب زلاجات في عاصفة ثلجية · لا يؤثر على الفوز")
     Animal.PANDA -> tr("📜 장착하고 출석하면 💰 +${Shop.PANDA_CHECKIN_BONUS} 더 (하루 1번) · 이기면 출석 도장 폭죽 · 영구", "📜 Check in while equipped for 💰 +${Shop.PANDA_CHECKIN_BONUS} more (once a day) · permanent",
         zh = "📜 装备后签到多得 💰 +${Shop.PANDA_CHECKIN_BONUS}（每天 1 次）· 永久", es = "📜 Equipado: 💰 +${Shop.PANDA_CHECKIN_BONUS} extra al registrarte (1 al día) · permanente",
         fr = "📜 Équipé : 💰 +${Shop.PANDA_CHECKIN_BONUS} en plus à la présence (1/jour) · permanent", de = "📜 Ausgerüstet: 💰 +${Shop.PANDA_CHECKIN_BONUS} beim Check-in (1×/Tag) · dauerhaft",
         pt = "📜 Equipado: 💰 +${Shop.PANDA_CHECKIN_BONUS} na presença (1 por dia) · permanente", ru = "📜 Надета: +${Shop.PANDA_CHECKIN_BONUS} 💰 за вход (1 раз в день) · навсегда",
-        ja = "📜 装備して出席すると 💰 +${Shop.PANDA_CHECKIN_BONUS}（1日1回）· 永久", th = "📜 เช็กอินขณะใส่อยู่ ได้ 💰 +${Shop.PANDA_CHECKIN_BONUS} เพิ่ม (วันละครั้ง) · ถาวร", vi = "📜 Điểm danh khi đang trang bị được thêm 💰 +${Shop.PANDA_CHECKIN_BONUS} (mỗi ngày một lần) · vĩnh viễn", id = "📜 Absen saat dipakai dapat 💰 +${Shop.PANDA_CHECKIN_BONUS} lagi (sekali sehari) · permanen")
+        ja = "📜 装備して出席すると 💰 +${Shop.PANDA_CHECKIN_BONUS}（1日1回）· 永久", th = "📜 เช็กอินขณะใส่อยู่ ได้ 💰 +${Shop.PANDA_CHECKIN_BONUS} เพิ่ม (วันละครั้ง) · ถาวร", vi = "📜 Điểm danh khi đang trang bị được thêm 💰 +${Shop.PANDA_CHECKIN_BONUS} (mỗi ngày một lần) · vĩnh viễn", id = "📜 Absen saat dipakai dapat 💰 +${Shop.PANDA_CHECKIN_BONUS} lagi (sekali sehari) · permanen", hi = "📜 इसे लगाकर हाज़िरी लगाएँ तो 💰 +${Shop.PANDA_CHECKIN_BONUS} और (दिन में एक बार) · हमेशा के लिए", ar = "📜 سجّل حضورك وهو مُجهَّز لتحصل على 💰 +${Shop.PANDA_CHECKIN_BONUS} إضافية (مرة يوميًا) · دائم")
     Animal.DRAGON -> {
         val today = if (p.dragonDay == OnlineRepository.today()) p.dragonCoins else 0
         val mx = Shop.DRAGON_DAILY_MAX
@@ -3479,50 +3481,50 @@ private fun skinDesc(a: Animal, p: com.bubble.game.data.Profile): String = when 
             de = "🔥 💰 +${Shop.DRAGON_POP_COINS} für jede geplatzte Gegnerblase\n(max. $mx pro Tag · heute $today/$mx) · dauerhaft",
             pt = "🔥 💰 +${Shop.DRAGON_POP_COINS} a cada bolha rival estourada\n(máx. $mx por dia · hoje $today/$mx) · permanente",
             ru = "🔥 💰 +${Shop.DRAGON_POP_COINS} за каждый лопнутый пузырь соперника\n(макс. $mx в день · сегодня $today/$mx) · навсегда",
-            ja = "🔥 相手の泡を割るたびに 💰 +${Shop.DRAGON_POP_COINS}\n（1日最大$mx · 今日 $today/$mx）· 永久", th = "🔥 💰 +${Shop.DRAGON_POP_COINS} ทุกครั้งที่ทำฟองคู่แข่งแตก\n(สูงสุด ${mx} ต่อวัน · วันนี้ ${today}/${mx}) · ถาวร", vi = "🔥 💰 +${Shop.DRAGON_POP_COINS} mỗi lần làm vỡ bong bóng đối thủ\n(tối đa ${mx} mỗi ngày · hôm nay ${today}/${mx}) · vĩnh viễn", id = "🔥 💰 +${Shop.DRAGON_POP_COINS} tiap memecahkan gelembung lawan\n(maks ${mx} sehari · hari ini ${today}/${mx}) · permanen")
+            ja = "🔥 相手の泡を割るたびに 💰 +${Shop.DRAGON_POP_COINS}\n（1日最大$mx · 今日 $today/$mx）· 永久", th = "🔥 💰 +${Shop.DRAGON_POP_COINS} ทุกครั้งที่ทำฟองคู่แข่งแตก\n(สูงสุด ${mx} ต่อวัน · วันนี้ ${today}/${mx}) · ถาวร", vi = "🔥 💰 +${Shop.DRAGON_POP_COINS} mỗi lần làm vỡ bong bóng đối thủ\n(tối đa ${mx} mỗi ngày · hôm nay ${today}/${mx}) · vĩnh viễn", id = "🔥 💰 +${Shop.DRAGON_POP_COINS} tiap memecahkan gelembung lawan\n(maks ${mx} sehari · hari ini ${today}/${mx}) · permanen", hi = "🔥 हर बार विरोधी का बबल फोड़ने पर 💰 +${Shop.DRAGON_POP_COINS}\n(दिन में अधिकतम ${mx} · आज ${today}/${mx}) · हमेशा के लिए", ar = "🔥 💰 +${Shop.DRAGON_POP_COINS} كلما فجّرت فقاعة للخصم\n(بحد أقصى ${mx} يوميًا · اليوم ${today}/${mx}) · دائم")
     }
     Animal.PINK_CAT -> tr("✨ 영구 스킨 · 💗 하트 타이머, 이기면 하트 비 (승패 영향 없음)", "✨ Permanent skin · 💗 Heart timer, heart rain when you win (no effect on winning)",
         zh = "✨ 永久皮肤 · 💗 获胜时下起爱心雨（不影响胜负）", es = "✨ Aspecto permanente · 💗 Lluvia de corazones al ganar", fr = "✨ Skin permanent · 💗 Pluie de cœurs à la victoire",
-        de = "✨ Dauerhafter Skin · 💗 Herzregen beim Sieg", pt = "✨ Skin permanente · 💗 Chuva de corações ao vencer", ru = "✨ Навсегда · 💗 Дождь из сердечек при победе", ja = "✨ 永久スキン · 💗 勝つとハートの雨", th = "✨ สกินถาวร · 💗 นาฬิกาหัวใจ ฝนหัวใจเมื่อชนะ (ไม่มีผลต่อการชนะ)", vi = "✨ Skin vĩnh viễn · 💗 Đồng hồ trái tim, mưa tim khi thắng (không ảnh hưởng thắng thua)", id = "✨ Skin permanen · 💗 Timer hati, hujan hati saat menang (tak memengaruhi menang)")
+        de = "✨ Dauerhafter Skin · 💗 Herzregen beim Sieg", pt = "✨ Skin permanente · 💗 Chuva de corações ao vencer", ru = "✨ Навсегда · 💗 Дождь из сердечек при победе", ja = "✨ 永久スキン · 💗 勝つとハートの雨", th = "✨ สกินถาวร · 💗 นาฬิกาหัวใจ ฝนหัวใจเมื่อชนะ (ไม่มีผลต่อการชนะ)", vi = "✨ Skin vĩnh viễn · 💗 Đồng hồ trái tim, mưa tim khi thắng (không ảnh hưởng thắng thua)", id = "✨ Skin permanen · 💗 Timer hati, hujan hati saat menang (tak memengaruhi menang)", hi = "✨ हमेशा की स्किन · 💗 दिल वाला टाइमर, जीतने पर दिलों की बारिश (जीत पर कोई असर नहीं)", ar = "✨ مظهر دائم · 💗 مؤقّت القلوب ومطر قلوب عند الفوز (لا يؤثر على الفوز)")
     Animal.BLACK_CAT -> tr("✨ 영구 스킨 · 🌙 밤하늘 타이머, 이기면 달과 별이 쏟아져요 (승패 영향 없음)", "✨ Permanent skin · 🌙 Night-sky timer, moons and stars rain when you win (no effect on winning)",
         zh = "✨ 永久皮肤 · 🌙 获胜时月亮星星落下（不影响胜负）", es = "✨ Aspecto permanente · 🌙 Lluvia de lunas y estrellas al ganar", fr = "✨ Skin permanent · 🌙 Pluie de lunes et d’étoiles à la victoire",
-        de = "✨ Dauerhafter Skin · 🌙 Monde und Sterne beim Sieg", pt = "✨ Skin permanente · 🌙 Chuva de luas e estrelas ao vencer", ru = "✨ Навсегда · 🌙 Луны и звёзды при победе", ja = "✨ 永久スキン · 🌙 勝つと月と星が降る", th = "✨ สกินถาวร · 🌙 นาฬิกาท้องฟ้ายามค่ำ ฝนดาวและพระจันทร์เมื่อชนะ (ไม่มีผลต่อการชนะ)", vi = "✨ Skin vĩnh viễn · 🌙 Đồng hồ trời đêm, mưa trăng sao khi thắng (không ảnh hưởng thắng thua)", id = "✨ Skin permanen · 🌙 Timer langit malam, hujan bulan dan bintang saat menang (tak memengaruhi menang)")
+        de = "✨ Dauerhafter Skin · 🌙 Monde und Sterne beim Sieg", pt = "✨ Skin permanente · 🌙 Chuva de luas e estrelas ao vencer", ru = "✨ Навсегда · 🌙 Луны и звёзды при победе", ja = "✨ 永久スキン · 🌙 勝つと月と星が降る", th = "✨ สกินถาวร · 🌙 นาฬิกาท้องฟ้ายามค่ำ ฝนดาวและพระจันทร์เมื่อชนะ (ไม่มีผลต่อการชนะ)", vi = "✨ Skin vĩnh viễn · 🌙 Đồng hồ trời đêm, mưa trăng sao khi thắng (không ảnh hưởng thắng thua)", id = "✨ Skin permanen · 🌙 Timer langit malam, hujan bulan dan bintang saat menang (tak memengaruhi menang)", hi = "✨ हमेशा की स्किन · 🌙 रात के आसमान वाला टाइमर, जीतने पर चाँद-तारों की बारिश (जीत पर कोई असर नहीं)", ar = "✨ مظهر دائم · 🌙 مؤقّت سماء الليل ومطر أقمار ونجوم عند الفوز (لا يؤثر على الفوز)")
     Animal.SNOW_HAMSTER -> tr("✨ 영구 스킨 · ❄️ 내 타이머가 얼음 게이지로, 이기면 눈송이 비 (승패 영향 없음)", "✨ Permanent skin · ❄️ Icy timer, snow rain when you win (no effect on winning)",
         zh = "✨ 永久皮肤 · ❄️ 冰雪计时条，获胜时下雪（不影响胜负）", es = "✨ Aspecto permanente · ❄️ Temporizador de hielo y nieve al ganar", fr = "✨ Skin permanent · ❄️ Minuteur de glace, neige à la victoire",
-        de = "✨ Dauerhafter Skin · ❄️ Eis-Timer, Schnee beim Sieg", pt = "✨ Skin permanente · ❄️ Timer de gelo e neve ao vencer", ru = "✨ Навсегда · ❄️ Ледяной таймер, снег при победе", ja = "✨ 永久スキン · ❄️ 氷のタイマー、勝つと雪", th = "✨ สกินถาวร · ❄️ นาฬิกาน้ำแข็ง ฝนหิมะเมื่อชนะ (ไม่มีผลต่อการชนะ)", vi = "✨ Skin vĩnh viễn · ❄️ Đồng hồ băng, mưa tuyết khi thắng (không ảnh hưởng thắng thua)", id = "✨ Skin permanen · ❄️ Timer es, hujan salju saat menang (tak memengaruhi menang)")
+        de = "✨ Dauerhafter Skin · ❄️ Eis-Timer, Schnee beim Sieg", pt = "✨ Skin permanente · ❄️ Timer de gelo e neve ao vencer", ru = "✨ Навсегда · ❄️ Ледяной таймер, снег при победе", ja = "✨ 永久スキン · ❄️ 氷のタイマー、勝つと雪", th = "✨ สกินถาวร · ❄️ นาฬิกาน้ำแข็ง ฝนหิมะเมื่อชนะ (ไม่มีผลต่อการชนะ)", vi = "✨ Skin vĩnh viễn · ❄️ Đồng hồ băng, mưa tuyết khi thắng (không ảnh hưởng thắng thua)", id = "✨ Skin permanen · ❄️ Timer es, hujan salju saat menang (tak memengaruhi menang)", hi = "✨ हमेशा की स्किन · ❄️ बर्फ़ीला टाइमर, जीतने पर बर्फ़ की बारिश (जीत पर कोई असर नहीं)", ar = "✨ مظهر دائم · ❄️ مؤقّت جليدي ومطر ثلج عند الفوز (لا يؤثر على الفوز)")
     Animal.GOLD_HAMSTER -> tr("✨ 영구 스킨 · 🏆 황금 타이머, 이기면 금가루 폭죽이 팡팡 (승패 영향 없음)", "✨ Permanent skin · 🏆 Golden timer, gold fireworks when you win (no effect on winning)",
         zh = "✨ 永久皮肤 · 🏆 黄金计时条，获胜时金粉烟花（不影响胜负）", es = "✨ Aspecto permanente · 🏆 Temporizador dorado y fuegos de oro al ganar", fr = "✨ Skin permanent · 🏆 Minuteur doré, feux d’or à la victoire",
-        de = "✨ Dauerhafter Skin · 🏆 Gold-Timer, Goldfeuerwerk beim Sieg", pt = "✨ Skin permanente · 🏆 Timer dourado e fogos de ouro ao vencer", ru = "✨ Навсегда · 🏆 Золотой таймер, золотой салют при победе", ja = "✨ 永久スキン · 🏆 黄金タイマー、勝つと金粉の花火", th = "✨ สกินถาวร · 🏆 นาฬิกาทอง พลุทองเมื่อชนะ (ไม่มีผลต่อการชนะ)", vi = "✨ Skin vĩnh viễn · 🏆 Đồng hồ vàng, pháo hoa vàng khi thắng (không ảnh hưởng thắng thua)", id = "✨ Skin permanen · 🏆 Timer emas, kembang api emas saat menang (tak memengaruhi menang)")
+        de = "✨ Dauerhafter Skin · 🏆 Gold-Timer, Goldfeuerwerk beim Sieg", pt = "✨ Skin permanente · 🏆 Timer dourado e fogos de ouro ao vencer", ru = "✨ Навсегда · 🏆 Золотой таймер, золотой салют при победе", ja = "✨ 永久スキン · 🏆 黄金タイマー、勝つと金粉の花火", th = "✨ สกินถาวร · 🏆 นาฬิกาทอง พลุทองเมื่อชนะ (ไม่มีผลต่อการชนะ)", vi = "✨ Skin vĩnh viễn · 🏆 Đồng hồ vàng, pháo hoa vàng khi thắng (không ảnh hưởng thắng thua)", id = "✨ Skin permanen · 🏆 Timer emas, kembang api emas saat menang (tak memengaruhi menang)", hi = "✨ हमेशा की स्किन · 🏆 सुनहरा टाइमर, जीतने पर सुनहरी आतिशबाज़ी (जीत पर कोई असर नहीं)", ar = "✨ مظهر دائم · 🏆 مؤقّت ذهبي وألعاب نارية ذهبية عند الفوز (لا يؤثر على الفوز)")
     Animal.TRAITOR_CAT -> tr("✨ 영구 스킨 · 🐱 고양이 왕국을 배신하고 햄스터 독립을 돕는 고양이! 무지개 스카프와 햄스터 배지 (승패 영향 없음)",
         "✨ Permanent skin · 🐱 A cat who betrayed the Cat Kingdom to help the hamsters win independence! Rainbow scarf and hamster badge (no effect on winning)",
         zh = "✨ 永久皮肤 · 🐱 背叛猫咪王国、帮助仓鼠独立的猫！彩虹围巾和仓鼠徽章（不影响胜负）", es = "✨ Aspecto permanente · 🐱 ¡Un gato que traicionó al Reino Gatuno para ayudar a los hámsteres! (no afecta al resultado)",
         fr = "✨ Skin permanent · 🐱 Un chat qui a trahi le Royaume des chats pour aider les hamsters ! (sans effet)", de = "✨ Dauerhafter Skin · 🐱 Eine Katze, die das Katzenreich verraten hat, um den Hamstern zu helfen! (kein Effekt)",
         pt = "✨ Skin permanente · 🐱 Um gato que traiu o Reino dos Gatos para ajudar os hamsters! (sem efeito)", ru = "✨ Навсегда · 🐱 Кот, предавший Кошачье королевство ради хомяков! (без эффекта)",
-        ja = "✨ 永久スキン · 🐱 ネコ王国をうらぎってハムスターの独立を手伝うネコ！にじのスカーフとハムスターバッジ（勝敗に影響なし）")
+        ja = "✨ 永久スキン · 🐱 ネコ王国をうらぎってハムスターの独立を手伝うネコ！にじのスカーフとハムスターバッジ（勝敗に影響なし）", hi = "✨ हमेशा की स्किन · 🐱 वह बिल्ली जिसने हैम्स्टरों की आज़ादी के लिए बिल्ली साम्राज्य से गद्दारी की! इंद्रधनुषी स्कार्फ़ और हैम्स्टर बैज (जीत पर कोई असर नहीं)", ar = "✨ مظهر دائم · 🐱 قطة خانت مملكة القطط لتساعد الهامسترات على الاستقلال! وشاح قوس قزح وشارة هامستر (لا يؤثر على الفوز)", th = "✨ สกินถาวร · 🐱 แมวที่ทรยศอาณาจักรแมวเพื่อช่วยแฮมสเตอร์ได้อิสรภาพ! ผ้าพันคอสายรุ้งและเข็มกลัดแฮมสเตอร์ (ไม่มีผลต่อการชนะ)", vi = "✨ Skin vĩnh viễn · 🐱 Chú mèo phản bội Vương quốc Mèo để giúp hamster giành độc lập! Khăn cầu vồng và huy hiệu hamster (không ảnh hưởng thắng thua)", id = "✨ Skin permanen · 🐱 Kucing yang mengkhianati Kerajaan Kucing demi membantu hamster merdeka! Syal pelangi dan lencana hamster (tidak memengaruhi kemenangan)")
     Animal.RABBIT -> rabbitDesc(p)
     Animal.KNIGHT -> knightDesc(p)
     Animal.MORPH -> morphDesc()
     else -> tr("✨ 영구 스킨 · 효과 없음", "✨ Permanent skin · no effect", zh = "✨ 永久皮肤 · 无效果", es = "✨ Aspecto permanente · sin efecto",
         fr = "✨ Skin permanent · aucun effet", de = "✨ Dauerhafter Skin · kein Effekt", pt = "✨ Skin permanente · sem efeito",
-        ru = "✨ Навсегда · без эффекта", ja = "✨ 永久スキン · 効果なし", th = "✨ สกินถาวร · ไม่มีผล", vi = "✨ Skin vĩnh viễn · không có hiệu ứng", id = "✨ Skin permanen · tanpa efek")
+        ru = "✨ Навсегда · без эффекта", ja = "✨ 永久スキン · 効果なし", th = "✨ สกินถาวร · ไม่มีผล", vi = "✨ Skin vĩnh viễn · không có hiệu ứng", id = "✨ Skin permanen · tanpa efek", hi = "✨ हमेशा की स्किन · कोई असर नहीं", ar = "✨ مظهر دائم · بلا تأثير")
 }
 
 /** 공격받은 상대 방울에 남는 흔적 설명 (모습만) */
 private fun markDesc(a: Animal): String = when (a) {
-    Animal.SNOW_HAMSTER -> tr("❄️ 공격하면 맞은 방울이 꽁꽁 얼었다가 쨍그랑! (모습만)", "❄️ Hit bubbles freeze over, then shatter! (look only)", ja = "❄️ 攻撃した泡がカチコチに凍ってパリン！（見た目だけ）", zh = "❄️ 被打的泡泡结冰后啪地碎裂！（仅外观）", th = "❄️ ฟองที่โดนจะแข็งเป็นน้ำแข็งแล้วแตก! (แค่หน้าตา)", vi = "❄️ Bong bóng trúng đòn đóng băng rồi vỡ vụn! (chỉ ngoại hình)", id = "❄️ Gelembung yang kena membeku lalu pecah! (tampilan saja)")
-    Animal.GOLD_HAMSTER -> tr("✨ 공격하면 맞은 방울이 금빛으로 반짝 코팅 (모습만)", "✨ Hit bubbles get a shiny gold coat (look only)", ja = "✨ 攻撃した泡が金色にキラリ（見た目だけ）", zh = "✨ 被打的泡泡镀上金光（仅外观）", th = "✨ ฟองที่โดนจะเคลือบทองวาววับ (แค่หน้าตา)", vi = "✨ Bong bóng trúng đòn được phủ vàng óng (chỉ ngoại hình)", id = "✨ Gelembung yang kena dilapisi emas berkilau (tampilan saja)")
-    Animal.PINK_CAT -> tr("💕 공격하면 맞은 방울에 하트 뿅뿅, 볼이 발그레 (모습만)", "💕 Hit bubbles blush and float hearts (look only)", ja = "💕 攻撃した泡にハートがポンポン（見た目だけ）", zh = "💕 被打的泡泡冒出爱心、脸红（仅外观）", th = "💕 ฟองที่โดนจะแก้มแดงและมีหัวใจลอย (แค่หน้าตา)", vi = "💕 Bong bóng trúng đòn ửng hồng và bay tim (chỉ ngoại hình)", id = "💕 Gelembung yang kena merona dan muncul hati (tampilan saja)")
-    Animal.BLACK_CAT -> tr("🐾 공격하면 맞은 방울에 발톱 자국 슥슥 (모습만)", "🐾 Hit bubbles get claw marks (look only)", ja = "🐾 攻撃した泡にツメあとシュッシュッ（見た目だけ）", zh = "🐾 被打的泡泡留下爪痕（仅外观）", th = "🐾 ฟองที่โดนจะมีรอยข่วน (แค่หน้าตา)", vi = "🐾 Bong bóng trúng đòn có vết cào (chỉ ngoại hình)", id = "🐾 Gelembung yang kena dapat bekas cakaran (tampilan saja)")
-    Animal.LUCKY_CAT -> tr("🧧 공격하면 맞은 방울에 빨간 福 도장 쾅! (모습만)", "🧧 Hit bubbles get a red 福 stamp! (look only)", ja = "🧧 攻撃した泡に赤い「福」のハンコ！（見た目だけ）", zh = "🧧 被打的泡泡盖上红色「福」印章！（仅外观）", th = "🧧 ฟองที่โดนจะถูกประทับตรา 福 สีแดง! (แค่หน้าตา)", vi = "🧧 Bong bóng trúng đòn được đóng dấu 福 đỏ! (chỉ ngoại hình)", id = "🧧 Gelembung yang kena dapat cap 福 merah! (tampilan saja)")
-    Animal.OCTOPUS -> tr("💧 공격하면 맞은 방울에 물보라 촤악 (모습만)", "💧 Hit bubbles get a splash of water (look only)", ja = "💧 攻撃した泡に水しぶきザバッ（見た目だけ）", zh = "💧 被打的泡泡溅起水花（仅外观）", th = "💧 ฟองที่โดนจะมีน้ำกระเซ็น (แค่หน้าตา)", vi = "💧 Bong bóng trúng đòn bị té nước (chỉ ngoại hình)", id = "💧 Gelembung yang kena terciprat air (tampilan saja)")
-    Animal.PENGUIN -> tr("☃️ 공격하면 맞은 방울에 눈이 소복이 쌓였다 털려요 (모습만)", "☃️ Snow piles up on hit bubbles, then shakes off (look only)", ja = "☃️ 攻撃した泡に雪がこんもり（見た目だけ）", zh = "☃️ 被打的泡泡积满雪又抖落（仅外观）", th = "☃️ หิมะกองบนฟองที่โดน แล้วสะบัดหลุด (แค่หน้าตา)", vi = "☃️ Tuyết phủ lên bong bóng trúng đòn rồi rũ xuống (chỉ ngoại hình)", id = "☃️ Salju menumpuk di gelembung yang kena lalu rontok (tampilan saja)")
-    Animal.PANDA -> tr("💮 공격하면 맞은 방울에 빨간 출석 도장 쾅 (모습만)", "💮 Hit bubbles get a red check-in stamp (look only)", ja = "💮 攻撃した泡に赤い出席スタンプ（見た目だけ）", zh = "💮 被打的泡泡盖上红色签到章（仅外观）", th = "💮 ฟองที่โดนจะถูกประทับตราเช็กอินสีแดง (แค่หน้าตา)", vi = "💮 Bong bóng trúng đòn được đóng dấu điểm danh đỏ (chỉ ngoại hình)", id = "💮 Gelembung yang kena dapat cap absen merah (tampilan saja)")
-    Animal.DRAGON -> tr("🔥 공격하면 맞은 방울에 불꽃 화르륵, 연기 모락 (모습만)", "🔥 Hit bubbles catch fire and smoke (look only)", ja = "🔥 攻撃した泡にほのおボウッ（見た目だけ）", zh = "🔥 被打的泡泡着火冒烟（仅外观）", th = "🔥 ฟองที่โดนจะติดไฟและมีควัน (แค่หน้าตา)", vi = "🔥 Bong bóng trúng đòn bốc cháy và bốc khói (chỉ ngoại hình)", id = "🔥 Gelembung yang kena terbakar dan berasap (tampilan saja)")
-    Animal.RABBIT -> tr("🚩 공격하면 맞은 방울에 Win 깃발이 콕! (모습만)", "🚩 A \"Win\" flag gets planted on hit bubbles (look only)", ja = "🚩 攻撃した泡に「Win」の旗がグサッ（見た目だけ）", zh = "🚩 被打的泡泡插上 Win 小旗（仅外观）", th = "🚩 ปักธง \"ชนะ\" บนฟองที่โดน (แค่หน้าตา)", vi = "🚩 Cắm cờ \"Thắng\" lên bong bóng trúng đòn (chỉ ngoại hình)", id = "🚩 Bendera \"Menang\" ditancap di gelembung yang kena (tampilan saja)")
-    Animal.KNIGHT -> tr("⚔️ 공격하면 맞은 방울을 칼로 쓱! 베고 불꽃이 번쩍 (모습만)", "⚔️ Hit bubbles get a swift sword slash and sparks (look only)", ja = "⚔️ 攻撃した泡を剣でスパッ！火花がキラリ（見た目だけ）", zh = "⚔️ 被打的泡泡被剑唰地一斩，火花四溅（仅外观）", th = "⚔️ ฟองที่โดนจะถูกฟันฉับพร้อมประกายไฟ (แค่หน้าตา)", vi = "⚔️ Bong bóng trúng đòn bị chém một nhát và tóe lửa (chỉ ngoại hình)", id = "⚔️ Gelembung yang kena ditebas pedang dan berpercik (tampilan saja)")
-    Animal.TRAITOR_CAT -> tr("🐾 공격하면 맞은 방울에 고양이 발도장 콩! (모습만)", "🐾 Hit bubbles get a cat paw print! (look only)", ja = "🐾 攻撃した泡にネコの足あとがポン！（見た目だけ）")
-    Animal.MORPH -> tr("🍃 공격하면 맞은 방울에 나뭇잎이 팔랑 붙었다가 펑! (모습만)", "🍃 Leaves flutter onto hit bubbles, then poof! (look only)", ja = "🍃 攻撃した泡に葉っぱがひらり、そしてポン！（見た目だけ）", zh = "🍃 被打的泡泡粘上树叶，然后砰！（仅外观）", th = "🍃 ใบไม้ปลิวมาติดฟองที่โดน แล้วปุ๊บ! (แค่หน้าตา)", vi = "🍃 Lá bay dính lên bong bóng trúng đòn rồi bùm! (chỉ ngoại hình)", id = "🍃 Daun beterbangan menempel di gelembung yang kena, lalu puf! (tampilan saja)")
-    Animal.UNICORN -> tr("🌈 공격하면 맞은 방울에 무지개 고리와 별가루 반짝 (모습만)", "🌈 Rainbow rings and stardust swirl on hit bubbles (look only)", ja = "🌈 攻撃した泡に虹の輪と星くず（見た目だけ）", zh = "🌈 被打的泡泡环绕彩虹和星尘（仅外观）", th = "🌈 วงแหวนสายรุ้งและผงดาวหมุนบนฟองที่โดน (แค่หน้าตา)", vi = "🌈 Vòng cầu vồng và bụi sao xoáy trên bong bóng trúng đòn (chỉ ngoại hình)", id = "🌈 Cincin pelangi dan debu bintang berputar di gelembung yang kena (tampilan saja)")
+    Animal.SNOW_HAMSTER -> tr("❄️ 공격하면 맞은 방울이 꽁꽁 얼었다가 쨍그랑! (모습만)", "❄️ Hit bubbles freeze over, then shatter! (look only)", ja = "❄️ 攻撃した泡がカチコチに凍ってパリン！（見た目だけ）", zh = "❄️ 被打的泡泡结冰后啪地碎裂！（仅外观）", th = "❄️ ฟองที่โดนจะแข็งเป็นน้ำแข็งแล้วแตก! (แค่หน้าตา)", vi = "❄️ Bong bóng trúng đòn đóng băng rồi vỡ vụn! (chỉ ngoại hình)", id = "❄️ Gelembung yang kena membeku lalu pecah! (tampilan saja)", hi = "❄️ जिन बबल पर हमला हो वे जम जाते हैं, फिर चकनाचूर! (सिर्फ़ दिखावट)", es = "❄️ ¡Las burbujas golpeadas se congelan y luego se rompen! (solo visual)", fr = "❄️ Les bulles touchées gèlent puis volent en éclats ! (visuel uniquement)", ar = "❄️ الفقاعات المُصابة تتجمّد ثم تتحطّم! (شكل فقط)", de = "❄️ Getroffene Blasen gefrieren und zerspringen! (nur Optik)", pt = "❄️ As bolhas atingidas congelam e se estilhaçam! (só visual)", ru = "❄️ Атакованные пузыри замерзают и разбиваются! (только вид)")
+    Animal.GOLD_HAMSTER -> tr("✨ 공격하면 맞은 방울이 금빛으로 반짝 코팅 (모습만)", "✨ Hit bubbles get a shiny gold coat (look only)", ja = "✨ 攻撃した泡が金色にキラリ（見た目だけ）", zh = "✨ 被打的泡泡镀上金光（仅外观）", th = "✨ ฟองที่โดนจะเคลือบทองวาววับ (แค่หน้าตา)", vi = "✨ Bong bóng trúng đòn được phủ vàng óng (chỉ ngoại hình)", id = "✨ Gelembung yang kena dilapisi emas berkilau (tampilan saja)", hi = "✨ जिन बबल पर हमला हो उन पर चमकदार सुनहरी परत (सिर्फ़ दिखावट)", es = "✨ Las burbujas golpeadas se cubren de oro brillante (solo visual)", fr = "✨ Les bulles touchées se couvrent d'or brillant (visuel uniquement)", ar = "✨ الفقاعات المُصابة تكتسي طبقة ذهبية لامعة (شكل فقط)", de = "✨ Getroffene Blasen bekommen einen glänzenden Goldüberzug (nur Optik)", pt = "✨ As bolhas atingidas ganham uma camada dourada brilhante (só visual)", ru = "✨ Атакованные пузыри покрываются блестящим золотом (только вид)")
+    Animal.PINK_CAT -> tr("💕 공격하면 맞은 방울에 하트 뿅뿅, 볼이 발그레 (모습만)", "💕 Hit bubbles blush and float hearts (look only)", ja = "💕 攻撃した泡にハートがポンポン（見た目だけ）", zh = "💕 被打的泡泡冒出爱心、脸红（仅外观）", th = "💕 ฟองที่โดนจะแก้มแดงและมีหัวใจลอย (แค่หน้าตา)", vi = "💕 Bong bóng trúng đòn ửng hồng và bay tim (chỉ ngoại hình)", id = "💕 Gelembung yang kena merona dan muncul hati (tampilan saja)", hi = "💕 जिन बबल पर हमला हो वे शरमाते हैं और दिल उड़ाते हैं (सिर्फ़ दिखावट)", es = "💕 Las burbujas golpeadas se sonrojan y sueltan corazones (solo visual)", fr = "💕 Les bulles touchées rougissent et font flotter des cœurs (visuel uniquement)", ar = "💕 الفقاعات المُصابة تخجل وتطلق قلوبًا (شكل فقط)", de = "💕 Getroffene Blasen erröten und lassen Herzen schweben (nur Optik)", pt = "💕 As bolhas atingidas coram e soltam corações (só visual)", ru = "💕 Атакованные пузыри краснеют и пускают сердечки (только вид)")
+    Animal.BLACK_CAT -> tr("🐾 공격하면 맞은 방울에 발톱 자국 슥슥 (모습만)", "🐾 Hit bubbles get claw marks (look only)", ja = "🐾 攻撃した泡にツメあとシュッシュッ（見た目だけ）", zh = "🐾 被打的泡泡留下爪痕（仅外观）", th = "🐾 ฟองที่โดนจะมีรอยข่วน (แค่หน้าตา)", vi = "🐾 Bong bóng trúng đòn có vết cào (chỉ ngoại hình)", id = "🐾 Gelembung yang kena dapat bekas cakaran (tampilan saja)", hi = "🐾 जिन बबल पर हमला हो उन पर पंजों के निशान (सिर्फ़ दिखावट)", es = "🐾 Las burbujas golpeadas reciben arañazos (solo visual)", fr = "🐾 Les bulles touchées reçoivent des griffures (visuel uniquement)", ar = "🐾 الفقاعات المُصابة تحمل آثار مخالب (شكل فقط)", de = "🐾 Getroffene Blasen bekommen Kratzspuren (nur Optik)", pt = "🐾 As bolhas atingidas ganham marcas de garras (só visual)", ru = "🐾 На атакованных пузырях остаются следы когтей (только вид)")
+    Animal.LUCKY_CAT -> tr("🧧 공격하면 맞은 방울에 빨간 福 도장 쾅! (모습만)", "🧧 Hit bubbles get a red 福 stamp! (look only)", ja = "🧧 攻撃した泡に赤い「福」のハンコ！（見た目だけ）", zh = "🧧 被打的泡泡盖上红色「福」印章！（仅外观）", th = "🧧 ฟองที่โดนจะถูกประทับตรา 福 สีแดง! (แค่หน้าตา)", vi = "🧧 Bong bóng trúng đòn được đóng dấu 福 đỏ! (chỉ ngoại hình)", id = "🧧 Gelembung yang kena dapat cap 福 merah! (tampilan saja)", hi = "🧧 जिन बबल पर हमला हो उन पर लाल 福 की मोहर! (सिर्फ़ दिखावट)", es = "🧧 ¡Las burbujas golpeadas reciben un sello rojo de 福! (solo visual)", fr = "🧧 Les bulles touchées reçoivent un tampon rouge 福 ! (visuel uniquement)", ar = "🧧 الفقاعات المُصابة تحصل على ختم 福 أحمر! (شكل فقط)", de = "🧧 Getroffene Blasen bekommen einen roten 福-Stempel! (nur Optik)", pt = "🧧 As bolhas atingidas ganham um carimbo vermelho de 福! (só visual)", ru = "🧧 На атакованных пузырях — красная печать 福! (только вид)")
+    Animal.OCTOPUS -> tr("💧 공격하면 맞은 방울에 물보라 촤악 (모습만)", "💧 Hit bubbles get a splash of water (look only)", ja = "💧 攻撃した泡に水しぶきザバッ（見た目だけ）", zh = "💧 被打的泡泡溅起水花（仅外观）", th = "💧 ฟองที่โดนจะมีน้ำกระเซ็น (แค่หน้าตา)", vi = "💧 Bong bóng trúng đòn bị té nước (chỉ ngoại hình)", id = "💧 Gelembung yang kena terciprat air (tampilan saja)", hi = "💧 जिन बबल पर हमला हो उन पर पानी की छींटें (सिर्फ़ दिखावट)", es = "💧 Las burbujas golpeadas reciben un chapoteo de agua (solo visual)", fr = "💧 Les bulles touchées reçoivent une giclée d'eau (visuel uniquement)", ar = "💧 الفقاعات المُصابة يرشّها الماء (شكل فقط)", de = "💧 Getroffene Blasen bekommen einen Wasserspritzer (nur Optik)", pt = "💧 As bolhas atingidas levam um respingo de água (só visual)", ru = "💧 Атакованные пузыри обдаёт брызгами воды (только вид)")
+    Animal.PENGUIN -> tr("☃️ 공격하면 맞은 방울에 눈이 소복이 쌓였다 털려요 (모습만)", "☃️ Snow piles up on hit bubbles, then shakes off (look only)", ja = "☃️ 攻撃した泡に雪がこんもり（見た目だけ）", zh = "☃️ 被打的泡泡积满雪又抖落（仅外观）", th = "☃️ หิมะกองบนฟองที่โดน แล้วสะบัดหลุด (แค่หน้าตา)", vi = "☃️ Tuyết phủ lên bong bóng trúng đòn rồi rũ xuống (chỉ ngoại hình)", id = "☃️ Salju menumpuk di gelembung yang kena lalu rontok (tampilan saja)", hi = "☃️ जिन बबल पर हमला हो उन पर बर्फ़ जमती है, फिर झड़ जाती है (सिर्फ़ दिखावट)", es = "☃️ La nieve se acumula en las burbujas golpeadas y luego se sacude (solo visual)", fr = "☃️ La neige s'entasse sur les bulles touchées puis tombe (visuel uniquement)", ar = "☃️ يتراكم الثلج على الفقاعات المُصابة ثم يتساقط (شكل فقط)", de = "☃️ Auf getroffenen Blasen türmt sich Schnee und fällt dann ab (nur Optik)", pt = "☃️ A neve se acumula nas bolhas atingidas e depois cai (só visual)", ru = "☃️ На атакованных пузырях копится снег, а потом осыпается (только вид)")
+    Animal.PANDA -> tr("💮 공격하면 맞은 방울에 빨간 출석 도장 쾅 (모습만)", "💮 Hit bubbles get a red check-in stamp (look only)", ja = "💮 攻撃した泡に赤い出席スタンプ（見た目だけ）", zh = "💮 被打的泡泡盖上红色签到章（仅外观）", th = "💮 ฟองที่โดนจะถูกประทับตราเช็กอินสีแดง (แค่หน้าตา)", vi = "💮 Bong bóng trúng đòn được đóng dấu điểm danh đỏ (chỉ ngoại hình)", id = "💮 Gelembung yang kena dapat cap absen merah (tampilan saja)", hi = "💮 जिन बबल पर हमला हो उन पर लाल हाज़िरी मोहर (सिर्फ़ दिखावट)", es = "💮 Las burbujas golpeadas reciben un sello rojo de asistencia (solo visual)", fr = "💮 Les bulles touchées reçoivent un tampon rouge de présence (visuel uniquement)", ar = "💮 الفقاعات المُصابة تحصل على ختم حضور أحمر (شكل فقط)", de = "💮 Getroffene Blasen bekommen einen roten Check-in-Stempel (nur Optik)", pt = "💮 As bolhas atingidas ganham um carimbo vermelho de presença (só visual)", ru = "💮 На атакованных пузырях — красная печать посещения (только вид)")
+    Animal.DRAGON -> tr("🔥 공격하면 맞은 방울에 불꽃 화르륵, 연기 모락 (모습만)", "🔥 Hit bubbles catch fire and smoke (look only)", ja = "🔥 攻撃した泡にほのおボウッ（見た目だけ）", zh = "🔥 被打的泡泡着火冒烟（仅外观）", th = "🔥 ฟองที่โดนจะติดไฟและมีควัน (แค่หน้าตา)", vi = "🔥 Bong bóng trúng đòn bốc cháy và bốc khói (chỉ ngoại hình)", id = "🔥 Gelembung yang kena terbakar dan berasap (tampilan saja)", hi = "🔥 जिन बबल पर हमला हो उनमें आग और धुआँ (सिर्फ़ दिखावट)", es = "🔥 Las burbujas golpeadas arden y echan humo (solo visual)", fr = "🔥 Les bulles touchées prennent feu et fument (visuel uniquement)", ar = "🔥 الفقاعات المُصابة تشتعل ويتصاعد منها الدخان (شكل فقط)", de = "🔥 Getroffene Blasen fangen Feuer und rauchen (nur Optik)", pt = "🔥 As bolhas atingidas pegam fogo e soltam fumaça (só visual)", ru = "🔥 Атакованные пузыри загораются и дымятся (только вид)")
+    Animal.RABBIT -> tr("🚩 공격하면 맞은 방울에 Win 깃발이 콕! (모습만)", "🚩 A \"Win\" flag gets planted on hit bubbles (look only)", ja = "🚩 攻撃した泡に「Win」の旗がグサッ（見た目だけ）", zh = "🚩 被打的泡泡插上 Win 小旗（仅外观）", th = "🚩 ปักธง \"ชนะ\" บนฟองที่โดน (แค่หน้าตา)", vi = "🚩 Cắm cờ \"Thắng\" lên bong bóng trúng đòn (chỉ ngoại hình)", id = "🚩 Bendera \"Menang\" ditancap di gelembung yang kena (tampilan saja)", hi = "🚩 जिन बबल पर हमला हो उन पर \"जीत\" का झंडा गड़ जाता है (सिर्फ़ दिखावट)", es = "🚩 Se clava una bandera de \"Victoria\" en las burbujas golpeadas (solo visual)", fr = "🚩 Un drapeau « Victoire » est planté sur les bulles touchées (visuel uniquement)", ar = "🚩 يُغرس علم \"فوز\" على الفقاعات المُصابة (شكل فقط)", de = "🚩 Auf getroffenen Blasen wird eine \"Sieg\"-Flagge gehisst (nur Optik)", pt = "🚩 Uma bandeira de \"Vitória\" é fincada nas bolhas atingidas (só visual)", ru = "🚩 На атакованные пузыри ставится флаг «Победа» (только вид)")
+    Animal.KNIGHT -> tr("⚔️ 공격하면 맞은 방울을 칼로 쓱! 베고 불꽃이 번쩍 (모습만)", "⚔️ Hit bubbles get a swift sword slash and sparks (look only)", ja = "⚔️ 攻撃した泡を剣でスパッ！火花がキラリ（見た目だけ）", zh = "⚔️ 被打的泡泡被剑唰地一斩，火花四溅（仅外观）", th = "⚔️ ฟองที่โดนจะถูกฟันฉับพร้อมประกายไฟ (แค่หน้าตา)", vi = "⚔️ Bong bóng trúng đòn bị chém một nhát và tóe lửa (chỉ ngoại hình)", id = "⚔️ Gelembung yang kena ditebas pedang dan berpercik (tampilan saja)", hi = "⚔️ जिन बबल पर हमला हो उन पर तेज़ तलवार का वार और चिंगारियाँ (सिर्फ़ दिखावट)", es = "⚔️ Las burbujas golpeadas reciben un tajo de espada y chispas (solo visual)", fr = "⚔️ Les bulles touchées reçoivent un coup d'épée vif et des étincelles (visuel uniquement)", ar = "⚔️ الفقاعات المُصابة تتلقى ضربة سيف سريعة وشرارات (شكل فقط)", de = "⚔️ Getroffene Blasen bekommen einen schnellen Schwerthieb mit Funken (nur Optik)", pt = "⚔️ As bolhas atingidas levam um golpe rápido de espada com faíscas (só visual)", ru = "⚔️ Атакованные пузыри получают удар мечом с искрами (только вид)")
+    Animal.TRAITOR_CAT -> tr("🐾 공격하면 맞은 방울에 고양이 발도장 콩! (모습만)", "🐾 Hit bubbles get a cat paw print! (look only)", ja = "🐾 攻撃した泡にネコの足あとがポン！（見た目だけ）", zh = "🐾 被攻击的泡泡会留下猫爪印！（仅外观）", hi = "🐾 जिन बबल पर हमला हो उन पर बिल्ली के पंजे की छाप! (सिर्फ़ दिखावट)", es = "🐾 ¡Las burbujas golpeadas reciben una huella de gato! (solo visual)", fr = "🐾 Les bulles touchées reçoivent une empreinte de patte de chat ! (visuel uniquement)", ar = "🐾 الفقاعات المُصابة تحمل أثر مخلب قطة! (شكل فقط)", de = "🐾 Getroffene Blasen bekommen einen Katzenpfotenabdruck! (nur Optik)", pt = "🐾 As bolhas atingidas ganham uma pegada de gato! (só visual)", ru = "🐾 На атакованных пузырях — отпечаток кошачьей лапки! (только вид)", th = "🐾 ฟองที่โดนโจมตีจะมีรอยเท้าแมว! (แค่หน้าตา)", vi = "🐾 Bong bóng bị tấn công có dấu chân mèo! (chỉ hình ảnh)", id = "🐾 Gelembung yang diserang dapat cap kaki kucing! (hanya tampilan)")
+    Animal.MORPH -> tr("🍃 공격하면 맞은 방울에 나뭇잎이 팔랑 붙었다가 펑! (모습만)", "🍃 Leaves flutter onto hit bubbles, then poof! (look only)", ja = "🍃 攻撃した泡に葉っぱがひらり、そしてポン！（見た目だけ）", zh = "🍃 被打的泡泡粘上树叶，然后砰！（仅外观）", th = "🍃 ใบไม้ปลิวมาติดฟองที่โดน แล้วปุ๊บ! (แค่หน้าตา)", vi = "🍃 Lá bay dính lên bong bóng trúng đòn rồi bùm! (chỉ ngoại hình)", id = "🍃 Daun beterbangan menempel di gelembung yang kena, lalu puf! (tampilan saja)", hi = "🍃 जिन बबल पर हमला हो उन पर पत्तियाँ उड़कर गिरती हैं, फिर पूफ़! (सिर्फ़ दिखावट)", es = "🍃 Las hojas revolotean sobre las burbujas golpeadas y ¡puf! (solo visual)", fr = "🍃 Des feuilles virevoltent sur les bulles touchées, puis pouf ! (visuel uniquement)", ar = "🍃 أوراق ترفرف على الفقاعات المُصابة ثم بوف! (شكل فقط)", de = "🍃 Blätter flattern auf getroffene Blasen, dann puff! (nur Optik)", pt = "🍃 Folhas voam sobre as bolhas atingidas e puf! (só visual)", ru = "🍃 На атакованные пузыри слетают листья, а потом пуф! (только вид)")
+    Animal.UNICORN -> tr("🌈 공격하면 맞은 방울에 무지개 고리와 별가루 반짝 (모습만)", "🌈 Rainbow rings and stardust swirl on hit bubbles (look only)", ja = "🌈 攻撃した泡に虹の輪と星くず（見た目だけ）", zh = "🌈 被打的泡泡环绕彩虹和星尘（仅外观）", th = "🌈 วงแหวนสายรุ้งและผงดาวหมุนบนฟองที่โดน (แค่หน้าตา)", vi = "🌈 Vòng cầu vồng và bụi sao xoáy trên bong bóng trúng đòn (chỉ ngoại hình)", id = "🌈 Cincin pelangi dan debu bintang berputar di gelembung yang kena (tampilan saja)", hi = "🌈 जिन बबल पर हमला हो उन पर इंद्रधनुषी छल्ले और तारों की धूल (सिर्फ़ दिखावट)", es = "🌈 Anillos de arcoíris y polvo de estrellas giran sobre las burbujas golpeadas (solo visual)", fr = "🌈 Anneaux arc-en-ciel et poussière d'étoiles tourbillonnent sur les bulles touchées (visuel uniquement)", ar = "🌈 حلقات قوس قزح وغبار نجوم يدور حول الفقاعات المُصابة (شكل فقط)", de = "🌈 Regenbogenringe und Sternenstaub wirbeln um getroffene Blasen (nur Optik)", pt = "🌈 Anéis de arco-íris e poeira de estrelas giram nas bolhas atingidas (só visual)", ru = "🌈 Вокруг атакованных пузырей кружатся радужные кольца и звёздная пыль (только вид)")
     else -> ""
 }
 
@@ -3539,7 +3541,7 @@ private fun unicornDesc(p: com.bubble.game.data.Profile, min: Int): String {
         de = "🌈 Regenbogensegen!\n· 💰 +$c pro Sieg (max. $mx pro Tag · heute $today/$mx)\n· Gegner sehen: Diamant-Einhorn erscheint\n· Regenbogenname in der Bestenliste\n· Nicht käuflich: gratis ab 💎 Diamant (${min} Pkt)",
         pt = "🌈 Bênção arco-íris!\n· 💰 +$c por vitória (máx. $mx por dia · hoje $today/$mx)\n· O rival vê o aviso do unicórnio\n· Nome arco-íris no ranking\n· Não vende: grátis a partir de 💎 Diamante (${min} pts)",
         ru = "🌈 Радужное благословение!\n· 💰 +$c за победу (макс. $mx в день · сегодня $today/$mx)\n· Соперник увидит появление единорога\n· Радужное имя в рейтинге\n· Не продаётся: бесплатно с 💎 Алмаза (${min} очк.)",
-        ja = "🌈 にじの祝福！\n· 勝つたびに 💰 +$c（1日最大$mx · 今日 $today/$mx）\n· マッチすると相手に「ダイヤ専用ユニコーン登場！」\n· ランキングで名前が虹色\n· 非売品：💎 ダイヤ（${min}点）から無料で装備", th = "🌈 พรสายรุ้ง!\n· 💰 +${c} ต่อการชนะ (สูงสุด ${mx} ต่อวัน · วันนี้ ${today}/${mx})\n· คู่แข่งจะเห็น \"ยูนิคอร์นเฉพาะระดับเพชรปรากฏ!\"\n· ชื่อสีรุ้งในกระดานอันดับ · พลุรุ้งและดาวเมื่อชนะ\n· ไม่ขาย: ฟรีตั้งแต่ 💎 เพชร (${min} แต้ม)\n· จับคู่สุ่มและแข่งเพื่อนแบบนับแต้ม", vi = "🌈 Phước lành cầu vồng!\n· 💰 +${c} mỗi trận thắng (tối đa ${mx} mỗi ngày · hôm nay ${today}/${mx})\n· Đối thủ thấy \"Kỳ lân chỉ dành cho Kim cương xuất hiện!\"\n· Tên cầu vồng trên bảng xếp hạng · pháo hoa cầu vồng & sao khi thắng\n· Không bán: miễn phí từ 💎 Kim cương (${min} điểm)\n· Trận ngẫu nhiên & đấu bạn bè tính điểm", id = "🌈 Berkah pelangi!\n· 💰 +${c} per menang (maks ${mx} sehari · hari ini ${today}/${mx})\n· Lawan melihat \"Unicorn khusus Berlian muncul!\"\n· Nama pelangi di papan peringkat · kembang api pelangi & bintang saat menang\n· Tidak dijual: gratis mulai 💎 Berlian (${min} poin)\n· Laga acak & tanding teman berpoin")
+        ja = "🌈 にじの祝福！\n· 勝つたびに 💰 +$c（1日最大$mx · 今日 $today/$mx）\n· マッチすると相手に「ダイヤ専用ユニコーン登場！」\n· ランキングで名前が虹色\n· 非売品：💎 ダイヤ（${min}点）から無料で装備", th = "🌈 พรสายรุ้ง!\n· 💰 +${c} ต่อการชนะ (สูงสุด ${mx} ต่อวัน · วันนี้ ${today}/${mx})\n· คู่แข่งจะเห็น \"ยูนิคอร์นเฉพาะระดับเพชรปรากฏ!\"\n· ชื่อสีรุ้งในกระดานอันดับ · พลุรุ้งและดาวเมื่อชนะ\n· ไม่ขาย: ฟรีตั้งแต่ 💎 เพชร (${min} แต้ม)\n· จับคู่สุ่มและแข่งเพื่อนแบบนับแต้ม", vi = "🌈 Phước lành cầu vồng!\n· 💰 +${c} mỗi trận thắng (tối đa ${mx} mỗi ngày · hôm nay ${today}/${mx})\n· Đối thủ thấy \"Kỳ lân chỉ dành cho Kim cương xuất hiện!\"\n· Tên cầu vồng trên bảng xếp hạng · pháo hoa cầu vồng & sao khi thắng\n· Không bán: miễn phí từ 💎 Kim cương (${min} điểm)\n· Trận ngẫu nhiên & đấu bạn bè tính điểm", id = "🌈 Berkah pelangi!\n· 💰 +${c} per menang (maks ${mx} sehari · hari ini ${today}/${mx})\n· Lawan melihat \"Unicorn khusus Berlian muncul!\"\n· Nama pelangi di papan peringkat · kembang api pelangi & bintang saat menang\n· Tidak dijual: gratis mulai 💎 Berlian (${min} poin)\n· Laga acak & tanding teman berpoin", hi = "🌈 इंद्रधनुषी आशीर्वाद!\n· हर जीत पर 💰 +${c} (दिन में अधिकतम ${mx} · आज ${today}/${mx})\n· विरोधी को दिखेगा \"डायमंड वाला यूनिकॉर्न आ गया!\"\n· लीडरबोर्ड पर इंद्रधनुषी नाम · जीतने पर इंद्रधनुष और तारों की आतिशबाज़ी\n· बिक्री के लिए नहीं: 💎 डायमंड (${min} अंक) से मुफ़्त\n· रैंडम और अंक वाले दोस्त मैच", ar = "🌈 بركة قوس قزح!\n· 💰 +${c} لكل فوز (بحد أقصى ${mx} يوميًا · اليوم ${today}/${mx})\n· يرى الخصوم \"ظهر يونيكورن الماس!\"\n· اسم بألوان قوس قزح في الترتيب · ألعاب نارية من قوس قزح ونجوم عند الفوز\n· ليس للبيع: مجاني من رتبة 💎 الماس (${min} نقطة)\n· المباريات العشوائية ومعارك الأصدقاء المحتسبة")
 }
 
 /** 🛡️ 기사 햄스터 상점 설명: 오늘 방패를 썼는지 */
@@ -3555,7 +3557,12 @@ private fun knightDesc(p: com.bubble.game.data.Profile): String {
         de = "🛡️ Ritterschild!\n· Deine erste Niederlage am Tag kostet keine Punkte (1×/Tag)\n· Zufalls- und gewertete Freundesspiele · " + (if (used) "heute schon benutzt" else "heute bereit") + "\n· Dauerhaft",
         pt = "🛡️ Escudo do cavaleiro!\n· Sua primeira derrota do dia não tira pontos (1 por dia)\n· Partidas aleatórias e com amigos valendo pontos · " + (if (used) "já usado hoje" else "pronto hoje") + "\n· Permanente",
         ru = "🛡️ Щит рыцаря!\n· Первое поражение за день без потери очков (1 раз в день)\n· Случайные и рейтинговые матчи с друзьями · " + (if (used) "сегодня уже использован" else "сегодня готов") + "\n· Навсегда",
-        ja = "🛡️ 騎士の盾！\n· その日最初の負けは点数が減らない（1日1回）\n· ランダムマッチ・点数ありのフレンド戦 · " + (if (used) "今日はもう使用済み" else "今日の盾は準備OK") + "\n· 勝敗には影響なし · 永久")
+        ja = "🛡️ 騎士の盾！\n· その日最初の負けは点数が減らない（1日1回）\n· ランダムマッチ・点数ありのフレンド戦 · " + (if (used) "今日はもう使用済み" else "今日の盾は準備OK") + "\n· 勝敗には影響なし · 永久",
+        hi = "🛡️ नाइट की ढाल!\n· दिन की पहली हार में अंक नहीं कटते (दिन में एक बार)\n· रैंडम और अंक वाले दोस्त मैच · " + (if (used) "आज पहले ही इस्तेमाल हो गया (कल फिर भरेगा)" else "आज ढाल तैयार है") + "\n· जीत पर कोई असर नहीं · हमेशा के लिए",
+        ar = "🛡️ درع الفارس!\n· أول خسارة في اليوم لا تخصم نقاطًا (مرة يوميًا)\n· المباريات العشوائية ومعارك الأصدقاء المحتسبة · " + (if (used) "استُخدم اليوم بالفعل (يُشحن غدًا)" else "الدرع جاهز اليوم") + "\n· لا يؤثر على الفوز · دائم",
+        th = "🛡️ โล่อัศวิน!\n· แพ้ครั้งแรกของวันไม่เสียแต้ม (วันละครั้ง)\n· จับคู่สุ่มและแข่งเพื่อนแบบนับแต้ม · " + (if (used) "วันนี้ใช้ไปแล้ว (ชาร์จใหม่พรุ่งนี้)" else "วันนี้โล่พร้อมแล้ว") + "\n· ไม่มีผลต่อการชนะ · ถาวร",
+        vi = "🛡️ Khiên hiệp sĩ!\n· Trận thua đầu tiên trong ngày không bị trừ điểm (mỗi ngày 1 lần)\n· Trận ngẫu nhiên & đấu bạn bè tính điểm · " + (if (used) "hôm nay đã dùng (mai hồi lại)" else "khiên hôm nay đã sẵn sàng") + "\n· Không ảnh hưởng thắng thua · vĩnh viễn",
+        id = "🛡️ Perisai ksatria!\n· Kekalahan pertama hari ini tidak mengurangi poin (sekali sehari)\n· Laga acak & tanding teman berpoin · " + (if (used) "sudah dipakai hari ini (terisi lagi besok)" else "perisai siap hari ini") + "\n· Tidak memengaruhi kemenangan · permanen")
 }
 
 /** 🎭 변신 햄스터 상점 설명 */
@@ -3568,7 +3575,7 @@ private fun morphDesc(): String = tr(
     de = "🎭 Zufällige Verwandlung in jedem Spiel!\n· Zu Beginn: puff! wird er zu einem deiner Charaktere\n· Dessen Spieleffekt gilt auch\n· 📜 Der Check-in-Bonus braucht den Check-in-Hamster\n· Dauerhaft",
     pt = "🎭 Transformação aleatória a cada partida!\n· No início, puf! vira um dos seus personagens\n· O efeito desse personagem também vale\n· 📜 O bônus de presença exige o Hamster da presença\n· Permanente",
     ru = "🎭 Случайное превращение в каждом матче!\n· В начале — пуф! — превращается в одного из ваших персонажей\n· Эффект этого персонажа тоже работает\n· 📜 Бонус за вход — только с Хомяком-отметкой\n· Навсегда",
-    ja = "🎭 毎試合ランダムにへんしん！\n· 対戦が始まると持っているキャラのどれかにポン！（そのままのことも）\n· へんしんしたキャラの対戦効果もそのまま\n· 📜 出席ボーナスは出席ハムスターを装備したときだけ\n· キャラが多いほど楽しい · 永久", th = "🎭 แปลงร่างสุ่มทุกแมตช์!\n· เริ่มแข่งแล้วปุ๊บ! กลายเป็นตัวละครที่คุณมี (หรืออาจเป็นตัวเดิม)\n· ได้พลังของตัวละครนั้นด้วย (นำโชค 💰 · ไฟ 💰 · ริบบิ้นชนะรวด · โล่อัศวิน · 💎 ยูนิคอร์น)\n· 📜 โบนัสเช็กอินยังต้องใส่แฮมสเตอร์เช็กอิน\n· ยิ่งมีตัวละครมาก ยิ่งสนุก · ถาวร", vi = "🎭 Biến hình ngẫu nhiên mỗi trận!\n· Đầu trận, bùm! thành một nhân vật bạn có (hoặc giữ nguyên)\n· Hiệu ứng trận của nhân vật đó cũng có (May mắn 💰 · Lửa 💰 · ruy băng chuỗi thắng · khiên hiệp sĩ · 💎 Kỳ lân)\n· 📜 Thưởng điểm danh vẫn cần trang bị Hamster điểm danh\n· Càng nhiều nhân vật càng vui · vĩnh viễn", id = "🎭 Berubah acak tiap laga!\n· Saat mulai, puf! jadi salah satu karakter milikmu (atau tetap seperti semula)\n· Efek laga karakter itu ikut berlaku (Hoki 💰 · Api 💰 · pita beruntun · perisai ksatria · 💎 Unicorn)\n· 📜 Bonus absen tetap perlu memakai Hamster Absen\n· Makin banyak karakter, makin seru · permanen",
+    ja = "🎭 毎試合ランダムにへんしん！\n· 対戦が始まると持っているキャラのどれかにポン！（そのままのことも）\n· へんしんしたキャラの対戦効果もそのまま\n· 📜 出席ボーナスは出席ハムスターを装備したときだけ\n· キャラが多いほど楽しい · 永久", th = "🎭 แปลงร่างสุ่มทุกแมตช์!\n· เริ่มแข่งแล้วปุ๊บ! กลายเป็นตัวละครที่คุณมี (หรืออาจเป็นตัวเดิม)\n· ได้พลังของตัวละครนั้นด้วย (นำโชค 💰 · ไฟ 💰 · ริบบิ้นชนะรวด · โล่อัศวิน · 💎 ยูนิคอร์น)\n· 📜 โบนัสเช็กอินยังต้องใส่แฮมสเตอร์เช็กอิน\n· ยิ่งมีตัวละครมาก ยิ่งสนุก · ถาวร", vi = "🎭 Biến hình ngẫu nhiên mỗi trận!\n· Đầu trận, bùm! thành một nhân vật bạn có (hoặc giữ nguyên)\n· Hiệu ứng trận của nhân vật đó cũng có (May mắn 💰 · Lửa 💰 · ruy băng chuỗi thắng · khiên hiệp sĩ · 💎 Kỳ lân)\n· 📜 Thưởng điểm danh vẫn cần trang bị Hamster điểm danh\n· Càng nhiều nhân vật càng vui · vĩnh viễn", id = "🎭 Berubah acak tiap laga!\n· Saat mulai, puf! jadi salah satu karakter milikmu (atau tetap seperti semula)\n· Efek laga karakter itu ikut berlaku (Hoki 💰 · Api 💰 · pita beruntun · perisai ksatria · 💎 Unicorn)\n· 📜 Bonus absen tetap perlu memakai Hamster Absen\n· Makin banyak karakter, makin seru · permanen", hi = "🎭 हर मैच में अचानक रूप बदलना!\n· शुरुआत में पूफ़! आपके किसी किरदार में (या वैसा ही रहे)\n· उस किरदार का मैच असर भी चलता है (लकी 💰 · आग 💰 · जीत की रिबन · नाइट की ढाल · 💎 यूनिकॉर्न)\n· 📜 हाज़िरी बोनस के लिए हाज़िरी हैम्स्टर लगाना ज़रूरी है\n· जितने ज़्यादा किरदार, उतना मज़ा · हमेशा के लिए", ar = "🎭 تحوّل عشوائي في كل مباراة!\n· في البداية، بوف! إلى إحدى شخصياتك (أو يبقى كما هو)\n· يعمل تأثير تلك الشخصية أيضًا (الحظ 💰 · النار 💰 · شرائط الانتصارات · درع الفارس · 💎 يونيكورن)\n· 📜 مكافأة الحضور تحتاج تجهيز هامستر الحضور\n· كلما زادت شخصياتك زادت المتعة · دائم",
 )
 
 /** 🐰 연승 토끼 상점 설명: 연승 보상 숫자 + 지금 연승 + 오늘 받은 양 */
@@ -3587,7 +3594,7 @@ private fun rabbitDesc(p: com.bubble.game.data.Profile): String {
         de = "🚩 Siegesserien bringen 💰!\n· 3 Siege +$a · 5 Siege +$b · ab 6 +$c pro Sieg\n· Eine Niederlage setzt die Serie zurück\n· Max. $mx pro Tag (heute $today/$mx)\n· Eine Schleife pro Sieg, golden ab 5 · Serie $n",
         pt = "🚩 Sequências dão 💰!\n· 3 vitórias +$a · 5 vitórias +$b · a partir de 6, +$c por vitória\n· Perder zera a sequência\n· Máx. $mx por dia (hoje $today/$mx)\n· Um laço por vitória, dourados aos 5 · sequência $n",
         ru = "🚩 Серии побед дают 💰!\n· 3 победы +$a · 5 побед +$b · с 6-й +$c за победу\n· Поражение обнуляет серию\n· Макс. $mx в день (сегодня $today/$mx)\n· Бантик за победу, золотые на 5 · серия $n",
-        ja = "🚩 連勝するほど 💰！\n· 3連勝 +$a · 5連勝 +$b · 6連勝からは勝つたびに +$c\n· 負けると連勝はリセット（また3連勝で +$a）\n· 1日最大$mx（今日 $today/$mx）\n· 連勝ごとにリボン、5連勝で金色 · 今${n}連勝", th = "🚩 ชนะติดต่อกันได้ 💰!\n· 3 ชนะ +${a} · 5 ชนะ +${b} · ตั้งแต่ 6 ได้ +${c} ต่อการชนะ\n· แพ้แล้วนับใหม่ (ครบ 3 อีกครั้ง = +${a} อีก)\n· สูงสุด ${mx} ต่อวัน (วันนี้ ${today}/${mx})\n· ได้ริบบิ้นทุกครั้งที่ชนะด้วยแฮมสเตอร์ชนะรวด เป็นสีทองที่ 5\n· จับคู่สุ่ม แข่งเพื่อนแบบนับแต้ม และ AI · ชนะรวด ${n}", vi = "🚩 Thắng liên tiếp có 💰!\n· 3 trận +${a} · 5 trận +${b} · từ 6, +${c} mỗi trận\n· Thua là chuỗi về 0 (đủ 3 lại = +${a} lại)\n· Tối đa ${mx} mỗi ngày (hôm nay ${today}/${mx})\n· Mỗi trận thắng với Hamster chuỗi thắng được 1 ruy băng, vàng ở trận 5\n· Trận ngẫu nhiên, bạn bè tính điểm & AI · chuỗi ${n}", id = "🚩 Menang beruntun dapat 💰!\n· 3 menang +${a} · 5 menang +${b} · mulai 6, +${c} per menang\n· Kalah mengulang beruntun (3 lagi = +${a} lagi)\n· Maks ${mx} sehari (hari ini ${today}/${mx})\n· Pita per menang dengan Hamster Beruntun, emas di 5\n· Laga acak, teman berpoin & AI · beruntun ${n}")
+        ja = "🚩 連勝するほど 💰！\n· 3連勝 +$a · 5連勝 +$b · 6連勝からは勝つたびに +$c\n· 負けると連勝はリセット（また3連勝で +$a）\n· 1日最大$mx（今日 $today/$mx）\n· 連勝ごとにリボン、5連勝で金色 · 今${n}連勝", th = "🚩 ชนะติดต่อกันได้ 💰!\n· 3 ชนะ +${a} · 5 ชนะ +${b} · ตั้งแต่ 6 ได้ +${c} ต่อการชนะ\n· แพ้แล้วนับใหม่ (ครบ 3 อีกครั้ง = +${a} อีก)\n· สูงสุด ${mx} ต่อวัน (วันนี้ ${today}/${mx})\n· ได้ริบบิ้นทุกครั้งที่ชนะด้วยแฮมสเตอร์ชนะรวด เป็นสีทองที่ 5\n· จับคู่สุ่ม แข่งเพื่อนแบบนับแต้ม และ AI · ชนะรวด ${n}", vi = "🚩 Thắng liên tiếp có 💰!\n· 3 trận +${a} · 5 trận +${b} · từ 6, +${c} mỗi trận\n· Thua là chuỗi về 0 (đủ 3 lại = +${a} lại)\n· Tối đa ${mx} mỗi ngày (hôm nay ${today}/${mx})\n· Mỗi trận thắng với Hamster chuỗi thắng được 1 ruy băng, vàng ở trận 5\n· Trận ngẫu nhiên, bạn bè tính điểm & AI · chuỗi ${n}", id = "🚩 Menang beruntun dapat 💰!\n· 3 menang +${a} · 5 menang +${b} · mulai 6, +${c} per menang\n· Kalah mengulang beruntun (3 lagi = +${a} lagi)\n· Maks ${mx} sehari (hari ini ${today}/${mx})\n· Pita per menang dengan Hamster Beruntun, emas di 5\n· Laga acak, teman berpoin & AI · beruntun ${n}", hi = "🚩 लगातार जीत पर 💰!\n· 3 जीत +${a} · 5 जीत +${b} · 6 से हर जीत पर +${c}\n· हारते ही सिलसिला खत्म (फिर 3 = फिर +${a})\n· दिन में अधिकतम ${mx} (आज ${today}/${mx})\n· जीत हैम्स्टर के साथ हर जीत पर रिबन, 5 पर सुनहरी\n· रैंडम, अंक वाले दोस्त और AI मैच · सिलसिला ${n}", ar = "🚩 سلاسل الفوز تمنح 💰!\n· 3 انتصارات +${a} · 5 انتصارات +${b} · ومن 6، +${c} لكل فوز\n· الخسارة تعيد السلسلة (3 مجددًا = +${a} مجددًا)\n· بحد أقصى ${mx} يوميًا (اليوم ${today}/${mx})\n· شريطة لكل فوز مع هامستر الانتصارات، ذهبية عند 5\n· المباريات العشوائية ومعارك الأصدقاء المحتسبة والذكاء الاصطناعي · السلسلة ${n}")
 }
 
 /**
@@ -3598,11 +3605,11 @@ private fun rabbitDesc(p: com.bubble.game.data.Profile): String {
 private fun CoinSummary(skin: Animal?, inGame: Int, winBonus: Int) {
     if (inGame <= 0 && winBonus <= 0) return
     if (inGame > 0) {
-        val who = skin?.label ?: tr("내 캐릭터", "your character", zh = "我的角色", es = "tu personaje", fr = "ton perso", de = "deinem Charakter", pt = "seu personagem", ru = "персонаж", ja = "キャラ", th = "ตัวละครของคุณ", vi = "nhân vật của bạn", id = "karaktermu")
+        val who = skin?.label ?: tr("내 캐릭터", "your character", zh = "我的角色", es = "tu personaje", fr = "ton perso", de = "deinem Charakter", pt = "seu personagem", ru = "персонаж", ja = "キャラ", th = "ตัวละครของคุณ", vi = "nhân vật của bạn", id = "karaktermu", hi = "आपका किरदार", ar = "شخصيتك")
         Text(
             tr("💰 이번 판 $who 효과로 +$inGame", "💰 +$inGame this game from $who", zh = "💰 本局 $who 效果 +$inGame", es = "💰 +$inGame en esta partida con $who",
                 fr = "💰 +$inGame cette partie grâce à $who", de = "💰 +$inGame in dieser Partie durch $who", pt = "💰 +$inGame nesta partida com $who",
-                ru = "💰 +$inGame за партию: $who", ja = "💰 この対戦で${who}の効果 +$inGame", th = "💰 +${inGame} ในเกมนี้จาก ${who}", vi = "💰 +${inGame} trận này từ ${who}", id = "💰 +${inGame} di laga ini dari ${who}"),
+                ru = "💰 +$inGame за партию: $who", ja = "💰 この対戦で${who}の効果 +$inGame", th = "💰 +${inGame} ในเกมนี้จาก ${who}", vi = "💰 +${inGame} trận này từ ${who}", id = "💰 +${inGame} di laga ini dari ${who}", hi = "इस गेम में ${who} से 💰 +${inGame}", ar = "💰 +${inGame} في هذه اللعبة من ${who}"),
             fontSize = 16.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center, color = Color(0xFFC77700),
             modifier = Modifier
                 .padding(top = 6.dp)
@@ -3615,7 +3622,7 @@ private fun CoinSummary(skin: Animal?, inGame: Int, winBonus: Int) {
         Text(
             tr("💰 이번 판 총 +${inGame + winBonus}", "💰 Total this game +${inGame + winBonus}", zh = "💰 本局合计 +${inGame + winBonus}", es = "💰 Total de la partida +${inGame + winBonus}",
                 fr = "💰 Total de la partie +${inGame + winBonus}", de = "💰 Gesamt in dieser Partie +${inGame + winBonus}", pt = "💰 Total da partida +${inGame + winBonus}",
-                ru = "💰 Всего за партию +${inGame + winBonus}", ja = "💰 この対戦の合計 +${inGame + winBonus}", th = "💰 รวมเกมนี้ +${inGame + winBonus}", vi = "💰 Tổng trận này +${inGame + winBonus}", id = "💰 Total laga ini +${inGame + winBonus}"),
+                ru = "💰 Всего за партию +${inGame + winBonus}", ja = "💰 この対戦の合計 +${inGame + winBonus}", th = "💰 รวมเกมนี้ +${inGame + winBonus}", vi = "💰 Tổng trận này +${inGame + winBonus}", id = "💰 Total laga ini +${inGame + winBonus}", hi = "💰 इस गेम में कुल +${inGame + winBonus}", ar = "💰 المجموع في هذه اللعبة +${inGame + winBonus}"),
             fontSize = 18.sp, fontWeight = FontWeight.Black, color = Color(0xFFC77700), modifier = Modifier.padding(top = 4.dp),
         )
     }
@@ -3630,7 +3637,7 @@ private fun UnicornResult(coins: Int) {
     Text(
         tr("🦄 무지개 축복 💰+$coins!", "🦄 Rainbow blessing 💰+$coins!", zh = "🦄 彩虹祝福 💰+$coins！", es = "🦄 ¡Bendición arcoíris 💰+$coins!",
             fr = "🦄 Bénédiction arc-en-ciel 💰+$coins !", de = "🦄 Regenbogensegen 💰+$coins!", pt = "🦄 Bênção arco-íris 💰+$coins!",
-            ru = "🦄 Радужное благословение 💰+$coins!", ja = "🦄 にじの祝福 💰+$coins！", th = "🦄 พรสายรุ้ง 💰+${coins}!", vi = "🦄 Phước lành cầu vồng 💰+${coins}!", id = "🦄 Berkah pelangi 💰+${coins}!"),
+            ru = "🦄 Радужное благословение 💰+$coins!", ja = "🦄 にじの祝福 💰+$coins！", th = "🦄 พรสายรุ้ง 💰+${coins}!", vi = "🦄 Phước lành cầu vồng 💰+${coins}!", id = "🦄 Berkah pelangi 💰+${coins}!", hi = "🦄 इंद्रधनुषी आशीर्वाद 💰+${coins}!", ar = "🦄 بركة قوس قزح 💰+${coins}!"),
         style = androidx.compose.ui.text.TextStyle(
             brush = Brush.linearGradient(rainbowText, start = androidx.compose.ui.geometry.Offset(x * 600f - 300f, 0f), end = androidx.compose.ui.geometry.Offset(x * 600f, 0f), tileMode = androidx.compose.ui.graphics.TileMode.Mirror),
             fontSize = 17.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center,
@@ -3652,16 +3659,16 @@ private fun RabbitResult(streak: Int, coins: Int) {
     val text = when {
         coins > 0 -> tr("🚩 ${streak}연승 보상 💰+$coins!", "🚩 $streak-win streak reward 💰+$coins!", zh = "🚩 ${streak}连胜奖励 💰+$coins！",
             es = "🚩 ¡Premio por $streak seguidas 💰+$coins!", fr = "🚩 Récompense $streak victoires 💰+$coins !", de = "🚩 $streak Siege in Folge 💰+$coins!",
-            pt = "🚩 Prêmio por $streak seguidas 💰+$coins!", ru = "🚩 Награда за $streak побед подряд 💰+$coins!", ja = "🚩 ${streak}連勝ボーナス 💰+$coins！", th = "🚩 รางวัลชนะรวด ${streak} ครั้ง 💰+${coins}!", vi = "🚩 Thưởng chuỗi ${streak} trận thắng 💰+${coins}!", id = "🚩 Hadiah ${streak} menang beruntun 💰+${coins}!")
+            pt = "🚩 Prêmio por $streak seguidas 💰+$coins!", ru = "🚩 Награда за $streak побед подряд 💰+$coins!", ja = "🚩 ${streak}連勝ボーナス 💰+$coins！", th = "🚩 รางวัลชนะรวด ${streak} ครั้ง 💰+${coins}!", vi = "🚩 Thưởng chuỗi ${streak} trận thắng 💰+${coins}!", id = "🚩 Hadiah ${streak} menang beruntun 💰+${coins}!", hi = "🚩 लगातार ${streak} जीत का इनाम 💰+${coins}!", ar = "🚩 مكافأة سلسلة ${streak} انتصارات 💰+${coins}!")
         streak < 3 -> tr("🚩 ${streak}연승! 3연승이면 💰+${Shop.RABBIT_3_COINS}", "🚩 $streak in a row! 3 wins = 💰+${Shop.RABBIT_3_COINS}",
             zh = "🚩 ${streak}连胜！3连胜 💰+${Shop.RABBIT_3_COINS}", es = "🚩 ¡$streak seguidas! 3 = 💰+${Shop.RABBIT_3_COINS}", fr = "🚩 $streak d’affilée ! 3 = 💰+${Shop.RABBIT_3_COINS}",
-            de = "🚩 $streak in Folge! 3 = 💰+${Shop.RABBIT_3_COINS}", pt = "🚩 $streak seguidas! 3 = 💰+${Shop.RABBIT_3_COINS}", ru = "🚩 $streak подряд! 3 = 💰+${Shop.RABBIT_3_COINS}", ja = "🚩 ${streak}連勝！3連勝で 💰+${Shop.RABBIT_3_COINS}", th = "🚩 ชนะรวด ${streak}! ชนะ 3 = 💰+${Shop.RABBIT_3_COINS}", vi = "🚩 Thắng ${streak} liên tiếp! 3 trận = 💰+${Shop.RABBIT_3_COINS}", id = "🚩 ${streak} beruntun! 3 menang = 💰+${Shop.RABBIT_3_COINS}")
+            de = "🚩 $streak in Folge! 3 = 💰+${Shop.RABBIT_3_COINS}", pt = "🚩 $streak seguidas! 3 = 💰+${Shop.RABBIT_3_COINS}", ru = "🚩 $streak подряд! 3 = 💰+${Shop.RABBIT_3_COINS}", ja = "🚩 ${streak}連勝！3連勝で 💰+${Shop.RABBIT_3_COINS}", th = "🚩 ชนะรวด ${streak}! ชนะ 3 = 💰+${Shop.RABBIT_3_COINS}", vi = "🚩 Thắng ${streak} liên tiếp! 3 trận = 💰+${Shop.RABBIT_3_COINS}", id = "🚩 ${streak} beruntun! 3 menang = 💰+${Shop.RABBIT_3_COINS}", hi = "🚩 लगातार ${streak}! 3 जीत = 💰+${Shop.RABBIT_3_COINS}", ar = "🚩 ${streak} على التوالي! 3 انتصارات = 💰+${Shop.RABBIT_3_COINS}")
         streak == 4 -> tr("🚩 4연승! 한 번 더 이기면 💰+${Shop.RABBIT_5_COINS}", "🚩 4 in a row! One more win = 💰+${Shop.RABBIT_5_COINS}",
             zh = "🚩 4连胜！再赢一次 💰+${Shop.RABBIT_5_COINS}", es = "🚩 ¡4 seguidas! Una más = 💰+${Shop.RABBIT_5_COINS}", fr = "🚩 4 d’affilée ! Encore une = 💰+${Shop.RABBIT_5_COINS}",
-            de = "🚩 4 in Folge! Noch einer = 💰+${Shop.RABBIT_5_COINS}", pt = "🚩 4 seguidas! Mais uma = 💰+${Shop.RABBIT_5_COINS}", ru = "🚩 4 подряд! Ещё одна = 💰+${Shop.RABBIT_5_COINS}", ja = "🚩 4連勝！あと1勝で 💰+${Shop.RABBIT_5_COINS}", th = "🚩 ชนะรวด 4! ชนะอีก 1 = 💰+${Shop.RABBIT_5_COINS}", vi = "🚩 Thắng 4 liên tiếp! Thêm 1 trận = 💰+${Shop.RABBIT_5_COINS}", id = "🚩 4 beruntun! Menang sekali lagi = 💰+${Shop.RABBIT_5_COINS}")
+            de = "🚩 4 in Folge! Noch einer = 💰+${Shop.RABBIT_5_COINS}", pt = "🚩 4 seguidas! Mais uma = 💰+${Shop.RABBIT_5_COINS}", ru = "🚩 4 подряд! Ещё одна = 💰+${Shop.RABBIT_5_COINS}", ja = "🚩 4連勝！あと1勝で 💰+${Shop.RABBIT_5_COINS}", th = "🚩 ชนะรวด 4! ชนะอีก 1 = 💰+${Shop.RABBIT_5_COINS}", vi = "🚩 Thắng 4 liên tiếp! Thêm 1 trận = 💰+${Shop.RABBIT_5_COINS}", id = "🚩 4 beruntun! Menang sekali lagi = 💰+${Shop.RABBIT_5_COINS}", hi = "🚩 लगातार 4! एक और जीत = 💰+${Shop.RABBIT_5_COINS}", ar = "🚩 4 على التوالي! فوز آخر = 💰+${Shop.RABBIT_5_COINS}")
         else -> tr("🚩 ${streak}연승! 오늘 연승 보상은 다 받았어요 (최대 💰${Shop.RABBIT_DAILY_MAX})", "🚩 $streak in a row! Today's streak rewards are maxed (💰${Shop.RABBIT_DAILY_MAX})",
             zh = "🚩 ${streak}连胜！今天的连胜奖励已领满（💰${Shop.RABBIT_DAILY_MAX}）", es = "🚩 ¡$streak seguidas! Premios de hoy al máximo", fr = "🚩 $streak d’affilée ! Récompenses du jour au max",
-            de = "🚩 $streak in Folge! Tagesmaximum erreicht", pt = "🚩 $streak seguidas! Prêmios de hoje no máximo", ru = "🚩 $streak подряд! Лимит наград на сегодня", ja = "🚩 ${streak}連勝！今日の連勝ボーナスは上限です", th = "🚩 ชนะรวด ${streak}! รางวัลชนะรวดวันนี้เต็มแล้ว (💰${Shop.RABBIT_DAILY_MAX})", vi = "🚩 Thắng ${streak} liên tiếp! Thưởng chuỗi hôm nay đã đầy (💰${Shop.RABBIT_DAILY_MAX})", id = "🚩 ${streak} beruntun! Hadiah beruntun hari ini sudah maksimal (💰${Shop.RABBIT_DAILY_MAX})")
+            de = "🚩 $streak in Folge! Tagesmaximum erreicht", pt = "🚩 $streak seguidas! Prêmios de hoje no máximo", ru = "🚩 $streak подряд! Лимит наград на сегодня", ja = "🚩 ${streak}連勝！今日の連勝ボーナスは上限です", th = "🚩 ชนะรวด ${streak}! รางวัลชนะรวดวันนี้เต็มแล้ว (💰${Shop.RABBIT_DAILY_MAX})", vi = "🚩 Thắng ${streak} liên tiếp! Thưởng chuỗi hôm nay đã đầy (💰${Shop.RABBIT_DAILY_MAX})", id = "🚩 ${streak} beruntun! Hadiah beruntun hari ini sudah maksimal (💰${Shop.RABBIT_DAILY_MAX})", hi = "🚩 लगातार ${streak}! आज के सिलसिला इनाम पूरे (💰${Shop.RABBIT_DAILY_MAX})", ar = "🚩 ${streak} على التوالي! بلغت حد مكافآت السلسلة اليوم (💰${Shop.RABBIT_DAILY_MAX})")
     }
     Text(
         text, fontSize = if (coins > 0) 17.sp else 14.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center,
@@ -3687,7 +3694,7 @@ private fun luckyDesc(p: com.bubble.game.data.Profile): String {
         de = "💰 Jeder Angriff: ${pct}% Chance auf +1 Shop-Punkt\n(max. $max pro Tag · heute $today/$max) · dauerhaft",
         pt = "💰 Cada ataque tem ${pct}% de chance de dar +1 ponto da loja\n(máx. $max por dia · hoje $today/$max) · permanente",
         ru = "💰 Каждая атака: ${pct}% шанс +1 очко магазина\n(макс. $max в день · сегодня $today/$max) · навсегда",
-        ja = "💰 攻撃するたびに${pct}%の確率でショップポイント+1\n（1日最大$max · 今日 $today/$max）· 永久", th = "💰 ทุกการโจมตีมีโอกาส ${pct}% ได้ +1 แต้มร้านค้า\n(สูงสุด ${max} ต่อวัน · วันนี้ ${today}/${max}) · ถาวร", vi = "💰 Mỗi đòn tấn công có ${pct}% cơ hội được +1 điểm cửa hàng\n(tối đa ${max} mỗi ngày · hôm nay ${today}/${max}) · vĩnh viễn", id = "💰 Tiap serangan berpeluang ${pct}% memberi +1 poin toko\n(maks ${max} sehari · hari ini ${today}/${max}) · permanen",
+        ja = "💰 攻撃するたびに${pct}%の確率でショップポイント+1\n（1日最大$max · 今日 $today/$max）· 永久", th = "💰 ทุกการโจมตีมีโอกาส ${pct}% ได้ +1 แต้มร้านค้า\n(สูงสุด ${max} ต่อวัน · วันนี้ ${today}/${max}) · ถาวร", vi = "💰 Mỗi đòn tấn công có ${pct}% cơ hội được +1 điểm cửa hàng\n(tối đa ${max} mỗi ngày · hôm nay ${today}/${max}) · vĩnh viễn", id = "💰 Tiap serangan berpeluang ${pct}% memberi +1 poin toko\n(maks ${max} sehari · hari ini ${today}/${max}) · permanen", hi = "💰 हर हमले पर ${pct}% संभावना कि +1 दुकान पॉइंट मिले\n(दिन में अधिकतम ${max} · आज ${today}/${max}) · हमेशा के लिए", ar = "💰 لكل هجوم فرصة ${pct}% للحصول على +1 نقطة متجر\n(بحد أقصى ${max} يوميًا · اليوم ${today}/${max}) · دائم",
     )
 }
 
@@ -3701,11 +3708,11 @@ private fun firstBuyLeftText(ms: Long): String {
         d > 0 -> tr("⏰ 가입 후 7일 한정 · ${d}일 ${hh}시간 남음", "⏰ First 7 days only · ${d}d ${hh}h left", zh = "⏰ 注册后 7 天内有效 · 剩 ${d} 天 ${hh} 小时",
             es = "⏰ Solo los 7 primeros días · quedan ${d} d ${hh} h", fr = "⏰ 7 premiers jours seulement · encore ${d} j ${hh} h",
             de = "⏰ Nur in den ersten 7 Tagen · noch ${d} T ${hh} Std", pt = "⏰ Só nos 7 primeiros dias · faltam ${d} d ${hh} h",
-            ru = "⏰ Только первые 7 дней · осталось ${d} д ${hh} ч", ja = "⏰ 登録から7日間限定 · 残り${d}日${hh}時間", th = "⏰ เฉพาะ 7 วันแรก · เหลือ ${d} วัน ${hh} ชม.", vi = "⏰ Chỉ 7 ngày đầu · còn ${d} ngày ${hh} giờ", id = "⏰ Hanya 7 hari pertama · sisa ${d} hr ${hh} j")
+            ru = "⏰ Только первые 7 дней · осталось ${d} д ${hh} ч", ja = "⏰ 登録から7日間限定 · 残り${d}日${hh}時間", th = "⏰ เฉพาะ 7 วันแรก · เหลือ ${d} วัน ${hh} ชม.", vi = "⏰ Chỉ 7 ngày đầu · còn ${d} ngày ${hh} giờ", id = "⏰ Hanya 7 hari pertama · sisa ${d} hr ${hh} j", hi = "⏰ सिर्फ़ पहले 7 दिन · ${d}दिन ${hh}घं बाकी", ar = "⏰ أول 7 أيام فقط · باقي ${d}ي ${hh}س")
         else -> tr("⏰ 가입 후 7일 한정 · ${hh}시간 ${m}분 남음!", "⏰ First 7 days only · ${hh}h ${m}m left!", zh = "⏰ 注册后 7 天内有效 · 剩 ${hh} 小时 ${m} 分！",
             es = "⏰ Solo los 7 primeros días · ¡quedan ${hh} h ${m} min!", fr = "⏰ 7 premiers jours seulement · plus que ${hh} h ${m} min !",
             de = "⏰ Nur in den ersten 7 Tagen · noch ${hh} Std ${m} Min!", pt = "⏰ Só nos 7 primeiros dias · faltam ${hh} h ${m} min!",
-            ru = "⏰ Только первые 7 дней · осталось ${hh} ч ${m} мин!", ja = "⏰ 登録から7日間限定 · 残り${hh}時間${m}分！", th = "⏰ เฉพาะ 7 วันแรก · เหลือ ${hh} ชม. ${m} นาที!", vi = "⏰ Chỉ 7 ngày đầu · còn ${hh} giờ ${m} phút!", id = "⏰ Hanya 7 hari pertama · sisa ${hh} j ${m} m!")
+            ru = "⏰ Только первые 7 дней · осталось ${hh} ч ${m} мин!", ja = "⏰ 登録から7日間限定 · 残り${hh}時間${m}分！", th = "⏰ เฉพาะ 7 วันแรก · เหลือ ${hh} ชม. ${m} นาที!", vi = "⏰ Chỉ 7 ngày đầu · còn ${hh} giờ ${m} phút!", id = "⏰ Hanya 7 hari pertama · sisa ${hh} j ${m} m!", hi = "⏰ सिर्फ़ पहले 7 दिन · ${hh}घं ${m}मि बाकी!", ar = "⏰ أول 7 أيام فقط · باقي ${hh}س ${m}د!")
     }
 }
 
@@ -3806,7 +3813,7 @@ private fun PointsCard(vm: AppViewModel) {
                             de = "Einmalig · keine Werbung zwischen Partien (freiwillige Belohnungs-Werbung bleibt)",
                             pt = "Compra única · sem anúncios entre partidas (anúncios opcionais com recompensa continuam)",
                             ru = "Один раз · без рекламы между играми (добровольная реклама за награду остаётся)",
-                            ja = "買い切り · 対戦の合間の広告なし（任意のリワード広告は残ります）", th = "ครั้งเดียว · ไม่มีโฆษณาระหว่างเกม (โฆษณารับรางวัลแบบเลือกได้ยังอยู่)", vi = "Một lần · không quảng cáo giữa các trận (quảng cáo nhận thưởng tùy chọn vẫn còn)", id = "Sekali bayar · tanpa iklan antar laga (iklan hadiah opsional tetap ada)"),
+                            ja = "買い切り · 対戦の合間の広告なし（任意のリワード広告は残ります）", th = "ครั้งเดียว · ไม่มีโฆษณาระหว่างเกม (โฆษณารับรางวัลแบบเลือกได้ยังอยู่)", vi = "Một lần · không quảng cáo giữa các trận (quảng cáo nhận thưởng tùy chọn vẫn còn)", id = "Sekali bayar · tanpa iklan antar laga (iklan hadiah opsional tetap ada)", hi = "एक बार · गेम के बीच विज्ञापन नहीं (इनाम वाले वैकल्पिक विज्ञापन रहेंगे)", ar = "مرة واحدة · بلا إعلانات بين الألعاب (تبقى إعلانات المكافآت الاختيارية)"),
                         fontSize = 11.sp, color = Ui.text.copy(alpha = 0.7f), textAlign = TextAlign.Center,
                     )
                 }
@@ -3833,10 +3840,10 @@ private fun PotionAdButton(vm: AppViewModel, p: com.bubble.game.data.Profile) {
                 zh = "📺 看广告领 1 个（$left/${OnlineRepository.POTION_ADS_PER_DAY}）", es = "📺 Mira un anuncio: 1 gratis ($left/${OnlineRepository.POTION_ADS_PER_DAY})",
                 fr = "📺 Pub = 1 gratuite ($left/${OnlineRepository.POTION_ADS_PER_DAY})", de = "📺 Werbung = 1 gratis ($left/${OnlineRepository.POTION_ADS_PER_DAY})",
                 pt = "📺 Anúncio = 1 grátis ($left/${OnlineRepository.POTION_ADS_PER_DAY})", ru = "📺 Реклама = 1 даром ($left/${OnlineRepository.POTION_ADS_PER_DAY})",
-                ja = "📺 広告を見て1個もらう（$left/${OnlineRepository.POTION_ADS_PER_DAY}）", th = "📺 ดูโฆษณารับ 1 (${left}/${OnlineRepository.POTION_ADS_PER_DAY})", vi = "📺 Xem quảng cáo nhận 1 (${left}/${OnlineRepository.POTION_ADS_PER_DAY})", id = "📺 Tonton iklan dapat 1 (${left}/${OnlineRepository.POTION_ADS_PER_DAY})")
+                ja = "📺 広告を見て1個もらう（$left/${OnlineRepository.POTION_ADS_PER_DAY}）", th = "📺 ดูโฆษณารับ 1 (${left}/${OnlineRepository.POTION_ADS_PER_DAY})", vi = "📺 Xem quảng cáo nhận 1 (${left}/${OnlineRepository.POTION_ADS_PER_DAY})", id = "📺 Tonton iklan dapat 1 (${left}/${OnlineRepository.POTION_ADS_PER_DAY})", hi = "📺 विज्ञापन देखकर 1 पाएँ (${left}/${OnlineRepository.POTION_ADS_PER_DAY})", ar = "📺 شاهد إعلانًا لتحصل على 1 (${left}/${OnlineRepository.POTION_ADS_PER_DAY})")
             else tr("📺 오늘은 다 받았어요 (내일 또!)", "📺 All used today (more tomorrow!)", zh = "📺 今天已领完（明天再来！）", es = "📺 Hoy ya no quedan (¡mañana más!)",
                 fr = "📺 Plus rien aujourd’hui (demain !)", de = "📺 Heute aufgebraucht (morgen wieder!)", pt = "📺 Acabou por hoje (amanhã tem mais!)",
-                ru = "📺 На сегодня всё (завтра ещё!)", ja = "📺 今日はもう受け取りました（また明日！）", th = "📺 วันนี้ใช้ครบแล้ว (พรุ่งนี้มีอีก!)", vi = "📺 Hôm nay đã dùng hết (mai có thêm!)", id = "📺 Hari ini sudah habis (besok ada lagi!)"),
+                ru = "📺 На сегодня всё (завтра ещё!)", ja = "📺 今日はもう受け取りました（また明日！）", th = "📺 วันนี้ใช้ครบแล้ว (พรุ่งนี้มีอีก!)", vi = "📺 Hôm nay đã dùng hết (mai có thêm!)", id = "📺 Hari ini sudah habis (besok ada lagi!)", hi = "📺 आज के सब इस्तेमाल हो गए (कल और!)", ar = "📺 استُخدمت كلها اليوم (المزيد غدًا!)"),
             color = Ui.accent, fontSize = 13.sp, fontWeight = FontWeight.Bold,
         )
     }
@@ -3937,7 +3944,7 @@ private fun VsIntro(g: GameUi, onClose: () -> Unit) {
                         pt = "Nenhum rival encontrado, você vai enfrentar 🤖 IA (Normal)", ru = "Соперник не найден — играете с 🤖 ИИ (Нормально)",
                         ja = "相手が見つからなかったので 🤖 AI（ふつう）と対戦します", th = "ไม่เจอคู่แข่ง จะได้เจอ 🤖 AI (ปกติ)", vi = "Không tìm thấy đối thủ nên bạn sẽ đấu 🤖 AI (Thường)", id = "Lawan tak ditemukan, jadi kamu lawan 🤖 AI (Normal)")
                 } else if (g.friend) {
-                    tr("👫 친구와 대전!", "👫 Friend battle!", zh = "👫 好友对战！", es = "👫 ¡Duelo entre amigos!", fr = "👫 Duel entre amis !", de = "👫 Freundesduell!", pt = "👫 Duelo entre amigos!", ru = "👫 Бой с другом!", ja = "👫 友だちと対戦！", th = "👫 แข่งกับเพื่อน!", vi = "👫 Đấu bạn bè!", id = "👫 Tanding teman!")
+                    tr("👫 친구와 대전!", "👫 Friend battle!", zh = "👫 好友对战！", es = "👫 ¡Duelo entre amigos!", fr = "👫 Duel entre amis !", de = "👫 Freundesduell!", pt = "👫 Duelo entre amigos!", ru = "👫 Бой с другом!", ja = "👫 友だちと対戦！", th = "👫 แข่งกับเพื่อน!", vi = "👫 Đấu bạn bè!", id = "👫 Tanding teman!", hi = "👫 दोस्त मुकाबला!", ar = "👫 معركة أصدقاء!")
                 } else {
                     tr("⚔️ 매칭 완료!", "⚔️ Match found!", zh = "⚔️ 匹配成功！", hi = "⚔️ मैच मिल गया!", es = "⚔️ ¡Rival encontrado!",
                         fr = "⚔️ Adversaire trouvé !", ar = "⚔️ تم العثور على خصم!", de = "⚔️ Gegner gefunden!", pt = "⚔️ Rival encontrado!",
@@ -3973,11 +3980,11 @@ private fun VsIntro(g: GameUi, onClose: () -> Unit) {
                 LandVsNotice(
                     when {
                         g.opponentLand && g.myLand -> tr("🚩 독립 햄스터끼리의 대결!", "🚩 Free Hamster vs Free Hamster!", zh = "🚩 独立仓鼠之间的对决！", es = "🚩 ¡Hámster libre contra hámster libre!",
-                            fr = "🚩 Hamster libre contre hamster libre !", de = "🚩 Freier Hamster gegen freien Hamster!", pt = "🚩 Hamster livre contra hamster livre!", ru = "🚩 Свободный хомяк против свободного!", ja = "🚩 独立ハムスターどうしの対決！", th = "🚩 แฮมสเตอร์อิสระ vs แฮมสเตอร์อิสระ!", vi = "🚩 Hamster Độc lập vs Hamster Độc lập!", id = "🚩 Hamster Merdeka vs Hamster Merdeka!")
+                            fr = "🚩 Hamster libre contre hamster libre !", de = "🚩 Freier Hamster gegen freien Hamster!", pt = "🚩 Hamster livre contra hamster livre!", ru = "🚩 Свободный хомяк против свободного!", ja = "🚩 独立ハムスターどうしの対決！", th = "🚩 แฮมสเตอร์อิสระ vs แฮมสเตอร์อิสระ!", vi = "🚩 Hamster Độc lập vs Hamster Độc lập!", id = "🚩 Hamster Merdeka vs Hamster Merdeka!", hi = "🚩 आज़ाद हैम्स्टर बनाम आज़ाद हैम्स्टर!", ar = "🚩 هامستر حر ضد هامستر حر!")
                         g.opponentLand -> tr("🚩 독립 햄스터와 만났어요!", "🚩 You've met a Free Hamster!", zh = "🚩 遇到了独立仓鼠！", es = "🚩 ¡Te enfrentas a un hámster libre!",
-                            fr = "🚩 Tu affrontes un hamster libre !", de = "🚩 Du triffst einen freien Hamster!", pt = "🚩 Você encontrou um hamster livre!", ru = "🚩 Вам попался свободный хомяк!", ja = "🚩 独立ハムスターに出会った！", th = "🚩 คุณเจอแฮมสเตอร์อิสระ!", vi = "🚩 Bạn gặp một Hamster Độc lập!", id = "🚩 Kamu bertemu Hamster Merdeka!")
+                            fr = "🚩 Tu affrontes un hamster libre !", de = "🚩 Du triffst einen freien Hamster!", pt = "🚩 Você encontrou um hamster livre!", ru = "🚩 Вам попался свободный хомяк!", ja = "🚩 独立ハムスターに出会った！", th = "🚩 คุณเจอแฮมสเตอร์อิสระ!", vi = "🚩 Bạn gặp một Hamster Độc lập!", id = "🚩 Kamu bertemu Hamster Merdeka!", hi = "🚩 आपकी मुलाक़ात आज़ाद हैम्स्टर से हुई!", ar = "🚩 قابلت هامستر حرًا!")
                         else -> tr("🚩 독립 햄스터 입장!", "🚩 A Free Hamster enters!", zh = "🚩 独立仓鼠入场！", es = "🚩 ¡Entra un hámster libre!",
-                            fr = "🚩 Un hamster libre entre en scène !", de = "🚩 Ein freier Hamster betritt die Arena!", pt = "🚩 Um hamster livre entrou!", ru = "🚩 Выходит свободный хомяк!", ja = "🚩 独立ハムスター入場！", th = "🚩 แฮมสเตอร์อิสระมาแล้ว!", vi = "🚩 Hamster Độc lập ra sân!", id = "🚩 Hamster Merdeka masuk!")
+                            fr = "🚩 Un hamster libre entre en scène !", de = "🚩 Ein freier Hamster betritt die Arena!", pt = "🚩 Um hamster livre entrou!", ru = "🚩 Выходит свободный хомяк!", ja = "🚩 独立ハムスター入場！", th = "🚩 แฮมสเตอร์อิสระมาแล้ว!", vi = "🚩 Hamster Độc lập ra sân!", id = "🚩 Hamster Merdeka masuk!", hi = "🚩 आज़ाद हैम्स्टर की एंट्री!", ar = "🚩 دخل هامستر حر!")
                     },
                 )
             }
@@ -4010,7 +4017,7 @@ private fun VsIntro(g: GameUi, onClose: () -> Unit) {
                 VsNotice(
                     tr("🎭 첫 수를 두면 펑! 무엇으로 변신할까?", "🎭 Make your first move and — poof! What will you become?",
                         zh = "🎭 走完第一步就砰！会变成什么？", es = "🎭 Haz tu primera jugada y ¡puf! ¿En qué te convertirás?", fr = "🎭 Joue ton premier coup et pouf ! Que vas-tu devenir ?",
-                        de = "🎭 Mach deinen ersten Zug – puff! Was wirst du?", pt = "🎭 Faça a primeira jogada e puf! No que vai virar?", ru = "🎭 Сделайте первый ход — пуф! В кого превратитесь?", ja = "🎭 最初の一手でポン！何にへんしんする？", th = "🎭 เดินตาแรกแล้ว — ปุ๊บ! จะกลายเป็นอะไรนะ?", vi = "🎭 Đi nước đầu tiên và — bùm! Bạn sẽ biến thành gì?", id = "🎭 Jalan pertama dan — puf! Kamu akan jadi apa?"),
+                        de = "🎭 Mach deinen ersten Zug – puff! Was wirst du?", pt = "🎭 Faça a primeira jogada e puf! No que vai virar?", ru = "🎭 Сделайте первый ход — пуф! В кого превратитесь?", ja = "🎭 最初の一手でポン！何にへんしんする？", th = "🎭 เดินตาแรกแล้ว — ปุ๊บ! จะกลายเป็นอะไรนะ?", vi = "🎭 Đi nước đầu tiên và — bùm! Bạn sẽ biến thành gì?", id = "🎭 Jalan pertama dan — puf! Kamu akan jadi apa?", hi = "🎭 पहली चाल चलो और — पूफ़! आप क्या बनोगे?", ar = "🎭 قم بحركتك الأولى و— بوف! إلى ماذا ستتحوّل؟"),
                     Color(0xFF6E8B4E),
                 )
             }
@@ -4019,7 +4026,7 @@ private fun VsIntro(g: GameUi, onClose: () -> Unit) {
                 VsNotice(
                     tr("🎭 상대도 변신 햄스터! 무엇으로 변할까?", "🎭 Your rival is a Morph Hamster! What will it become after its first move?",
                         zh = "🎭 对手是变身仓鼠！变成了什么？", es = "🎭 ¡Tu rival es un hámster cambiaformas!", fr = "🎭 L’adversaire est un hamster métamorphe !",
-                        de = "🎭 Dein Gegner ist ein Verwandlungshamster!", pt = "🎭 O rival é um hamster transformista!", ru = "🎭 Соперник — хомяк-оборотень!", ja = "🎭 相手はへんしんハムスター！何になった？", th = "🎭 คู่แข่งเป็นแฮมสเตอร์แปลงร่าง! เดินตาแรกแล้วจะกลายเป็นอะไร?", vi = "🎭 Đối thủ là Hamster biến hình! Sau nước đầu sẽ thành gì?", id = "🎭 Lawan adalah Hamster Berubah! Jadi apa setelah jalan pertama?"),
+                        de = "🎭 Dein Gegner ist ein Verwandlungshamster!", pt = "🎭 O rival é um hamster transformista!", ru = "🎭 Соперник — хомяк-оборотень!", ja = "🎭 相手はへんしんハムスター！何になった？", th = "🎭 คู่แข่งเป็นแฮมสเตอร์แปลงร่าง! เดินตาแรกแล้วจะกลายเป็นอะไร?", vi = "🎭 Đối thủ là Hamster biến hình! Sau nước đầu sẽ thành gì?", id = "🎭 Lawan adalah Hamster Berubah! Jadi apa setelah jalan pertama?", hi = "🎭 विरोधी रूप बदलने वाला हैम्स्टर है! पहली चाल के बाद क्या बनेगा?", ar = "🎭 خصمك هامستر متحوّل! إلى ماذا سيتحوّل بعد حركته الأولى؟"),
                     Color(0xFF6E8B4E),
                 )
             }
@@ -4030,7 +4037,7 @@ private fun VsIntro(g: GameUi, onClose: () -> Unit) {
                     VsNotice(
                         tr("🛡️ 기사의 방패: 오늘 첫 패배는 점수가 안 깎여요", "🛡️ Knight's shield: today's first loss costs no points",
                             zh = "🛡️ 骑士之盾：今天第一次输不扣分", es = "🛡️ Escudo: tu primera derrota de hoy no resta puntos", fr = "🛡️ Bouclier : ta 1re défaite du jour ne coûte rien",
-                            de = "🛡️ Ritterschild: erste Niederlage heute kostet nichts", pt = "🛡️ Escudo: a 1ª derrota de hoje não tira pontos", ru = "🛡️ Щит: первое поражение сегодня без потерь", ja = "🛡️ 騎士の盾：今日最初の負けは点数が減らない", th = "🛡️ โล่อัศวิน: แพ้ครั้งแรกของวันนี้ไม่เสียแต้ม", vi = "🛡️ Khiên hiệp sĩ: thua lần đầu hôm nay không mất điểm", id = "🛡️ Perisai ksatria: kalah pertama hari ini tanpa kehilangan poin"),
+                            de = "🛡️ Ritterschild: erste Niederlage heute kostet nichts", pt = "🛡️ Escudo: a 1ª derrota de hoje não tira pontos", ru = "🛡️ Щит: первое поражение сегодня без потерь", ja = "🛡️ 騎士の盾：今日最初の負けは点数が減らない", th = "🛡️ โล่อัศวิน: แพ้ครั้งแรกของวันนี้ไม่เสียแต้ม", vi = "🛡️ Khiên hiệp sĩ: thua lần đầu hôm nay không mất điểm", id = "🛡️ Perisai ksatria: kalah pertama hari ini tanpa kehilangan poin", hi = "🛡️ नाइट की ढाल: आज की पहली हार में अंक नहीं कटेंगे", ar = "🛡️ درع الفارس: أول خسارة اليوم لا تخصم نقاطًا"),
                         Color(0xFF6F8FD8),
                     )
                 }
@@ -4041,7 +4048,7 @@ private fun VsIntro(g: GameUi, onClose: () -> Unit) {
                 VsNotice(
                     tr("🦄 다이아 전용 유니콘 햄스터 등장!", "🦄 A Diamond-only Unicorn Hamster appears!", zh = "🦄 钻石专属独角兽登场！", es = "🦄 ¡Aparece un unicornio exclusivo de Diamante!",
                         fr = "🦄 Une licorne réservée au Diamant apparaît !", de = "🦄 Ein Diamant-Einhorn erscheint!", pt = "🦄 Surge um unicórnio exclusivo do Diamante!",
-                        ru = "🦄 Появился единорог для Алмазов!", ja = "🦄 ダイヤ専用ユニコーン登場！", th = "🦄 แฮมสเตอร์ยูนิคอร์นเฉพาะระดับเพชรปรากฏ!", vi = "🦄 Hamster Kỳ lân chỉ dành cho Kim cương xuất hiện!", id = "🦄 Hamster Unicorn khusus Berlian muncul!"),
+                        ru = "🦄 Появился единорог для Алмазов!", ja = "🦄 ダイヤ専用ユニコーン登場！", th = "🦄 แฮมสเตอร์ยูนิคอร์นเฉพาะระดับเพชรปรากฏ!", vi = "🦄 Hamster Kỳ lân chỉ dành cho Kim cương xuất hiện!", id = "🦄 Hamster Unicorn khusus Berlian muncul!", hi = "🦄 डायमंड वाला यूनिकॉर्न हैम्स्टर आ गया!", ar = "🦄 ظهر هامستر يونيكورن الماس!"),
                     Color(0xFF8E6CF0),
                 )
             }
@@ -4050,7 +4057,7 @@ private fun VsIntro(g: GameUi, onClose: () -> Unit) {
                 VsNotice(
                     tr("🌈 무지개 축복: 이기면 💰+${Shop.UNICORN_WIN_COINS}", "🌈 Rainbow blessing: win = 💰+${Shop.UNICORN_WIN_COINS}", zh = "🌈 彩虹祝福：赢了 💰+${Shop.UNICORN_WIN_COINS}",
                         es = "🌈 Bendición arcoíris: gana = 💰+${Shop.UNICORN_WIN_COINS}", fr = "🌈 Bénédiction : victoire = 💰+${Shop.UNICORN_WIN_COINS}", de = "🌈 Regenbogensegen: Sieg = 💰+${Shop.UNICORN_WIN_COINS}",
-                        pt = "🌈 Bênção arco-íris: vitória = 💰+${Shop.UNICORN_WIN_COINS}", ru = "🌈 Благословение: победа = 💰+${Shop.UNICORN_WIN_COINS}", ja = "🌈 にじの祝福：勝つと 💰+${Shop.UNICORN_WIN_COINS}", th = "🌈 พรสายรุ้ง: ชนะ = 💰+${Shop.UNICORN_WIN_COINS}", vi = "🌈 Phước lành cầu vồng: thắng = 💰+${Shop.UNICORN_WIN_COINS}", id = "🌈 Berkah pelangi: menang = 💰+${Shop.UNICORN_WIN_COINS}"),
+                        pt = "🌈 Bênção arco-íris: vitória = 💰+${Shop.UNICORN_WIN_COINS}", ru = "🌈 Благословение: победа = 💰+${Shop.UNICORN_WIN_COINS}", ja = "🌈 にじの祝福：勝つと 💰+${Shop.UNICORN_WIN_COINS}", th = "🌈 พรสายรุ้ง: ชนะ = 💰+${Shop.UNICORN_WIN_COINS}", vi = "🌈 Phước lành cầu vồng: thắng = 💰+${Shop.UNICORN_WIN_COINS}", id = "🌈 Berkah pelangi: menang = 💰+${Shop.UNICORN_WIN_COINS}", hi = "🌈 इंद्रधनुषी आशीर्वाद: जीत = 💰+${Shop.UNICORN_WIN_COINS}", ar = "🌈 بركة قوس قزح: الفوز = 💰+${Shop.UNICORN_WIN_COINS}"),
                     Color(0xFFFF7EB3),
                 )
             }
@@ -4060,7 +4067,7 @@ private fun VsIntro(g: GameUi, onClose: () -> Unit) {
                 VsNotice(
                     tr("🔥 상대가 연승 햄스터로 5연승 이상 중!", "🔥 Your rival's Streak Hamster is on a 5+ win streak!",
                         zh = "🔥 对手的连胜兔已经 5 连胜以上！", es = "🔥 ¡El conejo de tu rival lleva 5+ victorias seguidas!", fr = "🔥 Le lapin adverse est sur 5+ victoires d’affilée !",
-                        de = "🔥 Der Siegeshase deines Gegners hat 5+ Siege in Folge!", pt = "🔥 O coelho do rival está com 5+ vitórias seguidas!", ru = "🔥 Зайка соперника — серия 5+ побед!", ja = "🔥 相手の連勝ウサギが5連勝以上中！", th = "🔥 แฮมสเตอร์ชนะรวดของคู่แข่งชนะติดกัน 5+ ครั้ง!", vi = "🔥 Hamster chuỗi thắng của đối thủ đang thắng 5+ trận liền!", id = "🔥 Hamster Beruntun lawan sedang 5+ menang beruntun!"),
+                        de = "🔥 Der Siegeshase deines Gegners hat 5+ Siege in Folge!", pt = "🔥 O coelho do rival está com 5+ vitórias seguidas!", ru = "🔥 Зайка соперника — серия 5+ побед!", ja = "🔥 相手の連勝ウサギが5連勝以上中！", th = "🔥 แฮมสเตอร์ชนะรวดของคู่แข่งชนะติดกัน 5+ ครั้ง!", vi = "🔥 Hamster chuỗi thắng của đối thủ đang thắng 5+ trận liền!", id = "🔥 Hamster Beruntun lawan sedang 5+ menang beruntun!", hi = "🔥 विरोधी का जीत हैम्स्टर लगातार 5+ जीत पर है!", ar = "🔥 هامستر الانتصارات لدى خصمك في سلسلة 5+ انتصارات!"),
                     Color(0xFFFF8A3D),
                 )
             }
@@ -4071,13 +4078,13 @@ private fun VsIntro(g: GameUi, onClose: () -> Unit) {
                     if (n >= Shop.RABBIT_MAX_RIBBONS) {
                         tr("🔥 내 연승 햄스터 5연승 이상! 이기면 💰+${Shop.RABBIT_MORE_COINS}", "🔥 Your Streak Hamster is on 5+ wins! Win = 💰+${Shop.RABBIT_MORE_COINS}",
                             zh = "🔥 我的连胜兔 5 连胜以上！赢了 💰+${Shop.RABBIT_MORE_COINS}", es = "🔥 ¡Tu conejo lleva 5+! Gana = 💰+${Shop.RABBIT_MORE_COINS}", fr = "🔥 Ton lapin est à 5+ ! Victoire = 💰+${Shop.RABBIT_MORE_COINS}",
-                            de = "🔥 Dein Hase hat 5+ Siege! Sieg = 💰+${Shop.RABBIT_MORE_COINS}", pt = "🔥 Seu coelho está com 5+! Vitória = 💰+${Shop.RABBIT_MORE_COINS}", ru = "🔥 Ваш зайка: 5+ побед! Победа = 💰+${Shop.RABBIT_MORE_COINS}", ja = "🔥 自分のウサギが5連勝以上！勝つと 💰+${Shop.RABBIT_MORE_COINS}", th = "🔥 แฮมสเตอร์ชนะรวดของคุณชนะ 5+ ครั้งแล้ว! ชนะ = 💰+${Shop.RABBIT_MORE_COINS}", vi = "🔥 Hamster chuỗi thắng của bạn đã thắng 5+ trận! Thắng = 💰+${Shop.RABBIT_MORE_COINS}", id = "🔥 Hamster Beruntun-mu sudah 5+ menang! Menang = 💰+${Shop.RABBIT_MORE_COINS}")
+                            de = "🔥 Dein Hase hat 5+ Siege! Sieg = 💰+${Shop.RABBIT_MORE_COINS}", pt = "🔥 Seu coelho está com 5+! Vitória = 💰+${Shop.RABBIT_MORE_COINS}", ru = "🔥 Ваш зайка: 5+ побед! Победа = 💰+${Shop.RABBIT_MORE_COINS}", ja = "🔥 自分のウサギが5連勝以上！勝つと 💰+${Shop.RABBIT_MORE_COINS}", th = "🔥 แฮมสเตอร์ชนะรวดของคุณชนะ 5+ ครั้งแล้ว! ชนะ = 💰+${Shop.RABBIT_MORE_COINS}", vi = "🔥 Hamster chuỗi thắng của bạn đã thắng 5+ trận! Thắng = 💰+${Shop.RABBIT_MORE_COINS}", id = "🔥 Hamster Beruntun-mu sudah 5+ menang! Menang = 💰+${Shop.RABBIT_MORE_COINS}", hi = "🔥 आपका जीत हैम्स्टर 5+ जीत पर है! जीत = 💰+${Shop.RABBIT_MORE_COINS}", ar = "🔥 هامستر الانتصارات لديك في 5+ انتصارات! الفوز = 💰+${Shop.RABBIT_MORE_COINS}")
                     } else {
                         val next = if (n < 2) 3 else 5
                         val coins = if (next == 3) Shop.RABBIT_3_COINS else Shop.RABBIT_5_COINS
                         tr("🐰 지금 ${n}연승 · ${next}연승이면 💰+$coins", "🐰 $n in a row · $next wins = 💰+$coins",
                             zh = "🐰 当前${n}连胜 · ${next}连胜 💰+$coins", es = "🐰 $n seguidas · $next = 💰+$coins", fr = "🐰 $n d’affilée · $next = 💰+$coins",
-                            de = "🐰 $n in Folge · $next = 💰+$coins", pt = "🐰 $n seguidas · $next = 💰+$coins", ru = "🐰 $n подряд · $next = 💰+$coins", ja = "🐰 今${n}連勝 · ${next}連勝で 💰+$coins", th = "🐰 ชนะรวด ${n} · ชนะ ${next} = 💰+${coins}", vi = "🐰 ${n} liên tiếp · ${next} trận = 💰+${coins}", id = "🐰 ${n} beruntun · ${next} menang = 💰+${coins}")
+                            de = "🐰 $n in Folge · $next = 💰+$coins", pt = "🐰 $n seguidas · $next = 💰+$coins", ru = "🐰 $n подряд · $next = 💰+$coins", ja = "🐰 今${n}連勝 · ${next}連勝で 💰+$coins", th = "🐰 ชนะรวด ${n} · ชนะ ${next} = 💰+${coins}", vi = "🐰 ${n} liên tiếp · ${next} trận = 💰+${coins}", id = "🐰 ${n} beruntun · ${next} menang = 💰+${coins}", hi = "🐰 लगातार ${n} · ${next} जीत = 💰+${coins}", ar = "🐰 ${n} على التوالي · ${next} انتصارات = 💰+${coins}")
                     },
                     Color(0xFFFF7EB3),
                 )
@@ -4094,7 +4101,7 @@ private fun RibbonBadge(n: Int, exact: Boolean = false) {
     Spacer(Modifier.width(6.dp))
     Text(
         when {
-            exact -> tr("🎀 ${n}연승", "🎀 $n in a row", zh = "🎀 ${n}连胜", es = "🎀 $n seguidas", fr = "🎀 $n d’affilée", de = "🎀 $n in Folge", pt = "🎀 $n seguidas", ru = "🎀 $n подряд", ja = "🎀 ${n}連勝", th = "🎀 ชนะรวด ${n}", vi = "🎀 ${n} liên tiếp", id = "🎀 ${n} beruntun")
+            exact -> tr("🎀 ${n}연승", "🎀 $n in a row", zh = "🎀 ${n}连胜", es = "🎀 $n seguidas", fr = "🎀 $n d’affilée", de = "🎀 $n in Folge", pt = "🎀 $n seguidas", ru = "🎀 $n подряд", ja = "🎀 ${n}連勝", th = "🎀 ชนะรวด ${n}", vi = "🎀 ${n} liên tiếp", id = "🎀 ${n} beruntun", hi = "🎀 लगातार ${n}", ar = "🎀 ${n} على التوالي")
             gold -> "🎀${Shop.RABBIT_MAX_RIBBONS}+"
             else -> "🎀$n"
         },

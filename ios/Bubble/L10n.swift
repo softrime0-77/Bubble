@@ -97,11 +97,11 @@ func pick(_ names: [String]) -> String {
 }
 
 func secs(_ n: Int) -> String {
-    tr("\(n)초", "\(n)s", zh: "\(n)秒", hi: "\(n)से", ar: "\(n)ث", ru: "\(n)с", ja: "\(n)秒", th: "\(n) วิ", vi: "\(n)s", id: "\(n) dtk")
+    tr("\(n)초", "\(n)s", zh: "\(n)秒", hi: "\(n)से", es: "\(n) s", fr: "\(n) s", ar: "\(n)ث", de: "\(n)s", pt: "\(n)s", ru: "\(n)с", ja: "\(n)秒", th: "\(n) วิ", vi: "\(n)s", id: "\(n) dtk")
 }
 
 func pts(_ n: Int) -> String {
-    tr("\(n)점", "\(n) pts", zh: "\(n) 分", hi: "\(n) अंक", ar: "\(n) نقطة", de: "\(n) Pkt", ru: "\(n) очк.", ja: "\(n)点", th: "\(n) แต้ม", vi: "\(n) điểm", id: "\(n) poin")
+    tr("\(n)점", "\(n) pts", zh: "\(n) 分", hi: "\(n) अंक", es: "\(n) pts", fr: "\(n) pts", ar: "\(n) نقطة", de: "\(n) Pkt", pt: "\(n) pts", ru: "\(n) очк.", ja: "\(n)点", th: "\(n) แต้ม", vi: "\(n) điểm", id: "\(n) poin")
 }
 
 extension Side {
@@ -187,7 +187,7 @@ enum MoveText {
             let tail = i.boom
                 ? tr(" → 💥 펑!", " → 💥 POP!", zh: " → 💥 啪！", hi: " → 💥 फट!", es: " → 💥 ¡PUM!", fr: " → 💥 POP !",
                      ar: " → 💥 بوب!", de: " → 💥 PLOPP!", pt: " → 💥 POP!", ru: " → 💥 ХЛОП!", ja: " → 💥 パン！", th: " → 💥 ป๊อป!", vi: " → 💥 BỤP!", id: " → 💥 POP!")
-                : tr(" → \(i.sum)마리", " → \(i.sum)", zh: " → \(i.sum) 只", ja: " → \(i.sum)匹", th: " → \(i.sum)", vi: " → \(i.sum)", id: " → \(i.sum)")
+                : tr(" → \(i.sum)마리", " → \(i.sum)", zh: " → \(i.sum) 只", hi: " → \(i.sum)", es: " → \(i.sum)", fr: " → \(i.sum)", ar: " → \(i.sum)", de: " → \(i.sum)", pt: " → \(i.sum)", ru: " → \(i.sum)", ja: " → \(i.sum)匹", th: " → \(i.sum)", vi: " → \(i.sum)", id: " → \(i.sum)")
             return head + tail
         case let .split(from):
             let a = setName(from), h = i.power / 2, l = i.splitsLeft

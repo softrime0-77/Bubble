@@ -67,10 +67,10 @@ object Push {
     fun ensureChannel(c: Context) {
         if (Build.VERSION.SDK_INT < 26) return
         val nm = c.getSystemService(NotificationManager::class.java) ?: return
-        val name = tr("📅 주간 랭킹", "📅 Weekly ranking", zh = "📅 每周排行", ja = "📅 週間ランキング", th = "📅 อันดับประจำสัปดาห์", vi = "📅 Xếp hạng tuần", id = "📅 Peringkat mingguan")
+        val name = tr("📅 주간 랭킹", "📅 Weekly ranking", zh = "📅 每周排行", ja = "📅 週間ランキング", th = "📅 อันดับประจำสัปดาห์", vi = "📅 Xếp hạng tuần", id = "📅 Peringkat mingguan", hi = "📅 साप्ताहिक रैंकिंग", es = "📅 Ranking semanal", fr = "📅 Classement hebdo", ar = "📅 الترتيب الأسبوعي", de = "📅 Wochenrangliste", pt = "📅 Ranking semanal", ru = "📅 Недельный рейтинг")
         nm.createNotificationChannel(NotificationChannel(CHANNEL, name, NotificationManager.IMPORTANCE_DEFAULT).apply {
             description = tr("주간 랭킹 마감 전 알림 (일요일 저녁)", "Reminder before the weekly ranking ends (Sunday evening)",
-                zh = "每周排行截止前提醒（周日晚上）", ja = "週間ランキング締め切り前のお知らせ（日曜の夜）", th = "เตือนก่อนอันดับประจำสัปดาห์ปิด (เย็นวันอาทิตย์)", vi = "Nhắc trước khi xếp hạng tuần kết thúc (tối Chủ nhật)", id = "Pengingat sebelum peringkat mingguan berakhir (Minggu malam)")
+                zh = "每周排行截止前提醒（周日晚上）", ja = "週間ランキング締め切り前のお知らせ（日曜の夜）", th = "เตือนก่อนอันดับประจำสัปดาห์ปิด (เย็นวันอาทิตย์)", vi = "Nhắc trước khi xếp hạng tuần kết thúc (tối Chủ nhật)", id = "Pengingat sebelum peringkat mingguan berakhir (Minggu malam)", hi = "साप्ताहिक रैंकिंग खत्म होने से पहले याद दिलाएँ (रविवार शाम)", es = "Aviso antes de que termine el ranking semanal (domingo por la tarde)", fr = "Rappel avant la fin du classement hebdo (dimanche soir)", ar = "تذكير قبل نهاية الترتيب الأسبوعي (مساء الأحد)", de = "Erinnerung vor Ende der Wochenrangliste (Sonntagabend)", pt = "Lembrete antes do fim do ranking semanal (domingo à noite)", ru = "Напоминание перед концом недельного рейтинга (вечер воскресенья)")
         })
     }
 

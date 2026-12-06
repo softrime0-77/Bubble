@@ -107,7 +107,7 @@ private fun PersonRow(
     }
 }
 
-private fun battleLabel() = tr("⚔️ 대전", "⚔️ Battle", zh = "⚔️ 对战", es = "⚔️ Retar", de = "⚔️ Duell", fr = "⚔️ Duel", ar = "⚔️ معركة", ru = "⚔️ Бой", hi = "⚔️ लड़ाई", ja = "⚔️ 対戦", th = "⚔️ แข่ง", vi = "⚔️ Đấu", id = "⚔️ Tanding")
+private fun battleLabel() = tr("⚔️ 대전", "⚔️ Battle", zh = "⚔️ 对战", es = "⚔️ Retar", de = "⚔️ Duell", fr = "⚔️ Duel", ar = "⚔️ معركة", ru = "⚔️ Бой", hi = "⚔️ लड़ाई", ja = "⚔️ 対戦", th = "⚔️ แข่ง", vi = "⚔️ Đấu", id = "⚔️ Tanding", pt = "⚔️ Batalha")
 
 /** 로비 카드: 최근 대전 5판 (+ 친구 목록 버튼) */
 @Composable
@@ -199,10 +199,10 @@ private fun FriendsDialog(vm: AppViewModel, ui: LobbyUi, onDismiss: () -> Unit) 
     removing?.let { p ->
         AlertDialog(
             onDismissRequest = { removing = null },
-            title = { Text(tr("친구를 끊을까요?", "Remove friend?", zh = "删除好友？", es = "¿Eliminar amigo?", ja = "友だちを解除しますか？", th = "ลบเพื่อนไหม?", vi = "Hủy kết bạn?", id = "Hapus teman?"), fontWeight = FontWeight.Black) },
-            text = { Text(tr("${p.name}님을 친구 목록에서 지워요", "${p.name} will be removed from your friends", zh = "将 ${p.name} 从好友中删除", es = "${p.name} se eliminará de tus amigos", ja = "${p.name}さんを友だちから外します", th = "${p.name} จะถูกลบออกจากเพื่อน", vi = "${p.name} sẽ bị xóa khỏi bạn bè", id = "${p.name} akan dihapus dari temanmu")) },
-            confirmButton = { TextButton(onClick = { vm.removeFriend(p); removing = null }) { Text(tr("끊기", "Remove", zh = "删除", es = "Eliminar", ja = "解除", th = "ลบ", vi = "Hủy", id = "Hapus"), color = Ui.danger, fontWeight = FontWeight.Black) } },
-            dismissButton = { TextButton(onClick = { removing = null }) { Text(tr("취소", "Cancel", zh = "取消", es = "Cancelar", ja = "キャンセル", th = "ยกเลิก", vi = "Hủy", id = "Batal")) } },
+            title = { Text(tr("친구를 끊을까요?", "Remove friend?", zh = "删除好友？", es = "¿Eliminar amigo?", ja = "友だちを解除しますか？", th = "ลบเพื่อนไหม?", vi = "Hủy kết bạn?", id = "Hapus teman?", hi = "दोस्त हटाएँ?", fr = "Retirer cet ami ?", ar = "إزالة الصديق؟", de = "Freund entfernen?", pt = "Remover amigo?", ru = "Удалить из друзей?"), fontWeight = FontWeight.Black) },
+            text = { Text(tr("${p.name}님을 친구 목록에서 지워요", "${p.name} will be removed from your friends", zh = "将 ${p.name} 从好友中删除", es = "${p.name} se eliminará de tus amigos", ja = "${p.name}さんを友だちから外します", th = "${p.name} จะถูกลบออกจากเพื่อน", vi = "${p.name} sẽ bị xóa khỏi bạn bè", id = "${p.name} akan dihapus dari temanmu", hi = "${p.name} आपके दोस्तों से हट जाएँगे", fr = "${p.name} sera retiré de tes amis", ar = "ستتم إزالة ${p.name} من أصدقائك", de = "${p.name} wird aus deinen Freunden entfernt", pt = "${p.name} será removido dos seus amigos", ru = "${p.name} будет удалён из друзей")) },
+            confirmButton = { TextButton(onClick = { vm.removeFriend(p); removing = null }) { Text(tr("끊기", "Remove", zh = "删除", es = "Eliminar", ja = "解除", th = "ลบ", vi = "Hủy", id = "Hapus", hi = "हटाएँ", fr = "Retirer", ar = "إزالة", de = "Entfernen", pt = "Remover", ru = "Удалить"), color = Ui.danger, fontWeight = FontWeight.Black) } },
+            dismissButton = { TextButton(onClick = { removing = null }) { Text(tr("취소", "Cancel", zh = "取消", es = "Cancelar", ja = "キャンセル", th = "ยกเลิก", vi = "Hủy", id = "Batal", hi = "रद्द करें", fr = "Annuler", ar = "إلغاء", de = "Abbrechen", pt = "Cancelar", ru = "Отмена")) } },
         )
     }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -214,7 +214,7 @@ private fun FriendsDialog(vm: AppViewModel, ui: LobbyUi, onDismiss: () -> Unit) 
             Column(Modifier.padding(18.dp).verticalScroll(rememberScrollState())) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        "👥 " + tr("친구", "Friends", zh = "好友", es = "Amigos", de = "Freunde", pt = "Amigos", ja = "友だち", th = "เพื่อน", vi = "Bạn bè", id = "Teman") + " ${social?.friends?.size ?: 0}/${social?.max ?: OnlineRepository.MAX_FRIENDS}",
+                        "👥 " + tr("친구", "Friends", zh = "好友", es = "Amigos", de = "Freunde", pt = "Amigos", ja = "友だち", th = "เพื่อน", vi = "Bạn bè", id = "Teman", hi = "दोस्त", fr = "Amis", ar = "الأصدقاء", ru = "Друзья") + " ${social?.friends?.size ?: 0}/${social?.max ?: OnlineRepository.MAX_FRIENDS}",
                         fontWeight = FontWeight.Black, fontSize = 20.sp, color = Ui.text, modifier = Modifier.weight(1f),
                     )
                     TextButton(onClick = onDismiss) { Text("✕", fontSize = 18.sp, color = Ui.text) }
@@ -226,15 +226,15 @@ private fun FriendsDialog(vm: AppViewModel, ui: LobbyUi, onDismiss: () -> Unit) 
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             tr("🎁 친구 선물 ${gifts.size}개 · +${social!!.pendingTotal}점", "🎁 ${gifts.size} friend gifts · +${social!!.pendingTotal} pts",
-                                zh = "🎁 好友礼物 ${gifts.size} 个 · +${social.pendingTotal} 分", es = "🎁 ${gifts.size} regalos · +${social.pendingTotal} pts", ja = "🎁 友だちのプレゼント ${gifts.size}件 · +${social.pendingTotal}点", th = "🎁 ของขวัญจากเพื่อน ${gifts.size} รายการ · +${social!!.pendingTotal} แต้ม", vi = "🎁 ${gifts.size} quà từ bạn bè · +${social!!.pendingTotal} điểm", id = "🎁 ${gifts.size} hadiah teman · +${social!!.pendingTotal} poin"),
+                                zh = "🎁 好友礼物 ${gifts.size} 个 · +${social.pendingTotal} 分", es = "🎁 ${gifts.size} regalos · +${social.pendingTotal} pts", ja = "🎁 友だちのプレゼント ${gifts.size}件 · +${social.pendingTotal}点", th = "🎁 ของขวัญจากเพื่อน ${gifts.size} รายการ · +${social!!.pendingTotal} แต้ม", vi = "🎁 ${gifts.size} quà từ bạn bè · +${social!!.pendingTotal} điểm", id = "🎁 ${gifts.size} hadiah teman · +${social!!.pendingTotal} poin", hi = "🎁 ${gifts.size} दोस्तों के तोहफ़े · +${social!!.pendingTotal} अंक", fr = "🎁 ${gifts.size} cadeaux d'amis · +${social!!.pendingTotal} pts", ar = "🎁 ${gifts.size} هدايا من الأصدقاء · +${social!!.pendingTotal} نقطة", de = "🎁 ${gifts.size} Geschenke von Freunden · +${social!!.pendingTotal} Pkt", pt = "🎁 ${gifts.size} presentes de amigos · +${social!!.pendingTotal} pts", ru = "🎁 Подарков от друзей: ${gifts.size} · +${social!!.pendingTotal} очк."),
                             fontWeight = FontWeight.Bold, color = Ui.primaryDark, modifier = Modifier.weight(1f),
                         )
-                        Pill(tr("받기", "Claim", zh = "领取", es = "Recibir", ja = "受け取る", th = "รับ", vi = "Nhận", id = "Ambil"), enabled = !ui.socialBusy, color = Color(0xFFE59A1A)) { vm.claimGifts() }
+                        Pill(tr("받기", "Claim", zh = "领取", es = "Recibir", ja = "受け取る", th = "รับ", vi = "Nhận", id = "Ambil", hi = "लें", fr = "Récupérer", ar = "استلام", de = "Abholen", pt = "Resgatar", ru = "Забрать"), enabled = !ui.socialBusy, color = Color(0xFFE59A1A)) { vm.claimGifts() }
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        tr("🎁 선물 받으면 팝업 띄우기", "🎁 Show a popup for friend gifts", zh = "🎁 收到礼物时弹窗提醒", es = "🎁 Avisar con ventana al recibir regalos", ja = "🎁 プレゼントが届いたらポップアップ", th = "🎁 แสดงป๊อปอัปเมื่อได้ของขวัญจากเพื่อน", vi = "🎁 Hiện popup khi có quà từ bạn bè", id = "🎁 Tampilkan popup hadiah teman"),
+                        tr("🎁 선물 받으면 팝업 띄우기", "🎁 Show a popup for friend gifts", zh = "🎁 收到礼物时弹窗提醒", es = "🎁 Avisar con ventana al recibir regalos", ja = "🎁 プレゼントが届いたらポップアップ", th = "🎁 แสดงป๊อปอัปเมื่อได้ของขวัญจากเพื่อน", vi = "🎁 Hiện popup khi có quà từ bạn bè", id = "🎁 Tampilkan popup hadiah teman", hi = "🎁 दोस्तों के तोहफ़ों का पॉपअप दिखाएँ", fr = "🎁 Afficher une fenêtre pour les cadeaux d'amis", ar = "🎁 عرض نافذة لهدايا الأصدقاء", de = "🎁 Pop-up für Geschenke von Freunden zeigen", pt = "🎁 Mostrar aviso de presentes de amigos", ru = "🎁 Показывать окно с подарками друзей"),
                         fontSize = 13.sp, color = Ui.text, modifier = Modifier.weight(1f),
                     )
                     androidx.compose.material3.Switch(checked = ui.giftPopupOn, onCheckedChange = vm::setGiftPopup)
@@ -244,7 +244,7 @@ private fun FriendsDialog(vm: AppViewModel, ui: LobbyUi, onDismiss: () -> Unit) 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(
                         query, { query = it.take(12) }, singleLine = true, modifier = Modifier.weight(1f),
-                        label = { Text(tr("닉네임으로 찾기", "Find by nickname", zh = "按昵称查找", es = "Buscar por apodo", ja = "ニックネームで探す", th = "ค้นหาด้วยชื่อเล่น", vi = "Tìm theo biệt danh", id = "Cari lewat nama panggilan")) },
+                        label = { Text(tr("닉네임으로 찾기", "Find by nickname", zh = "按昵称查找", es = "Buscar por apodo", ja = "ニックネームで探す", th = "ค้นหาด้วยชื่อเล่น", vi = "Tìm theo biệt danh", id = "Cari lewat nama panggilan", hi = "निकनेम से खोजें", fr = "Rechercher par pseudo", ar = "البحث بالاسم المستعار", de = "Nach Spitznamen suchen", pt = "Buscar por apelido", ru = "Найти по нику")) },
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         keyboardActions = KeyboardActions(onSearch = { vm.searchPlayer(query) }),
                     )
@@ -254,14 +254,14 @@ private fun FriendsDialog(vm: AppViewModel, ui: LobbyUi, onDismiss: () -> Unit) 
                 ui.search?.let { found ->
                     Spacer(Modifier.height(6.dp))
                     if (found.isEmpty()) {
-                        Text(tr("그 닉네임은 없어요 (정확히 입력해 주세요)", "No one with that nickname (type it exactly)", zh = "没有这个昵称（请准确输入）", es = "Nadie con ese apodo (escríbelo exacto)", ja = "そのニックネームはいません（正確に入力してください）", th = "ไม่มีใครใช้ชื่อเล่นนี้ (พิมพ์ให้ตรงทุกตัว)", vi = "Không có ai với biệt danh đó (gõ chính xác)", id = "Tak ada yang memakai nama itu (ketik persis)"), fontSize = 12.sp, color = Ui.danger)
+                        Text(tr("그 닉네임은 없어요 (정확히 입력해 주세요)", "No one with that nickname (type it exactly)", zh = "没有这个昵称（请准确输入）", es = "Nadie con ese apodo (escríbelo exacto)", ja = "そのニックネームはいません（正確に入力してください）", th = "ไม่มีใครใช้ชื่อเล่นนี้ (พิมพ์ให้ตรงทุกตัว)", vi = "Không có ai với biệt danh đó (gõ chính xác)", id = "Tak ada yang memakai nama itu (ketik persis)", hi = "इस निकनेम का कोई नहीं (बिल्कुल सही लिखें)", fr = "Personne avec ce pseudo (tape-le exactement)", ar = "لا يوجد أحد بهذا الاسم (اكتبه بدقة)", de = "Niemand mit diesem Spitznamen (genau eingeben)", pt = "Ninguém com esse apelido (digite exatamente)", ru = "Нет игрока с таким ником (введи точно)"), fontSize = 12.sp, color = Ui.danger)
                     }
                     found.forEach { p ->
                         PersonRow(p) {
                             when {
-                                p.friend -> Text(tr("친구", "Friend", zh = "好友", es = "Amigo", ja = "友だち", th = "เพื่อน", vi = "Bạn bè", id = "Teman"), fontSize = 12.sp, color = Ui.accent, fontWeight = FontWeight.Bold)
-                                p.requested -> Pill(tr("요청됨", "Sent", zh = "已申请", es = "Enviada", de = "Gesendet", pt = "Enviado", ja = "申請済み", th = "ส่งแล้ว", vi = "Đã gửi", id = "Terkirim"), enabled = false) {}
-                                else -> Pill(tr("+친구", "+Friend", zh = "+好友", es = "+Amigo", de = "+Freund", pt = "+Amigo", ja = "+友だち", th = "+เพื่อน", vi = "+Bạn", id = "+Teman"), enabled = !ui.socialBusy, color = Ui.primary) { vm.addFriend(p) }
+                                p.friend -> Text(tr("친구", "Friend", zh = "好友", es = "Amigo", ja = "友だち", th = "เพื่อน", vi = "Bạn bè", id = "Teman", hi = "दोस्त", fr = "Ami", ar = "صديق", de = "Freund", pt = "Amigo", ru = "Друг"), fontSize = 12.sp, color = Ui.accent, fontWeight = FontWeight.Bold)
+                                p.requested -> Pill(tr("요청됨", "Sent", zh = "已申请", es = "Enviada", de = "Gesendet", pt = "Enviado", ja = "申請済み", th = "ส่งแล้ว", vi = "Đã gửi", id = "Terkirim", hi = "भेजा गया", fr = "Envoyée", ar = "تم الإرسال", ru = "Отправлено"), enabled = false) {}
+                                else -> Pill(tr("+친구", "+Friend", zh = "+好友", es = "+Amigo", de = "+Freund", pt = "+Amigo", ja = "+友だち", th = "+เพื่อน", vi = "+Bạn", id = "+Teman", hi = "+दोस्त", fr = "+Ami", ar = "+صديق", ru = "+Друг"), enabled = !ui.socialBusy, color = Ui.primary) { vm.addFriend(p) }
                             }
                             PlayerActionsMenu(vm, p.uid, p.name)
                         }
@@ -271,11 +271,11 @@ private fun FriendsDialog(vm: AppViewModel, ui: LobbyUi, onDismiss: () -> Unit) 
                 // 받은 친구 요청
                 if (!social?.incoming.isNullOrEmpty()) {
                     Spacer(Modifier.height(12.dp))
-                    Text(tr("📨 받은 친구 요청", "📨 Friend requests", zh = "📨 好友请求", es = "📨 Solicitudes", ja = "📨 友だち申請", th = "📨 คำขอเป็นเพื่อน", vi = "📨 Lời mời kết bạn", id = "📨 Permintaan teman"), fontWeight = FontWeight.Bold, color = Ui.text)
+                    Text(tr("📨 받은 친구 요청", "📨 Friend requests", zh = "📨 好友请求", es = "📨 Solicitudes", ja = "📨 友だち申請", th = "📨 คำขอเป็นเพื่อน", vi = "📨 Lời mời kết bạn", id = "📨 Permintaan teman", hi = "📨 दोस्ती के अनुरोध", fr = "📨 Demandes d'ami", ar = "📨 طلبات الصداقة", de = "📨 Freundschaftsanfragen", pt = "📨 Pedidos de amizade", ru = "📨 Заявки в друзья"), fontWeight = FontWeight.Bold, color = Ui.text)
                     social!!.incoming.forEach { p ->
                         PersonRow(p) {
-                            Pill(tr("수락", "Accept", zh = "接受", es = "Aceptar", ja = "承認", th = "ยอมรับ", vi = "Chấp nhận", id = "Terima"), enabled = !ui.socialBusy, color = online) { vm.respondFriend(p, true) }
-                            Pill(tr("거절", "Decline", zh = "拒绝", es = "Rechazar", ja = "拒否", th = "ปฏิเสธ", vi = "Từ chối", id = "Tolak"), enabled = !ui.socialBusy, color = offline) { vm.respondFriend(p, false) }
+                            Pill(tr("수락", "Accept", zh = "接受", es = "Aceptar", ja = "承認", th = "ยอมรับ", vi = "Chấp nhận", id = "Terima", hi = "स्वीकारें", fr = "Accepter", ar = "قبول", de = "Annehmen", pt = "Aceitar", ru = "Принять"), enabled = !ui.socialBusy, color = online) { vm.respondFriend(p, true) }
+                            Pill(tr("거절", "Decline", zh = "拒绝", es = "Rechazar", ja = "拒否", th = "ปฏิเสธ", vi = "Từ chối", id = "Tolak", hi = "ठुकराएँ", fr = "Refuser", ar = "رفض", de = "Ablehnen", pt = "Recusar", ru = "Отклонить"), enabled = !ui.socialBusy, color = offline) { vm.respondFriend(p, false) }
                             PlayerActionsMenu(vm, p.uid, p.name)
                         }
                     }
@@ -285,7 +285,7 @@ private fun FriendsDialog(vm: AppViewModel, ui: LobbyUi, onDismiss: () -> Unit) 
                 Spacer(Modifier.height(12.dp))
                 val friends = social?.friends.orEmpty()
                 Text(
-                    tr("내 친구", "My friends", zh = "我的好友", es = "Mis amigos", ja = "友だち一覧", th = "เพื่อนของฉัน", vi = "Bạn bè của tôi", id = "Temanku") + "  🟢 ${friends.count { it.online }}",
+                    tr("내 친구", "My friends", zh = "我的好友", es = "Mis amigos", ja = "友だち一覧", th = "เพื่อนของฉัน", vi = "Bạn bè của tôi", id = "Temanku", hi = "मेरे दोस्त", fr = "Mes amis", ar = "أصدقائي", de = "Meine Freunde", pt = "Meus amigos", ru = "Мои друзья") + "  🟢 ${friends.count { it.online }}",
                     fontWeight = FontWeight.Bold, color = Ui.text,
                 )
                 // 🎁 하루 한 번 친구에게 점수 선물 (친구에게 적립, 내 점수는 그대로)
@@ -296,11 +296,11 @@ private fun FriendsDialog(vm: AppViewModel, ui: LobbyUi, onDismiss: () -> Unit) 
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             tr("🎁 하루 한 번 친구에게 +${pts}점 (친구에게 적립)", "🎁 Once a day, give each friend +$pts pts (goes to them)",
-                                zh = "🎁 每天可给每位好友 +${pts} 分（加给好友）", es = "🎁 Una vez al día, regala +$pts pts a cada amigo", ja = "🎁 1日1回、友だちに+${pts}点（友だちに加算）", th = "🎁 วันละครั้ง ให้เพื่อนแต่ละคน +${pts} แต้ม (เข้าที่เพื่อน)", vi = "🎁 Mỗi ngày một lần, tặng mỗi bạn +${pts} điểm (vào tài khoản của họ)", id = "🎁 Sekali sehari, beri tiap teman +${pts} poin (masuk ke mereka)"),
+                                zh = "🎁 每天可给每位好友 +${pts} 分（加给好友）", es = "🎁 Una vez al día, regala +$pts pts a cada amigo", ja = "🎁 1日1回、友だちに+${pts}点（友だちに加算）", th = "🎁 วันละครั้ง ให้เพื่อนแต่ละคน +${pts} แต้ม (เข้าที่เพื่อน)", vi = "🎁 Mỗi ngày một lần, tặng mỗi bạn +${pts} điểm (vào tài khoản của họ)", id = "🎁 Sekali sehari, beri tiap teman +${pts} poin (masuk ke mereka)", hi = "🎁 रोज़ एक बार हर दोस्त को +${pts} अंक दें (उन्हें मिलेंगे)", fr = "🎁 Une fois par jour, offre +${pts} pts à chaque ami (pour eux)", ar = "🎁 مرة يوميًا، أهدِ كل صديق +${pts} نقطة (تذهب إليه)", de = "🎁 Einmal am Tag jedem Freund +${pts} Pkt schenken (für ihn)", pt = "🎁 Uma vez por dia, dê +${pts} pts a cada amigo (vai para eles)", ru = "🎁 Раз в день дари каждому другу +${pts} очк. (им)"),
                             fontSize = 12.sp, color = Ui.text.copy(alpha = 0.75f), modifier = Modifier.weight(1f), lineHeight = 15.sp,
                         )
                         Spacer(Modifier.width(6.dp))
-                        Pill(tr("모두 주기 ($giftLeft)", "Gift all ($giftLeft)", zh = "全部赠送 ($giftLeft)", es = "Regalar a todos ($giftLeft)", ja = "全員に ($giftLeft)", th = "ให้ทั้งหมด (${giftLeft})", vi = "Tặng tất cả (${giftLeft})", id = "Beri semua (${giftLeft})"),
+                        Pill(tr("모두 주기 ($giftLeft)", "Gift all ($giftLeft)", zh = "全部赠送 ($giftLeft)", es = "Regalar a todos ($giftLeft)", ja = "全員に ($giftLeft)", th = "ให้ทั้งหมด (${giftLeft})", vi = "Tặng tất cả (${giftLeft})", id = "Beri semua (${giftLeft})", hi = "सबको दें (${giftLeft})", fr = "Tout offrir (${giftLeft})", ar = "أهدِ الجميع (${giftLeft})", de = "Allen schenken (${giftLeft})", pt = "Presentear todos (${giftLeft})", ru = "Подарить всем (${giftLeft})"),
                             enabled = giftLeft > 0 && !ui.socialBusy, color = Ui.gold.copy(red = 0.9f, green = 0.6f, blue = 0.1f)) { vm.giftAllFriends() }
                     }
                 }
@@ -309,21 +309,21 @@ private fun FriendsDialog(vm: AppViewModel, ui: LobbyUi, onDismiss: () -> Unit) 
                         tr("아직 친구가 없어요. 최근 대전 상대에게 +친구를 누르거나 닉네임으로 찾아보세요",
                             "No friends yet. Tap +Friend on a recent opponent or search by nickname",
                             zh = "还没有好友。在最近对手旁点 +好友，或按昵称查找", es = "Aún no tienes amigos. Toca +Amigo en un rival reciente o busca por apodo",
-                            ja = "まだ友だちがいません。最近の対戦相手の +友だち か、ニックネーム検索で追加しよう", th = "ยังไม่มีเพื่อน แตะ +เพื่อน ที่คู่แข่งล่าสุดหรือค้นหาด้วยชื่อเล่น", vi = "Chưa có bạn nào. Nhấn +Bạn ở đối thủ gần đây hoặc tìm theo biệt danh", id = "Belum punya teman. Ketuk +Teman di lawan terbaru atau cari lewat nama panggilan"),
+                            ja = "まだ友だちがいません。最近の対戦相手の +友だち か、ニックネーム検索で追加しよう", th = "ยังไม่มีเพื่อน แตะ +เพื่อน ที่คู่แข่งล่าสุดหรือค้นหาด้วยชื่อเล่น", vi = "Chưa có bạn nào. Nhấn +Bạn ở đối thủ gần đây hoặc tìm theo biệt danh", id = "Belum punya teman. Ketuk +Teman di lawan terbaru atau cari lewat nama panggilan", hi = "अभी कोई दोस्त नहीं। हाल के विरोधी पर +दोस्त दबाएँ या निकनेम से खोजें", fr = "Pas encore d'amis. Touche +Ami sur un adversaire récent ou cherche par pseudo", ar = "لا أصدقاء بعد. اضغط +صديق على خصم حديث أو ابحث بالاسم المستعار", de = "Noch keine Freunde. Tippe bei einem letzten Gegner auf +Freund oder suche nach Spitznamen", pt = "Ainda sem amigos. Toque em +Amigo em um rival recente ou busque pelo apelido", ru = "Друзей пока нет. Нажми +Друг у недавнего соперника или найди по нику"),
                         fontSize = 12.sp, color = Ui.text.copy(alpha = 0.6f),
                     )
                 }
                 friends.forEach { p ->
                     PersonRow(
                         p,
-                        sub = if (p.giftedMeToday) tr("💝 나에게 +$pts", "💝 gave you +$pts", zh = "💝 送你 +$pts", es = "💝 te dio +$pts", ja = "💝 自分に+$pts", th = "💝 ให้คุณ +${pts}", vi = "💝 tặng bạn +${pts}", id = "💝 memberimu +${pts}") else null,
+                        sub = if (p.giftedMeToday) tr("💝 나에게 +$pts", "💝 gave you +$pts", zh = "💝 送你 +$pts", es = "💝 te dio +$pts", ja = "💝 自分に+$pts", th = "💝 ให้คุณ +${pts}", vi = "💝 tặng bạn +${pts}", id = "💝 memberimu +${pts}", hi = "💝 ने आपको +${pts} दिए", fr = "💝 t'a offert +${pts}", ar = "💝 أهداك +${pts}", de = "💝 hat dir +${pts} geschenkt", pt = "💝 te deu +${pts}", ru = "💝 подарил тебе +${pts}") else null,
                         subColor = Ui.primaryDark,
                     ) {
                         Pill(if (p.giftedToday) "🎁 ✓" else "🎁 +$pts", enabled = !p.giftedToday && !ui.socialBusy, color = Color(0xFFE59A1A)) { vm.giftFriend(p) }
                         Pill(battleLabel(), enabled = p.online) { onDismiss(); vm.challenge(p) }
                         PlayerActionsMenu(
                             vm, p.uid, p.name,
-                            extra = listOf(ExtraAction(tr("친구 끊기", "Remove friend", zh = "删除好友", es = "Eliminar amigo", ja = "友だち解除", th = "ลบเพื่อน", vi = "Hủy kết bạn", id = "Hapus teman")) { removing = p }),
+                            extra = listOf(ExtraAction(tr("친구 끊기", "Remove friend", zh = "删除好友", es = "Eliminar amigo", ja = "友だち解除", th = "ลบเพื่อน", vi = "Hủy kết bạn", id = "Hapus teman", hi = "दोस्त हटाएँ", fr = "Retirer l'ami", ar = "إزالة الصديق", de = "Freund entfernen", pt = "Remover amigo", ru = "Удалить из друзей")) { removing = p }),
                         )
                     }
                 }
@@ -331,11 +331,11 @@ private fun FriendsDialog(vm: AppViewModel, ui: LobbyUi, onDismiss: () -> Unit) 
                 val blockedList = social?.blocked.orEmpty()
                 if (blockedList.isNotEmpty()) {
                     Spacer(Modifier.height(12.dp))
-                    Text(Blocked.blockedName() + tr(" 목록", "s", zh = "", es = "s", ja = "", th = "วิ", vi = "s", id = "dtk"), fontWeight = FontWeight.Bold, color = Ui.text)
+                    Text(Blocked.blockedName() + tr(" 목록", "s", zh = "", es = "s", ja = "", th = "วิ", vi = "s", id = "dtk", hi = "से.", fr = " s", ar = "ث", de = "s", pt = "s", ru = " с"), fontWeight = FontWeight.Bold, color = Ui.text)
                     blockedList.forEach { p ->
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                             Text(p.name, fontWeight = FontWeight.Bold, color = Ui.text.copy(alpha = 0.7f), maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                            Pill(tr("차단 해제", "Unblock", zh = "解除屏蔽", es = "Desbloquear", fr = "Débloquer", de = "Aufheben", pt = "Desbloquear", ru = "Разблокировать", ja = "解除", th = "ปลดบล็อก", vi = "Bỏ chặn", id = "Buka blokir"),
+                            Pill(tr("차단 해제", "Unblock", zh = "解除屏蔽", es = "Desbloquear", fr = "Débloquer", de = "Aufheben", pt = "Desbloquear", ru = "Разблокировать", ja = "解除", th = "ปลดบล็อก", vi = "Bỏ chặn", id = "Buka blokir", hi = "अनब्लॉक", ar = "إلغاء الحظر"),
                                 enabled = !ui.socialBusy, color = offline) { vm.unblockPlayer(p.uid) }
                         }
                     }
@@ -345,7 +345,7 @@ private fun FriendsDialog(vm: AppViewModel, ui: LobbyUi, onDismiss: () -> Unit) 
                     tr("친구는 ${OnlineRepository.MAX_FRIENDS}명까지 · 🟢 온라인 친구에게만 대전을 신청할 수 있어요 (앱을 켜 둔 친구)",
                         "Up to ${OnlineRepository.MAX_FRIENDS} friends · You can only challenge 🟢 online friends (app open)",
                         zh = "最多 ${OnlineRepository.MAX_FRIENDS} 位好友 · 只能向 🟢 在线好友发起对战", es = "Hasta ${OnlineRepository.MAX_FRIENDS} amigos · Solo puedes retar a amigos 🟢 en línea",
-                        ja = "友だちは${OnlineRepository.MAX_FRIENDS}人まで · 🟢 オンラインの友だちにだけ対戦を申し込めます", th = "เพื่อนได้สูงสุด ${OnlineRepository.MAX_FRIENDS} คน · ท้าได้เฉพาะเพื่อนที่ 🟢 ออนไลน์ (เปิดแอปอยู่)", vi = "Tối đa ${OnlineRepository.MAX_FRIENDS} bạn · Chỉ thách đấu được bạn 🟢 đang online (đang mở app)", id = "Maks ${OnlineRepository.MAX_FRIENDS} teman · Hanya bisa menantang teman yang 🟢 online (aplikasi terbuka)"),
+                        ja = "友だちは${OnlineRepository.MAX_FRIENDS}人まで · 🟢 オンラインの友だちにだけ対戦を申し込めます", th = "เพื่อนได้สูงสุด ${OnlineRepository.MAX_FRIENDS} คน · ท้าได้เฉพาะเพื่อนที่ 🟢 ออนไลน์ (เปิดแอปอยู่)", vi = "Tối đa ${OnlineRepository.MAX_FRIENDS} bạn · Chỉ thách đấu được bạn 🟢 đang online (đang mở app)", id = "Maks ${OnlineRepository.MAX_FRIENDS} teman · Hanya bisa menantang teman yang 🟢 online (aplikasi terbuka)", hi = "${OnlineRepository.MAX_FRIENDS} दोस्तों तक · सिर्फ़ 🟢 ऑनलाइन दोस्तों (ऐप खुला) को चुनौती दे सकते हैं", fr = "Jusqu'à ${OnlineRepository.MAX_FRIENDS} amis · Tu ne peux défier que les amis 🟢 en ligne (appli ouverte)", ar = "حتى ${OnlineRepository.MAX_FRIENDS} صديقًا · يمكنك تحدي الأصدقاء 🟢 المتصلين فقط (التطبيق مفتوح)", de = "Bis zu ${OnlineRepository.MAX_FRIENDS} Freunde · Du kannst nur 🟢 Online-Freunde herausfordern (App geöffnet)", pt = "Até ${OnlineRepository.MAX_FRIENDS} amigos · Só dá para desafiar amigos 🟢 online (app aberto)", ru = "До ${OnlineRepository.MAX_FRIENDS} друзей · Вызвать можно только друзей 🟢 в сети (приложение открыто)"),
                     fontSize = 11.sp, color = Ui.text.copy(alpha = 0.55f), lineHeight = 15.sp,
                 )
             }
@@ -358,29 +358,29 @@ private fun FriendsDialog(vm: AppViewModel, ui: LobbyUi, onDismiss: () -> Unit) 
 fun GiftPopup(gifts: List<PendingGift>, busy: Boolean, onClaim: () -> Unit, onClose: () -> Unit, onTurnOff: () -> Unit) {
     val total = gifts.sumOf { it.points }
     val who = gifts.first().name.let { first ->
-        if (gifts.size == 1) tr("${first}님이", "$first", zh = first, es = first, ja = "${first}さんが")
-        else tr("${first}님 외 ${gifts.size - 1}명이", "$first and ${gifts.size - 1} more", zh = "$first 等 ${gifts.size} 人", es = "$first y ${gifts.size - 1} más", ja = "${first}さんほか${gifts.size - 1}人が", th = "${first} และอีก ${gifts.size - 1} คน", vi = "${first} và ${gifts.size - 1} người khác", id = "${first} dan ${gifts.size - 1} lainnya")
+        if (gifts.size == 1) tr("${first}님이", "$first", zh = first, es = first, ja = "${first}さんが", hi = first, fr = first, ar = first, de = first, pt = first, ru = first, th = first, vi = first, id = first)
+        else tr("${first}님 외 ${gifts.size - 1}명이", "$first and ${gifts.size - 1} more", zh = "$first 等 ${gifts.size} 人", es = "$first y ${gifts.size - 1} más", ja = "${first}さんほか${gifts.size - 1}人が", th = "${first} และอีก ${gifts.size - 1} คน", vi = "${first} và ${gifts.size - 1} người khác", id = "${first} dan ${gifts.size - 1} lainnya", hi = "${first} और ${gifts.size - 1} अन्य", fr = "${first} et ${gifts.size - 1} autres", ar = "${first} و${gifts.size - 1} آخرون", de = "${first} und ${gifts.size - 1} weitere", pt = "${first} e mais ${gifts.size - 1}", ru = "${first} и ещё ${gifts.size - 1}")
     }
     AlertDialog(
         onDismissRequest = onClose,
-        title = { Text(tr("🎁 친구가 포인트를 줬어요!", "🎁 Friends sent you points!", zh = "🎁 好友送你积分了！", es = "🎁 ¡Tus amigos te enviaron puntos!", ja = "🎁 友だちがポイントをくれました！", th = "🎁 เพื่อนส่งแต้มมาให้!", vi = "🎁 Bạn bè gửi điểm cho bạn!", id = "🎁 Teman mengirimimu poin!"), fontWeight = FontWeight.Black) },
+        title = { Text(tr("🎁 친구가 포인트를 줬어요!", "🎁 Friends sent you points!", zh = "🎁 好友送你积分了！", es = "🎁 ¡Tus amigos te enviaron puntos!", ja = "🎁 友だちがポイントをくれました！", th = "🎁 เพื่อนส่งแต้มมาให้!", vi = "🎁 Bạn bè gửi điểm cho bạn!", id = "🎁 Teman mengirimimu poin!", hi = "🎁 दोस्तों ने आपको अंक भेजे!", fr = "🎁 Tes amis t'ont envoyé des points !", ar = "🎁 أرسل لك أصدقاؤك نقاطًا!", de = "🎁 Freunde haben dir Punkte geschickt!", pt = "🎁 Seus amigos te mandaram pontos!", ru = "🎁 Друзья прислали тебе очки!"), fontWeight = FontWeight.Black) },
         text = {
             Column {
                 Text(
                     tr("$who +${total}점을 줬어요\n어서 받으러 가요!", "$who sent you +$total pts.\nGo grab them!",
-                        zh = "$who 送了你 +$total 分\n快去领取吧！", es = "$who te enviaron +$total pts.\n¡Ve a recogerlos!", ja = "${who}+${total}点をくれました\nさっそく受け取ろう！", th = "${who} ส่ง +${total} แต้มให้คุณ\nไปรับเลย!", vi = "${who} đã gửi bạn +${total} điểm.\nNhận ngay nào!", id = "${who} mengirimimu +${total} poin.\nAyo ambil!"),
+                        zh = "$who 送了你 +$total 分\n快去领取吧！", es = "$who te enviaron +$total pts.\n¡Ve a recogerlos!", ja = "${who}+${total}点をくれました\nさっそく受け取ろう！", th = "${who} ส่ง +${total} แต้มให้คุณ\nไปรับเลย!", vi = "${who} đã gửi bạn +${total} điểm.\nNhận ngay nào!", id = "${who} mengirimimu +${total} poin.\nAyo ambil!", hi = "${who} ने आपको +${total} अंक भेजे।\nजाकर ले लो!", fr = "${who} t'a envoyé +${total} pts.\nVa les récupérer !", ar = "أرسل لك ${who} +${total} نقطة.\nاستلمها الآن!", de = "${who} hat dir +${total} Pkt geschickt.\nHol sie dir!", pt = "${who} te mandou +${total} pts.\nVá pegar!", ru = "${who} прислал тебе +${total} очк.\nЗабирай!"),
                     fontSize = 16.sp, lineHeight = 22.sp,
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
                     tr("팝업 그만 보기 (친구 목록에서 다시 켤 수 있어요)", "Don't show this popup (turn it back on in Friends)",
-                        zh = "不再弹出（可在好友列表重新开启）", es = "No mostrar más (actívalo en Amigos)", ja = "ポップアップを表示しない（友だち画面で戻せます）", th = "ไม่ต้องแสดงป๊อปอัปนี้ (เปิดใหม่ได้ที่เพื่อน)", vi = "Không hiện popup này (bật lại trong Bạn bè)", id = "Jangan tampilkan popup ini (nyalakan lagi di Teman)"),
+                        zh = "不再弹出（可在好友列表重新开启）", es = "No mostrar más (actívalo en Amigos)", ja = "ポップアップを表示しない（友だち画面で戻せます）", th = "ไม่ต้องแสดงป๊อปอัปนี้ (เปิดใหม่ได้ที่เพื่อน)", vi = "Không hiện popup này (bật lại trong Bạn bè)", id = "Jangan tampilkan popup ini (nyalakan lagi di Teman)", hi = "यह पॉपअप न दिखाएँ (दोस्त में फिर चालू करें)", fr = "Ne plus afficher (réactivable dans Amis)", ar = "لا تعرض هذه النافذة (أعد تفعيلها من الأصدقاء)", de = "Dieses Pop-up nicht mehr zeigen (in Freunde wieder einschalten)", pt = "Não mostrar este aviso (reative em Amigos)", ru = "Не показывать это окно (включить снова в Друзьях)"),
                     fontSize = 12.sp, color = Ui.text.copy(alpha = 0.6f), modifier = Modifier.clickable(onClick = onTurnOff),
                 )
             }
         },
-        confirmButton = { TextButton(onClick = onClaim, enabled = !busy) { Text(tr("받기", "Claim", zh = "领取", es = "Recibir", ja = "受け取る", th = "รับ", vi = "Nhận", id = "Ambil"), fontWeight = FontWeight.Black) } },
-        dismissButton = { TextButton(onClick = onClose) { Text(tr("나중에", "Later", zh = "稍后", es = "Luego", ja = "あとで", th = "ไว้ทีหลัง", vi = "Để sau", id = "Nanti")) } },
+        confirmButton = { TextButton(onClick = onClaim, enabled = !busy) { Text(tr("받기", "Claim", zh = "领取", es = "Recibir", ja = "受け取る", th = "รับ", vi = "Nhận", id = "Ambil", hi = "लें", fr = "Récupérer", ar = "استلام", de = "Abholen", pt = "Resgatar", ru = "Забрать"), fontWeight = FontWeight.Black) } },
+        dismissButton = { TextButton(onClick = onClose) { Text(tr("나중에", "Later", zh = "稍后", es = "Luego", ja = "あとで", th = "ไว้ทีหลัง", vi = "Để sau", id = "Nanti", hi = "बाद में", fr = "Plus tard", ar = "لاحقًا", de = "Später", pt = "Depois", ru = "Позже")) } },
     )
 }
 
@@ -396,11 +396,11 @@ fun ChallengePopup(c: IncomingChallenge, onAccept: () -> Unit, onDecline: () -> 
     if (left <= 0) return
     AlertDialog(
         onDismissRequest = {},
-        title = { Text(tr("⚔️ 대전 요청!", "⚔️ Battle request!", zh = "⚔️ 对战请求！", es = "⚔️ ¡Desafío!", ja = "⚔️ 対戦の申し込み！", th = "⚔️ คำท้าแข่ง!", vi = "⚔️ Lời thách đấu!", id = "⚔️ Tantangan tanding!"), fontWeight = FontWeight.Black) },
+        title = { Text(tr("⚔️ 대전 요청!", "⚔️ Battle request!", zh = "⚔️ 对战请求！", es = "⚔️ ¡Desafío!", ja = "⚔️ 対戦の申し込み！", th = "⚔️ คำท้าแข่ง!", vi = "⚔️ Lời thách đấu!", id = "⚔️ Tantangan tanding!", hi = "⚔️ मुकाबले का अनुरोध!", fr = "⚔️ Défi reçu !", ar = "⚔️ طلب معركة!", de = "⚔️ Duellanfrage!", pt = "⚔️ Desafio recebido!", ru = "⚔️ Вызов на бой!"), fontWeight = FontWeight.Black) },
         text = {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    tr("${c.fromName}님이 1:1 대전을 신청했어요", "${c.fromName} wants a 1:1 battle", zh = "${c.fromName} 向你发起 1:1 对战", es = "${c.fromName} te reta a un 1:1", ja = "${c.fromName}さんが1対1の対戦を申し込みました", th = "${c.fromName} อยากแข่ง 1:1", vi = "${c.fromName} muốn đấu 1:1", id = "${c.fromName} ingin tanding 1:1"),
+                    tr("${c.fromName}님이 1:1 대전을 신청했어요", "${c.fromName} wants a 1:1 battle", zh = "${c.fromName} 向你发起 1:1 对战", es = "${c.fromName} te reta a un 1:1", ja = "${c.fromName}さんが1対1の対戦を申し込みました", th = "${c.fromName} อยากแข่ง 1:1", vi = "${c.fromName} muốn đấu 1:1", id = "${c.fromName} ingin tanding 1:1", hi = "${c.fromName} 1:1 मुकाबला चाहते हैं", fr = "${c.fromName} veut un duel 1 contre 1", ar = "يريد ${c.fromName} معركة 1 ضد 1", de = "${c.fromName} möchte ein 1:1-Duell", pt = "${c.fromName} quer uma batalha 1x1", ru = "${c.fromName} вызывает тебя на бой 1 на 1"),
                     fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, color = Ui.text,
                 )
                 c.fromScore?.let { s ->
@@ -408,21 +408,21 @@ fun ChallengePopup(c: IncomingChallenge, onAccept: () -> Unit, onDecline: () -> 
                     RankBadge(s)
                 }
                 Spacer(Modifier.height(8.dp))
-                Text("⏱ ${left}" + tr("초", "s", zh = "秒", ja = "秒", th = "วิ", vi = "s", id = "dtk"), color = if (left <= 10) Ui.danger else Ui.accent, fontWeight = FontWeight.Black, fontSize = 18.sp)
+                Text("⏱ ${left}" + tr("초", "s", zh = "秒", ja = "秒", th = "วิ", vi = "s", id = "dtk", hi = "से.", es = " s", fr = " s", ar = "ث", de = "s", pt = "s", ru = " с"), color = if (left <= 10) Ui.danger else Ui.accent, fontWeight = FontWeight.Black, fontSize = 18.sp)
                 Text(
-                    tr("승리 +${OnlineRepository.FRIEND_WIN_POINTS} · 패배 -${OnlineRepository.FRIEND_LOSE_POINTS}", "Win +${OnlineRepository.FRIEND_WIN_POINTS} · Lose -${OnlineRepository.FRIEND_LOSE_POINTS}", th = "ชนะ +${OnlineRepository.FRIEND_WIN_POINTS} · แพ้ -${OnlineRepository.FRIEND_LOSE_POINTS}", vi = "Thắng +${OnlineRepository.FRIEND_WIN_POINTS} · Thua -${OnlineRepository.FRIEND_LOSE_POINTS}", id = "Menang +${OnlineRepository.FRIEND_WIN_POINTS} · Kalah -${OnlineRepository.FRIEND_LOSE_POINTS}"),
+                    tr("승리 +${OnlineRepository.FRIEND_WIN_POINTS} · 패배 -${OnlineRepository.FRIEND_LOSE_POINTS}", "Win +${OnlineRepository.FRIEND_WIN_POINTS} · Lose -${OnlineRepository.FRIEND_LOSE_POINTS}", th = "ชนะ +${OnlineRepository.FRIEND_WIN_POINTS} · แพ้ -${OnlineRepository.FRIEND_LOSE_POINTS}", vi = "Thắng +${OnlineRepository.FRIEND_WIN_POINTS} · Thua -${OnlineRepository.FRIEND_LOSE_POINTS}", id = "Menang +${OnlineRepository.FRIEND_WIN_POINTS} · Kalah -${OnlineRepository.FRIEND_LOSE_POINTS}", zh = "胜 +${OnlineRepository.FRIEND_WIN_POINTS} · 负 -${OnlineRepository.FRIEND_LOSE_POINTS}", hi = "जीत +${OnlineRepository.FRIEND_WIN_POINTS} · हार -${OnlineRepository.FRIEND_LOSE_POINTS}", es = "Victoria +${OnlineRepository.FRIEND_WIN_POINTS} · Derrota -${OnlineRepository.FRIEND_LOSE_POINTS}", fr = "Victoire +${OnlineRepository.FRIEND_WIN_POINTS} · Défaite -${OnlineRepository.FRIEND_LOSE_POINTS}", ar = "الفوز +${OnlineRepository.FRIEND_WIN_POINTS} · الخسارة -${OnlineRepository.FRIEND_LOSE_POINTS}", de = "Sieg +${OnlineRepository.FRIEND_WIN_POINTS} · Niederlage -${OnlineRepository.FRIEND_LOSE_POINTS}", pt = "Vitória +${OnlineRepository.FRIEND_WIN_POINTS} · Derrota -${OnlineRepository.FRIEND_LOSE_POINTS}", ru = "Победа +${OnlineRepository.FRIEND_WIN_POINTS} · Поражение -${OnlineRepository.FRIEND_LOSE_POINTS}", ja = "勝ち +${OnlineRepository.FRIEND_WIN_POINTS} · 負け -${OnlineRepository.FRIEND_LOSE_POINTS}"),
                     fontSize = 12.sp, color = Ui.text.copy(alpha = 0.6f),
                 )
             }
         },
         confirmButton = {
             Button(onClick = onAccept, shape = RoundedCornerShape(18.dp), colors = ButtonDefaults.buttonColors(containerColor = Ui.accent)) {
-                Text(tr("수락", "Accept", zh = "接受", es = "Aceptar", ja = "受ける", th = "ยอมรับ", vi = "Chấp nhận", id = "Terima"), fontWeight = FontWeight.Black)
+                Text(tr("수락", "Accept", zh = "接受", es = "Aceptar", ja = "受ける", th = "ยอมรับ", vi = "Chấp nhận", id = "Terima", hi = "स्वीकारें", fr = "Accepter", ar = "قبول", de = "Annehmen", pt = "Aceitar", ru = "Принять"), fontWeight = FontWeight.Black)
             }
         },
         dismissButton = {
             OutlinedButton(onClick = onDecline, shape = RoundedCornerShape(18.dp)) {
-                Text(tr("거절", "Decline", zh = "拒绝", es = "Rechazar", ja = "断る", th = "ปฏิเสธ", vi = "Từ chối", id = "Tolak"), color = Ui.text)
+                Text(tr("거절", "Decline", zh = "拒绝", es = "Rechazar", ja = "断る", th = "ปฏิเสธ", vi = "Từ chối", id = "Tolak", hi = "ठुकराएँ", fr = "Refuser", ar = "رفض", de = "Ablehnen", pt = "Recusar", ru = "Отклонить"), color = Ui.text)
             }
         },
     )

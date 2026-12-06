@@ -126,19 +126,15 @@ final class OnlineGame: GameModel {
         if a == .morph {
             return mine
                 ? tr("🎭 변신… 실패! 이번 판은 그대로예요", "🎭 Transform… fail! Staying as is this time",
-                     zh: "🎭 变身……失败！这局保持原样", es: "🎭 Transformación… ¡fallida!", fr: "🎭 Transformation… ratée !",
-                     de: "🎭 Verwandlung… misslungen!", pt: "🎭 Transformação… falhou!", ru: "🎭 Превращение… не вышло!", ja: "🎭 へんしん…失敗！今回はそのまま", th: "🎭 แปลงร่าง… ไม่สำเร็จ! ตานี้เป็นแบบเดิม", vi: "🎭 Biến hình… thất bại! Trận này giữ nguyên", id: "🎭 Berubah… gagal! Kali ini tetap seperti semula")
-                : tr("🎭 상대 변신… 실패!", "🎭 Rival's transform… failed!", zh: "🎭 对手变身……失败！", es: "🎭 ¡El rival no logró transformarse!",
-                     fr: "🎭 L’adversaire a raté sa transformation !", de: "🎭 Gegner-Verwandlung misslungen!", pt: "🎭 O rival falhou na transformação!", ru: "🎭 Соперник не превратился!", ja: "🎭 相手のへんしん…失敗！", th: "🎭 คู่แข่งแปลงร่าง… ไม่สำเร็จ!", vi: "🎭 Đối thủ biến hình… thất bại!", id: "🎭 Lawan berubah… gagal!")
+                     zh: "🎭 变身……失败！这局保持原样", hi: "🎭 रूप बदला… नहीं! इस बार ऐसे ही रहेंगे", es: "🎭 Transformación… ¡fallida!", fr: "🎭 Transformation… ratée !", ar: "🎭 التحوّل… فشل! ستبقى كما أنت هذه المرة", de: "🎭 Verwandlung… misslungen!", pt: "🎭 Transformação… falhou!", ru: "🎭 Превращение… не вышло!", ja: "🎭 へんしん…失敗！今回はそのまま", th: "🎭 แปลงร่าง… ไม่สำเร็จ! ตานี้เป็นแบบเดิม", vi: "🎭 Biến hình… thất bại! Trận này giữ nguyên", id: "🎭 Berubah… gagal! Kali ini tetap seperti semula")
+                : tr("🎭 상대 변신… 실패!", "🎭 Rival's transform… failed!", zh: "🎭 对手变身……失败！", hi: "🎭 विरोधी का रूप बदलना… नाकाम!", es: "🎭 ¡El rival no logró transformarse!", fr: "🎭 L’adversaire a raté sa transformation !", ar: "🎭 تحوّل الخصم… فشل!", de: "🎭 Gegner-Verwandlung misslungen!", pt: "🎭 O rival falhou na transformação!", ru: "🎭 Соперник не превратился!", ja: "🎭 相手のへんしん…失敗！", th: "🎭 คู่แข่งแปลงร่าง… ไม่สำเร็จ!", vi: "🎭 Đối thủ biến hình… thất bại!", id: "🎭 Lawan berubah… gagal!")
         }
         let n = a.label
         return mine
             ? tr("🎭 펑! \(n) 변신! 이제부터 효과도 그대로", "🎭 Poof! You became \(n) — its effect is on!",
-                 zh: "🎭 砰！变身为\(n)！效果开启", es: "🎭 ¡Puf! Ahora eres \(n), con su efecto", fr: "🎭 Pouf ! Tu deviens \(n), avec son effet",
-                 de: "🎭 Puff! Du bist jetzt \(n) – mit Effekt", pt: "🎭 Puf! Você virou \(n), com o efeito", ru: "🎭 Пуф! Теперь вы \(n) — с эффектом", ja: "🎭 ポン！\(n)にへんしん！効果もそのまま", th: "🎭 ปุ๊บ! คุณกลายเป็น \(n) — ได้พลังด้วย!", vi: "🎭 Bùm! Bạn biến thành \(n) — hiệu ứng đã bật!", id: "🎭 Puf! Kamu jadi \(n) — efeknya aktif!")
+                 zh: "🎭 砰！变身为\(n)！效果开启", hi: "🎭 पूफ़! आप \(n) बन गए, उसका असर चालू है!", es: "🎭 ¡Puf! Ahora eres \(n), con su efecto", fr: "🎭 Pouf ! Tu deviens \(n), avec son effet", ar: "🎭 بوف! تحوّلت إلى \(n) وتأثيره مُفعّل!", de: "🎭 Puff! Du bist jetzt \(n) – mit Effekt", pt: "🎭 Puf! Você virou \(n), com o efeito", ru: "🎭 Пуф! Теперь вы \(n) — с эффектом", ja: "🎭 ポン！\(n)にへんしん！効果もそのまま", th: "🎭 ปุ๊บ! คุณกลายเป็น \(n) — ได้พลังด้วย!", vi: "🎭 Bùm! Bạn biến thành \(n) — hiệu ứng đã bật!", id: "🎭 Puf! Kamu jadi \(n) — efeknya aktif!")
             : tr("🎭 펑! 상대 변신 → \(n)", "🎭 Poof! Your rival became \(n)",
-                 zh: "🎭 砰！对手变成了\(n)", es: "🎭 ¡Puf! Tu rival ahora es \(n)", fr: "🎭 Pouf ! L’adversaire devient \(n)",
-                 de: "🎭 Puff! Dein Gegner ist jetzt \(n)", pt: "🎭 Puf! O rival virou \(n)", ru: "🎭 Пуф! Соперник стал: \(n)", ja: "🎭 ポン！相手が\(n)にへんしん", th: "🎭 ปุ๊บ! คู่แข่งกลายเป็น \(n)", vi: "🎭 Bùm! Đối thủ biến thành \(n)", id: "🎭 Puf! Lawan jadi \(n)")
+                 zh: "🎭 砰！对手变成了\(n)", hi: "🎭 पूफ़! विरोधी \(n) बन गया", es: "🎭 ¡Puf! Tu rival ahora es \(n)", fr: "🎭 Pouf ! L’adversaire devient \(n)", ar: "🎭 بوف! تحوّل خصمك إلى \(n)", de: "🎭 Puff! Dein Gegner ist jetzt \(n)", pt: "🎭 Puf! O rival virou \(n)", ru: "🎭 Пуф! Соперник стал: \(n)", ja: "🎭 ポン！相手が\(n)にへんしん", th: "🎭 ปุ๊บ! คู่แข่งกลายเป็น \(n)", vi: "🎭 Bùm! Đối thủ biến thành \(n)", id: "🎭 Puf! Lawan jadi \(n)")
     }
 
     private func apply(_ g: OnlineGameDoc) {
@@ -169,8 +165,7 @@ final class OnlineGame: GameModel {
         aiLevel = g.vsAi
         myName = g.name(side)
         opponentName = g.vsAi.map { lv in
-            tr("AI 친구 (\(lv.label))", "AI Buddy (\(lv.label))", zh: "AI 伙伴（\(lv.label)）", es: "Amigo IA (\(lv.label))",
-               fr: "Copain IA (\(lv.label))", de: "KI-Kumpel (\(lv.label))", pt: "Amigo IA (\(lv.label))", ja: "AIフレンド（\(lv.label)）", th: "เพื่อน AI (\(lv.label))", vi: "Bạn AI (\(lv.label))", id: "Teman AI (\(lv.label))")
+            tr("AI 친구 (\(lv.label))", "AI Buddy (\(lv.label))", zh: "AI 伙伴（\(lv.label)）", hi: "AI साथी (\(lv.label))", es: "Amigo IA (\(lv.label))", fr: "Copain IA (\(lv.label))", ar: "رفيق الذكاء الاصطناعي (\(lv.label))", de: "KI-Kumpel (\(lv.label))", pt: "Amigo IA (\(lv.label))", ru: "ИИ-приятель (\(lv.label))", ja: "AIフレンド（\(lv.label)）", th: "เพื่อน AI (\(lv.label))", vi: "Bạn AI (\(lv.label))", id: "Teman AI (\(lv.label))")
         } ?? g.name(side.opponent)
         mySkin = g.skin(side)
         myRibbons = side == .cat ? g.catStreak : g.hamStreak

@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """번역 문구 모으기 / 넣기 도구 (안드로이드 tr(...) · iOS tr(...) · Strings.swift).
 
-  python3 tools/i18n/l10n.py extract           → tools/i18n/missing.json (아직 th/vi/id 번역이 없는 영어 문장)
-  python3 tools/i18n/l10n.py apply             → tools/i18n/new_langs.json 번역을 코드에 넣음
+  python3 tools/i18n/l10n.py extract           → tools/i18n/missing.json (아직 번역이 빠진 영어 문장 · 한국어 · 빠진 언어)
+  python3 tools/i18n/l10n.py apply             → 번역 표를 코드에 넣음 (그다음 swift_order.py ios/Bubble)
+
+  L10N_LANGS=hi,ar  다룰 언어 (기본: 12개 전부)
+  L10N_TABLE=tools/i18n/fill.json  번역 표 (기본: tools/i18n/new_langs.json)
 
 번역 표(new_langs.json)는 영어 문장이 키, 값 자리는 {0}, {1}… (영어 문장에 나온 순서).
 """
@@ -12,8 +15,10 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-NEW = ["th", "vi", "id"]
-TABLE = ROOT / "tools/i18n/new_langs.json"
+import os
+ALL = ["zh", "hi", "es", "fr", "ar", "de", "pt", "ru", "ja", "th", "vi", "id"]
+NEW = os.environ.get("L10N_LANGS", ",".join(ALL)).split(",")
+TABLE = ROOT / os.environ.get("L10N_TABLE", "tools/i18n/new_langs.json")
 
 
 # ---------- Kotlin ----------
@@ -220,17 +225,25 @@ def extract():
                 bad.append(f"{f.relative_to(ROOT)}:{line}")
             continue
         names = {a[0] for a in args}
-        if all(n in names for n in NEW):
+        lack = [n for n in NEW if n not in names]
+        if not lack:
             continue
         tpl, _ = norm(args[1][1])
         ko, _ = norm(args[0][1])
-        need.setdefault(tpl, ko)
+        e = need.setdefault(tpl, {"ko": ko, "need": []})
+        e["need"] = [n for n in NEW if n in e["need"] or n in lack]
     # Strings.swift
     for key, row in strings_rows():
-        if not all(n in row for n in NEW) and "en" in row:
-            need.setdefault(row["en"].replace("{", "{{").replace("}", "}}"), key)
+        lack = [n for n in NEW if n not in row]
+        if lack and "en" in row:
+            e = need.setdefault(row["en"].replace("{", "{{").replace("}", "}}"), {"ko": key, "need": []})
+            e["need"] = [n for n in NEW if n in e["need"] or n in lack]
     have = json.loads(TABLE.read_text()) if TABLE.exists() else {}
-    missing = {en: ko for en, ko in need.items() if en not in have}
+    missing = {}
+    for en, e in need.items():
+        lack = [n for n in e["need"] if n not in have.get(en, {})]
+        if lack:
+            missing[en] = {"ko": e["ko"], "need": lack}
     (ROOT / "tools/i18n/missing.json").write_text(json.dumps(missing, ensure_ascii=False, indent=1))
     print(f"need {len(need)} · translated {len(need) - len(missing)} · missing {len(missing)} · non-literal {len(bad)}")
     for b in bad:

@@ -134,7 +134,7 @@ extension OnlineService {
             giftPopupClosed = true
             let p = num(r["points"]) ?? 0
             if p <= 0 { return nil }
-            return tr("🎁 친구 선물 \(p)점을 받았어요!", "🎁 You got \(p) pts from friends!", zh: "🎁 收到好友礼物 \(p) 分！", es: "🎁 ¡Recibiste \(p) pts de tus amigos!", ja: "🎁 友だちから\(p)点を受け取りました！", th: "🎁 ได้ \(p) แต้มจากเพื่อน!", vi: "🎁 Nhận \(p) điểm từ bạn bè!", id: "🎁 Dapat \(p) poin dari teman!")
+            return tr("🎁 친구 선물 \(p)점을 받았어요!", "🎁 You got \(p) pts from friends!", zh: "🎁 收到好友礼物 \(p) 分！", hi: "🎁 दोस्तों से \(p) अंक मिले!", es: "🎁 ¡Recibiste \(p) pts de tus amigos!", fr: "🎁 Tu as reçu \(p) pts de tes amis !", ar: "🎁 حصلت على \(p) نقطة من أصدقائك!", de: "🎁 Du hast \(p) Pkt von Freunden bekommen!", pt: "🎁 Você ganhou \(p) pts dos amigos!", ru: "🎁 Ты получил \(p) очк. от друзей!", ja: "🎁 友だちから\(p)点を受け取りました！", th: "🎁 ได้ \(p) แต้มจากเพื่อน!", vi: "🎁 Nhận \(p) điểm từ bạn bè!", id: "🎁 Dapat \(p) poin dari teman!")
         }
     }
 
@@ -152,7 +152,7 @@ extension OnlineService {
     }
 
     private func friendsNow(_ name: String) -> String {
-        tr("🎉 \(name)님과 친구가 됐어요!", "🎉 You and \(name) are now friends!", zh: "🎉 你和 \(name) 成为好友了！", es: "🎉 ¡Ahora eres amigo de \(name)!", ja: "🎉 \(name)さんと友だちになりました！", th: "🎉 คุณกับ \(name) เป็นเพื่อนกันแล้ว!", vi: "🎉 Bạn và \(name) đã là bạn bè!", id: "🎉 Kamu dan \(name) sekarang berteman!")
+        tr("🎉 \(name)님과 친구가 됐어요!", "🎉 You and \(name) are now friends!", zh: "🎉 你和 \(name) 成为好友了！", hi: "🎉 आप और \(name) अब दोस्त हैं!", es: "🎉 ¡Ahora eres amigo de \(name)!", fr: "🎉 \(name) et toi êtes maintenant amis !", ar: "🎉 أنت و\(name) أصبحتما صديقين!", de: "🎉 Du und \(name) seid jetzt Freunde!", pt: "🎉 Você e \(name) agora são amigos!", ru: "🎉 Вы с \(name) теперь друзья!", ja: "🎉 \(name)さんと友だちになりました！", th: "🎉 คุณกับ \(name) เป็นเพื่อนกันแล้ว!", vi: "🎉 Bạn và \(name) đã là bạn bè!", id: "🎉 Kamu dan \(name) sekarang berteman!")
     }
 
     func addFriend(_ p: SocialPlayer) async {
@@ -163,7 +163,7 @@ extension OnlineService {
                 var y = x; y.friend = st == "friends"; y.requested = st != "friends"; return y
             }
             return st == "friends" ? friendsNow(p.name)
-                : tr("📨 \(p.name)님에게 친구 요청을 보냈어요", "📨 Friend request sent to \(p.name)", zh: "📨 已向 \(p.name) 发送好友请求", es: "📨 Solicitud enviada a \(p.name)", ja: "📨 \(p.name)さんに友だち申請を送りました", th: "📨 ส่งคำขอเป็นเพื่อนถึง \(p.name) แล้ว", vi: "📨 Đã gửi lời mời kết bạn tới \(p.name)", id: "📨 Permintaan teman terkirim ke \(p.name)")
+                : tr("📨 \(p.name)님에게 친구 요청을 보냈어요", "📨 Friend request sent to \(p.name)", zh: "📨 已向 \(p.name) 发送好友请求", hi: "📨 \(p.name) को दोस्ती का अनुरोध भेजा", es: "📨 Solicitud enviada a \(p.name)", fr: "📨 Demande d'ami envoyée à \(p.name)", ar: "📨 تم إرسال طلب صداقة إلى \(p.name)", de: "📨 Freundschaftsanfrage an \(p.name) gesendet", pt: "📨 Pedido de amizade enviado para \(p.name)", ru: "📨 Заявка в друзья отправлена: \(p.name)", ja: "📨 \(p.name)さんに友だち申請を送りました", th: "📨 ส่งคำขอเป็นเพื่อนถึง \(p.name) แล้ว", vi: "📨 Đã gửi lời mời kết bạn tới \(p.name)", id: "📨 Permintaan teman terkirim ke \(p.name)")
         }
     }
 
@@ -186,7 +186,7 @@ extension OnlineService {
         await socialAction {
             _ = try await call("giftFriend", ["uid": p.uid])
             let g = SocialRules.giftPoints
-            return tr("🎁 \(p.name)님에게 \(g)점을 선물했어요!", "🎁 Gave \(p.name) \(g) pts!", zh: "🎁 已送给 \(p.name) \(g) 分！", es: "🎁 ¡Regalaste \(g) pts a \(p.name)!", ja: "🎁 \(p.name)さんに\(g)点をプレゼントしました！", th: "🎁 ให้ \(p.name) \(g) แต้มแล้ว!", vi: "🎁 Đã tặng \(p.name) \(g) điểm!", id: "🎁 Memberi \(p.name) \(g) poin!")
+            return tr("🎁 \(p.name)님에게 \(g)점을 선물했어요!", "🎁 Gave \(p.name) \(g) pts!", zh: "🎁 已送给 \(p.name) \(g) 分！", hi: "🎁 \(p.name) को \(g) अंक दिए!", es: "🎁 ¡Regalaste \(g) pts a \(p.name)!", fr: "🎁 \(g) pts offerts à \(p.name) !", ar: "🎁 أهديت \(p.name) \(g) نقطة!", de: "🎁 \(p.name) hat \(g) Pkt bekommen!", pt: "🎁 Você deu \(g) pts para \(p.name)!", ru: "🎁 \(p.name) получил от тебя \(g) очк.!", ja: "🎁 \(p.name)さんに\(g)点をプレゼントしました！", th: "🎁 ให้ \(p.name) \(g) แต้มแล้ว!", vi: "🎁 Đã tặng \(p.name) \(g) điểm!", id: "🎁 Memberi \(p.name) \(g) poin!")
         }
     }
 
@@ -196,8 +196,8 @@ extension OnlineService {
             let r = try await call("giftFriend", ["all": true])
             let n = num(r["gifted"]) ?? 0
             let g = SocialRules.giftPoints
-            if n == 0 { return tr("오늘은 모든 친구에게 이미 선물했어요", "You already gifted all your friends today", zh: "今天已经给所有好友送过了", es: "Hoy ya regalaste a todos tus amigos", ja: "今日はもう全員にプレゼントしました", th: "วันนี้คุณให้ของขวัญเพื่อนครบทุกคนแล้ว", vi: "Hôm nay bạn đã tặng quà hết bạn bè rồi", id: "Hari ini kamu sudah memberi hadiah ke semua teman") }
-            return tr("🎁 친구 \(n)명에게 \(g)점씩 선물했어요!", "🎁 Gave \(g) pts to \(n) friends!", zh: "🎁 已给 \(n) 位好友各送 \(g) 分！", es: "🎁 ¡Regalaste \(g) pts a \(n) amigos!", ja: "🎁 友だち\(n)人に\(g)点ずつプレゼントしました！", th: "🎁 ให้ \(g) แต้มแก่เพื่อน \(n) คน!", vi: "🎁 Đã tặng \(g) điểm cho \(n) bạn!", id: "🎁 Memberi \(g) poin ke \(n) teman!")
+            if n == 0 { return tr("오늘은 모든 친구에게 이미 선물했어요", "You already gifted all your friends today", zh: "今天已经给所有好友送过了", hi: "आज आप सभी दोस्तों को तोहफ़ा दे चुके हैं", es: "Hoy ya regalaste a todos tus amigos", fr: "Tu as déjà offert un cadeau à tous tes amis aujourd'hui", ar: "لقد أهديت كل أصدقائك اليوم بالفعل", de: "Du hast heute schon allen Freunden etwas geschenkt", pt: "Você já presenteou todos os amigos hoje", ru: "Сегодня ты уже отправил подарки всем друзьям", ja: "今日はもう全員にプレゼントしました", th: "วันนี้คุณให้ของขวัญเพื่อนครบทุกคนแล้ว", vi: "Hôm nay bạn đã tặng quà hết bạn bè rồi", id: "Hari ini kamu sudah memberi hadiah ke semua teman") }
+            return tr("🎁 친구 \(n)명에게 \(g)점씩 선물했어요!", "🎁 Gave \(g) pts to \(n) friends!", zh: "🎁 已给 \(n) 位好友各送 \(g) 分！", hi: "🎁 \(n) दोस्तों को \(g) अंक दिए!", es: "🎁 ¡Regalaste \(g) pts a \(n) amigos!", fr: "🎁 \(g) pts offerts à \(n) amis !", ar: "🎁 أهديت \(g) نقطة إلى \(n) أصدقاء!", de: "🎁 \(g) Pkt an \(n) Freunde verschenkt!", pt: "🎁 Você deu \(g) pts para \(n) amigos!", ru: "🎁 Подарено по \(g) очк. \(n) друзьям!", ja: "🎁 友だち\(n)人に\(g)点ずつプレゼントしました！", th: "🎁 ให้ \(g) แต้มแก่เพื่อน \(n) คน!", vi: "🎁 Đã tặng \(g) điểm cho \(n) bạn!", id: "🎁 Memberi \(g) poin ke \(n) teman!")
         }
     }
 
@@ -237,12 +237,12 @@ private let onlineGreen = Color(hex: 0x3CC46B)
 private let offlineGray = Color(hex: 0xB9B2C4)
 
 private func onlineText(_ on: Bool) -> String {
-    on ? tr("온라인", "Online", zh: "在线", es: "En línea", ja: "オンライン", th: "ออนไลน์", vi: "Online", id: "Online") : tr("오프라인", "Offline", zh: "离线", es: "Desconectado", ja: "オフライン", th: "ออฟไลน์", vi: "Offline", id: "Offline")
+    on ? tr("온라인", "Online", zh: "在线", hi: "ऑनलाइन", es: "En línea", fr: "En ligne", ar: "متصل", de: "Online", pt: "Online", ru: "В сети", ja: "オンライン", th: "ออนไลน์", vi: "Online", id: "Online") : tr("오프라인", "Offline", zh: "离线", hi: "ऑफ़लाइन", es: "Desconectado", fr: "Hors ligne", ar: "غير متصل", de: "Offline", pt: "Offline", ru: "Не в сети", ja: "オフライン", th: "ออฟไลน์", vi: "Offline", id: "Offline")
 }
 
-private func battleLabel() -> String { tr("⚔️ 대전", "⚔️ Battle", zh: "⚔️ 对战", es: "⚔️ Retar", ja: "⚔️ 対戦", th: "⚔️ แข่ง", vi: "⚔️ Đấu", id: "⚔️ Tanding") }
-private func friendPlus() -> String { tr("+친구", "+Friend", zh: "+好友", es: "+Amigo", ja: "+友だち", th: "+เพื่อน", vi: "+Bạn", id: "+Teman") }
-private func sentText() -> String { tr("요청됨", "Sent", zh: "已申请", es: "Enviada", ja: "申請済み", th: "ส่งแล้ว", vi: "Đã gửi", id: "Terkirim") }
+private func battleLabel() -> String { tr("⚔️ 대전", "⚔️ Battle", zh: "⚔️ 对战", hi: "⚔️ मुकाबला", es: "⚔️ Retar", fr: "⚔️ Duel", ar: "⚔️ معركة", de: "⚔️ Duell", pt: "⚔️ Batalha", ru: "⚔️ Бой", ja: "⚔️ 対戦", th: "⚔️ แข่ง", vi: "⚔️ Đấu", id: "⚔️ Tanding") }
+private func friendPlus() -> String { tr("+친구", "+Friend", zh: "+好友", hi: "+दोस्त", es: "+Amigo", fr: "+Ami", ar: "+صديق", de: "+Freund", pt: "+Amigo", ru: "+Друг", ja: "+友だち", th: "+เพื่อน", vi: "+Bạn", id: "+Teman") }
+private func sentText() -> String { tr("요청됨", "Sent", zh: "已申请", hi: "भेजा गया", es: "Enviada", fr: "Envoyée", ar: "تم الإرسال", de: "Gesendet", pt: "Enviado", ru: "Отправлено", ja: "申請済み", th: "ส่งแล้ว", vi: "Đã gửi", id: "Terkirim") }
 
 /// 작은 알약 버튼
 private struct Pill: View {
@@ -277,7 +277,7 @@ private struct PersonRow<Actions: View>: View {
             Text(flag(p.country)).font(.system(size: 15))
             VStack(alignment: .leading, spacing: 1) {
                 Text(OnlineService.shared.shownName(p.uid, p.name)).font(.system(size: 14, weight: .bold)).foregroundColor(UiColor.text).lineLimit(1)
-                Text([sub, p.score.map { "\($0)" + tr("점", " pts", zh: "分", ja: "点", th: " แต้ม", vi: " điểm", id: " poin") }, onlineText(p.online)].compactMap { $0 }.joined(separator: " · "))
+                Text([sub, p.score.map { "\($0)" + tr("점", " pts", zh: "分", hi: " अंक", es: " pts", fr: " pts", ar: " نقطة", de: " Pkt", pt: " pts", ru: " очк.", ja: "点", th: " แต้ม", vi: " điểm", id: " poin") }, onlineText(p.online)].compactMap { $0 }.joined(separator: " · "))
                     .font(.system(size: 11)).foregroundColor(sub != nil ? subColor : UiColor.text.opacity(0.6)).lineLimit(1)
             }
             Spacer(minLength: 4)
@@ -297,7 +297,7 @@ struct SocialCard: View {
         let social = online.social
         card {
             HStack {
-                Text(tr("⚔️ 최근 대전", "⚔️ Recent battles", zh: "⚔️ 最近对战", es: "⚔️ Partidas recientes", ja: "⚔️ 最近の対戦", th: "⚔️ การแข่งล่าสุด", vi: "⚔️ Trận gần đây", id: "⚔️ Laga terbaru"))
+                Text(tr("⚔️ 최근 대전", "⚔️ Recent battles", zh: "⚔️ 最近对战", hi: "⚔️ हाल के मुकाबले", es: "⚔️ Partidas recientes", fr: "⚔️ Combats récents", ar: "⚔️ المعارك الأخيرة", de: "⚔️ Letzte Duelle", pt: "⚔️ Batalhas recentes", ru: "⚔️ Недавние бои", ja: "⚔️ 最近の対戦", th: "⚔️ การแข่งล่าสุด", vi: "⚔️ Trận gần đây", id: "⚔️ Laga terbaru"))
                     .font(.system(size: 17, weight: .bold)).foregroundColor(UiColor.text)
                 Spacer()
                 let onlineFriends = social?.friends.filter { $0.online }.count ?? 0
@@ -306,7 +306,7 @@ struct SocialCard: View {
                     showFriends = true
                     Task { await online.refreshSocial() }
                 } label: {
-                    Text("👥 " + tr("친구", "Friends", zh: "好友", es: "Amigos", ja: "友だち", th: "เพื่อน", vi: "Bạn bè", id: "Teman")
+                    Text("👥 " + tr("친구", "Friends", zh: "好友", hi: "दोस्त", es: "Amigos", fr: "Amis", ar: "الأصدقاء", de: "Freunde", pt: "Amigos", ru: "Друзья", ja: "友だち", th: "เพื่อน", vi: "Bạn bè", id: "Teman")
                          + " \(social?.friends.count ?? 0)/\(social?.max ?? SocialRules.maxFriends)"
                          + (onlineFriends > 0 ? "  🟢\(onlineFriends)" : ""))
                         .font(.system(size: 13, weight: .bold)).foregroundColor(.white)
@@ -326,13 +326,13 @@ struct SocialCard: View {
             if let social {
                 if social.recent.isEmpty {
                     Text(tr("아직 대전 기록이 없어요. 랜덤 매칭이나 친구 대전을 해 보세요!", "No battles yet. Try a random match or a friend battle!",
-                            zh: "还没有对战记录。试试随机匹配或好友对战吧！", es: "Aún no hay partidas. ¡Prueba una partida aleatoria!", ja: "まだ対戦記録がありません。ランダムマッチや友だち対戦をしてみよう！", th: "ยังไม่มีการแข่ง ลองจับคู่สุ่มหรือแข่งกับเพื่อนสิ!", vi: "Chưa có trận nào. Thử trận ngẫu nhiên hoặc đấu bạn bè nhé!", id: "Belum ada laga. Coba laga acak atau tanding teman!"))
+                            zh: "还没有对战记录。试试随机匹配或好友对战吧！", hi: "अभी कोई मुकाबला नहीं। रैंडम मैच या दोस्त से मुकाबला आज़माएँ!", es: "Aún no hay partidas. ¡Prueba una partida aleatoria!", fr: "Aucun combat pour l'instant. Essaie un match aléatoire ou un duel entre amis !", ar: "لا معارك بعد. جرّب مباراة عشوائية أو معركة مع صديق!", de: "Noch keine Duelle. Probier ein Zufallsmatch oder ein Freundesduell!", pt: "Nenhuma batalha ainda. Tente uma partida aleatória ou contra um amigo!", ru: "Боёв пока нет. Попробуй случайный матч или бой с другом!", ja: "まだ対戦記録がありません。ランダムマッチや友だち対戦をしてみよう！", th: "ยังไม่มีการแข่ง ลองจับคู่สุ่มหรือแข่งกับเพื่อนสิ!", vi: "Chưa có trận nào. Thử trận ngẫu nhiên hoặc đấu bạn bè nhé!", id: "Belum ada laga. Coba laga acak atau tanding teman!"))
                         .font(.system(size: 12)).foregroundColor(UiColor.text.opacity(0.6)).frame(maxWidth: .infinity, alignment: .leading)
                 }
                 ForEach(social.recent) { g in
                     let p = g.player
                     PersonRow(p: p,
-                              sub: g.won ? tr("🏆 승", "🏆 Won", zh: "🏆 胜", es: "🏆 Ganó", ja: "🏆 勝ち", th: "🏆 ชนะ", vi: "🏆 Thắng", id: "🏆 Menang") : tr("💔 패", "💔 Lost", zh: "💔 负", es: "💔 Perdió", ja: "💔 負け", th: "💔 แพ้", vi: "💔 Thua", id: "💔 Kalah"),
+                              sub: g.won ? tr("🏆 승", "🏆 Won", zh: "🏆 胜", hi: "🏆 जीते", es: "🏆 Ganó", fr: "🏆 Gagné", ar: "🏆 فوز", de: "🏆 Gewonnen", pt: "🏆 Venceu", ru: "🏆 Победа", ja: "🏆 勝ち", th: "🏆 ชนะ", vi: "🏆 Thắng", id: "🏆 Menang") : tr("💔 패", "💔 Lost", zh: "💔 负", hi: "💔 हारे", es: "💔 Perdió", fr: "💔 Perdu", ar: "💔 خسارة", de: "💔 Verloren", pt: "💔 Perdeu", ru: "💔 Поражение", ja: "💔 負け", th: "💔 แพ้", vi: "💔 Thua", id: "💔 Kalah"),
                               subColor: g.won ? UiColor.accent : UiColor.danger) {
                         let blocked = online.blockedIds.contains(p.uid)
                         if !g.gone && !p.friend && !blocked {
@@ -350,13 +350,12 @@ struct SocialCard: View {
                     }
                 }
             } else {
-                Text(tr("불러오는 중…", "Loading…", zh: "加载中…", es: "Cargando…", ja: "読み込み中…", th: "กำลังโหลด…", vi: "Đang tải…", id: "Memuat…"))
+                Text(tr("불러오는 중…", "Loading…", zh: "加载中…", hi: "लोड हो रहा है…", es: "Cargando…", fr: "Chargement…", ar: "جارٍ التحميل…", de: "Lädt…", pt: "Carregando…", ru: "Загрузка…", ja: "読み込み中…", th: "กำลังโหลด…", vi: "Đang tải…", id: "Memuat…"))
                     .font(.system(size: 12)).foregroundColor(UiColor.text.opacity(0.6)).frame(maxWidth: .infinity, alignment: .leading)
             }
             Text(tr("🟢 온라인인 상대에게 1:1 대전을 신청할 수 있어요 · 승리 +\(Shop.friendWinPoints) · 패배 -\(Shop.friendLosePoints) (같은 상대와 하루 \(Shop.friendRatedPerDay)판까지)",
                     "🟢 Challenge online players to a 1:1 · Win +\(Shop.friendWinPoints) · Lose -\(Shop.friendLosePoints) (\(Shop.friendRatedPerDay) scored games per person per day)",
-                    zh: "🟢 可向在线玩家发起 1:1 对战 · 胜 +\(Shop.friendWinPoints) · 负 -\(Shop.friendLosePoints)（同一对手每天 \(Shop.friendRatedPerDay) 局计分）",
-                    ja: "🟢 オンラインの相手に1対1を申し込めます · 勝ち +\(Shop.friendWinPoints) · 負け -\(Shop.friendLosePoints)（同じ相手とは1日\(Shop.friendRatedPerDay)戦まで）", th: "🟢 ท้าผู้เล่นออนไลน์แบบ 1:1 · ชนะ +\(Shop.friendWinPoints) · แพ้ -\(Shop.friendLosePoints) (นับแต้ม \(Shop.friendRatedPerDay) เกมต่อคนต่อวัน)", vi: "🟢 Thách đấu 1:1 người đang online · Thắng +\(Shop.friendWinPoints) · Thua -\(Shop.friendLosePoints) (\(Shop.friendRatedPerDay) trận tính điểm mỗi người mỗi ngày)", id: "🟢 Tantang pemain online 1:1 · Menang +\(Shop.friendWinPoints) · Kalah -\(Shop.friendLosePoints) (\(Shop.friendRatedPerDay) laga berpoin per orang per hari)"))
+                    zh: "🟢 可向在线玩家发起 1:1 对战 · 胜 +\(Shop.friendWinPoints) · 负 -\(Shop.friendLosePoints)（同一对手每天 \(Shop.friendRatedPerDay) 局计分）", hi: "🟢 ऑनलाइन खिलाड़ियों को 1:1 की चुनौती दें · जीत +\(Shop.friendWinPoints) · हार -\(Shop.friendLosePoints) (हर व्यक्ति से दिन में \(Shop.friendRatedPerDay) अंक वाले गेम)", es: "🟢 Reta a jugadores en línea a un 1 vs 1 · Gana +\(Shop.friendWinPoints) · Pierde -\(Shop.friendLosePoints) (\(Shop.friendRatedPerDay) partidas puntuables por persona al día)", fr: "🟢 Défie des joueurs en ligne en 1 contre 1 · Victoire +\(Shop.friendWinPoints) · Défaite -\(Shop.friendLosePoints) (\(Shop.friendRatedPerDay) parties comptées par personne et par jour)", ar: "🟢 تحدَّ اللاعبين المتصلين 1 ضد 1 · الفوز +\(Shop.friendWinPoints) · الخسارة -\(Shop.friendLosePoints) (\(Shop.friendRatedPerDay) مباريات محتسبة لكل شخص يوميًا)", de: "🟢 Fordere Online-Spieler zum 1:1 heraus · Sieg +\(Shop.friendWinPoints) · Niederlage -\(Shop.friendLosePoints) (\(Shop.friendRatedPerDay) gewertete Spiele pro Person und Tag)", pt: "🟢 Desafie jogadores online para um 1x1 · Vitória +\(Shop.friendWinPoints) · Derrota -\(Shop.friendLosePoints) (\(Shop.friendRatedPerDay) partidas valendo pontos por pessoa por dia)", ru: "🟢 Вызывай игроков онлайн на 1 на 1 · Победа +\(Shop.friendWinPoints) · Поражение -\(Shop.friendLosePoints) (\(Shop.friendRatedPerDay) рейтинговых игр с одним человеком в день)", ja: "🟢 オンラインの相手に1対1を申し込めます · 勝ち +\(Shop.friendWinPoints) · 負け -\(Shop.friendLosePoints)（同じ相手とは1日\(Shop.friendRatedPerDay)戦まで）", th: "🟢 ท้าผู้เล่นออนไลน์แบบ 1:1 · ชนะ +\(Shop.friendWinPoints) · แพ้ -\(Shop.friendLosePoints) (นับแต้ม \(Shop.friendRatedPerDay) เกมต่อคนต่อวัน)", vi: "🟢 Thách đấu 1:1 người đang online · Thắng +\(Shop.friendWinPoints) · Thua -\(Shop.friendLosePoints) (\(Shop.friendRatedPerDay) trận tính điểm mỗi người mỗi ngày)", id: "🟢 Tantang pemain online 1:1 · Menang +\(Shop.friendWinPoints) · Kalah -\(Shop.friendLosePoints) (\(Shop.friendRatedPerDay) laga berpoin per orang per hari)"))
                 .font(.system(size: 11)).foregroundColor(UiColor.text.opacity(0.55)).frame(maxWidth: .infinity, alignment: .leading)
         }
         .sheet(isPresented: $showFriends, onDismiss: { online.search = nil }) {
@@ -380,7 +379,7 @@ struct FriendsSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Text("👥 " + tr("친구", "Friends", zh: "好友", es: "Amigos", ja: "友だち", th: "เพื่อน", vi: "Bạn bè", id: "Teman") + " \(friends.count)/\(social?.max ?? SocialRules.maxFriends)")
+                    Text("👥 " + tr("친구", "Friends", zh: "好友", hi: "दोस्त", es: "Amigos", fr: "Amis", ar: "الأصدقاء", de: "Freunde", pt: "Amigos", ru: "Друзья", ja: "友だち", th: "เพื่อน", vi: "Bạn bè", id: "Teman") + " \(friends.count)/\(social?.max ?? SocialRules.maxFriends)")
                         .font(.system(size: 20, weight: .black)).foregroundColor(UiColor.text)
                     Spacer()
                     Button("✕", action: onClose).font(.system(size: 18)).foregroundColor(UiColor.text)
@@ -390,22 +389,22 @@ struct FriendsSheet: View {
                 if let gifts = social?.pendingGifts, !gifts.isEmpty {
                     HStack {
                         Text(tr("🎁 친구 선물 \(gifts.count)개 · +\(social?.pendingTotal ?? 0)점", "🎁 \(gifts.count) friend gifts · +\(social?.pendingTotal ?? 0) pts",
-                                zh: "🎁 好友礼物 \(gifts.count) 个 · +\(social?.pendingTotal ?? 0) 分", es: "🎁 \(gifts.count) regalos · +\(social?.pendingTotal ?? 0) pts", ja: "🎁 友だちのプレゼント \(gifts.count)件 · +\(social?.pendingTotal ?? 0)点", th: "🎁 ของขวัญจากเพื่อน \(gifts.count) รายการ · +\(social?.pendingTotal ?? 0) แต้ม", vi: "🎁 \(gifts.count) quà từ bạn bè · +\(social?.pendingTotal ?? 0) điểm", id: "🎁 \(gifts.count) hadiah teman · +\(social?.pendingTotal ?? 0) poin"))
+                                zh: "🎁 好友礼物 \(gifts.count) 个 · +\(social?.pendingTotal ?? 0) 分", hi: "🎁 \(gifts.count) दोस्तों के तोहफ़े · +\(social?.pendingTotal ?? 0) अंक", es: "🎁 \(gifts.count) regalos · +\(social?.pendingTotal ?? 0) pts", fr: "🎁 \(gifts.count) cadeaux d'amis · +\(social?.pendingTotal ?? 0) pts", ar: "🎁 \(gifts.count) هدايا من الأصدقاء · +\(social?.pendingTotal ?? 0) نقطة", de: "🎁 \(gifts.count) Geschenke von Freunden · +\(social?.pendingTotal ?? 0) Pkt", pt: "🎁 \(gifts.count) presentes de amigos · +\(social?.pendingTotal ?? 0) pts", ru: "🎁 Подарков от друзей: \(gifts.count) · +\(social?.pendingTotal ?? 0) очк.", ja: "🎁 友だちのプレゼント \(gifts.count)件 · +\(social?.pendingTotal ?? 0)点", th: "🎁 ของขวัญจากเพื่อน \(gifts.count) รายการ · +\(social?.pendingTotal ?? 0) แต้ม", vi: "🎁 \(gifts.count) quà từ bạn bè · +\(social?.pendingTotal ?? 0) điểm", id: "🎁 \(gifts.count) hadiah teman · +\(social?.pendingTotal ?? 0) poin"))
                             .font(.system(size: 15, weight: .bold)).foregroundColor(UiColor.accent)
                         Spacer()
-                        Pill(text: tr("받기", "Claim", zh: "领取", es: "Recibir", ja: "受け取る", th: "รับ", vi: "Nhận", id: "Ambil"), enabled: !online.socialBusy, color: Color(red: 0.9, green: 0.6, blue: 0.1)) {
+                        Pill(text: tr("받기", "Claim", zh: "领取", hi: "लें", es: "Recibir", fr: "Récupérer", ar: "استلام", de: "Abholen", pt: "Resgatar", ru: "Забрать", ja: "受け取る", th: "รับ", vi: "Nhận", id: "Ambil"), enabled: !online.socialBusy, color: Color(red: 0.9, green: 0.6, blue: 0.1)) {
                             Task { await online.claimGifts() }
                         }
                     }
                 }
                 Toggle(isOn: $online.giftPopupOn) {
-                    Text(tr("🎁 선물 받으면 팝업 띄우기", "🎁 Show a popup for friend gifts", zh: "🎁 收到礼物时弹窗提醒", es: "🎁 Avisar con ventana al recibir regalos", ja: "🎁 プレゼントが届いたらポップアップ", th: "🎁 แสดงป๊อปอัปเมื่อได้ของขวัญจากเพื่อน", vi: "🎁 Hiện popup khi có quà từ bạn bè", id: "🎁 Tampilkan popup hadiah teman"))
+                    Text(tr("🎁 선물 받으면 팝업 띄우기", "🎁 Show a popup for friend gifts", zh: "🎁 收到礼物时弹窗提醒", hi: "🎁 दोस्तों के तोहफ़ों का पॉपअप दिखाएँ", es: "🎁 Avisar con ventana al recibir regalos", fr: "🎁 Afficher une fenêtre pour les cadeaux d'amis", ar: "🎁 عرض نافذة لهدايا الأصدقاء", de: "🎁 Pop-up für Geschenke von Freunden zeigen", pt: "🎁 Mostrar aviso de presentes de amigos", ru: "🎁 Показывать окно с подарками друзей", ja: "🎁 プレゼントが届いたらポップアップ", th: "🎁 แสดงป๊อปอัปเมื่อได้ของขวัญจากเพื่อน", vi: "🎁 Hiện popup khi có quà từ bạn bè", id: "🎁 Tampilkan popup hadiah teman"))
                         .font(.system(size: 13)).foregroundColor(UiColor.text)
                 }
 
                 // 닉네임으로 찾기
                 HStack {
-                    TextField(tr("닉네임으로 찾기", "Find by nickname", zh: "按昵称查找", es: "Buscar por apodo", ja: "ニックネームで探す", th: "ค้นหาด้วยชื่อเล่น", vi: "Tìm theo biệt danh", id: "Cari lewat nama panggilan"), text: $query)
+                    TextField(tr("닉네임으로 찾기", "Find by nickname", zh: "按昵称查找", hi: "निकनेम से खोजें", es: "Buscar por apodo", fr: "Rechercher par pseudo", ar: "البحث بالاسم المستعار", de: "Nach Spitznamen suchen", pt: "Buscar por apelido", ru: "Найти по нику", ja: "ニックネームで探す", th: "ค้นหาด้วยชื่อเล่น", vi: "Tìm theo biệt danh", id: "Cari lewat nama panggilan"), text: $query)
                         .textFieldStyle(.roundedBorder)
                         .submitLabel(.search)
                         .onSubmit { Task { await online.searchPlayer(query) } }
@@ -416,13 +415,13 @@ struct FriendsSheet: View {
                 }
                 if let found = online.search {
                     if found.isEmpty {
-                        Text(tr("그 닉네임은 없어요 (정확히 입력해 주세요)", "No one with that nickname (type it exactly)", zh: "没有这个昵称（请准确输入）", es: "Nadie con ese apodo (escríbelo exacto)", ja: "そのニックネームはいません（正確に入力してください）", th: "ไม่มีใครใช้ชื่อเล่นนี้ (พิมพ์ให้ตรงทุกตัว)", vi: "Không có ai với biệt danh đó (gõ chính xác)", id: "Tak ada yang memakai nama itu (ketik persis)"))
+                        Text(tr("그 닉네임은 없어요 (정확히 입력해 주세요)", "No one with that nickname (type it exactly)", zh: "没有这个昵称（请准确输入）", hi: "इस निकनेम का कोई नहीं (बिल्कुल सही लिखें)", es: "Nadie con ese apodo (escríbelo exacto)", fr: "Personne avec ce pseudo (tape-le exactement)", ar: "لا يوجد أحد بهذا الاسم (اكتبه بدقة)", de: "Niemand mit diesem Spitznamen (genau eingeben)", pt: "Ninguém com esse apelido (digite exatamente)", ru: "Нет игрока с таким ником (введи точно)", ja: "そのニックネームはいません（正確に入力してください）", th: "ไม่มีใครใช้ชื่อเล่นนี้ (พิมพ์ให้ตรงทุกตัว)", vi: "Không có ai với biệt danh đó (gõ chính xác)", id: "Tak ada yang memakai nama itu (ketik persis)"))
                             .font(.system(size: 12)).foregroundColor(UiColor.danger)
                     }
                     ForEach(found) { p in
                         PersonRow(p: p) {
                             if p.friend {
-                                Text(tr("친구", "Friend", zh: "好友", es: "Amigo", ja: "友だち", th: "เพื่อน", vi: "Bạn bè", id: "Teman")).font(.system(size: 12, weight: .bold)).foregroundColor(UiColor.accent)
+                                Text(tr("친구", "Friend", zh: "好友", hi: "दोस्त", es: "Amigo", fr: "Ami", ar: "صديق", de: "Freund", pt: "Amigo", ru: "Друг", ja: "友だち", th: "เพื่อน", vi: "Bạn bè", id: "Teman")).font(.system(size: 12, weight: .bold)).foregroundColor(UiColor.accent)
                             } else if p.requested {
                                 Pill(text: sentText(), enabled: false) {}
                             } else {
@@ -435,14 +434,14 @@ struct FriendsSheet: View {
 
                 // 받은 친구 요청
                 if let incoming = social?.incoming, !incoming.isEmpty {
-                    Text(tr("📨 받은 친구 요청", "📨 Friend requests", zh: "📨 好友请求", es: "📨 Solicitudes", ja: "📨 友だち申請", th: "📨 คำขอเป็นเพื่อน", vi: "📨 Lời mời kết bạn", id: "📨 Permintaan teman"))
+                    Text(tr("📨 받은 친구 요청", "📨 Friend requests", zh: "📨 好友请求", hi: "📨 दोस्ती के अनुरोध", es: "📨 Solicitudes", fr: "📨 Demandes d'ami", ar: "📨 طلبات الصداقة", de: "📨 Freundschaftsanfragen", pt: "📨 Pedidos de amizade", ru: "📨 Заявки в друзья", ja: "📨 友だち申請", th: "📨 คำขอเป็นเพื่อน", vi: "📨 Lời mời kết bạn", id: "📨 Permintaan teman"))
                         .font(.system(size: 15, weight: .bold)).foregroundColor(UiColor.text).padding(.top, 6)
                     ForEach(incoming) { p in
                         PersonRow(p: p) {
-                            Pill(text: tr("수락", "Accept", zh: "接受", es: "Aceptar", ja: "承認", th: "ยอมรับ", vi: "Chấp nhận", id: "Terima"), enabled: !online.socialBusy, color: onlineGreen) {
+                            Pill(text: tr("수락", "Accept", zh: "接受", hi: "स्वीकारें", es: "Aceptar", fr: "Accepter", ar: "قبول", de: "Annehmen", pt: "Aceitar", ru: "Принять", ja: "承認", th: "ยอมรับ", vi: "Chấp nhận", id: "Terima"), enabled: !online.socialBusy, color: onlineGreen) {
                                 Task { await online.respondFriend(p, accept: true) }
                             }
-                            Pill(text: tr("거절", "Decline", zh: "拒绝", es: "Rechazar", ja: "拒否", th: "ปฏิเสธ", vi: "Từ chối", id: "Tolak"), enabled: !online.socialBusy, color: offlineGray) {
+                            Pill(text: tr("거절", "Decline", zh: "拒绝", hi: "ठुकराएँ", es: "Rechazar", fr: "Refuser", ar: "رفض", de: "Ablehnen", pt: "Recusar", ru: "Отклонить", ja: "拒否", th: "ปฏิเสธ", vi: "Từ chối", id: "Tolak"), enabled: !online.socialBusy, color: offlineGray) {
                                 Task { await online.respondFriend(p, accept: false) }
                             }
                             PlayerActionsMenu(uid: p.uid, name: p.name)
@@ -451,17 +450,17 @@ struct FriendsSheet: View {
                 }
 
                 // 친구 목록 (서버가 온라인 먼저 정렬)
-                Text(tr("내 친구", "My friends", zh: "我的好友", es: "Mis amigos", ja: "友だち一覧", th: "เพื่อนของฉัน", vi: "Bạn bè của tôi", id: "Temanku") + "  🟢 \(friends.filter { $0.online }.count)")
+                Text(tr("내 친구", "My friends", zh: "我的好友", hi: "मेरे दोस्त", es: "Mis amigos", fr: "Mes amis", ar: "أصدقائي", de: "Meine Freunde", pt: "Meus amigos", ru: "Мои друзья", ja: "友だち一覧", th: "เพื่อนของฉัน", vi: "Bạn bè của tôi", id: "Temanku") + "  🟢 \(friends.filter { $0.online }.count)")
                     .font(.system(size: 15, weight: .bold)).foregroundColor(UiColor.text).padding(.top, 6)
                 if !friends.isEmpty {
                     // 🎁 하루 한 번 친구에게 점수 선물
                     let left = friends.filter { !$0.giftedToday }.count
                     HStack {
                         Text(tr("🎁 하루 한 번 친구에게 +\(pts)점 (친구에게 적립)", "🎁 Once a day, give each friend +\(pts) pts (goes to them)",
-                                zh: "🎁 每天可给每位好友 +\(pts) 分（加给好友）", es: "🎁 Una vez al día, regala +\(pts) pts a cada amigo", ja: "🎁 1日1回、友だちに+\(pts)点（友だちに加算）", th: "🎁 วันละครั้ง ให้เพื่อนแต่ละคน +\(pts) แต้ม (เข้าที่เพื่อน)", vi: "🎁 Mỗi ngày một lần, tặng mỗi bạn +\(pts) điểm (vào tài khoản của họ)", id: "🎁 Sekali sehari, beri tiap teman +\(pts) poin (masuk ke mereka)"))
+                                zh: "🎁 每天可给每位好友 +\(pts) 分（加给好友）", hi: "🎁 रोज़ एक बार हर दोस्त को +\(pts) अंक दें (उन्हें मिलेंगे)", es: "🎁 Una vez al día, regala +\(pts) pts a cada amigo", fr: "🎁 Une fois par jour, offre +\(pts) pts à chaque ami (pour eux)", ar: "🎁 مرة يوميًا، أهدِ كل صديق +\(pts) نقطة (تذهب إليه)", de: "🎁 Einmal am Tag jedem Freund +\(pts) Pkt schenken (für ihn)", pt: "🎁 Uma vez por dia, dê +\(pts) pts a cada amigo (vai para eles)", ru: "🎁 Раз в день дари каждому другу +\(pts) очк. (им)", ja: "🎁 1日1回、友だちに+\(pts)点（友だちに加算）", th: "🎁 วันละครั้ง ให้เพื่อนแต่ละคน +\(pts) แต้ม (เข้าที่เพื่อน)", vi: "🎁 Mỗi ngày một lần, tặng mỗi bạn +\(pts) điểm (vào tài khoản của họ)", id: "🎁 Sekali sehari, beri tiap teman +\(pts) poin (masuk ke mereka)"))
                             .font(.system(size: 12)).foregroundColor(UiColor.text.opacity(0.75))
                         Spacer()
-                        Pill(text: tr("모두 주기 (\(left))", "Gift all (\(left))", zh: "全部赠送 (\(left))", es: "Regalar a todos (\(left))", ja: "全員に (\(left))", th: "ให้ทั้งหมด (\(left))", vi: "Tặng tất cả (\(left))", id: "Beri semua (\(left))"),
+                        Pill(text: tr("모두 주기 (\(left))", "Gift all (\(left))", zh: "全部赠送 (\(left))", hi: "सबको दें (\(left))", es: "Regalar a todos (\(left))", fr: "Tout offrir (\(left))", ar: "أهدِ الجميع (\(left))", de: "Allen schenken (\(left))", pt: "Presentear todos (\(left))", ru: "Подарить всем (\(left))", ja: "全員に (\(left))", th: "ให้ทั้งหมด (\(left))", vi: "Tặng tất cả (\(left))", id: "Beri semua (\(left))"),
                              enabled: left > 0 && !online.socialBusy, color: Color(hex: 0xE59A1A)) {
                             Task { await online.giftAllFriends() }
                         }
@@ -469,13 +468,12 @@ struct FriendsSheet: View {
                 } else {
                     Text(tr("아직 친구가 없어요. 최근 대전 상대에게 +친구를 누르거나 닉네임으로 찾아보세요",
                             "No friends yet. Tap +Friend on a recent opponent or search by nickname",
-                            zh: "还没有好友。在最近对手旁点 +好友，或按昵称查找", es: "Aún no tienes amigos. Toca +Amigo en un rival reciente o busca por apodo",
-                            ja: "まだ友だちがいません。最近の対戦相手の +友だち か、ニックネーム検索で追加しよう", th: "ยังไม่มีเพื่อน แตะ +เพื่อน ที่คู่แข่งล่าสุดหรือค้นหาด้วยชื่อเล่น", vi: "Chưa có bạn nào. Nhấn +Bạn ở đối thủ gần đây hoặc tìm theo biệt danh", id: "Belum punya teman. Ketuk +Teman di lawan terbaru atau cari lewat nama panggilan"))
+                            zh: "还没有好友。在最近对手旁点 +好友，或按昵称查找", hi: "अभी कोई दोस्त नहीं। हाल के विरोधी पर +दोस्त दबाएँ या निकनेम से खोजें", es: "Aún no tienes amigos. Toca +Amigo en un rival reciente o busca por apodo", fr: "Pas encore d'amis. Touche +Ami sur un adversaire récent ou cherche par pseudo", ar: "لا أصدقاء بعد. اضغط +صديق على خصم حديث أو ابحث بالاسم المستعار", de: "Noch keine Freunde. Tippe bei einem letzten Gegner auf +Freund oder suche nach Spitznamen", pt: "Ainda sem amigos. Toque em +Amigo em um rival recente ou busque pelo apelido", ru: "Друзей пока нет. Нажми +Друг у недавнего соперника или найди по нику", ja: "まだ友だちがいません。最近の対戦相手の +友だち か、ニックネーム検索で追加しよう", th: "ยังไม่มีเพื่อน แตะ +เพื่อน ที่คู่แข่งล่าสุดหรือค้นหาด้วยชื่อเล่น", vi: "Chưa có bạn nào. Nhấn +Bạn ở đối thủ gần đây hoặc tìm theo biệt danh", id: "Belum punya teman. Ketuk +Teman di lawan terbaru atau cari lewat nama panggilan"))
                         .font(.system(size: 12)).foregroundColor(UiColor.text.opacity(0.6))
                 }
                 ForEach(friends) { p in
                     PersonRow(p: p,
-                              sub: p.giftedMeToday ? tr("💝 나에게 +\(pts)", "💝 gave you +\(pts)", zh: "💝 送你 +\(pts)", es: "💝 te dio +\(pts)", ja: "💝 自分に+\(pts)", th: "💝 ให้คุณ +\(pts)", vi: "💝 tặng bạn +\(pts)", id: "💝 memberimu +\(pts)") : nil,
+                              sub: p.giftedMeToday ? tr("💝 나에게 +\(pts)", "💝 gave you +\(pts)", zh: "💝 送你 +\(pts)", hi: "💝 ने आपको +\(pts) दिए", es: "💝 te dio +\(pts)", fr: "💝 t'a offert +\(pts)", ar: "💝 أهداك +\(pts)", de: "💝 hat dir +\(pts) geschenkt", pt: "💝 te deu +\(pts)", ru: "💝 подарил тебе +\(pts)", ja: "💝 自分に+\(pts)", th: "💝 ให้คุณ +\(pts)", vi: "💝 tặng bạn +\(pts)", id: "💝 memberimu +\(pts)") : nil,
                               subColor: UiColor.primaryDark) {
                         Pill(text: p.giftedToday ? "🎁 ✓" : "🎁 +\(pts)", enabled: !p.giftedToday && !online.socialBusy, color: Color(hex: 0xE59A1A)) {
                             Task { await online.giftFriend(p) }
@@ -483,21 +481,20 @@ struct FriendsSheet: View {
                         Pill(text: battleLabel(), enabled: p.online) { onChallenge(p) }
                         PlayerActionsMenu(uid: p.uid, name: p.name, extra: {
                             Button(role: .destructive) { removing = p } label: {
-                                Label(tr("친구 끊기", "Remove friend", zh: "删除好友", es: "Eliminar amigo", ja: "友だち解除", th: "ลบเพื่อน", vi: "Hủy kết bạn", id: "Hapus teman"), systemImage: "person.badge.minus")
+                                Label(tr("친구 끊기", "Remove friend", zh: "删除好友", hi: "दोस्त हटाएँ", es: "Eliminar amigo", fr: "Retirer l'ami", ar: "إزالة الصديق", de: "Freund entfernen", pt: "Remover amigo", ru: "Удалить из друзей", ja: "友だち解除", th: "ลบเพื่อน", vi: "Hủy kết bạn", id: "Hapus teman"), systemImage: "person.badge.minus")
                             }
                         })
                     }
                 }
                 // 🚫 차단한 사람 (해제 가능)
                 if let blocked = social?.blocked, !blocked.isEmpty {
-                    Text(tr("🚫 차단한 플레이어", "🚫 Blocked players", zh: "🚫 已屏蔽的玩家", es: "🚫 Jugadores bloqueados", fr: "🚫 Joueurs bloqués",
-                            de: "🚫 Blockierte Spieler", pt: "🚫 Jogadores bloqueados", ru: "🚫 Заблокированные", ja: "🚫 ブロックしたプレイヤー", th: "🚫 ผู้เล่นที่บล็อก", vi: "🚫 Người chơi đã chặn", id: "🚫 Pemain diblokir"))
+                    Text(tr("🚫 차단한 플레이어", "🚫 Blocked players", zh: "🚫 已屏蔽的玩家", hi: "🚫 ब्लॉक किए खिलाड़ी", es: "🚫 Jugadores bloqueados", fr: "🚫 Joueurs bloqués", ar: "🚫 اللاعبون المحظورون", de: "🚫 Blockierte Spieler", pt: "🚫 Jogadores bloqueados", ru: "🚫 Заблокированные", ja: "🚫 ブロックしたプレイヤー", th: "🚫 ผู้เล่นที่บล็อก", vi: "🚫 Người chơi đã chặn", id: "🚫 Pemain diblokir"))
                         .font(.system(size: 15, weight: .bold)).foregroundColor(UiColor.text).padding(.top, 6)
                     ForEach(blocked) { p in
                         HStack {
                             Text(p.name).font(.system(size: 14, weight: .bold)).foregroundColor(UiColor.text.opacity(0.7)).lineLimit(1)
                             Spacer()
-                            Pill(text: tr("차단 해제", "Unblock", zh: "解除屏蔽", es: "Desbloquear", fr: "Débloquer", de: "Aufheben", pt: "Desbloquear", ru: "Разблокировать", ja: "解除", th: "ปลดบล็อก", vi: "Bỏ chặn", id: "Buka blokir"),
+                            Pill(text: tr("차단 해제", "Unblock", zh: "解除屏蔽", hi: "अनब्लॉक", es: "Desbloquear", fr: "Débloquer", ar: "إلغاء الحظر", de: "Aufheben", pt: "Desbloquear", ru: "Разблокировать", ja: "解除", th: "ปลดบล็อก", vi: "Bỏ chặn", id: "Buka blokir"),
                                  enabled: !online.socialBusy, color: offlineGray) {
                                 Task { await online.unblockPlayer(uid: p.uid) }
                             }
@@ -507,8 +504,7 @@ struct FriendsSheet: View {
                 }
                 Text(tr("친구는 \(SocialRules.maxFriends)명까지 · 🟢 온라인 친구에게만 대전을 신청할 수 있어요 (앱을 켜 둔 친구)",
                         "Up to \(SocialRules.maxFriends) friends · You can only challenge 🟢 online friends (app open)",
-                        zh: "最多 \(SocialRules.maxFriends) 位好友 · 只能向 🟢 在线好友发起对战", es: "Hasta \(SocialRules.maxFriends) amigos · Solo puedes retar a amigos 🟢 en línea",
-                        ja: "友だちは\(SocialRules.maxFriends)人まで · 🟢 オンラインの友だちにだけ対戦を申し込めます", th: "เพื่อนได้สูงสุด \(SocialRules.maxFriends) คน · ท้าได้เฉพาะเพื่อนที่ 🟢 ออนไลน์ (เปิดแอปอยู่)", vi: "Tối đa \(SocialRules.maxFriends) bạn · Chỉ thách đấu được bạn 🟢 đang online (đang mở app)", id: "Maks \(SocialRules.maxFriends) teman · Hanya bisa menantang teman yang 🟢 online (aplikasi terbuka)"))
+                        zh: "最多 \(SocialRules.maxFriends) 位好友 · 只能向 🟢 在线好友发起对战", hi: "\(SocialRules.maxFriends) दोस्तों तक · सिर्फ़ 🟢 ऑनलाइन दोस्तों (ऐप खुला) को चुनौती दे सकते हैं", es: "Hasta \(SocialRules.maxFriends) amigos · Solo puedes retar a amigos 🟢 en línea", fr: "Jusqu'à \(SocialRules.maxFriends) amis · Tu ne peux défier que les amis 🟢 en ligne (appli ouverte)", ar: "حتى \(SocialRules.maxFriends) صديقًا · يمكنك تحدي الأصدقاء 🟢 المتصلين فقط (التطبيق مفتوح)", de: "Bis zu \(SocialRules.maxFriends) Freunde · Du kannst nur 🟢 Online-Freunde herausfordern (App geöffnet)", pt: "Até \(SocialRules.maxFriends) amigos · Só dá para desafiar amigos 🟢 online (app aberto)", ru: "До \(SocialRules.maxFriends) друзей · Вызвать можно только друзей 🟢 в сети (приложение открыто)", ja: "友だちは\(SocialRules.maxFriends)人まで · 🟢 オンラインの友だちにだけ対戦を申し込めます", th: "เพื่อนได้สูงสุด \(SocialRules.maxFriends) คน · ท้าได้เฉพาะเพื่อนที่ 🟢 ออนไลน์ (เปิดแอปอยู่)", vi: "Tối đa \(SocialRules.maxFriends) bạn · Chỉ thách đấu được bạn 🟢 đang online (đang mở app)", id: "Maks \(SocialRules.maxFriends) teman · Hanya bisa menantang teman yang 🟢 online (aplikasi terbuka)"))
                     .font(.system(size: 11)).foregroundColor(UiColor.text.opacity(0.55)).padding(.top, 6)
                 if let i = online.info {
                     Text(i).font(.system(size: 13, weight: .bold)).foregroundColor(UiColor.accent)
@@ -516,15 +512,15 @@ struct FriendsSheet: View {
             }
             .padding(18)
         }
-        .alert(tr("친구를 끊을까요?", "Remove friend?", zh: "删除好友？", es: "¿Eliminar amigo?", ja: "友だちを解除しますか？", th: "ลบเพื่อนไหม?", vi: "Hủy kết bạn?", id: "Hapus teman?"),
+        .alert(tr("친구를 끊을까요?", "Remove friend?", zh: "删除好友？", hi: "दोस्त हटाएँ?", es: "¿Eliminar amigo?", fr: "Retirer cet ami ?", ar: "إزالة الصديق؟", de: "Freund entfernen?", pt: "Remover amigo?", ru: "Удалить из друзей?", ja: "友だちを解除しますか？", th: "ลบเพื่อนไหม?", vi: "Hủy kết bạn?", id: "Hapus teman?"),
                isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } })) {
-            Button(tr("끊기", "Remove", zh: "删除", es: "Eliminar", ja: "解除", th: "ลบ", vi: "Hủy", id: "Hapus"), role: .destructive) {
+            Button(tr("끊기", "Remove", zh: "删除", hi: "हटाएँ", es: "Eliminar", fr: "Retirer", ar: "إزالة", de: "Entfernen", pt: "Remover", ru: "Удалить", ja: "解除", th: "ลบ", vi: "Hủy", id: "Hapus"), role: .destructive) {
                 if let p = removing { Task { await online.removeFriend(p) } }
                 removing = nil
             }
             Button(t("취소"), role: .cancel) { removing = nil }
         } message: {
-            Text(removing.map { p in tr("\(p.name)님을 친구 목록에서 지워요", "\(p.name) will be removed from your friends", zh: "将 \(p.name) 从好友中删除", es: "\(p.name) se eliminará de tus amigos", ja: "\(p.name)さんを友だちから外します", th: "\(p.name) จะถูกลบออกจากเพื่อน", vi: "\(p.name) sẽ bị xóa khỏi bạn bè", id: "\(p.name) akan dihapus dari temanmu") } ?? "")
+            Text(removing.map { p in tr("\(p.name)님을 친구 목록에서 지워요", "\(p.name) will be removed from your friends", zh: "将 \(p.name) 从好友中删除", hi: "\(p.name) आपके दोस्तों से हट जाएँगे", es: "\(p.name) se eliminará de tus amigos", fr: "\(p.name) sera retiré de tes amis", ar: "ستتم إزالة \(p.name) من أصدقائك", de: "\(p.name) wird aus deinen Freunden entfernt", pt: "\(p.name) será removido dos seus amigos", ru: "\(p.name) будет удалён из друзей", ja: "\(p.name)さんを友だちから外します", th: "\(p.name) จะถูกลบออกจากเพื่อน", vi: "\(p.name) sẽ bị xóa khỏi bạn bè", id: "\(p.name) akan dihapus dari temanmu") } ?? "")
         }
     }
 }
@@ -541,24 +537,24 @@ struct GiftPopup: View {
         let total = gifts.reduce(0) { $0 + $1.points }
         let first = gifts.first?.name ?? "Player"
         let who = gifts.count == 1
-            ? tr("\(first)님이", first, zh: first, es: first, ja: "\(first)さんが")
-            : tr("\(first)님 외 \(gifts.count - 1)명이", "\(first) and \(gifts.count - 1) more", zh: "\(first) 等 \(gifts.count) 人", es: "\(first) y \(gifts.count - 1) más", ja: "\(first)さんほか\(gifts.count - 1)人が", th: "\(first) และอีก \(gifts.count - 1) คน", vi: "\(first) và \(gifts.count - 1) người khác", id: "\(first) dan \(gifts.count - 1) lainnya")
+            ? tr("\(first)님이", first, zh: first, hi: first, es: first, fr: first, ar: first, de: first, pt: first, ru: first, ja: "\(first)さんが", th: first, vi: first, id: first)
+            : tr("\(first)님 외 \(gifts.count - 1)명이", "\(first) and \(gifts.count - 1) more", zh: "\(first) 等 \(gifts.count) 人", hi: "\(first) और \(gifts.count - 1) अन्य", es: "\(first) y \(gifts.count - 1) más", fr: "\(first) et \(gifts.count - 1) autres", ar: "\(first) و\(gifts.count - 1) آخرون", de: "\(first) und \(gifts.count - 1) weitere", pt: "\(first) e mais \(gifts.count - 1)", ru: "\(first) и ещё \(gifts.count - 1)", ja: "\(first)さんほか\(gifts.count - 1)人が", th: "\(first) และอีก \(gifts.count - 1) คน", vi: "\(first) và \(gifts.count - 1) người khác", id: "\(first) dan \(gifts.count - 1) lainnya")
         ZStack {
             Color.black.opacity(0.35).ignoresSafeArea().onTapGesture(perform: onClose)
             VStack(spacing: 10) {
                 Text("🎁").font(.system(size: 44))
-                Text(tr("친구가 포인트를 줬어요!", "Friends sent you points!", zh: "好友送你积分了！", es: "¡Tus amigos te enviaron puntos!", ja: "友だちがポイントをくれました！", th: "เพื่อนส่งแต้มมาให้!", vi: "Bạn bè gửi điểm cho bạn!", id: "Teman mengirimimu poin!"))
+                Text(tr("친구가 포인트를 줬어요!", "Friends sent you points!", zh: "好友送你积分了！", hi: "दोस्तों ने आपको अंक भेजे!", es: "¡Tus amigos te enviaron puntos!", fr: "Tes amis t'ont envoyé des points !", ar: "أرسل لك أصدقاؤك نقاطًا!", de: "Freunde haben dir Punkte geschickt!", pt: "Seus amigos te mandaram pontos!", ru: "Друзья прислали тебе очки!", ja: "友だちがポイントをくれました！", th: "เพื่อนส่งแต้มมาให้!", vi: "Bạn bè gửi điểm cho bạn!", id: "Teman mengirimimu poin!"))
                     .font(.system(size: 22, weight: .black)).foregroundColor(UiColor.text)
                 Text(tr("\(who) +\(total)점을 줬어요\n어서 받으러 가요!", "\(who) sent you +\(total) pts.\nGo grab them!",
-                        zh: "\(who) 送了你 +\(total) 分\n快去领取吧！", es: "\(who) te enviaron +\(total) pts.\n¡Ve a recogerlos!", ja: "\(who)+\(total)点をくれました\nさっそく受け取ろう！", th: "\(who) ส่ง +\(total) แต้มให้คุณ\nไปรับเลย!", vi: "\(who) đã gửi bạn +\(total) điểm.\nNhận ngay nào!", id: "\(who) mengirimimu +\(total) poin.\nAyo ambil!"))
+                        zh: "\(who) 送了你 +\(total) 分\n快去领取吧！", hi: "\(who) ने आपको +\(total) अंक भेजे।\nजाकर ले लो!", es: "\(who) te enviaron +\(total) pts.\n¡Ve a recogerlos!", fr: "\(who) t'a envoyé +\(total) pts.\nVa les récupérer !", ar: "أرسل لك \(who) +\(total) نقطة.\nاستلمها الآن!", de: "\(who) hat dir +\(total) Pkt geschickt.\nHol sie dir!", pt: "\(who) te mandou +\(total) pts.\nVá pegar!", ru: "\(who) прислал тебе +\(total) очк.\nЗабирай!", ja: "\(who)+\(total)点をくれました\nさっそく受け取ろう！", th: "\(who) ส่ง +\(total) แต้มให้คุณ\nไปรับเลย!", vi: "\(who) đã gửi bạn +\(total) điểm.\nNhận ngay nào!", id: "\(who) mengirimimu +\(total) poin.\nAyo ambil!"))
                     .font(.system(size: 15, weight: .bold)).foregroundColor(UiColor.text).multilineTextAlignment(.center)
                 HStack(spacing: 12) {
                     Button(action: onClose) {
-                        Text(tr("나중에", "Later", zh: "稍后", es: "Luego", ja: "あとで", th: "ไว้ทีหลัง", vi: "Để sau", id: "Nanti")).font(.system(size: 15, weight: .bold)).foregroundColor(UiColor.text)
+                        Text(tr("나중에", "Later", zh: "稍后", hi: "बाद में", es: "Luego", fr: "Plus tard", ar: "لاحقًا", de: "Später", pt: "Depois", ru: "Позже", ja: "あとで", th: "ไว้ทีหลัง", vi: "Để sau", id: "Nanti")).font(.system(size: 15, weight: .bold)).foregroundColor(UiColor.text)
                             .padding(.horizontal, 22).padding(.vertical, 10).overlay(Capsule().stroke(UiColor.text.opacity(0.4)))
                     }
                     Button(action: onClaim) {
-                        Text(tr("받기", "Claim", zh: "领取", es: "Recibir", ja: "受け取る", th: "รับ", vi: "Nhận", id: "Ambil")).font(.system(size: 15, weight: .black)).foregroundColor(.white)
+                        Text(tr("받기", "Claim", zh: "领取", hi: "लें", es: "Recibir", fr: "Récupérer", ar: "استلام", de: "Abholen", pt: "Resgatar", ru: "Забрать", ja: "受け取る", th: "รับ", vi: "Nhận", id: "Ambil")).font(.system(size: 15, weight: .black)).foregroundColor(.white)
                             .padding(.horizontal, 26).padding(.vertical, 10).background(Capsule().fill(UiColor.accent))
                     }
                     .disabled(busy)
@@ -566,7 +562,7 @@ struct GiftPopup: View {
                 .padding(.top, 4)
                 Button(action: onTurnOff) {
                     Text(tr("팝업 그만 보기 (친구 창에서 다시 켤 수 있어요)", "Don't show this popup (turn it back on in Friends)",
-                            zh: "不再弹出（可在好友列表重新开启）", es: "No mostrar más (actívalo en Amigos)", ja: "ポップアップを表示しない（友だち画面で戻せます）", th: "ไม่ต้องแสดงป๊อปอัปนี้ (เปิดใหม่ได้ที่เพื่อน)", vi: "Không hiện popup này (bật lại trong Bạn bè)", id: "Jangan tampilkan popup ini (nyalakan lagi di Teman)"))
+                            zh: "不再弹出（可在好友列表重新开启）", hi: "यह पॉपअप न दिखाएँ (दोस्त में फिर चालू करें)", es: "No mostrar más (actívalo en Amigos)", fr: "Ne plus afficher (réactivable dans Amis)", ar: "لا تعرض هذه النافذة (أعد تفعيلها من الأصدقاء)", de: "Dieses Pop-up nicht mehr zeigen (in Freunde wieder einschalten)", pt: "Não mostrar este aviso (reative em Amigos)", ru: "Не показывать это окно (включить снова в Друзьях)", ja: "ポップアップを表示しない（友だち画面で戻せます）", th: "ไม่ต้องแสดงป๊อปอัปนี้ (เปิดใหม่ได้ที่เพื่อน)", vi: "Không hiện popup này (bật lại trong Bạn bè)", id: "Jangan tampilkan popup ini (nyalakan lagi di Teman)"))
                         .font(.system(size: 12)).foregroundColor(UiColor.text.opacity(0.6))
                 }
             }
@@ -590,22 +586,22 @@ struct ChallengePopup: View {
                 ZStack {
                     Color.black.opacity(0.35).ignoresSafeArea()
                     VStack(spacing: 10) {
-                        Text(tr("⚔️ 대전 요청!", "⚔️ Battle request!", zh: "⚔️ 对战请求！", es: "⚔️ ¡Desafío!", ja: "⚔️ 対戦の申し込み！", th: "⚔️ คำท้าแข่ง!", vi: "⚔️ Lời thách đấu!", id: "⚔️ Tantangan tanding!"))
+                        Text(tr("⚔️ 대전 요청!", "⚔️ Battle request!", zh: "⚔️ 对战请求！", hi: "⚔️ मुकाबले का अनुरोध!", es: "⚔️ ¡Desafío!", fr: "⚔️ Défi reçu !", ar: "⚔️ طلب معركة!", de: "⚔️ Duellanfrage!", pt: "⚔️ Desafio recebido!", ru: "⚔️ Вызов на бой!", ja: "⚔️ 対戦の申し込み！", th: "⚔️ คำท้าแข่ง!", vi: "⚔️ Lời thách đấu!", id: "⚔️ Tantangan tanding!"))
                             .font(.system(size: 22, weight: .black)).foregroundColor(UiColor.text)
-                        Text(tr("\(c.fromName)님이 1:1 대전을 신청했어요", "\(c.fromName) wants a 1:1 battle", zh: "\(c.fromName) 向你发起 1:1 对战", es: "\(c.fromName) te reta a un 1:1", ja: "\(c.fromName)さんが1対1の対戦を申し込みました", th: "\(c.fromName) อยากแข่ง 1:1", vi: "\(c.fromName) muốn đấu 1:1", id: "\(c.fromName) ingin tanding 1:1"))
+                        Text(tr("\(c.fromName)님이 1:1 대전을 신청했어요", "\(c.fromName) wants a 1:1 battle", zh: "\(c.fromName) 向你发起 1:1 对战", hi: "\(c.fromName) 1:1 मुकाबला चाहते हैं", es: "\(c.fromName) te reta a un 1:1", fr: "\(c.fromName) veut un duel 1 contre 1", ar: "يريد \(c.fromName) معركة 1 ضد 1", de: "\(c.fromName) möchte ein 1:1-Duell", pt: "\(c.fromName) quer uma batalha 1x1", ru: "\(c.fromName) вызывает тебя на бой 1 на 1", ja: "\(c.fromName)さんが1対1の対戦を申し込みました", th: "\(c.fromName) อยากแข่ง 1:1", vi: "\(c.fromName) muốn đấu 1:1", id: "\(c.fromName) ingin tanding 1:1"))
                             .font(.system(size: 15, weight: .bold)).foregroundColor(UiColor.text).multilineTextAlignment(.center)
                         if let s = c.fromScore { RankBadge(score: s) }
-                        Text("⏱ \(left)" + tr("초", "s", zh: "秒", ja: "秒", th: "วิ", vi: "s", id: "dtk"))
+                        Text("⏱ \(left)" + tr("초", "s", zh: "秒", hi: "से.", es: " s", fr: " s", ar: "ث", de: "s", pt: "s", ru: " с", ja: "秒", th: "วิ", vi: "s", id: "dtk"))
                             .font(.system(size: 18, weight: .black)).foregroundColor(left <= 10 ? UiColor.danger : UiColor.accent)
-                        Text(tr("승리 +\(Shop.friendWinPoints) · 패배 -\(Shop.friendLosePoints)", "Win +\(Shop.friendWinPoints) · Lose -\(Shop.friendLosePoints)", th: "ชนะ +\(Shop.friendWinPoints) · แพ้ -\(Shop.friendLosePoints)", vi: "Thắng +\(Shop.friendWinPoints) · Thua -\(Shop.friendLosePoints)", id: "Menang +\(Shop.friendWinPoints) · Kalah -\(Shop.friendLosePoints)"))
+                        Text(tr("승리 +\(Shop.friendWinPoints) · 패배 -\(Shop.friendLosePoints)", "Win +\(Shop.friendWinPoints) · Lose -\(Shop.friendLosePoints)", zh: "胜 +\(Shop.friendWinPoints) · 负 -\(Shop.friendLosePoints)", hi: "जीत +\(Shop.friendWinPoints) · हार -\(Shop.friendLosePoints)", es: "Victoria +\(Shop.friendWinPoints) · Derrota -\(Shop.friendLosePoints)", fr: "Victoire +\(Shop.friendWinPoints) · Défaite -\(Shop.friendLosePoints)", ar: "الفوز +\(Shop.friendWinPoints) · الخسارة -\(Shop.friendLosePoints)", de: "Sieg +\(Shop.friendWinPoints) · Niederlage -\(Shop.friendLosePoints)", pt: "Vitória +\(Shop.friendWinPoints) · Derrota -\(Shop.friendLosePoints)", ru: "Победа +\(Shop.friendWinPoints) · Поражение -\(Shop.friendLosePoints)", ja: "勝ち +\(Shop.friendWinPoints) · 負け -\(Shop.friendLosePoints)", th: "ชนะ +\(Shop.friendWinPoints) · แพ้ -\(Shop.friendLosePoints)", vi: "Thắng +\(Shop.friendWinPoints) · Thua -\(Shop.friendLosePoints)", id: "Menang +\(Shop.friendWinPoints) · Kalah -\(Shop.friendLosePoints)"))
                             .font(.system(size: 12)).foregroundColor(UiColor.text.opacity(0.6))
                         HStack(spacing: 12) {
                             Button(action: onDecline) {
-                                Text(tr("거절", "Decline", zh: "拒绝", es: "Rechazar", ja: "断る", th: "ปฏิเสธ", vi: "Từ chối", id: "Tolak")).font(.system(size: 15, weight: .bold)).foregroundColor(UiColor.text)
+                                Text(tr("거절", "Decline", zh: "拒绝", hi: "ठुकराएँ", es: "Rechazar", fr: "Refuser", ar: "رفض", de: "Ablehnen", pt: "Recusar", ru: "Отклонить", ja: "断る", th: "ปฏิเสธ", vi: "Từ chối", id: "Tolak")).font(.system(size: 15, weight: .bold)).foregroundColor(UiColor.text)
                                     .padding(.horizontal, 22).padding(.vertical, 10).overlay(Capsule().stroke(UiColor.text.opacity(0.4)))
                             }
                             Button(action: onAccept) {
-                                Text(tr("수락", "Accept", zh: "接受", es: "Aceptar", ja: "受ける", th: "ยอมรับ", vi: "Chấp nhận", id: "Terima")).font(.system(size: 15, weight: .black)).foregroundColor(.white)
+                                Text(tr("수락", "Accept", zh: "接受", hi: "स्वीकारें", es: "Aceptar", fr: "Accepter", ar: "قبول", de: "Annehmen", pt: "Aceitar", ru: "Принять", ja: "受ける", th: "ยอมรับ", vi: "Chấp nhận", id: "Terima")).font(.system(size: 15, weight: .black)).foregroundColor(.white)
                                     .padding(.horizontal, 26).padding(.vertical, 10).background(Capsule().fill(UiColor.accent))
                             }
                         }
@@ -639,13 +635,13 @@ struct ChallengeWaitView: View {
                     Text("⚔️").font(.system(size: 34))
                     Critter(side: .hamster).frame(width: 96, height: 96).offset(x: -swing * 10)
                 }
-                Text(tr("\(target)님에게 대전을 신청했어요", "Battle request sent to \(target)", zh: "已向 \(target) 发起对战", es: "Desafío enviado a \(target)", ja: "\(target)さんに対戦を申し込みました", th: "ส่งคำท้าถึง \(target) แล้ว", vi: "Đã gửi lời thách đấu tới \(target)", id: "Tantangan terkirim ke \(target)"))
+                Text(tr("\(target)님에게 대전을 신청했어요", "Battle request sent to \(target)", zh: "已向 \(target) 发起对战", hi: "\(target) को मुकाबले का अनुरोध भेजा", es: "Desafío enviado a \(target)", fr: "Défi envoyé à \(target)", ar: "تم إرسال طلب المعركة إلى \(target)", de: "Duellanfrage an \(target) gesendet", pt: "Desafio enviado para \(target)", ru: "Вызов на бой отправлен: \(target)", ja: "\(target)さんに対戦を申し込みました", th: "ส่งคำท้าถึง \(target) แล้ว", vi: "Đã gửi lời thách đấu tới \(target)", id: "Tantangan terkirim ke \(target)"))
                     .font(.system(size: 20, weight: .bold)).foregroundColor(UiColor.text).multilineTextAlignment(.center)
                 ProgressView()
-                Text(tr("수락을 기다리는 중", "Waiting for them to accept", zh: "等待对方接受", es: "Esperando respuesta", ja: "返事を待っています", th: "รอให้เขาตอบรับ", vi: "Đang chờ họ chấp nhận", id: "Menunggu dia menerima")
-                     + String(repeating: ".", count: max(0, sec) % 4) + "  \(left)" + tr("초", "s", zh: "秒", ja: "秒", th: "วิ", vi: "s", id: "dtk"))
+                Text(tr("수락을 기다리는 중", "Waiting for them to accept", zh: "等待对方接受", hi: "उनके स्वीकार करने का इंतज़ार", es: "Esperando respuesta", fr: "En attente de sa réponse", ar: "بانتظار قبوله", de: "Warte auf Annahme", pt: "Aguardando aceitar", ru: "Ждём ответа", ja: "返事を待っています", th: "รอให้เขาตอบรับ", vi: "Đang chờ họ chấp nhận", id: "Menunggu dia menerima")
+                     + String(repeating: ".", count: max(0, sec) % 4) + "  \(left)" + tr("초", "s", zh: "秒", hi: "से.", es: " s", fr: " s", ar: "ث", de: "s", pt: "s", ru: " с", ja: "秒", th: "วิ", vi: "s", id: "dtk"))
                     .foregroundColor(UiColor.text.opacity(0.75))
-                Text(tr("승리 +\(Shop.friendWinPoints)점 · 패배 -\(Shop.friendLosePoints)점", "Win +\(Shop.friendWinPoints) · Lose -\(Shop.friendLosePoints)", th: "ชนะ +\(Shop.friendWinPoints) · แพ้ -\(Shop.friendLosePoints)", vi: "Thắng +\(Shop.friendWinPoints) · Thua -\(Shop.friendLosePoints)", id: "Menang +\(Shop.friendWinPoints) · Kalah -\(Shop.friendLosePoints)"))
+                Text(tr("승리 +\(Shop.friendWinPoints)점 · 패배 -\(Shop.friendLosePoints)점", "Win +\(Shop.friendWinPoints) · Lose -\(Shop.friendLosePoints)", zh: "胜 +\(Shop.friendWinPoints) · 负 -\(Shop.friendLosePoints)", hi: "जीत +\(Shop.friendWinPoints) · हार -\(Shop.friendLosePoints)", es: "Victoria +\(Shop.friendWinPoints) · Derrota -\(Shop.friendLosePoints)", fr: "Victoire +\(Shop.friendWinPoints) · Défaite -\(Shop.friendLosePoints)", ar: "الفوز +\(Shop.friendWinPoints) · الخسارة -\(Shop.friendLosePoints)", de: "Sieg +\(Shop.friendWinPoints) · Niederlage -\(Shop.friendLosePoints)", pt: "Vitória +\(Shop.friendWinPoints) · Derrota -\(Shop.friendLosePoints)", ru: "Победа +\(Shop.friendWinPoints) · Поражение -\(Shop.friendLosePoints)", ja: "勝ち +\(Shop.friendWinPoints) · 負け -\(Shop.friendLosePoints)", th: "ชนะ +\(Shop.friendWinPoints) · แพ้ -\(Shop.friendLosePoints)", vi: "Thắng +\(Shop.friendWinPoints) · Thua -\(Shop.friendLosePoints)", id: "Menang +\(Shop.friendWinPoints) · Kalah -\(Shop.friendLosePoints)"))
                     .font(.system(size: 13, weight: .bold)).foregroundColor(UiColor.accent)
                 Button(t("취소"), action: onCancel)
                     .foregroundColor(UiColor.text)

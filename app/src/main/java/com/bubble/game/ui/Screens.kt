@@ -430,7 +430,8 @@ private fun LobbyScreen(vm: AppViewModel) {
                 if (!mine) PlayerActionsMenu(
                     vm, c.uid, c.name,
                     label = com.bubble.game.i18n.tr("🚩 신고 · 🚫 차단", "🚩 Report · 🚫 Block", zh = "🚩 举报 · 🚫 屏蔽", es = "🚩 Denunciar · 🚫 Bloquear",
-                        fr = "🚩 Signaler · 🚫 Bloquer", de = "🚩 Melden · 🚫 Blockieren", pt = "🚩 Denunciar · 🚫 Bloquear", ru = "🚩 Жалоба · 🚫 Блок", ja = "🚩 通報 · 🚫 ブロック"),
+                        fr = "🚩 Signaler · 🚫 Bloquer", de = "🚩 Melden · 🚫 Blockieren", pt = "🚩 Denunciar · 🚫 Bloquear", ru = "🚩 Жалоба · 🚫 Блок", ja = "🚩 通報 · 🚫 ブロック",
+                        hi = "🚩 रिपोर्ट · 🚫 ब्लॉक", ar = "🚩 إبلاغ · 🚫 حظر", th = "🚩 รายงาน · 🚫 บล็อก", vi = "🚩 Báo cáo · 🚫 Chặn", id = "🚩 Laporkan · 🚫 Blokir"),
                     onBlocked = { cardOf = null },
                 )
             },

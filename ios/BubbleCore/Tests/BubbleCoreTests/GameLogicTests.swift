@@ -84,7 +84,22 @@ final class GameLogicTests: XCTestCase {
         XCTAssertEqual(Rank.of(50000), .diamond)
         XCTAssertEqual(Rank.of(50001), .pinkDiamond)
         XCTAssertEqual(Rank.diamond.bonus(for: 30), 9)
-        XCTAssertEqual(Rank.pinkDiamond.bonus(for: 30), 11)
+        XCTAssertEqual(Rank.pinkDiamond.bonus(for: 30), 12)
         XCTAssertEqual(Rank.copper.bonus(for: 30), 2)
+    }
+
+    func testTiersSplitDiamondAndPinkDiamond() {
+        XCTAssertEqual(Tier.of(10000).rank, .sapphire)
+        XCTAssertEqual(Tier.of(20000).step, 1)
+        XCTAssertEqual(Tier.of(20001).step, 2)
+        XCTAssertEqual(Tier.of(35001).step, 3)
+        XCTAssertEqual(Tier.of(50000).rank, .diamond)
+        XCTAssertEqual(Tier.of(50001).rank, .pinkDiamond)
+        XCTAssertEqual(Tier.of(70001).step, 2)
+        XCTAssertEqual(Tier.of(100001).step, 3)
+        // 서버 RANKS와 같은 보너스: 기본 30점에 다이아 39·40·41, 핑크다이아 42·43·44
+        XCTAssertEqual(Tier.all.map(\.bonusPercent), [0, 5, 10, 15, 20, 25, 30, 33, 36, 40, 43, 46])
+        XCTAssertEqual(Tier.all.dropFirst(6).map { $0.bonus(for: 30) }, [9, 10, 11, 12, 13, 14])
+        XCTAssertTrue(Tier.of(20001).index > Tier.of(20000).index)
     }
 }

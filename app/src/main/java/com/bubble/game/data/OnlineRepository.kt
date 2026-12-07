@@ -13,6 +13,7 @@ import com.bubble.game.game.Move
 import com.bubble.game.game.MoveInfo
 import com.bubble.game.game.MoveText
 import com.bubble.game.game.Rank
+import com.bubble.game.game.Tier
 import com.bubble.game.game.Side
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
@@ -38,6 +39,7 @@ import kotlin.random.Random
 data class Profile(
     val uid: String,
     val name: String,
+    /** 계급·누적 랭킹 점수 (상점에서 써도 안 줄어듦) */
     val score: Int,
     val wins: Int,
     val losses: Int,
@@ -119,8 +121,12 @@ data class Profile(
     val landAt: Long? = null,
     /** 🎁 스타터팩(×3 부스터 3개)을 받았는지 */
     val starterPack: Boolean = false,
+    /** 💰 쓸 수 있는 점수: 상점·땅은 여기서만 빠짐 (없으면 score와 같음) */
+    val wallet: Int = score,
 ) {
     val rank: Rank get() = Rank.of(score)
+    /** 다이아·핑크다이아 단계(I·II·III)까지 */
+    val tier: Tier get() = Tier.of(score)
 
     /** 남아 있는 동물들 */
     val owned: Set<Animal> get() = animals.filterValues { it > 0 }.keys
@@ -819,6 +825,7 @@ class OnlineRepository(context: Context) {
         uid = id,
         name = getString("name") ?: tr("익명", "Anonymous", zh = "匿名", hi = "गुमनाम", es = "Anónimo", fr = "Anonyme", ar = "مجهول", de = "Anonym", pt = "Anônimo", ru = "Аноним", ja = "匿名", th = "ไม่ระบุชื่อ", vi = "Ẩn danh", id = "Anonim", tw = "匿名"),
         score = (getLong("score") ?: START_SCORE.toLong()).toInt(),
+        wallet = (getLong("wallet") ?: getLong("score") ?: START_SCORE.toLong()).toInt(),
         wins = (getLong("wins") ?: 0).toInt(),
         losses = (getLong("losses") ?: 0).toInt(),
         potions = (getLong("potions") ?: 0).toInt(),

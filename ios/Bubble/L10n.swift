@@ -143,6 +143,11 @@ extension Rank {
     }
 }
 
+extension Tier {
+    /// "다이아 II"처럼 (단계 없는 계급은 이름만)
+    var label: String { step == 0 ? rank.label : "\(rank.label) \(roman)" }
+}
+
 extension Animal {
     var label: String {
         switch self {

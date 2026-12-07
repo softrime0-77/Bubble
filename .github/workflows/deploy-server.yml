@@ -69,3 +69,7 @@ jobs:
       # 🏁 랭킹 동점 순서용 시각(scoreAt·ptsAt)이 없는 예전 문서를 채움. 없는 것만 채워서 몇 번 돌려도 안전
       - name: Fill ranking tie-break times
         run: node tools/migrate/score-at.mjs
+
+      # 💰 쓸 수 있는 점수(wallet)가 없는 예전 문서를 채우고, 예전에 땅을 산 사람의 계급 점수를 돌려줌. 몇 번 돌려도 안전
+      - name: Split spendable score (wallet)
+        run: node tools/migrate/wallet.mjs

@@ -34,7 +34,7 @@ struct GameView<M: GameModel>: View {
     private var winShare: WinShare {
         let online = OnlineService.shared
         let code = online.profile?.refCode
-        let rank = Rank.of(online.profile?.score ?? 0)
+        let rank = Tier.of(online.profile?.score ?? 0)
         let gain: String = (game.isOnline ? game.scoreDelta : nil).flatMap { d in d > 0 ? "+" + pts(d) + " · " : nil } ?? ""
         let link = code.map { OnlineService.inviteLink($0) } ?? "https://softrime0-77.github.io/Bubble/invite.html"
         let opp = game.opponentName

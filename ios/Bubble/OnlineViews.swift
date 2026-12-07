@@ -11,7 +11,7 @@ struct RankBadge: View {
     private var fontSize: CGFloat {
         let base: CGFloat = large ? 18 : 12
         guard let fit = fitWidth else { return base }
-        let label = "\(rank.emoji) \(rank.label)" as NSString
+        let label = "\(tier.emoji) \(tier.label)" as NSString
         let avail = fit - (large ? 28 : 16)
         var size = base
         while size > 11, label.size(withAttributes: [.font: UIFont.systemFont(ofSize: size, weight: .black)]).width > avail { size -= 1 }
@@ -19,6 +19,8 @@ struct RankBadge: View {
     }
 
     private var rank: Rank { Rank.of(score) }
+    /// 다이아·핑크다이아는 단계까지 ("💎 다이아 II")
+    private var tier: Tier { Tier.of(score) }
     private var pink: Bool { rank == .pinkDiamond }
 
     private func colors(_ hue: Double) -> [Color] {
@@ -76,7 +78,7 @@ struct RankBadge: View {
         let cs = colors(hue)
         let shadowColor: Color = rank.rawValue >= 3 ? cs[1].opacity(pink ? 0.9 * glow : 0.6) : .clear
         let radius = CGFloat(max(0, rank.rawValue - 2) * 2)
-        return Text("\(rank.emoji) \(rank.label)")
+        return Text("\(tier.emoji) \(tier.label)")
             .font(.system(size: fontSize, weight: .black))
             .foregroundColor(textColor)
             .lineLimit(1)

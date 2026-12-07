@@ -47,7 +47,7 @@ RETA A TUS AMIGOS
 
 SUBE DE RANGO
 - 8 rangos: Tierra, Cobre, Plata, Oro, Rubí, Zafiro, Diamante y Diamante rosa
-- Los rangos altos ganan hasta un 35 % más de puntos por victoria
+- Los rangos altos ganan hasta un 46 % más de puntos por victoria
 - El ranking semanal se reinicia cada lunes y el TOP 100 recibe premios
 - Misiones diarias y premios por asistencia
 

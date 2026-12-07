@@ -37,10 +37,37 @@ const db = getFirestore();
  * 계급 점수 바꾸기 + 바뀐 시각. 랭킹은 점수 높은 순, 동점이면 그 점수에 먼저 도달한 사람(scoreAt 작은 쪽)이 위.
  * score를 바꾸는 곳은 모두 이걸 씀.
  */
-function scoreInc(delta: number): { score?: FieldValue; scoreAt?: number } {
+/**
+ * 💰 쓸 수 있는 점수(wallet). 상점·땅은 여기서만 빠지고, 계급·누적 랭킹 점수(score)는 그대로.
+ * wallet이 없는 예전 문서는 score와 같다고 봄 (tools/migrate/wallet.mjs가 채움).
+ */
+function walletOf(s: DocumentSnapshot): number {
+  const w = s.get("wallet");
+  if (typeof w === "number") return w;
+  return (s.get("score") as number | undefined) ?? START_SCORE;
+}
+
+/** wallet을 [delta]만큼 (0 밑으로는 안 내려감). 예전 문서(필드 없음)는 값을 직접 씀 */
+function walletInc(s: DocumentSnapshot, delta: number): { wallet?: FieldValue | number } {
+  const cur = walletOf(s);
+  const d = Math.max(delta, -cur);
+  if (typeof s.get("wallet") !== "number") return { wallet: cur + d };
+  return d === 0 ? {} : { wallet: FieldValue.increment(d) };
+}
+
+/**
+ * 대전·선물·보상으로 점수가 바뀔 때: 계급 점수(score)와 쓸 수 있는 점수(wallet)를 같이 바꿈.
+ * [s]는 같은 트랜잭션에서 읽은 그 사람 문서.
+ */
+function scoreInc(s: DocumentSnapshot, delta: number): Record<string, FieldValue | number> {
   // 점수가 그대로면(예: 상점 포인트로만 산 경우) 시각도 그대로 둠
   if (delta === 0) return {};
-  return { score: FieldValue.increment(delta), scoreAt: Date.now() };
+  return { score: FieldValue.increment(delta), scoreAt: Date.now(), ...walletInc(s, delta) };
+}
+
+/** 상점·땅에서 점수를 쓸 때: wallet만 줄고 계급 점수(score)·순위는 그대로 */
+function spendScore(s: DocumentSnapshot, amount: number): Record<string, FieldValue | number> {
+  return amount === 0 ? {} : walletInc(s, -amount);
 }
 
 function err(code: ConstructorParameters<typeof HttpsError>[0], ko: string, en: string): HttpsError {
@@ -326,7 +353,7 @@ function finishGame(
     // 일일 미션: AI 대전도 "대전 하기"·"이기기"에 들어감
     tx.update(humanSnap.ref, {
       ...missionProgress(humanSnap.data() ?? {}, dayKey(Date.now()), { play: 1, win: humanWon ? 1 : 0, random: 0 }),
-      ...(delta !== 0 ? { ...scoreInc(delta) } : {}),
+      ...scoreInc(humanSnap, delta),
       ...streakField(humanWon, fxOf(game, human)),
       ...rabbit.user,
       ...(rabbit.coins > 0 ? { coins: FieldValue.increment(rabbit.coins) } : {}),
@@ -358,13 +385,13 @@ function finishGame(
       const today = dayKey(Date.now());
       tx.update(users.cat.ref, {
         ...missionProgress(users.cat.data() ?? {}, today, { play: 1, win: catWon ? 1 : 0, random: 0 }),
-        ...scoreInc(catDelta), [catWon ? "wins" : "losses"]: FieldValue.increment(1),
+        ...scoreInc(users.cat, catDelta), [catWon ? "wins" : "losses"]: FieldValue.increment(1),
         ...streakField(catWon, fxOf(game, "CAT")),
         ...(catWon ? rabbit.user : shield.user),
       });
       tx.update(users.ham.ref, {
         ...missionProgress(users.ham.data() ?? {}, today, { play: 1, win: catWon ? 0 : 1, random: 0 }),
-        ...scoreInc(hamDelta), [catWon ? "losses" : "wins"]: FieldValue.increment(1),
+        ...scoreInc(users.ham, hamDelta), [catWon ? "losses" : "wins"]: FieldValue.increment(1),
         ...streakField(!catWon, fxOf(game, "HAMSTER")),
         ...(catWon ? shield.user : rabbit.user),
       });
@@ -402,14 +429,14 @@ function finishGame(
   const today = dayKey(Date.now());
   tx.update(users.cat.ref, {
     ...missionProgress(users.cat.data() ?? {}, today, { play: 1, win: catWon ? 1 : 0, random: 1 }),
-    ...scoreInc(catDelta),
+    ...scoreInc(users.cat, catDelta),
     [catWon ? "wins" : "losses"]: FieldValue.increment(1),
     ...streakField(catWon, fxOf(game, "CAT")),
     ...(catWon ? { ...winUser, ...boostSpend(users.cat, game.catBoost === true) } : shield.user),
   });
   tx.update(users.ham.ref, {
     ...missionProgress(users.ham.data() ?? {}, today, { play: 1, win: catWon ? 0 : 1, random: 1 }),
-    ...scoreInc(hamDelta),
+    ...scoreInc(users.ham, hamDelta),
     [catWon ? "losses" : "wins"]: FieldValue.increment(1),
     ...streakField(!catWon, fxOf(game, "HAMSTER")),
     ...(catWon ? shield.user : { ...winUser, ...boostSpend(users.ham, game.hamBoost === true) }),
@@ -1080,10 +1107,12 @@ export const admobSsv = onRequest(async (req, res) => {
     if ((game[refundField] ?? 0) > 0) return "already refunded";
     const lost = -((side === "CAT" ? game.catDelta : game.hamDelta) ?? 0);
     const refund = Math.min(AD_REFUND_POINTS, Math.max(0, lost));
+    const userSnap = await tx.get(db.collection("users").doc(p.userId));
+    if (!userSnap.exists) return "no user";
     tx.create(rewardRef, { uid: p.userId, gameId, refund, at: Date.now() });
     if (refund > 0) {
       tx.update(gameRef, { [refundField]: refund });
-      tx.update(db.collection("users").doc(p.userId), { ...scoreInc(refund) });
+      tx.update(userSnap.ref, { ...scoreInc(userSnap, refund) });
     }
     return `refunded ${refund}`;
   });
@@ -1108,11 +1137,11 @@ export const buyItem = onCall(async (req) => {
     await db.runTransaction(async (tx) => {
       const u = await tx.get(ref);
       if (!u.exists) throw err("failed-precondition", "프로필이 없어요", "Profile not found");
-      const score = (u.get("score") as number | undefined) ?? START_SCORE;
-      const check = landCheck(u.get("land"), score);
+      // 쓸 수 있는 점수(wallet)로 삼. 계급·누적 랭킹 점수는 그대로 (땅을 사도 계급이 안 내려감)
+      const check = landCheck(u.get("land"), walletOf(u));
       if (check === "owned") throw err("already-exists", "이미 우리 땅이 있어요", "You already own the land");
       if (check === "short") throw err("failed-precondition", `점수가 부족해요 (${LAND_PRICE}점 필요)`, `Not enough score (${LAND_PRICE} needed)`);
-      tx.update(ref, { ...scoreInc(-LAND_PRICE), land: true, landAt: Date.now() });
+      tx.update(ref, { ...spendScore(u, LAND_PRICE), land: true, landAt: Date.now(), landRank: true });
     });
     logger.info("land bought", { uid });
     return { ok: true };
@@ -1133,28 +1162,27 @@ export const buyItem = onCall(async (req) => {
     if (isCosmetic(item) && ((u.get("skins") as unknown[] | undefined) ?? []).includes(item)) {
       throw err("already-exists", "이미 가진 스킨이에요", "You already own this skin");
     }
-    const score = (u.get("score") as number | undefined) ?? START_SCORE;
     const coins = (u.get("coins") as number | undefined) ?? 0;
-    // 상점 포인트(결제)를 먼저 쓰고, 모자라는 만큼 점수에서
-    const pay = splitPayment(price, coins, score);
+    // 상점 포인트(결제)를 먼저 쓰고, 모자라는 만큼 쓸 수 있는 점수(wallet)에서
+    const pay = splitPayment(price, coins, walletOf(u));
     if (!pay) throw err("failed-precondition", `포인트가 부족해요 (${price} 필요)`, `Not enough points (${price} needed)`);
     const { fromCoins, fromScore } = pay;
     tx.update(
       userRef,
       item === "POTION"
-        ? { ...scoreInc(-fromScore), coins: FieldValue.increment(-fromCoins), potions: FieldValue.increment(count) }
+        ? { ...spendScore(u, fromScore), coins: FieldValue.increment(-fromCoins), potions: FieldValue.increment(count) }
         : isCosmetic(item)
         // 유료 스킨: 한 번 사면 계속 (바로 장착)
-        ? { ...scoreInc(-fromScore), coins: FieldValue.increment(-fromCoins), skins: FieldValue.arrayUnion(item), equipped: item }
+        ? { ...spendScore(u, fromScore), coins: FieldValue.increment(-fromCoins), skins: FieldValue.arrayUnion(item), equipped: item }
         : item === "RENAME"
         // ✏️ 닉네임 변경권 1장
-        ? { ...scoreInc(-fromScore), coins: FieldValue.increment(-fromCoins), renameTickets: FieldValue.increment(1) }
+        ? { ...spendScore(u, fromScore), coins: FieldValue.increment(-fromCoins), renameTickets: FieldValue.increment(1) }
         : item === "BOOST"
         // 부스터: 1개 추가하고 바로 켬
-        ? { ...scoreInc(-fromScore), coins: FieldValue.increment(-fromCoins), boosts: FieldValue.increment(1), boostOn: true }
+        ? { ...spendScore(u, fromScore), coins: FieldValue.increment(-fromCoins), boosts: FieldValue.increment(1), boostOn: true }
         : {
           // 동물은 소모품: 1개 추가하고 바로 장착
-          ...scoreInc(-fromScore), coins: FieldValue.increment(-fromCoins),
+          ...spendScore(u, fromScore), coins: FieldValue.increment(-fromCoins),
           [`animals.${item}`]: FieldValue.increment(count), equipped: item,
         },
     );
@@ -1345,9 +1373,9 @@ export const redeemReferral = onCall(async (req) => {
     if (!inv.exists) throw err("not-found", "없는 추천 코드예요", "No such referral code");
     const count = (inv.get("referrals") as number | undefined) ?? 0;
     // 초대받은 사람: 항상 +30 (계정당 한 번) / 초대한 사람: 최대 MAX_REFERRALS명까지 +30
-    tx.update(meRef, { referredBy: inviter, ...scoreInc(REFERRAL_POINTS) });
+    tx.update(meRef, { referredBy: inviter, ...scoreInc(me, REFERRAL_POINTS) });
     if (count < MAX_REFERRALS) {
-      tx.update(inviterRef, { ...scoreInc(REFERRAL_POINTS), referrals: FieldValue.increment(1) });
+      tx.update(inviterRef, { ...scoreInc(inv, REFERRAL_POINTS), referrals: FieldValue.increment(1) });
     }
   });
   return { ok: true };
@@ -1830,7 +1858,11 @@ export const adminSetPoints = onCall(async (req) => {
   return db.runTransaction(async (tx) => {
     const u = await tx.get(ref);
     if (!u.exists) throw err("not-found", "없는 사용자예요", "No such user");
-    const before = { score: u.get("score") ?? null, coins: u.get("coins") ?? null, potions: u.get("potions") ?? null };
+    const before = { score: u.get("score") ?? null, wallet: u.get("wallet") ?? null, coins: u.get("coins") ?? null, potions: u.get("potions") ?? null };
+    // 계급 점수를 바꾼 만큼 쓸 수 있는 점수(wallet)도 같이 (0 밑으로는 안 내려감)
+    if (change.score !== undefined) {
+      change.wallet = Math.max(0, walletOf(u) + change.score - ((u.get("score") as number | undefined) ?? START_SCORE));
+    }
     tx.update(ref, change);
     tx.set(db.collection("adminLogs").doc(), { by: me, uid: target, before, after: change, at: Date.now() });
     return { ok: true, uid: target, ...change };
@@ -1862,14 +1894,15 @@ export const ensureProfile = onCall(async (req) => {
       // 관리자는 처음 한 번 시작 점수(1000)까지 채워줌
       if (admin && !snap.get("adminSeeded")) {
         const score = (snap.get("score") as number | undefined) ?? START_SCORE;
-        tx.update(ref, { admin: true, adminSeeded: true, score: Math.max(score, ADMIN_START_SCORE), scoreAt: Date.now() });
+        const add = Math.max(0, ADMIN_START_SCORE - score);
+        tx.update(ref, { admin: true, adminSeeded: true, score: score + add, scoreAt: Date.now(), wallet: walletOf(snap) + add });
       }
       return { kind: null };
     }
     const kind = admin ? "admin" : deletedBefore ? "returning" : "new";
     const score = admin ? ADMIN_START_SCORE : deletedBefore ? RETURNING_START_SCORE : START_SCORE;
     tx.set(ref, {
-      name, score, scoreAt: Date.now(), wins: 0, losses: 0, createdAt: Date.now(),
+      name, score, wallet: score, scoreAt: Date.now(), wins: 0, losses: 0, createdAt: Date.now(),
       ...(country ? { country } : {}),
       ...(admin ? { admin: true, adminSeeded: true } : {}),
     });
@@ -2212,7 +2245,7 @@ export const claimGifts = onCall({ invoker: "public" }, async (req) => {
     const total = pendingTotal(pending);
     const count = Object.keys(pending).length;
     if (count === 0 || !u.exists) return { points: 0, count: 0 };
-    tx.update(userRef, { ...scoreInc(total) });
+    tx.update(userRef, { ...scoreInc(u, total) });
     tx.set(socialRef(uid), { pendingGifts: FieldValue.delete() }, { merge: true });
     return { points: total, count };
   });
@@ -2661,7 +2694,7 @@ export const claimMission = onCall({ invoker: "public" }, async (req) => {
     const bonus = completesAll(todays, claimed, id as string) ? MISSION_ALL_BONUS : 0;
     tx.update(ref, {
       coins: FieldValue.increment(m.coins), mClaimed: FieldValue.arrayUnion(id),
-      ...(bonus > 0 ? { ...scoreInc(bonus) } : {}),
+      ...scoreInc(u, bonus),
     });
     return { coins: m.coins, bonus };
   });

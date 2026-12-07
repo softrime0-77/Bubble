@@ -1283,9 +1283,9 @@ fun timerTheme(skin: Animal?): TimerTheme? = when (skin) {
 
 /** 계급이 내려갔을 때: 빗방울이 톡톡, 예전 배지 → 지금 배지, 얼마나 더 얻으면 돌아가는지 (응원) */
 @Composable
-fun RankDownNotice(from: com.bubble.game.game.Rank, score: Int, onDismiss: () -> Unit) {
+fun RankDownNotice(from: com.bubble.game.game.Tier, score: Int, onDismiss: () -> Unit) {
     LaunchedEffect(Unit) { com.bubble.game.audio.Music.sfx(com.bubble.game.audio.Music.Sfx.RANK_DOWN) }
-    val now = com.bubble.game.game.Rank.of(score)
+    val now = com.bubble.game.game.Tier.of(score)
     val need = (from.minScore - score).coerceAtLeast(1)
     val t = rememberInfiniteTransition(label = "rankDown")
     val rain by t.animateFloat(0f, 1f, infiniteRepeatable(tween(1_800, easing = LinearEasing)), label = "rain")

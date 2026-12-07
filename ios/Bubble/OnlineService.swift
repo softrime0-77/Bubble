@@ -449,6 +449,37 @@ final class OnlineService: ObservableObject {
         }
     }
 
+    /// 🛠 관리자: 📊 판매 통계 (상점 판매 · 현금 결제 · 가진 사람 수)
+    func adminSales() async -> AdminSales? {
+        do {
+            let r = try await call("adminSales")
+            func n(_ v: Any?) -> Int { Self.int(v) ?? 0 }
+            func periods<T>(_ v: Any?, _ row: ([String: Any]) -> T) -> [String: [String: T]] {
+                var out: [String: [String: T]] = [:]
+                for (p, m) in v as? [String: Any] ?? [:] {
+                    var items: [String: T] = [:]
+                    for (k, x) in m as? [String: Any] ?? [:] { if let d = x as? [String: Any] { items[k] = row(d) } }
+                    out[p] = items
+                }
+                return out
+            }
+            var stores: [String: Int] = [:]
+            for (k, v) in r["stores"] as? [String: Any] ?? [:] { stores[k] = n(v) }
+            var owners: [String: Int] = [:]
+            for (k, v) in r["owners"] as? [String: Any] ?? [:] { owners[k] = n(v) }
+            return AdminSales(
+                today: r["today"] as? String ?? "",
+                since: r["since"] as? String,
+                items: periods(r["items"]) { SaleStat(qty: n($0["qty"]), orders: n($0["orders"]), coins: n($0["coins"]), score: n($0["score"])) },
+                paid: periods(r["paid"]) { PaidStat(n: n($0["n"]), refunded: n($0["refunded"])) },
+                stores: stores, owners: owners,
+                days: (r["days"] as? [[String: Any]] ?? []).map { SaleDay(day: $0["day"] as? String ?? "", orders: n($0["orders"]), coins: n($0["coins"]), score: n($0["score"])) })
+        } catch {
+            self.error = error.localizedDescription
+            return nil
+        }
+    }
+
     /// 🛠 관리자: 🚩 처리 안 된 신고 (대상별)
     func adminReports() async -> [AdminReport]? {
         do {
@@ -1254,6 +1285,25 @@ struct AdminUser: Identifiable, Equatable {
 }
 
 /// 🛠 관리자 화면의 신고 묶음 (대상 한 명)
+/// 📊 상점 판매 한 줄: 산 개수 · 구매 건수 · 쓴 💰 · 쓴 점수
+struct SaleStat { let qty: Int; let orders: Int; let coins: Int; let score: Int }
+/// 💳 현금 결제 한 줄: 건수 · 그중 환불
+struct PaidStat { let n: Int; let refunded: Int }
+/// 📈 하루 상점 판매
+struct SaleDay: Identifiable { var id: String { day }; let day: String; let orders: Int; let coins: Int; let score: Int }
+
+/// 🛠 관리자 📊 판매 통계. items·paid는 기간("today" · "week" · "month" · "all") → 상품 → 값.
+/// since: 상점 판매 기록이 시작된 날 (없으면 nil). owners: 지금 가진 사람 수 (땅 · 유료 스킨)
+struct AdminSales {
+    let today: String
+    let since: String?
+    let items: [String: [String: SaleStat]]
+    let paid: [String: [String: PaidStat]]
+    let stores: [String: Int]
+    let owners: [String: Int]
+    let days: [SaleDay]
+}
+
 struct AdminReport: Identifiable {
     var id: String { uid }
     let uid: String

@@ -521,6 +521,8 @@ struct AdminSheet: View {
                 Section {
                     // 🚩 신고 목록 (처리 안 된 것만)
                     NavigationLink("🚩 신고 목록", destination: AdminReportsView())
+                    // 📊 무엇이 얼마나 팔렸는지
+                    NavigationLink("📊 판매 통계", destination: AdminSalesView())
                     Button("🔔 주간 랭킹 알림 테스트 (나에게)") {
                         Task {
                             await online.adminTestPush()
@@ -572,6 +574,112 @@ struct AdminSheet: View {
             }
             Button("취소", role: .cancel) {}
         }
+    }
+}
+
+/// 🛠 관리자 · 📊 판매 통계: 오늘 / 7일 / 30일 / 전체.
+/// 상점 판매(💰·점수로 산 것)는 기록을 시작한 날부터, 현금 결제는 처음부터, "가진 사람"은 지금 가진 사람 수(땅·유료 스킨).
+struct AdminSalesView: View {
+    @ObservedObject var online = OnlineService.shared
+    @State private var data: AdminSales? = nil
+    @State private var period = "week"
+    private static let periods = [("today", "오늘"), ("week", "7일"), ("month", "30일"), ("all", "전체")]
+    private static let storeKo = ["play": "Google Play", "apple": "App Store", "onestore": "원스토어"]
+
+    private func reload() { Task { data = await online.adminSales() } }
+
+    /// 상품 이름 (동물·스킨은 Animal 이름)
+    private func name(_ id: String) -> String {
+        switch id {
+        case "POTION": return "💖 부활물약"
+        case "BOOST": return "🚀 부스터"
+        case "RENAME": return "✏️ 닉네임 변경권"
+        case "LAND": return "🚩 땅"
+        case "remove_ads": return "🚫 광고 제거"
+        default:
+            if id.hasPrefix("points_") { return "💰 \(id.dropFirst(7)) 포인트" }
+            return Animal(rawValue: id)?.label ?? id
+        }
+    }
+
+    var body: some View {
+        List {
+            if let d = data {
+                Picker("기간", selection: $period) {
+                    ForEach(Self.periods, id: \.0) { Text($0.1).tag($0.0) }
+                }
+                .pickerStyle(.segmented)
+
+                Section {
+                    let items = (d.items[period] ?? [:]).sorted { $0.value.orders > $1.value.orders }
+                    if items.isEmpty { Text("판매 없음").foregroundColor(.secondary) }
+                    ForEach(items, id: \.key) { e in
+                        let s = e.value
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("\(name(e.key)) · \(s.qty)개 (\(s.orders)건)").font(.system(size: 14, weight: .bold))
+                            Text("💰 \(s.coins) · 점수 \(s.score)").font(.system(size: 11)).foregroundColor(.secondary)
+                        }
+                    }
+                    if !items.isEmpty {
+                        Text("합계 \(items.reduce(0) { $0 + $1.value.orders })건 · 💰 \(items.reduce(0) { $0 + $1.value.coins }) · 점수 \(items.reduce(0) { $0 + $1.value.score })")
+                            .font(.system(size: 12, weight: .bold)).foregroundColor(UiColor.accent)
+                    }
+                } header: {
+                    Text("🛒 상점 판매 (💰·점수로 산 것)")
+                } footer: {
+                    Text(d.since.map { "기록 시작: \($0) (그 전 판매는 없어요)" } ?? "아직 기록이 없어요 (서버 배포 뒤부터 쌓여요)")
+                }
+
+                Section {
+                    let paid = (d.paid[period] ?? [:]).sorted { $0.value.n > $1.value.n }
+                    if paid.isEmpty { Text("결제 없음").foregroundColor(.secondary) }
+                    ForEach(paid, id: \.key) { e in
+                        Text("\(name(e.key)) · \(e.value.n)건" + (e.value.refunded > 0 ? " (환불 \(e.value.refunded))" : "")).font(.system(size: 14))
+                    }
+                } header: {
+                    Text("💳 현금 결제")
+                } footer: {
+                    if !d.stores.isEmpty {
+                        Text("전체 기간 스토어별: " + d.stores.sorted { $0.value > $1.value }.map { "\(Self.storeKo[$0.key] ?? $0.key) \($0.value)" }.joined(separator: " · "))
+                    }
+                }
+
+                Section {
+                    ForEach(d.owners.sorted { $0.value > $1.value }, id: \.key) { e in
+                        Text("\(name(e.key)) · \(e.value)명").font(.system(size: 14))
+                    }
+                } header: {
+                    Text("👥 지금 가진 사람 (한 번 사면 계속)")
+                } footer: {
+                    Text("기록 전 판매까지 들어가요 · 탈퇴한 사람은 빠져요 · 기간과 상관없음")
+                }
+
+                let days = Array(d.days.prefix(14))
+                if days.contains(where: { $0.orders > 0 }) {
+                    Section("📈 최근 14일 상점 판매") {
+                        let maxOrders = max(1, days.map(\.orders).max() ?? 1)
+                        ForEach(days) { day in
+                            HStack(spacing: 6) {
+                                Text(String(day.day.dropFirst(5))).font(.system(size: 11)).foregroundColor(.secondary).frame(width: 44, alignment: .leading)
+                                GeometryReader { g in
+                                    RoundedRectangle(cornerRadius: 4).fill(UiColor.accent.opacity(0.7))
+                                        .frame(width: g.size.width * CGFloat(day.orders) / CGFloat(maxOrders), height: 10)
+                                        .frame(maxHeight: .infinity)
+                                }
+                                .frame(height: 14)
+                                Text("\(day.orders)").font(.system(size: 11)).frame(width: 36, alignment: .trailing)
+                            }
+                        }
+                    }
+                }
+            } else {
+                Text("불러오는 중…")
+            }
+            if let e = online.error { Text(e).foregroundColor(UiColor.danger) }
+        }
+        .navigationTitle("📊 판매 통계")
+        .toolbar { ToolbarItem(placement: .primaryAction) { Button("새로고침") { data = nil; reload() } } }
+        .onAppear(perform: reload)
     }
 }
 

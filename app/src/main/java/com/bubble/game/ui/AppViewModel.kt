@@ -326,6 +326,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             repo.adminSet(u.uid, score, coins, potions)
         }
 
+    /** 🛠 관리자: 📊 판매 통계 불러오기 */
+    fun adminSales(onResult: (com.bubble.game.data.AdminSales) -> Unit) {
+        viewModelScope.launch {
+            try {
+                onResult(repo.adminSales())
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _lobby.update { it.copy(error = e.message) }
+            }
+        }
+    }
+
     /** 🛠 관리자: 🚩 신고 목록 불러오기 */
     fun adminReports(onResult: (List<com.bubble.game.data.AdminReport>) -> Unit) {
         viewModelScope.launch {

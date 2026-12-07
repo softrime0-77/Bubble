@@ -25,6 +25,7 @@ import { getMessaging } from "firebase-admin/messaging";
 import { cleanLang, pushMessage, pushPlan } from "./push";
 import { BANNED_DETAILS, cleanResolution, groupReports, placeholderName, ReportDoc } from "./moderation";
 import { dayKey, friendDeltas, isRated, notEntered, pairKey, roomJoinable, roomTtl, shouldAbort, someoneMissing, FRIEND_ROOM_TTL_MS } from "./friend";
+import { daysBack, PaidStat, PERIODS, PurchaseRow, saleDelta, sumPaid, sumSales } from "./sales";
 import { cleanDays, cleanPendingGifts, pendingTotal, giftTargets, GIFT_POINTS, canChallenge, CHALLENGE_TTL_MS, cleanMap, cleanRecent, incomingOverflow, isOnline, isUid, MAX_FRIENDS, ONLINE_WINDOW_MS, pushRecent, lastSeen, SEEN_EVERY_MS, blockedEither, blockedOverflow, cleanReason } from "./social";
 import { applyMove, Board, decodeMove, encodeMove, isLegal, MAX_SPLITS, opponent, Side, winner } from "./game";
 
@@ -1115,6 +1116,7 @@ export const buyItem = onCall(async (req) => {
       tx.update(ref, { ...scoreInc(-LAND_PRICE), land: true, landAt: Date.now() });
     });
     logger.info("land bought", { uid });
+    await recordSale("LAND", 1, 0, LAND_PRICE);
     return { ok: true };
   }
   if (typeof item !== "string" || (item !== "POTION" && item !== "BOOST" && item !== "RENAME" && !ANIMALS[item] && !isCosmetic(item))) {
@@ -1127,7 +1129,7 @@ export const buyItem = onCall(async (req) => {
   const price = BUNDLES[item] ? bundle : item === "POTION" ? POTION_PRICE : item === "BOOST" ? BOOST_PRICE : item === "RENAME" ? RENAME_PRICE
     : isCosmetic(item) ? COSMETIC_SKINS[item] : ANIMALS[item].price;
   const userRef = db.collection("users").doc(uid);
-  await db.runTransaction(async (tx) => {
+  const paid = await db.runTransaction(async (tx) => {
     const u = await tx.get(userRef);
     if (!u.exists) throw err("failed-precondition", "프로필이 없어요", "Profile not found");
     if (isCosmetic(item) && ((u.get("skins") as unknown[] | undefined) ?? []).includes(item)) {
@@ -1158,9 +1160,28 @@ export const buyItem = onCall(async (req) => {
           [`animals.${item}`]: FieldValue.increment(count), equipped: item,
         },
     );
+    return pay;
   });
+  await recordSale(item, count, paid.fromCoins, paid.fromScore);
   return { ok: true };
 });
+
+/**
+ * 📊 상점에서 판 것을 그날(한국 날짜) salesDaily 문서에 더함.
+ * 구매 트랜잭션 밖에서 씀: 한 문서에 몰리는 쓰기가 구매를 막지 않게, 실패해도 구매는 그대로.
+ */
+async function recordSale(item: string, count: number, fromCoins: number, fromScore: number): Promise<void> {
+  const d = saleDelta(count, fromCoins, fromScore);
+  await db.collection("salesDaily").doc(dayKey(Date.now())).set({
+    items: {
+      [item]: {
+        qty: FieldValue.increment(d.qty), orders: FieldValue.increment(d.orders),
+        coins: FieldValue.increment(d.coins), score: FieldValue.increment(d.score),
+      },
+    },
+    at: Date.now(),
+  }, { merge: true }).catch((e) => logger.warn("sale not recorded", { item, count, error: String(e) }));
+}
 
 /** 가진 동물 캐릭터 장착 (null이면 기본 고양이/햄스터). 다음 판부터 적용됩니다. */
 export const equipAnimal = onCall(async (req) => {
@@ -2518,6 +2539,47 @@ export const adminReports = onCall(async (req) => {
       banned: users[i].get("banned") === true,
       email: emails[i],
     })),
+  };
+});
+
+/**
+ * 📊 관리자: 판매 통계.
+ * - items: 상점에서 💰/점수로 산 것 (salesDaily, 배포한 날부터) · 오늘 / 7일 / 30일 / 전체
+ * - paid: 현금 결제 (purchases, 처음부터) · 상품별 건수와 환불 건수, 스토어별 건수
+ * - owners: 지금 가진 사람 수 (한 번 사면 계속인 🚩 땅 · 유료 스킨). 기록 전 판매까지 들어감 (탈퇴한 사람은 빠짐)
+ */
+export const adminSales = onCall(async (req) => {
+  requireAdmin(req);
+  const today = dayKey(Date.now());
+  const [salesSnap, paidSnap, landCount, skinCounts] = await Promise.all([
+    db.collection("salesDaily").get(),
+    db.collection("purchases").select("productId", "at", "revokedAt").get(),
+    db.collection("users").where("land", "==", true).count().get(),
+    Promise.all(Object.keys(COSMETIC_SKINS).map(async (id) =>
+      [id, (await db.collection("users").where("skins", "array-contains", id).count().get()).data().count] as const)),
+  ]);
+  const items = sumSales(salesSnap.docs.map((d) => ({ id: d.id, items: d.get("items") })), today);
+  const paid = sumPaid(paidSnap.docs.map((d): PurchaseRow => ({
+    id: d.id, productId: d.get("productId"), at: d.get("at"), revokedAt: d.get("revokedAt"),
+  })), today);
+  const since = salesSnap.docs.map((d) => d.id).sort()[0] ?? null;
+  // 최근 30일 날짜별 상점 판매 건수 (그래프·흐름 보기용)
+  const byDay = new Map(salesSnap.docs.map((d) => [d.id, d.get("items")]));
+  const days = daysBack(today, 30).map((day) => {
+    const its = byDay.get(day) as Record<string, { orders?: unknown; coins?: unknown; score?: unknown }> | undefined;
+    let orders = 0, coins = 0, score = 0;
+    for (const v of Object.values(its ?? {})) {
+      orders += typeof v?.orders === "number" ? v.orders : 0;
+      coins += typeof v?.coins === "number" ? v.coins : 0;
+      score += typeof v?.score === "number" ? v.score : 0;
+    }
+    return { day, orders, coins, score };
+  });
+  const paidOut: Record<string, Record<string, PaidStat>> = {};
+  for (const p of PERIODS) paidOut[p] = paid.periods[p];
+  return {
+    today, since, items, paid: paidOut, stores: paid.stores, days,
+    owners: { LAND: landCount.data().count, ...Object.fromEntries(skinCounts) },
   };
 });
 

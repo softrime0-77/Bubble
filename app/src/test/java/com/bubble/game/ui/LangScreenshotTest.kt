@@ -233,7 +233,7 @@ class LangScreenshotTest(private val lang: Lang.Code) {
     @Test
     fun rankUpDown() {
         rule.mainClock.autoAdvance = false
-        val vm = lobbyVm { it.copy(profile = profile(3990), rankDown = com.bubble.game.game.Rank.RUBY to 3990) }
+        val vm = lobbyVm { it.copy(profile = profile(3990), rankDown = com.bubble.game.game.Tier.of(4001) to 3990) }
         rule.setContent { BubbleApp(vm) }
         shot("rank_down", 1200)
     }

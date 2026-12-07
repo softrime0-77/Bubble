@@ -1079,7 +1079,7 @@ class ScreenshotTest {
     fun rankDown() {
         rule.mainClock.autoAdvance = false
         val vm = AppViewModel(ApplicationProvider.getApplicationContext())
-        vm.debugSetLobby { it.copy(onlineAvailable = true, loading = false, profile = richProfile(3990), rankDown = com.bubble.game.game.Rank.RUBY to 3990) }
+        vm.debugSetLobby { it.copy(onlineAvailable = true, loading = false, profile = richProfile(3990), rankDown = com.bubble.game.game.Tier.of(4001) to 3990) }
         rule.setContent { BubbleApp(vm) }
         shot("rank_down", 1200)
     }

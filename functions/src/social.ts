@@ -64,6 +64,17 @@ export function isOnline(at: unknown, now: number): boolean {
   return typeof at === "number" && at > 0 && now - at < ONLINE_WINDOW_MS;
 }
 
+/** 👥 마지막 접속 시각(users.seenAt)은 이만큼 지났을 때만 다시 씀 (getSocial이 20초마다 불려서 쓰기를 줄임) */
+export const SEEN_EVERY_MS = 10 * 60_000;
+
+/** 마지막 접속 시각: 서버가 남긴 seenAt과 접속 신호(presence.at) 중 늦은 쪽. 모르면 null */
+export function lastSeen(seenAt: unknown, presenceAt: unknown): number | null {
+  const a = typeof seenAt === "number" && seenAt > 0 ? seenAt : 0;
+  const b = typeof presenceAt === "number" && presenceAt > 0 ? presenceAt : 0;
+  const t = Math.max(a, b);
+  return t > 0 ? t : null;
+}
+
 /** 친구 요청 받은 목록에 넣을 때 밀려날(가장 오래된) 요청들 */
 export function incomingOverflow(incoming: Record<string, number>, adding: string): string[] {
   const keys = Object.keys(incoming).filter((k) => k !== adding);

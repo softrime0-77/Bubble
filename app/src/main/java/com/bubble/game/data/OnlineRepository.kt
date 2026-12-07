@@ -169,6 +169,8 @@ data class SocialPlayer(
     val country: String?,
     val look: Animal?,
     val online: Boolean,
+    /** 마지막 접속 시각 (ms). 모르면 null */
+    val seen: Long? = null,
     /** 이미 친구인지 / 내가 친구 요청을 보냈는지 */
     val friend: Boolean = false,
     val requested: Boolean = false,
@@ -522,6 +524,7 @@ class OnlineRepository(context: Context) {
             country = this["country"] as? String,
             look = Animal.of(this["look"] as? String),
             online = this["online"] == true,
+            seen = (this["seen"] as? Number)?.toLong()?.takeIf { it > 0 },
             friend = this["friend"] == true,
             requested = this["requested"] == true,
             giftedToday = this["giftedToday"] == true,

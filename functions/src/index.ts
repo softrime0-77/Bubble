@@ -25,7 +25,7 @@ import { getMessaging } from "firebase-admin/messaging";
 import { cleanLang, pushMessage, pushPlan } from "./push";
 import { BANNED_DETAILS, cleanResolution, groupReports, placeholderName, ReportDoc } from "./moderation";
 import { dayKey, friendDeltas, isRated, notEntered, pairKey, roomJoinable, roomTtl, shouldAbort, someoneMissing, FRIEND_ROOM_TTL_MS } from "./friend";
-import { cleanDays, cleanPendingGifts, pendingTotal, giftTargets, GIFT_POINTS, canChallenge, CHALLENGE_TTL_MS, cleanMap, cleanRecent, incomingOverflow, isOnline, isUid, MAX_FRIENDS, ONLINE_WINDOW_MS, pushRecent, blockedEither, blockedOverflow, cleanReason } from "./social";
+import { cleanDays, cleanPendingGifts, pendingTotal, giftTargets, GIFT_POINTS, canChallenge, CHALLENGE_TTL_MS, cleanMap, cleanRecent, incomingOverflow, isOnline, isUid, MAX_FRIENDS, ONLINE_WINDOW_MS, pushRecent, lastSeen, SEEN_EVERY_MS, blockedEither, blockedOverflow, cleanReason } from "./social";
 import { applyMove, Board, decodeMove, encodeMove, isLegal, MAX_SPLITS, opponent, Side, winner } from "./game";
 
 initializeApp();
@@ -2132,7 +2132,7 @@ function requireTarget(data: unknown, me: string): string {
 
 const socialRef = (uid: string) => db.collection("social").doc(uid);
 
-/** 다른 사람에게 보이는 짧은 프로필 + 온라인 여부 */
+/** 다른 사람에게 보이는 짧은 프로필 + 온라인 여부 + 마지막 접속 시각 */
 function playerCard(u: DocumentSnapshot, presenceAt: unknown, now: number) {
   return {
     uid: u.id,
@@ -2141,6 +2141,7 @@ function playerCard(u: DocumentSnapshot, presenceAt: unknown, now: number) {
     country: (u.get("country") as string | undefined) ?? null,
     look: shownAnimal(u),
     online: isOnline(presenceAt, now),
+    seen: lastSeen(u.get("seenAt"), presenceAt),
   };
 }
 
@@ -2150,7 +2151,14 @@ function playerCard(u: DocumentSnapshot, presenceAt: unknown, now: number) {
  */
 export const getSocial = onCall({ invoker: "public" }, async (req) => {
   const uid = requireUser(req);
-  const s = await socialRef(uid).get();
+  const meRef = db.collection("users").doc(uid);
+  const [s, me] = await Promise.all([socialRef(uid).get(), meRef.get()]);
+  // 👥 앱이 켜져 있는 동안 이 함수가 계속 불리므로, 여기서 마지막 접속 시각을 남김 (친구 목록 "마지막 접속 · N일째 미접속")
+  const seenNow = Date.now();
+  const seenAt = me.get("seenAt");
+  if (me.exists && !(typeof seenAt === "number" && seenNow - seenAt < SEEN_EVERY_MS)) {
+    await meRef.update({ seenAt: seenNow }).catch(() => undefined);
+  }
   const friends = cleanMap(s.get("friends"));
   const incoming = cleanMap(s.get("incoming"));
   const outgoing = cleanMap(s.get("outgoing"));

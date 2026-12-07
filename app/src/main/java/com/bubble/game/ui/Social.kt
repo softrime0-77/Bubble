@@ -63,6 +63,28 @@ private val offline = Color(0xFFB9B2C4)
 private fun onlineText(on: Boolean) = if (on) tr("온라인", "Online", zh = "在线", es = "En línea", ja = "オンライン", th = "ออนไลน์", vi = "Online", id = "Online", hi = "ऑनलाइन", ar = "متصل", fr = "En ligne", de = "Online", pt = "Online", ru = "В сети", tw = "線上")
 else tr("오프라인", "Offline", zh = "离线", es = "Desconectado", ja = "オフライン", th = "ออฟไลน์", vi = "Offline", id = "Offline", hi = "ऑफ़लाइन", ar = "غير متصل", fr = "Hors ligne", de = "Offline", pt = "Offline", ru = "Не в сети", tw = "離線")
 
+/**
+ * 오프라인 친구 밑에 보이는 "마지막 접속 12.01 21:30 · 6일째 미접속".
+ * 날짜는 휴대폰 시간대 기준, 며칠째인지는 달력 날짜로 셈 (오늘 접속했으면 "오늘 접속")
+ */
+private fun seenText(seen: Long, now: Long = System.currentTimeMillis()): String {
+    // minSdk 24라 java.time 대신 Calendar
+    val then = java.util.Calendar.getInstance().apply { timeInMillis = seen }
+    val today = java.util.Calendar.getInstance().apply { timeInMillis = now }
+    fun dayStart(c: java.util.Calendar) = (c.clone() as java.util.Calendar).apply {
+        set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0); set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0)
+    }.timeInMillis
+    // 서머타임으로 하루가 23·25시간인 날도 맞게 반올림
+    val days = Math.round((dayStart(today) - dayStart(then)) / 86_400_000.0).coerceAtLeast(0L)
+    val sameYear = then.get(java.util.Calendar.YEAR) == today.get(java.util.Calendar.YEAR)
+    val date = java.text.SimpleDateFormat(if (sameYear) "MM.dd HH:mm" else "yyyy.MM.dd", java.util.Locale.US).format(java.util.Date(seen))
+    val last = tr("마지막 접속 $date", "Last seen $date", zh = "最后上线 $date", hi = "आख़िरी बार $date", es = "Última conexión $date", fr = "Dernière connexion $date", ar = "آخر ظهور $date", de = "Zuletzt online $date", pt = "Último acesso $date", ru = "Последний вход $date", ja = "最終ログイン $date", th = "เข้าล่าสุด $date", vi = "Truy cập lần cuối $date", id = "Terakhir aktif $date", tw = "最後上線 $date")
+    val n = days.toString()
+    val gap = if (days == 0L) tr("오늘 접속", "On today", zh = "今天上线过", hi = "आज आए थे", es = "Entró hoy", fr = "Venu aujourd’hui", ar = "ظهر اليوم", de = "Heute online", pt = "Entrou hoje", ru = "Заходил(а) сегодня", ja = "今日ログイン", th = "เข้าวันนี้", vi = "Hôm nay có vào", id = "Aktif hari ini", tw = "今天上線過")
+    else tr("${n}일째 미접속", if (days == 1L) "Away 1 day" else "Away $n days", zh = "已 $n 天未登录", hi = "$n दिन से नहीं आए", es = if (days == 1L) "1 día sin entrar" else "$n días sin entrar", fr = if (days == 1L) "Absent depuis 1 jour" else "Absent depuis $n jours", ar = "غائب منذ $n يوم", de = if (days == 1L) "Seit 1 Tag offline" else "Seit $n Tagen offline", pt = if (days == 1L) "1 dia sem entrar" else "$n dias sem entrar", ru = "Не заходил(а) $n дн.", ja = "${n}日間ログインなし", th = "ไม่ได้เข้า $n วัน", vi = "$n ngày chưa vào", id = "$n hari tidak aktif", tw = "已 $n 天未登入")
+    return "$last · $gap"
+}
+
 /** 🟢/⚪ 접속 표시 점 */
 @Composable
 private fun OnlineDot(on: Boolean) {
@@ -89,6 +111,8 @@ private fun PersonRow(
     p: SocialPlayer,
     sub: String? = null,
     subColor: Color = Ui.text.copy(alpha = 0.6f),
+    /** 오프라인이면 그 밑에 마지막 접속 시각 · 며칠째 미접속 (내 친구 목록) */
+    showSeen: Boolean = false,
     actions: @Composable () -> Unit,
 ) {
     Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -102,6 +126,9 @@ private fun PersonRow(
                 listOfNotNull(sub, p.score?.let { "$it" + tr("점", " pts", zh = "分", ja = "点", th = " แต้ม", vi = " điểm", id = " poin", hi = " अंक", ar = " نقطة", es = " pts", fr = " pts", de = " Pkt", pt = " pts", ru = " очк.", tw = "分") }, onlineText(p.online)).joinToString(" · "),
                 fontSize = 11.sp, color = if (sub != null) subColor else Ui.text.copy(alpha = 0.6f), maxLines = 1,
             )
+            if (showSeen && !p.online && p.seen != null) {
+                Text(seenText(p.seen), fontSize = 10.sp, color = Ui.text.copy(alpha = 0.5f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) { actions() }
     }
@@ -318,6 +345,7 @@ private fun FriendsDialog(vm: AppViewModel, ui: LobbyUi, onDismiss: () -> Unit) 
                         p,
                         sub = if (p.giftedMeToday) tr("💝 나에게 +$pts", "💝 gave you +$pts", zh = "💝 送你 +$pts", es = "💝 te dio +$pts", ja = "💝 自分に+$pts", th = "💝 ให้คุณ +${pts}", vi = "💝 tặng bạn +${pts}", id = "💝 memberimu +${pts}", hi = "💝 ने आपको +${pts} दिए", ar = "💝 أهداك +${pts}", fr = "💝 t’a offert +${pts}", de = "💝 hat dir +${pts} geschenkt", pt = "💝 te deu +${pts}", ru = "💝 подарил вам +${pts}", tw = "💝 送你 +${pts}") else null,
                         subColor = Ui.primaryDark,
+                        showSeen = true,
                     ) {
                         Pill(if (p.giftedToday) "🎁 ✓" else "🎁 +$pts", enabled = !p.giftedToday && !ui.socialBusy, color = Color(0xFFE59A1A)) { vm.giftFriend(p) }
                         Pill(battleLabel(), enabled = p.online) { onDismiss(); vm.challenge(p) }

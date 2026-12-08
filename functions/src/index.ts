@@ -66,9 +66,9 @@ function scoreInc(s: DocumentSnapshot, delta: number): Record<string, FieldValue
   return { score: FieldValue.increment(delta), scoreAt: Date.now(), ...walletInc(s, delta) };
 }
 
-/** 상점·땅에서 점수를 쓸 때: wallet만 줄고 계급 점수(score)·순위는 그대로 */
+/** 상점에서 점수를 쓸 때: 🏅 계급·랭킹 점수(score)에서 빠짐 (wallet도 같이, 0 밑으로는 안 내려감) */
 function spendScore(s: DocumentSnapshot, amount: number): Record<string, FieldValue | number> {
-  return amount === 0 ? {} : walletInc(s, -amount);
+  return amount === 0 ? {} : scoreInc(s, -amount);
 }
 
 function err(code: ConstructorParameters<typeof HttpsError>[0], ko: string, en: string): HttpsError {
@@ -1181,8 +1181,8 @@ export const buyItem = onCall(async (req) => {
     // ⏳ 기간 한정 캐릭터는 판매 기간에만 (서버 시계 기준)
     if (!onSale(item, Date.now())) throw err("failed-precondition", "판매 기간이 아니에요", "This item is not on sale now");
     const coins = (u.get("coins") as number | undefined) ?? 0;
-    // 상점 포인트(결제)를 먼저 쓰고, 모자라는 만큼 쓸 수 있는 점수(wallet)에서
-    const pay = splitPayment(price, coins, walletOf(u));
+    // 상점 포인트(결제)를 먼저 쓰고, 모자라는 만큼 계급·랭킹 점수(score)에서
+    const pay = splitPayment(price, coins, (u.get("score") as number | undefined) ?? START_SCORE);
     if (!pay) throw err("failed-precondition", `포인트가 부족해요 (${price} 필요)`, `Not enough points (${price} needed)`);
     const { fromCoins, fromScore } = pay;
     tx.update(

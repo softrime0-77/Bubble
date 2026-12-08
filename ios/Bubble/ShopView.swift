@@ -19,28 +19,14 @@ struct ShopView: View {
                     Spacer()
                     if let p = online.profile {
                         // 좁은 화면 · 긴 언어: 글이 먼저 줄어들고 숫자는 그대로
-                        // 상점에서는 쓸 수 있는 점수(wallet)를 보여 줌 (계급·랭킹 점수는 로비에)
-                        Text(tr("쓸 수 있는 점수 ", "Spendable ", zh: "可用分数 ", hi: "खर्च योग्य ", es: "Disponible ", fr: "Disponible ", ar: "المتاح ", de: "Verfügbar ", pt: "Disponível ", ru: "Доступно ", ja: "使えるスコア ", th: "ใช้ได้ ", vi: "Có thể dùng ", id: "Bisa dipakai ", tw: "可用分數 ")).font(.system(size: 14)).foregroundColor(UiColor.text).lineLimit(1)
-                        Text(pts(p.wallet)).font(.system(size: 18, weight: .black)).foregroundColor(UiColor.primaryDark).fixedSize()
+                        // 상점에서도 내 점수(계급·랭킹 점수)를 보여 줌: 상점 포인트가 모자라면 여기서 빠짐
+                        Text(tr("내 점수 ", "My score ", zh: "我的分数 ", hi: "मेरा स्कोर ", es: "Mi puntuación ", fr: "Mon score ", ar: "نقاطي ", de: "Mein Punktestand ", pt: "Minha pontuação ", ru: "Мои очки ", ja: "マイスコア ", th: "คะแนนของฉัน ", vi: "Điểm của tôi ", id: "Skorku ", tw: "我的分數 ")).font(.system(size: 14)).foregroundColor(UiColor.text).lineLimit(1)
+                        Text(pts(p.score)).font(.system(size: 18, weight: .black)).foregroundColor(UiColor.primaryDark).fixedSize()
                         Text("  💰 \(p.coins)").font(.system(size: 18, weight: .black)).foregroundColor(Color(hex: 0xC88A00)).fixedSize()
                     }
                 }
                 Text(t("🛒 상점")).font(.system(size: 34, weight: .black)).foregroundColor(UiColor.primaryDark)
-                Text(tr("💰 상점 포인트를 먼저 쓰고, 모자라면 쓸 수 있는 점수에서 써요 (계급·랭킹 점수는 그대로예요)",
-                        "💰 Shop points are spent first, then your spendable score (your rank score stays the same)",
-                        zh: "先使用 💰 商店积分，不够时再扣可用分数（等级和排行榜分数不变）",
-                        hi: "पहले 💰 शॉप पॉइंट खर्च होंगे, फिर खर्च करने लायक स्कोर (रैंक स्कोर वैसा ही रहेगा)",
-                        es: "Primero se gastan los 💰 puntos de tienda y luego tu puntuación disponible (tu puntuación de rango no cambia)",
-                        fr: "Les 💰 points boutique sont utilisés d’abord, puis ton score disponible (ton score de rang ne change pas)",
-                        ar: "تُستخدم 💰 نقاط المتجر أولًا ثم نقاطك المتاحة (نقاط رتبتك لا تتغير)",
-                        de: "Zuerst werden 💰 Shop-Punkte verwendet, dann dein verfügbarer Punktestand (dein Rangpunktestand bleibt gleich)",
-                        pt: "Primeiro são usados os 💰 pontos da loja, depois sua pontuação disponível (sua pontuação de rank não muda)",
-                        ru: "Сначала тратятся 💰 очки магазина, потом доступные очки (очки ранга не меняются)",
-                        ja: "💰 ショップポイントから先に使い、足りない分は使えるスコアから（ランク・ランキングのスコアは減りません）",
-                        th: "💰 ใช้แต้มร้านค้าก่อน แล้วค่อยใช้คะแนนที่ใช้ได้ (คะแนนระดับไม่ลดลง)",
-                        vi: "💰 Dùng điểm cửa hàng trước, rồi mới đến điểm có thể dùng (điểm hạng giữ nguyên)",
-                        id: "💰 Poin toko dipakai dulu, lalu skor yang bisa dipakai (skor pangkat tetap)",
-                        tw: "先使用 💰 商店積分，不夠時再扣可用分數（等級和排行榜分數不變）"))
+                Text(tr("💰 상점 포인트를 먼저 쓰고, 모자라면 랭킹 점수에서 빠져요", "💰 Shop points are spent first, then your rank score", zh: "先使用 💰 商店积分，不够时从排行榜分数中扣除", hi: "पहले 💰 शॉप पॉइंट खर्च होंगे, फिर रैंक स्कोर से कटेगा", es: "Primero se gastan los 💰 puntos de tienda y luego tu puntuación de rango", fr: "Les 💰 points boutique sont utilisés d’abord, puis ton score de rang", ar: "تُستخدم 💰 نقاط المتجر أولًا ثم تُخصم من نقاط رتبتك", de: "Zuerst werden 💰 Shop-Punkte verwendet, dann deine Rangpunkte", pt: "Primeiro são usados os 💰 pontos da loja, depois sua pontuação de ranking", ru: "Сначала тратятся 💰 очки магазина, потом рейтинговые очки", ja: "💰 ショップポイントから先に使い、足りない分はランキングスコアから引かれます", th: "💰 ใช้แต้มร้านค้าก่อน แล้วค่อยหักจากคะแนนแรงก์", vi: "💰 Dùng điểm cửa hàng trước, rồi trừ vào điểm hạng", id: "💰 Poin toko dipakai dulu, lalu dipotong dari skor peringkat", tw: "先使用 💰 商店積分，不夠時從排行榜分數中扣除"))
                     .font(.system(size: 12)).foregroundColor(UiColor.text.opacity(0.7)).multilineTextAlignment(.center)
                 if let i = online.info {
                     Text(i).font(.system(size: 15, weight: .bold)).foregroundColor(UiColor.accent).multilineTextAlignment(.center)
@@ -189,14 +175,11 @@ struct ShopView: View {
         // 🌈 땅은 점수로만
         let fromCoins = c.item == "LAND" ? 0 : min(max(p.coins, 0), c.price)
         let fromScore = c.price - fromCoins
-        // 보통은 쓸 수 있는 점수(wallet)에서만 빠지고 계급·랭킹 점수는 그대로. 🌈 땅은 랭킹 점수에서 빠짐
-        let land = c.item == "LAND"
-        let after = (land ? p.score : p.wallet) - fromScore
+        // 모자라는 만큼 계급·랭킹 점수에서 빠짐 (🌈 땅은 전부 랭킹 점수로)
+        let after = p.score - fromScore
         var text = tf("💰 상점 포인트 {0} + 점수 {1} 사용\n남는 점수: {2}점", fromCoins, fromScore, after)
-        if land {
+        if fromScore > 0 {
             text += "\n\n" + tr("🏅 계급·랭킹 점수에서 빠져요", "🏅 This comes out of your rank score", zh: "🏅 将从等级和排行榜分数中扣除", hi: "🏅 यह आपके रैंक स्कोर से कटेगा", es: "🏅 Se descuenta de tu puntuación de rango", fr: "🏅 C’est retiré de ton score de rang", ar: "🏅 تُخصم من نقاط رتبتك", de: "🏅 Wird von deinen Rangpunkten abgezogen", pt: "🏅 Sai da sua pontuação de ranking", ru: "🏅 Спишется с рейтинговых очков", ja: "🏅 階級・ランキングスコアから引かれます", th: "🏅 หักจากคะแนนแรงก์", vi: "🏅 Trừ vào điểm hạng", id: "🏅 Dipotong dari skor peringkat", tw: "🏅 將從等級和排行榜分數中扣除")
-        } else if fromScore > 0 {
-            text += "\n\n" + tr("🏅 계급·랭킹 점수는 그대로예요", "🏅 Your rank score stays the same", zh: "🏅 等级和排行榜分数不变", hi: "🏅 रैंक स्कोर वैसा ही रहेगा", es: "🏅 Tu puntuación de rango no cambia", fr: "🏅 Ton score de rang ne change pas", ar: "🏅 نقاط رتبتك لا تتغير", de: "🏅 Dein Rangpunktestand bleibt gleich", pt: "🏅 Sua pontuação de rank não muda", ru: "🏅 Очки ранга не меняются", ja: "🏅 ランク・ランキングのスコアは減りません", th: "🏅 คะแนนระดับไม่ลดลง", vi: "🏅 Điểm hạng giữ nguyên", id: "🏅 Skor pangkat tetap", tw: "🏅 等級和排行榜分數不變")
         }
         return text
     }
@@ -675,7 +658,7 @@ struct ShopView: View {
     }
 
     private func buyButton(_ item: String, _ label: String, _ price: Int, _ p: Profile, enabled: Bool = true) -> some View {
-        let ok = enabled && p.wallet + p.coins >= price
+        let ok = enabled && p.score + p.coins >= price
         return Button { confirm = (item, label, price, 1) } label: {
             Text(tf("{0}점에 사기", price)).font(.system(size: 14, weight: .bold)).foregroundColor(.white)
                 .lineLimit(1).minimumScaleFactor(0.7)
@@ -714,7 +697,7 @@ struct ShopView: View {
 
     private func bundleButton(_ item: String, _ label: String, _ qty: Int, _ price: Int, _ unit: Int, _ p: Profile) -> some View {
         let off = 100 - price * 100 / (unit * qty)
-        let canBuy = p.wallet + p.coins >= price
+        let canBuy = p.score + p.coins >= price
         // 글자 크기를 키운 폰에서도 잘리지 않게: 개수 / 가격 / 할인을 줄을 나눠 표시
         let title = tr("\(qty)개", "×\(qty)", zh: "\(qty) 个", hi: "×\(qty)", es: "×\(qty)", fr: "×\(qty)", ar: "×\(qty)", de: "×\(qty)", pt: "×\(qty)", ru: "×\(qty)", ja: "\(qty)個", th: "×\(qty)", vi: "×\(qty)", id: "×\(qty)", tw: "\(qty) 個")
         let cost = tr("\(price)점", "\(price) pts", zh: "\(price) 分", hi: "\(price) अंक", es: "\(price) pts", fr: "\(price) pts", ar: "\(price) نقطة", de: "\(price) Pkt", pt: "\(price) pts", ru: "\(price) очк.", ja: "\(price)点", th: "\(price) แต้ม", vi: "\(price) điểm", id: "\(price) poin", tw: "\(price) 分")

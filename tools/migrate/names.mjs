@@ -47,7 +47,7 @@ for (const u of users) {
     ?? withSuffix(name, String(Date.now()).slice(-6));
   owner.set(nameKey(free), u.id);
   renamed++;
-  console.log(`  ${u.id}: "${name}" → "${free}"`);
+  console.log(`  ${u.id}: "${name}" → "${free}"   (먼저 가입: ${who})`);
   if (dry) continue;
   const batch = db.batch();
   batch.update(u.ref, { name: free });

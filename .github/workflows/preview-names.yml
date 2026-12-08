@@ -1,0 +1,30 @@
+name: Preview nickname cleanup
+
+# 🪪 닉네임 중복 정리 미리보기: 실제 서버 데이터로 누가 어떻게 바뀌는지 목록만 보여줌 (아무것도 안 바꿈).
+# 실제 정리는 "Deploy server"가 배포할 때 tools/migrate/names.mjs로 함.
+# Actions 탭 → "Preview nickname cleanup" → Run workflow
+# 필요한 Secret: FIREBASE_SERVICE_ACCOUNT (배포용과 같은 키).
+
+on:
+  workflow_dispatch:
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install
+        working-directory: functions
+        run: npm ci && npm run build
+
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - name: Preview (dry run)
+        run: node tools/migrate/names.mjs --dry-run

@@ -4,7 +4,7 @@
 
 import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
-import { DocumentReference, DocumentSnapshot, FieldPath, FieldValue, getFirestore, QueryDocumentSnapshot, Transaction } from "firebase-admin/firestore";
+import { DocumentReference, DocumentSnapshot, FieldPath, FieldValue, getFirestore, Query, QueryDocumentSnapshot, QuerySnapshot, Transaction } from "firebase-admin/firestore";
 import { setGlobalOptions } from "firebase-functions/v2";
 import { CallableRequest, HttpsError, onCall, onRequest } from "firebase-functions/v2/https";
 import { logger } from "firebase-functions";
@@ -28,6 +28,7 @@ import { BANNED_DETAILS, cleanResolution, groupReports, placeholderName, ReportD
 import { dayKey, friendDeltas, isRated, notEntered, pairKey, roomJoinable, roomTtl, shouldAbort, someoneMissing, FRIEND_ROOM_TTL_MS } from "./friend";
 import { daysBack, PaidStat, PERIODS, PurchaseRow, saleDelta, sumPaid, sumSales } from "./sales";
 import { cleanDays, cleanPendingGifts, pendingTotal, giftTargets, GIFT_POINTS, canChallenge, CHALLENGE_TTL_MS, cleanMap, cleanRecent, incomingOverflow, isOnline, isUid, MAX_FRIENDS, ONLINE_WINDOW_MS, pushRecent, lastSeen, SEEN_EVERY_MS, blockedEither, blockedOverflow, cleanReason } from "./social";
+import { AD_REWARD_KEEP_MS, FRIEND_ROOM_KEEP_MS, GAME_KEEP_MS, oldWeeks, ssvFresh } from "./cleanup";
 import { applyMove, Board, decodeMove, encodeMove, isLegal, MAX_SPLITS, opponent, Side, winner } from "./game";
 
 initializeApp();
@@ -1103,6 +1104,12 @@ export const admobSsv = onRequest(async (req, res) => {
   if (!REWARDED_AD_UNITS.includes(p.adUnit)) {
     logger.info("SSV for other ad unit ignored", { adUnit: p.adUnit });
     res.status(200).send("ignored");
+    return;
+  }
+  // 🧹 오래된 콜백은 거절 (adRewards 중복 확인 기록은 AD_REWARD_KEEP_MS 뒤 지워지므로, 그보다 오래된 콜백을 다시 보내 보상받지 못하게)
+  if (!ssvFresh(p.timestampMs, Date.now())) {
+    logger.warn("SSV too old", { timestampMs: p.timestampMs, transactionId: p.transactionId });
+    res.status(200).send("too old");
     return;
   }
   const gameId = p.customData;
@@ -3131,4 +3138,53 @@ export const claimStarterPack = onCall({ invoker: "public" }, async (req) => {
     });
     return { boosts: STARTER_BOOSTS, potions: STARTER_POTIONS };
   });
+});
+
+// ======================= 🧹 오래된 데이터 정리 =======================
+
+/** [query]에 걸리는 문서를 [keep]이 true인 것만 빼고 하위 컬렉션까지 지움. 한 번에 [max]개까지 */
+async function deleteOld(query: Query, keep: (d: QueryDocumentSnapshot) => boolean, max: number): Promise<number> {
+  let deleted = 0;
+  let last: QueryDocumentSnapshot | null = null;
+  while (deleted < max) {
+    const page: QuerySnapshot = await (last ? query.startAfter(last) : query).limit(200).get();
+    if (page.empty) break;
+    last = page.docs[page.docs.length - 1];
+    const targets = page.docs.filter((d) => !keep(d));
+    for (const d of targets) await db.recursiveDelete(d.ref);
+    deleted += targets.length;
+    if (page.size < 200) break;
+  }
+  return deleted;
+}
+
+/**
+ * 매일 4시 37분(한국 시간): 쌓이기만 하는 데이터 정리.
+ * - games: 1년 지난 대전 기록 (+ emotes). 진행 중인 대전은 남김
+ * - friendRooms: 하루 지난 친구 대전방 (방장이 앱을 꺼서 남은 방)
+ * - weekly/{주}/rows: 4주보다 오래된 주간 랭킹
+ * - adRewards: 60일 지난 광고 보상 중복 확인 기록
+ * 한 번에 다 못 지우면 다음 날 이어서 지움.
+ */
+export const cleanupOldData = onSchedule({ schedule: "37 4 * * *", timeZone: "Asia/Seoul", timeoutSeconds: 540 }, async () => {
+  const now = Date.now();
+  const games = await deleteOld(
+    db.collection("games").where("createdAt", "<", now - GAME_KEEP_MS).orderBy("createdAt"),
+    (d) => d.get("status") === "playing",
+    5000,
+  );
+  const rooms = await deleteOld(
+    db.collection("friendRooms").where("createdAt", "<", now - FRIEND_ROOM_KEEP_MS).orderBy("createdAt"),
+    () => false,
+    5000,
+  );
+  const weekRefs = await db.collection("weekly").listDocuments();
+  const weeks = oldWeeks(weekRefs.map((r) => r.id), now);
+  for (const w of weeks) await db.recursiveDelete(db.collection("weekly").doc(w));
+  const ads = await deleteOld(
+    db.collection("adRewards").where("at", "<", now - AD_REWARD_KEEP_MS).orderBy("at"),
+    () => false,
+    5000,
+  );
+  logger.info("cleanup done", { games, rooms, weeks, ads });
 });

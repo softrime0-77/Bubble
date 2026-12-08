@@ -71,40 +71,12 @@
       ]
     },
     {
-      "collectionGroup": "users",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "score",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "scoreAt",
-          "order": "ASCENDING"
-        }
-      ]
-    },
-    {
       "collectionGroup": "rows",
       "queryScope": "COLLECTION",
       "fields": [
         {
           "fieldPath": "pts",
           "order": "DESCENDING"
-        },
-        {
-          "fieldPath": "ptsAt",
-          "order": "ASCENDING"
-        }
-      ]
-    },
-    {
-      "collectionGroup": "rows",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "pts",
-          "order": "ASCENDING"
         },
         {
           "fieldPath": "ptsAt",

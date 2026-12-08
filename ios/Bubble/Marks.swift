@@ -9,7 +9,7 @@ private func msin(_ x: CGFloat) -> CGFloat { CGFloat(sin(Double(x))) }
 private func clamp(_ x: CGFloat) -> CGFloat { min(1, max(0, x)) }
 
 enum MarkKind: CaseIterable {
-    case ice, gold, heart, claw, stamp, ink, snow, bamboo, fire, hop, magic, paw, seed, splash, check, flag, slash, leaf
+    case ice, gold, heart, claw, stamp, ink, snow, bamboo, fire, hop, magic, stardust, paw, seed, splash, check, flag, slash, leaf
 
     static func of(_ skin: Animal?, _ side: Side) -> MarkKind {
         switch skin {
@@ -27,7 +27,7 @@ enum MarkKind: CaseIterable {
         case .knight: return .slash     // 🛡️ 기사 햄스터: 칼로 쓱 베기
         case .morph: return .leaf       // 🎭 변신 햄스터: 나뭇잎 위장 → 펑!
         case .treasure: return .gold    // 📦 보물 햄스터: 반짝 금가루
-        case .oracle: return .magic     // 🔮 예언 햄스터: 별가루
+        case .oracle: return .stardust  // 🔮 예언 햄스터: 수정구슬 별가루
         case .twin: return .heart       // 👯 쌍둥이 햄스터: 하트
         case .traitorCat: return .paw   // 🐱 배신냥: 고양이 발도장
         case .hamster: return .seed
@@ -48,7 +48,7 @@ enum MarkKind: CaseIterable {
         case .bamboo: return .markBamboo
         case .fire: return .markFire
         case .hop: return .markHop
-        case .magic: return .markMagic
+        case .magic, .stardust: return .markMagic
         case .paw, .seed: return .hit
         // 💧 물보라 · 💮 출석 도장 · 🚩 깃발 (비슷한 소리 재사용)
         case .splash: return .markInk
@@ -107,6 +107,7 @@ struct HitMarkFx: View {
         case .fire: fire(&ctx, c, r, p, a)
         case .hop: hop(&ctx, c, r, p, a)
         case .magic: magic(&ctx, c, r, p, a)
+        case .stardust: stardust(&ctx, c, r, p, a)
         case .paw: paw(&ctx, CGPoint(x: c.x, y: c.y + r * 0.1), r * 0.5 * pop(p), Color(hex: 0xFF8FB8).opacity(0.85 * a))
         case .seed: seed(&ctx, c, r, p, a)
         case .splash: splash(&ctx, c, r, p, a)
@@ -455,6 +456,26 @@ struct HitMarkFx: View {
             star(&ctx, CGPoint(x: c.x + mcos(ang) * d, y: c.y + msin(ang) * d), 3 + s.2 * 5,
                  Color(hue: Double(i) * 36 / 360, saturation: 0.35, brightness: 1).opacity(a))
         }
+    }
+
+    // 🔮 수정구슬 별가루: 보랏빛 안개가 은은히 감돌고, 별가루가 하나씩 반짝이며 살랑 떠오름 (고리 없음)
+    private func stardust(_ ctx: inout GraphicsContext, _ c: CGPoint, _ r: CGFloat, _ p: CGFloat, _ a: Double) {
+        let glow = 0.85 + 0.15 * msin(p * 4 * .pi)
+        var g = ctx
+        g.opacity = a
+        g.fill(circle(c, r * glow), with: .radialGradient(Gradient(colors: [Color(hex: 0xEFE6FF, alpha: 0.53), Color(hex: 0xA58BFF, alpha: 0.5), Color(hex: 0xA58BFF, alpha: 0)]), center: c, startRadius: 0, endRadius: r * glow))
+        let hl = CGPoint(x: c.x - r * 0.3, y: c.y - r * 0.35)
+        g.fill(circle(hl, r * 0.35), with: .radialGradient(Gradient(colors: [Color.white.opacity(0.6), Color.white.opacity(0)]), center: hl, startRadius: 0, endRadius: r * 0.35))
+        let dust: [Color] = [Color(hex: 0xB39DFF), Color(hex: 0x8FD3FF), Color(hex: 0xFFE680), .white]
+        for (i, s) in seeds.enumerated() {
+            let ang = s.0 * mTau
+            let d = r * (0.15 + s.1 * 0.75)
+            let tw = max(0, msin((p * 2.5 + s.2 * 2) * .pi))
+            if tw > 0.01 {
+                star(&ctx, CGPoint(x: c.x + mcos(ang) * d, y: c.y + msin(ang) * d - p * r * 0.3), (2.5 + s.2 * 4.5) * tw, dust[i % dust.count].opacity(a))
+            }
+        }
+        if p < 0.35 { star(&ctx, c, r * 0.3 * msin(p / 0.35 * .pi), Color.white.opacity(0.95)) }
     }
 
     // 🛡️ 은빛 칼날이 쓱-싹! 휘어진 칼 궤적 → 빛나는 X자 베인 자국 → 칼끝에서 불꽃이 튐

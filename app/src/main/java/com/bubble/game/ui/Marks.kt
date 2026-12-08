@@ -32,9 +32,9 @@ import kotlin.random.Random
 /**
  * 공격받았지만 안 터진 상대 방울에 1초 남짓 남는 캐릭터 흔적 (모습만, 승패에는 영향 없음).
  * 눈송이 얼음 · 황금 코팅 · 핑크 하트 · 까망 발톱 · 복냥이 福 도장 · 문어 먹물 · 펭귄 눈 ·
- * 판다 발도장 · 아기 용 불꽃 · 토끼 발자국 · 유니콘 별가루 · 기본 고양이 발도장 · 기본 햄스터 해바라기씨
+ * 판다 발도장 · 아기 용 불꽃 · 토끼 발자국 · 유니콘 별가루 · 예언 수정구슬 별가루 · 기본 고양이 발도장 · 기본 햄스터 해바라기씨
  */
-enum class MarkKind { ICE, GOLD, HEART, CLAW, STAMP, INK, SNOW, BAMBOO, FIRE, HOP, MAGIC, PAW, SEED, SPLASH, CHECK, FLAG, SLASH, LEAF }
+enum class MarkKind { ICE, GOLD, HEART, CLAW, STAMP, INK, SNOW, BAMBOO, FIRE, HOP, MAGIC, STARDUST, PAW, SEED, SPLASH, CHECK, FLAG, SLASH, LEAF }
 
 fun markKind(skin: Animal?, side: Side): MarkKind = when (skin) {
     Animal.SNOW_HAMSTER -> MarkKind.ICE
@@ -51,7 +51,7 @@ fun markKind(skin: Animal?, side: Side): MarkKind = when (skin) {
     Animal.KNIGHT -> MarkKind.SLASH     // 🛡️ 기사 햄스터: 칼로 쓱 베기
     Animal.MORPH -> MarkKind.LEAF       // 🎭 변신 햄스터: 나뭇잎 위장 → 펑!
     Animal.TREASURE -> MarkKind.GOLD    // 📦 보물 햄스터: 반짝 금가루
-    Animal.ORACLE -> MarkKind.MAGIC     // 🔮 예언 햄스터: 별가루
+    Animal.ORACLE -> MarkKind.STARDUST  // 🔮 예언 햄스터: 수정구슬 별가루
     Animal.TWIN -> MarkKind.HEART       // 👯 쌍둥이 햄스터: 하트
     Animal.TRAITOR_CAT -> MarkKind.PAW  // 🐱 배신냥: 고양이 발도장
     Animal.HAMSTER -> MarkKind.SEED
@@ -277,6 +277,20 @@ private fun DrawScope.drawMark(kind: MarkKind, c: Offset, r: Float, p: Float, s:
                 val d = r * (0.6f + v * 0.5f)
                 star(Offset(c.x + cos(ang) * d, c.y + sin(ang) * d), (3f + w * 5f) * density, Color.hsv((i * 36f) % 360f, 0.35f, 1f).copy(alpha = a))
             }
+        }
+        // 🔮 수정구슬 별가루: 보랏빛 안개가 은은히 감돌고, 별가루가 하나씩 반짝이며 살랑 떠오름 (고리 없음)
+        MarkKind.STARDUST -> {
+            val glow = 0.85f + 0.15f * sin(p * 4f * PI.toFloat())
+            drawCircle(Brush.radialGradient(listOf(Color(0x88EFE6FF), Color(0x80A58BFF), Color(0x00A58BFF)), c, r * glow), r * glow, c, alpha = a)
+            drawCircle(Brush.radialGradient(listOf(Color(0x99FFFFFF), Color(0x00FFFFFF)), Offset(c.x - r * 0.3f, c.y - r * 0.35f), r * 0.35f), r * 0.35f, Offset(c.x - r * 0.3f, c.y - r * 0.35f), alpha = a)
+            val dust = listOf(Color(0xFFB39DFF), Color(0xFF8FD3FF), Color(0xFFFFE680), Color.White)
+            s.forEachIndexed { i, (u, v, w) ->
+                val ang = u * tau
+                val d = r * (0.15f + v * 0.75f)
+                val tw = sin((p * 2.5f + w * 2f) * PI.toFloat()).coerceAtLeast(0f)
+                if (tw > 0.01f) star(Offset(c.x + cos(ang) * d, c.y + sin(ang) * d - p * r * 0.3f), (2.5f + w * 4.5f) * tw * density, dust[i % dust.size].copy(alpha = a))
+            }
+            if (p < 0.35f) star(c, r * 0.3f * sin(p / 0.35f * PI.toFloat()), Color.White.copy(alpha = 0.95f))
         }
         // 💧 물보라: 물결 고리 두 겹 + 사방으로 튀는 물방울
         MarkKind.SPLASH -> {

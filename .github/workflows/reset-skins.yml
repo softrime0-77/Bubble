@@ -1,6 +1,6 @@
 name: Reset bought characters (one user)
 
-# 🧸 한 사람이 산 캐릭터(유료 스킨)를 "안 산 상태"로 되돌립니다. 쓴 포인트는 돌려주지 않아요.
+# 🧸 한 사람이 산 캐릭터(유료 스킨)를 "안 산 상태"로 되돌립니다. 산 값은 💰 상점 포인트로 돌려줘요.
 # Actions 탭 → "Reset bought characters (one user)" → Run workflow
 #   - user: 구글 이메일, uid, 또는 닉네임
 #   - 처음엔 confirm을 비워 두고 실행 → 가진 캐릭터만 보여줌 (미리보기)
@@ -34,7 +34,7 @@ jobs:
 
       - name: Install
         working-directory: functions
-        run: npm ci
+        run: npm ci && npm run build
 
       - uses: google-github-actions/auth@v2
         with:

@@ -1,0 +1,52 @@
+name: Reset bought characters (one user)
+
+# 🧸 한 사람이 산 캐릭터(유료 스킨)를 "안 산 상태"로 되돌립니다. 쓴 포인트는 돌려주지 않아요.
+# Actions 탭 → "Reset bought characters (one user)" → Run workflow
+#   - user: 구글 이메일, uid, 또는 닉네임
+#   - 처음엔 confirm을 비워 두고 실행 → 가진 캐릭터만 보여줌 (미리보기)
+#   - 실제로 되돌리려면 confirm에 RESET 입력
+# 필요한 Secret: FIREBASE_SERVICE_ACCOUNT (배포용과 같은 키).
+
+on:
+  workflow_dispatch:
+    inputs:
+      user:
+        description: "구글 이메일, uid, 또는 닉네임"
+        required: true
+      confirm:
+        description: "실제로 되돌리려면 RESET 입력 (비워 두면 미리보기만)"
+        required: false
+        default: ""
+
+concurrency:
+  group: reset-skins
+  cancel-in-progress: false
+
+jobs:
+  reset-skins:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install
+        working-directory: functions
+        run: npm ci
+
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - name: Reset skins
+        env:
+          TARGET: ${{ inputs.user }}
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          if [ "$CONFIRM" = "RESET" ]; then
+            node tools/admin/reset-skins.mjs "$TARGET" --execute
+          else
+            node tools/admin/reset-skins.mjs "$TARGET"
+          fi

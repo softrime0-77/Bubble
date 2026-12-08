@@ -88,8 +88,8 @@ test("opponent animal shortens my turn", () => {
 
 test("rank bonus follows the new tiers", () => {
   assert.deepEqual(
-    [1000, 1001, 1400, 1401, 2000, 2001, 4000, 4001, 7000, 7001, 10000, 10001, 50000, 50001].map(rankBonusPercent),
-    [0, 5, 5, 10, 10, 15, 15, 20, 20, 25, 25, 30, 30, 35],
+    [1000, 1001, 1400, 1401, 2000, 2001, 4000, 4001, 7000, 7001, 10000, 10001, 20000, 20001, 35000, 35001, 50000, 50001, 70000, 70001, 100000, 100001].map(rankBonusPercent),
+    [0, 5, 5, 10, 10, 15, 15, 20, 20, 25, 25, 30, 30, 33, 33, 36, 36, 40, 40, 43, 43, 46],
   );
   assert.equal(rankBonus(30, 1000), 0);
   assert.equal(rankBonus(30, 1200), 2); // 1.5 -> 2
@@ -98,7 +98,11 @@ test("rank bonus follows the new tiers", () => {
   assert.equal(rankBonus(30, 6000), 6);
   assert.equal(rankBonus(30, 8000), 8); // 7.5 -> 8
   assert.equal(rankBonus(30, 12000), 9);
-  assert.equal(rankBonus(30, 60000), 11); // 10.5 -> 11
+  assert.equal(rankBonus(30, 25000), 10); // 9.9 -> 10 (다이아 II)
+  assert.equal(rankBonus(30, 40000), 11); // 10.8 -> 11 (다이아 III)
+  assert.equal(rankBonus(30, 60000), 12); // 핑크다이아 I
+  assert.equal(rankBonus(30, 80000), 13); // 12.9 -> 13
+  assert.equal(rankBonus(30, 120000), 14); // 13.8 -> 14
   assert.equal(rankBonus(-15, 12000), 0);
 });
 

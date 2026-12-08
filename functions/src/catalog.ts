@@ -322,12 +322,19 @@ export function turnLimitAgainst(opponentEquipped: unknown): number {
 }
 
 /**
- * 계급과 보너스. 앱의 game/Catalog.kt Rank와 같아야 합니다.
+ * 계급과 보너스. 앱의 game/Catalog.kt Rank·Tier와 같아야 합니다.
  * 흙(~1000) 0%, 구리(1001~1400) 5%, 은(1401~2000) 10%, 금(2001~4000) 15%,
- * 루비(4001~7000) 20%, 사파이어(7001~10000) 25%, 다이아(10001~50000) 30%, 핑크다이아(50001~) 35%.
+ * 루비(4001~7000) 20%, 사파이어(7001~10000) 25%,
+ * 다이아 I(10001~20000) 30% · II(20001~35000) 33% · III(35001~50000) 36%,
+ * 핑크다이아 I(50001~70000) 40% · II(70001~100000) 43% · III(100001~) 46%.
+ * 다이아·핑크다이아는 단계(I·II·III)마다 승리 점수가 1점씩 더 붙음 (기본 30점 기준 39·40·41 / 42·43·44).
  */
 export const RANKS: { name: string; min: number; bonus: number }[] = [
-  { name: "PINK_DIAMOND", min: 50001, bonus: 35 },
+  { name: "PINK_DIAMOND_3", min: 100001, bonus: 46 },
+  { name: "PINK_DIAMOND_2", min: 70001, bonus: 43 },
+  { name: "PINK_DIAMOND", min: 50001, bonus: 40 },
+  { name: "DIAMOND_3", min: 35001, bonus: 36 },
+  { name: "DIAMOND_2", min: 20001, bonus: 33 },
   { name: "DIAMOND", min: 10001, bonus: 30 },
   { name: "SAPPHIRE", min: 7001, bonus: 25 },
   { name: "RUBY", min: 4001, bonus: 20 },

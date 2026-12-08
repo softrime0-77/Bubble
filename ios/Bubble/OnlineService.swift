@@ -83,7 +83,12 @@ struct Profile: Equatable {
     var landAt: Date? = nil
     /// 🎁 스타터팩(×3 부스터 3개)을 받았는지
     var starterPack = false
+    /// 💰 쓸 수 있는 점수(서버 wallet). 상점·땅은 여기서만 빠지고 score(계급·랭킹)는 그대로. 없으면 score와 같음
+    var walletRaw: Int? = nil
+    var wallet: Int { walletRaw ?? score }
     var rank: Rank { Rank.of(score) }
+    /// 다이아·핑크다이아 단계(I·II·III)까지
+    var tier: Tier { Tier.of(score) }
     func animalCount(_ a: Animal) -> Int { animals[a] ?? 0 }
 }
 
@@ -272,7 +277,7 @@ final class OnlineService: ObservableObject {
     /// 승급 축하 화면 (새 점수)
     @Published var rankUpScore: Int? = nil
     /// 계급이 내려갔을 때 안내 팝업: (예전 계급, 지금 점수)
-    @Published var rankDown: (from: Rank, score: Int)? = nil
+    @Published var rankDown: (from: Tier, score: Int)? = nil
     /// 출석 완료 축하 팝업 (몇 일째, 💰, 💖 물약)
     @Published var checkin: CheckinReward? = nil
     /// 미션 완료 축하 팝업 (미션 이름, 💰)
@@ -1010,10 +1015,11 @@ final class OnlineService: ObservableObject {
         guard let p else { return }
         Ads.shared.noAds = p.noAds
         // 같은 계정에서 계급이 올라가면 축하 화면
-        if let old, old.uid == p.uid, p.rank.rawValue > old.rank.rawValue { rankUpScore = p.score; rankDown = nil }
+        // (다이아·핑크다이아 단계 I·II·III가 바뀌어도 승급·강등으로 봄)
+        if let old, old.uid == p.uid, p.tier.index > old.tier.index { rankUpScore = p.score; rankDown = nil }
         // 계급이 내려가면 응원 팝업
         // (🌈 땅을 사서 점수가 크게 줄어든 건 독립 엔딩이 대신하므로 계급 하락 팝업 없음)
-        if let old, old.uid == p.uid, p.rank.rawValue < old.rank.rawValue, !(p.land && !old.land) { rankDown = (old.rank, p.score) }
+        if let old, old.uid == p.uid, p.tier.index < old.tier.index, !(p.land && !old.land) { rankDown = (old.tier, p.score) }
         if old == nil { redeemPendingInvite(p) }
         refreshMyRanking()
     }
@@ -1179,7 +1185,8 @@ final class OnlineService: ObservableObject {
             },
             land: d["land"] as? Bool ?? false,
             landAt: int(d["landAt"]).map { Date(timeIntervalSince1970: Double($0) / 1000) },
-            starterPack: d["starterPack"] as? Bool ?? false
+            starterPack: d["starterPack"] as? Bool ?? false,
+            walletRaw: int(d["wallet"])
         )
     }
 

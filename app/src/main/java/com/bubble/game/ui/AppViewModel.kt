@@ -28,6 +28,7 @@ import com.bubble.game.game.Board
 import com.bubble.game.game.GameLogic
 import com.bubble.game.game.Move
 import com.bubble.game.game.Rank
+import com.bubble.game.game.Tier
 import com.bubble.game.game.Side
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -192,7 +193,7 @@ data class LobbyUi(
     /** 계급이 올랐을 때 축하 화면을 띄울 점수 */
     val rankUpScore: Int? = null,
     /** 계급이 내려갔을 때 안내 팝업: (예전 계급, 지금 점수) */
-    val rankDown: Pair<Rank, Int>? = null,
+    val rankDown: Pair<Tier, Int>? = null,
     /** 상점 구매/장착 처리 중 */
     val shopBusy: Boolean = false,
     /** 출석 완료 축하 팝업 */
@@ -263,7 +264,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private var onlineGameId: String? = null
 
     private var sessionJob: Job? = null
-    private var lastRank: Rank? = null
+    private var lastRank: Tier? = null
 
     // ---------- 📜 프롤로그 (처음 실행할 때 한 번, 로비에서 다시 보기) ----------
 
@@ -752,10 +753,11 @@ zh = "你的账号已删除。感谢游玩 🐾", hi = "आपका खात�
                 launch {
                     repo.profileFlow(id).collect { p ->
                         AdManager.noAds = p?.noAds == true
-                        val rank = p?.rank
+                        // 다이아·핑크다이아 단계(I·II·III)가 바뀌어도 승급·강등으로 봄
+                        val rank = p?.tier
                         val prev = lastRank
-                        val rankedUp = rank != null && prev != null && rank.ordinal > prev.ordinal
-                        val rankedDown = rank != null && prev != null && rank.ordinal < prev.ordinal
+                        val rankedUp = rank != null && prev != null && rank.index > prev.index
+                        val rankedDown = rank != null && prev != null && rank.index < prev.index
                         if (rank != null) lastRank = rank
                         if (p != null) tryRedeemPendingInvite(p)
                         if (p != null) tryJoinPendingBattle()

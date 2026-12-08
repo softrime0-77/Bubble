@@ -1552,7 +1552,7 @@ struct WinRain: View {
 
 /// 계급이 내려갔을 때: 빗방울이 톡톡, 예전 배지 → 지금 배지, 얼마나 더 얻으면 돌아가는지 (응원)
 struct RankDownNotice: View {
-    let from: Rank
+    let from: Tier
     let score: Int
     let onClose: () -> Void
     @State private var pop = false
@@ -1561,7 +1561,7 @@ struct RankDownNotice: View {
     private static let drops = fxParts(40, seed: 141)
 
     var body: some View {
-        let now = Rank.of(score)
+        let now = Tier.of(score)
         let need = max(1, from.minScore - score)
         return ZStack {
             LinearGradient(colors: [Color(hex: 0x303A55, alpha: 0.88), Color(hex: 0x1D2234, alpha: 0.93)], startPoint: .top, endPoint: .bottom)

@@ -17,7 +17,7 @@ class CatalogTest {
 
     @Test
     fun rankBonusMatchesServer() {
-        assertEquals(listOf(0, 5, 10, 15, 20, 25, 30, 35), Rank.entries.map { it.bonusPercent })
+        assertEquals(listOf(0, 5, 10, 15, 20, 25, 30, 40), Rank.entries.map { it.bonusPercent })
         assertEquals(0, Rank.DIRT.bonusFor(30))
         assertEquals(2, Rank.COPPER.bonusFor(30))
         assertEquals(3, Rank.SILVER.bonusFor(30))
@@ -25,8 +25,23 @@ class CatalogTest {
         assertEquals(6, Rank.RUBY.bonusFor(30))
         assertEquals(8, Rank.SAPPHIRE.bonusFor(30))
         assertEquals(9, Rank.DIAMOND.bonusFor(30))
-        assertEquals(11, Rank.PINK_DIAMOND.bonusFor(30))
+        assertEquals(12, Rank.PINK_DIAMOND.bonusFor(30))
         assertEquals(0, Rank.DIAMOND.bonusFor(-15))
+    }
+
+    @Test
+    fun tiersSplitDiamondAndPinkDiamond() {
+        val cases = mapOf(
+            10000 to "SAPPHIRE 0", 10001 to "DIAMOND 1", 20000 to "DIAMOND 1", 20001 to "DIAMOND 2",
+            35000 to "DIAMOND 2", 35001 to "DIAMOND 3", 50000 to "DIAMOND 3", 50001 to "PINK_DIAMOND 1",
+            70000 to "PINK_DIAMOND 1", 70001 to "PINK_DIAMOND 2", 100000 to "PINK_DIAMOND 2", 100001 to "PINK_DIAMOND 3",
+        )
+        cases.forEach { (score, want) -> Tier.of(score).let { assertEquals("score $score", want, "${it.rank} ${it.step}") } }
+        // 서버 RANKS와 같은 보너스: 기본 30점에 다이아 39·40·41, 핑크다이아 42·43·44
+        assertEquals(listOf(0, 5, 10, 15, 20, 25, 30, 33, 36, 40, 43, 46), Tier.ALL.map { it.bonusPercent })
+        assertEquals(listOf(9, 10, 11, 12, 13, 14), Tier.ALL.drop(6).map { it.bonusFor(30) })
+        // 계급(Rank)도 단계와 맞음
+        Tier.ALL.forEach { assertEquals(it.rank, Rank.of(it.minScore.coerceAtLeast(0))) }
     }
 
     @Test

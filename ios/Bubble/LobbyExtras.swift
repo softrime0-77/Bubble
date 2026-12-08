@@ -42,12 +42,13 @@ struct RanksSheet: View {
     let onClose: () -> Void
 
     var body: some View {
-        let mine = Rank.of(myScore)
-        let next = Rank(rawValue: mine.rawValue + 1)
+        // 다이아·핑크다이아는 I·II·III 단계까지 한 줄씩
+        let mine = Tier.of(myScore)
+        let next = mine.next
         sheetFrame(title: t("🏅 계급표"), onClose: onClose) {
-            ForEach(Rank.allCases.reversed(), id: \.self) { r in
+            ForEach(Tier.all.reversed(), id: \.self) { r in
                 HStack(spacing: 10) {
-                    RankBadge(score: r == .dirt ? 1000 : r.minScore, large: true, fitWidth: 136)
+                    RankBadge(score: r.rank == .dirt ? 1000 : r.minScore, large: true, fitWidth: 136)
                         .frame(width: 140, alignment: .leading)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(range(r)).font(.system(size: 15, weight: .bold)).foregroundColor(UiColor.text)
@@ -77,12 +78,10 @@ struct RanksSheet: View {
         }
     }
 
-    private func range(_ r: Rank) -> String {
-        switch r {
-        case .dirt: return t("1000점 이하")
-        case .pinkDiamond: return tf("{0}점 이상", r.minScore)
-        default: return tf("{0} ~ {1}점", r.minScore, Rank(rawValue: r.rawValue + 1)!.minScore - 1)
-        }
+    private func range(_ r: Tier) -> String {
+        if r.rank == .dirt { return t("1000점 이하") }
+        guard let n = r.next else { return tf("{0}점 이상", r.minScore) }
+        return tf("{0} ~ {1}점", r.minScore, n.minScore - 1)
     }
 }
 
@@ -218,7 +217,7 @@ struct RankUpCelebration: View {
             VStack(spacing: 18) {
                 Text(t("🎉 승급! 🎉")).font(.system(size: 34, weight: .black)).foregroundColor(.white)
                 RankBadge(score: score, large: true).scaleEffect(1.6).padding(.vertical, 8)
-                Text(tf("{0} 계급이 되었어요!", rank.label)).font(.system(size: 20, weight: .bold)).foregroundColor(.white)
+                Text(tf("{0} 계급이 되었어요!", Tier.of(score).label)).font(.system(size: 20, weight: .bold)).foregroundColor(.white)
                 Text(t("화면을 누르면 닫혀요")).font(.system(size: 13)).foregroundColor(.white.opacity(0.7))
             }
             .scaleEffect(pop ? 1 : 0.2)

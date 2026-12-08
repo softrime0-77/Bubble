@@ -33,7 +33,7 @@ Bubble 냥햄대전: 젓가락 손가락 게임
 
 🏆 계급과 랭킹
 • 흙 → 구리 → 은 → 금 → 루비 → 사파이어 → 다이아 → 핑크다이아, 8단계 계급
-• 높은 계급은 얻는 점수를 최대 35% 더 받아요
+• 높은 계급은 얻는 점수를 최대 46% 더 받아요
 • 매주 0점부터 겨루는 주간 랭킹! 월요일마다 TOP 100에게 보상을 드려요
 
 🐹 귀여운 햄스터 친구들
@@ -118,7 +118,7 @@ Easy to learn in 30 seconds. Every match is a battle of wits. Lose once and you'
 
 🏆 CLIMB THE RANKS
 • 8 ranks: Dirt → Copper → Silver → Gold → Ruby → Sapphire → Diamond → Pink Diamond
-• Higher ranks earn up to +35% bonus points per win
+• Higher ranks earn up to +46% bonus points per win
 • Weekly leaderboard resets every Monday, and the top 100 get rewards
 • Daily missions and check-in rewards
 
@@ -202,7 +202,7 @@ finger,hand,sticks,split,math,strategy,friends,multiplayer,pvp,online,bubble,cut
 
 🏆 ランクを上げよう
 • 土 → 銅 → 銀 → 金 → ルビー → サファイア → ダイヤ → ピンクダイヤの8ランク
-• 上のランクほど、勝ったときのボーナスが最大 +35%
+• 上のランクほど、勝ったときのボーナスが最大 +46%
 • 週間ランキングは毎週月曜にリセット。TOP100には報酬も！
 • デイリーミッションと出席ボーナス
 
@@ -271,7 +271,7 @@ Bubble 碰手指：貓咪大戰倉鼠
 
 【提升段位】
 ・8個段位：泥土、銅、銀、金、紅寶石、藍寶石、鑽石、粉鑽
-・段位越高，每場勝利最多多拿35%的分數
+・段位越高，每場勝利最多多拿46%的分數
 ・每週一重置週排行榜，TOP 100可獲得獎勵
 ・每日任務和簽到獎勵
 

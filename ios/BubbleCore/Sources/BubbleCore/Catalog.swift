@@ -19,13 +19,53 @@ public enum Rank: Int, CaseIterable, Sendable {
 
     /// 반짝임 단계 (흙 0 ~ 핑크다이아 7)
     public var sparkle: Int { rawValue }
-    /// 이겨서 얻는 점수에 붙는 보너스 %
-    public var bonusPercent: Int { [0, 5, 10, 15, 20, 25, 30, 35][rawValue] }
+    /// 이겨서 얻는 점수에 붙는 보너스 % (다이아·핑크다이아는 I단계 값, 단계별 값은 Tier)
+    public var bonusPercent: Int { [0, 5, 10, 15, 20, 25, 30, 40][rawValue] }
     public var emoji: String { ["🟫", "🟠", "⚪", "🟡", "🔴", "🔷", "💎", "🌸"][rawValue] }
 
     public static func of(_ score: Int) -> Rank {
         Rank.allCases.last { score >= $0.minScore } ?? .dirt
     }
+
+    public func bonus(for base: Int) -> Int {
+        base > 0 ? Int((Double(base * bonusPercent) / 100).rounded()) : 0
+    }
+}
+
+/// 계급 단계. 다이아·핑크다이아는 I·II·III으로 나뉘고 단계마다 보너스가 조금씩 올라감.
+/// 나머지 계급은 단계 없음(step 0). 배지 모양은 rank를 따름. 서버 RANKS·안드로이드 Tier와 같아야 합니다.
+public struct Tier: Equatable, Hashable, Sendable {
+    public let rank: Rank
+    public let step: Int
+    public let minScore: Int
+    public let bonusPercent: Int
+
+    public static let all: [Tier] = [
+        Tier(rank: .dirt, step: 0, minScore: Int.min, bonusPercent: 0),
+        Tier(rank: .copper, step: 0, minScore: 1001, bonusPercent: 5),
+        Tier(rank: .silver, step: 0, minScore: 1401, bonusPercent: 10),
+        Tier(rank: .gold, step: 0, minScore: 2001, bonusPercent: 15),
+        Tier(rank: .ruby, step: 0, minScore: 4001, bonusPercent: 20),
+        Tier(rank: .sapphire, step: 0, minScore: 7001, bonusPercent: 25),
+        Tier(rank: .diamond, step: 1, minScore: 10001, bonusPercent: 30),
+        Tier(rank: .diamond, step: 2, minScore: 20001, bonusPercent: 33),
+        Tier(rank: .diamond, step: 3, minScore: 35001, bonusPercent: 36),
+        Tier(rank: .pinkDiamond, step: 1, minScore: 50001, bonusPercent: 40),
+        Tier(rank: .pinkDiamond, step: 2, minScore: 70001, bonusPercent: 43),
+        Tier(rank: .pinkDiamond, step: 3, minScore: 100001, bonusPercent: 46),
+    ]
+
+    public static func of(_ score: Int) -> Tier {
+        all.last { score >= $0.minScore } ?? all[0]
+    }
+
+    /// 낮은 계급부터 0, 1, 2… (승급·강등 비교용)
+    public var index: Int { Tier.all.firstIndex(of: self) ?? 0 }
+    public var next: Tier? { index + 1 < Tier.all.count ? Tier.all[index + 1] : nil }
+    public var emoji: String { rank.emoji }
+    public var sparkle: Int { rank.sparkle }
+    /// 단계 표시 ("II"), 단계 없는 계급은 빈 문자열
+    public var roman: String { ["", "I", "II", "III"][step] }
 
     public func bonus(for base: Int) -> Int {
         base > 0 ? Int((Double(base * bonusPercent) / 100).rounded()) : 0

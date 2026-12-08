@@ -3,10 +3,10 @@ package com.bubble.game.game
 import com.bubble.game.i18n.Lang
 
 /**
- * 계급. 흙(~1000) · 구리(1001~) · 은(1500~) · 금(2000~) · 루비(5000~) · 사파이어(7000~) · 다이아(10000~).
- * 값은 functions/src/catalog.ts의 RANKS와 같아야 합니다.
+ * 계급. 흙(~1000) · 구리(1001~) · 은(1401~) · 금(2001~) · 루비(4001~) · 사파이어(7001~) · 다이아(10001~) · 핑크다이아(50001~).
+ * 다이아·핑크다이아의 단계(I·II·III)와 단계별 보너스는 [Tier]. 값은 functions/src/catalog.ts의 RANKS와 같아야 합니다.
  * [sparkle]이 클수록 배지의 반짝임 효과가 화려해집니다.
- * [bonusPercent]: 이겨서 얻는 점수에 추가로 붙는 비율.
+ * [bonusPercent]: 이겨서 얻는 점수에 추가로 붙는 비율 (다이아·핑크다이아는 I단계 값, 단계별 값은 [Tier]).
  */
 enum class Rank(
     private val ko: String,
@@ -24,7 +24,7 @@ enum class Rank(
     SAPPHIRE("사파이어", "Sapphire", "🔷", 7001, 5, 25),
     DIAMOND("다이아", "Diamond", "💎", 10001, 6, 30),
     // 최고 계급: 분홍빛으로 흐르는 배지 + 하트 반짝이 + 궤도를 도는 별빛 + 빛 고리 (가장 화려함)
-    PINK_DIAMOND("핑크다이아", "Pink Diamond", "🌸", 50001, 7, 35);
+    PINK_DIAMOND("핑크다이아", "Pink Diamond", "🌸", 50001, 7, 40);
 
     /** 순서: zh, hi, es, fr, ar, de, pt, ru, ja */
     private val others: List<String>
@@ -46,6 +46,43 @@ enum class Rank(
 
     companion object {
         fun of(score: Int): Rank = entries.last { score >= it.minScore }
+    }
+}
+
+/**
+ * 계급 단계. 다이아·핑크다이아는 I·II·III으로 나뉘고 단계마다 보너스가 조금씩 올라갑니다.
+ * 나머지 계급은 단계 없음([step] 0). 배지 모양·반짝임은 [rank]를 따릅니다.
+ * 값은 functions/src/catalog.ts의 RANKS와 같아야 합니다.
+ */
+data class Tier(val rank: Rank, val step: Int, val minScore: Int, val bonusPercent: Int) {
+    val emoji: String get() = rank.emoji
+    val sparkle: Int get() = rank.sparkle
+    /** "다이아 II"처럼 (단계 없는 계급은 이름만) */
+    val label: String get() = if (step == 0) rank.label else "${rank.label} ${ROMAN[step]}"
+    /** 낮은 계급부터 0, 1, 2… (승급·강등 비교용) */
+    val index: Int get() = ALL.indexOf(this)
+
+    /** 이겨서 얻는 점수 [base]에 붙는 보너스 (반올림). functions/src/catalog.ts의 rankBonus와 같게. */
+    fun bonusFor(base: Int): Int = if (base > 0) Math.round(base * bonusPercent / 100.0).toInt() else 0
+
+    companion object {
+        private val ROMAN = listOf("", "I", "II", "III")
+        val ALL: List<Tier> = listOf(
+            Tier(Rank.DIRT, 0, Rank.DIRT.minScore, 0),
+            Tier(Rank.COPPER, 0, 1001, 5),
+            Tier(Rank.SILVER, 0, 1401, 10),
+            Tier(Rank.GOLD, 0, 2001, 15),
+            Tier(Rank.RUBY, 0, 4001, 20),
+            Tier(Rank.SAPPHIRE, 0, 7001, 25),
+            Tier(Rank.DIAMOND, 1, 10001, 30),
+            Tier(Rank.DIAMOND, 2, 20001, 33),
+            Tier(Rank.DIAMOND, 3, 35001, 36),
+            Tier(Rank.PINK_DIAMOND, 1, 50001, 40),
+            Tier(Rank.PINK_DIAMOND, 2, 70001, 43),
+            Tier(Rank.PINK_DIAMOND, 3, 100001, 46),
+        )
+
+        fun of(score: Int): Tier = ALL.last { score >= it.minScore }
     }
 }
 

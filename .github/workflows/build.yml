@@ -50,8 +50,20 @@ jobs:
             echo "BUBBLE_KEYSTORE_BASE64 없음: 임시 디버그 키로 서명합니다 (구글 로그인 안 됨)"
           fi
 
+      # 화면 테스트(ScreenshotTest·LangScreenshotTest)가 찍은 그림 (언어별 글자 잘림 확인용, 아래에서 아티팩트로 올림)
       - name: Unit tests
+        env:
+          SCREENSHOT_DIR: ${{ github.workspace }}/app/build/screenshots
         run: ./gradlew --no-daemon testDebugUnitTest
+
+      # 스크린샷은 크기가 커서(수백 MB) 수동 실행(Run workflow) 때만 올리고 7일 뒤 지움
+      - uses: actions/upload-artifact@v4
+        if: always() && github.event_name == 'workflow_dispatch'
+        with:
+          name: screenshots
+          path: app/build/screenshots
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Build APK / AAB
         env:

@@ -337,7 +337,8 @@ fun RankBadge(score: Int, modifier: Modifier = Modifier, large: Boolean = false,
     val glow by t.animateFloat(0.4f, 1f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "glow")
 
     val padH = if (large) 14.dp else 8.dp
-    val fullLabel = "${rank.emoji} ${rank.label}"
+    // 다이아·핑크다이아는 단계까지 ("💎 다이아 II")
+    val fullLabel = com.bubble.game.game.Tier.of(score).let { "${it.emoji} ${it.label}" }
     // [fitWidth]가 있으면 계급 이름이 긴 언어(Kim cương hồng · Berlian Pink…)에서 글자를 줄여 배지 안에 다 보이게.
     // 가장 작은 글자로도 안 들어가면 이름은 빼고 아이콘만 (단어 중간에서 잘리지 않게)
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
@@ -474,6 +475,7 @@ fun RankBadge(score: Int, modifier: Modifier = Modifier, large: Boolean = false,
 fun RankUpCelebration(score: Int, onDismiss: () -> Unit) {
     androidx.compose.runtime.LaunchedEffect(Unit) { com.bubble.game.audio.Music.sfx(com.bubble.game.audio.Music.Sfx.RANK_UP) }
     val rank = com.bubble.game.game.Rank.of(score)
+    val tier = com.bubble.game.game.Tier.of(score)
     val burst = remember { Animatable(0f) }
     val pop = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
@@ -524,7 +526,7 @@ fun RankUpCelebration(score: Int, onDismiss: () -> Unit) {
             RankBadge(score, large = true, modifier = Modifier.scale(1.6f))
             androidx.compose.foundation.layout.Spacer(Modifier.size(22.dp))
             Text(
-                tr("${rank.label} 계급이 되었어요!", "You reached ${rank.label}!", zh = "你升到了${rank.label}！", hi = "आप ${rank.label} पर पहुँच गए!", es = "¡Llegaste a ${rank.label}!", fr = "Tu as atteint ${rank.label} !", ar = "وصلت إلى ${rank.label}!", de = "Du hast ${rank.label} erreicht!", pt = "Você chegou a ${rank.label}!", ru = "Вы достигли ранга ${rank.label}!", ja = "${rank.label}ランクになりました！", th = "คุณถึงระดับ ${rank.label} แล้ว!", vi = "Bạn đã lên ${rank.label}!", id = "Kamu mencapai ${rank.label}!", tw = "你升到了${rank.label}！"),
+                tr("${tier.label} 계급이 되었어요!", "You reached ${tier.label}!", zh = "你升到了${tier.label}！", hi = "आप ${tier.label} पर पहुँच गए!", es = "¡Llegaste a ${tier.label}!", fr = "Tu as atteint ${tier.label} !", ar = "وصلت إلى ${tier.label}!", de = "Du hast ${tier.label} erreicht!", pt = "Você chegou a ${tier.label}!", ru = "Вы достигли ранга ${tier.label}!", ja = "${tier.label}ランクになりました！", th = "คุณถึงระดับ ${tier.label} แล้ว!", vi = "Bạn đã lên ${tier.label}!", id = "Kamu mencapai ${tier.label}!", tw = "你升到了${tier.label}！"),
                 fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.White,
             )
             Text(tr("화면을 누르면 닫혀요", "Tap anywhere to close", zh = "点击任意处关闭", hi = "बंद करने के लिए कहीं भी टैप करें", es = "Toca en cualquier lugar para cerrar", fr = "Touche n’importe où pour fermer", ar = "اضغط في أي مكان للإغلاق", de = "Zum Schließen irgendwo tippen", pt = "Toque em qualquer lugar para fechar", ru = "Нажмите в любом месте, чтобы закрыть", ja = "画面をタップすると閉じます", th = "แตะที่ใดก็ได้เพื่อปิด", vi = "Chạm bất kỳ đâu để đóng", id = "Ketuk di mana saja untuk menutup", tw = "點選任意處關閉"), fontSize = 12.sp, color = Color.White.copy(alpha = 0.6f))

@@ -69,7 +69,7 @@ struct GameView<M: GameModel>: View {
     private func resultOverlay(_ w: Side) -> ResultOverlay {
         let won = w == me
         let delta: Int? = game.isOnline ? game.scoreDelta : nil
-        return ResultOverlay(won: won, side: me, skin: myLook, reason: game.reason, delta: delta,
+        return ResultOverlay(won: won, side: me, skin: myLook, clock: game.myClock, reason: game.reason, delta: delta,
                              online: game.isOnline, bonus: game.scoreBonus, boosted: game.myBoost, friendly: game.friendlyMatch, rewardOffer: rewardOffer,
                              rabbitStreak: game.rabbitStreak, ribbonsBefore: game.myRibbons,
                              rabbitCoins: game.rabbitCoins, unicornCoins: game.unicornCoins, gameCoins: game.gameCoins,
@@ -537,6 +537,8 @@ struct ResultOverlay: View {
     let side: Side
     /// 내 스킨 (이기면 스킨 테마로 비가 쏟아짐)
     var skin: Animal? = nil
+    /// ⏱ 이번 판에 쓴 시계 햄스터 (이기면 그 효과가 한 겹 더: 🦴 · ☁️ · 🍃)
+    var clock: Animal? = nil
     let reason: String
     var delta: Int? = nil
     var online = false
@@ -642,7 +644,10 @@ struct ResultOverlay: View {
         ZStack {
             Color(hex: 0x302040, alpha: 0.53).ignoresSafeArea()
             // 이기면 내 스킨 테마로 하트 · 달 · 눈송이 · 금가루가 쏟아짐 (모습만)
-            if won { WinRain(side: side, skin: skin) }
+            if won {
+                WinRain(side: side, skin: skin)
+                if let clock, clock.consumable { ClockWinRain(clock: clock) }
+            }
             VStack(spacing: 8) {
                 Critter(side: side, skin: skin, happy: won,
                         ribbons: min(max(shownRibbons ?? ribbonsBefore, 0), Shop.rabbitMaxRibbons)).frame(width: 120, height: 120)

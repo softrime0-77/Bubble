@@ -19,7 +19,7 @@ import { GoogleAuth } from "google-auth-library";
 import { createHash } from "node:crypto";
 import { AiLevel, chooseMove, isAiLevel } from "./ai";
 import { nameCandidates, nameKey, withSuffix } from "./catalog";
-import { ANIMALS, BOOST_PRICE, cleanCountry, COSMETIC_SKINS, isCosmetic, isFreeSkin, lookSkin, DEFAULT_TURN_MS, POTION_PRICE, winPoints, rankBonus, revivesForGame, splitPayment, turnLimitAgainst, firstBuyBonus, LUCKY_SKIN, luckyRoll, isRankSkin, RANK_SKINS, PANDA_CHECKIN_BONUS, pandaEquipped, DRAGON_SKIN, dragonCoins, RABBIT_MAX_RIBBONS, RABBIT_SKIN, rabbitCoins, UNICORN_SKIN, unicornCoins, TUTORIAL_COINS, TUTORIAL_POTIONS, RANKED_MAX_REVIVES, BUNDLES, bundlePrice, RENAME_PRICE, cleanName, renameCost, adminValue, LAND_PRICE, landCheck, landHarvest, isBadName, knightShield, KNIGHT_SKIN, MORPH_SKIN, morphPick, TREASURE_SKIN, treasureRoll, ORACLE_SKIN, oracleWin, TWIN_SKIN, TWIN_COUNT, twinFx, twinPool, onSale, SANTA_SKIN, santaCoins, NEW_YEAR_SKIN, newYearCoins, skinEquipped } from "./catalog";
+import { ANIMALS, BOOST_PRICE, cleanCountry, COSMETIC_SKINS, isCosmetic, isFreeSkin, lookSkin, DEFAULT_TURN_MS, POTION_PRICE, winPoints, rankBonus, revivesForGame, splitPayment, turnLimitAgainst, firstBuyBonus, LUCKY_SKIN, luckyRoll, isRankSkin, RANK_SKINS, PANDA_CHECKIN_BONUS, pandaEquipped, DRAGON_SKIN, dragonCoins, RABBIT_MAX_RIBBONS, RABBIT_SKIN, rabbitCoins, UNICORN_SKIN, unicornCoins, TUTORIAL_COINS, TUTORIAL_POTIONS, RANKED_MAX_REVIVES, BUNDLES, bundlePrice, RENAME_PRICE, cleanName, renameCost, adminValue, LAND_PRICE, landCheck, landHarvest, isBadName, knightShield, KNIGHT_SKIN, MORPH_SKIN, morphPick, TREASURE_SKIN, treasureRoll, ORACLE_SKIN, oracleWin, TWIN_SKIN, TWIN_COUNT, twinFx, twinPool, onSale, SANTA_SKIN, santaCoins, NEW_YEAR_SKIN, newYearCoins, skinEquipped, clockOf, isClock } from "./catalog";
 import { CHECKIN_COINS, CHECKIN_POTION_DAY, MISSIONS, completesAll, dailyMissions, MISSION_ALL_BONUS, missionProgress, nextStreak, POTION_ADS_PER_DAY, potionAdsToday, weekEndsAt, weekKey, weeklyReward } from "./rewards";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { getMessaging } from "firebase-admin/messaging";
@@ -202,6 +202,9 @@ interface Game {
   /** 이번 판에 장착한 캐릭터 (모습, 복냥이 효과 판정에도 씀) */
   catSkin?: string | null;
   hamSkin?: string | null;
+  /** ⏱ 이번 판에 쓴 시계 햄스터 (장착 캐릭터와 따로). 상대 턴 시간이 줄어듦 */
+  catClock?: string | null;
+  hamClock?: string | null;
   /** 🎭 변신 햄스터: 첫 수를 두면 변신할 캐릭터 (변신하면 null, catMorphed = true) */
   catMorphTo?: string | null;
   hamMorphTo?: string | null;
@@ -549,23 +552,35 @@ function isLate(game: Game): boolean {
   return Date.now() - game.turnStartedAt > limit + TIMEOUT_GRACE_MS;
 }
 
-/** 장착한 동물이 남아 있으면 1개를 쓰고 그 동물을, 없으면 null (장착도 해제). */
-function useAnimal(tx: Transaction, profile: DocumentSnapshot): string | null {
-  const equipped = profile.get("equipped") as string | null | undefined;
-  // 무료 캐릭터(햄스터)는 모습만 바뀌고 소모되지 않음 (상대 턴 시간도 그대로)
-  // 무료 햄스터·유료 스킨은 모습만 바뀌고 소모되지 않음 (상대 턴 시간도 그대로)
-  const look = lookSkin(equipped, profile.get("skins"), (profile.get("score") as number | undefined) ?? START_SCORE);
-  if (look) return look;
-  if (!equipped || !ANIMALS[equipped]) return null;
-  const left = (profile.get(`animals.${equipped}`) as number | undefined) ?? 0;
-  if (left <= 0) {
-    tx.update(profile.ref, { equipped: null });
+/** 이번 판에 보일 장착 캐릭터 (무료 햄스터·유료 스킨·계급 캐릭터). 시계 햄스터는 여기 없음 → null */
+function lookOf(profile: DocumentSnapshot): string | null {
+  return lookSkin(profile.get("equipped"), profile.get("skins"), (profile.get("score") as number | undefined) ?? START_SCORE);
+}
+
+/**
+ * ⏱ 적용해 둔 시계 햄스터가 남아 있으면 1개를 쓰고 그 id를, 없으면 null.
+ * 장착 캐릭터와 따로라서 캐릭터 효과도 같이 적용됨. 다 쓰면 적용도 풀림.
+ */
+function useClock(tx: Transaction, profile: DocumentSnapshot): string | null {
+  const animals = profile.get("animals");
+  const clock = clockOf(profile.get("clock"), profile.get("equipped"), animals);
+  if (!clock) {
+    // 다 쓴 시계 햄스터가 적용(또는 예전 방식으로 장착)된 채 남아 있으면 정리
+    const stale: Record<string, null> = {};
+    if (isClock(profile.get("clock"))) stale.clock = null;
+    if (isClock(profile.get("equipped"))) stale.equipped = null;
+    if (Object.keys(stale).length > 0) tx.update(profile.ref, stale);
     return null;
   }
-  tx.update(profile.ref, left - 1 > 0
-    ? { [`animals.${equipped}`]: FieldValue.increment(-1) }
-    : { [`animals.${equipped}`]: 0, equipped: null });
-  return equipped;
+  const left = (animals as Record<string, number>)[clock];
+  const done = left - 1 <= 0;
+  tx.update(profile.ref, {
+    [`animals.${clock}`]: done ? 0 : FieldValue.increment(-1),
+    ...(done ? { clock: null } : {}),
+    // 예전 방식(시계 햄스터를 장착)이면 다 썼을 때 장착도 풀기
+    ...(done && profile.get("equipped") === clock ? { equipped: null } : {}),
+  });
+  return clock;
 }
 
 /** 게임을 끝낼 때 필요한 두 사람 문서 (사람끼리 대전이면 최근 대전 기록용 social 문서도) */
@@ -725,9 +740,11 @@ async function confirmMatch(uid: string, oppId: string, myCountry: string | null
     const gameRef = db.collection("games").doc();
     const iAmCat = Math.random() < 0.5;
     const [cat, ham] = iAmCat ? [myProfile, oppProfile] : [oppProfile, myProfile];
-    // 동물은 소모품: 장착한 동물이 남아 있으면 이번 판에 1개 사용
-    const catAnimal = useAnimal(tx, cat);
-    const hamAnimal = useAnimal(tx, ham);
+    // 장착 캐릭터(모습·효과)와 ⏱ 시계 햄스터(소모품, 적용해 두면 이번 판에 1개 사용)는 따로
+    const catAnimal = lookOf(cat);
+    const hamAnimal = lookOf(ham);
+    const catClock = useClock(tx, cat);
+    const hamClock = useClock(tx, ham);
     const catBoost = useBoost(tx, cat);
     const hamBoost = useBoost(tx, ham);
     tx.set(gameRef, {
@@ -749,8 +766,11 @@ async function confirmMatch(uid: string, oppId: string, myCountry: string | null
       // 🚩 독립 햄스터 (땅 주인): 대전 입장 연출 · 깃발 자국
       catLand: cat.get("land") === true,
       hamLand: ham.get("land") === true,
-      catSkin: catAnimal,
-      hamSkin: hamAnimal,
+      // 캐릭터가 없으면 예전 앱도 시계 햄스터 알림을 보이도록 시계 햄스터를 모습 칸에도 (새 앱은 catClock을 봄)
+      catSkin: catAnimal ?? catClock,
+      hamSkin: hamAnimal ?? hamClock,
+      catClock,
+      hamClock,
       catFx: twinFxOf(cat, catAnimal),
       hamFx: twinFxOf(ham, hamAnimal),
       catMorph: isMorph(cat),
@@ -761,8 +781,8 @@ async function confirmMatch(uid: string, oppId: string, myCountry: string | null
       hamStreak: ribbons(ham),
       catBoost,
       hamBoost,
-      catTurnMs: turnLimitAgainst(hamAnimal),
-      hamTurnMs: turnLimitAgainst(catAnimal),
+      catTurnMs: turnLimitAgainst(hamClock),
+      hamTurnMs: turnLimitAgainst(catClock),
       turn: "CAT",
       status: "playing",
       winner: null,
@@ -970,8 +990,8 @@ export const startAiGame = onCall(async (req) => {
   const myName = me.get("name") ?? "나";
   const myScore = me.get("score") ?? START_SCORE;
   const myRevives = revivesForGame(me.get("potions"));
-  const eq = me.get("equipped") as string | null | undefined;
-  const aiSkin = lookSkin(eq, me.get("skins"), (me.get("score") as number | undefined) ?? START_SCORE) ?? (eq && ((me.get(`animals.${eq}`) as number | undefined) ?? 0) > 0 ? eq : null);
+  // AI 대전에서는 ⏱ 시계 햄스터를 쓰지 않음 (모습도 장착 캐릭터만)
+  const aiSkin = lookOf(me);
   await gameRef.set({
     vsAi: level,
     fromMatch,
@@ -1233,9 +1253,11 @@ export const buyItem = onCall(async (req) => {
         // 부스터: 1개 추가하고 바로 켬
         ? { ...spendScore(u, fromScore), coins: FieldValue.increment(-fromCoins), boosts: FieldValue.increment(1), boostOn: true }
         : {
-          // 동물은 소모품: 1개 추가하고 바로 장착
+          // ⏱ 시계 햄스터는 소모품: 개수를 더하고 바로 적용 (장착 캐릭터는 그대로)
           ...spendScore(u, fromScore), coins: FieldValue.increment(-fromCoins),
-          [`animals.${item}`]: FieldValue.increment(count), equipped: item,
+          [`animals.${item}`]: FieldValue.increment(count), clock: item,
+          // 예전 방식으로 다른 시계 햄스터를 장착해 둔 상태였으면 장착은 풀어 둠 (적용으로 옮김)
+          ...(isClock(u.get("equipped")) ? { equipped: null } : {}),
         },
     );
     return pay;
@@ -1286,7 +1308,8 @@ export const equipAnimal = onCall(async (req) => {
     } else if (animal !== null && !isFreeSkin(animal) && left <= 0) {
       throw err("failed-precondition", "아직 없는 캐릭터예요", "You don't own this character yet");
     }
-    tx.update(userRef, { equipped: animal });
+    // 예전 앱이 ⏱ 시계 햄스터를 "장착"하면: 예전처럼 장착하고 적용도 같이 (새 앱은 applyClock)
+    tx.update(userRef, isClock(animal) ? { equipped: animal, clock: animal } : { equipped: animal });
   });
   return { ok: true };
 });
@@ -2003,6 +2026,26 @@ export const onlineCount = onCall(async (req) => {
   const since = Date.now() - ONLINE_WINDOW_MS;
   const agg = await db.collection("presence").where("at", ">", since).count().get();
   return { online: agg.data().count };
+});
+
+/**
+ * ⏱ 시계 햄스터 적용/해제 (null이면 해제). 장착 캐릭터와 따로, 한 번에 1개만.
+ * 적용해 두면 다음 랜덤 매칭 시작 때 1개 사용 (AI·친구 대전에는 안 씀).
+ */
+export const applyClock = onCall(async (req) => {
+  const uid = requireUser(req);
+  const clock = (req.data as { clock?: unknown } | null)?.clock ?? null;
+  if (clock !== null && !isClock(clock)) throw err("invalid-argument", "없는 시계 햄스터예요", "No such Time Hamster");
+  const ref = db.collection("users").doc(uid);
+  await db.runTransaction(async (tx) => {
+    const u = await tx.get(ref);
+    if (clock !== null && ((u.get(`animals.${clock}`) as number | undefined) ?? 0) <= 0) {
+      throw err("failed-precondition", "아직 없는 시계 햄스터예요", "You don't own this Time Hamster yet");
+    }
+    // 예전 방식으로 시계 햄스터를 장착해 둔 상태였으면 장착은 풀어 둠 (이제 적용 칸에서 관리)
+    tx.update(ref, { clock, ...(isClock(u.get("equipped")) ? { equipped: null } : {}) });
+  });
+  return { ok: true };
 });
 
 /** ×3 부스터 켜기/끄기 (켜두면 다음 랜덤 매칭 시작 때 1개 사용, AI 대전에는 안 씀) */

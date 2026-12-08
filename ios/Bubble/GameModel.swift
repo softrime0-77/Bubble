@@ -40,6 +40,9 @@ protocol GameModel: ObservableObject {
     var opponentName: String { get }
     var mySkin: Animal? { get }
     var opponentSkin: Animal? { get }
+    /// ⏱ 이번 판에 쓴 시계 햄스터 (장착 캐릭터와 따로: 시작 알림 · 승리 효과에 한 겹 더)
+    var myClock: Animal? { get }
+    var opponentClock: Animal? { get }
     /// AI 상대인지 (로컬 연습 또는 점수가 걸린 서버 AI 대전)
     var isAi: Bool { get }
     /// 서버 대전인지 (점수가 걸림)

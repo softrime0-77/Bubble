@@ -125,6 +125,9 @@ data class GameUi(
     /** 장착한 동물 캐릭터 (null이면 기본 고양이/햄스터) */
     val mySkin: Animal? = null,
     val opponentSkin: Animal? = null,
+    /** ⏱ 이번 판에 쓴 시계 햄스터 (장착 캐릭터와 따로: 시작 알림 · 승리 효과에 한 겹 더) */
+    val myClock: Animal? = null,
+    val opponentClock: Animal? = null,
     /** 🐰 연승 토끼 리본 수 */
     val myRibbons: Int = 0,
     val opponentRibbons: Int = 0,
@@ -506,6 +509,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun showLandEnding() = _lobby.update { it.copy(landEnding = true) }
 
     fun dismissLandEnding() = _lobby.update { it.copy(landEnding = false, rankDown = null) }
+
+    /** ⏱ 시계 햄스터 적용/해제 (장착 캐릭터와 따로 1개) */
+    fun applyClock(clock: Animal?) = shopAction(
+        clock?.let { ClockText.appliedToast(it.label) } ?: ClockText.removedToast,
+        com.bubble.game.audio.Music.Sfx.EQUIP,
+    ) { repo.applyClock(clock) }
 
     fun equip(animal: Animal?) = shopAction(if (animal == null) tr("기본 캐릭터로 바꿨어요", "Switched back to the default character", zh = "已换回默认角色", hi = "डिफ़ॉल्ट किरदार पर वापस", es = "Volviste al personaje por defecto", fr = "Retour au personnage par défaut", ar = "تمت العودة إلى الشخصية الافتراضية", de = "Zurück zur Standardfigur", pt = "Voltou ao personagem padrão", ru = "Возвращён обычный персонаж", ja = "デフォルトのキャラに戻しました", th = "กลับไปใช้ตัวละครพื้นฐานแล้ว", vi = "Đã đổi về nhân vật mặc định", id = "Kembali ke karakter bawaan", tw = "已換回預設角色") else tr("${animal.label} 장착!", "${animal.label} equipped!", zh = "已装备${animal.label}！", hi = "${animal.label} लगा दिया!", es = "¡${animal.label} equipado!", fr = "${animal.label} équipé !", ar = "تم تجهيز ${animal.label}!", de = "${animal.label} ausgerüstet!", pt = "${animal.label} equipado!", ru = "${animal.label}: надето!", ja = "${animal.label}を装備しました！", th = "ใส่ ${animal.label} แล้ว!", vi = "Đã trang bị ${animal.label}!", id = "${animal.label} dipakai!", tw = "已裝備${animal.label}！"), com.bubble.game.audio.Music.Sfx.EQUIP) {
         repo.equipAnimal(animal)
@@ -1368,6 +1377,8 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
             turnSec = if (og.vsAi != null && og.turn != side) null else (og.turnMsOf(og.turn) / 1000).toInt(),
             aiLevel = og.vsAi,
             mySkin = og.skinOf(side),
+            myClock = og.clockOf(side),
+            opponentClock = og.clockOf(side.opponent),
             myFx = og.fxOf(side),
             opponentFx = og.fxOf(side.opponent),
             hintUsed = og.hintUsed,

@@ -112,7 +112,10 @@ export function revivesForGame(potions: unknown, max = MAX_REVIVES_PER_GAME): nu
   return Math.min(max, n);
 }
 
-/** 동물 캐릭터 (소모품): 장착한 채 랜덤 매칭이 잡히면 1개를 쓰고, 그 판에 상대의 턴 시간을 줄입니다. */
+/**
+ * ⏱ 시계 햄스터 (소모품): 적용(`clock`)해 둔 채 랜덤 매칭이 잡히면 1개를 쓰고, 그 판에 상대의 턴 시간을 줄입니다.
+ * 장착 캐릭터와 따로라서 캐릭터 효과(복햄이·기사 등)와 같이 씀. 한 판에 1개만.
+ */
 export const ANIMALS: Record<string, { price: number; opponentTurnMs: number }> = {
   DOG: { price: 20, opponentTurnMs: 15_000 },
   SHEEP: { price: 40, opponentTurnMs: 12_000 },
@@ -400,6 +403,24 @@ export function lookSkin(equipped: unknown, ownedSkins: unknown, score = 0): str
 
 /** 기본 턴 시간 (상대가 동물을 쓰면 더 짧아짐) */
 export const DEFAULT_TURN_MS = 20_000;
+
+/** ⏱ 시계 햄스터인지 (작은·중간·큰) */
+export function isClock(id: unknown): id is string {
+  return typeof id === "string" && Object.prototype.hasOwnProperty.call(ANIMALS, id);
+}
+
+/**
+ * ⏱ 지금 적용 중인 시계 햄스터 (장착 캐릭터와 따로, 1개만).
+ * - 새 앱: `clock` 칸 (null이면 적용 안 함)
+ * - 예전 앱·예전 데이터: `clock` 칸이 아예 없으면, 시계 햄스터를 장착(`equipped`)해 둔 것을 적용으로 봄
+ * 가진 개수가 0이면 null.
+ */
+export function clockOf(clock: unknown, equipped: unknown, animals: unknown): string | null {
+  const id = clock === undefined ? equipped : clock;
+  if (!isClock(id)) return null;
+  const left = animals && typeof animals === "object" ? (animals as Record<string, unknown>)[id] : 0;
+  return typeof left === "number" && left > 0 ? id : null;
+}
 
 /** 상대가 장착한 동물에 따라 정해지는 내 턴 제한 시간. */
 export function turnLimitAgainst(opponentEquipped: unknown): number {

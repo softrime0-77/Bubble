@@ -32,13 +32,12 @@ func weekPtsText(_ n: Int) -> String {
 }
 
 extension Profile {
-    /// 다른 사람에게 보이는 캐릭터 (서버 lookSkin과 같은 규칙 + 남은 동물)
+    /// 다른 사람에게 보이는 캐릭터 (서버 lookSkin과 같은 규칙. ⏱ 시계 햄스터는 모습이 아님)
     var look: Animal? {
         guard let a = equipped else { return nil }
         if a.free { return a }
         if a.cosmetic && skins.contains(a) { return a }
         if a.rankOnly && score >= a.rankMin { return a }
-        if a.consumable && animalCount(a) > 0 { return a }
         return nil
     }
 

@@ -21,6 +21,30 @@ export function cleanName(raw: unknown): string | null {
   return n.length > 0 ? n : null;
 }
 
+/** 닉네임 최대 글자 수 */
+export const NAME_MAX = 12;
+
+/**
+ * 🪪 닉네임 중복 검사용 키 (names/{key} → uid). 대소문자·띄어쓰기는 무시해서
+ * "Minsu" · "minsu" · "min su"는 같은 닉네임으로 봄. 문서 ID로 쓸 수 있게 인코딩하고 앞에 n_를 붙임.
+ */
+export function nameKey(name: string): string {
+  return "n_" + encodeURIComponent(name.normalize("NFC").replace(/\s+/g, "").toLowerCase());
+}
+
+/** 닉네임 뒤에 숫자를 붙임 (12자를 넘으면 앞부분을 줄임) */
+export function withSuffix(base: string, suffix: string): string {
+  return [...base].slice(0, Math.max(1, NAME_MAX - [...suffix].length)).join("") + suffix;
+}
+
+/** 겹칠 때 써 볼 닉네임 순서: 그대로 → 뒤에 2~9 → 랜덤 4자리 5개 */
+export function nameCandidates(base: string, rand: () => number): string[] {
+  const out = [base];
+  for (let i = 2; i <= 9; i++) out.push(withSuffix(base, String(i)));
+  for (let i = 0; i < 5; i++) out.push(withSuffix(base, String(1000 + Math.floor(rand() * 9000))));
+  return [...new Set(out)];
+}
+
 /**
  * 🚫 닉네임 금칙어 (App Store 1.2: 부적절한 사용자 콘텐츠 거르기).
  * 공백·기호·숫자를 빼고 소문자로 바꾼 뒤 포함 여부로 봄. 더 걸러야 할 말은 여기에 추가.

@@ -73,3 +73,7 @@ jobs:
       # 💰 쓸 수 있는 점수(wallet)가 없는 예전 문서를 채우고, 예전에 땅을 산 사람의 계급 점수를 돌려줌. 몇 번 돌려도 안전
       - name: Split spendable score (wallet)
         run: node tools/migrate/wallet.mjs
+
+      # 🪪 닉네임 중복 정리: 먼저 가입한 사람이 그대로, 나중에 가입한 사람은 뒤에 숫자. 닉네임 장부(names)를 채움. 몇 번 돌려도 안전
+      - name: Unique nicknames
+        run: node tools/migrate/names.mjs

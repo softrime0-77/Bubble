@@ -18,6 +18,7 @@ import { MATCH_TRIES, NEAR_LIMIT, OLDEST_LIMIT, canSwitchFromAi, isMatchFallback
 import { GoogleAuth } from "google-auth-library";
 import { createHash } from "node:crypto";
 import { AiLevel, chooseMove, isAiLevel } from "./ai";
+import { nameCandidates, nameKey, withSuffix } from "./catalog";
 import { ANIMALS, BOOST_PRICE, cleanCountry, COSMETIC_SKINS, isCosmetic, isFreeSkin, lookSkin, DEFAULT_TURN_MS, POTION_PRICE, winPoints, rankBonus, revivesForGame, splitPayment, turnLimitAgainst, firstBuyBonus, LUCKY_SKIN, luckyRoll, isRankSkin, RANK_SKINS, PANDA_CHECKIN_BONUS, pandaEquipped, DRAGON_SKIN, dragonCoins, RABBIT_MAX_RIBBONS, RABBIT_SKIN, rabbitCoins, UNICORN_SKIN, unicornCoins, TUTORIAL_COINS, TUTORIAL_POTIONS, RANKED_MAX_REVIVES, BUNDLES, bundlePrice, RENAME_PRICE, cleanName, renameCost, adminValue, LAND_PRICE, landCheck, landHarvest, isBadName, knightShield, KNIGHT_SKIN, MORPH_SKIN, morphPick, TREASURE_SKIN, treasureRoll, ORACLE_SKIN, oracleWin, TWIN_SKIN, TWIN_COUNT, twinFx, twinPool, onSale, SANTA_SKIN, santaCoins, NEW_YEAR_SKIN, newYearCoins, skinEquipped } from "./catalog";
 import { CHECKIN_COINS, CHECKIN_POTION_DAY, MISSIONS, completesAll, dailyMissions, MISSION_ALL_BONUS, missionProgress, nextStreak, POTION_ADS_PER_DAY, potionAdsToday, weekEndsAt, weekKey, weeklyReward } from "./rewards";
 import { onSchedule } from "firebase-functions/v2/scheduler";
@@ -73,6 +74,32 @@ function spendScore(s: DocumentSnapshot, amount: number): Record<string, FieldVa
 
 function err(code: ConstructorParameters<typeof HttpsError>[0], ko: string, en: string): HttpsError {
   return new HttpsError(code, ko, { en });
+}
+
+// ======================= 🪪 닉네임 중복 금지 =======================
+// names/{nameKey} → { uid, name }. 대소문자·띄어쓰기 무시. 서버만 읽고 씀 (firestore.rules 기본 거부)
+
+function nameRef(name: string): DocumentReference {
+  return db.collection("names").doc(nameKey(name));
+}
+
+const NAME_TAKEN = () => err("already-exists", "이미 쓰는 닉네임이에요. 다른 닉네임을 써 주세요", "That nickname is taken. Please choose another");
+
+/**
+ * 비어 있는 닉네임 하나 고르기 (그대로 → 뒤에 2~9 → 랜덤 4자리). 트랜잭션 안에서 읽기만 함:
+ * 쓰기는 돌려받은 이름으로 [claimName]. 모두 차 있으면 시각 끝자리를 붙임.
+ */
+async function pickFreeName(tx: Transaction, uid: string, base: string): Promise<string> {
+  const cands = nameCandidates(base, Math.random);
+  const snaps = await tx.getAll(...cands.map(nameRef));
+  const i = snaps.findIndex((s) => !s.exists || s.get("uid") === uid);
+  return i >= 0 ? cands[i] : withSuffix(base, String(Date.now()).slice(-6));
+}
+
+/** 닉네임 차지 (+ 예전 닉네임이 내 것이면 놓아 줌). 트랜잭션 읽기를 다 한 뒤에 부름 */
+function claimName(tx: Transaction, uid: string, name: string, old: { name: string; snap: DocumentSnapshot } | null): void {
+  if (old && old.snap.exists && old.snap.get("uid") === uid && nameKey(old.name) !== nameKey(name)) tx.delete(old.snap.ref);
+  tx.set(nameRef(name), { uid, name, at: Date.now() });
 }
 
 setGlobalOptions({ region: "asia-northeast3", maxInstances: 10 });
@@ -1349,6 +1376,12 @@ export const deleteAccount = onCall(async (req) => {
     }, { merge: true }).catch(() => undefined);
   }
   await social.ref.delete();
+  // 🪪 내 닉네임을 놓아 줌 (다른 사람이 쓸 수 있게)
+  const myName = (await db.collection("users").doc(uid).get()).get("name") as string | undefined;
+  if (myName) {
+    const n = await nameRef(myName).get();
+    if (n.exists && n.get("uid") === uid) await n.ref.delete();
+  }
   await db.collection("users").doc(uid).delete();
   try {
     await getAuth().deleteUser(uid);
@@ -1938,8 +1971,11 @@ export const ensureProfile = onCall(async (req) => {
     }
     const kind = admin ? "admin" : deletedBefore ? "returning" : "new";
     const score = admin ? ADMIN_START_SCORE : deletedBefore ? RETURNING_START_SCORE : START_SCORE;
+    // 🪪 같은 닉네임이 있으면 뒤에 숫자를 붙임 (민수 → 민수2)
+    const free = await pickFreeName(tx, uid, name);
+    claimName(tx, uid, free, null);
     tx.set(ref, {
-      name, score, wallet: score, scoreAt: Date.now(), wins: 0, losses: 0, createdAt: Date.now(),
+      name: free, score, wallet: score, scoreAt: Date.now(), wins: 0, losses: 0, createdAt: Date.now(),
       ...(country ? { country } : {}),
       ...(admin ? { admin: true, adminSeeded: true } : {}),
     });
@@ -2657,12 +2693,29 @@ export const adminRename = onCall(async (req) => {
   const me = requireAdmin(req);
   const data = (req.data ?? {}) as { uid?: unknown; name?: unknown };
   if (!isUid(data.uid)) throw err("invalid-argument", "대상이 없어요", "No target");
-  const name = cleanName(data.name) ?? placeholderName(Math.random());
-  if (isBadName(name)) throw err("invalid-argument", "쓸 수 없는 닉네임이에요", "That nickname isn't allowed");
-  const ref = db.collection("users").doc(data.uid);
-  const u = await ref.get();
-  if (!u.exists) throw err("not-found", "없는 사용자예요", "No such user");
-  await ref.update({ name });
+  const given = cleanName(data.name);
+  const target = data.uid;
+  if (given && isBadName(given)) throw err("invalid-argument", "쓸 수 없는 닉네임이에요", "That nickname isn't allowed");
+  const ref = db.collection("users").doc(target);
+  const { u, name } = await db.runTransaction(async (tx) => {
+    const u = await tx.get(ref);
+    if (!u.exists) throw err("not-found", "없는 사용자예요", "No such user");
+    const oldName = (u.get("name") as string | undefined) ?? "";
+    const oldSnap = await tx.get(nameRef(oldName || " "));
+    let name: string;
+    if (given) {
+      // 🪪 정한 닉네임이 다른 사람 것이면 막음
+      const taken = await tx.get(nameRef(given));
+      if (taken.exists && taken.get("uid") !== target) throw NAME_TAKEN();
+      name = given;
+    } else {
+      // 빈 칸이면 Player1234 같은 비어 있는 이름
+      name = await pickFreeName(tx, target, placeholderName(Math.random()));
+    }
+    claimName(tx, target, name, oldName ? { name: oldName, snap: oldSnap } : null);
+    tx.update(ref, { name });
+    return { u, name };
+  });
   // 이번 주 주간 랭킹에 보이는 이름도 바로 바꿈 (없으면 그냥 넘어감)
   await weeklyRowRef(weekKey(Date.now()), data.uid).update({ name }).catch(() => undefined);
   const resolved = await resolveReports(data.uid, "renamed", me);
@@ -2717,8 +2770,13 @@ export const rename = onCall(async (req) => {
     const u = await tx.get(ref);
     if (!u.exists) throw err("failed-precondition", "프로필이 없어요", "Profile not found");
     if (u.get("name") === name) return { used: "same" };
+    // 🪪 다른 사람이 쓰는 닉네임이면 막음 (변경권은 안 씀). 대소문자·띄어쓰기만 다른 것도 같은 닉네임
+    const oldName = (u.get("name") as string | undefined) ?? "";
+    const [taken, oldSnap] = await tx.getAll(nameRef(name), nameRef(oldName || " "));
+    if (taken.exists && taken.get("uid") !== uid) throw NAME_TAKEN();
     const cost = renameCost(u.get("freeRenameUsed"), u.get("renameTickets"));
     if (cost === "none") throw err("failed-precondition", "닉네임 변경권이 필요해요 (상점)", "You need a rename ticket (shop)");
+    claimName(tx, uid, name, oldName ? { name: oldName, snap: oldSnap } : null);
     tx.update(ref, {
       name,
       ...(cost === "free" ? { freeRenameUsed: true } : { renameTickets: FieldValue.increment(-1) }),

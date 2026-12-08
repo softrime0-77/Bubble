@@ -7,6 +7,10 @@ name: Preview nickname cleanup
 
 on:
   workflow_dispatch:
+  # 작업 브랜치에 이 파일이나 정리 스크립트가 바뀌어 올라오면 미리보기를 자동으로 돌림 (읽기만 함)
+  push:
+    branches: ["ccr-*"]
+    paths: ["tools/migrate/names.mjs", ".github/workflows/preview-names.yml"]
 
 jobs:
   preview:

@@ -419,8 +419,13 @@ class OnlineRepository(context: Context) {
         fun n(v: Any?) = (v as? Number)?.toLong() ?: 0L
         fun <T> periods(v: Any?, row: (Map<*, *>) -> T): Map<String, Map<String, T>> =
             (v as? Map<*, *>)?.mapNotNull { (p, m) ->
-                val items = (m as? Map<*, *>)?.mapNotNull { (k, x) -> (k as? String)?.let { key -> (x as? Map<*, *>)?.let { key to row(it) } } }?.toMap()
-                (p as? String)?.let { it to (items ?: emptyMap()) }
+                val items: Map<String, T> = (m as? Map<*, *>)?.mapNotNull { (k, x) ->
+                    val key = k as? String
+                    val stat = x as? Map<*, *>
+                    if (key != null && stat != null) Pair(key, row(stat)) else null
+                }?.toMap() ?: emptyMap()
+                val period = p as? String
+                if (period != null) Pair(period, items) else null
             }?.toMap() ?: emptyMap()
         return AdminSales(
             today = r["today"] as? String ?: "",

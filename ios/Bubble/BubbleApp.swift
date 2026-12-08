@@ -142,7 +142,7 @@ struct RootView: View {
                     .transition(.opacity)
                     .onAppear { Music.shared.sfx(.mission) }
             } else if let c = online.checkin, screen.key == "lobby" {
-                CheckinCelebration(day: c.day, coins: c.coins, potion: c.potion, panda: c.panda, harvest: c.harvest) { online.checkin = nil }
+                CheckinCelebration(day: c.day, coins: c.coins, potion: c.potion, panda: c.panda, harvest: c.harvest, sebae: c.sebae) { online.checkin = nil }
                     .transition(.opacity)
                     .onAppear { Music.shared.sfx(.checkin) }
             } else if let d = online.rankDown, screen.key == "lobby" {

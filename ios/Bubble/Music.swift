@@ -139,12 +139,12 @@ final class Music: ObservableObject {
     static func splitSfx(_ skin: Animal?) -> Sfx {
         switch skin {
         case .octopus: return .splitWater   // 💧 촤악 물보라
-        case .penguin, .snowHamster: return .splitIce
+        case .penguin, .snowHamster, .santa: return .splitIce
         case .dragon: return .splitFire
         case .unicorn, .pinkCat, .oracle, .twin: return .splitMagic
         case .panda: return .splitBamboo
         case .rabbit: return .splitBoing
-        case .luckyCat, .goldHamster, .knight, .treasure: return .splitGold
+        case .luckyCat, .goldHamster, .knight, .treasure, .newYear: return .splitGold
         default: return .split
         }
     }
@@ -244,6 +244,8 @@ final class Music: ObservableObject {
         case .treasure: return "bgm_treasure"
         case .oracle: return "bgm_oracle"
         case .twin: return "bgm_twin"
+        case .santa: return "bgm_santa"
+        case .newYear: return "bgm_new_year"
         case .traitorCat: return "bgm_cat"
         case .hamster: return "bgm_hamster"
         default: return side == .cat ? "bgm_cat" : "bgm_hamster"
@@ -294,7 +296,9 @@ struct MusicPickerSheet: View {
             ("CAT", tr("🐱 기본 고양이", "🐱 Basic cat", zh: "🐱 基础猫咪", hi: "🐱 साधारण बिल्ली", es: "🐱 Gato básico", fr: "🐱 Chat de base", ar: "🐱 قط عادي", de: "🐱 Standardkatze", pt: "🐱 Gato básico", ru: "🐱 Обычный кот", ja: "🐱 ふつうのネコ", th: "🐱 แมวพื้นฐาน", vi: "🐱 Mèo cơ bản", id: "🐱 Kucing dasar", tw: "🐱 基礎貓咪")),
             (Animal.hamster.rawValue, "🐹 " + Animal.hamster.label),
         ]
-        for a in Animal.allCases where (a.cosmetic && !a.retired) || a.rankOnly { list.append((a.rawValue, a.label)) }
+        // ⏳ 판매 기간이 지난 한정 캐릭터는 가진 사람에게만
+        let owned = online.profile?.skins ?? []
+        for a in Animal.allCases where (a.cosmetic && !a.retired && (a.onSale() || owned.contains(a))) || a.rankOnly { list.append((a.rawValue, a.label)) }
         return list
     }
 

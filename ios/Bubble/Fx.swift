@@ -66,6 +66,10 @@ struct FxTheme {
             return FxTheme(colors: [Color(hex: 0xB39DFF), Color(hex: 0x8FD3FF), Color(hex: 0xFFE680), .white], shapes: [.star, .moon], emoji: "🔮")
         case .twin:
             return FxTheme(colors: [Color(hex: 0xFF9EC7), Color(hex: 0xC6A8FF), Color(hex: 0xFFD7A8), .white], shapes: [.heart, .star], emoji: "💞")
+        case .santa:
+            return FxTheme(colors: [Color(hex: 0xE5303F), .white, Color(hex: 0x4CAF50), Color(hex: 0xFFD54F)], shapes: [.snow, .star, .heart], emoji: "🎁")
+        case .newYear:
+            return FxTheme(colors: [Color(hex: 0xE5303F), Color(hex: 0xFFC21A), Color(hex: 0xFF9EC7), .white], shapes: [.coin, .stamp, .star], emoji: "🧧")
         case .traitorCat:
             return FxTheme(colors: [Color(hex: 0xFF8C96), Color(hex: 0xFFE482), Color(hex: 0x8CC3FF), Color(hex: 0xA0E1A0), .white], shapes: [.paw, .star], emoji: "🐱")
         case .luckyCat:
@@ -636,13 +640,14 @@ struct CheckinCelebration: View {
     let potion: Bool
     var panda: Int = 0
     var harvest: Int = 0
+    var sebae: Int = 0
     let onClose: () -> Void
     @State private var startedAt = Date()
     @State private var pop = false
 
     var body: some View {
         TimelineView(.animation) { tl in
-            CheckinFrame(day: day, coins: coins, potion: potion, panda: panda, harvest: harvest, onClose: onClose,
+            CheckinFrame(day: day, coins: coins, potion: potion, panda: panda, harvest: harvest, sebae: sebae, onClose: onClose,
                          el: tl.date.timeIntervalSince(startedAt), now: tl.date.timeIntervalSinceReferenceDate, pop: pop)
         }
         .contentShape(Rectangle())
@@ -661,6 +666,7 @@ private struct CheckinFrame: View {
     let potion: Bool
     let panda: Int
     let harvest: Int
+    let sebae: Int
     let onClose: () -> Void
     let el: Double
     let now: Double
@@ -751,6 +757,12 @@ private struct CheckinFrame: View {
                 rewardChip("🐼", tr("판다 보너스 💰 +\(panda)", "Panda bonus 💰 +\(panda)", zh: "熊猫奖励 💰 +\(panda)", hi: "पांडा बोनस 💰 +\(panda)", es: "Bono panda 💰 +\(panda)",
                                    fr: "Bonus panda 💰 +\(panda)", ar: "مكافأة الباندا 💰 +\(panda)", de: "Panda-Bonus 💰 +\(panda)", pt: "Bônus panda 💰 +\(panda)", ru: "Бонус панды 💰 +\(panda)",
                                    ja: "パンダボーナス 💰 +\(panda)", th: "โบนัสแพนด้า 💰 +\(panda)", vi: "Thưởng gấu trúc 💰 +\(panda)", id: "Bonus panda 💰 +\(panda)", tw: "熊貓獎勵 💰 +\(panda)"), Color(hex: 0x6CCB5F))
+                    .scaleEffect(0.6 + 0.4 * countEase)
+                    .padding(.top, 8)
+            }
+            if sebae > 0 {
+                // 🧧 신년 햄스터 세뱃돈
+                rewardChip("🧧", LimitedText.sebae(sebae), Color(hex: 0xE5303F))
                     .scaleEffect(0.6 + 0.4 * countEase)
                     .padding(.top, 8)
             }
@@ -1304,6 +1316,8 @@ struct TimerTheme {
         case .snowHamster: return TimerTheme(icon: "❄️", colors: [Color(hex: 0xBFE9FF), Color(hex: 0x5CC8FF), Color(hex: 0x3A8DFF)], flake: .snow)
         case .goldHamster: return TimerTheme(icon: "✨", colors: [Color(hex: 0xFFF4B0), Color(hex: 0xFFC21A), Color(hex: 0xFF9F1C)], flake: .coin)
         case .pinkCat: return TimerTheme(icon: "💗", colors: [Color(hex: 0xFFD6EC), Color(hex: 0xFF8FC4), Color(hex: 0xFF4FA0)], flake: .heart)
+        case .santa: return TimerTheme(icon: "🎄", colors: [.white, Color(hex: 0xFF6B6B), Color(hex: 0xE5303F)], flake: .snow)
+        case .newYear: return TimerTheme(icon: "🧧", colors: [Color(hex: 0xFFE680), Color(hex: 0xFF8A65), Color(hex: 0xE5303F)], flake: .coin)
         case .blackCat: return TimerTheme(icon: "🌙", colors: [Color(hex: 0x9B8CFF), Color(hex: 0x6A4DE0), Color(hex: 0x3B2A6B)], flake: .star)
         default: return nil
         }
@@ -1354,6 +1368,8 @@ func winFx(_ side: Side, _ skin: Animal?) -> [WinFx] {
     case .treasure: return [.fireworks]            // 💎 보석 폭죽
     case .oracle: return [.crystal, .fireworks]    // 🔮 예언의 밤 별자리 + 별
     case .twin: return [.fireworks]                // 💞 하트 폭죽
+    case .santa: return [.fireworks, .storm]       // 🎅 선물 폭죽 + 눈보라
+    case .newYear: return [.fireworks]             // 🧧 복주머니 금화 폭죽
     case .traitorCat: return [.rainbow, .paws]     // 🐱 무지개 + 고양이 발자국 (햄스터 편!)
     case .sheep: return [.clouds]                  // ☁️ 구름이 둥실
     case .dog: return [.paws]                      // 🦴 발자국

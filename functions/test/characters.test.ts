@@ -5,6 +5,7 @@ import {
   RABBIT_DAILY_MAX, rabbitCoins, UNICORN_DAILY_MAX, unicornCoins,
   knightShield, morphPool, morphPick,
   treasureRoll, TREASURE_DAILY_MAX, oracleWin, twinPool, twinFx,
+  onSale, LIMITED_SALES, santaCoins, SANTA_WIN_COINS, newYearCoins, skinEquipped,
 } from "../src/catalog";
 
 test("new characters prices", () => {
@@ -122,4 +123,43 @@ test("twin uses two owned characters' effects", () => {
   assert.equal(pandaEquipped("TWIN", owned, ["PANDA", "KNIGHT"]), true);
   assert.equal(pandaEquipped("TWIN", owned, ["KNIGHT"]), false);
   assert.equal(pandaEquipped("TWIN", ["TWIN"], ["PANDA"]), false);
+});
+
+test("limited characters: santa and new year sale windows (KST)", () => {
+  const kst = (s: string) => Date.parse(`${s}+09:00`);
+  // 🎅 ~ 12월 31일 23:59
+  assert.equal(onSale("SANTA", kst("2026-12-08T12:00:00")), true);
+  assert.equal(onSale("SANTA", kst("2026-12-31T23:59:59")), true);
+  assert.equal(onSale("SANTA", kst("2027-01-01T00:00:00")), false);
+  // 🧧 1월 1일 ~ 2월 28일 23:59
+  assert.equal(onSale("NEW_YEAR", kst("2026-12-31T23:59:59")), false);
+  assert.equal(onSale("NEW_YEAR", kst("2027-01-01T00:00:00")), true);
+  assert.equal(onSale("NEW_YEAR", kst("2027-02-28T23:59:59")), true);
+  assert.equal(onSale("NEW_YEAR", kst("2027-03-01T00:00:00")), false);
+  // 기간 한정이 아니면 늘 판매
+  assert.equal(onSale("PANDA", kst("2030-01-01T00:00:00")), true);
+  assert.ok(LIMITED_SALES.SANTA.until <= LIMITED_SALES.NEW_YEAR.from);
+});
+
+test("santa gift: first win 40, then 5, max 80 a day; new year money 20~100", () => {
+  assert.deepEqual(["SANTA", "NEW_YEAR"].map((k) => COSMETIC_SKINS[k]), [1500, 1500]);
+  assert.equal(santaCoins(0), 40);
+  assert.equal(santaCoins(40), SANTA_WIN_COINS);
+  assert.equal(santaCoins(78), 2);
+  assert.equal(santaCoins(80), 0);
+  // 하루에 첫 승리 + 8번 더 이기면 최대
+  let got = 0;
+  for (let i = 0; i < 20; i++) got += santaCoins(got);
+  assert.equal(got, 80);
+  assert.equal(newYearCoins(0), 20);
+  assert.equal(newYearCoins(0.29), 20);
+  assert.equal(newYearCoins(0.3), 30);
+  assert.equal(newYearCoins(0.74), 40);
+  assert.equal(newYearCoins(0.89), 50);
+  assert.equal(newYearCoins(0.9), 100);
+  assert.equal(newYearCoins(0.9999), 100);
+  assert.equal(skinEquipped("NEW_YEAR", "NEW_YEAR", ["NEW_YEAR"]), true);
+  assert.equal(skinEquipped("NEW_YEAR", "NEW_YEAR", []), false);
+  assert.equal(skinEquipped("NEW_YEAR", "TWIN", ["TWIN", "NEW_YEAR"], ["NEW_YEAR"]), true);
+  assert.equal(skinEquipped("NEW_YEAR", "TWIN", ["TWIN"], ["NEW_YEAR"]), false);
 });

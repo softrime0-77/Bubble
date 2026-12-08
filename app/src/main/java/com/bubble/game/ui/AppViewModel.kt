@@ -78,7 +78,7 @@ fun shotOf(side: Side, move: Move, id: Int): Shot = when (move) {
 data class LuckyHit(val side: Side, val to: Int, val id: Int, val coins: Int = 1)
 
 /** 출석 보상 받은 결과 (축하 팝업용) */
-data class CheckinReward(val day: Int, val coins: Int, val potion: Boolean, val panda: Int = 0, val harvest: Int = 0)
+data class CheckinReward(val day: Int, val coins: Int, val potion: Boolean, val panda: Int = 0, val harvest: Int = 0, val sebae: Int = 0)
 
 /** 미션 보상 받은 결과 (축하 팝업용) */
 data class MissionReward(val label: String, val coins: Int)
@@ -172,6 +172,8 @@ data class GameUi(
     /** 📦 이긴 판에 보물상자에서 받은 것 */
     val treasureCoins: Int = 0,
     val treasurePotions: Int = 0,
+    /** 🎅 이긴 판에 산타의 선물로 받은 💰 */
+    val santaCoins: Int = 0,
 ) {
     /** 🔮 예언을 쓸 수 있는 판 (점수가 걸린 AI 대전 + 예언 효과) */
     val canOracle: Boolean get() = scoredAi && !finished && Animal.ORACLE in myFx
@@ -1372,6 +1374,7 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
             hint = if (newMove || og.finished) null else hint,
             treasureCoins = if (og.winner == side) og.treasureCoins else 0,
             treasurePotions = if (og.winner == side) og.treasurePotions else 0,
+            santaCoins = if (og.winner == side) og.santaCoins else 0,
             myRibbons = og.ribbonsOf(side),
             opponentRibbons = og.ribbonsOf(side.opponent),
             myCountry = og.countryOf(side),
@@ -1526,7 +1529,7 @@ zh = "无法连接服务器，本局为不计分练习", hi = "सर्वर �
         viewModelScope.launch {
             try {
                 val r = repo.claimDaily()
-                _lobby.update { it.copy(shopBusy = false, checkin = CheckinReward(r.day, r.coins, r.potion, r.panda, r.harvest)) }
+                _lobby.update { it.copy(shopBusy = false, checkin = CheckinReward(r.day, r.coins, r.potion, r.panda, r.harvest, r.sebae)) }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {

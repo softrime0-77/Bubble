@@ -73,7 +73,7 @@ struct GameView<M: GameModel>: View {
                              online: game.isOnline, bonus: game.scoreBonus, boosted: game.myBoost, friendly: game.friendlyMatch, rewardOffer: rewardOffer,
                              rabbitStreak: game.rabbitStreak, ribbonsBefore: game.myRibbons,
                              rabbitCoins: game.rabbitCoins, unicornCoins: game.unicornCoins, gameCoins: game.gameCoins,
-                             treasureCoins: (game as? OnlineGame)?.treasureCoins ?? 0,
+                             treasureCoins: ((game as? OnlineGame)?.treasureCoins ?? 0) + ((game as? OnlineGame)?.santaCoins ?? 0),
                              shield: game.myShield,
                              noLoss: game.isAi && game.noLossPenalty,
                              extraLines: (game as? OnlineGame).map { newCharResultLines($0) } ?? [],

@@ -1,6 +1,8 @@
 package com.bubble.game.game
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CatalogTest {
@@ -56,12 +58,28 @@ class CatalogTest {
         // 무료 햄스터: 효과 없음 (상대 턴 시간 그대로)
         assertEquals(listOf(Animal.HAMSTER), Animal.entries.filter { it.free })
         // 유료 스킨 가격 (서버 COSMETIC_SKINS와 같게)
-        assertEquals(listOf(300, 300, 300, 500, 200, 1000, 400, 400, 500, 700, 600, 1000, 2000, 1000, 2000, 2000), Animal.entries.filter { it.cosmetic }.map { it.price })
+        assertEquals(listOf(300, 300, 300, 500, 200, 1000, 400, 400, 500, 700, 600, 1000, 2000, 1000, 2000, 2000, 1500, 1500), Animal.entries.filter { it.cosmetic }.map { it.price })
         assertEquals(listOf(Animal.UNICORN), Animal.entries.filter { it.rankOnly })
         assertEquals(10_001, Animal.UNICORN.rankMin)
         assertEquals(listOf(Animal.LUCKY_CAT), Animal.entries.filter { it.lucky })
         assertEquals(Shop.DEFAULT_TURN_SEC, Animal.HAMSTER.opponentTurnSec)
         assertEquals(Animal.DOG, Animal.of("DOG"))
         assertEquals(null, Animal.of(null))
+    }
+
+    @Test
+    fun limitedSaleWindowsKst() {
+        // functions/src/catalog.ts LIMITED_SALES와 같게 (한국 시간)
+        val kst = { y: Int, m: Int, d: Int, h: Int, mi: Int -> Shop.kst(y, m, d) + (h * 60 + mi) * 60_000L }
+        assertEquals(1_796_050_800_000L, Shop.kst(2026, 12, 1)) // 2026-11-30T15:00Z
+        assertTrue(Animal.SANTA.onSale(kst(2026, 12, 8, 12, 0)))
+        assertTrue(Animal.SANTA.onSale(kst(2026, 12, 31, 23, 59)))
+        assertFalse(Animal.SANTA.onSale(kst(2027, 1, 1, 0, 0)))
+        assertFalse(Animal.NEW_YEAR.onSale(kst(2026, 12, 31, 23, 59)))
+        assertTrue(Animal.NEW_YEAR.onSale(kst(2027, 1, 1, 0, 0)))
+        assertTrue(Animal.NEW_YEAR.onSale(kst(2027, 2, 28, 23, 59)))
+        assertFalse(Animal.NEW_YEAR.onSale(kst(2027, 3, 1, 0, 0)))
+        assertTrue(Animal.PANDA.onSale(0L))
+        assertEquals(listOf(Animal.SANTA, Animal.NEW_YEAR), Animal.entries.filter { it.limited })
     }
 }

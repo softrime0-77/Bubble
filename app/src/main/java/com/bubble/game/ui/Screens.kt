@@ -129,7 +129,7 @@ private fun MusicPicker(p: com.bubble.game.data.Profile?, onClose: () -> Unit) {
         null to tr("🏠 기본 로비 곡", "🏠 Default lobby song", ja = "🏠 いつものロビー曲", zh = "🏠 默认大厅音乐", th = "🏠 เพลงล็อบบี้พื้นฐาน", vi = "🏠 Nhạc sảnh mặc định", id = "🏠 Lagu lobi bawaan", hi = "🏠 लॉबी का डिफ़ॉल्ट गाना", ar = "🏠 أغنية الردهة الافتراضية", es = "🏠 Canción del vestíbulo por defecto", fr = "🏠 Musique du lobby par défaut", de = "🏠 Standard-Lobbysong", pt = "🏠 Música padrão do lobby", ru = "🏠 Стандартная музыка лобби", tw = "🏠 預設大廳音樂"),
         "CAT" to tr("🐱 기본 고양이", "🐱 Basic cat", ja = "🐱 ふつうのネコ", zh = "🐱 基础猫咪", th = "🐱 แมวพื้นฐาน", vi = "🐱 Mèo cơ bản", id = "🐱 Kucing dasar", hi = "🐱 साधारण बिल्ली", ar = "🐱 قط عادي", es = "🐱 Gato básico", fr = "🐱 Chat de base", de = "🐱 Standardkatze", pt = "🐱 Gato básico", ru = "🐱 Обычный кот", tw = "🐱 基礎貓咪"),
         Animal.HAMSTER.name to "🐹 ${Animal.HAMSTER.label}",
-    ) + (Animal.entries.filter { it.cosmetic && !it.retired && it != Animal.TRAITOR_CAT } + Animal.entries.filter { it.rankOnly }).map { it.name to it.label } // 배신냥은 기본 고양이 곡과 같아서 뺌
+    ) + (Animal.entries.filter { it.cosmetic && !it.retired && it != Animal.TRAITOR_CAT && (it.onSale(System.currentTimeMillis()) || ownsMusic(p, it)) } + Animal.entries.filter { it.rankOnly }).map { it.name to it.label } // 배신냥은 기본 고양이 곡과 같아서 뺌
     AlertDialog(
         onDismissRequest = onClose,
         confirmButton = { TextButton(onClick = onClose) { Text(tr("닫기", "Close", ja = "閉じる", zh = "关闭", th = "ปิด", vi = "Đóng", id = "Tutup", hi = "बंद करें", ar = "إغلاق", es = "Cerrar", fr = "Fermer", de = "Schließen", pt = "Fechar", ru = "Закрыть", tw = "關閉")) } },
@@ -342,7 +342,7 @@ fun BubbleApp(vm: AppViewModel) {
             // 사라지는 동안에도 마지막 내용을 보여줌
             val last = remember { mutableStateOf(checkin) }
             if (checkin != null) last.value = checkin
-            last.value?.let { CheckinCelebration(it.day, it.coins, it.potion, panda = it.panda, harvest = it.harvest, onDismiss = vm::dismissCheckin) }
+            last.value?.let { CheckinCelebration(it.day, it.coins, it.potion, panda = it.panda, harvest = it.harvest, sebae = it.sebae, onDismiss = vm::dismissCheckin) }
         }
         val mission = lobby.mission
         androidx.compose.animation.AnimatedVisibility(
@@ -2157,7 +2157,7 @@ private fun ResultOverlay(g: GameUi, refCode: String?, rewardOffer: Int?, onLobb
                     newCharResultLines(g).forEach { line ->
                         Text(line, fontSize = 15.sp, fontWeight = FontWeight.Black, color = Color(0xFF6A4FD8), textAlign = TextAlign.Center)
                     }
-                    CoinSummary(g.mySkin, g.gameCoins, if (won) g.rabbitCoins + g.unicornCoins + g.treasureCoins else 0)
+                    CoinSummary(g.mySkin, g.gameCoins, if (won) g.rabbitCoins + g.unicornCoins + g.treasureCoins + g.santaCoins else 0)
                     if (rewardOffer != null) {
                         Text(
                             tr(
@@ -2710,13 +2710,17 @@ zh = "在你的回合，让一个破掉（空）的泡泡带着 1 只复活。\n
         )
         Spacer(Modifier.height(6.dp))
         // 싼 것부터 위로 (같은 가격은 원래 순서), 🦄 계급 캐릭터는 그 아래 맨 밑
-        Animal.entries.filter { it.cosmetic && !it.retired }.sortedBy { it.price }.forEach { a ->
+        // ⏳ 기간 한정 캐릭터: 판매 기간에만 보이고(맨 위), 기간이 지나면 가진 사람에게만 보임
+        val now = saleClock()
+        Animal.entries.filter { it.cosmetic && !it.retired && (it.onSale(now) || it in p.skins) }
+            .sortedWith(compareBy<Animal>({ !(it.limited && it.onSale(now)) }, { it.price })).forEach { a ->
             val have = a in p.skins
+            val selling = a.onSale(now)
             val on = p.equipped == a
             val side = if (a.looksLikeCat) Side.CAT else Side.HAMSTER
             ShopCard(
-                title = a.label,
-                desc = skinDesc(a, p) + "\n" + markDesc(a),
+                title = if (a.limited) "${a.label}  ${LimitedText.badge}" else a.label,
+                desc = (if (a.limited) limitedLine(a, now) + "\n" else "") + skinDesc(a, p) + "\n" + markDesc(a),
                 price = if (have) null else a.price,
                 owned = when {
                     on -> tr("✅ 장착 중", "✅ Equipped", zh = "✅ 已装备", hi = "✅ लगाया हुआ", es = "✅ Equipado", fr = "✅ Équipé", ar = "✅ مُجهَّز", de = "✅ Ausgerüstet", pt = "✅ Equipado", ru = "✅ Надето", ja = "✅ 装備中", th = "✅ ใส่อยู่", vi = "✅ Đang dùng", id = "✅ Dipakai", tw = "✅ 已裝備")
@@ -2735,7 +2739,7 @@ zh = "在你的回合，让一个破掉（空）的泡泡带着 1 只复活。\n
                     ) { Text(tr("장착하기", "Equip", zh = "装备", hi = "लगाएँ", es = "Equipar", fr = "Équiper", ar = "تجهيز", de = "Ausrüsten", pt = "Equipar", ru = "Надеть", ja = "装備する", th = "ใส่", vi = "Trang bị", id = "Pakai", tw = "裝備"), fontWeight = FontWeight.Bold) }
                     else -> Button(
                         onClick = { confirm = Purchase(a.name, a.label, a.price) },
-                        enabled = !ui.shopBusy && p.wallet + p.coins >= a.price,
+                        enabled = !ui.shopBusy && selling && p.wallet + p.coins >= a.price,
                         shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Ui.primary),
                     ) { Text(tr("${a.price}점에 사기", "Buy for ${a.price} pts", zh = "${a.price} 分购买", hi = "${a.price} अंक में खरीदें", es = "Comprar por ${a.price} pts", fr = "Acheter pour ${a.price} pts", ar = "اشترِ مقابل ${a.price} نقطة", de = "Für ${a.price} Pkt kaufen", pt = "Comprar por ${a.price} pts", ru = "Купить за ${a.price} очк.", ja = "${a.price}点で買う", th = "ซื้อ ${a.price} แต้ม", vi = "Mua ${a.price} điểm", id = "Beli ${a.price} poin", tw = "${a.price} 分購買"), fontWeight = FontWeight.Bold) }
@@ -3539,6 +3543,11 @@ private fun skinDesc(a: Animal, p: com.bubble.game.data.Profile): String = when 
     Animal.MORPH -> morphDesc()
     Animal.TREASURE -> CharText.treasureDesc(Shop.TREASURE_CHANCE_PCT, Shop.TREASURE_DAILY_MAX, if (p.treasureDay == OnlineRepository.today()) p.treasureCount else 0)
     Animal.ORACLE -> CharText.oracleDesc
+    Animal.SANTA -> LimitedText.santaDesc(
+        Shop.SANTA_FIRST_WIN_COINS, Shop.SANTA_WIN_COINS, Shop.SANTA_DAILY_MAX,
+        if (p.santaDay == OnlineRepository.today()) p.santaCoins else 0,
+    )
+    Animal.NEW_YEAR -> LimitedText.newYearDesc(Shop.NEW_YEAR_MIN, Shop.NEW_YEAR_MAX, Shop.NEW_YEAR_JACKPOT_PCT)
     Animal.TWIN -> CharText.twinDesc(
         Shop.twinFx(p.twinPick, p.skins, p.score).joinToString(" + ") { it.label }.ifEmpty { CharText.twinNone },
     )
@@ -3552,6 +3561,8 @@ private fun markDesc(a: Animal): String = when (a) {
     Animal.TREASURE -> CharText.markTreasure
     Animal.ORACLE -> CharText.markOracle
     Animal.TWIN -> CharText.markTwin
+    Animal.SANTA -> markDesc(Animal.PENGUIN)       // ☃️ 눈이 소복이 (펭귄과 같은 흔적)
+    Animal.NEW_YEAR -> markDesc(Animal.LUCKY_CAT)  // 🧧 빨간 福 도장 (복햄이와 같은 흔적)
     Animal.SNOW_HAMSTER -> tr("❄️ 공격하면 맞은 방울이 꽁꽁 얼었다가 쨍그랑! (모습만)", "❄️ Hit bubbles freeze over, then shatter! (look only)", ja = "❄️ 攻撃した泡がカチコチに凍ってパリン！（見た目だけ）", zh = "❄️ 被打的泡泡结冰后啪地碎裂！（仅外观）", th = "❄️ ฟองที่โดนจะแข็งเป็นน้ำแข็งแล้วแตก! (แค่หน้าตา)", vi = "❄️ Bong bóng trúng đòn đóng băng rồi vỡ vụn! (chỉ ngoại hình)", id = "❄️ Gelembung yang kena membeku lalu pecah! (tampilan saja)", hi = "❄️ चोट खाए बबल जम जाते हैं, फिर चकनाचूर! (सिर्फ़ रूप)", ar = "❄️ الفقاعات المصابة تتجمد ثم تتحطم! (شكل فقط)", es = "❄️ ¡Las burbujas golpeadas se congelan y luego se rompen! (solo aspecto)", fr = "❄️ Les bulles touchées gèlent puis volent en éclats ! (look seulement)", de = "❄️ Getroffene Blasen frieren ein und zerspringen! (nur Optik)", pt = "❄️ As bolhas atingidas congelam e depois se estilhaçam! (só visual)", ru = "❄️ Пузыри после удара замерзают и разбиваются! (только вид)", tw = "❄️ 被打的泡泡結冰後啪地碎裂！（僅外觀）")
     Animal.GOLD_HAMSTER -> tr("✨ 공격하면 맞은 방울이 금빛으로 반짝 코팅 (모습만)", "✨ Hit bubbles get a shiny gold coat (look only)", ja = "✨ 攻撃した泡が金色にキラリ（見た目だけ）", zh = "✨ 被打的泡泡镀上金光（仅外观）", th = "✨ ฟองที่โดนจะเคลือบทองวาววับ (แค่หน้าตา)", vi = "✨ Bong bóng trúng đòn được phủ vàng óng (chỉ ngoại hình)", id = "✨ Gelembung yang kena dilapisi emas berkilau (tampilan saja)", hi = "✨ चोट खाए बबल पर चमकदार सुनहरी परत (सिर्फ़ रूप)", ar = "✨ الفقاعات المصابة تكتسي بطبقة ذهبية لامعة (شكل فقط)", es = "✨ Las burbujas golpeadas se cubren de oro brillante (solo aspecto)", fr = "✨ Les bulles touchées se couvrent d’or brillant (look seulement)", de = "✨ Getroffene Blasen bekommen einen glänzenden Goldüberzug (nur Optik)", pt = "✨ As bolhas atingidas ganham uma camada de ouro brilhante (só visual)", ru = "✨ Пузыри после удара покрываются блестящим золотом (только вид)", tw = "✨ 被打的泡泡鍍上金光（僅外觀）")
     Animal.PINK_CAT -> tr("💕 공격하면 맞은 방울에 하트 뿅뿅, 볼이 발그레 (모습만)", "💕 Hit bubbles blush and float hearts (look only)", ja = "💕 攻撃した泡にハートがポンポン（見た目だけ）", zh = "💕 被打的泡泡冒出爱心、脸红（仅外观）", th = "💕 ฟองที่โดนจะแก้มแดงและมีหัวใจลอย (แค่หน้าตา)", vi = "💕 Bong bóng trúng đòn ửng hồng và bay tim (chỉ ngoại hình)", id = "💕 Gelembung yang kena merona dan muncul hati (tampilan saja)", hi = "💕 चोट खाए बबल शरमाते हैं और दिल उड़ते हैं (सिर्फ़ रूप)", ar = "💕 الفقاعات المصابة تخجل وتطفو منها القلوب (شكل فقط)", es = "💕 Las burbujas golpeadas se sonrojan y sueltan corazones (solo aspecto)", fr = "💕 Les bulles touchées rougissent et font flotter des cœurs (look seulement)", de = "💕 Getroffene Blasen erröten und lassen Herzen schweben (nur Optik)", pt = "💕 As bolhas atingidas coram e soltam corações (só visual)", ru = "💕 Пузыри после удара краснеют, вокруг летают сердечки (только вид)", tw = "💕 被打的泡泡冒出愛心、臉紅（僅外觀）")
@@ -4599,4 +4610,32 @@ private fun AdminReportsDialog(vm: AppViewModel, onClose: () -> Unit) {
         confirmButton = { TextButton(onClick = { list = null; reload() }) { Text("새로고침") } },
         dismissButton = { TextButton(onClick = onClose) { Text("닫기") } },
     )
+}
+
+/** ⏳ 상점의 남은 판매 기간: 1분마다 다시 그림 */
+@Composable
+private fun saleClock(): Long {
+    var now by remember { mutableStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(60_000 - now % 60_000)
+            now = System.currentTimeMillis()
+        }
+    }
+    return now
+}
+
+/** ⏳ "판매 종료까지 3일 5시간" (기간이 지났으면 판매 종료 안내) */
+internal fun limitedLine(a: Animal, now: Long): String {
+    val until = a.saleUntil ?: return ""
+    if (!a.onSale(now)) return "⏳ " + LimitedText.ended
+    val min = ((until - now) / 60_000).coerceAtLeast(1)
+    val d = (min / (24 * 60)).toInt()
+    val h = ((min / 60) % 24).toInt()
+    val m = (min % 60).toInt()
+    return "⏳ " + when {
+        d > 0 -> LimitedText.leftDays(d, h)
+        h > 0 -> LimitedText.leftHours(h, m)
+        else -> LimitedText.leftMinutes(m)
+    }
 }

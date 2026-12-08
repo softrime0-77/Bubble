@@ -43,6 +43,8 @@ final class OnlineGame: GameModel {
     /// 📦 이긴 판에 보물상자에서 받은 것
     @Published private(set) var treasureCoins = 0
     @Published private(set) var treasurePotions = 0
+    /// 🎅 이긴 판에 산타의 선물로 받은 💰
+    @Published private(set) var santaCoins = 0
     @Published private(set) var deadline: Date? = nil
     @Published private(set) var turnSec = Shop.defaultTurnSec
     @Published private(set) var busy = true
@@ -214,6 +216,7 @@ final class OnlineGame: GameModel {
         hintUsed = g.hintUsed || hintUsed
         treasureCoins = g.winner == side ? g.treasureCoins : 0
         treasurePotions = g.winner == side ? g.treasurePotions : 0
+        santaCoins = g.winner == side ? g.santaCoins : 0
         opponentSkin = g.skin(side.opponent)
         myCountry = g.country(side)
         opponentCountry = g.country(side.opponent)

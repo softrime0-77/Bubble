@@ -133,12 +133,35 @@ enum class Animal(
     ORACLE("예언 햄스터", "Oracle Hamster", 2000, Shop.DEFAULT_TURN_SEC, cosmetic = true),
     /** 👯 쌍둥이 햄스터: 가진 캐릭터 2개를 골라 그 효과를 같이 씀 */
     TWIN("쌍둥이 햄스터", "Twin Hamsters", 2000, Shop.DEFAULT_TURN_SEC, cosmetic = true),
+    /** 🎅 산타 햄스터 (기간 한정 ~12/31): 이기면 산타의 선물 💰 (하루 첫 승리 +40, 그다음 +5, 하루 최대 80) */
+    SANTA("산타 햄스터", "Santa Hamster", 1500, Shop.DEFAULT_TURN_SEC, cosmetic = true),
+    /** 🧧 신년 햄스터 (기간 한정 1/1~2/28): 장착하고 출석하면 세뱃돈 💰 20~100 */
+    NEW_YEAR("신년 햄스터", "New Year Hamster", 1500, Shop.DEFAULT_TURN_SEC, cosmetic = true),
     /** 🦄 유니콘: 팔지 않음. 다이아 계급 이상이면 장착 */
     UNICORN("유니콘 햄스터", "Unicorn Hamster", 0, Shop.DEFAULT_TURN_SEC),
     ;
 
     /** 🐧 판매 중단 (상점·음악 목록에서 숨김, 서버도 안 팖) */
     val retired: Boolean get() = this == PENGUIN
+
+    /**
+     * ⏳ 기간 한정 판매: [saleFrom] 이상 [saleUntil] 미만(밀리초, 한국 시간 기준으로 정함)에만 상점에 보이고 살 수 있음.
+     * 기간이 지나도 산 사람은 계속 씀. functions/src/catalog.ts LIMITED_SALES와 같게.
+     */
+    val saleFrom: Long? get() = when (this) {
+        SANTA -> Shop.kst(2026, 12, 1)
+        NEW_YEAR -> Shop.kst(2027, 1, 1)
+        else -> null
+    }
+    val saleUntil: Long? get() = when (this) {
+        SANTA -> Shop.kst(2027, 1, 1)
+        NEW_YEAR -> Shop.kst(2027, 3, 1)
+        else -> null
+    }
+    val limited: Boolean get() = saleUntil != null
+
+    /** 지금([now]) 살 수 있는지 (기간 한정이 아니면 늘 true) */
+    fun onSale(now: Long): Boolean = !limited || (now >= saleFrom!! && now < saleUntil!!)
 
     /** 효과가 있는 영구 캐릭터 (복냥이) */
     val lucky: Boolean get() = this == LUCKY_CAT
@@ -179,6 +202,8 @@ enum class Animal(
             TREASURE -> listOf("宝藏仓鼠", "खज़ाना हैम्स्टर", "Hámster del tesoro", "Hamster au trésor", "هامستر الكنز", "Schatzhamster", "Hamster do tesouro", "Хомяк-кладоискатель", "たからハムスター", "แฮมสเตอร์สมบัติ", "Hamster kho báu", "Hamster Harta", "寶藏倉鼠")
             ORACLE -> listOf("预言仓鼠", "भविष्यवक्ता हैम्स्टर", "Hámster oráculo", "Hamster oracle", "هامستر العرّاف", "Orakelhamster", "Hamster oráculo", "Хомяк-провидец", "よげんハムスター", "แฮมสเตอร์พยากรณ์", "Hamster tiên tri", "Hamster Peramal", "預言倉鼠")
             TWIN -> listOf("双胞胎仓鼠", "जुड़वाँ हैम्स्टर", "Hámsteres gemelos", "Hamsters jumeaux", "الهامستر التوأم", "Zwillingshamster", "Hamsters gêmeos", "Хомяки-близнецы", "ふたごハムスター", "แฮมสเตอร์ฝาแฝด", "Hamster sinh đôi", "Hamster Kembar", "雙胞胎倉鼠")
+            SANTA -> listOf("圣诞老人仓鼠", "सांता हैम्स्टर", "Hámster Santa", "Hamster Père Noël", "هامستر سانتا", "Weihnachtshamster", "Hamster Papai Noel", "Хомяк-Санта", "サンタハムスター", "แฮมสเตอร์ซานต้า", "Hamster ông già Noel", "Hamster Sinterklas", "聖誕老人倉鼠")
+            NEW_YEAR -> listOf("新年仓鼠", "नववर्ष हैम्स्टर", "Hámster de Año Nuevo", "Hamster du Nouvel An", "هامستر رأس السنة", "Neujahrshamster", "Hamster de Ano Novo", "Новогодний хомяк", "おしょうがつハムスター", "แฮมสเตอร์ปีใหม่", "Hamster năm mới", "Hamster Tahun Baru", "新年倉鼠")
             UNICORN -> listOf("独角兽仓鼠", "यूनिकॉर्न हैम्स्टर", "Hámster unicornio", "Hamster licorne", "هامستر وحيد القرن", "Einhorn-Hamster", "Hamster unicórnio", "Хомяк-единорог", "ユニコーンハムスター", "แฮมสเตอร์ยูนิคอร์น", "Hamster kỳ lân", "Hamster Unicorn", "獨角獸倉鼠")
         }
 
@@ -237,6 +262,22 @@ object Shop {
     /** 📦 보물 햄스터: 랜덤 매칭 승리 때 상자가 열릴 확률(%), 하루 최대 (functions/src/catalog.ts TREASURE_*와 같게) */
     const val TREASURE_CHANCE_PCT = 20
     const val TREASURE_DAILY_MAX = 2
+    /** 🎅 산타의 선물: 하루 첫 승리 💰, 그다음 승리마다 💰, 하루 최대 (functions/src/catalog.ts SANTA_*와 같게) */
+    const val SANTA_FIRST_WIN_COINS = 40
+    const val SANTA_WIN_COINS = 5
+    const val SANTA_DAILY_MAX = 80
+    /** 🧧 세뱃돈 범위와 대박(100)이 나올 확률(%) (functions/src/catalog.ts NEW_YEAR_TABLE과 같게) */
+    const val NEW_YEAR_MIN = 20
+    const val NEW_YEAR_MAX = 100
+    const val NEW_YEAR_JACKPOT_PCT = 10
+
+    /** 한국 시간 [y]년 [m]월 [d]일 0시 (밀리초) */
+    fun kst(y: Int, m: Int, d: Int): Long =
+        java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("GMT+09:00")).apply {
+            clear()
+            set(y, m - 1, d, 0, 0, 0)
+        }.timeInMillis
+
     /** 👯 쌍둥이가 같이 쓰는 효과 수 */
     const val TWIN_COUNT = 2
 

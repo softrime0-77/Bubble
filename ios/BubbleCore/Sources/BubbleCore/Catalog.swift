@@ -107,6 +107,10 @@ public enum Animal: String, CaseIterable, Sendable {
     case oracle = "ORACLE"
     /// 👯 쌍둥이 햄스터: 가진 캐릭터 2개를 골라 그 효과를 같이 씀
     case twin = "TWIN"
+    /// 🎅 산타 햄스터 (기간 한정 ~12/31): 이기면 산타의 선물 💰 (하루 첫 승리 +40, 그다음 +5, 하루 최대 80)
+    case santa = "SANTA"
+    /// 🧧 신년 햄스터 (기간 한정 1/1~2/28): 장착하고 출석하면 세뱃돈 💰 20~100
+    case newYear = "NEW_YEAR"
     /// 🦄 유니콘: 팔지 않음. 다이아 계급 이상이면 장착
     case unicorn = "UNICORN"
 
@@ -128,6 +132,7 @@ public enum Animal: String, CaseIterable, Sendable {
         case .morph: return 2000
         case .treasure: return 1000
         case .oracle, .twin: return 2000
+        case .santa, .newYear: return 1500
         case .unicorn: return 0
         }
     }
@@ -136,11 +141,11 @@ public enum Animal: String, CaseIterable, Sendable {
         case .sheep: return 12
         case .dog: return 15
         case .giraffe: return 8
-        case .hamster, .pinkCat, .blackCat, .snowHamster, .goldHamster, .traitorCat, .luckyCat, .octopus, .penguin, .panda, .dragon, .rabbit, .knight, .morph, .treasure, .oracle, .twin, .unicorn: return Shop.defaultTurnSec
+        case .hamster, .pinkCat, .blackCat, .snowHamster, .goldHamster, .traitorCat, .luckyCat, .octopus, .penguin, .panda, .dragon, .rabbit, .knight, .morph, .treasure, .oracle, .twin, .santa, .newYear, .unicorn: return Shop.defaultTurnSec
         }
     }
     /// 유료 스킨 (한 번 사면 계속, 모습만)
-    public var cosmetic: Bool { [.pinkCat, .blackCat, .snowHamster, .goldHamster, .traitorCat, .luckyCat, .octopus, .penguin, .panda, .dragon, .rabbit, .knight, .morph, .treasure, .oracle, .twin].contains(self) }
+    public var cosmetic: Bool { [.pinkCat, .blackCat, .snowHamster, .goldHamster, .traitorCat, .luckyCat, .octopus, .penguin, .panda, .dragon, .rabbit, .knight, .morph, .treasure, .oracle, .twin, .santa, .newYear].contains(self) }
     /// 계급 캐릭터 (팔지 않음): 🦄 유니콘은 다이아(10001점) 이상이면 무료로 장착
     public var rankOnly: Bool { self == .unicorn }
     public var rankMin: Int { self == .unicorn ? 10_001 : 0 }
@@ -154,6 +159,28 @@ public enum Animal: String, CaseIterable, Sendable {
     public var retired: Bool { self == .penguin }
     /// 무료 캐릭터 (사지 않고 바로 장착, 효과 없음)
     public var free: Bool { price == 0 && !rankOnly }
+    /// ⏳ 기간 한정 판매: saleFrom 이상 saleUntil 미만(한국 시간으로 정함)에만 상점에 보이고 살 수 있음.
+    /// 기간이 지나도 산 사람은 계속 씀. functions/src/catalog.ts LIMITED_SALES와 같게
+    public var saleFrom: Date? {
+        switch self {
+        case .santa: return Shop.kst(2026, 12, 1)
+        case .newYear: return Shop.kst(2027, 1, 1)
+        default: return nil
+        }
+    }
+    public var saleUntil: Date? {
+        switch self {
+        case .santa: return Shop.kst(2027, 1, 1)
+        case .newYear: return Shop.kst(2027, 3, 1)
+        default: return nil
+        }
+    }
+    public var limited: Bool { saleUntil != nil }
+    /// 지금(now) 살 수 있는지 (기간 한정이 아니면 늘 true)
+    public func onSale(_ now: Date = Date()) -> Bool {
+        guard let from = saleFrom, let until = saleUntil else { return true }
+        return now >= from && now < until
+    }
 }
 
 public enum Shop {
@@ -206,6 +233,21 @@ public enum Shop {
     public static let treasureDailyMax = 2
     /// 👯 쌍둥이가 같이 쓰는 효과 수
     public static let twinCount = 2
+    /// 🎅 산타의 선물: 하루 첫 승리 💰, 그다음 승리마다 💰, 하루 최대 (functions/src/catalog.ts SANTA_*와 같게)
+    public static let santaFirstWinCoins = 40
+    public static let santaWinCoins = 5
+    public static let santaDailyMax = 80
+    /// 🧧 세뱃돈 범위와 대박(100) 확률(%) (functions/src/catalog.ts NEW_YEAR_TABLE과 같게)
+    public static let newYearMin = 20
+    public static let newYearMax = 100
+    public static let newYearJackpotPct = 10
+
+    /// 한국 시간 y년 m월 d일 0시
+    public static func kst(_ y: Int, _ m: Int, _ d: Int) -> Date {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(secondsFromGMT: 9 * 3600)!
+        return cal.date(from: DateComponents(year: y, month: m, day: d))!
+    }
 
     /// 👯 쌍둥이가 고를 수 있는 캐릭터: 가진 유료 스킨(쌍둥이·변신 빼고) + 계급이 되는 계급 캐릭터 (functions/src/catalog.ts twinPool과 같게)
     public static func twinPool(_ owned: Set<Animal>, score: Int) -> [Animal] {

@@ -147,7 +147,54 @@ export const COSMETIC_SKINS: Record<string, number> = {
   ORACLE: 2000,
   // 👯 쌍둥이 햄스터: 가진 캐릭터 2개를 골라 그 효과를 같이 씀
   TWIN: 2000,
+  // 🎅 산타 햄스터 (기간 한정): 랜덤 매칭·점수 걸린 친구 대전을 이기면 산타의 선물 (하루 첫 승리 💰 +40, 그다음 💰 +5, 하루 최대 80)
+  SANTA: 1500,
+  // 🧧 신년 햄스터 (기간 한정): 장착하고 출석하면 세뱃돈 💰 20~100 (10% 확률로 100)
+  NEW_YEAR: 1500,
 };
+
+/**
+ * ⏳ 기간 한정 캐릭터: 이 기간에만 살 수 있음 (한국 시간, until은 그 시각 직전까지).
+ * 기간이 지나도 이미 산 사람은 계속 쓰고 효과도 그대로. 앱(Catalog.kt · Catalog.swift)의 기간과 같게.
+ */
+export const LIMITED_SALES: Record<string, { from: number; until: number }> = {
+  // 🎅 ~ 2026년 12월 31일 23:59
+  SANTA: { from: Date.parse("2026-12-01T00:00:00+09:00"), until: Date.parse("2027-01-01T00:00:00+09:00") },
+  // 🧧 2027년 1월 1일 ~ 2월 28일 23:59
+  NEW_YEAR: { from: Date.parse("2027-01-01T00:00:00+09:00"), until: Date.parse("2027-03-01T00:00:00+09:00") },
+};
+
+/** 지금([now]) 상점에서 살 수 있는지: 기간 한정이 아니면 늘 true */
+export function onSale(id: string, now: number): boolean {
+  const w = LIMITED_SALES[id];
+  return !w || (now >= w.from && now < w.until);
+}
+
+/** 🎅 산타 햄스터: 하루 첫 승리 💰, 그다음 승리마다 💰, 하루 최대 */
+export const SANTA_SKIN = "SANTA";
+export const SANTA_FIRST_WIN_COINS = 40;
+export const SANTA_WIN_COINS = 5;
+export const SANTA_DAILY_MAX = 80;
+
+/** 🎅 이번 승리로 받을 산타의 선물 💰. [todayCoins]는 오늘 이미 받은 💰 (0이면 오늘 첫 승리) */
+export function santaCoins(todayCoins: number): number {
+  const base = todayCoins <= 0 ? SANTA_FIRST_WIN_COINS : SANTA_WIN_COINS;
+  return Math.max(0, Math.min(base, SANTA_DAILY_MAX - todayCoins));
+}
+
+/** 🧧 신년 햄스터: 세뱃돈 💰와 확률(%) — 20 (30%) · 30 (25%) · 40 (20%) · 50 (15%) · 100 (10%) */
+export const NEW_YEAR_SKIN = "NEW_YEAR";
+export const NEW_YEAR_TABLE: [number, number][] = [[20, 30], [30, 25], [40, 20], [50, 15], [100, 10]];
+
+/** 🧧 세뱃돈: [rand](0 이상 1 미만)로 표에서 하나 */
+export function newYearCoins(rand: number): number {
+  let acc = 0;
+  for (const [coins, pct] of NEW_YEAR_TABLE) {
+    acc += pct / 100;
+    if (rand < acc) return coins;
+  }
+  return NEW_YEAR_TABLE[NEW_YEAR_TABLE.length - 1][0];
+}
 
 /** 계급 캐릭터: 팔지 않고, 점수가 이 이상이면 장착 가능 (🦄 유니콘 = 다이아 이상) */
 export const RANK_SKINS: Record<string, number> = { UNICORN: 10001 };
@@ -279,11 +326,16 @@ export function unicornCoins(todayCoins: number): number {
   return Math.max(0, Math.min(UNICORN_WIN_COINS, UNICORN_DAILY_MAX - todayCoins));
 }
 
+/** 장착한 [skin]을 실제로 가졌는지 (👯 쌍둥이가 [skin]을 골랐어도). 출석 효과(🐼 판다 · 🧧 신년) 판정용 */
+export function skinEquipped(skin: string, equipped: unknown, ownedSkins: unknown, twinPick: unknown = null): boolean {
+  const owns = (s: string) => Array.isArray(ownedSkins) && ownedSkins.includes(s);
+  if (equipped === TWIN_SKIN && owns(TWIN_SKIN)) return Array.isArray(twinPick) && twinPick.includes(skin) && owns(skin);
+  return equipped === skin && owns(skin);
+}
+
 /** 장착한 판다를 실제로 가졌는지 (👯 쌍둥이가 판다를 골랐어도) */
 export function pandaEquipped(equipped: unknown, ownedSkins: unknown, twinPick: unknown = null): boolean {
-  const owns = (s: string) => Array.isArray(ownedSkins) && ownedSkins.includes(s);
-  if (equipped === TWIN_SKIN && owns(TWIN_SKIN)) return Array.isArray(twinPick) && twinPick.includes(PANDA_SKIN) && owns(PANDA_SKIN);
-  return equipped === PANDA_SKIN && owns(PANDA_SKIN);
+  return skinEquipped(PANDA_SKIN, equipped, ownedSkins, twinPick);
 }
 
 /** 복냥이 효과 */

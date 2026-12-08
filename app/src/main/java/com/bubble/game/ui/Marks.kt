@@ -53,6 +53,8 @@ fun markKind(skin: Animal?, side: Side): MarkKind = when (skin) {
     Animal.TREASURE -> MarkKind.JEWEL   // 📦 보물 햄스터: 보석·금화가 퐁퐁
     Animal.ORACLE -> MarkKind.STARDUST  // 🔮 예언 햄스터: 수정구슬 별가루
     Animal.TWIN -> MarkKind.TWIN_HEART  // 👯 쌍둥이 햄스터: 쌍둥이 하트
+    Animal.SANTA -> MarkKind.SNOW       // 🎅 산타 햄스터: 눈이 소복이
+    Animal.NEW_YEAR -> MarkKind.STAMP   // 🧧 신년 햄스터: 빨간 福 도장
     Animal.TRAITOR_CAT -> MarkKind.PAW  // 🐱 배신냥: 고양이 발도장
     Animal.HAMSTER -> MarkKind.SEED
     else -> if (com.bubble.game.game.SideLook.of(side) == Side.CAT) MarkKind.PAW else MarkKind.SEED

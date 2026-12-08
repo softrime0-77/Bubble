@@ -166,6 +166,7 @@ struct OracleBar: View {
 @MainActor
 func newCharResultLines(_ g: OnlineGame) -> [String] {
     var out: [String] = []
+    if g.santaCoins > 0 { out.append(LimitedText.santaGift(g.santaCoins)) }
     if g.treasureCoins > 0 { out.append(CharText.treasureCoins(g.treasureCoins)) }
     if g.treasurePotions > 0 { out.append(CharText.treasurePotion) }
     if g.hintUsed && g.isAi && g.winner == g.mySide { out.append(CharText.oracleHalf) }

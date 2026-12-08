@@ -411,22 +411,34 @@ struct ShopView: View {
             .font(.system(size: 12)).foregroundColor(UiColor.text.opacity(0.7))
             .frame(maxWidth: .infinity, alignment: .leading)
         // 싼 것부터 위로 (같은 가격은 원래 순서), 🦄 계급 캐릭터는 그 아래 맨 밑
-        ForEach(Animal.allCases.filter { $0.cosmetic && !$0.retired }.enumerated()
-                    .sorted { ($0.element.price, $0.offset) < ($1.element.price, $1.offset) }.map(\.element), id: \.self) { a in
-            skinCard(a, p)
+        // ⏳ 기간 한정 캐릭터: 판매 기간에만 보이고(맨 위), 기간이 지나면 가진 사람에게만 보임. 남은 시간은 1분마다 다시 그림
+        TimelineView(.periodic(from: .now, by: 60)) { tl in
+            let now = tl.date
+            VStack(spacing: 12) {
+                ForEach(skinList(p, now), id: \.self) { a in
+                    skinCard(a, p, now: now)
+                }
+            }
         }
         ForEach(Animal.allCases.filter { $0.rankOnly }, id: \.self) { a in
             rankCard(a, p)
         }
     }
 
-    private func skinCard(_ a: Animal, _ p: Profile) -> some View {
+    /// 상점 스킨 순서: 판매 중인 기간 한정 → 싼 것부터 (같은 가격은 원래 순서)
+    private func skinList(_ p: Profile, _ now: Date) -> [Animal] {
+        let shown: [Animal] = Animal.allCases.filter { $0.cosmetic && !$0.retired && ($0.onSale(now) || p.skins.contains($0)) }
+        func key(_ i: Int, _ a: Animal) -> (Int, Int, Int) { ((a.limited && a.onSale(now)) ? 0 : 1, a.price, i) }
+        return shown.enumerated().sorted { key($0.offset, $0.element) < key($1.offset, $1.element) }.map { $0.element }
+    }
+
+    private func skinCard(_ a: Animal, _ p: Profile, now: Date) -> some View {
         let have = p.skins.contains(a)
         let on = p.equipped == a
         let owned: String? = on ? tr("✅ 장착 중", "✅ Equipped", zh: "✅ 已装备", hi: "✅ लगाया हुआ", es: "✅ Equipado", fr: "✅ Équipé", ar: "✅ مُجهَّز", de: "✅ Ausgerüstet", pt: "✅ Equipado", ru: "✅ Надето", ja: "✅ 装備中", th: "✅ ใส่อยู่", vi: "✅ Đang dùng", id: "✅ Dipakai", tw: "✅ 已裝備")
             : have ? tr("💎 보유 중", "💎 Owned", zh: "💎 已拥有", hi: "💎 आपके पास है", es: "💎 Tuyo", fr: "💎 Possédé", ar: "💎 تملكه", de: "💎 Im Besitz", pt: "💎 Seu", ru: "💎 Есть", ja: "💎 所持中", th: "💎 มีแล้ว", vi: "💎 Đã có", id: "💎 Dimiliki", tw: "💎 已擁有") : nil
-        return shopCard(title: a.label,
-                        desc: skinCardDesc(a, p),
+        return shopCard(title: a.limited ? a.label + "  " + LimitedText.badge : a.label,
+                        desc: (a.limited ? limitedLine(a, now) + "\n" : "") + skinCardDesc(a, p),
                         price: have ? nil : a.price, owned: owned,
                         art: AnyView(Critter(side: a.looksLikeCat ? .cat : .hamster, skin: a, happy: on,
                                              ribbons: a == .rabbit ? (have ? min(p.winStreak, Shop.rabbitMaxRibbons) : 3) : 0).frame(width: 84, height: 84))) {
@@ -441,7 +453,7 @@ struct ShopView: View {
                     }
                     .disabled(online.busy)
                 } else {
-                    buyButton(a.rawValue, a.label, a.price, p)
+                    buyButton(a.rawValue, a.label, a.price, p, enabled: a.onSale(now))
                 }
                 if have && a == .twin { outlineButton(CharText.twinPickButton) { twinPicker = true } }
                 if have { LobbyMusicButton(animal: a) }
@@ -551,6 +563,11 @@ struct ShopView: View {
                                          p.treasureDay == OnlineService.today() ? p.treasureCount : 0)
         case .oracle:
             return CharText.oracleDesc
+        case .santa:
+            return LimitedText.santaDesc(Shop.santaFirstWinCoins, Shop.santaWinCoins, Shop.santaDailyMax,
+                                         p.santaDay == OnlineService.today() ? p.santaCoins : 0)
+        case .newYear:
+            return LimitedText.newYearDesc(Shop.newYearMin, Shop.newYearMax, Shop.newYearJackpotPct)
         case .twin:
             let picks = Shop.twinFx(p.twinPick, owned: p.skins, score: p.score)
             return CharText.twinDesc(picks.isEmpty ? CharText.twinNone : picks.map { $0.label }.joined(separator: " + "))
@@ -561,7 +578,7 @@ struct ShopView: View {
 
     /// 스킨 카드 설명: 효과 설명 + 맞은 방울 흔적
     private func skinCardDesc(_ a: Animal, _ p: Profile) -> String {
-        let base: String = [.octopus, .penguin, .panda, .dragon, .rabbit, .knight, .morph, .treasure, .oracle, .twin, .pinkCat, .blackCat, .snowHamster, .goldHamster, .traitorCat].contains(a) ? specialDesc(a, p) : a.lucky ? luckyDesc(p) : tr("✨ 영구 스킨 · 효과 없음", "✨ Permanent skin · no effect", zh: "✨ 永久皮肤 · 无效果", hi: "✨ हमेशा की स्किन · कोई असर नहीं", es: "✨ Aspecto permanente · sin efecto",
+        let base: String = [.octopus, .penguin, .panda, .dragon, .rabbit, .knight, .morph, .treasure, .oracle, .twin, .santa, .newYear, .pinkCat, .blackCat, .snowHamster, .goldHamster, .traitorCat].contains(a) ? specialDesc(a, p) : a.lucky ? luckyDesc(p) : tr("✨ 영구 스킨 · 효과 없음", "✨ Permanent skin · no effect", zh: "✨ 永久皮肤 · 无效果", hi: "✨ हमेशा की स्किन · कोई असर नहीं", es: "✨ Aspecto permanente · sin efecto",
                                  fr: "✨ Skin permanent · aucun effet", ar: "✨ مظهر دائم · بلا تأثير", de: "✨ Dauerhafter Skin · kein Effekt", pt: "✨ Skin permanente · sem efeito",
                                  ru: "✨ Навсегда · без эффекта", ja: "✨ 永久スキン · 効果なし", th: "✨ สกินถาวร · ไม่มีผล", vi: "✨ Skin vĩnh viễn · không có hiệu ứng", id: "✨ Skin permanen · tanpa efek", tw: "✨ 永久造型 · 無效果")
         return base + "\n" + markDesc(a)
@@ -654,14 +671,26 @@ struct ShopView: View {
         }
     }
 
-    private func buyButton(_ item: String, _ label: String, _ price: Int, _ p: Profile) -> some View {
-        Button { confirm = (item, label, price, 1) } label: {
+    private func buyButton(_ item: String, _ label: String, _ price: Int, _ p: Profile, enabled: Bool = true) -> some View {
+        let ok = enabled && p.wallet + p.coins >= price
+        return Button { confirm = (item, label, price, 1) } label: {
             Text(tf("{0}점에 사기", price)).font(.system(size: 14, weight: .bold)).foregroundColor(.white)
                 .lineLimit(1).minimumScaleFactor(0.7)
                 .padding(.horizontal, 12).padding(.vertical, 8)
-                .background(Capsule().fill(UiColor.primary.opacity(p.wallet + p.coins >= price ? 1 : 0.4)))
+                .background(Capsule().fill(UiColor.primary.opacity(ok ? 1 : 0.4)))
         }
-        .disabled(online.busy || p.wallet + p.coins < price)
+        .disabled(online.busy || !ok)
+    }
+
+    /// ⏳ "판매 종료까지 3일 5시간" (기간이 지났으면 판매 종료 안내)
+    private func limitedLine(_ a: Animal, _ now: Date) -> String {
+        guard let until = a.saleUntil else { return "" }
+        if !a.onSale(now) { return "⏳ " + LimitedText.ended }
+        let mins = max(1, Int(until.timeIntervalSince(now) / 60))
+        let d = mins / (24 * 60), h = (mins / 60) % 24, m = mins % 60
+        if d > 0 { return "⏳ " + LimitedText.leftDays(d, h) }
+        if h > 0 { return "⏳ " + LimitedText.leftHours(h, m) }
+        return "⏳ " + LimitedText.leftMinutes(m)
     }
 
     /// 묶음 할인 버튼들: "1개 · 50점", "3개 · 135점 🔥−10%" … 두 개씩 한 줄

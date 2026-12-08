@@ -168,6 +168,7 @@ fun OracleBar(g: GameUi, onHint: () -> Unit) {
 
 /** 결과 화면: 📦 보물상자 · 🔮 예언 점수 절반 안내 줄 */
 fun newCharResultLines(g: GameUi): List<String> = listOfNotNull(
+    if (g.santaCoins > 0) LimitedText.santaGift(g.santaCoins) else null,
     if (g.treasureCoins > 0) CharText.treasureCoins(g.treasureCoins) else null,
     if (g.treasurePotions > 0) CharText.treasurePotion else null,
     if (g.hintUsed && g.scoredAi && g.winner == g.mySide) CharText.oracleHalf else null,

@@ -89,6 +89,9 @@ data class Profile(
     /** 📦 보물상자를 오늘 연 횟수 (treasureDay가 오늘일 때만 유효) */
     val treasureDay: String? = null,
     val treasureCount: Int = 0,
+    /** 🎅 산타의 선물로 오늘 받은 💰 (santaDay가 오늘일 때만 유효) */
+    val santaDay: String? = null,
+    val santaCoins: Int = 0,
     /** 👯 쌍둥이 햄스터가 같이 쓸 캐릭터 (null이면 아직 안 고름 → 서버가 앞의 2개) */
     val twinPick: List<String>? = null,
     /** 🐰 연승 (랜덤 매칭·점수 걸린 친구 대전) */
@@ -291,6 +294,8 @@ data class OnlineGame(
     /** 📦 이긴 쪽이 보물상자에서 받은 것 */
     val treasureCoins: Int = 0,
     val treasurePotions: Int = 0,
+    /** 🎅 이긴 쪽이 산타의 선물로 받은 💰 */
+    val santaCoins: Int = 0,
 ) {
     /** 이 판에서 [side]에게 적용되는 캐릭터 효과 (지금 캐릭터 + 👯 쌍둥이가 고른 것). 서버 fxOf와 같게 */
     fun fxOf(side: Side): List<Animal> = listOfNotNull(skinOf(side)) + (if (side == Side.CAT) catFx else hamFx)
@@ -790,6 +795,7 @@ class OnlineRepository(context: Context) {
             (r["day"] as? Number)?.toInt() ?: 1, (r["coins"] as? Number)?.toInt() ?: 0, r["potion"] == true,
             (r["panda"] as? Number)?.toInt() ?: 0,
             (r["harvest"] as? Number)?.toInt() ?: 0,
+            (r["sebae"] as? Number)?.toInt() ?: 0,
         )
     }
 
@@ -886,6 +892,8 @@ class OnlineRepository(context: Context) {
         knightDay = getString("knightDay"),
         treasureDay = getString("treasureDay"),
         treasureCount = (getLong("treasureCount") ?: 0).toInt(),
+        santaDay = getString("santaDay"),
+        santaCoins = (getLong("santaCoins") ?: 0).toInt(),
         twinPick = (get("twinPick") as? List<*>)?.mapNotNull { it as? String },
         winStreak = (getLong("winStreak") ?: 0).toInt(),
         freeRenameUsed = getBoolean("freeRenameUsed") ?: false,
@@ -985,6 +993,7 @@ class OnlineRepository(context: Context) {
             hintUsed = getBoolean("hintUsed") ?: false,
             hintMove = getString("hintMove")?.let { Move.decode(it) },
             treasureCoins = (getLong("treasureCoins") ?: 0).toInt(),
+            santaCoins = (getLong("santaCoins") ?: 0).toInt(),
             treasurePotions = (getLong("treasurePotions") ?: 0).toInt(),
             turnStartedAt = getLong("turnStartedAt") ?: System.currentTimeMillis(),
             catDelta = getLong("catDelta")?.toInt(),
@@ -1086,7 +1095,7 @@ class OnlineRepository(context: Context) {
 }
 
 /** 출석 보상 결과 */
-data class CheckinResult(val day: Int, val coins: Int, val potion: Boolean, val panda: Int, val harvest: Int = 0)
+data class CheckinResult(val day: Int, val coins: Int, val potion: Boolean, val panda: Int, val harvest: Int = 0, val sebae: Int = 0)
 
 /** 🛠 관리자 화면에서 고친 사용자 */
 data class AdminUser(val uid: String, val name: String, val score: Int, val coins: Int, val potions: Int, val banned: Boolean = false)

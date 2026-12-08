@@ -52,6 +52,9 @@ struct Profile: Equatable {
     /// 📦 보물상자를 오늘 연 횟수 (treasureDay가 오늘일 때만 유효)
     var treasureDay: String? = nil
     var treasureCount = 0
+    /// 🎅 산타의 선물로 오늘 받은 💰 (santaDay가 오늘일 때만 유효)
+    var santaDay: String? = nil
+    var santaCoins = 0
     /// 👯 쌍둥이 햄스터가 같이 쓸 캐릭터 (nil이면 아직 안 고름 → 서버가 앞의 2개)
     var twinPick: [String]? = nil
     var winStreak = 0
@@ -206,6 +209,8 @@ struct OnlineGameDoc {
     /// 📦 이긴 쪽이 보물상자에서 받은 것
     var treasureCoins: Int = 0
     var treasurePotions: Int = 0
+    /// 🎅 이긴 쪽이 산타의 선물로 받은 💰
+    var santaCoins: Int = 0
 
     /// 이 판에서 [s]에게 적용되는 캐릭터 효과 (지금 캐릭터 + 👯 쌍둥이가 고른 것). 서버 fxOf와 같게
     func fx(_ s: Side) -> [Animal] { (skin(s).map { [$0] } ?? []) + (s == .cat ? catFx : hamFx) }
@@ -757,7 +762,7 @@ final class OnlineService: ObservableObject {
             let r = try await call("claimDaily")
             let day = Self.int(r["day"]) ?? 1, coins = Self.int(r["coins"]) ?? 0
             let potion = r["potion"] as? Bool ?? false
-            checkin = CheckinReward(day: day, coins: coins, potion: potion, panda: Self.int(r["panda"]) ?? 0, harvest: Self.int(r["harvest"]) ?? 0)
+            checkin = CheckinReward(day: day, coins: coins, potion: potion, panda: Self.int(r["panda"]) ?? 0, harvest: Self.int(r["harvest"]) ?? 0, sebae: Self.int(r["sebae"]) ?? 0)
         }
     }
 
@@ -1164,6 +1169,8 @@ final class OnlineService: ObservableObject {
             knightDay: d["knightDay"] as? String,
             treasureDay: d["treasureDay"] as? String,
             treasureCount: int(d["treasureCount"]) ?? 0,
+            santaDay: d["santaDay"] as? String,
+            santaCoins: int(d["santaCoins"]) ?? 0,
             twinPick: (d["twinPick"] as? [Any])?.compactMap { $0 as? String },
             winStreak: int(d["winStreak"]) ?? 0,
             freeRenameUsed: d["freeRenameUsed"] as? Bool ?? false,
@@ -1251,7 +1258,8 @@ final class OnlineService: ObservableObject {
             hamFx: ((d["hamFx"] as? [Any]) ?? []).compactMap { ($0 as? String).flatMap(Animal.init(rawValue:)) },
             hintUsed: d["hintUsed"] as? Bool ?? false,
             treasureCoins: int(d["treasureCoins"]) ?? 0,
-            treasurePotions: int(d["treasurePotions"]) ?? 0
+            treasurePotions: int(d["treasurePotions"]) ?? 0,
+            santaCoins: int(d["santaCoins"]) ?? 0
         )
     }
 
@@ -1272,6 +1280,8 @@ struct CheckinReward: Equatable {
     let potion: Bool
     var panda: Int = 0
     var harvest: Int = 0
+    /// 🧧 신년 햄스터 세뱃돈
+    var sebae: Int = 0
 }
 
 /// 미션 보상 받은 결과 (축하 팝업용)

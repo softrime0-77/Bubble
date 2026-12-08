@@ -18,7 +18,7 @@ import { MATCH_TRIES, NEAR_LIMIT, OLDEST_LIMIT, canSwitchFromAi, isMatchFallback
 import { GoogleAuth } from "google-auth-library";
 import { createHash } from "node:crypto";
 import { AiLevel, chooseMove, isAiLevel } from "./ai";
-import { ANIMALS, BOOST_PRICE, cleanCountry, COSMETIC_SKINS, isCosmetic, isFreeSkin, lookSkin, DEFAULT_TURN_MS, POTION_PRICE, winPoints, rankBonus, revivesForGame, splitPayment, turnLimitAgainst, firstBuyBonus, LUCKY_SKIN, luckyRoll, isRankSkin, RANK_SKINS, PANDA_CHECKIN_BONUS, pandaEquipped, DRAGON_SKIN, dragonCoins, RABBIT_MAX_RIBBONS, RABBIT_SKIN, rabbitCoins, UNICORN_SKIN, unicornCoins, TUTORIAL_COINS, TUTORIAL_POTIONS, RANKED_MAX_REVIVES, BUNDLES, bundlePrice, RENAME_PRICE, cleanName, renameCost, adminValue, LAND_PRICE, landCheck, landHarvest, isBadName, knightShield, KNIGHT_SKIN, MORPH_SKIN, morphPick, TREASURE_SKIN, treasureRoll, ORACLE_SKIN, oracleWin, TWIN_SKIN, TWIN_COUNT, twinFx, twinPool } from "./catalog";
+import { ANIMALS, BOOST_PRICE, cleanCountry, COSMETIC_SKINS, isCosmetic, isFreeSkin, lookSkin, DEFAULT_TURN_MS, POTION_PRICE, winPoints, rankBonus, revivesForGame, splitPayment, turnLimitAgainst, firstBuyBonus, LUCKY_SKIN, luckyRoll, isRankSkin, RANK_SKINS, PANDA_CHECKIN_BONUS, pandaEquipped, DRAGON_SKIN, dragonCoins, RABBIT_MAX_RIBBONS, RABBIT_SKIN, rabbitCoins, UNICORN_SKIN, unicornCoins, TUTORIAL_COINS, TUTORIAL_POTIONS, RANKED_MAX_REVIVES, BUNDLES, bundlePrice, RENAME_PRICE, cleanName, renameCost, adminValue, LAND_PRICE, landCheck, landHarvest, isBadName, knightShield, KNIGHT_SKIN, MORPH_SKIN, morphPick, TREASURE_SKIN, treasureRoll, ORACLE_SKIN, oracleWin, TWIN_SKIN, TWIN_COUNT, twinFx, twinPool, onSale, SANTA_SKIN, santaCoins, NEW_YEAR_SKIN, newYearCoins, skinEquipped } from "./catalog";
 import { CHECKIN_COINS, CHECKIN_POTION_DAY, MISSIONS, completesAll, dailyMissions, MISSION_ALL_BONUS, missionProgress, nextStreak, POTION_ADS_PER_DAY, potionAdsToday, weekEndsAt, weekKey, weeklyReward } from "./rewards";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { getMessaging } from "firebase-admin/messaging";
@@ -282,14 +282,25 @@ function unicornWin(winner: DocumentSnapshot, fx: string[]) {
   return { user: { unicornDay: today, unicornCoins: got + coins }, coins };
 }
 
-/** 이긴 사람 보상(토끼·유니콘)을 합침: 💰은 한 번에 더함 */
+/** 🎅 산타 햄스터: 이기면 산타의 선물 (하루 첫 승리 💰 +40, 그다음 💰 +5, 하루 최대 80) */
+function santaWin(winner: DocumentSnapshot, fx: string[]) {
+  if (!fx.includes(SANTA_SKIN)) return { user: {}, coins: 0 };
+  const today = dayKey(Date.now());
+  const got = winner.get("santaDay") === today ? ((winner.get("santaCoins") as number | undefined) ?? 0) : 0;
+  const coins = santaCoins(got);
+  if (coins <= 0) return { user: {}, coins: 0 };
+  return { user: { santaDay: today, santaCoins: got + coins }, coins };
+}
+
+/** 이긴 사람 보상(토끼·유니콘·산타)을 합침: 💰은 한 번에 더함 */
 function winRewards(winner: DocumentSnapshot, fx: string[]) {
   const r = rabbitWin(winner, fx);
   const u = unicornWin(winner, fx);
-  const coins = r.coins + u.coins;
-  const user: Record<string, unknown> = { ...r.user, ...u.user };
+  const sa = santaWin(winner, fx);
+  const coins = r.coins + u.coins + sa.coins;
+  const user: Record<string, unknown> = { ...r.user, ...u.user, ...sa.user };
   if (coins > 0) user.coins = FieldValue.increment(coins);
-  return { user, rabbitCoins: r.coins, rabbitStreak: r.streak, unicornCoins: u.coins };
+  return { user, rabbitCoins: r.coins, rabbitStreak: r.streak, unicornCoins: u.coins, santaCoins: sa.coins };
 }
 
 /**
@@ -374,10 +385,10 @@ function finishGame(
     const hamDelta = catWon ? shield.delta : d.win;
     const rabbit = game.rated
       ? winRewards(catWon ? users.cat : users.ham, fxOf(game, win))
-      : { user: {}, rabbitCoins: 0, rabbitStreak: 0, unicornCoins: 0 };
+      : { user: {}, rabbitCoins: 0, rabbitStreak: 0, unicornCoins: 0, santaCoins: 0 };
     tx.update(gameRef, {
       ...extra, status: "finished", winner: win, reason, catDelta, hamDelta, catBonus: 0, hamBonus: 0,
-      rabbitCoins: rabbit.rabbitCoins, rabbitStreak: rabbit.rabbitStreak, unicornCoins: rabbit.unicornCoins,
+      rabbitCoins: rabbit.rabbitCoins, rabbitStreak: rabbit.rabbitStreak, unicornCoins: rabbit.unicornCoins, santaCoins: rabbit.santaCoins,
       catShield: !catWon && shield.used, hamShield: catWon && shield.used,
     });
     recordRecent(tx, gameRef.id, game, win, users);
@@ -417,13 +428,13 @@ function finishGame(
   const chestUser: Record<string, unknown> = { ...chest.user };
   if (chest.potions > 0) chestUser.potions = FieldValue.increment(chest.potions);
   const winUser: Record<string, unknown> = { ...rabbit.user, ...chestUser };
-  // 토끼·유니콘 💰과 보물 💰은 한 번에 더함
-  const winCoins = rabbit.rabbitCoins + rabbit.unicornCoins + chest.coins;
+  // 토끼·유니콘·산타 💰과 보물 💰은 한 번에 더함
+  const winCoins = rabbit.rabbitCoins + rabbit.unicornCoins + rabbit.santaCoins + chest.coins;
   if (winCoins > 0) winUser.coins = FieldValue.increment(winCoins);
   recordRecent(tx, gameRef.id, game, win, users);
   tx.update(gameRef, {
     ...extra, status: "finished", winner: win, reason, catDelta, hamDelta, catBonus, hamBonus,
-    rabbitCoins: rabbit.rabbitCoins, rabbitStreak: rabbit.rabbitStreak, unicornCoins: rabbit.unicornCoins,
+    rabbitCoins: rabbit.rabbitCoins, rabbitStreak: rabbit.rabbitStreak, unicornCoins: rabbit.unicornCoins, santaCoins: rabbit.santaCoins,
     catShield: !catWon && shield.used, hamShield: catWon && shield.used,
     treasureCoins: chest.coins, treasurePotions: chest.potions,
   });
@@ -1164,6 +1175,8 @@ export const buyItem = onCall(async (req) => {
     if (isCosmetic(item) && ((u.get("skins") as unknown[] | undefined) ?? []).includes(item)) {
       throw err("already-exists", "이미 가진 스킨이에요", "You already own this skin");
     }
+    // ⏳ 기간 한정 캐릭터는 판매 기간에만 (서버 시계 기준)
+    if (!onSale(item, Date.now())) throw err("failed-precondition", "판매 기간이 아니에요", "This item is not on sale now");
     const coins = (u.get("coins") as number | undefined) ?? 0;
     // 상점 포인트(결제)를 먼저 쓰고, 모자라는 만큼 쓸 수 있는 점수(wallet)에서
     const pay = splitPayment(price, coins, walletOf(u));
@@ -2729,13 +2742,15 @@ export const claimDaily = onCall({ invoker: "public" }, async (req) => {
     const potion = day === CHECKIN_POTION_DAY;
     // 🐼 출석 판다를 장착하고 있으면 💰 +5
     const panda = pandaEquipped(u.get("equipped"), u.get("skins"), u.get("twinPick")) ? PANDA_CHECKIN_BONUS : 0;
+    // 🧧 신년 햄스터를 장착하고 있으면 세뱃돈 💰 20~100
+    const sebae = skinEquipped(NEW_YEAR_SKIN, u.get("equipped"), u.get("skins"), u.get("twinPick")) ? newYearCoins(Math.random()) : 0;
     // 🌾 땅이 있으면 수확 💰
     const harvest = landHarvest(u.get("land"));
     tx.update(ref, {
-      checkinDay: today, checkinStreak: day, coins: FieldValue.increment(coins + panda + harvest),
+      checkinDay: today, checkinStreak: day, coins: FieldValue.increment(coins + panda + harvest + sebae),
       ...(potion ? { potions: FieldValue.increment(1) } : {}),
     });
-    return { day, coins, potion, panda, harvest };
+    return { day, coins, potion, panda, harvest, sebae };
   });
 });
 

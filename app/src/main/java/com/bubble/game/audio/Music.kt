@@ -205,12 +205,12 @@ object Music {
     /** 캐릭터별 분할 소리 */
     fun splitSfx(skin: Animal?): Sfx = when (skin) {
         Animal.OCTOPUS -> Sfx.SPLIT_WATER   // 💧 촤악 물보라
-        Animal.PENGUIN, Animal.SNOW_HAMSTER -> Sfx.SPLIT_ICE
+        Animal.PENGUIN, Animal.SNOW_HAMSTER, Animal.SANTA -> Sfx.SPLIT_ICE
         Animal.DRAGON -> Sfx.SPLIT_FIRE
         Animal.UNICORN, Animal.PINK_CAT, Animal.ORACLE, Animal.TWIN -> Sfx.SPLIT_MAGIC
         Animal.PANDA -> Sfx.SPLIT_BAMBOO
         Animal.RABBIT -> Sfx.SPLIT_BOING
-        Animal.LUCKY_CAT, Animal.GOLD_HAMSTER, Animal.KNIGHT, Animal.TREASURE -> Sfx.SPLIT_GOLD
+        Animal.LUCKY_CAT, Animal.GOLD_HAMSTER, Animal.KNIGHT, Animal.TREASURE, Animal.NEW_YEAR -> Sfx.SPLIT_GOLD
         else -> Sfx.SPLIT
     }
 
@@ -264,6 +264,8 @@ object Music {
         Animal.TREASURE -> R.raw.bgm_treasure
         Animal.ORACLE -> R.raw.bgm_oracle
         Animal.TWIN -> R.raw.bgm_twin
+        Animal.SANTA -> R.raw.bgm_santa
+        Animal.NEW_YEAR -> R.raw.bgm_new_year
         Animal.TRAITOR_CAT -> R.raw.bgm_cat
         Animal.HAMSTER -> R.raw.bgm_hamster
         else -> if (side == Side.CAT) R.raw.bgm_cat else R.raw.bgm_hamster

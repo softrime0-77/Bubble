@@ -387,6 +387,14 @@ THEMES = {
     # 👯 쌍둥이 햄스터: 둘이 손잡고 깡충 (주고받는 두 멜로디)
     "twin": dict(bpm=136, key=5, scale=MAJOR, prog=POP2, seed=181, lead="tri", lead2="square", duty=0.25, lead_gain=0.14,
                  rhythm=R_BOUNCY, bass=BASS_8, stabs=OFF_STABS, arp=True, arp_wave="pluck", arp_gain=0.06, shaker=0.06, wood=1100),
+    # 🎅 산타 햄스터 (기간 한정): 썰매 방울이 짤랑짤랑 신나는 크리스마스 (종소리 + 썰매 방울)
+    "santa": dict(bpm=138, key=7, scale=MAJOR, prog=[0, 3, 4, 0], seed=191, lead="bell", lead2="square", duty=0.25, lead_gain=0.14,
+                  rhythm=R_BUSY, bass=BASS_BOUNCE, stabs=OFF_STABS, arp=True, arp_wave="bell", arp_gain=0.05, sleigh=0.14,
+                  snares=(1, 3), pad=0.04),
+    # 🧧 신년 햄스터 (기간 한정): 오음계 설날 잔치 (뜯는 소리 + 목탁 + 동전)
+    "new_year": dict(bpm=120, key=2, scale=PENTA, prog=[0, 3, 4, 0], seed=201, lead="pluck", lead2="bell", lead_gain=0.16,
+                     rhythm=R_BOUNCY, bass=BASS_4, bass_wave="sine", stabs=[], arp=True, arp_wave="pluck", arp_gain=0.07,
+                     wood=800, coin=0.14, shaker=0.04, kicks=(0, 2)),
     # 🌈 독립 엔딩: 느리고 따뜻한 승리의 노래 (종소리 + 넓은 화음)
     "ending": dict(bpm=92, key=7, scale=MAJOR, prog=[0, 4, 5, 3], seed=131, lead="bell", lead2="sine", lead_gain=0.14,
                    rhythm=R_CALM, bass=BASS_4, bass_wave="sine", arp=True, arp_wave="bell", arp_gain=0.06, stabs=[], pad=0.06,

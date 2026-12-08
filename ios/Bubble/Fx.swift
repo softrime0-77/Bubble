@@ -1310,7 +1310,7 @@ struct TimerFlakes: View {
 }
 
 /// 승리 효과 겹(layer) 종류: 캐릭터마다 몇 개를 골라 씀
-enum WinFx { case fireworks, storm, rainbow, night, paws, ink, sled, clouds, flames }
+enum WinFx { case fireworks, storm, rainbow, night, paws, ink, sled, clouds, flames, crystal }
 
 /// 캐릭터별 승리 효과 (테마 비는 모두 공통)
 func winFx(_ side: Side, _ skin: Animal?) -> [WinFx] {
@@ -1331,7 +1331,7 @@ func winFx(_ side: Side, _ skin: Animal?) -> [WinFx] {
     case .knight: return [.fireworks]              // 🛡️ 은빛 별 폭죽
     case .morph: return [.storm]                   // 🍃 나뭇잎 회오리
     case .treasure: return [.fireworks]            // 💎 보석 폭죽
-    case .oracle: return [.rainbow, .fireworks]    // 🔮 무지개 + 별
+    case .oracle: return [.crystal, .fireworks]    // 🔮 예언의 밤 별자리 + 별
     case .twin: return [.fireworks]                // 💞 하트 폭죽
     case .traitorCat: return [.rainbow, .paws]     // 🐱 무지개 + 고양이 발자국 (햄스터 편!)
     case .sheep: return [.clouds]                  // ☁️ 구름이 둥실
@@ -1384,6 +1384,37 @@ struct WinRain: View {
             ctx.fill(sparklePath(head, 10 * (1 - tt * 0.5)), with: .color(.white.opacity(Double(1 - tt))))
         }
         drawFx(&ctx, .moon, CGPoint(x: w * 0.82, y: h * 0.12), 30, Color(hex: 0xFFE680))
+    }
+
+    /// 🔮 예언의 밤 별자리 (화면 비율 좌표, 차례로 이어짐)
+    private static let oracleStars: [(CGFloat, CGFloat)] = [(0.1, 0.3), (0.22, 0.2), (0.35, 0.27), (0.47, 0.17), (0.58, 0.29), (0.66, 0.21), (0.74, 0.33)]
+
+    // 🔮 예언의 밤: 보랏빛 하늘 + 살랑이는 초승달 + 별이 하나씩 켜지며 이어지는 별자리
+    private static func crystal(_ ctx: inout GraphicsContext, _ w: CGFloat, _ h: CGFloat, _ fall: CGFloat) {
+        ctx.fill(Path(CGRect(x: 0, y: 0, width: w, height: h * 0.65)),
+                 with: .linearGradient(Gradient(colors: [Color(hex: 0x7C6CF2, alpha: 0.6), Color(hex: 0xB39DFF, alpha: 0.27), .clear]),
+                                       startPoint: .zero, endPoint: CGPoint(x: 0, y: h * 0.65)))
+        drawFx(&ctx, .moon, CGPoint(x: w * 0.82, y: h * 0.1 + fsin(fall * tau) * 6), 28, Color(hex: 0xFFE680))
+        let pts = oracleStars.map { CGPoint(x: w * $0.0, y: h * $0.1) }
+        let prog = fall * 1.4 * CGFloat(pts.count - 1)
+        for i in 0..<(pts.count - 1) {
+            let seg = min(1, max(0, prog - CGFloat(i)))
+            guard seg > 0 else { continue }
+            var l = Path()
+            l.move(to: pts[i])
+            l.addLine(to: CGPoint(x: pts[i].x + (pts[i + 1].x - pts[i].x) * seg, y: pts[i].y + (pts[i + 1].y - pts[i].y) * seg))
+            ctx.stroke(l, with: .color(Color(hex: 0xEDE4FF).opacity(0.8)), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+        }
+        for (i, pt) in pts.enumerated() where prog >= CGFloat(i) - 0.01 {
+            ctx.fill(sparklePath(pt, 9 * (0.75 + 0.25 * fsin(fall * 3 * tau + CGFloat(i)))), with: .color(.white))
+            ctx.fill(Path(ellipseIn: CGRect(x: pt.x - 2.5, y: pt.y - 2.5, width: 5, height: 5)), with: .color(Color(hex: 0xFFE680)))
+        }
+        for q in drops.prefix(18) {
+            let tw = max(0, fsin((fall * 3 + q.a) * tau))
+            if tw > 0.05 {
+                ctx.fill(sparklePath(CGPoint(x: w * CGFloat(q.k % 997) / 997, y: h * 0.55 * q.s), 5 * tw), with: .color(.white.opacity(0.9)))
+            }
+        }
     }
 
     private static func rainbow(_ ctx: inout GraphicsContext, _ w: CGFloat, _ h: CGFloat, _ fall: CGFloat) {
@@ -1494,6 +1525,7 @@ struct WinRain: View {
         let w = size.width, h = size.height
         let fall = CGFloat(now.truncatingRemainder(dividingBy: 4.2) / 4.2)
         if layers.contains(.night) { night(&ctx, w, h, fall) }
+        if layers.contains(.crystal) { crystal(&ctx, w, h, fall) }
         if layers.contains(.rainbow) { rainbow(&ctx, w, h, fall) }
         if layers.contains(.clouds) { clouds(&ctx, w, h, fall) }
         // 공통: 테마 비

@@ -1077,7 +1077,10 @@ fun ReviveFx(r: ReviveBurst, onDone: (ReviveBurst) -> Unit) {
 // ======================= 스킨별 승리 효과 · 타이머 테마 =======================
 
 /** 승리 효과 겹(layer) 종류: 캐릭터마다 몇 개를 골라 씀 */
-enum class WinFx { FIREWORKS, STORM, RAINBOW, NIGHT, PAWS, INK, SLED, CLOUDS, FLAMES }
+enum class WinFx { FIREWORKS, STORM, RAINBOW, NIGHT, PAWS, INK, SLED, CLOUDS, FLAMES, CRYSTAL }
+
+/** 🔮 예언의 밤 별자리 (화면 비율 좌표, 차례로 이어짐) */
+private val ORACLE_STARS = listOf(0.1f to 0.3f, 0.22f to 0.2f, 0.35f to 0.27f, 0.47f to 0.17f, 0.58f to 0.29f, 0.66f to 0.21f, 0.74f to 0.33f)
 
 /** 캐릭터별 승리 효과 (테마 비는 모두 공통) */
 fun winFx(side: Side, skin: Animal?): List<WinFx> = when (skin ?: if (com.bubble.game.game.SideLook.of(side) == Side.CAT) null else Animal.HAMSTER) {
@@ -1097,7 +1100,7 @@ fun winFx(side: Side, skin: Animal?): List<WinFx> = when (skin ?: if (com.bubble
     Animal.KNIGHT -> listOf(WinFx.FIREWORKS)                // 🛡️ 은빛 별 폭죽
     Animal.MORPH -> listOf(WinFx.STORM)                     // 🍃 나뭇잎 회오리
     Animal.TREASURE -> listOf(WinFx.FIREWORKS)              // 💎 보석 폭죽
-    Animal.ORACLE -> listOf(WinFx.RAINBOW, WinFx.FIREWORKS) // 🔮 무지개 + 별
+    Animal.ORACLE -> listOf(WinFx.CRYSTAL, WinFx.FIREWORKS) // 🔮 예언의 밤 별자리 + 별
     Animal.TWIN -> listOf(WinFx.FIREWORKS)                  // 💞 하트 폭죽
     Animal.TRAITOR_CAT -> listOf(WinFx.RAINBOW, WinFx.PAWS) // 🐱 무지개 + 고양이 발자국 (햄스터 편!)
     Animal.SHEEP -> listOf(WinFx.CLOUDS)                    // ☁️ 구름이 둥실
@@ -1107,7 +1110,7 @@ fun winFx(side: Side, skin: Animal?): List<WinFx> = when (skin ?: if (com.bubble
 
 /**
  * 이겼을 때 내 캐릭터 테마로 쏟아지는 비 + 캐릭터별 효과
- * (폭죽 · 눈보라 · 무지개 · 별똥별 · 발자국 · 먹물 · 썰매 · 구름 · 불꽃). 승패에는 영향 없음 (모습만).
+ * (폭죽 · 눈보라 · 무지개 · 별똥별 · 발자국 · 먹물 · 썰매 · 구름 · 불꽃 · 예언 별자리). 승패에는 영향 없음 (모습만).
  */
 @Composable
 fun WinRain(side: Side, skin: Animal?) {
@@ -1134,6 +1137,28 @@ fun WinRain(side: Side, skin: Animal?) {
                 sparkle(head, 10.dp.toPx() * (1f - tt * 0.5f), Color.White.copy(alpha = 1f - tt))
             }
             fxShape(FxShape.MOON, Offset(w * 0.82f, h * 0.12f), 30.dp.toPx(), Color(0xFFFFE680))
+        }
+        if (WinFx.CRYSTAL in layers) {
+            // 🔮 예언의 밤: 보랏빛 하늘 + 살랑이는 초승달 + 별이 하나씩 켜지며 이어지는 별자리
+            drawRect(Brush.verticalGradient(listOf(Color(0x997C6CF2), Color(0x44B39DFF), Color.Transparent), 0f, h * 0.65f))
+            fxShape(FxShape.MOON, Offset(w * 0.82f, h * 0.1f + sin(fall * 2 * PI.toFloat()) * 6.dp.toPx()), 28.dp.toPx(), Color(0xFFFFE680))
+            val pts = ORACLE_STARS.map { (u, v) -> Offset(w * u, h * v) }
+            val prog = fall * 1.4f * (pts.size - 1)
+            for (i in 0 until pts.size - 1) {
+                val seg = (prog - i).coerceIn(0f, 1f)
+                if (seg > 0f) drawLine(Color(0xFFEDE4FF).copy(alpha = 0.8f), pts[i], pts[i] + (pts[i + 1] - pts[i]) * seg, 2.dp.toPx(), StrokeCap.Round)
+            }
+            pts.forEachIndexed { i, pt ->
+                if (prog >= i - 0.01f) {
+                    sparkle(pt, 9.dp.toPx() * (0.75f + 0.25f * sin(fall * 6 * PI.toFloat() + i)), Color.White)
+                    drawCircle(Color(0xFFFFE680), 2.5f.dp.toPx(), pt)
+                }
+            }
+            for (i in 0 until 18) {
+                val q = drops[i]
+                val tw = sin((fall * 3f + q.a) * 2 * PI.toFloat()).coerceAtLeast(0f)
+                if (tw > 0.05f) sparkle(Offset(w * (q.k % 997) / 997f, h * 0.55f * q.s), 5.dp.toPx() * tw, Color.White.copy(alpha = 0.9f))
+            }
         }
         if (WinFx.RAINBOW in layers) {
             val colors = listOf(Color(0xFFFF7EB3), Color(0xFFFFB86B), Color(0xFFFFE066), Color(0xFF7DDB9B), Color(0xFF7FC8FF), Color(0xFFB98CFF))

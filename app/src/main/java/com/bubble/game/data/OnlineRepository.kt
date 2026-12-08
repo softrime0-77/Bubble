@@ -175,6 +175,8 @@ data class SocialPlayer(
     val country: String?,
     val look: Animal?,
     val online: Boolean,
+    /** 마지막 접속 시각 (ms). 모르면 null */
+    val seen: Long? = null,
     /** 이미 친구인지 / 내가 친구 요청을 보냈는지 */
     val friend: Boolean = false,
     val requested: Boolean = false,
@@ -411,6 +413,28 @@ class OnlineRepository(context: Context) {
         }
     }
 
+    /** 🛠 관리자: 📊 판매 통계 (상점 판매 · 현금 결제 · 가진 사람 수) */
+    suspend fun adminSales(): AdminSales {
+        val r = call("adminSales")
+        fun n(v: Any?) = (v as? Number)?.toLong() ?: 0L
+        fun <T> periods(v: Any?, row: (Map<*, *>) -> T): Map<String, Map<String, T>> =
+            (v as? Map<*, *>)?.mapNotNull { (p, m) ->
+                val items = (m as? Map<*, *>)?.mapNotNull { (k, x) -> (k as? String)?.let { key -> (x as? Map<*, *>)?.let { key to row(it) } } }?.toMap()
+                (p as? String)?.let { it to (items ?: emptyMap()) }
+            }?.toMap() ?: emptyMap()
+        return AdminSales(
+            today = r["today"] as? String ?: "",
+            since = r["since"] as? String,
+            items = periods(r["items"]) { SaleStat(n(it["qty"]), n(it["orders"]), n(it["coins"]), n(it["score"])) },
+            paid = periods(r["paid"]) { PaidStat(n(it["n"]), n(it["refunded"])) },
+            stores = (r["stores"] as? Map<*, *>)?.mapNotNull { (k, v) -> (k as? String)?.let { it to n(v) } }?.toMap() ?: emptyMap(),
+            owners = (r["owners"] as? Map<*, *>)?.mapNotNull { (k, v) -> (k as? String)?.let { it to n(v) } }?.toMap() ?: emptyMap(),
+            days = (r["days"] as? List<*>)?.mapNotNull { d ->
+                (d as? Map<*, *>)?.let { SaleDay(it["day"] as? String ?: "", n(it["orders"]), n(it["coins"]), n(it["score"])) }
+            } ?: emptyList(),
+        )
+    }
+
     /** 🛠 관리자: 신고 처리 완료 (dismissed = 문제없음) */
     suspend fun adminResolve(uid: String, resolution: String = "dismissed") {
         call("adminResolveReports", mapOf("uid" to uid, "resolution" to resolution))
@@ -528,6 +552,7 @@ class OnlineRepository(context: Context) {
             country = this["country"] as? String,
             look = Animal.of(this["look"] as? String),
             online = this["online"] == true,
+            seen = (this["seen"] as? Number)?.toLong()?.takeIf { it > 0 },
             friend = this["friend"] == true,
             requested = this["requested"] == true,
             giftedToday = this["giftedToday"] == true,
@@ -1062,6 +1087,29 @@ data class CheckinResult(val day: Int, val coins: Int, val potion: Boolean, val 
 data class AdminUser(val uid: String, val name: String, val score: Int, val coins: Int, val potions: Int, val banned: Boolean = false)
 
 /** 🛠 관리자 화면의 신고 묶음 (대상 한 명) */
+/** 📊 상점 판매 한 줄: 산 개수 · 구매 건수 · 쓴 💰 · 쓴 점수 */
+data class SaleStat(val qty: Long, val orders: Long, val coins: Long, val score: Long)
+
+/** 💳 현금 결제 한 줄: 건수 · 그중 환불 */
+data class PaidStat(val n: Long, val refunded: Long)
+
+/** 📈 하루 상점 판매 */
+data class SaleDay(val day: String, val orders: Long, val coins: Long, val score: Long)
+
+/**
+ * 🛠 관리자 📊 판매 통계. items·paid는 기간("today" · "week" · "month" · "all") → 상품 → 값.
+ * since: 상점 판매 기록이 시작된 날 (없으면 null). owners: 지금 가진 사람 수 (땅 · 유료 스킨)
+ */
+data class AdminSales(
+    val today: String,
+    val since: String?,
+    val items: Map<String, Map<String, SaleStat>>,
+    val paid: Map<String, Map<String, PaidStat>>,
+    val stores: Map<String, Long>,
+    val owners: Map<String, Long>,
+    val days: List<SaleDay>,
+)
+
 data class AdminReport(
     val uid: String,
     /** 지금 닉네임 */

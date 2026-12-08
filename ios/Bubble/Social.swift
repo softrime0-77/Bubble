@@ -32,6 +32,8 @@ struct SocialPlayer: Identifiable, Equatable {
     let score: Int?
     let country: String?
     let online: Bool
+    /// 마지막 접속 시각 (ms). 모르면 nil
+    var seen: Double? = nil
     var friend = false
     var requested = false
     /// 🎁 오늘 내가 이 친구에게 줬는지 / 이 친구가 나에게 줬는지
@@ -45,6 +47,7 @@ struct SocialPlayer: Identifiable, Equatable {
         score = num(m["score"])
         country = m["country"] as? String
         online = m["online"] as? Bool ?? false
+        if let t = (m["seen"] as? NSNumber)?.doubleValue, t > 0 { seen = t }
         friend = m["friend"] as? Bool ?? false
         requested = m["requested"] as? Bool ?? false
         giftedToday = m["giftedToday"] as? Bool ?? false
@@ -240,6 +243,24 @@ private func onlineText(_ on: Bool) -> String {
     on ? tr("온라인", "Online", zh: "在线", hi: "ऑनलाइन", es: "En línea", fr: "En ligne", ar: "متصل", de: "Online", pt: "Online", ru: "В сети", ja: "オンライン", th: "ออนไลน์", vi: "Online", id: "Online", tw: "線上") : tr("오프라인", "Offline", zh: "离线", hi: "ऑफ़लाइन", es: "Desconectado", fr: "Hors ligne", ar: "غير متصل", de: "Offline", pt: "Offline", ru: "Не в сети", ja: "オフライン", th: "ออฟไลน์", vi: "Offline", id: "Offline", tw: "離線")
 }
 
+/// 오프라인 친구 밑에 보이는 "마지막 접속 12.01 21:30 · 6일째 미접속" (휴대폰 시간대, 달력 날짜로 셈)
+private func seenText(_ seenMs: Double, now: Date = Date()) -> String {
+    let then = Date(timeIntervalSince1970: seenMs / 1000)
+    let cal = Calendar.current
+    let days = max(0, cal.dateComponents([.day], from: cal.startOfDay(for: then), to: cal.startOfDay(for: now)).day ?? 0)
+    let f = DateFormatter()
+    f.locale = Locale(identifier: "en_US_POSIX")
+    f.dateFormat = cal.component(.year, from: then) == cal.component(.year, from: now) ? "MM.dd HH:mm" : "yyyy.MM.dd"
+    let date = f.string(from: then)
+    let last = tr("마지막 접속 \(date)", "Last seen \(date)", zh: "最后上线 \(date)", hi: "आख़िरी बार \(date)", es: "Última conexión \(date)", fr: "Dernière connexion \(date)", ar: "آخر ظهور \(date)", de: "Zuletzt online \(date)", pt: "Último acesso \(date)", ru: "Последний вход \(date)", ja: "最終ログイン \(date)", th: "เข้าล่าสุด \(date)", vi: "Truy cập lần cuối \(date)", id: "Terakhir aktif \(date)", tw: "最後上線 \(date)")
+    let n = days
+    let one = days == 1
+    let gap = days == 0
+        ? tr("오늘 접속", "On today", zh: "今天上线过", hi: "आज आए थे", es: "Entró hoy", fr: "Venu aujourd’hui", ar: "ظهر اليوم", de: "Heute online", pt: "Entrou hoje", ru: "Заходил(а) сегодня", ja: "今日ログイン", th: "เข้าวันนี้", vi: "Hôm nay có vào", id: "Aktif hari ini", tw: "今天上線過")
+        : tr("\(n)일째 미접속", one ? "Away 1 day" : "Away \(n) days", zh: "已 \(n) 天未登录", hi: "\(n) दिन से नहीं आए", es: one ? "1 día sin entrar" : "\(n) días sin entrar", fr: one ? "Absent depuis 1 jour" : "Absent depuis \(n) jours", ar: "غائب منذ \(n) يوم", de: one ? "Seit 1 Tag offline" : "Seit \(n) Tagen offline", pt: one ? "1 dia sem entrar" : "\(n) dias sem entrar", ru: "Не заходил(а) \(n) дн.", ja: "\(n)日間ログインなし", th: "ไม่ได้เข้า \(n) วัน", vi: "\(n) ngày chưa vào", id: "\(n) hari tidak aktif", tw: "已 \(n) 天未登入")
+    return "\(last) · \(gap)"
+}
+
 private func battleLabel() -> String { tr("⚔️ 대전", "⚔️ Battle", zh: "⚔️ 对战", hi: "⚔️ मुकाबला", es: "⚔️ Retar", fr: "⚔️ Combat", ar: "⚔️ مباراة", de: "⚔️ Duell", pt: "⚔️ Batalha", ru: "⚔️ Бой", ja: "⚔️ 対戦", th: "⚔️ แข่ง", vi: "⚔️ Đấu", id: "⚔️ Tanding", tw: "⚔️ 對戰") }
 private func friendPlus() -> String { tr("+친구", "+Friend", zh: "+好友", hi: "+दोस्त", es: "+Amigo", fr: "+Ami", ar: "+صديق", de: "+Freund", pt: "+Amigo", ru: "+Друг", ja: "+友だち", th: "+เพื่อน", vi: "+Bạn", id: "+Teman", tw: "+好友") }
 private func sentText() -> String { tr("요청됨", "Sent", zh: "已申请", hi: "भेजा", es: "Enviada", fr: "Envoyé", ar: "أُرسل", de: "Gesendet", pt: "Enviado", ru: "Отправлено", ja: "申請済み", th: "ส่งแล้ว", vi: "Đã gửi", id: "Terkirim", tw: "已申請") }
@@ -269,6 +290,8 @@ private struct PersonRow<Actions: View>: View {
     let p: SocialPlayer
     var sub: String? = nil
     var subColor: Color = UiColor.text.opacity(0.6)
+    /// 오프라인이면 그 밑에 마지막 접속 시각 · 며칠째 미접속 (내 친구 목록)
+    var showSeen = false
     @ViewBuilder let actions: () -> Actions
 
     var body: some View {
@@ -279,6 +302,9 @@ private struct PersonRow<Actions: View>: View {
                 Text(OnlineService.shared.shownName(p.uid, p.name)).font(.system(size: 14, weight: .bold)).foregroundColor(UiColor.text).lineLimit(1)
                 Text([sub, p.score.map { "\($0)" + tr("점", " pts", zh: "分", hi: " अंक", es: " pts", fr: " pts", ar: " نقطة", de: " Pkt", pt: " pts", ru: " очк.", ja: "点", th: " แต้ม", vi: " điểm", id: " poin", tw: "分") }, onlineText(p.online)].compactMap { $0 }.joined(separator: " · "))
                     .font(.system(size: 11)).foregroundColor(sub != nil ? subColor : UiColor.text.opacity(0.6)).lineLimit(1)
+                if showSeen, !p.online, let seen = p.seen {
+                    Text(seenText(seen)).font(.system(size: 10)).foregroundColor(UiColor.text.opacity(0.5)).lineLimit(1)
+                }
             }
             Spacer(minLength: 4)
             HStack(spacing: 6) { actions() }.fixedSize().layoutPriority(1)
@@ -476,7 +502,7 @@ struct FriendsSheet: View {
                 ForEach(friends) { p in
                     PersonRow(p: p,
                               sub: p.giftedMeToday ? tr("💝 나에게 +\(pts)", "💝 gave you +\(pts)", zh: "💝 送你 +\(pts)", hi: "💝 ने आपको +\(pts) दिए", es: "💝 te dio +\(pts)", fr: "💝 t’a offert +\(pts)", ar: "💝 أهداك +\(pts)", de: "💝 hat dir +\(pts) geschenkt", pt: "💝 te deu +\(pts)", ru: "💝 подарил вам +\(pts)", ja: "💝 自分に+\(pts)", th: "💝 ให้คุณ +\(pts)", vi: "💝 tặng bạn +\(pts)", id: "💝 memberimu +\(pts)", tw: "💝 送你 +\(pts)") : nil,
-                              subColor: UiColor.primaryDark) {
+                              subColor: UiColor.primaryDark, showSeen: true) {
                         Pill(text: p.giftedToday ? "🎁 ✓" : "🎁 +\(pts)", enabled: !p.giftedToday && !online.socialBusy, color: Color(hex: 0xE59A1A)) {
                             Task { await online.giftFriend(p) }
                         }

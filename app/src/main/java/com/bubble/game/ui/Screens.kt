@@ -4358,8 +4358,10 @@ private fun AdminDialog(vm: AppViewModel, onClose: () -> Unit) {
     var potions by remember { mutableStateOf("") }
     var searched by remember { mutableStateOf(false) }
     var showReports by remember { mutableStateOf(false) }
+    var showSales by remember { mutableStateOf(false) }
     var confirmBan by remember { mutableStateOf<com.bubble.game.data.AdminUser?>(null) }
     if (showReports) AdminReportsDialog(vm, onClose = { showReports = false })
+    if (showSales) AdminSalesDialog(vm, onClose = { showSales = false })
     confirmBan?.let { u ->
         AlertDialog(
             onDismissRequest = { confirmBan = null },
@@ -4387,6 +4389,8 @@ private fun AdminDialog(vm: AppViewModel, onClose: () -> Unit) {
                 }
                 // 🚩 신고 목록 (처리 안 된 것만)
                 Button(onClick = { showReports = true }, modifier = Modifier.fillMaxWidth()) { Text("🚩 신고 목록") }
+                // 📊 무엇이 얼마나 팔렸는지
+                Button(onClick = { showSales = true }, modifier = Modifier.fillMaxWidth()) { Text("📊 판매 통계") }
                 // 🔔 주간 랭킹 마감 알림을 지금 나에게만 보내 보기
                 OutlinedButton(onClick = { vm.adminTestPush(); onClose() }, modifier = Modifier.fillMaxWidth()) {
                     Text("🔔 주간 랭킹 알림 테스트 (나에게)")
@@ -4433,6 +4437,110 @@ private fun AdminDialog(vm: AppViewModel, onClose: () -> Unit) {
     )
 }
 
+
+/** 📊 판매 통계에 보이는 상품 이름 (동물·스킨은 Animal 이름) */
+private fun saleName(id: String): String = when (id) {
+    "POTION" -> "💖 부활물약"
+    "BOOST" -> "🚀 부스터"
+    "RENAME" -> "✏️ 닉네임 변경권"
+    "LAND" -> "🚩 땅"
+    "remove_ads" -> "🚫 광고 제거"
+    else -> if (id.startsWith("points_")) "💰 ${id.removePrefix("points_")} 포인트" else com.bubble.game.game.Animal.of(id)?.label ?: id
+}
+
+private val SALES_PERIODS = listOf("today" to "오늘", "week" to "7일", "month" to "30일", "all" to "전체")
+private val STORE_KO = mapOf("play" to "Google Play", "apple" to "App Store", "onestore" to "원스토어")
+
+/**
+ * 🛠 관리자 · 📊 판매 통계: 오늘 / 7일 / 30일 / 전체.
+ * 상점 판매(💰·점수로 산 것)는 기록을 시작한 날부터, 현금 결제는 처음부터, "가진 사람"은 지금 가진 사람 수(땅·유료 스킨).
+ */
+@Composable
+private fun AdminSalesDialog(vm: AppViewModel, onClose: () -> Unit) {
+    var data by remember { mutableStateOf<com.bubble.game.data.AdminSales?>(null) }
+    var period by remember { mutableStateOf("week") }
+    val reload = { vm.adminSales { data = it } }
+    LaunchedEffect(Unit) { reload() }
+    val small = Ui.text.copy(alpha = 0.6f)
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("📊 판매 통계", fontWeight = FontWeight.Black) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                val d = data
+                if (d == null) Text("불러오는 중…", fontSize = 13.sp)
+                else Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth()) {
+                        SALES_PERIODS.forEach { (key, label) ->
+                            val on = period == key
+                            Text(
+                                label, fontSize = 13.sp, fontWeight = if (on) FontWeight.Black else FontWeight.Normal,
+                                color = if (on) Color.White else Ui.text,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.weight(1f)
+                                    .background(if (on) Ui.accent else Ui.text.copy(alpha = 0.06f), RoundedCornerShape(50))
+                                    .clickable { period = key }.padding(vertical = 6.dp),
+                            )
+                        }
+                    }
+
+                    // 🛒 상점 판매
+                    Text("🛒 상점 판매 (💰·점수로 산 것)", fontWeight = FontWeight.Black, modifier = Modifier.padding(top = 6.dp))
+                    Text(d.since?.let { "기록 시작: $it (그 전 판매는 없어요)" } ?: "아직 기록이 없어요 (서버 배포 뒤부터 쌓여요)", fontSize = 11.sp, color = small)
+                    val items = d.items[period].orEmpty().entries.sortedByDescending { it.value.orders }
+                    if (items.isEmpty()) Text("판매 없음", fontSize = 13.sp, color = small)
+                    items.forEach { (id, s) ->
+                        Column {
+                            Text("${saleName(id)} · ${s.qty}개 (${s.orders}건)", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            Text("💰 ${s.coins} · 점수 ${s.score}", fontSize = 11.sp, color = small)
+                        }
+                    }
+                    if (items.isNotEmpty()) {
+                        Text("합계 ${items.sumOf { it.value.orders }}건 · 💰 ${items.sumOf { it.value.coins }} · 점수 ${items.sumOf { it.value.score }}",
+                            fontSize = 12.sp, color = Ui.accent, fontWeight = FontWeight.Bold)
+                    }
+
+                    // 💳 현금 결제
+                    Text("💳 현금 결제", fontWeight = FontWeight.Black, modifier = Modifier.padding(top = 8.dp))
+                    val paid = d.paid[period].orEmpty().entries.sortedByDescending { it.value.n }
+                    if (paid.isEmpty()) Text("결제 없음", fontSize = 13.sp, color = small)
+                    paid.forEach { (id, p) ->
+                        Text("${saleName(id)} · ${p.n}건" + (if (p.refunded > 0) " (환불 ${p.refunded})" else ""), fontSize = 13.sp)
+                    }
+                    if (d.stores.isNotEmpty()) {
+                        Text("전체 기간 스토어별: " + d.stores.entries.sortedByDescending { it.value }.joinToString(" · ") { "${STORE_KO[it.key] ?: it.key} ${it.value}" },
+                            fontSize = 11.sp, color = small)
+                    }
+
+                    // 👥 지금 가진 사람
+                    Text("👥 지금 가진 사람 (한 번 사면 계속)", fontWeight = FontWeight.Black, modifier = Modifier.padding(top = 8.dp))
+                    Text("기록 전 판매까지 들어가요 · 탈퇴한 사람은 빠져요 · 기간과 상관없음", fontSize = 11.sp, color = small)
+                    d.owners.entries.sortedByDescending { it.value }.forEach { (id, n) ->
+                        Text("${saleName(id)} · ${n}명", fontSize = 13.sp)
+                    }
+
+                    // 📈 최근 14일 상점 판매 건수 (막대)
+                    val days = d.days.take(14)
+                    if (days.any { it.orders > 0 }) {
+                        Text("📈 최근 14일 상점 판매", fontWeight = FontWeight.Black, modifier = Modifier.padding(top = 8.dp))
+                        val max = days.maxOf { it.orders }.coerceAtLeast(1L)
+                        days.forEach { day ->
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(day.day.drop(5), fontSize = 11.sp, color = small, modifier = Modifier.width(44.dp))
+                                Box(Modifier.weight(1f).height(10.dp)) {
+                                    Box(Modifier.fillMaxWidth(day.orders.toFloat() / max).height(10.dp).background(Ui.accent.copy(alpha = 0.7f), RoundedCornerShape(4.dp)))
+                                }
+                                Text(" ${day.orders}", fontSize = 11.sp, modifier = Modifier.width(36.dp))
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { data = null; reload() }) { Text("새로고침") } },
+        dismissButton = { TextButton(onClick = onClose) { Text("닫기") } },
+    )
+}
 
 private val REPORT_REASON_KO = mapOf("name" to "닉네임", "cheat" to "부정행위", "abuse" to "비매너", "other" to "기타")
 

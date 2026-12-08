@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cleanDays, cleanPendingGifts, pendingTotal, giftTargets, canChallenge, cleanRecent, incomingOverflow, isOnline, isUid, MAX_INCOMING, ONLINE_WINDOW_MS, pushRecent, RECENT_SIZE } from "../src/social";
+import { cleanDays, cleanPendingGifts, pendingTotal, giftTargets, canChallenge, cleanRecent, incomingOverflow, isOnline, isUid, lastSeen, MAX_INCOMING, ONLINE_WINDOW_MS, pushRecent, RECENT_SIZE } from "../src/social";
 
 const e = (n: number) => ({ gameId: `g${n}`, uid: `u${n}`, name: `P${n}`, won: n % 2 === 0, at: n });
 
@@ -97,4 +97,12 @@ test("받을 선물: 이상한 값은 버리고 합계를 셈", () => {
   assert.equal(m.f.name, "Player");
   assert.equal(pendingTotal(m), 40);
   assert.deepEqual(cleanPendingGifts(null), {});
+});
+
+test("마지막 접속: seenAt과 접속 신호 중 늦은 쪽, 둘 다 없으면 null", () => {
+  assert.equal(lastSeen(1000, 2000), 2000);
+  assert.equal(lastSeen(3000, 0), 3000); // 앱을 내려 접속 신호가 0이어도 서버 기록이 남음
+  assert.equal(lastSeen(undefined, 500), 500);
+  assert.equal(lastSeen(undefined, 0), null);
+  assert.equal(lastSeen("x", null), null);
 });

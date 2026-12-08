@@ -340,9 +340,9 @@ struct VsIntro: View {
                         .font(.system(size: 12)).foregroundColor(.white.opacity(0.7)).multilineTextAlignment(.center)
                 }
                 HStack(spacing: 10) {
-                    card(game.mySide, game.mySkin, game.myName, game.myCountry, game.myScore, ai: false, land: game.myLand)
+                    card(game.mySide, game.mySkin.shownSkin, game.myName, game.myCountry, game.myScore, ai: false, land: game.myLand)
                     Text("VS").font(.system(size: 30, weight: .black)).foregroundColor(UiColor.gold)
-                    card(game.mySide.opponent, game.opponentSkin, game.opponentName, game.opponentCountry, game.opponentScore, ai: game.isAi, land: game.opponentLand)
+                    card(game.mySide.opponent, game.opponentSkin.shownSkin, game.opponentName, game.opponentCountry, game.opponentScore, ai: game.isAi, land: game.opponentLand)
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 // 🚩 독립 햄스터 입장
@@ -357,14 +357,14 @@ struct VsIntro: View {
                              fr: "🚩 Un hamster libre entre en scène !", ar: "🚩 دخل هامستر حر!", de: "🚩 Ein freier Hamster betritt die Arena!", pt: "🚩 Um hamster livre entrou!", ru: "🚩 Выходит свободный хомяк!", ja: "🚩 独立ハムスター入場！", th: "🚩 แฮมสเตอร์อิสระมาแล้ว!", vi: "🚩 Hamster Độc lập ra sân!", id: "🚩 Hamster Merdeka masuk!", tw: "🚩 獨立倉鼠入場！"))
                 }
                 // 동물(시간 줄이기)을 썼으면 크게 알려줌
-                if let a = game.opponentSkin, a.consumable {
+                if let a = game.opponentClock {
                     notice(tr("⏱ 상대가 \(a.label)을(를) 썼어요! 내 턴이 \(a.opponentTurnSec)초로 줄어요", "⏱ Your rival used a \(a.label)! Your turn is \(a.opponentTurnSec)s",
                               zh: "⏱ 对手用了\(a.label)！你的回合缩短为 \(a.opponentTurnSec) 秒", hi: "⏱ विरोधी ने \(a.label) इस्तेमाल किया! आपकी बारी \(a.opponentTurnSec) सेकंड", es: "⏱ ¡Tu rival usó \(a.label)! Tu turno dura \(a.opponentTurnSec) s",
                               fr: "⏱ Ton adversaire a utilisé \(a.label) ! Ton tour dure \(a.opponentTurnSec) s", ar: "⏱ استخدم خصمك \(a.label)! دورك \(a.opponentTurnSec) ث", de: "⏱ Dein Gegner nutzt \(a.label)! Dein Zug: \(a.opponentTurnSec) s",
                               pt: "⏱ Seu rival usou \(a.label)! Seu turno tem \(a.opponentTurnSec) s", ru: "⏱ Соперник использовал: \(a.label)! Ваш ход — \(a.opponentTurnSec) с",
                               ja: "⏱ 相手が\(a.label)を使った！自分のターンは\(a.opponentTurnSec)秒", th: "⏱ คู่แข่งใช้ \(a.label)! ตาของคุณเหลือ \(a.opponentTurnSec) วิ", vi: "⏱ Đối thủ dùng \(a.label)! Lượt của bạn còn \(a.opponentTurnSec)s", id: "⏱ Lawan memakai \(a.label)! Giliranmu \(a.opponentTurnSec) dtk", tw: "⏱ 對手用了\(a.label)！你的回合縮短為 \(a.opponentTurnSec) 秒"), UiColor.danger)
                 }
-                if let a = game.mySkin, a.consumable {
+                if let a = game.myClock {
                     notice(tr("✨ 내 \(a.label) 효과! 상대 턴 \(a.opponentTurnSec)초", "✨ Your \(a.label): rival's turn is \(a.opponentTurnSec)s",
                               zh: "✨ 我的\(a.label)效果！对手回合 \(a.opponentTurnSec) 秒", hi: "✨ आपका \(a.label): विरोधी की बारी \(a.opponentTurnSec) सेकंड", es: "✨ Tu \(a.label): el turno rival dura \(a.opponentTurnSec) s",
                               fr: "✨ Ton \(a.label) : tour adverse \(a.opponentTurnSec) s", ar: "✨ \(a.label) الخاص بك: دور الخصم \(a.opponentTurnSec) ث", de: "✨ Dein \(a.label): Gegnerzug \(a.opponentTurnSec) s",

@@ -1130,9 +1130,66 @@ fun winFx(side: Side, skin: Animal?): List<WinFx> = when (skin ?: if (com.bubble
 /**
  * 이겼을 때 내 캐릭터 테마로 쏟아지는 비 + 캐릭터별 효과
  * (폭죽 · 눈보라 · 무지개 · 별똥별 · 발자국 · 먹물 · 썰매 · 구름 · 불꽃 · 예언 별자리). 승패에는 영향 없음 (모습만).
+ * [clock]: 이번 판에 쓴 ⏱ 시계 햄스터 → 그 효과를 한 겹 더 ([ClockWinRain]).
  */
 @Composable
-fun WinRain(side: Side, skin: Animal?) {
+fun WinRain(side: Side, skin: Animal?, clock: Animal? = null) {
+    WinRainBase(side, skin)
+    clock?.takeIf { it.consumable }?.let { ClockWinRain(it) }
+}
+
+/**
+ * ⏱ 시계 햄스터 승리 효과 한 겹 (캐릭터 승리 효과 위에 겹쳐 그림, 캐릭터 색과 상관없이 원래 모양·색)
+ * 🦴 작은: 발자국 + 뼈다귀 · ☁️ 중간: 구름이 둥실 · 🍃 큰: 나뭇잎 회오리
+ */
+@Composable
+fun ClockWinRain(clock: Animal) {
+    val t = rememberInfiniteTransition(label = "clockWin")
+    val fall by t.animateFloat(0f, 1f, infiniteRepeatable(tween(4_600, easing = LinearEasing)), label = "clockFall")
+    val parts = remember { parts(24) }
+    Canvas(Modifier.fillMaxSize()) {
+        val w = size.width
+        val h = size.height
+        when (clock) {
+            Animal.GIRAFFE -> {
+                // 🍃 나뭇잎이 왼쪽에서 오른쪽으로 빙글빙글 회오리
+                val leaf = listOf(Color(0xFF6CCB5F), Color(0xFFFFC53D), Color(0xFFD9893A), Color(0xFF9BE07A))
+                parts.forEachIndexed { i, q ->
+                    val tt = (fall * (0.8f + q.s * 0.5f) + q.a) % 1f
+                    val x = -60f + tt * (w + 160f) + sin(tt * 9f + i) * 40f
+                    val y = (q.spin + 1f) / 2f * h * 0.9f + tt * h * 0.3f - h * 0.08f + cos(tt * 7f + i) * 36f
+                    val r = (9f + q.s * 12f) * density
+                    fxShape(FxShape.LEAF, Offset(x, y), r, leaf[i % leaf.size].copy(alpha = 0.95f), tt * 720f + i * 30f)
+                }
+            }
+            Animal.SHEEP -> {
+                // ☁️ 구름이 둥실 (위쪽에 천천히 흘러감)
+                for (i in 0 until 4) {
+                    val x = ((fall * (0.5f + i * 0.12f) + i * 0.31f) % 1.3f) * (w + 300f) - 200f
+                    val y = h * (0.06f + i * 0.12f) + sin(fall * 2 * PI.toFloat() + i) * 8f * density
+                    fxShape(FxShape.CLOUD, Offset(x, y), (30f + i * 6f).dp.toPx() / 2.2f, Color.White.copy(alpha = 0.9f))
+                }
+            }
+            Animal.DOG -> {
+                // 🦴 아래쪽을 콩콩 걸어가는 발자국 + 군데군데 뼈다귀
+                val y0 = h * 0.9f
+                for (k in 0 until 12) {
+                    val step = (fall * 12f) % 12f
+                    if (k > step) continue
+                    val a = (1f - (step - k) / 12f).coerceIn(0f, 1f)
+                    val x = w * (0.04f + k * 0.085f)
+                    val y = y0 + (if (k % 2 == 0) -12f else 12f) * density
+                    if (k % 4 == 3) fxShape(FxShape.BONE, Offset(x, y), 12.dp.toPx(), Color.White.copy(alpha = 0.9f * a), 20f)
+                    else fxShape(FxShape.PAW, Offset(x, y), 10.dp.toPx(), Color(0xFFC98A4B).copy(alpha = 0.85f * a), 90f)
+                }
+            }
+            else -> {}
+        }
+    }
+}
+
+@Composable
+private fun WinRainBase(side: Side, skin: Animal?) {
     val theme = remember(side, skin) { fxTheme(side, skin) }
     val layers = remember(side, skin) { winFx(side, skin) }
     val t = rememberInfiniteTransition(label = "winRain")

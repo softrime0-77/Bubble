@@ -746,13 +746,13 @@ struct AdminReportsView: View {
     }
 }
 
-/// 로비에서 장착할 수 있는 캐릭터 (nil = 기본 햄스터): 산 스킨 · 해금한 유니콘 · 남은 시계 햄스터.
+/// 로비에서 장착할 수 있는 캐릭터 (nil = 기본 햄스터): 산 스킨 · 해금한 유니콘.
+/// ⏱ 시계 햄스터는 장착이 아니라 따로 "적용" (CharacterPickerSheet 아래 칸).
 /// 세계관상 나는 늘 햄스터라 기본과 "무료 햄스터"가 같은 모습이어서 기본 하나만. 🐧 펭귄은 판매 중단.
 func equippableAnimals(_ p: Profile) -> [Animal?] {
     var list: [Animal?] = [nil]
     list += Animal.allCases.filter { $0.cosmetic && !$0.retired && p.skins.contains($0) }.map { Optional($0) }
     list += Animal.allCases.filter { $0.rankOnly && p.score >= $0.rankMin }.map { Optional($0) }
-    list += Animal.allCases.filter { $0.consumable && p.animalCount($0) > 0 }.map { Optional($0) }
     return list
 }
 
@@ -774,6 +774,7 @@ struct CharacterPickerSheet: View {
                         cell(a, p)
                     }
                 }
+                clockRow(p)
                 Text(tr("📖 캐릭터별 상세 설명은 상점에서 볼 수 있어요", "📖 See each character's details in the shop",
                         zh: "📖 各角色的详细说明可在商店查看", hi: "📖 हर किरदार की जानकारी दुकान में देखें", es: "📖 Mira los detalles de cada personaje en la tienda", fr: "📖 Vois les détails de chaque perso dans la boutique", ar: "📖 اطّلع على تفاصيل كل شخصية في المتجر", de: "📖 Details zu jeder Figur findest du im Shop", pt: "📖 Veja os detalhes de cada personagem na loja", ru: "📖 Подробности о каждом персонаже — в магазине", ja: "📖 キャラごとの詳しい説明はショップで見られるよ", th: "📖 ดูรายละเอียดตัวละครในร้านค้า", vi: "📖 Xem chi tiết nhân vật trong cửa hàng", id: "📖 Lihat detail karakter di toko", tw: "📖 各角色的詳細說明可在商店查看"))
                     .font(.system(size: 13, weight: .bold)).foregroundColor(UiColor.accent).multilineTextAlignment(.center)
@@ -805,15 +806,50 @@ struct CharacterPickerSheet: View {
                 if on {
                     Text(tr("✅ 장착 중", "✅ Equipped", zh: "✅ 已装备", hi: "✅ लगाया हुआ", es: "✅ Equipado", fr: "✅ Équipé", ar: "✅ مُجهَّز", de: "✅ Ausgerüstet", pt: "✅ Equipado", ru: "✅ Надето", ja: "✅ 装備中", th: "✅ ใส่อยู่", vi: "✅ Đang dùng", id: "✅ Dipakai", tw: "✅ 已裝備"))
                         .font(.system(size: 11, weight: .bold)).foregroundColor(UiColor.primaryDark)
-                } else if let a, a.consumable {
-                    Text(tr("\(p.animalCount(a))개", "×\(p.animalCount(a))", zh: "\(p.animalCount(a))个", hi: "×\(p.animalCount(a))", es: "×\(p.animalCount(a))", fr: "×\(p.animalCount(a))", ar: "×\(p.animalCount(a))", de: "×\(p.animalCount(a))", pt: "×\(p.animalCount(a))", ru: "×\(p.animalCount(a))", ja: "\(p.animalCount(a))個", th: "×\(p.animalCount(a))", vi: "×\(p.animalCount(a))", id: "×\(p.animalCount(a))", tw: "\(p.animalCount(a))個"))
-                        .font(.system(size: 11)).foregroundColor(UiColor.text.opacity(0.6))
                 }
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 8).padding(.horizontal, 4)
             .background(RoundedRectangle(cornerRadius: 16).fill(on ? UiColor.primary.opacity(0.18) : Color.white.opacity(0.6)))
             .overlay(RoundedRectangle(cornerRadius: 16).stroke(on ? UiColor.primary : UiColor.text.opacity(0.12), lineWidth: on ? 2 : 1))
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// ⏱ 가진 시계 햄스터를 1개만 "적용" (장착 캐릭터와 따로, 다시 누르면 해제). 가진 게 없으면 안 보임
+    @ViewBuilder
+    private func clockRow(_ p: Profile) -> some View {
+        let clocks = Animal.allCases.filter { $0.consumable && p.animalCount($0) > 0 }
+        if !clocks.isEmpty {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(ClockText.pickerTitle).font(.system(size: 14, weight: .black)).foregroundColor(UiColor.text)
+                Text(ClockText.pickerHint).font(.system(size: 12)).foregroundColor(UiColor.text.opacity(0.7))
+                LazyVGrid(columns: columns, spacing: 8) {
+                    ForEach(clocks, id: \.self) { a in clockCell(a, p) }
+                }
+            }
+            .padding(.top, 10)
+        }
+    }
+
+    private func clockCell(_ a: Animal, _ p: Profile) -> some View {
+        let on = p.clock == a
+        return Button {
+            guard !online.busy else { return }
+            Task { await online.applyClock(on ? nil : a) }
+        } label: {
+            VStack(spacing: 2) {
+                Critter(side: .hamster, skin: a, happy: on).frame(width: 48, height: 48)
+                Text(a.label).font(.system(size: 11, weight: on ? .black : .semibold)).foregroundColor(UiColor.text)
+                    .multilineTextAlignment(.center).lineLimit(2)
+                Text(on ? ClockText.applied : "×\(p.animalCount(a))")
+                    .font(.system(size: 11, weight: on ? .bold : .regular))
+                    .foregroundColor(on ? Color(hex: 0xC77700) : UiColor.text.opacity(0.6))
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 8).padding(.horizontal, 4)
+            .background(RoundedRectangle(cornerRadius: 16).fill(on ? Color(hex: 0xFFF3C4) : Color.white.opacity(0.6)))
+            .overlay(RoundedRectangle(cornerRadius: 16).stroke(on ? Color(hex: 0xFFC94D) : UiColor.text.opacity(0.12), lineWidth: on ? 2 : 1))
         }
         .buttonStyle(.plain)
     }

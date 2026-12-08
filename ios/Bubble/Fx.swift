@@ -1652,6 +1652,60 @@ struct WinRain: View {
 }
 
 
+/// ⏱ 시계 햄스터 승리 효과 한 겹 (캐릭터 승리 효과 위에 겹쳐 그림, 캐릭터 색과 상관없이 원래 모양·색)
+/// 🦴 작은: 발자국 + 뼈다귀 · ☁️ 중간: 구름이 둥실 · 🍃 큰: 나뭇잎 회오리 (Android ClockWinRain과 같게)
+struct ClockWinRain: View {
+    let clock: Animal
+
+    private static let parts = fxParts(24, seed: 141)
+    private static let leafColors: [Color] = [Color(hex: 0x6CCB5F), Color(hex: 0xFFC53D), Color(hex: 0xD9893A), Color(hex: 0x9BE07A)]
+
+    private static func draw(_ ctx: inout GraphicsContext, _ size: CGSize, _ clock: Animal, _ now: TimeInterval) {
+        let w = size.width, h = size.height
+        let fall = CGFloat(now.truncatingRemainder(dividingBy: 4.6) / 4.6)
+        switch clock {
+        case .giraffe:
+            for (i, q) in parts.enumerated() {
+                let fi = CGFloat(i)
+                let tt = (fall * (0.8 + q.s * 0.5) + q.a).truncatingRemainder(dividingBy: 1)
+                let x = -60 + tt * (w + 160) + fsin(tt * 9 + fi) * 40
+                let y = (q.spin + 1) / 2 * h * 0.9 + tt * h * 0.3 - h * 0.08 + fcos(tt * 7 + fi) * 36
+                drawFx(&ctx, .leaf, CGPoint(x: x, y: y), 9 + q.s * 12, leafColors[i % leafColors.count].opacity(0.95), rot: tt * 720 + fi * 30)
+            }
+        case .sheep:
+            for i in 0..<4 {
+                let fi = CGFloat(i)
+                let x: CGFloat = (fall * (0.5 + fi * 0.12) + fi * 0.31).truncatingRemainder(dividingBy: 1.3) * (w + 300) - 200
+                let y = h * (0.06 + fi * 0.12) + fsin(fall * tau + fi) * 8
+                drawFx(&ctx, .cloud, CGPoint(x: x, y: y), (30 + fi * 6) / 2.2, .white.opacity(0.9))
+            }
+        case .dog:
+            let y0 = h * 0.9
+            let step = (fall * 12).truncatingRemainder(dividingBy: 12)
+            for k in 0..<12 {
+                let fk = CGFloat(k)
+                guard fk <= step else { continue }
+                let a = Double(min(1, max(0, 1 - (step - fk) / 12)))
+                let c = CGPoint(x: w * (0.04 + fk * 0.085), y: y0 + (k % 2 == 0 ? -12 : 12))
+                if k % 4 == 3 { drawFx(&ctx, .bone, c, 12, .white.opacity(0.9 * a), rot: 20) }
+                else { drawFx(&ctx, .paw, c, 10, Color(hex: 0xC98A4B).opacity(0.85 * a), rot: 90) }
+            }
+        default:
+            break
+        }
+    }
+
+    var body: some View {
+        TimelineView(.animation) { tl in
+            let now = tl.date.timeIntervalSinceReferenceDate
+            Canvas { ctx, size in Self.draw(&ctx, size, clock, now) }
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+    }
+}
+
+
 // ======================= 강등 팝업 =======================
 
 /// 계급이 내려갔을 때: 빗방울이 톡톡, 예전 배지 → 지금 배지, 얼마나 더 얻으면 돌아가는지 (응원)

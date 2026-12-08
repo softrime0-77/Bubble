@@ -21,7 +21,10 @@ struct Profile: Equatable {
     var boosts: Int = 0
     var boostOn: Bool = false
     var animals: [Animal: Int] = [:]
+    /// 장착한 캐릭터 (nil이면 기본 햄스터). ⏱ 시계 햄스터는 여기 없고 clock에
     var equipped: Animal? = nil
+    /// ⏱ 적용 중인 시계 햄스터 (장착 캐릭터와 따로, 1개만. 남은 개수가 없으면 nil)
+    var clock: Animal? = nil
     var refCode: String? = nil
     var referrals: Int = 0
     var referred: Bool = false
@@ -164,6 +167,9 @@ struct OnlineGameDoc {
     var hamBonus: Int
     var catSkin: Animal?
     var hamSkin: Animal?
+    /// ⏱ 이번 판에 쓴 시계 햄스터 (장착 캐릭터와 따로)
+    var catClock: Animal? = nil
+    var hamClock: Animal? = nil
     var catCountry: String?
     var hamCountry: String?
     var vsAi: AiLevel?
@@ -222,6 +228,7 @@ struct OnlineGameDoc {
     func delta(_ s: Side) -> Int? { s == .cat ? catDelta : hamDelta }
     func bonus(_ s: Side) -> Int { s == .cat ? catBonus : hamBonus }
     func skin(_ s: Side) -> Animal? { s == .cat ? catSkin : hamSkin }
+    func clock(_ s: Side) -> Animal? { s == .cat ? catClock : hamClock }
     func country(_ s: Side) -> String? { s == .cat ? catCountry : hamCountry }
     func boost(_ s: Side) -> Bool { s == .cat ? catBoost : hamBoost }
     func land(_ s: Side) -> Bool { s == .cat ? catLand : hamLand }
@@ -594,6 +601,13 @@ final class OnlineService: ObservableObject {
     func equip(_ animal: Animal?) async {
         await shopAction(animal.map { tf("{0} 장착!", $0.label) } ?? t("기본 캐릭터로 바꿨어요"), sound: .equip) {
             _ = try await call("equipAnimal", ["animal": animal.map { $0.rawValue as Any } ?? NSNull()])
+        }
+    }
+
+    /// ⏱ 시계 햄스터 적용/해제 (nil이면 해제). 장착 캐릭터와 따로 1개만
+    func applyClock(_ clock: Animal?) async {
+        await shopAction(clock.map { ClockText.appliedToast($0.label) } ?? ClockText.removedToast, sound: .equip) {
+            _ = try await call("applyClock", ["clock": clock.map { $0.rawValue as Any } ?? NSNull()])
         }
     }
 
@@ -1149,7 +1163,10 @@ final class OnlineService: ObservableObject {
             animals: Dictionary(uniqueKeysWithValues: ((d["animals"] as? [String: Any]) ?? [:]).compactMap { pair in
                 Animal(rawValue: pair.key).map { ($0, int(pair.value) ?? 0) }
             }),
-            equipped: (d["equipped"] as? String).flatMap(Animal.init(rawValue:)),
+            // 예전 방식(시계 햄스터를 장착)은 장착이 아니라 적용으로 봄 (서버 clockOf와 같은 규칙)
+            equipped: (d["equipped"] as? String).flatMap(Animal.init(rawValue:)).flatMap { a -> Animal? in a.consumable ? nil : a },
+            clock: ((d.keys.contains("clock") ? d["clock"] : d["equipped"]) as? String).flatMap(Animal.init(rawValue:))
+                .flatMap { a -> Animal? in a.consumable && (int((d["animals"] as? [String: Any])?[a.rawValue]) ?? 0) > 0 ? a : nil },
             refCode: d["refCode"] as? String,
             referrals: int(d["referrals"]) ?? 0,
             referred: d["referredBy"] != nil,
@@ -1228,6 +1245,9 @@ final class OnlineService: ObservableObject {
             catBonus: int(d["catBonus"]) ?? 0, hamBonus: int(d["hamBonus"]) ?? 0,
             catSkin: (d["catSkin"] as? String).flatMap(Animal.init(rawValue:)),
             hamSkin: (d["hamSkin"] as? String).flatMap(Animal.init(rawValue:)),
+            // 예전 서버는 시계 햄스터를 모습 칸(catSkin)에 넣었음
+            catClock: ((d.keys.contains("catClock") ? d["catClock"] : d["catSkin"]) as? String).flatMap(Animal.init(rawValue:)).flatMap { a -> Animal? in a.consumable ? a : nil },
+            hamClock: ((d.keys.contains("hamClock") ? d["hamClock"] : d["hamSkin"]) as? String).flatMap(Animal.init(rawValue:)).flatMap { a -> Animal? in a.consumable ? a : nil },
             catCountry: d["catCountry"] as? String, hamCountry: d["hamCountry"] as? String,
             vsAi: (d["vsAi"] as? String).flatMap(AiLevel.init(rawValue:)),
             catBoost: d["catBoost"] as? Bool ?? false,

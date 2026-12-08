@@ -90,7 +90,7 @@ fun weekPtsText(pts: Int): String {
 
 /** 다른 사람에게 보이는 내 캐릭터: 장착했고 실제로 쓸 수 있는 것만 (서버 lookSkin과 같은 규칙 + 남은 동물) */
 fun Profile.look(): Animal? = equipped?.takeIf { a ->
-    a.free || (a.cosmetic && a in skins) || (a.rankOnly && score >= a.rankMin) || (a.consumable && animalCount(a) > 0)
+    a.free || (a.cosmetic && a in skins) || (a.rankOnly && score >= a.rankMin)
 }
 
 fun Profile.ranked(position: Int) = RankedPlayer(position, uid, name, country, score, wins, losses, look().shownSkin(), land)

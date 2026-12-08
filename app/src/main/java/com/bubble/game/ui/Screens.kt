@@ -171,14 +171,14 @@ private fun MusicPicker(p: com.bubble.game.data.Profile?, onClose: () -> Unit) {
 }
 
 /**
- * 로비에서 장착할 수 있는 캐릭터 (null = 기본 햄스터): 산 스킨 · 해금한 유니콘 · 남은 시계 햄스터.
+ * 로비에서 장착할 수 있는 캐릭터 (null = 기본 햄스터): 산 스킨 · 해금한 유니콘.
+ * ⏱ 시계 햄스터는 장착이 아니라 따로 "적용" ([CharacterPicker] 아래 칸).
  * 세계관상 나는 늘 햄스터라 기본과 "무료 햄스터"가 같은 모습이어서 기본 하나만 보여줌. 🐧 펭귄은 판매 중단.
  */
 internal fun equippable(p: com.bubble.game.data.Profile): List<Animal?> =
     listOf<Animal?>(null) +
         Animal.entries.filter { it.cosmetic && !it.retired && it in p.skins } +
-        Animal.entries.filter { it.rankOnly && p.score >= it.rankMin } +
-        Animal.entries.filter { it.consumable && p.animalCount(it) > 0 }
+        Animal.entries.filter { it.rankOnly && p.score >= it.rankMin }
 
 /** 👆 로비 캐릭터를 누르면: 가진 캐릭터 목록에서 골라 바로 바꾸기 (상세 설명은 상점에서) */
 @Composable
@@ -186,6 +186,7 @@ private fun CharacterPicker(
     p: com.bubble.game.data.Profile,
     busy: Boolean,
     onPick: (Animal?) -> Unit,
+    onClock: (Animal?) -> Unit,
     onShop: () -> Unit,
     onClose: () -> Unit,
 ) {
@@ -222,15 +223,15 @@ private fun CharacterPicker(
                                     fontSize = 12.sp, fontWeight = if (on) FontWeight.Black else FontWeight.SemiBold, color = Ui.text,
                                     textAlign = TextAlign.Center, maxLines = 2, lineHeight = 14.sp,
                                 )
-                                when {
-                                    on -> Text(tr("✅ 장착 중", "✅ Equipped", ja = "✅ 装備中", zh = "✅ 已装备", th = "✅ ใส่อยู่", vi = "✅ Đang dùng", id = "✅ Dipakai", hi = "✅ लगाया हुआ", ar = "✅ مُجهَّز", es = "✅ Equipado", fr = "✅ Équipé", de = "✅ Ausgerüstet", pt = "✅ Equipado", ru = "✅ Надето", tw = "✅ 已裝備"), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Ui.primaryDark)
-                                    a != null && a.consumable -> Text(tr("${p.animalCount(a)}개", "×${p.animalCount(a)}", ja = "${p.animalCount(a)}個", zh = "${p.animalCount(a)}个", th = "×${p.animalCount(a)}", vi = "×${p.animalCount(a)}", id = "×${p.animalCount(a)}", hi = "×${p.animalCount(a)}", ar = "×${p.animalCount(a)}", es = "×${p.animalCount(a)}", fr = "×${p.animalCount(a)}", de = "×${p.animalCount(a)}", pt = "×${p.animalCount(a)}", ru = "×${p.animalCount(a)}", tw = "${p.animalCount(a)}個"), fontSize = 11.sp, color = Ui.text.copy(alpha = 0.6f))
+                                if (on) {
+                                    Text(tr("✅ 장착 중", "✅ Equipped", ja = "✅ 装備中", zh = "✅ 已装备", th = "✅ ใส่อยู่", vi = "✅ Đang dùng", id = "✅ Dipakai", hi = "✅ लगाया हुआ", ar = "✅ مُجهَّز", es = "✅ Equipado", fr = "✅ Équipé", de = "✅ Ausgerüstet", pt = "✅ Equipado", ru = "✅ Надето", tw = "✅ 已裝備"), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Ui.primaryDark)
                                 }
                             }
                         }
                         repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
+                ClockPickerRow(p, busy, onClock)
                 Spacer(Modifier.height(10.dp))
                 Text(
                     tr("📖 캐릭터별 상세 설명은 상점에서 볼 수 있어요", "📖 See each character's details in the shop", ja = "📖 キャラごとの詳しい説明はショップで見られるよ", zh = "📖 各角色的详细说明可在商店查看", th = "📖 ดูรายละเอียดตัวละครในร้านค้า", vi = "📖 Xem chi tiết nhân vật trong cửa hàng", id = "📖 Lihat detail karakter di toko", hi = "📖 हर किरदार की जानकारी दुकान में देखें", ar = "📖 اطّلع على تفاصيل كل شخصية في المتجر", es = "📖 Mira los detalles de cada personaje en la tienda", fr = "📖 Vois les détails de chaque perso dans la boutique", de = "📖 Details zu jeder Figur findest du im Shop", pt = "📖 Veja os detalhes de cada personagem na loja", ru = "📖 Подробности о каждом персонаже — в магазине", tw = "📖 各角色的詳細說明可在商店查看"),
@@ -239,6 +240,43 @@ private fun CharacterPicker(
             }
         },
     )
+}
+
+/**
+ * ⏱ 캐릭터 고르기 창 아래: 가진 시계 햄스터를 1개만 "적용" (장착 캐릭터와 따로, 다시 누르면 해제).
+ * 가진 게 없으면 안 보임.
+ */
+@Composable
+private fun ClockPickerRow(p: com.bubble.game.data.Profile, busy: Boolean, onClock: (Animal?) -> Unit) {
+    val clocks = Animal.entries.filter { it.consumable && p.animalCount(it) > 0 }
+    if (clocks.isEmpty()) return
+    Spacer(Modifier.height(12.dp))
+    Text(ClockText.pickerTitle, fontSize = 14.sp, fontWeight = FontWeight.Black, color = Ui.text)
+    Text(ClockText.pickerHint, fontSize = 12.sp, color = Ui.text.copy(alpha = 0.7f))
+    Spacer(Modifier.height(6.dp))
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        clocks.forEach { a ->
+            val on = p.clock == a
+            Column(
+                Modifier
+                    .weight(1f)
+                    .background(if (on) Color(0xFFFFF3C4) else Color.White.copy(alpha = 0.6f), RoundedCornerShape(16.dp))
+                    .border(if (on) 2.dp else 1.dp, if (on) Color(0xFFFFC94D) else Ui.text.copy(alpha = 0.12f), RoundedCornerShape(16.dp))
+                    .clickable(enabled = !busy) { onClock(if (on) null else a) }
+                    .padding(vertical = 8.dp, horizontal = 4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Critter(Side.HAMSTER, Modifier.size(48.dp), skin = a, happy = on)
+                Text(a.label, fontSize = 11.sp, fontWeight = if (on) FontWeight.Black else FontWeight.SemiBold, color = Ui.text, textAlign = TextAlign.Center, maxLines = 2, lineHeight = 13.sp)
+                Text(
+                    if (on) ClockText.applied else "×${p.animalCount(a)}",
+                    fontSize = 11.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal,
+                    color = if (on) Color(0xFFC77700) else Ui.text.copy(alpha = 0.6f),
+                )
+            }
+        }
+        repeat(3 - clocks.size) { Spacer(Modifier.weight(1f)) }
+    }
 }
 
 /** 상점: 산 캐릭터의 음악을 로비 음악으로 (한 번 더 누르면 기본 곡으로) */
@@ -416,6 +454,7 @@ private fun LobbyScreen(vm: AppViewModel) {
         if (showCharacters) CharacterPicker(
             p, busy = ui.shopBusy,
             onPick = { a -> vm.equip(a); showCharacters = false },
+            onClock = vm::applyClock,
             onShop = { showCharacters = false; vm.openShop() },
             onClose = { showCharacters = false },
         )
@@ -612,6 +651,19 @@ zh = "对手只能看到你的昵称，看不到 Google 名字", hi = "विर
                                 ),
                                 fontSize = 13.sp, color = Ui.text.copy(alpha = 0.7f),
                             )
+                            // ⏱ 적용 중인 시계 햄스터 (누르면 캐릭터 창에서 바꾸기)
+                            p.clock?.let { c ->
+                                Text(
+                                    ClockText.lobbyBadge(c.label, p.animalCount(c)),
+                                    fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFFC77700),
+                                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier
+                                        .padding(top = 4.dp)
+                                        .background(Color(0xFFFFF3C4), RoundedCornerShape(10.dp))
+                                        .clickable { showCharacters = true }
+                                        .padding(horizontal = 8.dp, vertical = 2.dp),
+                                )
+                            }
                         }
                         Column(horizontalAlignment = Alignment.End) {
                             Text("${p.score}", fontWeight = FontWeight.Black, fontSize = 26.sp, color = Ui.primaryDark)
@@ -1849,15 +1901,15 @@ zh = "💖 复活${GameLogic.setName(reviveTarget ?: 0)} · 剩 ${g.board.revive
             }
         }
         AnimatedVisibility(showVs && !g.finished, enter = fadeIn() + scaleIn(initialScale = 0.9f), exit = fadeOut()) {
-            // VS 소개에는 실제로 쓴 시계 햄스터 안내가 나오도록 원래 값으로
-            VsIntro(g.copy(mySkin = liveRaw.mySkin, opponentSkin = liveRaw.opponentSkin)) { showVs = false }
+            // VS 소개: 장착 캐릭터 모습 + 이번 판에 쓴 ⏱ 시계 햄스터 안내 (myClock/opponentClock)
+            VsIntro(g) { showVs = false }
         }
 
         // ⏱ 시계 햄스터 알림: 게임 시작 때 한 번 (VS 소개가 있으면 그다음에)
         var timeAlert by remember { mutableStateOf<Pair<Animal, Boolean>?>(null) }
         LaunchedEffect(g.gameId) {
-            val mine = liveRaw.mySkin?.takeIf { it.consumable }
-            val theirs = liveRaw.opponentSkin?.takeIf { it.consumable }
+            val mine = liveRaw.myClock
+            val theirs = liveRaw.opponentClock
             if (g.gameId == null || (mine == null && theirs == null)) return@LaunchedEffect
             if (g.showIntro) delay(3_100)
             for ((a, isMine) in listOfNotNull(mine?.let { it to true }, theirs?.let { it to false })) {
@@ -2046,7 +2098,8 @@ private fun ResultOverlay(g: GameUi, refCode: String?, rewardOffer: Int?, onLobb
         contentAlignment = Alignment.Center,
     ) {
         // 이기면 내 스킨 테마로 하트 · 달 · 눈송이 · 금가루가 쏟아짐 (모습만)
-        if (won) WinRain(g.mySide, g.mySkin)
+        // 🏆 승리: 내 캐릭터 승리 효과 + ⏱ 이번 판에 쓴 시계 햄스터 효과 한 겹 (🦴 발자국 · ☁️ 구름 · 🍃 나뭇잎)
+        if (won) WinRain(g.mySide, g.mySkin, g.myClock)
         Card(
             shape = RoundedCornerShape(32.dp),
             colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -2615,19 +2668,6 @@ zh = "在你的回合，让一个破掉（空）的泡泡带着 1 只复活。\n
 
         Spacer(Modifier.height(6.dp))
         Text(tr("🐾 동물 친구들", "🐾 Animal Friends", zh = "🐾 动物伙伴", hi = "🐾 जानवर दोस्त", es = "🐾 Amigos animales", fr = "🐾 Amis animaux", ar = "🐾 أصدقاء الحيوانات", de = "🐾 Tierfreunde", pt = "🐾 Amigos animais", ru = "🐾 Друзья-зверята", ja = "🐾 どうぶつの仲間", th = "🐾 เพื่อนสัตว์", vi = "🐾 Bạn thú", id = "🐾 Teman Hewan", tw = "🐾 動物夥伴"), fontSize = 22.sp, fontWeight = FontWeight.Black, color = Ui.text, modifier = Modifier.fillMaxWidth())
-        Text(tr(
-                "소모품: 1개 = 랜덤 매칭 1판. 장착한 채 매칭되면 1개를 쓰고, 그 판에 내 캐릭터가 바뀌고 상대의 턴이 짧아져요",
-                "Consumable: 1 = one random match. If equipped when a match starts, one is used: you change character and your opponent's turn gets shorter",
-                zh = "消耗品：1 个 = 1 局随机匹配。装备时匹配成功会消耗 1 个，该局你的角色会改变，对手回合变短",
-                hi = "उपभोग्य: 1 = एक रैंडम मैच। लगा होने पर मैच शुरू होते ही 1 खर्च होगा: आपका किरदार बदलेगा और विरोधी की बारी छोटी होगी",
-                es = "Consumible: 1 = una partida aleatoria. Si está equipado al empezar, se gasta uno: cambias de personaje y el turno rival se acorta",
-                fr = "Consommable : 1 = un match aléatoire. S’il est équipé au début d’un match, un est utilisé : ton perso change et le tour adverse raccourcit",
-                ar = "استهلاكي: 1 = مباراة عشوائية واحدة. إذا كان مجهّزًا عند بدء المباراة يُستخدم واحد: تتغير شخصيتك ويقصر دور خصمك",
-                de = "Verbrauchsgegenstand: 1 = ein Zufallsmatch. Ist er beim Matchstart ausgerüstet, wird einer verbraucht: deine Figur ändert sich und der Gegnerzug wird kürzer",
-                pt = "Consumível: 1 = uma partida aleatória. Se estiver equipado ao começar, um é usado: seu personagem muda e o turno do rival encurta",
-                ru = "Расходник: 1 шт. = один случайный матч. Если надет при старте матча, тратится 1: меняется персонаж, а ход соперника короче",
-                ja = "消耗品：1個 = ランダムマッチ1回。装備したままマッチすると1個使い、その試合はキャラが変わり相手のターンが短くなります", th = "ใช้แล้วหมด: 1 ตัว = 1 แมตช์สุ่ม ถ้าใส่ไว้ตอนเริ่มแมตช์จะใช้ 1 ตัว: ตัวละครเปลี่ยน และเวลาตาของคู่แข่งสั้นลง", vi = "Tiêu hao: 1 = một trận ngẫu nhiên. Nếu đang trang bị khi trận bắt đầu, dùng 1: đổi nhân vật và lượt của đối thủ ngắn lại", id = "Habis pakai: 1 = satu laga acak. Jika dipakai saat laga mulai, 1 terpakai: karaktermu berubah dan giliran lawan jadi lebih singkat", tw = "消耗品：1 個 = 1 局隨機配對。裝備時配對成功會消耗 1 個，該局你的角色會改變，對手回合變短",
-            ), fontSize = 12.sp, color = Ui.text.copy(alpha = 0.7f), modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(6.dp))
 
         // 무료 햄스터 옷: 사지 않고 바로 장착 (모습만 바뀌고 효과 없음)
@@ -2754,13 +2794,12 @@ zh = "在你的回合，让一个破掉（空）的泡泡带着 1 只复活。\n
             }
         }
 
-        Text(tr("🐾 소모품 동물", "🐾 Consumable animals", zh = "🐾 消耗品动物", es = "🐾 Animales consumibles", fr = "🐾 Animaux consommables",
-            de = "🐾 Verbrauchs-Tiere", pt = "🐾 Animais consumíveis", ru = "🐾 Расходные зверята", ja = "🐾 消耗品どうぶつ", th = "🐾 สัตว์แบบใช้แล้วหมด", vi = "🐾 Thú tiêu hao", id = "🐾 Hewan habis pakai", hi = "🐾 उपभोग्य जानवर", ar = "🐾 حيوانات استهلاكية", tw = "🐾 消耗品動物"),
-            fontWeight = FontWeight.Black, fontSize = 17.sp, color = Ui.text, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+        Text(ClockText.shopTitle, fontWeight = FontWeight.Black, fontSize = 17.sp, color = Ui.text, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+        Text(ClockText.shopNote, fontSize = 12.sp, color = Ui.text.copy(alpha = 0.7f), modifier = Modifier.fillMaxWidth())
         Animal.entries.filter { it.consumable }.forEach { a ->
             val count = p.animalCount(a)
             val have = count > 0
-            val on = p.equipped == a && have
+            val on = p.clock == a && have
             ShopCard(
                 title = a.label,
                 desc = tr(
@@ -2770,11 +2809,10 @@ zh = "⏱ 对手回合 ${Shop.DEFAULT_TURN_SEC}秒 → ${a.opponentTurnSec}秒",
 ) + when (a) { Animal.SHEEP -> tr(" · 이기면 구름 둥실", " · win: floating clouds", zh = " · 获胜：云朵飘飘", hi = " · जीत: तैरते बादल", es = " · al ganar: nubes flotantes", fr = " · victoire : nuages flottants", ar = " · الفوز: سحب طافية", de = " · Sieg: schwebende Wolken", pt = " · vitória: nuvens flutuantes", ru = " · победа: плывущие облака", ja = " · 勝つと雲がふわふわ", th = " · ชนะ: เมฆลอยฟ่อง", vi = " · thắng: mây bồng bềnh", id = " · menang: awan melayang", tw = " · 獲勝：雲朵飄飄"); Animal.DOG -> tr(" · 이기면 발자국 콩콩", " · win: paw prints", zh = " · 获胜：小脚印", hi = " · जीत: पंजों के निशान", es = " · al ganar: huellas", fr = " · victoire : empreintes de pattes", ar = " · الفوز: آثار أقدام", de = " · Sieg: Pfotenabdrücke", pt = " · vitória: pegadas", ru = " · победа: следы лапок", ja = " · 勝つと足あとがぽんぽん", th = " · ชนะ: รอยเท้าป๊อกแป๊ก", vi = " · thắng: dấu chân lon ton", id = " · menang: jejak kaki", tw = " · 獲勝：小腳印"); else -> tr(" · 이기면 잎사귀 회오리", " · win: leaf whirl", zh = " · 获胜：树叶旋风", hi = " · जीत: पत्तियों का भँवर", es = " · al ganar: remolino de hojas", fr = " · victoire : tourbillon de feuilles", ar = " · الفوز: دوّامة أوراق", de = " · Sieg: Blätterwirbel", pt = " · vitória: redemoinho de folhas", ru = " · победа: вихрь листьев", ja = " · 勝つと葉っぱがくるくる", th = " · ชนะ: ลมหมุนใบไม้", vi = " · thắng: lốc lá xoáy", id = " · menang: pusaran daun", tw = " · 獲勝：樹葉旋風") },
                 price = a.price,
                 owned = when {
+                    have && on -> ClockText.ownedApplied(count)
                     have -> tr("보유 ${count}개", "Owned: $count", zh = "拥有 $count 个", hi = "पास में: $count", es = "Tienes: $count",
                         fr = "Possédés : $count", ar = "لديك: $count", de = "Im Besitz: $count", pt = "Você tem: $count",
-                        ru = "Есть: $count", ja = "所持 ${count}個", th = "มี ${count}", vi = "Có: ${count}", id = "Punya: ${count}", tw = "擁有 ${count} 個") + if (on) tr("  ·  ✅ 장착 중", "  ·  ✅ Equipped", zh = "  ·  ✅ 已装备",
-                        hi = "  ·  ✅ लगाया हुआ", es = "  ·  ✅ Equipado", fr = "  ·  ✅ Équipé", ar = "  ·  ✅ مُجهَّز", de = "  ·  ✅ Ausgerüstet",
-                        pt = "  ·  ✅ Equipado", ru = "  ·  ✅ Надето", ja = "  ·  ✅ 装備中", th = "  ·  ✅ ใส่อยู่", vi = "  ·  ✅ Đang dùng", id = "  ·  ✅ Dipakai", tw = "  ·  ✅ 已裝備") else ""
+                        ru = "Есть: $count", ja = "所持 ${count}個", th = "มี ${count}", vi = "Có: ${count}", id = "Punya: ${count}", tw = "擁有 ${count} 個")
                     else -> null
                 },
                 art = { Critter(Side.CAT, Modifier.size(84.dp), skin = a, happy = on) },
@@ -2785,14 +2823,14 @@ zh = "⏱ 对手回合 ${Shop.DEFAULT_TURN_SEC}秒 → ${a.opponentTurnSec}秒",
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     if (on) {
-                        OutlinedButton(onClick = { vm.equip(null) }, enabled = !ui.shopBusy, shape = RoundedCornerShape(16.dp)) {
-                            Text(tr("장착 해제", "Unequip", zh = "卸下", hi = "हटाएँ", es = "Quitar", fr = "Retirer", ar = "إزالة", de = "Ablegen", pt = "Desequipar", ru = "Снять", ja = "外す", th = "ถอด", vi = "Tháo", id = "Lepas", tw = "卸下"), color = Ui.text)
+                        OutlinedButton(onClick = { vm.applyClock(null) }, enabled = !ui.shopBusy, shape = RoundedCornerShape(16.dp)) {
+                            Text(ClockText.unapply, color = Ui.text)
                         }
                     } else if (have) {
                         Button(
-                            onClick = { vm.equip(a) }, enabled = !ui.shopBusy, shape = RoundedCornerShape(16.dp),
+                            onClick = { vm.applyClock(a) }, enabled = !ui.shopBusy, shape = RoundedCornerShape(16.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = Ui.accent),
-                        ) { Text(tr("장착하기", "Equip", zh = "装备", hi = "लगाएँ", es = "Equipar", fr = "Équiper", ar = "تجهيز", de = "Ausrüsten", pt = "Equipar", ru = "Надеть", ja = "装備する", th = "ใส่", vi = "Trang bị", id = "Pakai", tw = "裝備"), fontWeight = FontWeight.Bold) }
+                        ) { Text(ClockText.apply, fontWeight = FontWeight.Bold) }
                     }
                 }
             }
@@ -4020,7 +4058,7 @@ private fun VsIntro(g: GameUi, onClose: () -> Unit) {
                 )
             }
             // 동물(시간 줄이기)을 썼으면 크게 알려줌: 갑자기 시간이 줄어 당황하지 않게
-            g.opponentSkin?.takeIf { it.consumable }?.let { a ->
+            g.opponentClock?.let { a ->
                 Spacer(Modifier.height(16.dp))
                 VsNotice(
                     tr("⏱ 상대가 ${a.label}을(를) 썼어요! 내 턴이 ${a.opponentTurnSec}초로 줄어요", "⏱ Your rival used a ${a.label}! Your turn is ${a.opponentTurnSec}s",
@@ -4031,7 +4069,7 @@ private fun VsIntro(g: GameUi, onClose: () -> Unit) {
                     Ui.danger,
                 )
             }
-            g.mySkin?.takeIf { it.consumable }?.let { a ->
+            g.myClock?.let { a ->
                 Spacer(Modifier.height(10.dp))
                 VsNotice(
                     tr("✨ 내 ${a.label} 효과! 상대 턴 ${a.opponentTurnSec}초", "✨ Your ${a.label}: rival's turn is ${a.opponentTurnSec}s",

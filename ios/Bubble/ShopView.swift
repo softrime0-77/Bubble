@@ -78,9 +78,6 @@ struct ShopView: View {
                     }
                     Text(t("🐾 동물 친구들")).font(.system(size: 20, weight: .black)).foregroundColor(UiColor.text)
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 6)
-                    Text(t("소모품: 1개 = 랜덤 매칭 1판. 장착한 채 매칭되면 1개를 쓰고, 그 판에 내 캐릭터가 바뀌고 상대의 턴이 짧아져요"))
-                        .font(.system(size: 12)).foregroundColor(UiColor.text.opacity(0.7))
-                        .frame(maxWidth: .infinity, alignment: .leading)
                     // 무료 햄스터: 사지 않고 바로 장착 (모습만 바뀌고 효과 없음)
                     let hamOn = p.equipped == .hamster
                     shopCard(title: tr("🐹 햄스터", "🐹 Hamster", zh: "🐹 仓鼠", hi: "🐹 हैम्स्टर", es: "🐹 Hámster", fr: "🐹 Hamster", ar: "🐹 هامستر", de: "🐹 Hamster", pt: "🐹 Hamster", ru: "🐹 Хомяк", ja: "🐹 ハムスター", th: "🐹 แฮมสเตอร์", vi: "🐹 Hamster", id: "🐹 Hamster", tw: "🐹 倉鼠"),
@@ -109,26 +106,26 @@ struct ShopView: View {
                         }
                     }
                     skinsSection(p)
-                    Text(tr("🐾 소모품 동물", "🐾 Consumable animals", zh: "🐾 消耗品动物", hi: "🐾 उपभोग्य जानवर", es: "🐾 Animales consumibles", fr: "🐾 Animaux consommables",
-                            ar: "🐾 حيوانات استهلاكية", de: "🐾 Verbrauchs-Tiere", pt: "🐾 Animais consumíveis", ru: "🐾 Расходные зверята", ja: "🐾 消耗品どうぶつ", th: "🐾 สัตว์แบบใช้แล้วหมด", vi: "🐾 Thú tiêu hao", id: "🐾 Hewan habis pakai", tw: "🐾 消耗品動物"))
-                        .font(.system(size: 17, weight: .black)).foregroundColor(UiColor.text)
+                    Text(ClockText.shopTitle).font(.system(size: 17, weight: .black)).foregroundColor(UiColor.text)
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8)
+                    Text(ClockText.shopNote).font(.system(size: 12)).foregroundColor(UiColor.text.opacity(0.7))
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     ForEach(Animal.allCases.filter { $0.consumable }, id: \.self) { a in
                         let count = p.animalCount(a)
-                        let on = p.equipped == a && count > 0
+                        let on = p.clock == a && count > 0
                         shopCard(title: a.label,
                                  desc: tf("⏱ 상대 턴 시간 {0}초 → {1}초", Shop.defaultTurnSec, a.opponentTurnSec) + (a == .sheep ? tr(" · 이기면 구름 둥실", " · win: floating clouds", zh: " · 获胜：云朵飘飘", hi: " · जीत: तैरते बादल", es: " · al ganar: nubes flotantes", fr: " · victoire : nuages flottants", ar: " · الفوز: سحب طافية", de: " · Sieg: schwebende Wolken", pt: " · vitória: nuvens flutuantes", ru: " · победа: плывущие облака", ja: " · 勝つと雲がふわふわ", th: " · ชนะ: เมฆลอยฟ่อง", vi: " · thắng: mây bồng bềnh", id: " · menang: awan melayang", tw: " · 獲勝：雲朵飄飄") : a == .dog ? tr(" · 이기면 발자국 콩콩", " · win: paw prints", zh: " · 获胜：小脚印", hi: " · जीत: पंजों के निशान", es: " · al ganar: huellas", fr: " · victoire : empreintes de pattes", ar: " · الفوز: آثار أقدام", de: " · Sieg: Pfotenabdrücke", pt: " · vitória: pegadas", ru: " · победа: следы лапок", ja: " · 勝つと足あとがぽんぽん", th: " · ชนะ: รอยเท้าป๊อกแป๊ก", vi: " · thắng: dấu chân lon ton", id: " · menang: jejak kaki", tw: " · 獲勝：小腳印") : tr(" · 이기면 잎사귀 회오리", " · win: leaf whirl", zh: " · 获胜：树叶旋风", hi: " · जीत: पत्तियों का भँवर", es: " · al ganar: remolino de hojas", fr: " · victoire : tourbillon de feuilles", ar: " · الفوز: دوّامة أوراق", de: " · Sieg: Blätterwirbel", pt: " · vitória: redemoinho de folhas", ru: " · победа: вихрь листьев", ja: " · 勝つと葉っぱがくるくる", th: " · ชนะ: ลมหมุนใบไม้", vi: " · thắng: lốc lá xoáy", id: " · menang: pusaran daun", tw: " · 獲勝：樹葉旋風")),
                                  price: a.price,
-                                 owned: count > 0 ? tf("보유 {0}개", count) + (on ? t("  ·  ✅ 장착 중") : "") : nil,
+                                 owned: count > 0 ? (on ? ClockText.ownedApplied(count) : tf("보유 {0}개", count)) : nil,
                                  art: AnyView(Critter(side: .cat, skin: a, happy: on).frame(width: 84, height: 84))) {
                             // 묶음 할인: 1 · 3개
                             bundleButtons(a.rawValue, a.label, p)
                             HStack(spacing: 6) {
                                 if on {
-                                    outlineButton(t("장착 해제")) { Task { await online.equip(nil) } }
+                                    outlineButton(ClockText.unapply) { Task { await online.applyClock(nil) } }
                                 } else if count > 0 {
-                                    Button { Task { await online.equip(a) } } label: {
-                                        Text(t("장착하기")).font(.system(size: 14, weight: .bold)).foregroundColor(.white)
+                                    Button { Task { await online.applyClock(a) } } label: {
+                                        Text(ClockText.apply).font(.system(size: 14, weight: .bold)).foregroundColor(.white)
                                             .padding(.horizontal, 12).padding(.vertical, 8)
                                             .background(Capsule().fill(UiColor.accent))
                                     }

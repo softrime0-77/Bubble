@@ -80,7 +80,7 @@ class LangScreenshotTest(private val lang: Lang.Code) {
 
     private fun profile(score: Int = 1215) = com.bubble.game.data.Profile(
         uid = "me", name = "SleepyHamster42", score = score, wins = 12, losses = 5, potions = 2,
-        animals = mapOf(Animal.SHEEP to 3, Animal.GIRAFFE to 1), equipped = Animal.SHEEP,
+        animals = mapOf(Animal.SHEEP to 3, Animal.GIRAFFE to 1), clock = Animal.SHEEP,
         refCode = "K7Q2MX", referrals = 3, coins = 1200, boosts = 2, boostOn = true, tutorialSeen = true, tutorialDone = true,
     )
 
@@ -325,7 +325,7 @@ class LangScreenshotTest(private val lang: Lang.Code) {
             it.copy(
                 online = true, aiLevel = null, gameId = "g1", myName = "SleepyHamster42", opponentName = "LongNicknameCat99",
                 myCountry = "VN", opponentCountry = "TH", myScore = 7300, opponentScore = 2400,
-                mySide = Side.CAT, turn = Side.CAT, busy = false, mySkin = Animal.SHEEP, opponentSkin = Animal.GIRAFFE,
+                mySide = Side.CAT, turn = Side.CAT, busy = false, myClock = Animal.SHEEP, opponentClock = Animal.GIRAFFE,
             )
         }
         shot("vs", 600)

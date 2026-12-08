@@ -53,6 +53,8 @@ final class OnlineGame: GameModel {
     @Published private(set) var opponentName = ""
     @Published private(set) var mySkin: Animal? = nil
     @Published private(set) var opponentSkin: Animal? = nil
+    @Published private(set) var myClock: Animal? = nil
+    @Published private(set) var opponentClock: Animal? = nil
     @Published private(set) var aiLevel: AiLevel? = nil
     @Published private(set) var scoreDelta: Int? = nil
     @Published private(set) var scoreBonus = 0
@@ -202,6 +204,8 @@ final class OnlineGame: GameModel {
                fr: "Copain IA (\(lv.label))", ar: "رفيق الذكاء الاصطناعي (\(lv.label))", de: "KI-Kumpel (\(lv.label))", pt: "Amigo IA (\(lv.label))", ru: "ИИ-друг (\(lv.label))", ja: "AIフレンド（\(lv.label)）", th: "เพื่อน AI (\(lv.label))", vi: "Bạn AI (\(lv.label))", id: "Teman AI (\(lv.label))", tw: "AI 夥伴（\(lv.label)）")
         } ?? g.name(side.opponent)
         mySkin = g.skin(side)
+        myClock = g.clock(side)
+        opponentClock = g.clock(side.opponent)
         myRibbons = side == .cat ? g.catStreak : g.hamStreak
         opponentRibbons = side == .cat ? g.hamStreak : g.catStreak
         rabbitStreak = g.winner == side ? g.rabbitStreak : 0

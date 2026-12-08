@@ -47,8 +47,10 @@ data class Profile(
     val potions: Int = 0,
     /** 동물별 남은 개수 (소모품: 랜덤 매칭 1판에 1개) */
     val animals: Map<Animal, Int> = emptyMap(),
-    /** 장착한 동물 (null이면 기본 고양이/햄스터) */
+    /** 장착한 캐릭터 (null이면 기본 햄스터). ⏱ 시계 햄스터는 여기 없고 [clock]에 */
     val equipped: Animal? = null,
+    /** ⏱ 적용 중인 시계 햄스터 (장착 캐릭터와 따로, 1개만. 남은 개수가 없으면 null) */
+    val clock: Animal? = null,
     /** 내 추천 코드 (처음 친구 초대를 열 때 서버가 만듦) */
     val refCode: String? = null,
     /** 다른 사람의 추천 코드를 이미 입력했는지 */
@@ -239,6 +241,9 @@ data class OnlineGame(
     val hamBonus: Int,
     val catSkin: Animal?,
     val hamSkin: Animal?,
+    /** ⏱ 이번 판에 쓴 시계 햄스터 (장착 캐릭터와 따로) */
+    val catClock: Animal? = null,
+    val hamClock: Animal? = null,
     /** 각자 자기 차례에 쓸 수 있는 시간 */
     val catTurnMs: Long,
     val hamTurnMs: Long,
@@ -309,6 +314,7 @@ data class OnlineGame(
     fun scoreOf(side: Side): Int = if (side == Side.CAT) catScore else hamScore
 
     fun skinOf(side: Side): Animal? = if (side == Side.CAT) catSkin else hamSkin
+    fun clockOf(side: Side): Animal? = if (side == Side.CAT) catClock else hamClock
     fun ribbonsOf(side: Side): Int = if (side == Side.CAT) catStreak else hamStreak
 
     fun turnMsOf(side: Side): Long = if (side == Side.CAT) catTurnMs else hamTurnMs
@@ -824,6 +830,11 @@ class OnlineRepository(context: Context) {
         call("setBoost", mapOf("on" to on))
     }
 
+    /** ⏱ 시계 햄스터 적용/해제 (null이면 해제). 장착 캐릭터와 따로 1개만 */
+    suspend fun applyClock(clock: Animal?) {
+        call("applyClock", mapOf("clock" to clock?.name))
+    }
+
     /** 동물 장착 (null이면 기본 캐릭터). */
     suspend fun equipAnimal(animal: Animal?) {
         call("equipAnimal", mapOf("animal" to animal?.name))
@@ -868,7 +879,10 @@ class OnlineRepository(context: Context) {
         animals = (get("animals") as? Map<*, *>)
             ?.mapNotNull { (k, v) -> Animal.of(k as? String)?.let { a -> a to ((v as? Number)?.toInt() ?: 0) } }
             ?.toMap() ?: emptyMap(),
-        equipped = Animal.of(getString("equipped")),
+        // 예전 방식(시계 햄스터를 장착)은 장착이 아니라 적용으로 봄 (서버 clockOf와 같은 규칙)
+        equipped = Animal.of(getString("equipped"))?.takeUnless { it.consumable },
+        clock = (if (contains("clock")) Animal.of(getString("clock")) else Animal.of(getString("equipped")))
+            ?.takeIf { a -> a.consumable && ((get("animals.${a.name}") as? Number)?.toInt() ?: 0) > 0 },
         refCode = getString("refCode"),
         referred = getString("referredBy") != null,
         referrals = (getLong("referrals") ?: 0).toInt(),
@@ -1002,6 +1016,9 @@ class OnlineRepository(context: Context) {
             hamBonus = (getLong("hamBonus") ?: 0).toInt(),
             catSkin = Animal.of(getString("catSkin")),
             hamSkin = Animal.of(getString("hamSkin")),
+            // 예전 서버는 시계 햄스터를 모습 칸(catSkin)에 넣었음
+            catClock = if (contains("catClock")) Animal.of(getString("catClock"))?.takeIf { it.consumable } else Animal.of(getString("catSkin"))?.takeIf { it.consumable },
+            hamClock = if (contains("hamClock")) Animal.of(getString("hamClock"))?.takeIf { it.consumable } else Animal.of(getString("hamSkin"))?.takeIf { it.consumable },
             catTurnMs = getLong("catTurnMs") ?: TURN_LIMIT_MS,
             hamTurnMs = getLong("hamTurnMs") ?: TURN_LIMIT_MS,
             vsAi = getString("vsAi")?.let { v -> AiLevel.entries.firstOrNull { it.name == v } },

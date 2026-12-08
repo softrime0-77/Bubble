@@ -217,7 +217,7 @@ class ScreenshotTest {
 
     private fun richProfile(score: Int) = com.bubble.game.data.Profile(
         uid = "me", name = pick("말랑고양이42", "FluffyCat42", "ふわふわネコ42"), score = score, wins = 12, losses = 5, potions = 2,
-        animals = mapOf(com.bubble.game.game.Animal.SHEEP to 3, com.bubble.game.game.Animal.GIRAFFE to 1), equipped = com.bubble.game.game.Animal.SHEEP,
+        animals = mapOf(com.bubble.game.game.Animal.SHEEP to 3, com.bubble.game.game.Animal.GIRAFFE to 1), clock = com.bubble.game.game.Animal.SHEEP,
         refCode = "K7Q2MX", referrals = 3, coins = 1200, boosts = 2, boostOn = true,
     )
 
@@ -469,7 +469,7 @@ class ScreenshotTest {
             it.copy(
                 online = true, aiLevel = null, gameId = "g1", myName = pick("말랑고양이42", "FluffyCat42", "ふわふわネコ42"), opponentName = "SleepyCat77",
                 myCountry = MY_COUNTRY, opponentCountry = OPP_COUNTRY, myScore = 7300, opponentScore = 2400,
-                mySide = Side.CAT, turn = Side.CAT, busy = false, mySkin = com.bubble.game.game.Animal.SHEEP, opponentSkin = com.bubble.game.game.Animal.GIRAFFE,
+                mySide = Side.CAT, turn = Side.CAT, busy = false, myClock = com.bubble.game.game.Animal.SHEEP, opponentClock = com.bubble.game.game.Animal.GIRAFFE,
             )
         }
         shot("vs", 600)
@@ -583,7 +583,7 @@ class ScreenshotTest {
                 board = Board(cat = listOf(4, 0), ham = listOf(2, 3), catSplits = 1, hamSplits = 3, catRevives = 2),
                 mySide = Side.CAT, turn = Side.CAT, busy = false,
                 turnSec = 15, turnDeadline = System.currentTimeMillis() + 9_400,
-                mySkin = com.bubble.game.game.Animal.GIRAFFE, opponentSkin = com.bubble.game.game.Animal.DOG,
+                myClock = com.bubble.game.game.Animal.GIRAFFE, opponentClock = com.bubble.game.game.Animal.DOG,
                 log = if (!EN && !KO) listOf(com.bubble.game.game.MoveText.describe(com.bubble.game.game.MoveInfo(Side.HAMSTER, com.bubble.game.game.Move.Add(1, true, 1), 3, 7, true, 3)), com.bubble.game.game.MoveText.describe(com.bubble.game.game.MoveInfo(Side.CAT, com.bubble.game.game.Move.Split(0), 4, 2, false, 1))) else if (EN) listOf("Hamster: Set 2 (3) attacks their Set 2 → 💥 POP!", "Cat: split Set 1 → 2 and 2 ✂️ (1 split left)") else listOf("햄스터: 2번 세트(3)로 상대 2번 세트 공격 → 💥 펑!", "고양이: 1번 세트 분할 → 2마리, 2마리 ✂️ (분할 -1, 남은 1회)"),
             )
         }
@@ -639,7 +639,7 @@ class ScreenshotTest {
             it.copy(
                 board = Board(cat = listOf(1, 1), ham = listOf(1, 1)), mySide = Side.HAMSTER, turn = Side.CAT, busy = false,
                 gameId = "t1", showIntro = false,
-                mySkin = com.bubble.game.game.Animal.SHEEP, opponentSkin = com.bubble.game.game.Animal.GIRAFFE,
+                myClock = com.bubble.game.game.Animal.SHEEP, opponentClock = com.bubble.game.game.Animal.GIRAFFE,
             )
         }
         shot("time_alert_mine", 1_000)
@@ -833,7 +833,7 @@ class ScreenshotTest {
         rule.mainClock.advanceTimeBy(800)
         vm.debugSetGame {
             it.copy(board = Board(cat = listOf(4, 0), ham = listOf(2, 2)), mySide = Side.CAT, turn = Side.CAT, busy = false, showIntro = false,
-                mySkin = com.bubble.game.game.Animal.DOG)
+                myClock = com.bubble.game.game.Animal.DOG)
         }
         rule.mainClock.advanceTimeBy(500)
         vm.debugSetGame { it.copy(board = Board(cat = listOf(2, 2), ham = listOf(2, 2), catSplits = 2), turn = Side.HAMSTER,

@@ -39,6 +39,9 @@ final class LocalGame: GameModel {
     /// 로컬 연습은 캐릭터를 쓰지 않음 (CI 데모 스크린샷에서만 넣음)
     @Published var mySkin: Animal? = nil
     @Published var opponentSkin: Animal? = nil
+    /// ⏱ 로컬 연습은 시계 햄스터를 쓰지 않음 (CI 데모 스크린샷에서만 넣음)
+    @Published var myClock: Animal? = nil
+    @Published var opponentClock: Animal? = nil
     var isAi: Bool { true }
     var isOnline: Bool { false }
     var scoreDelta: Int? { nil }

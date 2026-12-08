@@ -415,6 +415,17 @@ struct LobbyView: View {
                             zh: "\(p.wins)胜 \(p.losses)负 · 💖 \(p.potions) · 💰 \(p.coins)", hi: "\(p.wins)जीत \(p.losses)हार · 💖 \(p.potions) · 💰 \(p.coins)", es: "\(p.wins)V \(p.losses)D · 💖 \(p.potions) · 💰 \(p.coins)", fr: "\(p.wins)V \(p.losses)D · 💖 \(p.potions) · 💰 \(p.coins)", ar: "\(p.wins) فوز \(p.losses) خسارة · 💖 \(p.potions) · 💰 \(p.coins)", de: "\(p.wins)S \(p.losses)N · 💖 \(p.potions) · 💰 \(p.coins)", pt: "\(p.wins)V \(p.losses)D · 💖 \(p.potions) · 💰 \(p.coins)", ru: "\(p.wins)П \(p.losses)Пр · 💖 \(p.potions) · 💰 \(p.coins)", ja: "\(p.wins)勝 \(p.losses)敗 · 💖 \(p.potions) · 💰 \(p.coins)", th: "ชนะ \(p.wins) แพ้ \(p.losses) · 💖 \(p.potions) · 💰 \(p.coins)", vi: "\(p.wins)T \(p.losses)B · 💖 \(p.potions) · 💰 \(p.coins)", id: "\(p.wins)M \(p.losses)K · 💖 \(p.potions) · 💰 \(p.coins)", tw: "\(p.wins)勝 \(p.losses)負 · 💖 \(p.potions) · 💰 \(p.coins)"))
                         .font(.system(size: 13)).foregroundColor(UiColor.text.opacity(0.7))
                         .lineLimit(1).minimumScaleFactor(0.7)
+                    // ⏱ 적용 중인 시계 햄스터 (누르면 캐릭터 창에서 바꾸기)
+                    if let c = p.clock {
+                        Button { showCharacters = true } label: {
+                            Text(ClockText.lobbyBadge(c.label, p.animalCount(c)))
+                                .font(.system(size: 12, weight: .bold)).foregroundColor(Color(hex: 0xC77700))
+                                .lineLimit(1).minimumScaleFactor(0.7)
+                                .padding(.horizontal, 8).padding(.vertical, 2)
+                                .background(RoundedRectangle(cornerRadius: 10).fill(Color(hex: 0xFFF3C4)))
+                        }
+                        .buttonStyle(.plain)
+                    }
                 }
                 Spacer(minLength: 4)
                 VStack(alignment: .trailing) {

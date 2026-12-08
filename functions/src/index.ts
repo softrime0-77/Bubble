@@ -1149,11 +1149,14 @@ export const buyItem = onCall(async (req) => {
     await db.runTransaction(async (tx) => {
       const u = await tx.get(ref);
       if (!u.exists) throw err("failed-precondition", "프로필이 없어요", "Profile not found");
-      // 쓸 수 있는 점수(wallet)로 삼. 계급·누적 랭킹 점수는 그대로 (땅을 사도 계급이 안 내려감)
-      const check = landCheck(u.get("land"), walletOf(u));
+      // 🏅 계급·랭킹 점수(score)로 삼: 랭킹 점수에서 빠지고 쓸 수 있는 점수(wallet)도 같이 빠짐 (0 밑으로는 안 내려감)
+      const score = (u.get("score") as number | undefined) ?? START_SCORE;
+      const check = landCheck(u.get("land"), score);
       if (check === "owned") throw err("already-exists", "이미 우리 땅이 있어요", "You already own the land");
       if (check === "short") throw err("failed-precondition", `점수가 부족해요 (${LAND_PRICE}점 필요)`, `Not enough score (${LAND_PRICE} needed)`);
-      tx.update(ref, { ...spendScore(u, LAND_PRICE), land: true, landAt: Date.now(), landRank: true });
+      // landPaid: 환불할 때 어디서 얼마 빠졌는지 (tools/admin/reset-skins.mjs)
+      const landPaid = { score: LAND_PRICE, wallet: Math.min(LAND_PRICE, walletOf(u)) };
+      tx.update(ref, { ...scoreInc(u, -LAND_PRICE), land: true, landAt: Date.now(), landRank: true, landPaid });
     });
     logger.info("land bought", { uid });
     await recordSale("LAND", 1, 0, LAND_PRICE);

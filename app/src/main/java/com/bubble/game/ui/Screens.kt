@@ -2837,13 +2837,13 @@ zh = "⏱ 对手回合 ${Shop.DEFAULT_TURN_SEC}秒 → ${a.opponentTurnSec}秒",
             } else {
                 Button(
                     onClick = { confirm = Purchase("LAND", landName, Shop.LAND_PRICE) },
-                    enabled = !ui.shopBusy && p.wallet >= Shop.LAND_PRICE,
+                    enabled = !ui.shopBusy && p.score >= Shop.LAND_PRICE,
                     shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Ui.primary),
                 ) {
                     Text(
-                        if (p.wallet >= Shop.LAND_PRICE) tr("점수 ${Shop.LAND_PRICE}점에 사기", "Buy for ${Shop.LAND_PRICE} score", zh = "用 ${Shop.LAND_PRICE} 分购买", ja = "スコア${Shop.LAND_PRICE}点で買う", th = "ซื้อด้วยคะแนน ${Shop.LAND_PRICE}", vi = "Mua bằng ${Shop.LAND_PRICE} điểm hạng", id = "Beli dengan ${Shop.LAND_PRICE} skor", hi = "${Shop.LAND_PRICE} स्कोर में खरीदें", ar = "اشترِ مقابل ${Shop.LAND_PRICE} نقطة", es = "Comprar por ${Shop.LAND_PRICE} puntos", fr = "Acheter pour ${Shop.LAND_PRICE} de score", de = "Für ${Shop.LAND_PRICE} Punkte kaufen", pt = "Comprar por ${Shop.LAND_PRICE} pontos", ru = "Купить за ${Shop.LAND_PRICE} очков", tw = "用 ${Shop.LAND_PRICE} 分購買")
-                        else tr("${Shop.LAND_PRICE - p.wallet}점 더 모아요", "${Shop.LAND_PRICE - p.wallet} more to go", zh = "还差 ${Shop.LAND_PRICE - p.wallet} 分", ja = "あと${Shop.LAND_PRICE - p.wallet}点", th = "อีก ${Shop.LAND_PRICE - p.wallet}", vi = "Còn ${Shop.LAND_PRICE - p.wallet} nữa", id = "Kurang ${Shop.LAND_PRICE - p.wallet} lagi", hi = "${Shop.LAND_PRICE - p.wallet} और चाहिए", ar = "باقي ${Shop.LAND_PRICE - p.wallet}", es = "Faltan ${Shop.LAND_PRICE - p.wallet}", fr = "Encore ${Shop.LAND_PRICE - p.wallet}", de = "Noch ${Shop.LAND_PRICE - p.wallet}", pt = "Faltam ${Shop.LAND_PRICE - p.wallet}", ru = "Осталось ${Shop.LAND_PRICE - p.wallet}", tw = "還差 ${Shop.LAND_PRICE - p.wallet} 分"),
+                        if (p.score >= Shop.LAND_PRICE) tr("점수 ${Shop.LAND_PRICE}점에 사기", "Buy for ${Shop.LAND_PRICE} score", zh = "用 ${Shop.LAND_PRICE} 分购买", ja = "スコア${Shop.LAND_PRICE}点で買う", th = "ซื้อด้วยคะแนน ${Shop.LAND_PRICE}", vi = "Mua bằng ${Shop.LAND_PRICE} điểm hạng", id = "Beli dengan ${Shop.LAND_PRICE} skor", hi = "${Shop.LAND_PRICE} स्कोर में खरीदें", ar = "اشترِ مقابل ${Shop.LAND_PRICE} نقطة", es = "Comprar por ${Shop.LAND_PRICE} puntos", fr = "Acheter pour ${Shop.LAND_PRICE} de score", de = "Für ${Shop.LAND_PRICE} Punkte kaufen", pt = "Comprar por ${Shop.LAND_PRICE} pontos", ru = "Купить за ${Shop.LAND_PRICE} очков", tw = "用 ${Shop.LAND_PRICE} 分購買")
+                        else tr("${Shop.LAND_PRICE - p.score}점 더 모아요", "${Shop.LAND_PRICE - p.score} more to go", zh = "还差 ${Shop.LAND_PRICE - p.score} 分", ja = "あと${Shop.LAND_PRICE - p.score}点", th = "อีก ${Shop.LAND_PRICE - p.score}", vi = "Còn ${Shop.LAND_PRICE - p.score} nữa", id = "Kurang ${Shop.LAND_PRICE - p.score} lagi", hi = "${Shop.LAND_PRICE - p.score} और चाहिए", ar = "باقي ${Shop.LAND_PRICE - p.score}", es = "Faltan ${Shop.LAND_PRICE - p.score}", fr = "Encore ${Shop.LAND_PRICE - p.score}", de = "Noch ${Shop.LAND_PRICE - p.score}", pt = "Faltam ${Shop.LAND_PRICE - p.score}", ru = "Осталось ${Shop.LAND_PRICE - p.score}", tw = "還差 ${Shop.LAND_PRICE - p.score} 分"),
                         fontWeight = FontWeight.Bold,
                     )
                 }
@@ -2855,27 +2855,32 @@ zh = "⏱ 对手回合 ${Shop.DEFAULT_TURN_SEC}秒 → ${a.opponentTurnSec}秒",
         // 상점 포인트 먼저, 모자라면 점수 (서버와 같은 규칙). 🌈 땅은 점수로만
         val fromCoins = if (item == "LAND") 0 else minOf(p?.coins ?: 0, price)
         val fromScore = price - fromCoins
-        // 쓸 수 있는 점수(wallet)에서만 빠지고 계급·랭킹 점수는 그대로
-        val after = (p?.wallet ?: 0) - fromScore
+        // 보통은 쓸 수 있는 점수(wallet)에서만 빠지고 계급·랭킹 점수는 그대로. 🌈 땅은 랭킹 점수에서 빠짐
+        val after = (if (item == "LAND") p?.score else p?.wallet) ?: 0
+        val left = after - fromScore
         AlertDialog(
             onDismissRequest = { confirm = null },
             title = { Text(tr("$label 살까요?", "Buy $label?", zh = "购买 ${label}？", hi = "$label खरीदें?", es = "¿Comprar $label?", fr = "Acheter $label ?", ar = "شراء ${label}؟", de = "$label kaufen?", pt = "Comprar $label?", ru = "Купить $label?", ja = "${label}を買いますか？", th = "ซื้อ ${label} ไหม?", vi = "Mua ${label}?", id = "Beli ${label}?", tw = "購買 ${label}？"), fontWeight = FontWeight.Black) },
             text = {
                 Column {
                     Text(tr(
-                        "💰 상점 포인트 $fromCoins + 점수 $fromScore 사용\n남는 점수: ${after}점",
-                        "Uses 💰 $fromCoins shop points + $fromScore score\nScore left: $after",
-                        zh = "使用 💰 商店积分 $fromCoins + 分数 $fromScore\n剩余分数：$after",
-                        hi = "💰 $fromCoins शॉप पॉइंट + $fromScore स्कोर लगेगा\nबचा स्कोर: $after",
-                        es = "Usa 💰 $fromCoins puntos de tienda + $fromScore de puntuación\nPuntuación restante: $after",
-                        fr = "Utilise 💰 $fromCoins points boutique + $fromScore de score\nScore restant : $after",
-                        ar = "يستخدم 💰 $fromCoins من نقاط المتجر + $fromScore من النقاط\nالمتبقي: $after",
-                        de = "Nutzt 💰 $fromCoins Shop-Punkte + $fromScore Punktestand\nVerbleibend: $after",
-                        pt = "Usa 💰 $fromCoins pontos da loja + $fromScore de pontuação\nPontuação restante: $after",
-                        ru = "Будет списано 💰 $fromCoins очков магазина + $fromScore счёта\nОстанется: $after",
-                        ja = "💰 ショップポイント${fromCoins} + スコア${fromScore}を使用\n残りスコア：$after", th = "ใช้ 💰 ${fromCoins} แต้มร้านค้า + คะแนน ${fromScore}\nคะแนนเหลือ: ${after}", vi = "Dùng 💰 ${fromCoins} điểm cửa hàng + ${fromScore} điểm hạng\nĐiểm còn: ${after}", id = "Pakai 💰 ${fromCoins} poin toko + ${fromScore} skor\nSisa skor: ${after}", tw = "使用 💰 商店積分 ${fromCoins} + 分數 ${fromScore}\n剩餘分數：${after}",
+                        "💰 상점 포인트 $fromCoins + 점수 $fromScore 사용\n남는 점수: ${left}점",
+                        "Uses 💰 $fromCoins shop points + $fromScore score\nScore left: $left",
+                        zh = "使用 💰 商店积分 $fromCoins + 分数 $fromScore\n剩余分数：$left",
+                        hi = "💰 $fromCoins शॉप पॉइंट + $fromScore स्कोर लगेगा\nबचा स्कोर: $left",
+                        es = "Usa 💰 $fromCoins puntos de tienda + $fromScore de puntuación\nPuntuación restante: $left",
+                        fr = "Utilise 💰 $fromCoins points boutique + $fromScore de score\nScore restant : $left",
+                        ar = "يستخدم 💰 $fromCoins من نقاط المتجر + $fromScore من النقاط\nالمتبقي: $left",
+                        de = "Nutzt 💰 $fromCoins Shop-Punkte + $fromScore Punktestand\nVerbleibend: $left",
+                        pt = "Usa 💰 $fromCoins pontos da loja + $fromScore de pontuação\nPontuação restante: $left",
+                        ru = "Будет списано 💰 $fromCoins очков магазина + $fromScore счёта\nОстанется: $left",
+                        ja = "💰 ショップポイント${fromCoins} + スコア${fromScore}を使用\n残りスコア：$left", th = "ใช้ 💰 ${fromCoins} แต้มร้านค้า + คะแนน ${fromScore}\nคะแนนเหลือ: ${left}", vi = "Dùng 💰 ${fromCoins} điểm cửa hàng + ${fromScore} điểm hạng\nĐiểm còn: ${left}", id = "Pakai 💰 ${fromCoins} poin toko + ${fromScore} skor\nSisa skor: ${left}", tw = "使用 💰 商店積分 ${fromCoins} + 分數 ${fromScore}\n剩餘分數：${left}",
                     ), fontWeight = FontWeight.Bold)
-                    if (fromScore > 0) {
+                    if (item == "LAND") {
+                        Spacer(Modifier.height(6.dp))
+                        Text(tr("🏅 계급·랭킹 점수에서 빠져요", "🏅 This comes out of your rank score", zh = "🏅 将从等级和排行榜分数中扣除", hi = "🏅 यह आपके रैंक स्कोर से कटेगा", es = "🏅 Se descuenta de tu puntuación de rango", fr = "🏅 C’est retiré de ton score de rang", ar = "🏅 تُخصم من نقاط رتبتك", de = "🏅 Wird von deinen Rangpunkten abgezogen", pt = "🏅 Sai da sua pontuação de ranking", ru = "🏅 Спишется с рейтинговых очков", ja = "🏅 階級・ランキングスコアから引かれます", th = "🏅 หักจากคะแนนแรงก์", vi = "🏅 Trừ vào điểm hạng", id = "🏅 Dipotong dari skor peringkat", tw = "🏅 將從等級和排行榜分數中扣除"),
+                            color = Ui.primaryDark, fontWeight = FontWeight.Bold)
+                    } else if (fromScore > 0) {
                         Spacer(Modifier.height(6.dp))
                         Text(tr("🏅 계급·랭킹 점수는 그대로예요", "🏅 Your rank score stays the same", zh = "🏅 等级和排行榜分数不变", hi = "🏅 रैंक स्कोर वैसा ही रहेगा", es = "🏅 Tu puntuación de rango no cambia", fr = "🏅 Ton score de rang ne change pas", ar = "🏅 نقاط رتبتك لا تتغير", de = "🏅 Dein Rangpunktestand bleibt gleich", pt = "🏅 Sua pontuação de rank não muda", ru = "🏅 Очки ранга не меняются", ja = "🏅 ランク・ランキングのスコアは減りません", th = "🏅 คะแนนระดับไม่ลดลง", vi = "🏅 Điểm hạng giữ nguyên", id = "🏅 Skor pangkat tetap", tw = "🏅 等級和排行榜分數不變"),
                             color = Ui.primaryDark, fontWeight = FontWeight.Bold)

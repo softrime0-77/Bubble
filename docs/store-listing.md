@@ -28,7 +28,7 @@ Bubble 냥햄대전: 젓가락 손가락 게임
 • 상대 방울을 모두 터뜨리면 승리!
 
 🚩 햄스터 독립 대작전
-• 고양이들을 이기고 점수를 모아 🌈 땅(100,000점)을 사면 독립 엔딩!
+• 고양이들을 이기고 점수를 모아 🌈 땅(50,000점)을 사면 독립 엔딩!
 • 칭호 '독립 햄스터'와 랭킹 🚩 깃발을 받아요
 
 🏆 계급과 랭킹
@@ -129,7 +129,7 @@ Easy to learn in 30 seconds. Every match is a battle of wits. Lose once and you'
 
 🚩 THE HAMSTER INDEPENDENCE STORY
 High above the clouds lies the great Cat Kingdom, and the hamsters want a land of their own.
-Win battles, save up 100,000 points and buy 🌈 Land to unlock the secret independence ending.
+Win battles, save up 50,000 points and buy 🌈 Land to unlock the secret independence ending.
 
 🔒 FAIR AND SAFE
 • Quick sign-in with Google or Apple. Opponents only see your nickname
@@ -214,7 +214,7 @@ finger,hand,sticks,split,math,strategy,friends,multiplayer,pvp,online,bubble,cut
 
 🚩 ハムスター独立大作戦
 雲の上の大きなネコ王国。ハムスターたちは、自分たちの土地がほしくなりました。
-対戦に勝って100,000点を集め、🌈 土地を買えば、ひみつの独立エンディングが見られます。
+対戦に勝って50,000点を集め、🌈 土地を買えば、ひみつの独立エンディングが見られます。
 
 🔒 安心して遊べます
 • GoogleまたはAppleでかんたんログイン。相手に見えるのはニックネームだけ
@@ -282,7 +282,7 @@ Bubble 碰手指：貓咪大戰倉鼠
 
 【倉鼠獨立的故事】
 雲朵之上，有一個巨大的貓咪王國，而倉鼠們想要一塊屬於自己的土地。
-贏下對戰，攢夠100,000分，買下彩虹土地，就能解鎖隱藏的獨立結局。
+贏下對戰，攢夠50,000分，買下彩虹土地，就能解鎖隱藏的獨立結局。
 
 【公平又安全】
 ・可用Google或Apple快速登入，對手只能看到你的暱稱

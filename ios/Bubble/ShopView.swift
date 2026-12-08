@@ -189,10 +189,13 @@ struct ShopView: View {
         // 🌈 땅은 점수로만
         let fromCoins = c.item == "LAND" ? 0 : min(max(p.coins, 0), c.price)
         let fromScore = c.price - fromCoins
-        // 쓸 수 있는 점수(wallet)에서만 빠지고 계급·랭킹 점수는 그대로
-        let after = p.wallet - fromScore
+        // 보통은 쓸 수 있는 점수(wallet)에서만 빠지고 계급·랭킹 점수는 그대로. 🌈 땅은 랭킹 점수에서 빠짐
+        let land = c.item == "LAND"
+        let after = (land ? p.score : p.wallet) - fromScore
         var text = tf("💰 상점 포인트 {0} + 점수 {1} 사용\n남는 점수: {2}점", fromCoins, fromScore, after)
-        if fromScore > 0 {
+        if land {
+            text += "\n\n" + tr("🏅 계급·랭킹 점수에서 빠져요", "🏅 This comes out of your rank score", zh: "🏅 将从等级和排行榜分数中扣除", hi: "🏅 यह आपके रैंक स्कोर से कटेगा", es: "🏅 Se descuenta de tu puntuación de rango", fr: "🏅 C’est retiré de ton score de rang", ar: "🏅 تُخصم من نقاط رتبتك", de: "🏅 Wird von deinen Rangpunkten abgezogen", pt: "🏅 Sai da sua pontuação de ranking", ru: "🏅 Спишется с рейтинговых очков", ja: "🏅 階級・ランキングスコアから引かれます", th: "🏅 หักจากคะแนนแรงก์", vi: "🏅 Trừ vào điểm hạng", id: "🏅 Dipotong dari skor peringkat", tw: "🏅 將從等級和排行榜分數中扣除")
+        } else if fromScore > 0 {
             text += "\n\n" + tr("🏅 계급·랭킹 점수는 그대로예요", "🏅 Your rank score stays the same", zh: "🏅 等级和排行榜分数不变", hi: "🏅 रैंक स्कोर वैसा ही रहेगा", es: "🏅 Tu puntuación de rango no cambia", fr: "🏅 Ton score de rang ne change pas", ar: "🏅 نقاط رتبتك لا تتغير", de: "🏅 Dein Rangpunktestand bleibt gleich", pt: "🏅 Sua pontuação de rank não muda", ru: "🏅 Очки ранга не меняются", ja: "🏅 ランク・ランキングのスコアは減りません", th: "🏅 คะแนนระดับไม่ลดลง", vi: "🏅 Điểm hạng giữ nguyên", id: "🏅 Skor pangkat tetap", tw: "🏅 等級和排行榜分數不變")
         }
         return text
@@ -657,10 +660,10 @@ struct ShopView: View {
                         .background(Capsule().fill(UiColor.accent))
                 }
             } else {
-                let can = p.wallet >= price
+                let can = p.score >= price
                 Button { confirm = ("LAND", tr("땅", "Land", zh: "土地", hi: "ज़मीन", es: "Tierra", fr: "Terre", ar: "الأرض", de: "Land", pt: "Terra", ru: "Земля", ja: "土地", th: "ดินแดน", vi: "Vùng đất", id: "Lahan", tw: "土地"), price, 1) } label: {
                     Text(can ? tr("점수 \(price)점에 사기", "Buy for \(price) score", zh: "用 \(price) 分购买", hi: "\(price) स्कोर में खरीदें", es: "Comprar por \(price) puntos", fr: "Acheter pour \(price) de score", ar: "اشترِ مقابل \(price) نقطة", de: "Für \(price) Punkte kaufen", pt: "Comprar por \(price) pontos", ru: "Купить за \(price) очков", ja: "スコア\(price)点で買う", th: "ซื้อด้วยคะแนน \(price)", vi: "Mua bằng \(price) điểm hạng", id: "Beli dengan \(price) skor", tw: "用 \(price) 分購買")
-                             : tr("\(price - p.wallet)점 더 모아요", "\(price - p.wallet) more to go", zh: "还差 \(price - p.wallet) 分", hi: "\(price - p.wallet) और चाहिए", es: "Faltan \(price - p.wallet)", fr: "Encore \(price - p.wallet)", ar: "باقي \(price - p.wallet)", de: "Noch \(price - p.wallet)", pt: "Faltam \(price - p.wallet)", ru: "Осталось \(price - p.wallet)", ja: "あと\(price - p.wallet)点", th: "อีก \(price - p.wallet)", vi: "Còn \(price - p.wallet) nữa", id: "Kurang \(price - p.wallet) lagi", tw: "還差 \(price - p.wallet) 分"))
+                             : tr("\(price - p.score)점 더 모아요", "\(price - p.score) more to go", zh: "还差 \(price - p.score) 分", hi: "\(price - p.score) और चाहिए", es: "Faltan \(price - p.score)", fr: "Encore \(price - p.score)", ar: "باقي \(price - p.score)", de: "Noch \(price - p.score)", pt: "Faltam \(price - p.score)", ru: "Осталось \(price - p.score)", ja: "あと\(price - p.score)点", th: "อีก \(price - p.score)", vi: "Còn \(price - p.score) nữa", id: "Kurang \(price - p.score) lagi", tw: "還差 \(price - p.score) 分"))
                         .font(.system(size: 14, weight: .bold)).foregroundColor(.white)
                         .lineLimit(1).minimumScaleFactor(0.7)
                         .padding(.horizontal, 12).padding(.vertical, 8)

@@ -340,10 +340,10 @@ private fun endingSky(page: Int) = when (page) {
 
 private fun endingText(page: Int, n: String): String = when (page) {
     0 -> tr(
-        "고양이 왕궁에 놀라운 소식이 날아들었어요.\n\"꼬마 햄스터가… 5만 점을 모았다고?!\"",
-        "Shocking news reached the Cat Palace.\n\"A little hamster collected… 50,000 points?!\"",
-        zh = "惊人的消息传到了猫咪王宫。\n“一只小仓鼠……攒到了 5 万分？！”",
-        ja = "ネコ王宮におどろきの知らせが届きました。\n「ちびハムスターが…5万点を集めただと！？」", th = "ข่าวช็อกถึงวังแมว\n\"แฮมสเตอร์ตัวน้อยสะสมได้… 50,000 แต้ม?!\"", vi = "Tin sốc truyền đến Cung điện Mèo.\n\"Một chú hamster nhỏ đã gom được… 50.000 điểm?!\"", id = "Kabar mengejutkan sampai ke Istana Kucing.\n\"Seekor hamster kecil mengumpulkan… 50.000 poin?!\"", hi = "बिल्ली महल में चौंकाने वाली ख़बर पहुँची।\n\"एक छोटे हैम्स्टर ने… 50,000 अंक जमा कर लिए?!\"", ar = "وصل خبر صادم إلى قصر القطط.\n\"هامستر صغير جمع… 50,000 نقطة؟!\"", es = "Una noticia impactante llegó al Palacio Gatuno.\n\"¿Un pequeño hámster juntó… 50.000 puntos?!\"", fr = "Une nouvelle choc parvint au Palais des chats.\n« Un petit hamster a réuni… 50 000 points ?! »", de = "Eine Schocknachricht erreichte den Katzenpalast.\n„Ein kleiner Hamster hat … 50.000 Punkte gesammelt?!“", pt = "Uma notícia chocante chegou ao Palácio dos Gatos.\n\"Um pequeno hamster juntou… 50.000 pontos?!\"", ru = "В Кошачий дворец пришла шокирующая весть.\n«Маленький хомяк набрал… 50 000 очков?!»", tw = "驚人的消息傳到了貓咪王宮。\n「一隻小倉鼠……攢到了 5 萬分？！」",
+        "고양이 왕궁에 놀라운 소식이 날아들었어요.\n\"꼬마 햄스터가… 10만 점을 모았다고?!\"",
+        "Shocking news reached the Cat Palace.\n\"A little hamster collected… 100,000 points?!\"",
+        zh = "惊人的消息传到了猫咪王宫。\n“一只小仓鼠……攒到了 10 万分？！”",
+        ja = "ネコ王宮におどろきの知らせが届きました。\n「ちびハムスターが…10万点を集めただと！？」", th = "ข่าวช็อกถึงวังแมว\n\"แฮมสเตอร์ตัวน้อยสะสมได้… 100,000 แต้ม?!\"", vi = "Tin sốc truyền đến Cung điện Mèo.\n\"Một chú hamster nhỏ đã gom được… 100.000 điểm?!\"", id = "Kabar mengejutkan sampai ke Istana Kucing.\n\"Seekor hamster kecil mengumpulkan… 100.000 poin?!\"", hi = "बिल्ली महल में चौंकाने वाली ख़बर पहुँची।\n\"एक छोटे हैम्स्टर ने… 1,00,000 अंक जमा कर लिए?!\"", ar = "وصل خبر صادم إلى قصر القطط.\n\"هامستر صغير جمع… 100,000 نقطة؟!\"", es = "Una noticia impactante llegó al Palacio Gatuno.\n\"¿Un pequeño hámster juntó… 100.000 puntos?!\"", fr = "Une nouvelle choc parvint au Palais des chats.\n« Un petit hamster a réuni… 100 000 points ?! »", de = "Eine Schocknachricht erreichte den Katzenpalast.\n„Ein kleiner Hamster hat … 100.000 Punkte gesammelt?!“", pt = "Uma notícia chocante chegou ao Palácio dos Gatos.\n\"Um pequeno hamster juntou… 100.000 pontos?!\"", ru = "В Кошачий дворец пришла шокирующая весть.\n«Маленький хомяк набрал… 100 000 очков?!»", tw = "驚人的消息傳到了貓咪王宮。\n「一隻小倉鼠……攢到了 10 萬分？！」",
     )
     1 -> tr(
         "고양이 왕국 한가운데,\n🚩 깃발을 쿵! 꽂은 건 바로 $n!",

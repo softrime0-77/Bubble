@@ -49,10 +49,10 @@ export function renameCost(freeUsed: unknown, tickets: unknown): "free" | "ticke
 /**
  * 🚩 땅: 고양이 왕국에서 독립하는 최종 목표. 한 번만 살 수 있고,
  * 결제로 충전한 💰 상점 포인트는 못 쓰고 계급·랭킹 점수(score)로 삽니다.
- * 사면 랭킹 점수에서 5만 점이 빠지고, 쓸 수 있는 점수(wallet)도 같이 빠짐 (0 밑으로는 안 내려감).
+ * 사면 랭킹 점수에서 10만 점이 빠지고, 쓸 수 있는 점수(wallet)도 같이 빠짐 (0 밑으로는 안 내려감).
  * app Catalog.kt · ios Catalog.swift LAND_PRICE와 같게
  */
-export const LAND_PRICE = 50_000;
+export const LAND_PRICE = 100_000;
 
 /** 땅을 살 수 있는지: 이미 있으면 "owned", 점수가 모자라면 "short" */
 export function landCheck(owned: unknown, score: number): "ok" | "owned" | "short" {

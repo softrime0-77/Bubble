@@ -61,7 +61,7 @@ jobs:
       - name: Deploy functions + Firestore rules
         run: npx --yes firebase-tools@13 deploy --only functions,firestore:rules --project bubble-422ef --non-interactive --force
 
-      # 매칭 대기열 색인(firestore.indexes.json). --force 없이 배포해서 콘솔에서 만든 다른 색인은 지우지 않음.
+      # Firestore 색인은 firestore.indexes.json이 기준: 파일에 없는 색인은 --force로 지움 (콘솔에서 만든 색인도 지워지니 쓰려면 파일에 넣을 것).
       # 색인은 만들어지는 데 몇 분 걸리고, 그동안 매칭은 예전 방식(대기열 100명 읽기)으로 동작함
       - name: Deploy Firestore indexes
-        run: npx --yes firebase-tools@13 deploy --only firestore:indexes --project bubble-422ef --non-interactive
+        run: npx --yes firebase-tools@13 deploy --only firestore:indexes --project bubble-422ef --non-interactive --force

@@ -1872,7 +1872,7 @@ function isAdmin(req: CallableRequest): boolean {
 }
 
 /**
- * 🛠 관리자: 닉네임(정확히 같은 것)이나 uid로 사용자 찾기. 빈 칸이면 나 자신.
+ * 🛠 관리자: 닉네임(대소문자·띄어쓰기 무시, 닉네임 장부)이나 uid로 사용자 찾기. 빈 칸이면 나 자신.
  * 관리자 이메일(구글 로그인, 인증됨)만 쓸 수 있음.
  */
 export const adminFindUser = onCall(async (req) => {
@@ -1886,6 +1886,12 @@ export const adminFindUser = onCall(async (req) => {
   } else {
     const byId = await users.doc(q).get().catch(() => null);
     if (byId?.exists) docs.push(byId);
+    // 🪪 닉네임 장부로 찾기: 대소문자·띄어쓰기를 달리 쳐도 그 사람
+    const owner = (await nameRef(q).get()).get("uid") as string | undefined;
+    if (owner && !docs.some((x) => x.id === owner)) {
+      const d = await users.doc(owner).get();
+      if (d.exists) docs.push(d);
+    }
     const byName = await users.where("name", "==", q).limit(10).get();
     for (const d of byName.docs) if (!docs.some((x) => x.id === d.id)) docs.push(d);
   }

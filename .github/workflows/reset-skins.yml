@@ -1,10 +1,11 @@
-name: Reset bought characters (one user)
+name: Refund characters & land (one user)
 
-# 🧸 한 사람이 산 캐릭터(유료 스킨)를 "안 산 상태"로 되돌립니다 (전부 또는 고른 것만). 산 값은 💰 상점 포인트로 돌려줘요.
-# Actions 탭 → "Reset bought characters (one user)" → Run workflow
+# 🧸 한 사람이 산 캐릭터(유료 스킨)·🚩 땅을 "안 산 상태"로 되돌립니다 (전부 또는 고른 것만).
+#    캐릭터 값은 💰 상점 포인트로, 땅값은 🎮 점수(쓸 수 있는 점수)로 돌려줘요.
+# Actions 탭 → "Refund characters & land (one user)" → Run workflow
 #   - user: 구글 이메일, uid, 또는 닉네임
-#   - skins: 환불할 캐릭터 (목록 번호, 이름, ID를 쉼표로. 예: 1,3 / 산타 햄스터). 비우면 전부
-#   - 처음엔 confirm을 비워 두고 실행 → 산 캐릭터 목록(번호 붙여서)과 환불할 것만 보여줌 (미리보기)
+#   - skins: 환불할 것 (목록 번호, 이름, ID를 쉼표로. 예: 1,3 / 산타 햄스터 / 땅). 비우면 전부
+#   - 처음엔 confirm을 비워 두고 실행 → 산 목록(번호 붙여서)과 환불할 것만 보여줌 (미리보기)
 #   - 실제로 되돌리려면 confirm에 RESET 입력
 # 필요한 Secret: FIREBASE_SERVICE_ACCOUNT (배포용과 같은 키).
 
@@ -15,7 +16,7 @@ on:
         description: "구글 이메일, uid, 또는 닉네임"
         required: true
       skins:
-        description: "환불할 캐릭터: 목록 번호·이름을 쉼표로 (예: 1,3). 비우면 전부"
+        description: "환불할 것: 목록 번호·이름을 쉼표로 (예: 1,3 또는 땅). 비우면 전부"
         required: false
         default: ""
       confirm:

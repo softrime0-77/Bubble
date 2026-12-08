@@ -32,9 +32,9 @@ import kotlin.random.Random
 /**
  * 공격받았지만 안 터진 상대 방울에 1초 남짓 남는 캐릭터 흔적 (모습만, 승패에는 영향 없음).
  * 눈송이 얼음 · 황금 코팅 · 핑크 하트 · 까망 발톱 · 복냥이 福 도장 · 문어 먹물 · 펭귄 눈 ·
- * 판다 발도장 · 아기 용 불꽃 · 토끼 발자국 · 유니콘 별가루 · 기본 고양이 발도장 · 기본 햄스터 해바라기씨
+ * 판다 발도장 · 아기 용 불꽃 · 토끼 발자국 · 유니콘 별가루 · 예언 수정구슬 별가루 · 보물 보석·금화 · 쌍둥이 하트 · 기본 고양이 발도장 · 기본 햄스터 해바라기씨
  */
-enum class MarkKind { ICE, GOLD, HEART, CLAW, STAMP, INK, SNOW, BAMBOO, FIRE, HOP, MAGIC, PAW, SEED, SPLASH, CHECK, FLAG, SLASH, LEAF }
+enum class MarkKind { ICE, GOLD, HEART, CLAW, STAMP, INK, SNOW, BAMBOO, FIRE, HOP, MAGIC, STARDUST, JEWEL, TWIN_HEART, PAW, SEED, SPLASH, CHECK, FLAG, SLASH, LEAF }
 
 fun markKind(skin: Animal?, side: Side): MarkKind = when (skin) {
     Animal.SNOW_HAMSTER -> MarkKind.ICE
@@ -50,9 +50,9 @@ fun markKind(skin: Animal?, side: Side): MarkKind = when (skin) {
     Animal.UNICORN -> MarkKind.MAGIC
     Animal.KNIGHT -> MarkKind.SLASH     // 🛡️ 기사 햄스터: 칼로 쓱 베기
     Animal.MORPH -> MarkKind.LEAF       // 🎭 변신 햄스터: 나뭇잎 위장 → 펑!
-    Animal.TREASURE -> MarkKind.GOLD    // 📦 보물 햄스터: 반짝 금가루
-    Animal.ORACLE -> MarkKind.MAGIC     // 🔮 예언 햄스터: 별가루
-    Animal.TWIN -> MarkKind.HEART       // 👯 쌍둥이 햄스터: 하트
+    Animal.TREASURE -> MarkKind.JEWEL   // 📦 보물 햄스터: 보석·금화가 퐁퐁
+    Animal.ORACLE -> MarkKind.STARDUST  // 🔮 예언 햄스터: 수정구슬 별가루
+    Animal.TWIN -> MarkKind.TWIN_HEART  // 👯 쌍둥이 햄스터: 쌍둥이 하트
     Animal.TRAITOR_CAT -> MarkKind.PAW  // 🐱 배신냥: 고양이 발도장
     Animal.HAMSTER -> MarkKind.SEED
     else -> if (com.bubble.game.game.SideLook.of(side) == Side.CAT) MarkKind.PAW else MarkKind.SEED
@@ -278,6 +278,62 @@ private fun DrawScope.drawMark(kind: MarkKind, c: Offset, r: Float, p: Float, s:
                 star(Offset(c.x + cos(ang) * d, c.y + sin(ang) * d), (3f + w * 5f) * density, Color.hsv((i * 36f) % 360f, 0.35f, 1f).copy(alpha = a))
             }
         }
+        // 🔮 수정구슬 별가루: 보랏빛 안개가 은은히 감돌고, 별가루가 하나씩 반짝이며 살랑 떠오름 (고리 없음)
+        MarkKind.STARDUST -> {
+            val glow = 0.85f + 0.15f * sin(p * 4f * PI.toFloat())
+            drawCircle(Brush.radialGradient(listOf(Color(0x88EFE6FF), Color(0x80A58BFF), Color(0x00A58BFF)), c, r * glow), r * glow, c, alpha = a)
+            drawCircle(Brush.radialGradient(listOf(Color(0x99FFFFFF), Color(0x00FFFFFF)), Offset(c.x - r * 0.3f, c.y - r * 0.35f), r * 0.35f), r * 0.35f, Offset(c.x - r * 0.3f, c.y - r * 0.35f), alpha = a)
+            val dust = listOf(Color(0xFFB39DFF), Color(0xFF8FD3FF), Color(0xFFFFE680), Color.White)
+            s.forEachIndexed { i, (u, v, w) ->
+                val ang = u * tau
+                val d = r * (0.15f + v * 0.75f)
+                val tw = sin((p * 2.5f + w * 2f) * PI.toFloat()).coerceAtLeast(0f)
+                if (tw > 0.01f) star(Offset(c.x + cos(ang) * d, c.y + sin(ang) * d - p * r * 0.3f), (2.5f + w * 4.5f) * tw * density, dust[i % dust.size].copy(alpha = a))
+            }
+            if (p < 0.35f) star(c, r * 0.3f * sin(p / 0.35f * PI.toFloat()), Color.White.copy(alpha = 0.95f))
+        }
+        // 💎 보물 흔적: 금빛 후광 + 보석·금화가 퐁퐁 튀어 올랐다 떨어짐 + 반짝
+        MarkKind.JEWEL -> {
+            drawCircle(Brush.radialGradient(listOf(Color(0x99FFF3B0), Color(0x66FFC21A), Color(0x00FFC21A)), c, r), r, c, alpha = a)
+            val gems = listOf(Color(0xFF7FD3FF), Color(0xFFC9A6FF), Color(0xFFFF8FC0), Color(0xFF6EDBA6))
+            s.take(9).forEachIndexed { i, (u, v, w) ->
+                val q = ((p - i * 0.04f) / 0.75f).coerceIn(0f, 1f)
+                if (q <= 0f || q >= 1f) return@forEachIndexed
+                val pos = Offset(c.x + (u - 0.5f) * r * 2f * q, c.y + r * 0.25f - r * (0.55f + v * 0.45f) * 4f * q * (1f - q))
+                val al = a * (1f - ((q - 0.8f) / 0.2f).coerceIn(0f, 1f))
+                val sz = (6f + w * 4f) * density
+                if (i % 3 == 0) fxShape(FxShape.COIN, pos, sz, Color(0xFFFFC21A).copy(alpha = al), q * 360f * (w - 0.5f))
+                else gem(pos, sz * 1.15f, gems[i % gems.size].copy(alpha = al), q * 120f * (u - 0.5f))
+            }
+            s.drop(9).forEach { (u, v, w) ->
+                star(Offset(c.x + (u - 0.5f) * r * 1.6f, c.y + (v - 0.5f) * r * 1.6f), (3f + 5f * sin((p * 3f + w) * PI.toFloat()).coerceAtLeast(0f)) * density, Color(0xFFFFF59D).copy(alpha = a))
+            }
+        }
+        // 💞 쌍둥이 하트: 분홍·보라 하트 둘이 빙글빙글 돌며 가까워지다 가운데서 콩! 겹쳐지고 작은 하트가 사방으로 뿅뿅
+        MarkKind.TWIN_HEART -> {
+            val pink = Color(0xFFFF8FC0)
+            val lilac = Color(0xFFB99BFF)
+            val meet = 0.42f
+            if (p < meet) {
+                val q = p / meet
+                val d = r * 0.6f * (1f - q * q)
+                val ang = q * tau * 1.25f
+                listOf(pink, lilac).forEachIndexed { k, col ->
+                    val an = ang + k * PI.toFloat()
+                    fxShape(FxShape.HEART, Offset(c.x + cos(an) * d, c.y + sin(an) * d * 0.6f), 12f * density, col.copy(alpha = a), sin(an) * 15f)
+                }
+            } else {
+                val q = (p - meet) / (1f - meet)
+                val pop = if (q < 0.15f) 1.3f * q / 0.15f else 1.3f - 0.3f * ((q - 0.15f) / 0.15f).coerceAtMost(1f)
+                fxShape(FxShape.HEART, Offset(c.x + r * 0.14f, c.y - r * 0.08f), r * 0.3f * pop, lilac.copy(alpha = a), 12f)
+                fxShape(FxShape.HEART, Offset(c.x - r * 0.1f, c.y + r * 0.04f), r * 0.3f * pop, pink.copy(alpha = a), -8f)
+                repeat(8) { i ->
+                    val an = i * tau / 8 + 0.2f
+                    val d = r * (0.3f + q * 0.75f)
+                    fxShape(FxShape.HEART, Offset(c.x + cos(an) * d, c.y + sin(an) * d), (5f + (i % 2) * 2f) * density * (1f - q * 0.5f), (if (i % 2 == 0) pink else lilac).copy(alpha = (1f - q) * a))
+                }
+            }
+        }
         // 💧 물보라: 물결 고리 두 겹 + 사방으로 튀는 물방울
         MarkKind.SPLASH -> {
             val water = Color(0xFF4FC3F7)
@@ -444,6 +500,23 @@ private fun DrawScope.leaf(c: Offset, len: Float, color: Color) {
     }
     drawPath(path, color)
     drawLine(Color(0xFF3E5A2A).copy(alpha = color.alpha * 0.6f), Offset(c.x, c.y - len * 0.8f), Offset(c.x, c.y + len * 1.15f), 1.5f.dp.toPx(), StrokeCap.Round)
+}
+
+/** 💎 보석: 위는 납작, 아래는 뾰족 + 밝은 면과 허리선 */
+private fun DrawScope.gem(c: Offset, r: Float, color: Color, rot: Float) {
+    rotate(rot, pivot = c) {
+        val body = Path().apply {
+            moveTo(c.x - r * 0.55f, c.y - r * 0.55f); lineTo(c.x + r * 0.55f, c.y - r * 0.55f)
+            lineTo(c.x + r, c.y - r * 0.1f); lineTo(c.x, c.y + r); lineTo(c.x - r, c.y - r * 0.1f); close()
+        }
+        drawPath(body, color)
+        val facet = Path().apply {
+            moveTo(c.x - r * 0.55f, c.y - r * 0.55f); lineTo(c.x - r * 0.15f, c.y - r * 0.1f)
+            lineTo(c.x, c.y + r); lineTo(c.x - r, c.y - r * 0.1f); close()
+        }
+        drawPath(facet, Color.White.copy(alpha = color.alpha * 0.35f))
+        drawLine(Color.White.copy(alpha = color.alpha * 0.8f), Offset(c.x - r, c.y - r * 0.1f), Offset(c.x + r, c.y - r * 0.1f), r * 0.12f)
+    }
 }
 
 private fun DrawScope.star(c: Offset, r: Float, color: Color) {

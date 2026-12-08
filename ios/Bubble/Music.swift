@@ -105,22 +105,22 @@ final class Music: ObservableObject {
         case select, shoot, hit, pop, split, potion, coin, win, lose, buy, equip, match
         case turn, tick, checkin, mission, weekly
         case rankUp = "rank_up", rankDown = "rank_down"
-        case splitInk = "split_ink", splitIce = "split_ice", splitFire = "split_fire", splitMagic = "split_magic"
+        case splitInk = "split_ink", splitWater = "split_water", splitIce = "split_ice", splitFire = "split_fire", splitMagic = "split_magic"
         case splitBamboo = "split_bamboo", splitBoing = "split_boing", splitGold = "split_gold"
         case coinDragon = "coin_dragon", coinRabbit = "coin_rabbit", coinUnicorn = "coin_unicorn"
         case markIce = "mark_ice", markGold = "mark_gold", markHeart = "mark_heart", markClaw = "mark_claw", markStamp = "mark_stamp"
-        case markInk = "mark_ink", markSnow = "mark_snow", markBamboo = "mark_bamboo", markFire = "mark_fire", markHop = "mark_hop", markMagic = "mark_magic"
+        case markInk = "mark_ink", markSplash = "mark_splash", markSnow = "mark_snow", markBamboo = "mark_bamboo", markFire = "mark_fire", markHop = "mark_hop", markMagic = "mark_magic"
         case markSlash = "mark_slash", markLeaf = "mark_leaf"
         var volume: Float {
             switch self {
             case .markGold, .markHeart, .markClaw, .markSnow, .markMagic: return 0.8
-            case .markIce, .markInk, .markBamboo, .markFire, .markHop, .markSlash, .markLeaf: return 0.85
+            case .markIce, .markInk, .markSplash, .markBamboo, .markFire, .markHop, .markSlash, .markLeaf: return 0.85
             case .markStamp: return 0.9
             case .select, .tick: return 0.7
             case .shoot: return 0.75
             case .equip, .turn: return 0.8
             case .coin, .coinDragon: return 0.85
-            case .hit, .split, .lose, .splitInk, .splitIce, .splitFire, .splitMagic, .splitBamboo, .splitBoing, .splitGold, .rankDown: return 0.9
+            case .hit, .split, .lose, .splitInk, .splitWater, .splitIce, .splitFire, .splitMagic, .splitBamboo, .splitBoing, .splitGold, .rankDown: return 0.9
             case .coinRabbit, .coinUnicorn, .mission: return 0.95
             case .pop, .potion, .win, .buy, .match, .checkin, .rankUp, .weekly: return 1.0
             }
@@ -138,7 +138,7 @@ final class Music: ObservableObject {
     /// 캐릭터별 분할 소리
     static func splitSfx(_ skin: Animal?) -> Sfx {
         switch skin {
-        case .octopus: return .splitInk
+        case .octopus: return .splitWater   // 💧 촤악 물보라
         case .penguin, .snowHamster: return .splitIce
         case .dragon: return .splitFire
         case .unicorn, .pinkCat, .oracle, .twin: return .splitMagic

@@ -69,7 +69,7 @@ import kotlin.random.Random
 // ======================= 캐릭터별 이펙트 테마 =======================
 
 /** 터질 때·날아갈 때 흩뿌리는 모양 */
-enum class FxShape { STAR, HEART, PAW, SNOW, COIN, BONE, LEAF, CLOUD, MOON, SEED, INK, FLAME, ICE, DROP, FLAG }
+enum class FxShape { STAR, HEART, PAW, SNOW, COIN, BONE, LEAF, CLOUD, MOON, SEED, INK, FLAME, ICE, DROP, FLAG, STAMP }
 
 /** 캐릭터마다 다른 반짝이 색과 모양, 터질 때 붙는 이모지 */
 data class FxTheme(val colors: List<Color>, val shapes: List<FxShape>, val emoji: String) {
@@ -85,7 +85,7 @@ fun fxTheme(side: Side, skin: Animal?): FxTheme = when (skin ?: if (com.bubble.g
     Animal.GOLD_HAMSTER -> FxTheme(listOf(Color(0xFFFFB800), Color(0xFFFFE680), Color.White, Color(0xFFFF9F1C)), listOf(FxShape.COIN, FxShape.STAR), "✨")
     Animal.OCTOPUS -> FxTheme(listOf(Color(0xFF4FC3F7), Color(0xFFB3E5FC), Color(0xFF29B6F6), Color.White), listOf(FxShape.DROP, FxShape.STAR), "💧")
     Animal.PENGUIN -> FxTheme(listOf(Color(0xFF7FD3FF), Color.White, Color(0xFF5CC8FF), Color(0xFFBFE9FF)), listOf(FxShape.ICE, FxShape.SNOW, FxShape.STAR), "🐧")
-    Animal.PANDA -> FxTheme(listOf(Color(0xFFE53935), Color(0xFFFFD54F), Color.White, Color(0xFFFF8A80)), listOf(FxShape.STAR, FxShape.HEART), "💮")
+    Animal.PANDA -> FxTheme(listOf(Color(0xFFE53935), Color(0xFFFFD54F), Color.White, Color(0xFFFF8A80)), listOf(FxShape.STAMP, FxShape.STAR, FxShape.HEART), "💮")
     Animal.DRAGON -> FxTheme(listOf(Color(0xFFFF6A2B), Color(0xFFFFC21A), Color(0xFFFF2D55), Color.White), listOf(FxShape.FLAME, FxShape.STAR), "🔥")
     Animal.RABBIT -> FxTheme(listOf(Color(0xFFE53935), Color.White, Color(0xFFFFC94D), Color(0xFF64B5F6)), listOf(FxShape.FLAG, FxShape.STAR), "🚩")
     Animal.UNICORN -> FxTheme(listOf(Color(0xFFFF7EB3), Color(0xFFFFE066), Color(0xFF7FC8FF), Color(0xFFB98CFF), Color(0xFF7DDB9B), Color.White), listOf(FxShape.STAR, FxShape.HEART), "🌈")
@@ -224,6 +224,14 @@ fun DrawScope.fxShape(shape: FxShape, c: Offset, r: Float, color: Color, rot: Fl
                 }
                 drawPath(p, color)
                 drawCircle(Color.White.copy(alpha = color.alpha * 0.7f), r * 0.2f, c + Offset(-r * 0.3f, r * 0.15f))
+            }
+            FxShape.STAMP -> {
+                // 💮 출석 도장: 하얀 종이 위 빨간 동그라미 + 체크 (테마 색과 상관없이 도장은 빨강)
+                val ink = Color(0xFFE53935).copy(alpha = color.alpha)
+                drawCircle(Color.White.copy(alpha = color.alpha * 0.85f), r * 0.95f, c)
+                drawCircle(ink, r * 0.8f, c, style = Stroke(r * 0.2f))
+                val check = Path().apply { moveTo(c.x - r * 0.4f, c.y); lineTo(c.x - r * 0.1f, c.y + r * 0.32f); lineTo(c.x + r * 0.45f, c.y - r * 0.35f) }
+                drawPath(check, ink, style = Stroke(r * 0.2f, cap = StrokeCap.Round))
             }
             FxShape.FLAG -> {
                 // 🚩 작은 깃발
@@ -431,6 +439,8 @@ private fun ShotFx(s0: FlyingShot, target: (FlyingShot) -> Pair<Offset, Float>?,
             // 칼끝 반짝
             sparkle(a1, orbPx * 0.55f * fadeS, Color.White.copy(alpha = fadeS))
             if (sp > 0.3f) burst(s.from, orbPx * 1.6f, ((sp - 0.3f) / 0.7f).coerceIn(0f, 1f), theme, ps, rays = 10)
+            // 💧 물햄스터: 자른 자리에서 물보라가 촤악
+            if (s.skin == Animal.OCTOPUS) waterSplash(s.from, orbPx * 1.5f, (fly.value - 0.1f) / 0.85f)
         }
         if (hit.value == 0f) {
             // 꼬리: 반짝이 + 캐릭터 모양
@@ -1077,7 +1087,10 @@ fun ReviveFx(r: ReviveBurst, onDone: (ReviveBurst) -> Unit) {
 // ======================= 스킨별 승리 효과 · 타이머 테마 =======================
 
 /** 승리 효과 겹(layer) 종류: 캐릭터마다 몇 개를 골라 씀 */
-enum class WinFx { FIREWORKS, STORM, RAINBOW, NIGHT, PAWS, INK, SLED, CLOUDS, FLAMES }
+enum class WinFx { FIREWORKS, STORM, RAINBOW, NIGHT, PAWS, INK, SLED, CLOUDS, FLAMES, CRYSTAL }
+
+/** 🔮 예언의 밤 별자리 (화면 비율 좌표, 차례로 이어짐) */
+private val ORACLE_STARS = listOf(0.1f to 0.3f, 0.22f to 0.2f, 0.35f to 0.27f, 0.47f to 0.17f, 0.58f to 0.29f, 0.66f to 0.21f, 0.74f to 0.33f)
 
 /** 캐릭터별 승리 효과 (테마 비는 모두 공통) */
 fun winFx(side: Side, skin: Animal?): List<WinFx> = when (skin ?: if (com.bubble.game.game.SideLook.of(side) == Side.CAT) null else Animal.HAMSTER) {
@@ -1097,7 +1110,7 @@ fun winFx(side: Side, skin: Animal?): List<WinFx> = when (skin ?: if (com.bubble
     Animal.KNIGHT -> listOf(WinFx.FIREWORKS)                // 🛡️ 은빛 별 폭죽
     Animal.MORPH -> listOf(WinFx.STORM)                     // 🍃 나뭇잎 회오리
     Animal.TREASURE -> listOf(WinFx.FIREWORKS)              // 💎 보석 폭죽
-    Animal.ORACLE -> listOf(WinFx.RAINBOW, WinFx.FIREWORKS) // 🔮 무지개 + 별
+    Animal.ORACLE -> listOf(WinFx.CRYSTAL, WinFx.FIREWORKS) // 🔮 예언의 밤 별자리 + 별
     Animal.TWIN -> listOf(WinFx.FIREWORKS)                  // 💞 하트 폭죽
     Animal.TRAITOR_CAT -> listOf(WinFx.RAINBOW, WinFx.PAWS) // 🐱 무지개 + 고양이 발자국 (햄스터 편!)
     Animal.SHEEP -> listOf(WinFx.CLOUDS)                    // ☁️ 구름이 둥실
@@ -1107,7 +1120,7 @@ fun winFx(side: Side, skin: Animal?): List<WinFx> = when (skin ?: if (com.bubble
 
 /**
  * 이겼을 때 내 캐릭터 테마로 쏟아지는 비 + 캐릭터별 효과
- * (폭죽 · 눈보라 · 무지개 · 별똥별 · 발자국 · 먹물 · 썰매 · 구름 · 불꽃). 승패에는 영향 없음 (모습만).
+ * (폭죽 · 눈보라 · 무지개 · 별똥별 · 발자국 · 먹물 · 썰매 · 구름 · 불꽃 · 예언 별자리). 승패에는 영향 없음 (모습만).
  */
 @Composable
 fun WinRain(side: Side, skin: Animal?) {
@@ -1134,6 +1147,28 @@ fun WinRain(side: Side, skin: Animal?) {
                 sparkle(head, 10.dp.toPx() * (1f - tt * 0.5f), Color.White.copy(alpha = 1f - tt))
             }
             fxShape(FxShape.MOON, Offset(w * 0.82f, h * 0.12f), 30.dp.toPx(), Color(0xFFFFE680))
+        }
+        if (WinFx.CRYSTAL in layers) {
+            // 🔮 예언의 밤: 보랏빛 하늘 + 살랑이는 초승달 + 별이 하나씩 켜지며 이어지는 별자리
+            drawRect(Brush.verticalGradient(listOf(Color(0x997C6CF2), Color(0x44B39DFF), Color.Transparent), 0f, h * 0.65f))
+            fxShape(FxShape.MOON, Offset(w * 0.82f, h * 0.1f + sin(fall * 2 * PI.toFloat()) * 6.dp.toPx()), 28.dp.toPx(), Color(0xFFFFE680))
+            val pts = ORACLE_STARS.map { (u, v) -> Offset(w * u, h * v) }
+            val prog = fall * 1.4f * (pts.size - 1)
+            for (i in 0 until pts.size - 1) {
+                val seg = (prog - i).coerceIn(0f, 1f)
+                if (seg > 0f) drawLine(Color(0xFFEDE4FF).copy(alpha = 0.8f), pts[i], pts[i] + (pts[i + 1] - pts[i]) * seg, 2.dp.toPx(), StrokeCap.Round)
+            }
+            pts.forEachIndexed { i, pt ->
+                if (prog >= i - 0.01f) {
+                    sparkle(pt, 9.dp.toPx() * (0.75f + 0.25f * sin(fall * 6 * PI.toFloat() + i)), Color.White)
+                    drawCircle(Color(0xFFFFE680), 2.5f.dp.toPx(), pt)
+                }
+            }
+            for (i in 0 until 18) {
+                val q = drops[i]
+                val tw = sin((fall * 3f + q.a) * 2 * PI.toFloat()).coerceAtLeast(0f)
+                if (tw > 0.05f) sparkle(Offset(w * (q.k % 997) / 997f, h * 0.55f * q.s), 5.dp.toPx() * tw, Color.White.copy(alpha = 0.9f))
+            }
         }
         if (WinFx.RAINBOW in layers) {
             val colors = listOf(Color(0xFFFF7EB3), Color(0xFFFFB86B), Color(0xFFFFE066), Color(0xFF7DDB9B), Color(0xFF7FC8FF), Color(0xFFB98CFF))
@@ -1249,6 +1284,35 @@ fun WinRain(side: Side, skin: Animal?) {
                 Side.CAT, Modifier.offset { IntOffset((x - sz / 2).roundToInt(), (y - sz * 0.85f).roundToInt()) }.size(56.dp),
                 skin = Animal.PENGUIN, happy = true,
             )
+        }
+    }
+}
+
+/** 💧 물보라 [q]: 0 → 1. 물결 고리 두 겹 + 왕관처럼 솟았다 떨어지는 물방울 + 하얀 물보라 */
+fun DrawScope.waterSplash(c: Offset, r: Float, q: Float) {
+    if (q <= 0f || q >= 1f) return
+    val water = Color(0xFF4FC3F7)
+    val a = 1f - ((q - 0.6f) / 0.4f).coerceIn(0f, 1f)
+    for (k in 0..1) {
+        val w = ((q - k * 0.15f) / 0.75f).coerceIn(0f, 1f)
+        if (w > 0f) drawOval(water.copy(alpha = 0.75f * (1f - w)), Offset(c.x - r * (0.3f + w * 0.9f), c.y - r * (0.3f + w * 0.9f) * 0.45f),
+            Size(r * (0.3f + w * 0.9f) * 2, r * (0.3f + w * 0.9f) * 0.9f), style = Stroke((5f - k * 2f) * density))
+    }
+    val tau = (2 * PI).toFloat()
+    for (i in 0 until 14) {
+        val ang = -PI.toFloat() * (0.08f + 0.84f * i / 13f) + sin(i * 2.3f) * 0.12f
+        val sp = 0.7f + ((i * 37) % 10) / 10f * 0.6f
+        val x = c.x + cos(ang) * r * 1.6f * sp * q
+        val y = c.y + sin(ang) * r * 2.1f * sp * q + q * q * r * 1.7f
+        val sz = (3.5f + (i % 3) * 1.8f) * density * (1f - q * 0.4f)
+        drawCircle((if (i % 4 == 0) Color(0xFFB3E5FC) else water).copy(alpha = 0.9f * a), sz, Offset(x, y))
+        drawCircle(Color.White.copy(alpha = 0.75f * a), sz * 0.35f, Offset(x - sz * 0.3f, y - sz * 0.3f))
+    }
+    if (q < 0.45f) {
+        val m = q / 0.45f
+        repeat(6) { i ->
+            val an = i * tau / 6 + 0.4f
+            drawCircle(Color.White.copy(alpha = 0.7f * (1f - m)), r * 0.16f * (0.6f + m), c + Offset(cos(an) * r * 0.35f * m, sin(an) * r * 0.25f * m - r * 0.2f * m))
         }
     }
 }

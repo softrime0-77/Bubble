@@ -9,7 +9,7 @@ private func msin(_ x: CGFloat) -> CGFloat { CGFloat(sin(Double(x))) }
 private func clamp(_ x: CGFloat) -> CGFloat { min(1, max(0, x)) }
 
 enum MarkKind: CaseIterable {
-    case ice, gold, heart, claw, stamp, ink, snow, bamboo, fire, hop, magic, paw, seed, splash, check, flag, slash, leaf
+    case ice, gold, heart, claw, stamp, ink, snow, bamboo, fire, hop, magic, stardust, jewel, twinHeart, paw, seed, splash, check, flag, slash, leaf
 
     static func of(_ skin: Animal?, _ side: Side) -> MarkKind {
         switch skin {
@@ -26,9 +26,9 @@ enum MarkKind: CaseIterable {
         case .unicorn: return .magic
         case .knight: return .slash     // 🛡️ 기사 햄스터: 칼로 쓱 베기
         case .morph: return .leaf       // 🎭 변신 햄스터: 나뭇잎 위장 → 펑!
-        case .treasure: return .gold    // 📦 보물 햄스터: 반짝 금가루
-        case .oracle: return .magic     // 🔮 예언 햄스터: 별가루
-        case .twin: return .heart       // 👯 쌍둥이 햄스터: 하트
+        case .treasure: return .jewel   // 📦 보물 햄스터: 보석·금화가 퐁퐁
+        case .oracle: return .stardust  // 🔮 예언 햄스터: 수정구슬 별가루
+        case .twin: return .twinHeart   // 👯 쌍둥이 햄스터: 쌍둥이 하트
         case .traitorCat: return .paw   // 🐱 배신냥: 고양이 발도장
         case .hamster: return .seed
         default: return SideLook.of(side) == .cat ? .paw : .seed
@@ -39,8 +39,8 @@ enum MarkKind: CaseIterable {
     var sfx: Music.Sfx {
         switch self {
         case .ice: return .markIce
-        case .gold: return .markGold
-        case .heart: return .markHeart
+        case .gold, .jewel: return .markGold
+        case .heart, .twinHeart: return .markHeart
         case .claw: return .markClaw
         case .stamp: return .markStamp
         case .ink: return .markInk
@@ -48,10 +48,10 @@ enum MarkKind: CaseIterable {
         case .bamboo: return .markBamboo
         case .fire: return .markFire
         case .hop: return .markHop
-        case .magic: return .markMagic
+        case .magic, .stardust: return .markMagic
         case .paw, .seed: return .hit
-        // 💧 물보라 · 💮 출석 도장 · 🚩 깃발 (비슷한 소리 재사용)
-        case .splash: return .markInk
+        case .splash: return .markSplash
+        // 💮 출석 도장 · 🚩 깃발 (비슷한 소리 재사용)
         case .check: return .markStamp
         case .flag: return .markHop
         case .slash: return .markSlash
@@ -107,6 +107,9 @@ struct HitMarkFx: View {
         case .fire: fire(&ctx, c, r, p, a)
         case .hop: hop(&ctx, c, r, p, a)
         case .magic: magic(&ctx, c, r, p, a)
+        case .stardust: stardust(&ctx, c, r, p, a)
+        case .jewel: jewel(&ctx, c, r, p, a)
+        case .twinHeart: twinHearts(&ctx, c, r, p, a)
         case .paw: paw(&ctx, CGPoint(x: c.x, y: c.y + r * 0.1), r * 0.5 * pop(p), Color(hex: 0xFF8FB8).opacity(0.85 * a))
         case .seed: seed(&ctx, c, r, p, a)
         case .splash: splash(&ctx, c, r, p, a)
@@ -454,6 +457,99 @@ struct HitMarkFx: View {
             let d = r * (0.6 + s.1 * 0.5)
             star(&ctx, CGPoint(x: c.x + mcos(ang) * d, y: c.y + msin(ang) * d), 3 + s.2 * 5,
                  Color(hue: Double(i) * 36 / 360, saturation: 0.35, brightness: 1).opacity(a))
+        }
+    }
+
+    // 🔮 수정구슬 별가루: 보랏빛 안개가 은은히 감돌고, 별가루가 하나씩 반짝이며 살랑 떠오름 (고리 없음)
+    private func stardust(_ ctx: inout GraphicsContext, _ c: CGPoint, _ r: CGFloat, _ p: CGFloat, _ a: Double) {
+        let glow = 0.85 + 0.15 * msin(p * 4 * .pi)
+        var g = ctx
+        g.opacity = a
+        g.fill(circle(c, r * glow), with: .radialGradient(Gradient(colors: [Color(hex: 0xEFE6FF, alpha: 0.53), Color(hex: 0xA58BFF, alpha: 0.5), Color(hex: 0xA58BFF, alpha: 0)]), center: c, startRadius: 0, endRadius: r * glow))
+        let hl = CGPoint(x: c.x - r * 0.3, y: c.y - r * 0.35)
+        g.fill(circle(hl, r * 0.35), with: .radialGradient(Gradient(colors: [Color.white.opacity(0.6), Color.white.opacity(0)]), center: hl, startRadius: 0, endRadius: r * 0.35))
+        let dust: [Color] = [Color(hex: 0xB39DFF), Color(hex: 0x8FD3FF), Color(hex: 0xFFE680), .white]
+        for (i, s) in seeds.enumerated() {
+            let ang = s.0 * mTau
+            let d = r * (0.15 + s.1 * 0.75)
+            let tw = max(0, msin((p * 2.5 + s.2 * 2) * .pi))
+            if tw > 0.01 {
+                star(&ctx, CGPoint(x: c.x + mcos(ang) * d, y: c.y + msin(ang) * d - p * r * 0.3), (2.5 + s.2 * 4.5) * tw, dust[i % dust.count].opacity(a))
+            }
+        }
+        if p < 0.35 { star(&ctx, c, r * 0.3 * msin(p / 0.35 * .pi), Color.white.opacity(0.95)) }
+    }
+
+    // 💎 보물 흔적: 금빛 후광 + 보석·금화가 퐁퐁 튀어 올랐다 떨어짐 + 반짝
+    private func jewel(_ ctx: inout GraphicsContext, _ c: CGPoint, _ r: CGFloat, _ p: CGFloat, _ a: Double) {
+        ctx.fill(circle(c, r), with: .radialGradient(Gradient(colors: [Color(hex: 0xFFF3B0, alpha: 0.6 * a), Color(hex: 0xFFC21A, alpha: 0.4 * a), Color(hex: 0xFFC21A, alpha: 0)]),
+                                                     center: c, startRadius: 0, endRadius: r))
+        let gems: [Color] = [Color(hex: 0x7FD3FF), Color(hex: 0xC9A6FF), Color(hex: 0xFF8FC0), Color(hex: 0x6EDBA6)]
+        for (i, s) in seeds.prefix(9).enumerated() {
+            let q = clamp((p - CGFloat(i) * 0.04) / 0.75)
+            if q <= 0 || q >= 1 { continue }
+            let pos = CGPoint(x: c.x + (s.0 - 0.5) * r * 2 * q, y: c.y + r * 0.25 - r * (0.55 + s.1 * 0.45) * 4 * q * (1 - q))
+            let al = a * Double(1 - clamp((q - 0.8) / 0.2))
+            let sz = 6 + s.2 * 4
+            if i % 3 == 0 {
+                drawFx(&ctx, .coin, pos, sz, Color(hex: 0xFFC21A).opacity(al), rot: q * 360 * (s.2 - 0.5))
+            } else {
+                gem(&ctx, pos, sz * 1.15, gems[i % gems.count], al, q * 120 * (s.0 - 0.5))
+            }
+        }
+        for (u, v, w) in seeds.dropFirst(9) {
+            star(&ctx, CGPoint(x: c.x + (u - 0.5) * r * 1.6, y: c.y + (v - 0.5) * r * 1.6), 3 + 5 * max(0, msin((p * 3 + w) * .pi)), Color(hex: 0xFFF59D).opacity(a))
+        }
+    }
+
+    /// 💎 보석: 위는 납작, 아래는 뾰족 + 밝은 면과 허리선
+    private func gem(_ ctx: inout GraphicsContext, _ c: CGPoint, _ r: CGFloat, _ color: Color, _ al: Double, _ rot: CGFloat) {
+        var g = ctx
+        g.opacity = al
+        g.translateBy(x: c.x, y: c.y)
+        g.rotate(by: .degrees(Double(rot)))
+        var body = Path()
+        body.move(to: CGPoint(x: -r * 0.55, y: -r * 0.55))
+        body.addLine(to: CGPoint(x: r * 0.55, y: -r * 0.55))
+        body.addLine(to: CGPoint(x: r, y: -r * 0.1))
+        body.addLine(to: CGPoint(x: 0, y: r))
+        body.addLine(to: CGPoint(x: -r, y: -r * 0.1))
+        body.closeSubpath()
+        g.fill(body, with: .color(color))
+        var facet = Path()
+        facet.move(to: CGPoint(x: -r * 0.55, y: -r * 0.55))
+        facet.addLine(to: CGPoint(x: -r * 0.15, y: -r * 0.1))
+        facet.addLine(to: CGPoint(x: 0, y: r))
+        facet.addLine(to: CGPoint(x: -r, y: -r * 0.1))
+        facet.closeSubpath()
+        g.fill(facet, with: .color(.white.opacity(0.35)))
+        line(&g, CGPoint(x: -r, y: -r * 0.1), CGPoint(x: r, y: -r * 0.1), .white.opacity(0.8), r * 0.12)
+    }
+
+    // 💞 쌍둥이 하트: 분홍·보라 하트 둘이 빙글빙글 돌며 가까워지다 가운데서 콩! 겹쳐지고 작은 하트가 사방으로 뿅뿅
+    private func twinHearts(_ ctx: inout GraphicsContext, _ c: CGPoint, _ r: CGFloat, _ p: CGFloat, _ a: Double) {
+        let pink = Color(hex: 0xFF8FC0)
+        let lilac = Color(hex: 0xB99BFF)
+        let meet: CGFloat = 0.42
+        if p < meet {
+            let q = p / meet
+            let d = r * 0.6 * (1 - q * q)
+            let ang = q * mTau * 1.25
+            for (k, col) in [pink, lilac].enumerated() {
+                let an = ang + CGFloat(k) * .pi
+                drawFx(&ctx, .heart, CGPoint(x: c.x + mcos(an) * d, y: c.y + msin(an) * d * 0.6), 12, col.opacity(a), rot: msin(an) * 15)
+            }
+        } else {
+            let q = (p - meet) / (1 - meet)
+            let pop: CGFloat = q < 0.15 ? 1.3 * q / 0.15 : 1.3 - 0.3 * min(1, (q - 0.15) / 0.15)
+            drawFx(&ctx, .heart, CGPoint(x: c.x + r * 0.14, y: c.y - r * 0.08), r * 0.3 * pop, lilac.opacity(a), rot: 12)
+            drawFx(&ctx, .heart, CGPoint(x: c.x - r * 0.1, y: c.y + r * 0.04), r * 0.3 * pop, pink.opacity(a), rot: -8)
+            for i in 0..<8 {
+                let an = CGFloat(i) * mTau / 8 + 0.2
+                let d = r * (0.3 + q * 0.75)
+                drawFx(&ctx, .heart, CGPoint(x: c.x + mcos(an) * d, y: c.y + msin(an) * d), (5 + CGFloat(i % 2) * 2) * (1 - q * 0.5),
+                       (i % 2 == 0 ? pink : lilac).opacity(Double(1 - q) * a))
+            }
         }
     }
 

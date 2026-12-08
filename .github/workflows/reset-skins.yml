@@ -1,9 +1,10 @@
 name: Reset bought characters (one user)
 
-# 🧸 한 사람이 산 캐릭터(유료 스킨)를 "안 산 상태"로 되돌립니다. 산 값은 💰 상점 포인트로 돌려줘요.
+# 🧸 한 사람이 산 캐릭터(유료 스킨)를 "안 산 상태"로 되돌립니다 (전부 또는 고른 것만). 산 값은 💰 상점 포인트로 돌려줘요.
 # Actions 탭 → "Reset bought characters (one user)" → Run workflow
 #   - user: 구글 이메일, uid, 또는 닉네임
-#   - 처음엔 confirm을 비워 두고 실행 → 가진 캐릭터만 보여줌 (미리보기)
+#   - skins: 환불할 캐릭터 (목록 번호, 이름, ID를 쉼표로. 예: 1,3 / 산타 햄스터). 비우면 전부
+#   - 처음엔 confirm을 비워 두고 실행 → 산 캐릭터 목록(번호 붙여서)과 환불할 것만 보여줌 (미리보기)
 #   - 실제로 되돌리려면 confirm에 RESET 입력
 # 필요한 Secret: FIREBASE_SERVICE_ACCOUNT (배포용과 같은 키).
 
@@ -13,6 +14,10 @@ on:
       user:
         description: "구글 이메일, uid, 또는 닉네임"
         required: true
+      skins:
+        description: "환불할 캐릭터: 목록 번호·이름을 쉼표로 (예: 1,3). 비우면 전부"
+        required: false
+        default: ""
       confirm:
         description: "실제로 되돌리려면 RESET 입력 (비워 두면 미리보기만)"
         required: false
@@ -43,10 +48,11 @@ jobs:
       - name: Reset skins
         env:
           TARGET: ${{ inputs.user }}
+          SKINS: ${{ inputs.skins }}
           CONFIRM: ${{ inputs.confirm }}
         run: |
           if [ "$CONFIRM" = "RESET" ]; then
-            node tools/admin/reset-skins.mjs "$TARGET" --execute
+            node tools/admin/reset-skins.mjs "$TARGET" "--skins=$SKINS" --execute
           else
-            node tools/admin/reset-skins.mjs "$TARGET"
+            node tools/admin/reset-skins.mjs "$TARGET" "--skins=$SKINS"
           fi

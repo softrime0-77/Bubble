@@ -684,7 +684,7 @@ struct ShopView: View {
 
     /// ⏳ "판매 종료까지 3일 5시간" (기간이 지났으면 판매 종료 안내)
     private func limitedLine(_ a: Animal, _ now: Date) -> String {
-        guard let until = a.saleUntil else { return "" }
+        guard let until = a.saleUntil() else { return "" }
         if !a.onSale(now) { return "⏳ " + LimitedText.ended }
         let mins = max(1, Int(until.timeIntervalSince(now) / 60))
         let d = mins / (24 * 60), h = (mins / 60) % 24, m = mins % 60

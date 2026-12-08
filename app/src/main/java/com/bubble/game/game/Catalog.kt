@@ -145,23 +145,27 @@ enum class Animal(
     val retired: Boolean get() = this == PENGUIN
 
     /**
-     * ⏳ 기간 한정 판매: [saleFrom] 이상 [saleUntil] 미만(밀리초, 한국 시간 기준으로 정함)에만 상점에 보이고 살 수 있음.
-     * 기간이 지나도 산 사람은 계속 씀. functions/src/catalog.ts LIMITED_SALES와 같게.
+     * ⏳ 기간 한정 판매 날짜 (년, 월, 일): 사용자 **현지 날짜**로 시작일 0시부터 끝나는 날 0시 직전까지.
+     * 기간이 지나도 산 사람은 계속 씀. functions/src/catalog.ts LIMITED_SALES와 같은 날짜.
      */
-    val saleFrom: Long? get() = when (this) {
-        SANTA -> Shop.kst(2026, 12, 1)
-        NEW_YEAR -> Shop.kst(2027, 1, 1)
+    private val saleDates: Pair<Triple<Int, Int, Int>, Triple<Int, Int, Int>>? get() = when (this) {
+        SANTA -> Triple(2026, 12, 1) to Triple(2027, 1, 1)
+        NEW_YEAR -> Triple(2027, 1, 1) to Triple(2027, 3, 1)
         else -> null
     }
-    val saleUntil: Long? get() = when (this) {
-        SANTA -> Shop.kst(2027, 1, 1)
-        NEW_YEAR -> Shop.kst(2027, 3, 1)
-        else -> null
-    }
-    val limited: Boolean get() = saleUntil != null
+    val limited: Boolean get() = saleDates != null
 
-    /** 지금([now]) 살 수 있는지 (기간 한정이 아니면 늘 true) */
-    fun onSale(now: Long): Boolean = !limited || (now >= saleFrom!! && now < saleUntil!!)
+    /** 판매 시작·끝 (밀리초): [tz] 시간대(기본은 폰 시간대)의 0시 */
+    fun saleFrom(tz: java.util.TimeZone = java.util.TimeZone.getDefault()): Long? =
+        saleDates?.first?.let { (y, m, d) -> Shop.midnight(y, m, d, tz) }
+    fun saleUntil(tz: java.util.TimeZone = java.util.TimeZone.getDefault()): Long? =
+        saleDates?.second?.let { (y, m, d) -> Shop.midnight(y, m, d, tz) }
+
+    /** 지금([now]) 살 수 있는지 (기간 한정이 아니면 늘 true). 서버는 어느 시간대든 판매 중이면 허용 */
+    fun onSale(now: Long, tz: java.util.TimeZone = java.util.TimeZone.getDefault()): Boolean {
+        val from = saleFrom(tz) ?: return true
+        return now >= from && now < saleUntil(tz)!!
+    }
 
     /** 효과가 있는 영구 캐릭터 (복냥이) */
     val lucky: Boolean get() = this == LUCKY_CAT
@@ -271,12 +275,15 @@ object Shop {
     const val NEW_YEAR_MAX = 100
     const val NEW_YEAR_JACKPOT_PCT = 10
 
-    /** 한국 시간 [y]년 [m]월 [d]일 0시 (밀리초) */
-    fun kst(y: Int, m: Int, d: Int): Long =
-        java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("GMT+09:00")).apply {
+    /** [tz] 시간대의 [y]년 [m]월 [d]일 0시 (밀리초) */
+    fun midnight(y: Int, m: Int, d: Int, tz: java.util.TimeZone): Long =
+        java.util.Calendar.getInstance(tz).apply {
             clear()
             set(y, m - 1, d, 0, 0, 0)
         }.timeInMillis
+
+    /** 한국 시간 [y]년 [m]월 [d]일 0시 (밀리초) */
+    fun kst(y: Int, m: Int, d: Int): Long = midnight(y, m, d, java.util.TimeZone.getTimeZone("GMT+09:00"))
 
     /** 👯 쌍둥이가 같이 쓰는 효과 수 */
     const val TWIN_COUNT = 2

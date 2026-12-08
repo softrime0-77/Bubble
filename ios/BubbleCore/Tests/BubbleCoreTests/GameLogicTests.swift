@@ -103,17 +103,22 @@ final class GameLogicTests: XCTestCase {
         XCTAssertTrue(Tier.of(20001).index > Tier.of(20000).index)
     }
 
-    func testLimitedSaleWindowsKst() {
-        // functions/src/catalog.ts LIMITED_SALES와 같게 (한국 시간)
-        func kst(_ y: Int, _ m: Int, _ d: Int, _ h: Int, _ mi: Int) -> Date { Shop.kst(y, m, d).addingTimeInterval(Double(h * 3600 + mi * 60)) }
+    func testLimitedSaleByLocalDate() {
+        // 사용자 폰 시간대의 현지 날짜로 판매 (functions/src/catalog.ts LIMITED_SALES와 같은 날짜)
+        let seoul = TimeZone(identifier: "Asia/Seoul")!, la = TimeZone(identifier: "America/Los_Angeles")!
+        func at(_ tz: TimeZone, _ y: Int, _ m: Int, _ d: Int, _ h: Int, _ mi: Int) -> Date {
+            Shop.midnight(y, m, d, tz).addingTimeInterval(Double(h * 3600 + mi * 60))
+        }
         XCTAssertEqual(Shop.kst(2026, 12, 1).timeIntervalSince1970, 1_796_050_800)
-        XCTAssertTrue(Animal.santa.onSale(kst(2026, 12, 8, 12, 0)))
-        XCTAssertTrue(Animal.santa.onSale(kst(2026, 12, 31, 23, 59)))
-        XCTAssertFalse(Animal.santa.onSale(kst(2027, 1, 1, 0, 0)))
-        XCTAssertFalse(Animal.newYear.onSale(kst(2026, 12, 31, 23, 59)))
-        XCTAssertTrue(Animal.newYear.onSale(kst(2027, 1, 1, 0, 0)))
-        XCTAssertTrue(Animal.newYear.onSale(kst(2027, 2, 28, 23, 59)))
-        XCTAssertFalse(Animal.newYear.onSale(kst(2027, 3, 1, 0, 0)))
+        XCTAssertTrue(Animal.santa.onSale(at(seoul, 2026, 12, 31, 23, 59), seoul))
+        XCTAssertFalse(Animal.santa.onSale(at(seoul, 2027, 1, 1, 0, 0), seoul))
+        // 한국이 1월 1일 아침이어도 로스앤젤레스는 아직 12월 31일 → 판매 중
+        let koreaNewYearMorning = at(seoul, 2027, 1, 1, 9, 0)
+        XCTAssertTrue(Animal.santa.onSale(koreaNewYearMorning, la))
+        XCTAssertFalse(Animal.newYear.onSale(koreaNewYearMorning, la))
+        XCTAssertTrue(Animal.newYear.onSale(koreaNewYearMorning, seoul))
+        XCTAssertTrue(Animal.newYear.onSale(at(la, 2027, 2, 28, 23, 59), la))
+        XCTAssertFalse(Animal.newYear.onSale(at(la, 2027, 3, 1, 0, 0), la))
         XCTAssertTrue(Animal.panda.onSale(Date(timeIntervalSince1970: 0)))
         XCTAssertEqual(Animal.allCases.filter(\.limited), [.santa, .newYear])
         XCTAssertEqual([Animal.santa.price, Animal.newYear.price], [1500, 1500])

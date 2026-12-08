@@ -796,26 +796,10 @@ struct WeeklyRankingView: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            Text(tr("이번 주(월요일 0시~, 한국 시간) 대전으로 얻은 점수 순위예요. 매주 0점부터 다시 시작!",
-                    "Ranked by points won in battles this week (from Monday 00:00 KST). Everyone restarts at 0 each week!",
-                    zh: "按本周（韩国时间周一 0 点起）对战获得的分数排名。每周从 0 分重新开始！",
-                    hi: "इस हफ़्ते मुकाबलों में जीते अंकों से रैंकिंग (सोमवार 00:00 KST से)। हर हफ़्ते सब 0 से शुरू!", es: "Puntos ganados en batallas esta semana (desde el lunes 00:00 KST). ¡Cada semana se empieza de 0!",
-                    fr: "Points gagnés en combat cette semaine (depuis lundi 00h KST). Tout le monde repart de 0 chaque semaine !",
-                    ar: "الترتيب حسب النقاط المكتسبة في مباريات هذا الأسبوع (من الاثنين 00:00 بتوقيت كوريا). الجميع يبدأ من 0 كل أسبوع!", de: "Punkte aus Duellen dieser Woche (ab Montag 0 Uhr KST). Jede Woche startet alle bei 0!",
-                    pt: "Pontos ganhos em batalhas nesta semana (desde segunda 00h KST). Toda semana recomeça do 0!",
-                    ru: "Очки за бои на этой неделе (с понедельника 00:00 KST). Каждую неделю все начинают с 0!",
-                    ja: "今週（韓国時間の月曜0時から）対戦で得た点数の順位。毎週0点から再スタート！", th: "จัดอันดับตามแต้มที่ได้จากการแข่งสัปดาห์นี้ (ตั้งแต่จันทร์ 00:00 เวลาเกาหลี) ทุกคนเริ่มจาก 0 ใหม่ทุกสัปดาห์!", vi: "Xếp theo điểm thắng được trong tuần (từ 00:00 thứ Hai giờ Hàn Quốc). Mọi người về 0 mỗi tuần!", id: "Diurutkan dari poin yang didapat di laga minggu ini (sejak Senin 00:00 KST). Semua mulai dari 0 tiap minggu!", tw: "按本週（韓國時間週一 0 點起）對戰獲得的分數排名。每週從 0 分重新開始！"))
+            Text(LimitedText.weeklyIntro(LocalClock.weekdayTime(LocalClock.weekStart())))
                 .font(.system(size: 12)).foregroundColor(UiColor.text.opacity(0.8))
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Text(tr("🎁 보상은 월요일 0시 5분에 들어와요 · 1위 💰1000 · 2위 700 · 3위 500 · 4~10위 300 · 11~100위 100 · 그 밖에 대전 1판 이상 50",
-                    "🎁 Rewards arrive Monday 00:05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · Everyone else with 1+ battle 50",
-                    zh: "🎁 奖励在周一 0:05（韩国时间）发放 · 第1名 💰1000 · 第2名 700 · 第3名 500 · 4–10名 300 · 11–100名 100 · 其他对战 1 局以上 50",
-                    hi: "🎁 इनाम सोमवार 00:05 (KST) को · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · 1+ मुकाबला खेलने वाले बाकी सभी 50", es: "🎁 Los premios llegan el lunes 00:05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · Resto con 1+ batalla 50",
-                    fr: "🎁 Récompenses lundi 00h05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · Les autres avec 1+ combat 50",
-                    ar: "🎁 تصل المكافآت الاثنين 00:05 (بتوقيت كوريا) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · كل من لعب مباراة واحدة على الأقل 50", de: "🎁 Belohnung Montag 0:05 Uhr (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · Alle anderen ab 1 Duell 50",
-                    pt: "🎁 Prêmios chegam segunda 00h05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · Demais com 1+ batalha 50",
-                    ru: "🎁 Награды в пн в 00:05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · Остальным за 1+ бой 50",
-                    ja: "🎁 報酬は月曜0時5分に届くよ · 1位💰1000 · 2位700 · 3位500 · 4〜10位300 · 11〜100位100 · それ以外も対戦1回以上で50", th: "🎁 รางวัลมาถึงวันจันทร์ 00:05 (เวลาเกาหลี) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · คนอื่นที่แข่ง 1 ครั้งขึ้นไป 50", vi: "🎁 Thưởng phát lúc 00:05 thứ Hai (giờ Hàn) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · Người khác chơi 1+ trận 50", id: "🎁 Hadiah tiba Senin 00:05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · Lainnya dengan 1+ laga 50", tw: "🎁 獎勵在週一 0:05（韓國時間）發放 · 第1名 💰1000 · 第2名 700 · 第3名 500 · 4–10名 300 · 11–100名 100 · 其他對戰 1 局以上 50"))
+            Text(LimitedText.weeklyReward(LocalClock.weekdayTime(LocalClock.nextWeeklyReward())))
                 .font(.system(size: 11)).foregroundColor(UiColor.text.opacity(0.7))
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let w {

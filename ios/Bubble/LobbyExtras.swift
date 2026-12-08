@@ -372,6 +372,13 @@ struct DailyCard: View {
     var body: some View {
         card {
             checkinHeader
+            // 🕛 하루 기준(서버는 한국 0시)을 내 폰 시간으로, 1분마다 갱신
+            TimelineView(.periodic(from: .now, by: 60)) { tl in
+                let end = LocalClock.nextDay(tl.date)
+                Text(LimitedText.dayReset(LocalClock.time(end), LocalClock.left(end.timeIntervalSince(tl.date))))
+                    .font(.system(size: 11)).foregroundColor(UiColor.text.opacity(0.6))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
             HStack(spacing: 4) {
                 ForEach(0..<7, id: \.self) { i in dayBox(i) }
             }
@@ -394,11 +401,7 @@ struct DailyCard: View {
                       zh: "🎁 3 个全部领取可额外 +\(SocialRules.missionAllBonus) 分", hi: "🎁 तीनों लें और पाएँ +\(SocialRules.missionAllBonus) अंक बोनस", es: "🎁 Reclama las 3 para un bono de +\(SocialRules.missionAllBonus) pts", fr: "🎁 Récupère les 3 pour un bonus de +\(SocialRules.missionAllBonus) pts", ar: "🎁 استلم الثلاث لتحصل على مكافأة +\(SocialRules.missionAllBonus) نقطة", de: "🎁 Hol dir alle 3 für +\(SocialRules.missionAllBonus) Pkt Bonus", pt: "🎁 Resgate as 3 para ganhar bônus de +\(SocialRules.missionAllBonus) pts", ru: "🎁 Заберите все 3 — бонус +\(SocialRules.missionAllBonus) очк.", ja: "🎁 3つ全部受け取るとボーナス +\(SocialRules.missionAllBonus)点", th: "🎁 รับครบ 3 อย่างได้โบนัส +\(SocialRules.missionAllBonus) แต้ม", vi: "🎁 Nhận đủ cả 3 để được thưởng +\(SocialRules.missionAllBonus) điểm", id: "🎁 Ambil ketiganya untuk bonus +\(SocialRules.missionAllBonus) poin", tw: "🎁 3 個全部領取可額外 +\(SocialRules.missionAllBonus) 分"))
                 .font(.system(size: 12, weight: .bold)).foregroundColor(allDone ? UiColor.accent : UiColor.primaryDark)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 6)
-            Text(tr("AI 대전·친구 대전(점수 걸린 판)도 들어가요 · 매일 0시에 새로 시작", "AI and scored friend battles count too · resets daily at 00:00 (KST)",
-                    zh: "AI 对战和计分好友对战也算 · 每天 0 点（韩国时间）重置", hi: "AI और अंकों वाले दोस्त मुकाबले भी गिने जाते हैं · रोज़ 00:00 (KST) पर रीसेट", es: "Cuentan la IA y los duelos con puntos · se reinicia a las 00:00 (KST)",
-                    fr: "L’IA et les duels notés comptent · remise à zéro à 00h (KST)", ar: "تُحتسب أيضًا مباريات الذكاء الاصطناعي ومباريات الأصدقاء بنقاط · تُعاد يوميًا 00:00 (بتوقيت كوريا)", de: "KI- und gewertete Freundesduelle zählen · Neustart um 0 Uhr (KST)",
-                    pt: "IA e duelos valendo pontos contam · reinicia às 00h (KST)", ru: "Бои с ИИ и с друзьями на очки тоже считаются · сброс в 00:00 (KST)",
-                    ja: "AI対戦・点数付きの友だち対戦も対象 · 毎日0時（韓国時間）にリセット", th: "แข่ง AI และแข่งเพื่อนแบบนับแต้มก็นับ · รีเซ็ตทุกวัน 00:00 (เวลาเกาหลี)", vi: "Đấu AI và đấu bạn bè tính điểm cũng được tính · đặt lại lúc 00:00 mỗi ngày (giờ Hàn)", id: "Laga AI dan tanding teman berpoin juga dihitung · reset tiap hari 00:00 (KST)", tw: "AI 對戰和計分好友對戰也算 · 每天 0 點（韓國時間）重置"))
+            Text(LimitedText.missionReset(LocalClock.time(LocalClock.nextDay())))
                 .font(.system(size: 11)).foregroundColor(UiColor.text.opacity(0.6))
                 .frame(maxWidth: .infinity, alignment: .leading)
         }

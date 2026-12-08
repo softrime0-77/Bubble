@@ -125,20 +125,26 @@ test("twin uses two owned characters' effects", () => {
   assert.equal(pandaEquipped("TWIN", ["TWIN"], ["PANDA"]), false);
 });
 
-test("limited characters: santa and new year sale windows (KST)", () => {
-  const kst = (s: string) => Date.parse(`${s}+09:00`);
-  // 🎅 ~ 12월 31일 23:59
-  assert.equal(onSale("SANTA", kst("2026-12-08T12:00:00")), true);
-  assert.equal(onSale("SANTA", kst("2026-12-31T23:59:59")), true);
-  assert.equal(onSale("SANTA", kst("2027-01-01T00:00:00")), false);
-  // 🧧 1월 1일 ~ 2월 28일 23:59
-  assert.equal(onSale("NEW_YEAR", kst("2026-12-31T23:59:59")), false);
-  assert.equal(onSale("NEW_YEAR", kst("2027-01-01T00:00:00")), true);
-  assert.equal(onSale("NEW_YEAR", kst("2027-02-28T23:59:59")), true);
-  assert.equal(onSale("NEW_YEAR", kst("2027-03-01T00:00:00")), false);
+test("limited characters: sold by local date in any time zone (UTC+14 ~ UTC-12)", () => {
+  const at = (s: string) => Date.parse(s);
+  // 🎅 ~ 12월 31일 23:59 현지: 한국은 물론, 하와이(UTC-10)·베이커섬(UTC-12) 12월 31일 밤까지
+  assert.equal(onSale("SANTA", at("2026-12-08T12:00:00+09:00")), true);
+  assert.equal(onSale("SANTA", at("2026-12-31T23:59:59+09:00")), true);
+  assert.equal(onSale("SANTA", at("2026-12-31T23:59:59-10:00")), true);
+  assert.equal(onSale("SANTA", at("2026-12-31T23:59:59-12:00")), true);
+  assert.equal(onSale("SANTA", at("2027-01-01T00:00:00-12:00")), false);
+  // 판매 시작: 키리바시(UTC+14) 12월 1일 0시부터
+  assert.equal(onSale("SANTA", at("2026-11-30T23:59:59+14:00")), false);
+  assert.equal(onSale("SANTA", at("2026-12-01T00:00:00+14:00")), true);
+  // 🧧 1월 1일 0시(현지, 가장 이른 곳은 UTC+14) ~ 2월 28일 23:59(현지, 가장 늦은 곳은 UTC-12)
+  assert.equal(onSale("NEW_YEAR", at("2026-12-31T23:59:59+14:00")), false);
+  assert.equal(onSale("NEW_YEAR", at("2027-01-01T00:00:00+14:00")), true);
+  assert.equal(onSale("NEW_YEAR", at("2027-01-01T00:00:00+09:00")), true);
+  assert.equal(onSale("NEW_YEAR", at("2027-02-28T23:59:59-12:00")), true);
+  assert.equal(onSale("NEW_YEAR", at("2027-03-01T00:00:00-12:00")), false);
   // 기간 한정이 아니면 늘 판매
-  assert.equal(onSale("PANDA", kst("2030-01-01T00:00:00")), true);
-  assert.ok(LIMITED_SALES.SANTA.until <= LIMITED_SALES.NEW_YEAR.from);
+  assert.equal(onSale("PANDA", at("2030-01-01T00:00:00Z")), true);
+  assert.deepEqual(Object.keys(LIMITED_SALES), ["SANTA", "NEW_YEAR"]);
 });
 
 test("santa gift: first win 40, then 5, max 80 a day; new year money 20~100", () => {

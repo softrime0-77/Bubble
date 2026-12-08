@@ -154,19 +154,28 @@ export const COSMETIC_SKINS: Record<string, number> = {
 };
 
 /**
- * ⏳ 기간 한정 캐릭터: 이 기간에만 살 수 있음 (한국 시간, until은 그 시각 직전까지).
- * 기간이 지나도 이미 산 사람은 계속 쓰고 효과도 그대로. 앱(Catalog.kt · Catalog.swift)의 기간과 같게.
+ * ⏳ 기간 한정 캐릭터: 사용자 **현지 날짜**로 [from] 0시부터 [until] 0시 직전까지 판매.
+ * 앱은 폰 시간대로 보여주고 막음(Catalog.kt · Catalog.swift와 같은 날짜). 서버는 사용자 시간대를 믿을 수 없어서
+ * 세계에서 가장 이른 시간대(UTC+14)의 시작 ~ 가장 늦은 시간대(UTC-12)의 끝까지 허용 ([saleWindow]).
+ * 기간이 지나도 이미 산 사람은 계속 쓰고 효과도 그대로.
  */
-export const LIMITED_SALES: Record<string, { from: number; until: number }> = {
-  // 🎅 ~ 2026년 12월 31일 23:59
-  SANTA: { from: Date.parse("2026-12-01T00:00:00+09:00"), until: Date.parse("2027-01-01T00:00:00+09:00") },
-  // 🧧 2027년 1월 1일 ~ 2월 28일 23:59
-  NEW_YEAR: { from: Date.parse("2027-01-01T00:00:00+09:00"), until: Date.parse("2027-03-01T00:00:00+09:00") },
+export const LIMITED_SALES: Record<string, { from: string; until: string }> = {
+  // 🎅 ~ 12월 31일 23:59 (현지)
+  SANTA: { from: "2026-12-01", until: "2027-01-01" },
+  // 🧧 1월 1일 ~ 2월 28일 23:59 (현지)
+  NEW_YEAR: { from: "2027-01-01", until: "2027-03-01" },
 };
+
+/** 서버가 허용하는 판매 시간 (밀리초): 어느 시간대에서든 현지 날짜로 판매 중이면 살 수 있게 */
+export function saleWindow(id: string): { from: number; until: number } | null {
+  const w = LIMITED_SALES[id];
+  if (!w) return null;
+  return { from: Date.parse(`${w.from}T00:00:00+14:00`), until: Date.parse(`${w.until}T00:00:00-12:00`) };
+}
 
 /** 지금([now]) 상점에서 살 수 있는지: 기간 한정이 아니면 늘 true */
 export function onSale(id: string, now: number): boolean {
-  const w = LIMITED_SALES[id];
+  const w = saleWindow(id);
   return !w || (now >= w.from && now < w.until);
 }
 

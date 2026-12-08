@@ -1083,28 +1083,12 @@ private fun WeeklyRankingBody(w: WeeklyRanking?, myUid: String, onCard: (RankedP
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { delay(30_000L); now = System.currentTimeMillis() } }
     Text(
-        tr("이번 주(월요일 0시~, 한국 시간) 대전으로 얻은 점수 순위예요. 매주 0점부터 다시 시작!",
-            "Ranked by points won in battles this week (from Monday 00:00 KST). Everyone restarts at 0 each week!",
-            zh = "按本周（韩国时间周一 0 点起）对战获得的分数排名。每周从 0 分重新开始！",
-            es = "Puntos ganados en batallas esta semana (desde el lunes 00:00 KST). ¡Cada semana se empieza de 0!",
-            fr = "Points gagnés en combat cette semaine (depuis lundi 00h KST). Tout le monde repart de 0 chaque semaine !",
-            de = "Punkte aus Duellen dieser Woche (ab Montag 0 Uhr KST). Jede Woche startet alle bei 0!",
-            pt = "Pontos ganhos em batalhas nesta semana (desde segunda 00h KST). Toda semana recomeça do 0!",
-            ru = "Очки за бои на этой неделе (с понедельника 00:00 KST). Каждую неделю все начинают с 0!",
-            ja = "今週（韓国時間の月曜0時から）対戦で得た点数の順位。毎週0点から再スタート！", th = "จัดอันดับตามแต้มที่ได้จากการแข่งสัปดาห์นี้ (ตั้งแต่จันทร์ 00:00 เวลาเกาหลี) ทุกคนเริ่มจาก 0 ใหม่ทุกสัปดาห์!", vi = "Xếp theo điểm thắng được trong tuần (từ 00:00 thứ Hai giờ Hàn Quốc). Mọi người về 0 mỗi tuần!", id = "Diurutkan dari poin yang didapat di laga minggu ini (sejak Senin 00:00 KST). Semua mulai dari 0 tiap minggu!", hi = "इस हफ़्ते मुकाबलों में जीते अंकों से रैंकिंग (सोमवार 00:00 KST से)। हर हफ़्ते सब 0 से शुरू!", ar = "الترتيب حسب النقاط المكتسبة في مباريات هذا الأسبوع (من الاثنين 00:00 بتوقيت كوريا). الجميع يبدأ من 0 كل أسبوع!", tw = "按本週（韓國時間週一 0 點起）對戰獲得的分數排名。每週從 0 分重新開始！"),
+        LimitedText.weeklyIntro(LocalClock.weekdayTime(LocalClock.weekStart(now))),
         fontSize = 12.sp, color = Ui.text.copy(alpha = 0.8f), lineHeight = 16.sp,
     )
     Spacer(Modifier.height(4.dp))
     Text(
-        tr("🎁 보상은 월요일 0시 5분에 들어와요 · 1위 💰1000 · 2위 700 · 3위 500 · 4~10위 300 · 11~100위 100 · 그 밖에 대전 1판 이상 50",
-            "🎁 Rewards arrive Monday 00:05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · Everyone else with 1+ battle 50",
-            zh = "🎁 奖励在周一 0:05（韩国时间）发放 · 第1名 💰1000 · 第2名 700 · 第3名 500 · 4–10名 300 · 11–100名 100 · 其他对战 1 局以上 50",
-            es = "🎁 Los premios llegan el lunes 00:05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · Resto con 1+ batalla 50",
-            fr = "🎁 Récompenses lundi 00h05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · Les autres avec 1+ combat 50",
-            de = "🎁 Belohnung Montag 0:05 Uhr (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · Alle anderen ab 1 Duell 50",
-            pt = "🎁 Prêmios chegam segunda 00h05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · Demais com 1+ batalha 50",
-            ru = "🎁 Награды в пн в 00:05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · Остальным за 1+ бой 50",
-            ja = "🎁 報酬は月曜0時5分に届くよ · 1位💰1000 · 2位700 · 3位500 · 4〜10位300 · 11〜100位100 · それ以外も対戦1回以上で50", th = "🎁 รางวัลมาถึงวันจันทร์ 00:05 (เวลาเกาหลี) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · คนอื่นที่แข่ง 1 ครั้งขึ้นไป 50", vi = "🎁 Thưởng phát lúc 00:05 thứ Hai (giờ Hàn) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · Người khác chơi 1+ trận 50", id = "🎁 Hadiah tiba Senin 00:05 (KST) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · Lainnya dengan 1+ laga 50", hi = "🎁 इनाम सोमवार 00:05 (KST) को · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · 1+ मुकाबला खेलने वाले बाकी सभी 50", ar = "🎁 تصل المكافآت الاثنين 00:05 (بتوقيت كوريا) · #1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100 · كل من لعب مباراة واحدة على الأقل 50", tw = "🎁 獎勵在週一 0:05（韓國時間）發放 · 第1名 💰1000 · 第2名 700 · 第3名 500 · 4–10名 300 · 11–100名 100 · 其他對戰 1 局以上 50"),
+        LimitedText.weeklyReward(LocalClock.weekdayTime(LocalClock.nextWeeklyReward(now))),
         fontSize = 11.sp, color = Ui.text.copy(alpha = 0.7f), lineHeight = 15.sp,
     )
     if (w == null) {
@@ -3257,6 +3241,7 @@ private fun DailyCard(vm: AppViewModel, p: com.bubble.game.data.Profile, busy: B
     val streak = if (checkedToday || p.checkinDay == yesterday) p.checkinStreak else 0
     // 오늘 받으면 며칠째인지
     val nextDay = if (checkedToday) null else (streak % 7) + 1
+    val clock = saleClock()
     SoftCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(tr("📅 출석 체크", "📅 Daily check-in", zh = "📅 每日签到", hi = "📅 रोज़ की हाज़िरी", es = "📅 Asistencia diaria", fr = "📅 Présence du jour", ar = "📅 تسجيل الحضور", de = "📅 Täglicher Check-in", pt = "📅 Presença diária", ru = "📅 Ежедневный вход", ja = "📅 出席チェック", th = "📅 เช็กอินรายวัน", vi = "📅 Điểm danh hằng ngày", id = "📅 Absen harian", tw = "📅 每日簽到"),
@@ -3275,6 +3260,12 @@ private fun DailyCard(vm: AppViewModel, p: com.bubble.game.data.Profile, busy: B
                 )
             }
         }
+        // 🕛 하루 기준(서버는 한국 0시)을 내 폰 시간으로
+        val dayEnd = LocalClock.nextDay(clock)
+        Text(
+            LimitedText.dayReset(LocalClock.time(dayEnd), LocalClock.left(dayEnd - clock)),
+            fontSize = 11.sp, color = Ui.text.copy(alpha = 0.65f), lineHeight = 15.sp, modifier = Modifier.padding(top = 4.dp),
+        )
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             OnlineRepository.CHECKIN_COINS.forEachIndexed { i, coins ->
@@ -3356,11 +3347,7 @@ private fun DailyCard(vm: AppViewModel, p: com.bubble.game.data.Profile, busy: B
             fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (allDone) Ui.accent else Ui.primaryDark, modifier = Modifier.padding(top = 8.dp),
         )
         Text(
-            tr("AI 대전·친구 대전(점수 걸린 판)도 들어가요 · 매일 0시에 새로 시작", "AI and scored friend battles count too · resets daily at 00:00 (KST)",
-                zh = "AI 对战和计分好友对战也算 · 每天 0 点（韩国时间）重置", es = "Cuentan la IA y los duelos con puntos · se reinicia a las 00:00 (KST)",
-                fr = "L’IA et les duels notés comptent aussi · remise à zéro à 00h (KST)", de = "KI- und gewertete Freundesduelle zählen · Neustart um 0 Uhr (KST)",
-                pt = "IA e duelos valendo pontos contam · reinicia às 00h (KST)", ru = "Бои с ИИ и с друзьями на очки тоже считаются · сброс в 00:00 (KST)",
-                ja = "AI対戦・点数付きの友だち対戦も対象 · 毎日0時（韓国時間）にリセット", th = "แข่ง AI และแข่งเพื่อนแบบนับแต้มก็นับ · รีเซ็ตทุกวัน 00:00 (เวลาเกาหลี)", vi = "Đấu AI và đấu bạn bè tính điểm cũng được tính · đặt lại lúc 00:00 mỗi ngày (giờ Hàn)", id = "Laga AI dan tanding teman berpoin juga dihitung · reset tiap hari 00:00 (KST)", hi = "AI और अंकों वाले दोस्त मुकाबले भी गिने जाते हैं · रोज़ 00:00 (KST) पर रीसेट", ar = "تُحتسب أيضًا مباريات الذكاء الاصطناعي ومباريات الأصدقاء بنقاط · تُعاد يوميًا 00:00 (بتوقيت كوريا)", tw = "AI 對戰和計分好友對戰也算 · 每天 0 點（韓國時間）重置"),
+            LimitedText.missionReset(LocalClock.time(LocalClock.nextDay(System.currentTimeMillis()))),
             fontSize = 11.sp, color = Ui.text.copy(alpha = 0.6f), modifier = Modifier.padding(top = 6.dp),
         )
     }
@@ -4627,7 +4614,7 @@ private fun saleClock(): Long {
 
 /** ⏳ "판매 종료까지 3일 5시간" (기간이 지났으면 판매 종료 안내) */
 internal fun limitedLine(a: Animal, now: Long): String {
-    val until = a.saleUntil ?: return ""
+    val until = a.saleUntil() ?: return ""
     if (!a.onSale(now)) return "⏳ " + LimitedText.ended
     val min = ((until - now) / 60_000).coerceAtLeast(1)
     val d = (min / (24 * 60)).toInt()

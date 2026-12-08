@@ -159,26 +159,26 @@ public enum Animal: String, CaseIterable, Sendable {
     public var retired: Bool { self == .penguin }
     /// 무료 캐릭터 (사지 않고 바로 장착, 효과 없음)
     public var free: Bool { price == 0 && !rankOnly }
-    /// ⏳ 기간 한정 판매: saleFrom 이상 saleUntil 미만(한국 시간으로 정함)에만 상점에 보이고 살 수 있음.
-    /// 기간이 지나도 산 사람은 계속 씀. functions/src/catalog.ts LIMITED_SALES와 같게
-    public var saleFrom: Date? {
+    /// ⏳ 기간 한정 판매 날짜: 사용자 **현지 날짜**로 시작일 0시부터 끝나는 날 0시 직전까지.
+    /// 기간이 지나도 산 사람은 계속 씀. functions/src/catalog.ts LIMITED_SALES와 같은 날짜
+    private var saleDates: (from: (Int, Int, Int), until: (Int, Int, Int))? {
         switch self {
-        case .santa: return Shop.kst(2026, 12, 1)
-        case .newYear: return Shop.kst(2027, 1, 1)
+        case .santa: return ((2026, 12, 1), (2027, 1, 1))
+        case .newYear: return ((2027, 1, 1), (2027, 3, 1))
         default: return nil
         }
     }
-    public var saleUntil: Date? {
-        switch self {
-        case .santa: return Shop.kst(2027, 1, 1)
-        case .newYear: return Shop.kst(2027, 3, 1)
-        default: return nil
-        }
+    public var limited: Bool { saleDates != nil }
+    /// 판매 시작·끝: tz 시간대(기본은 폰 시간대)의 0시
+    public func saleFrom(_ tz: TimeZone = .current) -> Date? {
+        saleDates.map { Shop.midnight($0.from.0, $0.from.1, $0.from.2, tz) }
     }
-    public var limited: Bool { saleUntil != nil }
-    /// 지금(now) 살 수 있는지 (기간 한정이 아니면 늘 true)
-    public func onSale(_ now: Date = Date()) -> Bool {
-        guard let from = saleFrom, let until = saleUntil else { return true }
+    public func saleUntil(_ tz: TimeZone = .current) -> Date? {
+        saleDates.map { Shop.midnight($0.until.0, $0.until.1, $0.until.2, tz) }
+    }
+    /// 지금(now) 살 수 있는지 (기간 한정이 아니면 늘 true). 서버는 어느 시간대든 판매 중이면 허용
+    public func onSale(_ now: Date = Date(), _ tz: TimeZone = .current) -> Bool {
+        guard let from = saleFrom(tz), let until = saleUntil(tz) else { return true }
         return now >= from && now < until
     }
 }
@@ -242,11 +242,15 @@ public enum Shop {
     public static let newYearMax = 100
     public static let newYearJackpotPct = 10
 
+    /// tz 시간대의 y년 m월 d일 0시
+    public static func midnight(_ y: Int, _ m: Int, _ d: Int, _ tz: TimeZone) -> Date {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = tz
+        return cal.date(from: DateComponents(year: y, month: m, day: d))!
+    }
     /// 한국 시간 y년 m월 d일 0시
     public static func kst(_ y: Int, _ m: Int, _ d: Int) -> Date {
-        var cal = Calendar(identifier: .gregorian)
-        cal.timeZone = TimeZone(secondsFromGMT: 9 * 3600)!
-        return cal.date(from: DateComponents(year: y, month: m, day: d))!
+        midnight(y, m, d, TimeZone(secondsFromGMT: 9 * 3600)!)
     }
 
     /// 👯 쌍둥이가 고를 수 있는 캐릭터: 가진 유료 스킨(쌍둥이·변신 빼고) + 계급이 되는 계급 캐릭터 (functions/src/catalog.ts twinPool과 같게)

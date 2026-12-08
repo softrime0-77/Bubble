@@ -68,17 +68,21 @@ class CatalogTest {
     }
 
     @Test
-    fun limitedSaleWindowsKst() {
-        // functions/src/catalog.ts LIMITED_SALES와 같게 (한국 시간)
-        val kst = { y: Int, m: Int, d: Int, h: Int, mi: Int -> Shop.kst(y, m, d) + (h * 60 + mi) * 60_000L }
+    fun limitedSaleByLocalDate() {
+        // 사용자 폰 시간대의 현지 날짜로 판매 (functions/src/catalog.ts LIMITED_SALES와 같은 날짜)
+        val seoul = java.util.TimeZone.getTimeZone("Asia/Seoul")
+        val la = java.util.TimeZone.getTimeZone("America/Los_Angeles")
+        val at = { tz: java.util.TimeZone, y: Int, m: Int, d: Int, h: Int, mi: Int -> Shop.midnight(y, m, d, tz) + (h * 60 + mi) * 60_000L }
         assertEquals(1_796_050_800_000L, Shop.kst(2026, 12, 1)) // 2026-11-30T15:00Z
-        assertTrue(Animal.SANTA.onSale(kst(2026, 12, 8, 12, 0)))
-        assertTrue(Animal.SANTA.onSale(kst(2026, 12, 31, 23, 59)))
-        assertFalse(Animal.SANTA.onSale(kst(2027, 1, 1, 0, 0)))
-        assertFalse(Animal.NEW_YEAR.onSale(kst(2026, 12, 31, 23, 59)))
-        assertTrue(Animal.NEW_YEAR.onSale(kst(2027, 1, 1, 0, 0)))
-        assertTrue(Animal.NEW_YEAR.onSale(kst(2027, 2, 28, 23, 59)))
-        assertFalse(Animal.NEW_YEAR.onSale(kst(2027, 3, 1, 0, 0)))
+        assertTrue(Animal.SANTA.onSale(at(seoul, 2026, 12, 31, 23, 59), seoul))
+        assertFalse(Animal.SANTA.onSale(at(seoul, 2027, 1, 1, 0, 0), seoul))
+        // 한국이 1월 1일 아침이어도 로스앤젤레스는 아직 12월 31일 → 판매 중
+        val koreaNewYearMorning = at(seoul, 2027, 1, 1, 9, 0)
+        assertTrue(Animal.SANTA.onSale(koreaNewYearMorning, la))
+        assertFalse(Animal.NEW_YEAR.onSale(koreaNewYearMorning, la))
+        assertTrue(Animal.NEW_YEAR.onSale(koreaNewYearMorning, seoul))
+        assertTrue(Animal.NEW_YEAR.onSale(at(la, 2027, 2, 28, 23, 59), la))
+        assertFalse(Animal.NEW_YEAR.onSale(at(la, 2027, 3, 1, 0, 0), la))
         assertTrue(Animal.PANDA.onSale(0L))
         assertEquals(listOf(Animal.SANTA, Animal.NEW_YEAR), Animal.entries.filter { it.limited })
     }

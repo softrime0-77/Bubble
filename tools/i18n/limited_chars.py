@@ -10,6 +10,8 @@ import os
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 LANGS = ["ko", "en", "zh", "hi", "es", "fr", "ar", "de", "pt", "ru", "ja", "th", "vi", "id", "tw"]
 I = ("Int", "Int")
+S = ("String", "String")
+R = "#1 💰1000 · #2 700 · #3 500 · #4–10 300 · #11–100 100"
 
 T = [
     ("badge", [], dict(
@@ -87,6 +89,88 @@ T = [
         es="🧧 Aguinaldo 💰 +{n}", fr="🧧 Étrennes 💰 +{n}", ar="🧧 العيدية 💰 +{n}", de="🧧 Neujahrsgeld 💰 +{n}",
         pt="🧧 Dinheirinho de Ano Novo 💰 +{n}", ru="🧧 Новогодние деньги 💰 +{n}", ja="🧧 お年玉 💰 +{n}", th="🧧 แต๊ะเอีย 💰 +{n}",
         vi="🧧 Lì xì 💰 +{n}", id="🧧 Angpao 💰 +{n}", tw="🧧 壓歲錢 💰 +{n}",
+    )),
+
+    # 🕛 하루·주간 기준 시각을 **사용자 폰 시간**으로 보여 줌 ({at}은 앱에서 폰 시간대·앱 언어로 만든 시각)
+    ("dayReset", [("at",) + S, ("left",) + S], dict(
+        ko="🕛 하루 기준: 매일 {at} (내 폰 시간) · 다음까지 {left}", en="🕛 New day starts daily at {at} (your time) · next in {left}",
+        zh="🕛 每天 {at}（你的手机时间）开始新的一天 · 还有 {left}", hi="🕛 नया दिन रोज़ {at} (आपका समय) पर · अगला {left} में",
+        es="🕛 El día empieza a las {at} (tu hora) · faltan {left}", fr="🕛 Nouveau jour chaque jour à {at} (ton heure) · dans {left}",
+        ar="🕛 يبدأ اليوم الجديد يوميًا الساعة {at} (بتوقيتك) · بعد {left}", de="🕛 Neuer Tag täglich um {at} (deine Zeit) · in {left}",
+        pt="🕛 Novo dia todo dia às {at} (seu horário) · faltam {left}", ru="🕛 Новый день каждый день в {at} (ваше время) · через {left}",
+        ja="🕛 1日の切り替え: 毎日 {at}（あなたの時間）· あと {left}", th="🕛 วันใหม่เริ่มทุกวันเวลา {at} (เวลาของคุณ) · อีก {left}",
+        vi="🕛 Ngày mới bắt đầu lúc {at} mỗi ngày (giờ của bạn) · còn {left}", id="🕛 Hari baru mulai tiap hari pukul {at} (waktumu) · {left} lagi",
+        tw="🕛 每天 {at}（你的手機時間）開始新的一天 · 還有 {left}",
+    )),
+    ("missionReset", [("at",) + S], dict(
+        ko="AI 대전·친구 대전(점수 걸린 판)도 들어가요 · 매일 {at}에 새로 시작", en="AI and scored friend battles count too · resets daily at {at}",
+        zh="AI 对战和计分好友对战也算 · 每天 {at} 重置", hi="AI और अंकों वाले दोस्त मुकाबले भी गिने जाते हैं · रोज़ {at} पर रीसेट",
+        es="Cuentan la IA y los duelos con puntos · se reinicia a las {at}", fr="L’IA et les duels notés comptent aussi · remise à zéro à {at}",
+        ar="تُحتسب أيضًا مباريات الذكاء الاصطناعي ومباريات الأصدقاء بنقاط · تُعاد يوميًا الساعة {at}", de="KI- und gewertete Freundesduelle zählen · Neustart täglich um {at}",
+        pt="IA e duelos valendo pontos contam · reinicia às {at}", ru="Бои с ИИ и с друзьями на очки тоже считаются · сброс в {at}",
+        ja="AI対戦・点数付きの友だち対戦も対象 · 毎日 {at} にリセット", th="แข่ง AI และแข่งเพื่อนแบบนับแต้มก็นับ · รีเซ็ตทุกวันเวลา {at}",
+        vi="Đấu AI và đấu bạn bè tính điểm cũng được tính · đặt lại lúc {at} mỗi ngày", id="Laga AI dan tanding teman berpoin juga dihitung · reset tiap hari {at}",
+        tw="AI 對戰和計分好友對戰也算 · 每天 {at} 重置",
+    )),
+    ("weeklyIntro", [("at",) + S], dict(
+        ko="이번 주({at}부터, 내 폰 시간) 대전으로 얻은 점수 순위예요. 매주 0점부터 다시 시작!",
+        en="Ranked by points won in battles this week (since {at}, your time). Everyone restarts at 0 each week!",
+        zh="按本周（从你的时间 {at} 起）对战获得的分数排名。每周从 0 分重新开始！",
+        hi="इस हफ़्ते मुकाबलों में जीते अंकों से रैंकिंग ({at} से, आपका समय)। हर हफ़्ते सब 0 से शुरू!",
+        es="Puntos ganados en batallas esta semana (desde el {at}, tu hora). ¡Cada semana se empieza de 0!",
+        fr="Points gagnés en combat cette semaine (depuis {at}, ton heure). Tout le monde repart de 0 chaque semaine !",
+        ar="الترتيب حسب النقاط المكتسبة في مباريات هذا الأسبوع (منذ {at} بتوقيتك). الجميع يبدأ من 0 كل أسبوع!",
+        de="Punkte aus Duellen dieser Woche (seit {at}, deine Zeit). Jede Woche startet alle bei 0!",
+        pt="Pontos ganhos em batalhas nesta semana (desde {at}, seu horário). Toda semana recomeça do 0!",
+        ru="Очки за бои на этой неделе (с {at}, ваше время). Каждую неделю все начинают с 0!",
+        ja="今週（あなたの時間で {at} から）対戦で得た点数の順位。毎週0点から再スタート！",
+        th="จัดอันดับตามแต้มที่ได้จากการแข่งสัปดาห์นี้ (ตั้งแต่ {at} เวลาของคุณ) ทุกคนเริ่มจาก 0 ใหม่ทุกสัปดาห์!",
+        vi="Xếp theo điểm thắng được trong tuần (từ {at}, giờ của bạn). Mọi người về 0 mỗi tuần!",
+        id="Diurutkan dari poin yang didapat di laga minggu ini (sejak {at}, waktumu). Semua mulai dari 0 tiap minggu!",
+        tw="按本週（從你的時間 {at} 起）對戰獲得的分數排名。每週從 0 分重新開始！",
+    )),
+    ("weeklyReward", [("at",) + S], dict(
+        ko="🎁 보상은 {at}(내 폰 시간)에 들어와요 · 1위 💰1000 · 2위 700 · 3위 500 · 4~10위 300 · 11~100위 100 · 그 밖에 1판 이상 50",
+        en="🎁 Rewards arrive {at} (your time) · " + R + " · Everyone else with 1+ battle 50",
+        zh="🎁 奖励在 {at}（你的时间）发放 · 第1名 💰1000 · 第2名 700 · 第3名 500 · 4–10名 300 · 11–100名 100 · 其他对战 1 局以上 50",
+        hi="🎁 इनाम {at} (आपका समय) को · " + R + " · 1+ मुकाबला खेलने वाले बाकी सभी 50",
+        es="🎁 Los premios llegan el {at} (tu hora) · " + R + " · Resto con 1+ batalla 50",
+        fr="🎁 Récompenses {at} (ton heure) · " + R + " · Les autres avec 1+ combat 50",
+        ar="🎁 تصل المكافآت {at} (بتوقيتك) · " + R + " · كل من لعب مباراة واحدة على الأقل 50",
+        de="🎁 Belohnung {at} (deine Zeit) · " + R + " · Alle anderen ab 1 Duell 50",
+        pt="🎁 Prêmios chegam {at} (seu horário) · " + R + " · Demais com 1+ batalha 50",
+        ru="🎁 Награды: {at} (ваше время) · " + R + " · Остальным за 1+ бой 50",
+        ja="🎁 報酬は {at}（あなたの時間）に届くよ · 1位💰1000 · 2位700 · 3位500 · 4〜10位300 · 11〜100位100 · それ以外も対戦1回以上で50",
+        th="🎁 รางวัลมาถึง {at} (เวลาของคุณ) · " + R + " · คนอื่นที่แข่ง 1 ครั้งขึ้นไป 50",
+        vi="🎁 Thưởng phát lúc {at} (giờ của bạn) · " + R + " · Người khác chơi 1+ trận 50",
+        id="🎁 Hadiah tiba {at} (waktumu) · " + R + " · Lainnya dengan 1+ laga 50",
+        tw="🎁 獎勵在 {at}（你的時間）發放 · 第1名 💰1000 · 第2名 700 · 第3名 500 · 4–10名 300 · 11–100名 100 · 其他對戰 1 局以上 50",
+    )),
+    ("tutorialWeekly", [("at",) + S], dict(
+        ko="📅 주간 랭킹은 매주 0점부터! {at}(내 폰 시간)에 TOP 100에게 💰 보상 · 1위 1000 · 2위 700 · 3위 500",
+        en="📅 The weekly ranking restarts at 0 every week! {at} (your time) the TOP 100 get 💰 · #1 1000 · #2 700 · #3 500",
+        zh="📅 每周排行每周从 0 分开始！{at}（你的时间）TOP 100 获得 💰 · 第1名 1000 · 第2名 700 · 第3名 500",
+        hi="📅 साप्ताहिक रैंकिंग हर हफ़्ते 0 से शुरू! {at} (आपका समय) को TOP 100 को 💰 · #1 1000 · #2 700 · #3 500",
+        es="📅 ¡El ranking semanal vuelve a 0 cada semana! El {at} (tu hora) el TOP 100 recibe 💰 · #1 1000 · #2 700 · #3 500",
+        fr="📅 Le classement de la semaine repart de 0 chaque semaine ! {at} (ton heure), le TOP 100 reçoit 💰 · #1 1000 · #2 700 · #3 500",
+        ar="📅 الترتيب الأسبوعي يبدأ من 0 كل أسبوع! {at} (بتوقيتك) يحصل أفضل 100 على 💰 · #1 1000 · #2 700 · #3 500",
+        de="📅 Das Wochenranking startet jede Woche bei 0! {at} (deine Zeit) bekommen die TOP 100 💰 · #1 1000 · #2 700 · #3 500",
+        pt="📅 O ranking semanal zera toda semana! {at} (seu horário) o TOP 100 recebe 💰 · #1 1000 · #2 700 · #3 500",
+        ru="📅 Недельный рейтинг каждую неделю начинается с 0! {at} (ваше время) ТОП-100 получают 💰 · #1 1000 · #2 700 · #3 500",
+        ja="📅 週間ランキングは毎週0点から！{at}（あなたの時間）にTOP100へ💰 · 1位1000 · 2位700 · 3位500",
+        th="📅 อันดับประจำสัปดาห์เริ่มจาก 0 ใหม่ทุกสัปดาห์! {at} (เวลาของคุณ) TOP 100 ได้ 💰 · #1 1000 · #2 700 · #3 500",
+        vi="📅 Xếp hạng tuần bắt đầu lại từ 0 mỗi tuần! {at} (giờ của bạn) TOP 100 nhận 💰 · #1 1000 · #2 700 · #3 500",
+        id="📅 Peringkat mingguan mulai dari 0 tiap minggu! {at} (waktumu) TOP 100 dapat 💰 · #1 1000 · #2 700 · #3 500",
+        tw="📅 每週排行每週從 0 分開始！{at}（你的時間）TOP 100 獲得 💰 · 第1名 1000 · 第2名 700 · 第3名 500",
+    )),
+    ("durHM", [("h",) + I, ("m",) + I], dict(
+        ko="{h}시간 {m}분", en="{h}h {m}m", zh="{h}小时{m}分", hi="{h} घंटे {m} मिनट", es="{h} h {m} min", fr="{h} h {m} min",
+        ar="{h} س {m} د", de="{h} Std {m} Min", pt="{h} h {m} min", ru="{h} ч {m} мин", ja="{h}時間{m}分", th="{h} ชม. {m} นาที",
+        vi="{h} giờ {m} phút", id="{h} j {m} m", tw="{h}小時{m}分",
+    )),
+    ("durM", [("m",) + I], dict(
+        ko="{m}분", en="{m}m", zh="{m}分", hi="{m} मिनट", es="{m} min", fr="{m} min", ar="{m} د", de="{m} Min", pt="{m} min",
+        ru="{m} мин", ja="{m}分", th="{m} นาที", vi="{m} phút", id="{m} m", tw="{m}分",
     )),
 ]
 

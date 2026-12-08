@@ -154,6 +154,30 @@ def split_ink():
     return mix((0, snip(), 0.6), (0.05, splat, 0.9), *blub, (0.12, shoot() * 0.5, 0.8))
 
 
+def droplets(count=4, start=0.0, gap=0.05, lo=500, hi=1300):
+    """💧 톡톡 물방울 (위로 휘는 짧은 소리)"""
+    parts = []
+    for i in range(count):
+        n = 0.07
+        f = np.linspace(lo + i * 90, hi + i * 160, int(n * SR))
+        parts.append((start + i * gap + rng.uniform(0, 0.015), tone(f, n) * np.sin(np.pi * T(n) / n), 0.45))
+    return mix(*parts)
+
+
+def water_splash(sec=0.32):
+    """💧 촤악: 밝은 물결 소리 (짧게 솟았다 잦아듦)"""
+    t = T(sec)
+    hiss = rng.uniform(-1, 1, len(t))
+    hiss = hiss - smooth(hiss, 9)  # 낮은 소리를 빼서 물 튀는 듯 밝게
+    env = (1 - np.exp(-t * 120)) * np.exp(-t * 9)
+    return hiss * env * 2.2
+
+
+def split_water():
+    """💧 물햄스터: 싹둑 → 촤악 물보라 + 톡톡 물방울"""
+    return mix((0, snip(), 0.5), (0.04, water_splash(), 0.9), (0.12, droplets(4, gap=0.05), 1.0), (0.14, shoot() * 0.4, 0.6))
+
+
 def split_ice():
     """🐧❄️ 펭귄·눈송이: 쨍그랑 얼음 + 차가운 종소리"""
     t = T(0.4)
@@ -360,6 +384,11 @@ def m_ink():
     return mix((0, splat, 1.0), (0.05, tone(260 - 120 * T(0.15) / 0.15, 0.15) * np.exp(-T(0.15) * 15), 0.5))
 
 
+def m_splash():
+    """💧 촤악 물보라 + 물방울"""
+    return mix((0, water_splash(0.28), 1.0), (0.07, droplets(3, gap=0.06, lo=600, hi=1500), 0.9))
+
+
 def m_snow():
     """🐧 사각사각 (눈 밟는 소리)"""
     parts = []
@@ -425,10 +454,10 @@ def m_leaf():
 
 
 SOUNDS = {"mark_ice": m_ice, "mark_gold": m_gold, "mark_heart": m_heart, "mark_claw": m_claw, "mark_stamp": m_stamp,
-          "mark_ink": m_ink, "mark_snow": m_snow, "mark_bamboo": m_bamboo, "mark_fire": m_fire, "mark_hop": m_hop,
+          "mark_ink": m_ink, "mark_splash": m_splash, "mark_snow": m_snow, "mark_bamboo": m_bamboo, "mark_fire": m_fire, "mark_hop": m_hop,
           "mark_magic": m_magic, "mark_slash": m_slash, "mark_leaf": m_leaf, "turn": my_turn, "tick": tick, "checkin": checkin, "mission": mission, "rank_up": rank_up,
           "rank_down": rank_down, "weekly": weekly, "match": match, "buy": buy, "equip": equip, "select": select, "shoot": shoot, "hit": hit, "pop": pop, "split": split,
-          "split_ink": split_ink, "split_ice": split_ice, "split_fire": split_fire, "split_magic": split_magic,
+          "split_ink": split_ink, "split_water": split_water, "split_ice": split_ice, "split_fire": split_fire, "split_magic": split_magic,
           "split_bamboo": split_bamboo, "split_boing": split_boing, "split_gold": split_gold,
           "potion": potion, "coin": coin_lucky, "coin_dragon": coin_dragon, "coin_rabbit": coin_rabbit,
           "coin_unicorn": coin_unicorn, "win": win, "lose": lose}

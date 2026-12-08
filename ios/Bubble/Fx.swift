@@ -20,7 +20,7 @@ private func circle(_ c: CGPoint, _ r: CGFloat) -> Path {
 // ======================= 캐릭터별 이펙트 테마 =======================
 
 /// 터질 때·날아갈 때 흩뿌리는 모양
-enum FxShape { case star, heart, paw, snow, coin, bone, leaf, cloud, moon, seed, ink, flame, ice, drop, flag }
+enum FxShape { case star, heart, paw, snow, coin, bone, leaf, cloud, moon, seed, ink, flame, ice, drop, flag, stamp }
 
 /// 캐릭터마다 다른 반짝이 색과 모양, 터질 때 붙는 이모지
 struct FxTheme {
@@ -49,7 +49,7 @@ struct FxTheme {
         case .penguin:
             return FxTheme(colors: [Color(hex: 0x7FD3FF), .white, Color(hex: 0x5CC8FF), Color(hex: 0xBFE9FF)], shapes: [.ice, .snow, .star], emoji: "🐧")
         case .panda:
-            return FxTheme(colors: [Color(hex: 0xE53935), Color(hex: 0xFFD54F), .white, Color(hex: 0xFF8A80)], shapes: [.star, .heart], emoji: "💮")
+            return FxTheme(colors: [Color(hex: 0xE53935), Color(hex: 0xFFD54F), .white, Color(hex: 0xFF8A80)], shapes: [.stamp, .star, .heart], emoji: "💮")
         case .dragon:
             return FxTheme(colors: [Color(hex: 0xFF6A2B), Color(hex: 0xFFC21A), Color(hex: 0xFF2D55), .white], shapes: [.flame, .star], emoji: "🔥")
         case .rabbit:
@@ -202,6 +202,25 @@ func drawFx(_ ctx: inout GraphicsContext, _ shape: FxShape, _ c: CGPoint, _ r: C
         p.closeSubpath()
         g.fill(p, with: .color(color))
         g.fill(Path(ellipseIn: CGRect(x: -r * 0.5, y: -r * 0.05, width: r * 0.4, height: r * 0.4)), with: .color(.white.opacity(0.7)))
+    case .stamp:
+        // 💮 출석 도장: 하얀 종이 위 빨간 동그라미 + 체크 (테마 색과 상관없이 도장은 빨강)
+        // 테마 색으로 모양을 그린 뒤 sourceIn으로 색만 바꿈 → 사라질 때의 투명도는 그대로
+        var check = Path()
+        check.move(to: CGPoint(x: -r * 0.4, y: 0))
+        check.addLine(to: CGPoint(x: -r * 0.1, y: r * 0.32))
+        check.addLine(to: CGPoint(x: r * 0.45, y: -r * 0.35))
+        let bound = Path(CGRect(x: -r * 1.2, y: -r * 1.2, width: r * 2.4, height: r * 2.4))
+        g.drawLayer { l in
+            l.fill(circle(o, r * 0.95), with: .color(color))
+            l.blendMode = .sourceIn
+            l.fill(bound, with: .color(.white.opacity(0.85)))
+        }
+        g.drawLayer { l in
+            l.stroke(circle(o, r * 0.8), with: .color(color), lineWidth: r * 0.2)
+            l.stroke(check, with: .color(color), style: StrokeStyle(lineWidth: r * 0.2, lineCap: .round))
+            l.blendMode = .sourceIn
+            l.fill(bound, with: .color(Color(hex: 0xE53935)))
+        }
     case .flag:
         // 🚩 작은 깃발
         var pole = Path()
@@ -545,6 +564,8 @@ struct ShotFx: View {
         if sp > 0.3 {
             drawBurst(&ctx, shot.from, orb * 1.6, clamp01((sp - 0.3) / 0.7), theme, fxParts(18, seed: 81), rays: 10)
         }
+        // 💧 물햄스터: 자른 자리에서 물보라가 촤악
+        if shot.skin == .octopus { drawWaterSplash(&ctx, shot.from, orb * 1.5, (raw - 0.1) / 0.85) }
     }
 
     /// ✂️ 가위가 휙 지나감 ([k]: 0 → 1)
@@ -1337,6 +1358,41 @@ func winFx(_ side: Side, _ skin: Animal?) -> [WinFx] {
     case .sheep: return [.clouds]                  // ☁️ 구름이 둥실
     case .dog: return [.paws]                      // 🦴 발자국
     case .giraffe: return [.storm]                 // 🍃 잎사귀 회오리
+    }
+}
+
+/// 💧 물보라 [q]: 0 → 1. 물결 고리 두 겹 + 왕관처럼 솟았다 떨어지는 물방울 + 하얀 물보라
+func drawWaterSplash(_ ctx: inout GraphicsContext, _ c: CGPoint, _ r: CGFloat, _ q: CGFloat) {
+    guard q > 0, q < 1 else { return }
+    let water = Color(hex: 0x4FC3F7)
+    let a = Double(1 - clamp01((q - 0.6) / 0.4))
+    for k in 0...1 {
+        let w = clamp01((q - CGFloat(k) * 0.15) / 0.75)
+        guard w > 0 else { continue }
+        let rr = r * (0.3 + w * 0.9)
+        ctx.stroke(Path(ellipseIn: CGRect(x: c.x - rr, y: c.y - rr * 0.45, width: rr * 2, height: rr * 0.9)),
+                   with: .color(water.opacity(Double(0.75 * (1 - w)))), lineWidth: 5 - CGFloat(k) * 2)
+    }
+    for i in 0..<14 {
+        let fi = CGFloat(i)
+        let ang = -CGFloat.pi * (0.08 + 0.84 * fi / 13) + fsin(fi * 2.3) * 0.12
+        let sp = 0.7 + CGFloat((i * 37) % 10) / 10 * 0.6
+        let x = c.x + fcos(ang) * r * 1.6 * sp * q
+        let y = c.y + fsin(ang) * r * 2.1 * sp * q + q * q * r * 1.7
+        let sz = (3.5 + CGFloat(i % 3) * 1.8) * (1 - q * 0.4)
+        let col = i % 4 == 0 ? Color(hex: 0xB3E5FC) : water
+        ctx.fill(Path(ellipseIn: CGRect(x: x - sz, y: y - sz, width: sz * 2, height: sz * 2)), with: .color(col.opacity(0.9 * a)))
+        let hs = sz * 0.35
+        ctx.fill(Path(ellipseIn: CGRect(x: x - sz * 0.3 - hs, y: y - sz * 0.3 - hs, width: hs * 2, height: hs * 2)), with: .color(.white.opacity(0.75 * a)))
+    }
+    if q < 0.45 {
+        let m = q / 0.45
+        for i in 0..<6 {
+            let an = CGFloat(i) * tau / 6 + 0.4
+            let pr = r * 0.16 * (0.6 + m)
+            let p = CGPoint(x: c.x + fcos(an) * r * 0.35 * m, y: c.y + fsin(an) * r * 0.25 * m - r * 0.2 * m)
+            ctx.fill(Path(ellipseIn: CGRect(x: p.x - pr, y: p.y - pr, width: pr * 2, height: pr * 2)), with: .color(.white.opacity(Double(0.7 * (1 - m)))))
+        }
     }
 }
 

@@ -86,6 +86,7 @@ object Music {
         POP(R.raw.sfx_pop, 1.0f),
         SPLIT(R.raw.sfx_split, 0.9f),
         SPLIT_INK(R.raw.sfx_split_ink, 0.9f),
+        SPLIT_WATER(R.raw.sfx_split_water, 0.9f),
         SPLIT_ICE(R.raw.sfx_split_ice, 0.9f),
         SPLIT_FIRE(R.raw.sfx_split_fire, 0.9f),
         SPLIT_MAGIC(R.raw.sfx_split_magic, 0.9f),
@@ -103,6 +104,7 @@ object Music {
         MARK_CLAW(R.raw.sfx_mark_claw, 0.8f),
         MARK_STAMP(R.raw.sfx_mark_stamp, 0.9f),
         MARK_INK(R.raw.sfx_mark_ink, 0.85f),
+        MARK_SPLASH(R.raw.sfx_mark_splash, 0.85f),
         MARK_SNOW(R.raw.sfx_mark_snow, 0.8f),
         MARK_BAMBOO(R.raw.sfx_mark_bamboo, 0.85f),
         MARK_FIRE(R.raw.sfx_mark_fire, 0.85f),
@@ -202,7 +204,7 @@ object Music {
 
     /** 캐릭터별 분할 소리 */
     fun splitSfx(skin: Animal?): Sfx = when (skin) {
-        Animal.OCTOPUS -> Sfx.SPLIT_INK
+        Animal.OCTOPUS -> Sfx.SPLIT_WATER   // 💧 촤악 물보라
         Animal.PENGUIN, Animal.SNOW_HAMSTER -> Sfx.SPLIT_ICE
         Animal.DRAGON -> Sfx.SPLIT_FIRE
         Animal.UNICORN, Animal.PINK_CAT, Animal.ORACLE, Animal.TWIN -> Sfx.SPLIT_MAGIC
@@ -227,8 +229,8 @@ object Music {
         com.bubble.game.ui.MarkKind.MAGIC, com.bubble.game.ui.MarkKind.STARDUST -> Sfx.MARK_MAGIC
         com.bubble.game.ui.MarkKind.JEWEL -> Sfx.MARK_GOLD
         com.bubble.game.ui.MarkKind.TWIN_HEART -> Sfx.MARK_HEART
-        // 💧 물보라 · 💮 출석 도장 · 🚩 깃발 (비슷한 소리 재사용)
-        com.bubble.game.ui.MarkKind.SPLASH -> Sfx.MARK_INK
+        com.bubble.game.ui.MarkKind.SPLASH -> Sfx.MARK_SPLASH
+        // 💮 출석 도장 · 🚩 깃발 (비슷한 소리 재사용)
         com.bubble.game.ui.MarkKind.CHECK -> Sfx.MARK_STAMP
         com.bubble.game.ui.MarkKind.FLAG -> Sfx.MARK_HOP
         com.bubble.game.ui.MarkKind.SLASH -> Sfx.MARK_SLASH

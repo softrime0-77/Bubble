@@ -50,8 +50,8 @@ enum MarkKind: CaseIterable {
         case .hop: return .markHop
         case .magic, .stardust: return .markMagic
         case .paw, .seed: return .hit
-        // 💧 물보라 · 💮 출석 도장 · 🚩 깃발 (비슷한 소리 재사용)
-        case .splash: return .markInk
+        case .splash: return .markSplash
+        // 💮 출석 도장 · 🚩 깃발 (비슷한 소리 재사용)
         case .check: return .markStamp
         case .flag: return .markHop
         case .slash: return .markSlash

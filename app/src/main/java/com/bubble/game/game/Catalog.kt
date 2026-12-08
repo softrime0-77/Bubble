@@ -113,7 +113,7 @@ enum class Animal(
     TRAITOR_CAT("배신냥", "Traitor Cat", 200, Shop.DEFAULT_TURN_SEC, cosmetic = true),
     /** 💰 복냥이: 한 번 사면 계속. 공격할 때마다 50% 확률로 상점 포인트 +1 (하루 최대 30) */
     LUCKY_CAT("복햄이", "Lucky Hamster", 1000, Shop.DEFAULT_TURN_SEC, cosmetic = true),
-    /** 🐙 문어: 분할할 때 먹물이 퍽 */
+    /** 💧 물햄스터: 분할할 때 물보라가 촤악 */
     OCTOPUS("물햄스터", "Water Hamster", 400, Shop.DEFAULT_TURN_SEC, cosmetic = true),
     /** 🐧 펭귄: 공격할 때 얼음 썰매 */
     PENGUIN("펭귄", "Penguin", 400, Shop.DEFAULT_TURN_SEC, cosmetic = true),

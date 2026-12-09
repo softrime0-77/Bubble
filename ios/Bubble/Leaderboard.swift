@@ -817,6 +817,18 @@ struct WeeklyRankingView: View {
                     let r = row.ranked
                     RankingRowView(p: r, me: row.uid == myUid) { onCard(r) }
                 }
+                // TOP 100 밖이면 내 순위와 위아래 2명 (누적 랭킹과 같음)
+                if let r = w.myRank, !w.around.isEmpty {
+                    Text(tr("📍 내 순위: \(r)위", "📍 My rank: #\(r)", zh: "📍 我的排名：第 \(r) 名", hi: "📍 मेरी रैंक: #\(r)", es: "📍 Mi puesto: #\(r)",
+                            fr: "📍 Mon rang : #\(r)", ar: "📍 ترتيبي: #\(r)", de: "📍 Mein Platz: #\(r)", pt: "📍 Minha posição: #\(r)", ru: "📍 Моё место: #\(r)",
+                            ja: "📍 自分の順位：\(r)位", th: "📍 อันดับของฉัน: #\(r)", vi: "📍 Hạng của tôi: #\(r)", id: "📍 Peringkatku: #\(r)", tw: "📍 我的排名：第 \(r) 名"))
+                        .font(.system(size: 15, weight: .bold)).foregroundColor(UiColor.text)
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 10)
+                    ForEach(w.around) { row in
+                        let p = row.ranked
+                        RankingRowView(p: p, me: row.uid == myUid) { onCard(p) }
+                    }
+                }
             } else {
                 Text(tr("불러오는 중…", "Loading…", zh: "加载中…", hi: "लोड हो रहा है…", es: "Cargando…", fr: "Chargement…", ar: "جارٍ التحميل…", de: "Lädt…", pt: "Carregando…", ru: "Загрузка…", ja: "読み込み中…", th: "กำลังโหลด…", vi: "Đang tải…", id: "Memuat…", tw: "載入中…"))
                     .font(.system(size: 13)).foregroundColor(UiColor.text.opacity(0.6))

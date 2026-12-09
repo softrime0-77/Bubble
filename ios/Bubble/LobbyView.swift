@@ -246,7 +246,7 @@ struct LobbyView: View {
                             let r = p.ranked(i + 1)
                             RankingRowView(p: r, me: p.uid == me.uid) { cardOf = r }
                         }
-                        // TOP 100 밖이면 내 순위와 위아래 10명
+                        // TOP 100 밖이면 내 순위와 위아래 2명
                         if let r = online.myRank, !online.aroundMe.isEmpty {
                             Text(tr("📍 내 순위: \(r)위", "📍 My rank: #\(r)", zh: "📍 我的排名：第 \(r) 名", hi: "📍 मेरी रैंक: #\(r)", es: "📍 Mi puesto: #\(r)",
                                     fr: "📍 Mon rang : #\(r)", ar: "📍 ترتيبي: #\(r)", de: "📍 Mein Platz: #\(r)", pt: "📍 Minha posição: #\(r)", ru: "📍 Моё место: #\(r)",

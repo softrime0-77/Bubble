@@ -845,7 +845,7 @@ zh = "10 秒内没有对手将与 🤖 AI（普通）对战 · 输了也不扣�
                         val r = p.ranked(i + 1)
                         RankingRow(r, me = p.uid == prof.uid) { cardOf = r }
                     }
-                    // TOP 100 밖이면 내 순위와 위아래 10명
+                    // TOP 100 밖이면 내 순위와 위아래 2명
                     if (ui.myRank != null && ui.aroundMe.isNotEmpty()) {
                         Spacer(Modifier.height(10.dp))
                         Text(
@@ -1208,6 +1208,19 @@ private fun WeeklyRankingBody(w: WeeklyRanking?, myUid: String, onCard: (RankedP
     w.rows.forEach { row ->
         val r = row.ranked()
         RankingRow(r, me = row.uid == myUid) { onCard(r) }
+    }
+    // TOP 100 밖이면 내 순위와 위아래 2명 (누적 랭킹과 같음)
+    if (w.myRank != null && w.around.isNotEmpty()) {
+        Spacer(Modifier.height(10.dp))
+        Text(
+            tr("📍 내 순위: ${w.myRank}위", "📍 My rank: #${w.myRank}", zh = "📍 我的排名：第 ${w.myRank} 名", hi = "📍 मेरी रैंक: #${w.myRank}", es = "📍 Mi puesto: #${w.myRank}", fr = "📍 Mon rang : #${w.myRank}", ar = "📍 ترتيبي: #${w.myRank}", de = "📍 Mein Platz: #${w.myRank}", pt = "📍 Minha posição: #${w.myRank}", ru = "📍 Моё место: #${w.myRank}", ja = "📍 自分の順位：${w.myRank}位", th = "📍 อันดับของฉัน: #${w.myRank}", vi = "📍 Hạng của tôi: #${w.myRank}", id = "📍 Peringkatku: #${w.myRank}", tw = "📍 我的排名：第 ${w.myRank} 名"),
+            fontWeight = FontWeight.Bold, color = Ui.text,
+        )
+        Spacer(Modifier.height(4.dp))
+        w.around.forEach { row ->
+            val r = row.ranked()
+            RankingRow(r, me = row.uid == myUid) { onCard(r) }
+        }
     }
 }
 

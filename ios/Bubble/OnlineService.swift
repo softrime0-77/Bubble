@@ -120,6 +120,8 @@ struct WeeklyRanking: Equatable {
     var myCoins: Int
     /// 🏆 지난주 TOP 3 (보상 받은 사람만)
     var lastTop: [RankRow] = []
+    /// TOP 100 밖이면 내 위아래 2명 + 나 (안이면 비어 있음)
+    var around: [RankRow] = []
 }
 
 /// 랭킹 한 줄 (내 주변 순위 · 주간 랭킹)
@@ -264,7 +266,7 @@ final class OnlineService: ObservableObject {
     @Published private(set) var uid: String? = nil
     @Published private(set) var profile: Profile? = nil
     @Published private(set) var leaderboard: [Profile] = []
-    /// TOP 100 밖이면 내 순위와 내 위아래 10명
+    /// TOP 100 밖이면 내 순위와 내 위아래 2명
     @Published private(set) var myRank: Int? = nil
     @Published private(set) var aroundMe: [RankRow] = []
     /// 로비 랭킹 탭: true 📅 주간 (기본) · false 🏆 누적
@@ -714,7 +716,8 @@ final class OnlineService: ObservableObject {
             myRank: me.flatMap { Self.int($0["rank"]) },
             myPts: me.flatMap { Self.int($0["pts"]) } ?? 0,
             myCoins: me.flatMap { Self.int($0["coins"]) } ?? 0,
-            lastTop: ((r["lastTop"] as? [[String: Any]]) ?? []).compactMap(Self.rankRow(from:)))
+            lastTop: ((r["lastTop"] as? [[String: Any]]) ?? []).compactMap(Self.rankRow(from:)),
+            around: ((r["around"] as? [[String: Any]]) ?? []).compactMap(Self.rankRow(from:)))
     }
 
     private static func rankRow(from d: [String: Any]) -> RankRow? {
@@ -737,7 +740,7 @@ final class OnlineService: ObservableObject {
         refreshMyRanking()
     }
 
-    /// TOP 100 밖이면 내 순위와 위아래 10명을 서버에서 불러옴 (내 점수가 바뀔 때만)
+    /// TOP 100 밖이면 내 순위와 위아래 2명을 서버에서 불러옴 (내 점수가 바뀔 때만)
     private func refreshMyRanking() {
         guard let p = profile else { return }
         if leaderboard.contains(where: { $0.uid == p.uid }) {

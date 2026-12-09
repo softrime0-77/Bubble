@@ -167,6 +167,8 @@ data class WeeklyRanking(
     val myCoins: Int,
     /** 🏆 지난주 TOP 3 (보상 받은 사람만) */
     val lastTop: List<RankRow> = emptyList(),
+    /** TOP 100 밖이면 내 위아래 2명 + 나 (안이면 비어 있음) */
+    val around: List<RankRow> = emptyList(),
 )
 
 /** 친구 대전방 상태: 친구가 들어왔으면 gameId, 방이 끝났으면 expired (대전 요청을 거절당했으면 declined도) */
@@ -502,7 +504,7 @@ class OnlineRepository(context: Context) {
         users.orderBy("score", Query.Direction.DESCENDING).orderBy("scoreAt", Query.Direction.ASCENDING).limit(LEADERBOARD_SIZE.toLong())
             .get().await().documents.filter { it.getBoolean("banned") != true }.map { it.toProfile() }
 
-    /** 내 순위와 내 위아래 10명 (TOP 100 밖일 때 보여줌) */
+    /** 내 순위와 내 위아래 2명 (TOP 100 밖일 때 보여줌) */
     suspend fun myRanking(): Pair<Int, List<RankRow>> {
         val r = call("myRanking")
         val rows = (r["rows"] as? List<*>).orEmpty().mapNotNull { (it as? Map<*, *>)?.toRankRow() }
@@ -522,6 +524,7 @@ class OnlineRepository(context: Context) {
             myPts = (me?.get("pts") as? Number)?.toInt() ?: 0,
             myCoins = (me?.get("coins") as? Number)?.toInt() ?: 0,
             lastTop = (r["lastTop"] as? List<*>).orEmpty().mapNotNull { (it as? Map<*, *>)?.toRankRow() },
+            around = (r["around"] as? List<*>).orEmpty().mapNotNull { (it as? Map<*, *>)?.toRankRow() },
         )
     }
 

@@ -2065,11 +2065,11 @@ export const setBoost = onCall(async (req) => {
 
 // ======================= 랭킹 (내 주변 순위) =======================
 
-/** 랭킹 TOP 100 밖일 때 보여줄 내 위아래 인원 */
-const AROUND_ME = 10;
+/** 랭킹 TOP 100 밖일 때 보여줄 내 위아래 인원 (누적·주간 같음) */
+const AROUND_ME = 2;
 
 /**
- * 내 순위와 내 위아래 10명씩. 순서는 점수 높은 순, 같은 점수면 그 점수에 먼저 도달한 사람이 위
+ * 내 순위와 내 위아래 2명씩 (AROUND_ME). 순서는 점수 높은 순, 같은 점수면 그 점수에 먼저 도달한 사람이 위
  * (앱의 TOP 100 목록 orderBy("score", desc).orderBy("scoreAt")와 같은 순서).
  */
 /** 다른 사람에게 보이는 캐릭터: 스킨(lookSkin) 또는 남아 있는 소모품 동물. 없으면 null(기본 고양이) */
@@ -2960,6 +2960,8 @@ export const weeklyRanking = onCall({ invoker: "public" }, async (req) => {
     land: d.get("land") === true,
   });
   let me: { rank: number; pts: number; coins: number } | null = null;
+  // TOP 100 밖이면 내 위아래 AROUND_ME명 + 나 (누적 랭킹 myRanking과 같은 방식)
+  let around: ReturnType<typeof row>[] = [];
   if (mine.exists) {
     const pts = (mine.get("pts") as number | undefined) ?? 0;
     const i = top.docs.findIndex((d) => d.id === uid);
@@ -2973,9 +2975,24 @@ export const weeklyRanking = onCall({ invoker: "public" }, async (req) => {
     })();
     const battles = ((mine.get("wins") as number | undefined) ?? 0) + ((mine.get("losses") as number | undefined) ?? 0);
     me = { rank, pts, coins: weeklyReward(rank, pts, battles).coins };
+    if (i < 0) {
+      // 순서: 점수 높은 순 → 동점이면 먼저 도달한 사람(ptsAt 작은 쪽) → 그래도 같으면 문서 ID 순.
+      // 인덱스(rows: pts asc · ptsAt desc)가 아직 없거나 실패해도 랭킹 자체는 보여줌
+      try {
+        const [aboveSnap, belowSnap] = await Promise.all([
+          rows.orderBy("pts", "asc").orderBy("ptsAt", "desc").orderBy(FieldPath.documentId(), "desc").startAfter(pts, ptsAt, uid).limit(AROUND_ME).get(),
+          rows.orderBy("pts", "desc").orderBy("ptsAt", "asc").orderBy(FieldPath.documentId(), "asc").startAfter(pts, ptsAt, uid).limit(AROUND_ME).get(),
+        ]);
+        const above = aboveSnap.docs.reverse().map((d, j, arr) => row(d, rank - (arr.length - j)));
+        const below = belowSnap.docs.map((d, j) => row(d, rank + j + 1));
+        around = [...above, row(mine, rank), ...below];
+      } catch (e) {
+        logger.warn("weekly around-me failed", { error: String(e) });
+      }
+    }
   }
   return {
-    week, endsAt: weekEndsAt(now), rows: top.docs.map((d, i) => row(d, i + 1)), me,
+    week, endsAt: weekEndsAt(now), rows: top.docs.map((d, i) => row(d, i + 1)), me, around,
     // 보상 받은 사람만 (그 주 점수가 0보다 많아야 보상)
     lastWeek, lastTop: lastTop.docs.map((d, i) => row(d, i + 1)).filter((r) => r.pts > 0),
   };

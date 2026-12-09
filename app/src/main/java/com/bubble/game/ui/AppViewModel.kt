@@ -211,7 +211,7 @@ data class LobbyUi(
     val onlineCount: Int? = null,
     val profile: Profile? = null,
     val leaderboard: List<Profile> = emptyList(),
-    /** 내 순위 (TOP 100 밖이면 아래에 내 위아래 10명을 따로 보여줌) */
+    /** 내 순위 (TOP 100 밖이면 아래에 내 위아래 2명을 따로 보여줌) */
     val myRank: Int? = null,
     val aroundMe: List<RankRow> = emptyList(),
     /** 로비 랭킹 탭: true 📅 주간 (기본) · false 🏆 누적 */
@@ -897,7 +897,7 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
     private var rankedAtScore: Int? = null
     private var rankJob: Job? = null
 
-    /** TOP 100 밖이면 내 순위와 위아래 10명을 서버에서 불러옴 */
+    /** TOP 100 밖이면 내 순위와 위아래 2명을 서버에서 불러옴 */
     private fun refreshMyRanking() {
         val ui = _lobby.value
         val p = ui.profile ?: return

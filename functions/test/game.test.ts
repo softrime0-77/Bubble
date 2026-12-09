@@ -126,3 +126,42 @@ test("x3 booster triples the points won, rank bonus included", () => {
   assert.equal(winPoints(30, 9, true), 117);
   assert.equal(winPoints(10, 3, true), 39);
 });
+
+test("bubble wrap blocks one popping attack, then is used up", () => {
+  const b: FullBoard = { cat: [4, 1], ham: [1, 3], catSplits: 3, hamSplits: 3, hamWraps: 1 };
+  const r = applyMove(b, "CAT", add(0, true, 1));
+  assert.equal(r.blocked, true);
+  assert.equal(r.exploded, null);
+  assert.deepEqual(r.board.ham, [1, 3]);
+  assert.equal(r.board.hamWraps, 0);
+  assert.equal(r.info.boom, false);
+  // 두 번째는 막지 못하고 펑
+  const r2 = applyMove(r.board, "CAT", add(0, true, 1));
+  assert.equal(r2.blocked, false);
+  assert.deepEqual(r2.board.ham, [1, 0]);
+});
+
+test("bubble wrap ignores attacks that do not pop and own boosts", () => {
+  const b: FullBoard = { cat: [1, 1], ham: [3, 2], catSplits: 3, hamSplits: 3, catWraps: 1, hamWraps: 1 };
+  const r = applyMove(b, "CAT", add(0, true, 0));
+  assert.equal(r.blocked, false);
+  assert.deepEqual(r.board.ham, [4, 2]);
+  assert.equal(r.board.hamWraps, 1);
+  // 내 방울을 내가 강화해서 터지는 건 막지 않음
+  const self = applyMove(b, "HAMSTER", add(0, false, 1));
+  assert.equal(self.blocked, false);
+  assert.deepEqual(self.board.ham, [3, 0]);
+  assert.equal(self.board.hamWraps, 1);
+});
+
+import { MAX_WRAPS_PER_GAME, wrapsForGame } from "../src/catalog";
+
+test("wraps per game: one only when equipped and owned", () => {
+  assert.equal(MAX_WRAPS_PER_GAME, 1);
+  assert.equal(wrapsForGame(true, 5), 1);
+  assert.equal(wrapsForGame(true, 1), 1);
+  assert.equal(wrapsForGame(true, 0), 0);
+  assert.equal(wrapsForGame(false, 5), 0);
+  assert.equal(wrapsForGame(undefined, 5), 0);
+  assert.equal(wrapsForGame(true, "3"), 0);
+});

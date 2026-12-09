@@ -68,6 +68,8 @@ data class MoveResult(
     val descriptionEn: String = description,
     /** 화면 언어로 설명을 만들 정보 */
     val info: MoveInfo? = null,
+    /** 🫧 이번 공격을 상대의 뽁뽁이가 막았는지 */
+    val blocked: Boolean = false,
 ) {
     /** 현재 화면 언어의 설명 */
     val localized: String get() = info?.let { MoveText.describe(it) } ?: tr(description, descriptionEn)
@@ -82,7 +84,15 @@ data class Board(
     /** 이번 판에서 쓸 수 있는 부활물약 수 (가진 물약이 있으면 1, 없으면 0) */
     val catRevives: Int = 0,
     val hamRevives: Int = 0,
+    /** 🫧 이번 판에 들고 온 뽁뽁이 수 (0·1): 내 방울이 상대 공격에 펑 터질 때 한 번 막아 줌 */
+    val catWraps: Int = 0,
+    val hamWraps: Int = 0,
 ) {
+    fun wrapsLeft(side: Side): Int = if (side == Side.CAT) catWraps else hamWraps
+
+    fun withWrapsLeft(side: Side, n: Int): Board =
+        if (side == Side.CAT) copy(catWraps = n) else copy(hamWraps = n)
+
     fun revivesLeft(side: Side): Int = if (side == Side.CAT) catRevives else hamRevives
 
     fun withRevivesLeft(side: Side, n: Int): Board =
@@ -180,6 +190,17 @@ object GameLogic {
                 val targetSide = if (move.toOpponent) side.opponent else side
                 val target = board.sets(targetSide).toMutableList()
                 val sum = target[move.to] + power
+                // 🫧 뽁뽁이: 상대 공격으로 펑 터질 때 한 번 막음 (방울 그대로, 뽁뽁이 -1, 차례는 넘어감). 서버 game.ts와 같게
+                if (move.toOpponent && sum >= EXPLODE_AT && board.wrapsLeft(targetSide) > 0) {
+                    return MoveResult(
+                        board = board.withWrapsLeft(targetSide, board.wrapsLeft(targetSide) - 1),
+                        exploded = null,
+                        description = "$who: ${setKo(move.from)}(${power})로 상대 ${setKo(move.to)} 공격 → 🫧 뽁뽁이가 막았어요!",
+                        descriptionEn = "$whoEn: ${setEn(move.from)} (${power}) attacks their ${setEn(move.to)} → 🫧 Bubble Wrap blocked it!",
+                        info = MoveInfo(side, move, power, target[move.to], false, board.splitsLeft(side), blocked = true),
+                        blocked = true,
+                    )
+                }
                 val boom = sum >= EXPLODE_AT
                 target[move.to] = if (boom) 0 else sum
                 val targetKo = (if (move.toOpponent) "상대 " else "내 ") + setKo(move.to)

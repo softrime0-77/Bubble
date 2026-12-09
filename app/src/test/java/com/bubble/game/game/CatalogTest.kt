@@ -52,6 +52,9 @@ class CatalogTest {
         assertEquals(listOf(20, 40, 70), paid.map { it.price })
         // 묶음 할인 (서버 BUNDLES와 같게)
         assertEquals(listOf(1 to 50, 3 to 135, 5 to 200, 10 to 350), Shop.bundles("POTION"))
+        // 🫧 뽁뽁이: 70점, 부활물약과 같은 할인율
+        assertEquals(70, Shop.WRAP_PRICE)
+        assertEquals(listOf(1 to 70, 3 to 189, 5 to 280, 10 to 490), Shop.bundles("WRAP"))
         assertEquals(listOf(1 to 70, 3 to 180), Shop.bundles("GIRAFFE"))
         assertEquals(paid.map { it.price }, paid.map { Shop.bundles(it.name).first().second })
         assertEquals(listOf(15, 12, 8), paid.map { it.opponentTurnSec })

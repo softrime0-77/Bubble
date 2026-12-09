@@ -20,6 +20,9 @@ struct Profile: Equatable {
     var admin: Bool = false
     var boosts: Int = 0
     var boostOn: Bool = false
+    /// 🫧 뽁뽁이 남은 개수와 장착 여부 (장착하면 모든 대전에 1개 들고 감)
+    var wraps: Int = 0
+    var wrapOn: Bool = false
     var animals: [Animal: Int] = [:]
     /// 장착한 캐릭터 (nil이면 기본 햄스터). ⏱ 시계 햄스터는 여기 없고 clock에
     var equipped: Animal? = nil
@@ -633,6 +636,13 @@ final class OnlineService: ObservableObject {
         return (r["move"] as? String).flatMap(Move.decode)
     }
 
+    /// 🫧 뽁뽁이 장착/해제
+    func setWrap(_ on: Bool) async {
+        await shopAction(on ? WrapText.equippedToast : WrapText.removedToast) {
+            _ = try await call("setWrap", ["on": on])
+        }
+    }
+
     func setBoost(_ on: Bool) async {
         await shopAction(on ? t("×3 부스터를 켰어요! 다음 게임에서 1개 써요") : t("×3 부스터를 껐어요")) {
             _ = try await call("setBoost", ["on": on])
@@ -1170,6 +1180,8 @@ final class OnlineService: ObservableObject {
             admin: d["admin"] as? Bool ?? false,
             boosts: int(d["boosts"]) ?? 0,
             boostOn: d["boostOn"] as? Bool ?? false,
+            wraps: int(d["wraps"]) ?? 0,
+            wrapOn: d["wrapOn"] as? Bool ?? false,
             animals: Dictionary(uniqueKeysWithValues: ((d["animals"] as? [String: Any]) ?? [:]).compactMap { pair in
                 Animal(rawValue: pair.key).map { ($0, int(pair.value) ?? 0) }
             }),
@@ -1231,14 +1243,16 @@ final class OnlineService: ObservableObject {
         let board = Board(
             cat: sets("cat"), ham: sets("ham"),
             catSplits: int(d["catSplits"]) ?? GameLogic.maxSplits, hamSplits: int(d["hamSplits"]) ?? GameLogic.maxSplits,
-            catRevives: int(d["catRevives"]) ?? 0, hamRevives: int(d["hamRevives"]) ?? 0
+            catRevives: int(d["catRevives"]) ?? 0, hamRevives: int(d["hamRevives"]) ?? 0,
+            catWraps: int(d["catWraps"]) ?? 0, hamWraps: int(d["hamWraps"]) ?? 0
         )
         // 서버가 보낸 수 정보로 화면 언어 설명을 만듦
         var text = d["lastDesc"] as? String ?? ""
         if let mv = (d["lastMove"] as? String).flatMap(Move.decode), let by = side("lastBy") {
             text = MoveText.describe(MoveInfo(
                 side: by, move: mv, power: int(d["lastPower"]) ?? 0, sum: int(d["lastSum"]) ?? 0,
-                boom: d["lastBoom"] as? Bool ?? false, splitsLeft: int(d["lastLeft"]) ?? 0))
+                boom: d["lastBoom"] as? Bool ?? false, splitsLeft: int(d["lastLeft"]) ?? 0,
+                blocked: d["lastBlocked"] as? Bool ?? false))
         }
         return OnlineGameDoc(
             id: snap.documentID,

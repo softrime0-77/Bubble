@@ -18,6 +18,7 @@ struct RulesSheet: View {
             + tf("   ✂️ 분할은 한 게임에 한 사람당 최대 {0}번까지!\n\n", GameLogic.maxSplits)
             + t("• 내 방울 2개가 모두 터지면 져요.\n\n")
             + t("• 💖 부활물약(상점)이 있으면 터진 방울을 1마리로 살릴 수 있어요. 한 판에 최대 3번 (랜덤 매칭 1번)!\n\n")
+            + WrapText.rule + "\n"
             + tf("• 온라인 대전은 한 턴에 {0}초! 시간을 넘기면 패배예요.\n", Shop.defaultTurnSec)
     }
 
@@ -594,6 +595,7 @@ struct AdminSalesView: View {
     private func name(_ id: String) -> String {
         switch id {
         case "POTION": return "💖 부활물약"
+        case "WRAP": return "🫧 뽁뽁이"
         case "BOOST": return "🚀 부스터"
         case "RENAME": return "✏️ 닉네임 변경권"
         case "LAND": return "🚩 땅"

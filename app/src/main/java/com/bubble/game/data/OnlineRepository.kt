@@ -64,6 +64,9 @@ data class Profile(
     /** ×3 부스터 남은 개수와 켜짐 여부 */
     val boosts: Int = 0,
     val boostOn: Boolean = false,
+    /** 🫧 뽁뽁이 남은 개수와 장착 여부 (장착하면 모든 대전에 1개 들고 감) */
+    val wraps: Int = 0,
+    val wrapOn: Boolean = false,
     /** 나라 (ISO 2글자, 랭킹 국기용. 모르면 null) */
     val country: String? = null,
     /** 산 유료 스킨들 */
@@ -833,6 +836,11 @@ class OnlineRepository(context: Context) {
         call("setBoost", mapOf("on" to on))
     }
 
+    /** 🫧 뽁뽁이 장착/해제 */
+    suspend fun setWrap(on: Boolean) {
+        call("setWrap", mapOf("on" to on))
+    }
+
     /** ⏱ 시계 햄스터 적용/해제 (null이면 해제). 장착 캐릭터와 따로 1개만 */
     suspend fun applyClock(clock: Animal?) {
         call("applyClock", mapOf("clock" to clock?.name))
@@ -893,6 +901,8 @@ class OnlineRepository(context: Context) {
         coins = (getLong("coins") ?: 0).toInt(),
         boosts = (getLong("boosts") ?: 0).toInt(),
         boostOn = getBoolean("boostOn") ?: false,
+        wraps = (getLong("wraps") ?: 0).toInt(),
+        wrapOn = getBoolean("wrapOn") ?: false,
         country = getString("country"),
         skins = (get("skins") as? List<*>).orEmpty().mapNotNull { Animal.of(it as? String) }.toSet(),
         noAds = getBoolean("noAds") ?: false,
@@ -954,6 +964,7 @@ class OnlineRepository(context: Context) {
                     sum = (getLong("lastSum") ?: 0).toInt(),
                     boom = getBoolean("lastBoom") ?: false,
                     splitsLeft = (getLong("lastLeft") ?: 0).toInt(),
+                    blocked = getBoolean("lastBlocked") ?: false,
                 ),
             )
         }
@@ -979,6 +990,8 @@ class OnlineRepository(context: Context) {
                 hamSplits = (getLong("hamSplits") ?: GameLogic.MAX_SPLITS.toLong()).toInt(),
                 catRevives = (getLong("catRevives") ?: 0).toInt(),
                 hamRevives = (getLong("hamRevives") ?: 0).toInt(),
+                catWraps = (getLong("catWraps") ?: 0).toInt(),
+                hamWraps = (getLong("hamWraps") ?: 0).toInt(),
             ),
             turn = getString("turn")?.let { Side.valueOf(it) } ?: Side.CAT,
             finished = getString("status") == "finished",

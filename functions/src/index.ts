@@ -19,7 +19,7 @@ import { GoogleAuth } from "google-auth-library";
 import { createHash } from "node:crypto";
 import { AiLevel, chooseMove, isAiLevel } from "./ai";
 import { nameCandidates, nameKey, withSuffix } from "./catalog";
-import { ANIMALS, BOOST_PRICE, cleanCountry, COSMETIC_SKINS, isCosmetic, isFreeSkin, lookSkin, DEFAULT_TURN_MS, POTION_PRICE, winPoints, rankBonus, revivesForGame, splitPayment, turnLimitAgainst, firstBuyBonus, LUCKY_SKIN, luckyRoll, isRankSkin, RANK_SKINS, PANDA_CHECKIN_BONUS, pandaEquipped, DRAGON_SKIN, dragonCoins, RABBIT_MAX_RIBBONS, RABBIT_SKIN, rabbitCoins, UNICORN_SKIN, unicornCoins, TUTORIAL_COINS, TUTORIAL_POTIONS, RANKED_MAX_REVIVES, BUNDLES, bundlePrice, RENAME_PRICE, cleanName, renameCost, adminValue, LAND_PRICE, landCheck, landHarvest, isBadName, knightShield, KNIGHT_SKIN, MORPH_SKIN, morphPick, TREASURE_SKIN, treasureRoll, ORACLE_SKIN, oracleWin, TWIN_SKIN, TWIN_COUNT, twinFx, twinPool, onSale, SANTA_SKIN, santaCoins, NEW_YEAR_SKIN, newYearCoins, skinEquipped, clockOf, isClock } from "./catalog";
+import { ANIMALS, BOOST_PRICE, cleanCountry, COSMETIC_SKINS, isCosmetic, isFreeSkin, lookSkin, DEFAULT_TURN_MS, POTION_PRICE, winPoints, rankBonus, revivesForGame, splitPayment, turnLimitAgainst, firstBuyBonus, LUCKY_SKIN, luckyRoll, isRankSkin, RANK_SKINS, PANDA_CHECKIN_BONUS, pandaEquipped, DRAGON_SKIN, dragonCoins, RABBIT_MAX_RIBBONS, RABBIT_SKIN, rabbitCoins, UNICORN_SKIN, unicornCoins, TUTORIAL_COINS, TUTORIAL_POTIONS, RANKED_MAX_REVIVES, BUNDLES, WRAP_PRICE, wrapsForGame, bundlePrice, RENAME_PRICE, cleanName, renameCost, adminValue, LAND_PRICE, landCheck, landHarvest, isBadName, knightShield, KNIGHT_SKIN, MORPH_SKIN, morphPick, TREASURE_SKIN, treasureRoll, ORACLE_SKIN, oracleWin, TWIN_SKIN, TWIN_COUNT, twinFx, twinPool, onSale, SANTA_SKIN, santaCoins, NEW_YEAR_SKIN, newYearCoins, skinEquipped, clockOf, isClock } from "./catalog";
 import { CHECKIN_COINS, CHECKIN_POTION_DAY, MISSIONS, completesAll, dailyMissions, MISSION_ALL_BONUS, missionProgress, nextStreak, POTION_ADS_PER_DAY, potionAdsToday, weekEndsAt, weekKey, weeklyReward } from "./rewards";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { getMessaging } from "firebase-admin/messaging";
@@ -183,6 +183,9 @@ interface Game {
   hamSplits?: number;
   catRevives?: number;
   hamRevives?: number;
+  /** 🫧 이번 판에 들고 온 뽁뽁이 수 (0·1) */
+  catWraps?: number;
+  hamWraps?: number;
   /** 각자 자기 차례에 쓸 수 있는 시간 (상대가 장착한 동물에 따라 줄어듦) */
   catTurnMs?: number;
   hamTurnMs?: number;
@@ -544,6 +547,29 @@ function boostSpend(winner: DocumentSnapshot, used: boolean): Record<string, unk
   return left - 1 > 0 ? { boosts: FieldValue.increment(-1) } : { boosts: 0, boostOn: false };
 }
 
+/** 🫧 뽁뽁이가 막았을 때 그 사람 문서에서 1개 뺌. 다 쓰면 장착도 풀어 둠 */
+function wrapSpend(owner: DocumentSnapshot): { wraps: number | FieldValue; wrapOn?: boolean } {
+  const left = (owner.get("wraps") as number | undefined) ?? 0;
+  return left - 1 > 0 ? { wraps: FieldValue.increment(-1) } : { wraps: 0, wrapOn: false };
+}
+
+/** 게임 문서 → 규칙 계산용 판 */
+function boardOf(game: Game): Board {
+  return {
+    cat: game.cat, ham: game.ham,
+    catSplits: game.catSplits ?? MAX_SPLITS, hamSplits: game.hamSplits ?? MAX_SPLITS,
+    catRevives: game.catRevives ?? 0, hamRevives: game.hamRevives ?? 0,
+    catWraps: game.catWraps ?? 0, hamWraps: game.hamWraps ?? 0,
+  };
+}
+
+/** 🫧 뽁뽁이를 장착해 뒀으면 이번 판에 1개 들고 감 (막았을 때만 줄어듦). 장착했는데 없으면 장착을 풀어 둠 */
+function useWrap(tx: Transaction, profile: DocumentSnapshot): number {
+  const n = wrapsForGame(profile.get("wrapOn"), profile.get("wraps"));
+  if (n === 0 && profile.get("wrapOn") === true) tx.update(profile.ref, { wrapOn: false });
+  return n;
+}
+
 /** 지금 차례인 사람이 제한 시간을 넘겼는지 (서버 시계 기준) */
 function isLate(game: Game): boolean {
   // 친구 대전에서 아직 들어오지 않은 사람은 시간 초과로 지지 않음 (대신 FRIEND_ENTER_MS 뒤 대전 취소)
@@ -747,6 +773,8 @@ async function confirmMatch(uid: string, oppId: string, myCountry: string | null
     const hamClock = useClock(tx, ham);
     const catBoost = useBoost(tx, cat);
     const hamBoost = useBoost(tx, ham);
+    const catWraps = useWrap(tx, cat);
+    const hamWraps = useWrap(tx, ham);
     tx.set(gameRef, {
       catUid: cat.id,
       hamUid: ham.id,
@@ -761,6 +789,8 @@ async function confirmMatch(uid: string, oppId: string, myCountry: string | null
       // 랜덤 매칭은 부활 1번까지
       catRevives: revivesForGame(cat.get("potions"), RANKED_MAX_REVIVES),
       hamRevives: revivesForGame(ham.get("potions"), RANKED_MAX_REVIVES),
+      catWraps,
+      hamWraps,
       catCountry: iAmCat ? myCountry : cleanCountry(opp.get("country")),
       hamCountry: iAmCat ? cleanCountry(opp.get("country")) : myCountry,
       // 🚩 독립 햄스터 (땅 주인): 대전 입장 연출 · 깃발 자국
@@ -829,14 +859,7 @@ export const submitMove = onCall(async (req) => {
       finishGame(tx, ref, game, opponent(side), "timeout", await readPlayers(tx, game));
       return false;
     }
-    const board: Board = {
-      cat: game.cat,
-      ham: game.ham,
-      catSplits: game.catSplits ?? MAX_SPLITS,
-      hamSplits: game.hamSplits ?? MAX_SPLITS,
-      catRevives: game.catRevives ?? 0,
-      hamRevives: game.hamRevives ?? 0,
-    };
+    const board = boardOf(game);
     if (!isLegal(board, side, move)) throw err("invalid-argument", "규칙에 맞지 않는 수예요", "That move breaks the rules");
 
     // 부활물약은 실제로 가진 물약을 하나 소모 (읽기는 쓰기보다 먼저)
@@ -849,6 +872,9 @@ export const submitMove = onCall(async (req) => {
     // 🐉 아기 용: 상대 방울을 터뜨리면 💰 +2 (하루 최대 10)
     const dragonPop = myFx.includes(DRAGON_SKIN) && r.exploded !== null && r.exploded.side !== side;
     const mine = move.kind === "revive" || luckyAttack || dragonPop ? await tx.get(myRef) : null;
+    // 🫧 상대 뽁뽁이가 막았으면 상대가 가진 뽁뽁이 1개 소모 (읽기는 쓰기보다 먼저)
+    const oppRef = db.collection("users").doc(side === "CAT" ? game.hamUid : game.catUid);
+    const oppWrapSnap = r.blocked ? await tx.get(oppRef) : null;
     if (move.kind === "revive" && (((mine?.get("potions") as number | undefined) ?? 0) < 1)) {
       throw err("failed-precondition", "부활물약이 없어요", "You have no revive potions");
     }
@@ -865,6 +891,9 @@ export const submitMove = onCall(async (req) => {
       hamSplits: r.board.hamSplits,
       catRevives: r.board.catRevives ?? 0,
       hamRevives: r.board.hamRevives ?? 0,
+      catWraps: r.board.catWraps ?? 0,
+      hamWraps: r.board.hamWraps ?? 0,
+      lastBlocked: r.blocked,
       turn: opponent(side),
       lastDesc: r.description,
       lastDescEn: r.descriptionEn,
@@ -894,6 +923,7 @@ export const submitMove = onCall(async (req) => {
     const win = winner(r.board);
     const players = win ? await readPlayers(tx, game) : null;
     if (move.kind === "revive") tx.update(myRef, { potions: FieldValue.increment(-1) });
+    if (oppWrapSnap) tx.update(oppRef, wrapSpend(oppWrapSnap));
     if (lucky) tx.update(myRef, { coins: FieldValue.increment(1), luckyDay: today, luckyCoins: luckyToday + 1 });
     if (dragonGot > 0) tx.update(myRef, { coins: FieldValue.increment(dragonGot), dragonDay: today, dragonCoins: dragonToday + dragonGot });
     if (win && players) {
@@ -921,17 +951,18 @@ async function aiTurn(gameId: string) {
     if (!game.vsAi || game.status !== "playing") return;
     const aiSide: Side = game.catUid === AI_UID ? "CAT" : "HAMSTER";
     if (game.turn !== aiSide) return;
-    const board: Board = {
-      cat: game.cat, ham: game.ham,
-      catSplits: game.catSplits ?? MAX_SPLITS, hamSplits: game.hamSplits ?? MAX_SPLITS,
-      catRevives: game.catRevives ?? 0, hamRevives: game.hamRevives ?? 0,
-    };
+    const board = boardOf(game);
     const aiMove = chooseMove(board, aiSide, game.vsAi);
     const r = applyMove(board, aiSide, aiMove);
+    // 🫧 사람의 뽁뽁이가 AI 공격을 막았으면 1개 소모 (읽기는 쓰기보다 먼저)
+    const humanRef = db.collection("users").doc(aiSide === "CAT" ? game.hamUid : game.catUid);
+    const humanWrapSnap = r.blocked ? await tx.get(humanRef) : null;
     const update = {
       cat: r.board.cat, ham: r.board.ham,
       catSplits: r.board.catSplits, hamSplits: r.board.hamSplits,
       catRevives: r.board.catRevives ?? 0, hamRevives: r.board.hamRevives ?? 0,
+      catWraps: r.board.catWraps ?? 0, hamWraps: r.board.hamWraps ?? 0,
+      lastBlocked: r.blocked,
       turn: opponent(aiSide),
       lastDesc: r.description,
       lastDescEn: r.descriptionEn,
@@ -948,6 +979,7 @@ async function aiTurn(gameId: string) {
       moveNo: game.moveNo + 1,
       turnStartedAt: Date.now(),
     };
+    if (humanWrapSnap) tx.update(humanRef, wrapSpend(humanWrapSnap));
     const win = winner(r.board);
     if (win) {
       finishGame(tx, ref, game, win, "normal", await readPlayers(tx, game), update);
@@ -990,6 +1022,7 @@ export const startAiGame = onCall(async (req) => {
   const myName = me.get("name") ?? "나";
   const myScore = me.get("score") ?? START_SCORE;
   const myRevives = revivesForGame(me.get("potions"));
+  const myWraps = wrapsForGame(me.get("wrapOn"), me.get("wraps"));
   // AI 대전에서는 ⏱ 시계 햄스터를 쓰지 않음 (모습도 장착 캐릭터만)
   const aiSkin = lookOf(me);
   await gameRef.set({
@@ -1022,6 +1055,8 @@ export const startAiGame = onCall(async (req) => {
     hamSplits: MAX_SPLITS,
     catRevives: humanIsCat ? myRevives : 0,
     hamRevives: humanIsCat ? 0 : myRevives,
+    catWraps: humanIsCat ? myWraps : 0,
+    hamWraps: humanIsCat ? 0 : myWraps,
     catTurnMs: AI_TURN_MS[level],
     hamTurnMs: AI_TURN_MS[level],
     turn: "CAT",
@@ -1188,7 +1223,8 @@ export const admobSsv = onRequest(async (req, res) => {
 
 /**
  * 상점 구매. 상점 포인트(coins, 결제로 충전)를 먼저 쓰고 모자라면 점수에서 씁니다.
- * - POTION: 부활물약 1개 (1000점)
+ * - POTION: 부활물약 (묶음 1·3·5·10개)
+ * - WRAP: 🫧 뽁뽁이 (묶음 1·3·5·10개, 사면 바로 장착)
  * - SHEEP / DOG / GIRAFFE: 동물 캐릭터 (사면 바로 장착)
  */
 export const buyItem = onCall(async (req) => {
@@ -1216,14 +1252,14 @@ export const buyItem = onCall(async (req) => {
     await recordSale("LAND", 1, 0, LAND_PRICE);
     return { ok: true };
   }
-  if (typeof item !== "string" || (item !== "POTION" && item !== "BOOST" && item !== "RENAME" && !ANIMALS[item] && !isCosmetic(item))) {
+  if (typeof item !== "string" || (item !== "POTION" && item !== "WRAP" && item !== "BOOST" && item !== "RENAME" && !ANIMALS[item] && !isCosmetic(item))) {
     throw err("invalid-argument", "없는 상품이에요", "No such item");
   }
   // 물약·동물은 묶음 할인 (1·3·5·10개), 나머지는 1개씩
   const bundle = BUNDLES[item] ? bundlePrice(item, qty) : (qty === 1 ? 0 : null);
   if (bundle === null) throw err("invalid-argument", "없는 묶음이에요", "No such bundle");
   const count = BUNDLES[item] ? (qty as number) : 1;
-  const price = BUNDLES[item] ? bundle : item === "POTION" ? POTION_PRICE : item === "BOOST" ? BOOST_PRICE : item === "RENAME" ? RENAME_PRICE
+  const price = BUNDLES[item] ? bundle : item === "POTION" ? POTION_PRICE : item === "WRAP" ? WRAP_PRICE : item === "BOOST" ? BOOST_PRICE : item === "RENAME" ? RENAME_PRICE
     : isCosmetic(item) ? COSMETIC_SKINS[item] : ANIMALS[item].price;
   const userRef = db.collection("users").doc(uid);
   const paid = await db.runTransaction(async (tx) => {
@@ -1243,6 +1279,9 @@ export const buyItem = onCall(async (req) => {
       userRef,
       item === "POTION"
         ? { ...spendScore(u, fromScore), coins: FieldValue.increment(-fromCoins), potions: FieldValue.increment(count) }
+        : item === "WRAP"
+        // 🫧 뽁뽁이: 개수를 더하고 바로 장착 (상점에서 장착/해제)
+        ? { ...spendScore(u, fromScore), coins: FieldValue.increment(-fromCoins), wraps: FieldValue.increment(count), wrapOn: true }
         : isCosmetic(item)
         // 유료 스킨: 한 번 사면 계속 (바로 장착)
         ? { ...spendScore(u, fromScore), coins: FieldValue.increment(-fromCoins), skins: FieldValue.arrayUnion(item), equipped: item }
@@ -1353,11 +1392,7 @@ export const oracleHint = onCall(async (req) => {
     if (game.turn !== side) throw err("failed-precondition", "내 차례가 아니에요", "It's not your turn");
     if (!fxOf(game, side).includes(ORACLE_SKIN)) throw err("failed-precondition", "예언 햄스터가 필요해요", "You need the Oracle Hamster");
     if (game.hintUsed === true) throw err("already-exists", "이번 판 예언은 이미 썼어요", "You've already used this game's prophecy");
-    const board: Board = {
-      cat: game.cat, ham: game.ham,
-      catSplits: game.catSplits ?? MAX_SPLITS, hamSplits: game.hamSplits ?? MAX_SPLITS,
-      catRevives: game.catRevives ?? 0, hamRevives: game.hamRevives ?? 0,
-    };
+    const board = boardOf(game);
     const best = chooseMove(board, side, "HARD");
     tx.update(ref, { hintUsed: true, hintMove: encodeMove(best) });
     return best;
@@ -2063,6 +2098,21 @@ export const setBoost = onCall(async (req) => {
   return { ok: true };
 });
 
+/** 🫧 뽁뽁이 장착/해제 (장착해 두면 모든 대전에 1개 들고 감) */
+export const setWrap = onCall(async (req) => {
+  const uid = requireUser(req);
+  const on = (req.data as { on?: unknown } | null)?.on === true;
+  const ref = db.collection("users").doc(uid);
+  await db.runTransaction(async (tx) => {
+    const u = await tx.get(ref);
+    if (on && ((u.get("wraps") as number | undefined) ?? 0) <= 0) {
+      throw err("failed-precondition", "뽁뽁이가 없어요", "You have no Bubble Wrap");
+    }
+    tx.update(ref, { wrapOn: on });
+  });
+  return { ok: true };
+});
+
 // ======================= 랭킹 (내 주변 순위) =======================
 
 /** 랭킹 TOP 100 밖일 때 보여줄 내 위아래 인원 (누적·주간 같음) */
@@ -2243,6 +2293,8 @@ export const joinFriendRoom = onCall(async (req) => {
       hamSplits: MAX_SPLITS,
       catRevives: revivesForGame(cat.get("potions")),
       hamRevives: revivesForGame(ham.get("potions")),
+      catWraps: useWrap(tx, cat),
+      hamWraps: useWrap(tx, ham),
       catCountry: iAmCat ? myCountry : hostCountry,
       hamCountry: iAmCat ? hostCountry : myCountry,
       catLand: cat.get("land") === true,

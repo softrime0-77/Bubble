@@ -1,0 +1,88 @@
+package com.bubble.game.ui
+
+import com.bubble.game.game.Shop
+import com.bubble.game.i18n.tr
+
+/** 🫧 뽁뽁이 문구 (상점·대전·도움말). 내 방울이 상대 공격에 펑 터질 때 자동으로 한 번 막아 줌 */
+object WrapText {
+    val name: String get() = tr(
+        "뽁뽁이", "Bubble Wrap", zh = "泡泡膜", hi = "बबल रैप", es = "Plástico de burbujas", fr = "Papier bulle", ar = "غلاف الفقاعات",
+        de = "Luftpolster", pt = "Plástico bolha", ru = "Пупырка", ja = "プチプチ", th = "บับเบิ้ลกันกระแทก", vi = "Xốp nổ", id = "Plastik Gelembung", tw = "泡泡膜",
+    )
+
+    val title: String get() = "🫧 $name"
+
+    val desc: String get() = tr(
+        "장착해 두면 모든 대전에 ${Shop.MAX_WRAPS_PER_GAME}개를 들고 가요.\n상대 공격에 내 방울이 펑 터질 때 자동으로 한 번 막아 줘요 · 막았을 때만 1개 소모",
+        "Equip it to bring ${Shop.MAX_WRAPS_PER_GAME} into every battle.\nWhen an attack would pop your bubble, it blocks it once automatically · used only when it blocks",
+        zh = "装备后每场对战带 ${Shop.MAX_WRAPS_PER_GAME} 个。\n对手的攻击要让你的泡泡破掉时，自动挡住一次 · 只有挡住时才消耗 1 个",
+        hi = "लगाकर रखें तो हर मुकाबले में ${Shop.MAX_WRAPS_PER_GAME} साथ जाएगा।\nजब हमले से आपका बबल फटने वाला हो, यह अपने-आप एक बार रोक लेगा · सिर्फ़ रोकने पर 1 खर्च",
+        es = "Equípalo para llevar ${Shop.MAX_WRAPS_PER_GAME} a cada batalla.\nSi un ataque fuera a reventar tu burbuja, lo bloquea una vez automáticamente · solo se gasta al bloquear",
+        fr = "Équipe-le pour en emporter ${Shop.MAX_WRAPS_PER_GAME} dans chaque combat.\nQuand une attaque ferait éclater ta bulle, il la bloque une fois automatiquement · utilisé seulement s’il bloque",
+        ar = "جهّزه لتأخذ ${Shop.MAX_WRAPS_PER_GAME} إلى كل مباراة.\nعندما يوشك هجوم على تفجير فقاعتك، يصدّه تلقائيًا مرة واحدة · يُستهلك فقط عندما يصدّ",
+        de = "Ausrüsten, um in jedes Duell ${Shop.MAX_WRAPS_PER_GAME} mitzunehmen.\nWürde ein Angriff deine Blase platzen lassen, blockt es ihn einmal automatisch · wird nur beim Blocken verbraucht",
+        pt = "Equipe para levar ${Shop.MAX_WRAPS_PER_GAME} a cada batalha.\nQuando um ataque fosse estourar sua bolha, ele bloqueia uma vez automaticamente · só é gasto quando bloqueia",
+        ru = "Наденьте, чтобы брать ${Shop.MAX_WRAPS_PER_GAME} в каждый бой.\nКогда атака должна лопнуть ваш пузырь, пупырка один раз блокирует её сама · тратится, только когда блокирует",
+        ja = "装備すると、すべての対戦に${Shop.MAX_WRAPS_PER_GAME}個持っていけます。\n相手の攻撃で自分のバブルが割れるとき、自動で1回防ぎます · 防いだときだけ1個消費",
+        th = "สวมไว้แล้วจะพกไป ${Shop.MAX_WRAPS_PER_GAME} อันในทุกการแข่ง\nเมื่อการโจมตีจะทำให้ฟองของคุณแตก จะกันให้อัตโนมัติ 1 ครั้ง · ใช้ไปเฉพาะตอนที่กันได้",
+        vi = "Trang bị để mang ${Shop.MAX_WRAPS_PER_GAME} cái vào mọi trận.\nKhi đòn tấn công sắp làm vỡ bong bóng của bạn, nó tự chặn 1 lần · chỉ mất khi chặn được",
+        id = "Pasang untuk membawa ${Shop.MAX_WRAPS_PER_GAME} ke setiap laga.\nSaat serangan akan memecahkan gelembungmu, ia menahannya sekali otomatis · terpakai hanya saat menahan",
+        tw = "裝備後每場對戰帶 ${Shop.MAX_WRAPS_PER_GAME} 個。\n對手的攻擊要讓你的泡泡破掉時，自動擋住一次 · 只有擋住時才消耗 1 個",
+    )
+
+    fun owned(n: Int): String = tr(
+        "보유 ${n}개", "Owned: $n", zh = "拥有 $n 个", hi = "पास में: $n", es = "Tienes: $n", fr = "Possédés : $n", ar = "لديك: $n",
+        de = "Im Besitz: $n", pt = "Você tem: $n", ru = "Есть: $n", ja = "所持 ${n}個", th = "มี $n", vi = "Có: $n", id = "Punya: $n", tw = "擁有 $n 個",
+    )
+
+    val equippedTag: String get() = tr(
+        "  ·  🫧 장착 중", "  ·  🫧 Equipped", zh = "  ·  🫧 已装备", hi = "  ·  🫧 लगा है", es = "  ·  🫧 Equipado", fr = "  ·  🫧 Équipé", ar = "  ·  🫧 مُجهَّز",
+        de = "  ·  🫧 Ausgerüstet", pt = "  ·  🫧 Equipado", ru = "  ·  🫧 Надето", ja = "  ·  🫧 装備中", th = "  ·  🫧 สวมอยู่", vi = "  ·  🫧 Đang trang bị", id = "  ·  🫧 Terpasang", tw = "  ·  🫧 已裝備",
+    )
+
+    val equip: String get() = tr(
+        "장착", "Equip", zh = "装备", hi = "लगाएँ", es = "Equipar", fr = "Équiper", ar = "تجهيز",
+        de = "Ausrüsten", pt = "Equipar", ru = "Надеть", ja = "装備する", th = "สวม", vi = "Trang bị", id = "Pasang", tw = "裝備",
+    )
+
+    val unequip: String get() = tr(
+        "해제", "Unequip", zh = "卸下", hi = "हटाएँ", es = "Quitar", fr = "Retirer", ar = "إزالة",
+        de = "Ablegen", pt = "Remover", ru = "Снять", ja = "外す", th = "ถอด", vi = "Gỡ", id = "Lepas", tw = "卸下",
+    )
+
+    val equippedToast: String get() = tr(
+        "🫧 뽁뽁이 장착! 대전마다 1개를 들고 가요", "🫧 Bubble Wrap equipped! You'll bring 1 into each battle",
+        zh = "🫧 已装备泡泡膜！每场对战带 1 个", hi = "🫧 बबल रैप लगा दिया! हर मुकाबले में 1 साथ जाएगा",
+        es = "🫧 ¡Plástico de burbujas equipado! Llevarás 1 a cada batalla", fr = "🫧 Papier bulle équipé ! Tu en emporteras 1 par combat",
+        ar = "🫧 تم تجهيز غلاف الفقاعات! ستأخذ واحدًا إلى كل مباراة", de = "🫧 Luftpolster ausgerüstet! 1 kommt in jedes Duell mit",
+        pt = "🫧 Plástico bolha equipado! Você leva 1 a cada batalha", ru = "🫧 Пупырка надета! Возьмёте 1 в каждый бой",
+        ja = "🫧 プチプチを装備！対戦ごとに1個持っていきます", th = "🫧 สวมบับเบิ้ลกันกระแทกแล้ว! จะพกไป 1 อันทุกการแข่ง",
+        vi = "🫧 Đã trang bị Xốp nổ! Mỗi trận mang theo 1 cái", id = "🫧 Plastik Gelembung terpasang! Bawa 1 ke setiap laga", tw = "🫧 已裝備泡泡膜！每場對戰帶 1 個",
+    )
+
+    val removedToast: String get() = tr(
+        "🫧 뽁뽁이를 뺐어요", "🫧 Bubble Wrap unequipped", zh = "🫧 已卸下泡泡膜", hi = "🫧 बबल रैप हटा दिया",
+        es = "🫧 Plástico de burbujas quitado", fr = "🫧 Papier bulle retiré", ar = "🫧 تمت إزالة غلاف الفقاعات", de = "🫧 Luftpolster abgelegt",
+        pt = "🫧 Plástico bolha removido", ru = "🫧 Пупырка снята", ja = "🫧 プチプチを外しました", th = "🫧 ถอดบับเบิ้ลกันกระแทกแล้ว",
+        vi = "🫧 Đã gỡ Xốp nổ", id = "🫧 Plastik Gelembung dilepas", tw = "🫧 已卸下泡泡膜",
+    )
+
+    /** 도움말 규칙 한 줄 */
+    val rule: String get() = tr(
+        "• 🫧 뽁뽁이(상점)를 장착하면 내 방울이 상대 공격에 펑 터질 때 한 번 막아 줘요. 모든 대전에 1개씩!\n",
+        "• 🫧 Equip Bubble Wrap (shop) and it blocks one attack that would pop your bubble. 1 per battle, in every mode!\n",
+        zh = "• 🫧 装备泡泡膜（商店）后，对手的攻击要让你的泡泡破掉时会挡住一次。所有对战每场 1 个！\n",
+        hi = "• 🫧 बबल रैप (दुकान) लगाएँ तो आपका बबल फोड़ने वाला एक हमला रुक जाएगा। हर मुकाबले में 1!\n",
+        es = "• 🫧 Equipa el plástico de burbujas (tienda) y bloqueará un ataque que reventaría tu burbuja. ¡1 por batalla, en todos los modos!\n",
+        fr = "• 🫧 Équipe le papier bulle (boutique) : il bloque une attaque qui ferait éclater ta bulle. 1 par combat, dans tous les modes !\n",
+        ar = "• 🫧 جهّز غلاف الفقاعات (المتجر) ليصدّ هجومًا واحدًا كان سيفجّر فقاعتك. واحد في كل مباراة، في كل الأنماط!\n",
+        de = "• 🫧 Rüste Luftpolster (Shop) aus: Es blockt einen Angriff, der deine Blase platzen ließe. 1 pro Duell, in jedem Modus!\n",
+        pt = "• 🫧 Equipe o plástico bolha (loja) e ele bloqueia um ataque que estouraria sua bolha. 1 por batalha, em todos os modos!\n",
+        ru = "• 🫧 Наденьте пупырку (магазин) — она отразит одну атаку, которая лопнула бы ваш пузырь. По 1 на бой во всех режимах!\n",
+        ja = "• 🫧 プチプチ（ショップ）を装備すると、自分のバブルが割れる攻撃を1回防ぎます。すべての対戦で1個ずつ！\n",
+        th = "• 🫧 สวมบับเบิ้ลกันกระแทก (ร้านค้า) จะกันการโจมตีที่ทำให้ฟองแตกได้ 1 ครั้ง ทุกการแข่งครั้งละ 1 อัน!\n",
+        vi = "• 🫧 Trang bị Xốp nổ (cửa hàng) để chặn 1 đòn sẽ làm vỡ bong bóng của bạn. Mỗi trận 1 cái, mọi chế độ!\n",
+        id = "• 🫧 Pasang Plastik Gelembung (toko) untuk menahan 1 serangan yang akan memecahkan gelembungmu. 1 per laga, di semua mode!\n",
+        tw = "• 🫧 裝備泡泡膜（商店）後，對手的攻擊要讓你的泡泡破掉時會擋住一次。所有對戰每場 1 個！\n",
+    )
+}

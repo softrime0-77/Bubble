@@ -13,6 +13,8 @@ data class MoveInfo(
     val boom: Boolean,
     /** 분할 뒤 남은 분할 횟수 */
     val splitsLeft: Int,
+    /** 🫧 상대의 뽁뽁이가 막은 공격 */
+    val blocked: Boolean = false,
 )
 
 object MoveText {
@@ -43,7 +45,14 @@ object MoveText {
                     )
                 }
                 val s = i.sum
-                head + if (i.boom) {
+                head + if (i.blocked) {
+                    tr(
+                        " → 🫧 뽁뽁이가 막았어요!", " → 🫧 Bubble Wrap blocked it!", zh = " → 🫧 泡泡膜挡住了！", hi = " → 🫧 बबल रैप ने रोक लिया!",
+                        es = " → 🫧 ¡El plástico de burbujas lo bloqueó!", fr = " → 🫧 Le papier bulle l’a bloqué !", ar = " → 🫧 صدّه غلاف الفقاعات!",
+                        de = " → 🫧 Das Luftpolster hat es geblockt!", pt = " → 🫧 O plástico bolha bloqueou!", ru = " → 🫧 Пупырка защитила!",
+                        ja = " → 🫧 プチプチが防いだ！", th = " → 🫧 บับเบิ้ลกันกระแทกกันไว้!", vi = " → 🫧 Xốp nổ đã chặn!", id = " → 🫧 Plastik Gelembung menahannya!", tw = " → 🫧 泡泡膜擋住了！",
+                    )
+                } else if (i.boom) {
                     tr(
                         " → 💥 펑!", " → 💥 POP!", zh = " → 💥 啪！", hi = " → 💥 फट!", es = " → 💥 ¡PUM!",
                         fr = " → 💥 POP !", ar = " → 💥 بوب!", de = " → 💥 PLOPP!", pt = " → 💥 POP!",

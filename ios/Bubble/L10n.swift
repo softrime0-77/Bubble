@@ -203,7 +203,12 @@ enum MoveText {
                      ar: "\(who): \(a) (\(p)) يقوّي \(b) الخاص به", de: "\(who): \(a) (\(p)) stärkt eigene \(b)",
                      pt: "\(who): \(a) (\(p)) reforça o próprio \(b)", ru: "\(who): \(a) (\(p)) усиливает свою \(b)",
                      ja: "\(who)：\(a)（\(p)）で自分の\(b)を強化", th: "\(who): \(a) (\(p)) เสริม \(b) ของตัวเอง", vi: "\(who): \(a) (\(p)) tăng cường \(b) của mình", id: "\(who): \(a) (\(p)) memperkuat \(b) sendiri", tw: "\(who)：\(a)（\(p)）強化自己的\(b)")
-            let tail = i.boom
+            let tail = i.blocked
+                ? tr(" → 🫧 뽁뽁이가 막았어요!", " → 🫧 Bubble Wrap blocked it!", zh: " → 🫧 泡泡膜挡住了！", hi: " → 🫧 बबल रैप ने रोक लिया!",
+                     es: " → 🫧 ¡El plástico de burbujas lo bloqueó!", fr: " → 🫧 Le papier bulle l’a bloqué !", ar: " → 🫧 صدّه غلاف الفقاعات!",
+                     de: " → 🫧 Das Luftpolster hat es geblockt!", pt: " → 🫧 O plástico bolha bloqueou!", ru: " → 🫧 Пупырка защитила!",
+                     ja: " → 🫧 プチプチが防いだ！", th: " → 🫧 บับเบิ้ลกันกระแทกกันไว้!", vi: " → 🫧 Xốp nổ đã chặn!", id: " → 🫧 Plastik Gelembung menahannya!", tw: " → 🫧 泡泡膜擋住了！")
+                : i.boom
                 ? tr(" → 💥 펑!", " → 💥 POP!", zh: " → 💥 啪！", hi: " → 💥 फट!", es: " → 💥 ¡PUM!", fr: " → 💥 POP !",
                      ar: " → 💥 بوب!", de: " → 💥 PLOPP!", pt: " → 💥 POP!", ru: " → 💥 ХЛОП!", ja: " → 💥 パン！", th: " → 💥 ป๊อป!", vi: " → 💥 BỤP!", id: " → 💥 POP!", tw: " → 💥 啪！")
                 : tr(" → \(i.sum)마리", " → \(i.sum)", zh: " → \(i.sum) 只", hi: " → \(i.sum)", es: " → \(i.sum)", fr: " → \(i.sum)", ar: " → \(i.sum)", de: " → \(i.sum)", pt: " → \(i.sum)", ru: " → \(i.sum)", ja: " → \(i.sum)匹", th: " → \(i.sum)", vi: " → \(i.sum)", id: " → \(i.sum)", tw: " → \(i.sum) 隻")

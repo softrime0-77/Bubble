@@ -48,6 +48,17 @@ struct ShopView: View {
                             potionAdButton(p)
                         }
                     }
+                    // 🫧 뽁뽁이: 장착해 두면 모든 대전에 1개, 막았을 때만 소모
+                    shopCard(title: WrapText.title, desc: WrapText.desc,
+                             price: Shop.wrapPrice, owned: WrapText.owned(p.wraps) + (p.wrapOn && p.wraps > 0 ? WrapText.equippedTag : ""),
+                             art: AnyView(Text("🫧").font(.system(size: 54)))) {
+                        VStack(alignment: .leading, spacing: 6) {
+                            bundleButtons("WRAP", WrapText.name, p)
+                            if p.wraps > 0 {
+                                outlineButton(p.wrapOn ? WrapText.unequip : WrapText.equip) { Task { await online.setWrap(!p.wrapOn) } }
+                            }
+                        }
+                    }
                     // ✏️ 닉네임 변경권
                     shopCard(title: tr("✏️ 닉네임 변경권", "✏️ Rename Ticket", zh: "✏️ 改名券", hi: "✏️ निकनेम टिकट", es: "✏️ Cupón de cambio de apodo", fr: "✏️ Ticket de pseudo",
                                        ar: "✏️ تذكرة تغيير الاسم", de: "✏️ Namensticket", pt: "✏️ Cupom de troca de apelido", ru: "✏️ Талон смены ника", ja: "✏️ ニックネーム変更券", th: "✏️ ตั๋วเปลี่ยนชื่อ", vi: "✏️ Vé đổi tên", id: "✏️ Tiket Ganti Nama", tw: "✏️ 改名券"),
@@ -189,6 +200,7 @@ struct ShopView: View {
         let look = tr("👀 모습만", "👀 Look only", zh: "👀 仅外观", hi: "👀 सिर्फ़ रूप", es: "👀 Solo look", fr: "👀 Look seul", ar: "👀 الشكل فقط", de: "👀 Nur Look", pt: "👀 Só visual", ru: "👀 Только вид", ja: "👀 見た目だけ", th: "👀 แค่หน้าตา", vi: "👀 Chỉ ngoại hình", id: "👀 Tampilan saja", tw: "👀 僅外觀")
         let rows: [(String, [Bool?])] = [
             (tr("💖 부활물약", "💖 Potion", zh: "💖 药水", hi: "💖 पोशन", es: "💖 Poción", fr: "💖 Potion", ar: "💖 جرعة", de: "💖 Trank", pt: "💖 Poção", ru: "💖 Зелье", ja: "💖 復活薬", th: "💖 ยา", vi: "💖 Thuốc", id: "💖 Ramuan", tw: "💖 藥水"), [true, true, true]),
+            (WrapText.title, [true, true, true]),
             (tr("🚀 ×3 부스터", "🚀 x3 Booster", zh: "🚀 ×3 加成", hi: "🚀 ×3 बूस्टर", es: "🚀 x3", fr: "🚀 Booster x3", ar: "🚀 ×3", de: "🚀 x3-Booster", pt: "🚀 x3", ru: "🚀 Бустер x3", ja: "🚀 ×3", th: "🚀 บูสเตอร์ x3", vi: "🚀 Booster x3", id: "🚀 Booster x3", tw: "🚀 ×3 加成"), [true, false, false]),
             (tr("🐾 동물 친구", "🐾 Animals", zh: "🐾 动物", hi: "🐾 जानवर", es: "🐾 Animales", fr: "🐾 Animaux", ar: "🐾 حيوانات", de: "🐾 Tiere", pt: "🐾 Animais", ru: "🐾 Зверята", ja: "🐾 どうぶつ", th: "🐾 สัตว์", vi: "🐾 Thú", id: "🐾 Hewan", tw: "🐾 動物"), [true, nil, false]),
         ]

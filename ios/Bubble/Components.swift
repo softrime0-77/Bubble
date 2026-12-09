@@ -357,6 +357,19 @@ struct RibbonBadge: View {
 }
 
 /// 이번 판에 남은 부활물약 (없으면 안 보임)
+/// 🫧 이번 판에 남은 뽁뽁이 (없으면 표시 안 함)
+struct WrapCounter: View {
+    let left: Int
+    var body: some View {
+        if left > 0 {
+            Text("🫧").font(.system(size: 14, weight: .black)).foregroundColor(Color(hex: 0x3B8FD9))
+                .padding(.horizontal, 8).padding(.vertical, 4)
+                .background(Capsule().fill(Color(hex: 0x3BA6FF, alpha: 0.2)))
+                .fixedSize()
+        }
+    }
+}
+
 struct ReviveCounter: View {
     let left: Int
     var body: some View {

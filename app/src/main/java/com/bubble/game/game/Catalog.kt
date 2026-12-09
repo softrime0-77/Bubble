@@ -227,6 +227,10 @@ fun Animal?.shownSkin(): Animal? = this?.takeUnless { it.consumable }
 object Shop {
     const val POTION_PRICE = 50
 
+    /** 🫧 뽁뽁이: 장착해 두면 모든 대전에 1개 들고 감, 막았을 때만 1개 소모. functions/src/catalog.ts WRAP_PRICE와 같게 */
+    const val WRAP_PRICE = 70
+    const val MAX_WRAPS_PER_GAME = 1
+
     /** ✏️ 닉네임 변경권 (첫 변경은 무료). functions/src/catalog.ts RENAME_PRICE와 같게 */
     const val RENAME_PRICE = 100
 
@@ -241,10 +245,12 @@ object Shop {
     /** 🐼 출석 판다 보너스, 🐉 아기 용 (터뜨릴 때 💰, 하루 최대), 🐰 리본 최대 (functions/src/catalog.ts와 같게) */
     /**
      * 묶음 할인 (개수 → 가격). functions/src/catalog.ts BUNDLES와 같게.
-     * 부활물약 1·3·5·10개, 동물 1·3개.
+     * 부활물약·뽁뽁이 1·3·5·10개, 동물 1·3개.
      */
     fun bundles(item: String): List<Pair<Int, Int>> = when (item) {
         "POTION" -> listOf(1 to 50, 3 to 135, 5 to 200, 10 to 350)
+        // 🫧 뽁뽁이: 부활물약과 같은 할인율 (3개 10% · 5개 20% · 10개 30%)
+        "WRAP" -> listOf(1 to 70, 3 to 189, 5 to 280, 10 to 490)
         "SHEEP" -> listOf(1 to 40, 3 to 100)
         "DOG" -> listOf(1 to 20, 3 to 50)
         "GIRAFFE" -> listOf(1 to 70, 3 to 180)

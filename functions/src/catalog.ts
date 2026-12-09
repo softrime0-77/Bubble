@@ -113,6 +113,22 @@ export function revivesForGame(potions: unknown, max = MAX_REVIVES_PER_GAME): nu
 }
 
 /**
+ * 🫧 뽁뽁이 (소모품): 장착(`wrapOn`)해 두면 모든 대전에 1개를 들고 감.
+ * 내 방울이 상대 공격에 펑 터질 때 자동으로 한 번 막아 주고, 막았을 때만 1개 줄어듦.
+ * app Catalog.kt · ios Catalog.swift와 같게
+ */
+export const WRAP_PRICE = 70;
+/** 한 판에 들고 갈 수 있는 뽁뽁이 수 */
+export const MAX_WRAPS_PER_GAME = 1;
+
+/** 이번 판에 들고 갈 뽁뽁이 수: 장착했고 가진 게 있으면 1, 아니면 0 */
+export function wrapsForGame(on: unknown, wraps: unknown): number {
+  if (on !== true) return 0;
+  const n = typeof wraps === "number" && wraps > 0 ? Math.floor(wraps) : 0;
+  return Math.min(MAX_WRAPS_PER_GAME, n);
+}
+
+/**
  * ⏱ 시계 햄스터 (소모품): 적용(`clock`)해 둔 채 랜덤 매칭이 잡히면 1개를 쓰고, 그 판에 상대의 턴 시간을 줄입니다.
  * 장착 캐릭터와 따로라서 캐릭터 효과(복햄이·기사 등)와 같이 씀. 한 판에 1개만.
  */
@@ -124,11 +140,13 @@ export const ANIMALS: Record<string, { price: number; opponentTurnMs: number }> 
 };
 
 /**
- * 묶음 할인: 상품 → { 개수: 가격 }. 부활물약은 1·3·5·10개, 동물은 1·3개.
- * (물약 3개 10% · 5개 20% · 10개 30% 할인, 동물 3개 약 15% 할인)
+ * 묶음 할인: 상품 → { 개수: 가격 }. 부활물약·뽁뽁이는 1·3·5·10개, 동물은 1·3개.
+ * (물약·뽁뽁이 3개 10% · 5개 20% · 10개 30% 할인, 동물 3개 약 15% 할인)
  */
 export const BUNDLES: Record<string, Record<number, number>> = {
   POTION: { 1: 50, 3: 135, 5: 200, 10: 350 },
+  // 🫧 뽁뽁이: 부활물약과 같은 할인율 (3개 10% · 5개 20% · 10개 30%)
+  WRAP: { 1: 70, 3: 189, 5: 280, 10: 490 },
   DOG: { 1: 20, 3: 50 },
   SHEEP: { 1: 40, 3: 100 },
   GIRAFFE: { 1: 70, 3: 180 },

@@ -185,6 +185,9 @@ public enum Animal: String, CaseIterable, Sendable {
 
 public enum Shop {
     public static let potionPrice = 50
+    /// 🫧 뽁뽁이: 장착해 두면 모든 대전에 1개 들고 감, 막았을 때만 1개 소모. functions/src/catalog.ts WRAP_PRICE와 같게
+    public static let wrapPrice = 70
+    public static let maxWrapsPerGame = 1
     /// ✏️ 닉네임 변경권 (첫 변경은 무료). functions/src/catalog.ts RENAME_PRICE와 같게
     public static let renamePrice = 100
     /// 🌈 땅: 계급·랭킹 점수로 사는 최종 목표 (랭킹 점수에서 빠짐, 💰 상점 포인트 사용 불가, 한 번만). functions/src/catalog.ts LAND_PRICE와 같게
@@ -205,10 +208,12 @@ public enum Shop {
     public static let luckyChancePct = 50
     public static let luckyDailyMax = 30
     /// 🐼 판다 보너스, 🐉 아기 용(터뜨릴 때 💰, 하루 최대), 🐰 리본 최대 (functions/src/catalog.ts와 같게)
-    /// 묶음 할인 (개수, 가격). functions/src/catalog.ts BUNDLES와 같게. 부활물약 1·3·5·10개, 동물 1·3개
+    /// 묶음 할인 (개수, 가격). functions/src/catalog.ts BUNDLES와 같게. 부활물약·뽁뽁이 1·3·5·10개, 동물 1·3개
     public static func bundles(_ item: String) -> [(qty: Int, price: Int)] {
         switch item {
         case "POTION": return [(1, 50), (3, 135), (5, 200), (10, 350)]
+        // 🫧 뽁뽁이: 부활물약과 같은 할인율 (3개 10% · 5개 20% · 10개 30%)
+        case "WRAP": return [(1, 70), (3, 189), (5, 280), (10, 490)]
         case "SHEEP": return [(1, 40), (3, 100)]
         case "DOG": return [(1, 20), (3, 50)]
         case "GIRAFFE": return [(1, 70), (3, 180)]

@@ -1310,7 +1310,7 @@ zh = "• 两个泡泡都破掉就输了。\n\n", hi = "• दोनों ब�
 "• 💖 부활물약(상점)이 있으면 터진 방울을 1마리로 살릴 수 있어요. 한 판에 최대 3번 (랜덤 매칭 1번)!\n\n",
 "• 💖 Revive potions (shop) bring a popped bubble back with 1 critter. Up to 3 per game (1 in random matches)!\n\n",
 zh = "• 💖 复活药水（商店）能让破掉的泡泡带着 1 只复活。每局最多 3 次（随机匹配 1 次）！\n\n", hi = "• 💖 रिवाइव पोशन (दुकान) फटे बबल को 1 जीव के साथ वापस लाता है। हर गेम में अधिकतम 3 (रैंडम मैच में 1)!\n\n", es = "• 💖 Las pociones de revivir (tienda) devuelven una burbuja reventada con 1 bichito. ¡Hasta 3 por partida (1 en aleatorias)!\n\n", fr = "• 💖 Les potions de résurrection (boutique) font revenir une bulle éclatée avec 1 bestiole. Jusqu’à 3 par partie (1 en aléatoire) !\n\n", ar = "• 💖 جرعات الإحياء (المتجر) تعيد الفقاعة المنفجرة بمخلوق واحد. حتى 3 في كل مباراة (1 في العشوائية)!\n\n", de = "• 💖 Wiederbelebungstränke (Shop) holen eine geplatzte Blase mit 1 Tierchen zurück. Bis zu 3 pro Partie (1 im Zufallsmatch)!\n\n", pt = "• 💖 Poções de reviver (loja) trazem de volta uma bolha estourada com 1 bichinho. Até 3 por partida (1 em aleatórias)!\n\n", ru = "• 💖 Зелья оживления (магазин) возвращают лопнувший пузырь с 1 зверьком. До 3 за партию (1 в случайном)!\n\n", ja = "• 💖 復活薬（ショップ）で割れたバブルを1匹で復活できます。1ゲーム最大3回（ランダムマッチは1回）！\n\n", th = "• 💖 ยาชุบชีวิต (ร้านค้า) ทำให้ฟองที่แตกกลับมาพร้อม 1 ตัว ใช้ได้สูงสุด 3 ครั้งต่อเกม (จับคู่สุ่ม 1 ครั้ง)!\n\n", vi = "• 💖 Thuốc hồi sinh (cửa hàng) đưa bong bóng đã vỡ trở lại với 1 con. Tối đa 3 lần mỗi trận (1 lần ở trận ngẫu nhiên)!\n\n", id = "• 💖 Ramuan hidup (toko) mengembalikan gelembung yang pecah dengan 1 hewan. Maks 3 per laga (1 di laga acak)!\n\n", tw = "• 💖 復活藥水（商店）能讓破掉的泡泡帶著 1 隻復活。每局最多 3 次（隨機配對 1 次）！\n\n",
-) +
+) + WrapText.rule + "\n" +
                     tr(
 "• 온라인 대전은 한 턴에 ${OnlineRepository.TURN_LIMIT_MS / 1000}초! 시간을 넘기면 패배예요.\n",
 "• Online turns last ${OnlineRepository.TURN_LIMIT_MS / 1000}s. Run out of time and you lose.\n",
@@ -1710,8 +1710,9 @@ private fun GameScreenBody(vm: AppViewModel) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PlayerTag(opp, g.opponentName, g.opponentScore?.let { tr("${it}점", "${it} pts", zh = "${it} 分", hi = "${it} अंक", es = "${it} pts", fr = "${it} pts", ar = "${it} نقطة", de = "${it} Pkt", pt = "${it} pts", ru = "${it} очк.", ja = "${it}点", th = "${it} แต้ม", vi = "${it} điểm", id = "${it} poin", tw = "${it} 分") }, active = g.turn == opp && !g.finished, skin = g.opponentSkin, modifier = Modifier.weight(1f, fill = false), country = g.opponentCountry, score = if (g.aiLevel == null) g.opponentScore else null)
                 Spacer(Modifier.width(8.dp))
-                SplitCounter(g.board.splitsLeft(opp), compact = g.board.revivesLeft(opp) > 0 || Animal.RABBIT in g.opponentFx)
+                SplitCounter(g.board.splitsLeft(opp), compact = g.board.revivesLeft(opp) > 0 || g.board.wrapsLeft(opp) > 0 || Animal.RABBIT in g.opponentFx)
                 ReviveCounter(g.board.revivesLeft(opp))
+                WrapCounter(g.board.wrapsLeft(opp))
                 if (Animal.RABBIT in g.opponentFx) RibbonBadge(g.opponentRibbons)
             }
             EmoteBubble(live.opponentEmote, mine = false, modifier = Modifier.align(Alignment.BottomEnd).offset(y = 40.dp))
@@ -1788,8 +1789,9 @@ private fun GameScreenBody(vm: AppViewModel) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PlayerTag(me, if (g.myName == tr("나", "Me", zh = "我", hi = "मैं", es = "Yo", fr = "Moi", ar = "أنا", de = "Ich", pt = "Eu", ru = "Я", ja = "自分", th = "ฉัน", vi = "Tôi", id = "Aku", tw = "我")) tr("나", "Me", zh = "我", hi = "मैं", es = "Yo", fr = "Moi", ar = "أنا", de = "Ich", pt = "Eu", ru = "Я", ja = "自分", th = "ฉัน", vi = "Tôi", id = "Aku", tw = "我") else g.myName + tr(" (나)", " (me)", zh = " (我)", hi = " (मैं)", es = " (yo)", fr = " (moi)", ar = " (أنا)", de = " (ich)", pt = " (eu)", ru = " (я)", ja = " (自分)", th = " (ฉัน)", vi = " (tôi)", id = " (aku)", tw = " (我)"), null, active = g.myTurn, skin = g.mySkin, modifier = Modifier.weight(1f, fill = false), country = g.myCountry, score = g.myScore)
                 Spacer(Modifier.width(8.dp))
-                SplitCounter(g.board.splitsLeft(me), compact = g.board.revivesLeft(me) > 0 || g.myBoost || Animal.RABBIT in g.myFx)
+                SplitCounter(g.board.splitsLeft(me), compact = g.board.revivesLeft(me) > 0 || g.board.wrapsLeft(me) > 0 || g.myBoost || Animal.RABBIT in g.myFx)
                 ReviveCounter(g.board.revivesLeft(me))
+                WrapCounter(g.board.wrapsLeft(me))
                 if (Animal.RABBIT in g.myFx) RibbonBadge(g.myRibbons)
                 if (g.myBoost) {
                     Spacer(Modifier.width(4.dp))
@@ -2490,6 +2492,7 @@ private fun ItemUsageCard() {
     val look = tr("👀 모습만", "👀 Look only", zh = "👀 仅外观", hi = "👀 सिर्फ़ रूप", es = "👀 Solo look", fr = "👀 Look seul", ar = "👀 الشكل فقط", de = "👀 Nur Look", pt = "👀 Só visual", ru = "👀 Только вид", ja = "👀 見た目だけ", th = "👀 แค่หน้าตา", vi = "👀 Chỉ ngoại hình", id = "👀 Tampilan saja", tw = "👀 僅外觀")
     val rows = listOf(
         tr("💖 부활물약", "💖 Potion", zh = "💖 药水", hi = "💖 पोशन", es = "💖 Poción", fr = "💖 Potion", ar = "💖 جرعة", de = "💖 Trank", pt = "💖 Poção", ru = "💖 Зелье", ja = "💖 復活薬", th = "💖 ยา", vi = "💖 Thuốc", id = "💖 Ramuan", tw = "💖 藥水") to listOf(true, true, true),
+        WrapText.title to listOf(true, true, true),
         tr("🚀 ×3 부스터", "🚀 x3 Booster", zh = "🚀 ×3 加成", hi = "🚀 ×3 बूस्टर", es = "🚀 x3", fr = "🚀 Booster x3", ar = "🚀 ×3", de = "🚀 x3-Booster", pt = "🚀 x3", ru = "🚀 Бустер x3", ja = "🚀 ×3", th = "🚀 บูสเตอร์ x3", vi = "🚀 Booster x3", id = "🚀 Booster x3", tw = "🚀 ×3 加成") to listOf(true, false, false),
         tr("🐾 동물 친구", "🐾 Animals", zh = "🐾 动物", hi = "🐾 जानवर", es = "🐾 Animales", fr = "🐾 Animaux", ar = "🐾 حيوانات", de = "🐾 Tiere", pt = "🐾 Animais", ru = "🐾 Зверята", ja = "🐾 どうぶつ", th = "🐾 สัตว์", vi = "🐾 Thú", id = "🐾 Hewan", tw = "🐾 動物") to listOf(true, null, false),
     )
@@ -2606,6 +2609,26 @@ zh = "在你的回合，让一个破掉（空）的泡泡带着 1 只复活。\n
                     confirm = Purchase("POTION", if (qty == 1) name else "$name ×$qty", price, qty)
                 }
                 PotionAdButton(vm, p)
+            }
+        }
+
+        // 🫧 뽁뽁이: 장착해 두면 모든 대전에 1개, 막았을 때만 소모
+        ShopCard(
+            title = WrapText.title,
+            desc = WrapText.desc,
+            price = Shop.WRAP_PRICE,
+            owned = WrapText.owned(p.wraps) + if (p.wrapOn && p.wraps > 0) WrapText.equippedTag else "",
+            art = { Text("🫧", fontSize = 54.sp) },
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                BundleButtons("WRAP", p.score + p.coins, !ui.shopBusy) { qty, price ->
+                    confirm = Purchase("WRAP", if (qty == 1) WrapText.name else "${WrapText.name} ×$qty", price, qty)
+                }
+                if (p.wraps > 0) {
+                    OutlinedButton(onClick = { vm.setWrap(!p.wrapOn) }, enabled = !ui.shopBusy, shape = RoundedCornerShape(16.dp)) {
+                        Text(if (p.wrapOn) WrapText.unequip else WrapText.equip, color = Ui.text, maxLines = 1, softWrap = false)
+                    }
+                }
             }
         }
 
@@ -3076,6 +3099,20 @@ private fun ReviveCounter(left: Int) {
         fontWeight = FontWeight.Black, fontSize = 14.sp, color = Color(0xFFE0457B),
         modifier = Modifier
             .background(Color(0x33FF5C8A), RoundedCornerShape(50))
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+    )
+}
+
+/** 🫧 이번 판에 남은 뽁뽁이 (없으면 표시 안 함). */
+@Composable
+private fun WrapCounter(left: Int) {
+    if (left <= 0) return
+    Spacer(Modifier.width(4.dp))
+    Text(
+        "🫧",
+        fontWeight = FontWeight.Black, fontSize = 14.sp, color = Color(0xFF3B8FD9),
+        modifier = Modifier
+            .background(Color(0x333BA6FF), RoundedCornerShape(50))
             .padding(horizontal = 8.dp, vertical = 4.dp),
     )
 }
@@ -4483,6 +4520,7 @@ private fun AdminDialog(vm: AppViewModel, onClose: () -> Unit) {
 /** 📊 판매 통계에 보이는 상품 이름 (동물·스킨은 Animal 이름) */
 private fun saleName(id: String): String = when (id) {
     "POTION" -> "💖 부활물약"
+    "WRAP" -> "🫧 뽁뽁이"
     "BOOST" -> "🚀 부스터"
     "RENAME" -> "✏️ 닉네임 변경권"
     "LAND" -> "🚩 땅"

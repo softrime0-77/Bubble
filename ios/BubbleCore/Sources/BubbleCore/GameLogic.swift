@@ -53,12 +53,18 @@ public struct Board: Equatable, Sendable {
     public var hamSplits: Int
     public var catRevives: Int
     public var hamRevives: Int
+    /// 🫧 이번 판에 들고 온 뽁뽁이 수 (0·1): 내 방울이 상대 공격에 펑 터질 때 한 번 막아 줌
+    public var catWraps: Int
+    public var hamWraps: Int
 
     public init(
         cat: [Int] = [1, 1], ham: [Int] = [1, 1],
         catSplits: Int = GameLogic.maxSplits, hamSplits: Int = GameLogic.maxSplits,
-        catRevives: Int = 0, hamRevives: Int = 0
+        catRevives: Int = 0, hamRevives: Int = 0,
+        catWraps: Int = 0, hamWraps: Int = 0
     ) {
+        self.catWraps = catWraps
+        self.hamWraps = hamWraps
         self.cat = cat
         self.ham = ham
         self.catSplits = catSplits
@@ -70,10 +76,12 @@ public struct Board: Equatable, Sendable {
     public func sets(_ side: Side) -> [Int] { side == .cat ? cat : ham }
     public func splitsLeft(_ side: Side) -> Int { side == .cat ? catSplits : hamSplits }
     public func revivesLeft(_ side: Side) -> Int { side == .cat ? catRevives : hamRevives }
+    public func wrapsLeft(_ side: Side) -> Int { side == .cat ? catWraps : hamWraps }
 
     mutating func setSets(_ side: Side, _ v: [Int]) { if side == .cat { cat = v } else { ham = v } }
     mutating func setSplits(_ side: Side, _ n: Int) { if side == .cat { catSplits = n } else { hamSplits = n } }
     mutating func setRevives(_ side: Side, _ n: Int) { if side == .cat { catRevives = n } else { hamRevives = n } }
+    mutating func setWraps(_ side: Side, _ n: Int) { if side == .cat { catWraps = n } else { hamWraps = n } }
 
     public func isDefeated(_ side: Side) -> Bool { sets(side).allSatisfy { $0 == 0 } }
 
@@ -95,8 +103,11 @@ public struct MoveInfo: Equatable, Sendable {
     public let sum: Int
     public let boom: Bool
     public let splitsLeft: Int
+    /// 🫧 상대의 뽁뽁이가 막은 공격
+    public let blocked: Bool
 
-    public init(side: Side, move: Move, power: Int, sum: Int, boom: Bool, splitsLeft: Int) {
+    public init(side: Side, move: Move, power: Int, sum: Int, boom: Bool, splitsLeft: Int, blocked: Bool = false) {
+        self.blocked = blocked
         self.side = side
         self.move = move
         self.power = power
@@ -187,6 +198,14 @@ public enum GameLogic {
             let targetSide = toOpponent ? side.opponent : side
             var target = b.sets(targetSide)
             let sum = target[to] + power
+            // 🫧 뽁뽁이: 상대 공격으로 펑 터질 때 한 번 막음 (방울 그대로, 뽁뽁이 -1, 차례는 넘어감). 서버 game.ts와 같게
+            if toOpponent && sum >= explodeAt && b.wrapsLeft(targetSide) > 0 {
+                next.setWraps(targetSide, b.wrapsLeft(targetSide) - 1)
+                return MoveResult(
+                    board: next, exploded: nil,
+                    info: MoveInfo(side: side, move: move, power: power, sum: target[to], boom: false, splitsLeft: b.splitsLeft(side), blocked: true)
+                )
+            }
             let boom = sum >= explodeAt
             target[to] = boom ? 0 : sum
             next.setSets(targetSide, target)

@@ -552,6 +552,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         },
     ) { repo.setBoost(on) }
 
+    /** 🫧 뽁뽁이 장착/해제 */
+    fun setWrap(on: Boolean) = shopAction(if (on) WrapText.equippedToast else WrapText.removedToast, com.bubble.game.audio.Music.Sfx.EQUIP) {
+        repo.setWrap(on)
+    }
+
     /** 상점 동작. 성공하면 [sound] 효과음 (🛒 구매 · ✨ 장착) */
     private fun shopAction(success: String, sound: com.bubble.game.audio.Music.Sfx? = null, action: suspend () -> Unit) {
         if (_lobby.value.shopBusy) return

@@ -123,8 +123,9 @@ struct GameView<M: GameModel>: View {
 
                 HStack(spacing: 8) {
                     PlayerTag(side: opp, name: game.opponentName, active: game.turn == opp && !game.finished, skin: oppLook)
-                    SplitCounter(left: game.board.splitsLeft(opp), compact: game.board.revivesLeft(opp) > 0 || oppRabbit)
+                    SplitCounter(left: game.board.splitsLeft(opp), compact: game.board.revivesLeft(opp) > 0 || game.board.wrapsLeft(opp) > 0 || oppRabbit)
                     ReviveCounter(left: game.board.revivesLeft(opp))
+                    WrapCounter(left: game.board.wrapsLeft(opp))
                     if oppRabbit { RibbonBadge(n: game.opponentRibbons) }
                 }
                 // 💬 말풍선은 이름표 줄에 끼지 않고 위에 겹쳐 뜸 (이름표 · 글자가 줄어들지 않게)
@@ -167,8 +168,9 @@ struct GameView<M: GameModel>: View {
 
                 HStack(spacing: 8) {
                     PlayerTag(side: me, name: game.myName, active: game.myTurn, skin: myLook)
-                    SplitCounter(left: game.board.splitsLeft(me), compact: game.board.revivesLeft(me) > 0 || game.myBoost || myRabbit)
+                    SplitCounter(left: game.board.splitsLeft(me), compact: game.board.revivesLeft(me) > 0 || game.board.wrapsLeft(me) > 0 || game.myBoost || myRabbit)
                     ReviveCounter(left: game.board.revivesLeft(me))
+                    WrapCounter(left: game.board.wrapsLeft(me))
                     if myRabbit { RibbonBadge(n: game.myRibbons) }
                     if game.myBoost {
                         Text("🚀×3").font(.system(size: 13, weight: .black)).foregroundColor(Color(hex: 0xB23C00))

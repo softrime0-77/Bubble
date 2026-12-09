@@ -86,6 +86,34 @@ class GameLogicTest {
     }
 
     @Test
+    fun bubbleWrapBlocksOnePoppingAttack() {
+        val b = Board(cat = listOf(4, 1), ham = listOf(1, 3), hamWraps = 1)
+        val r = GameLogic.apply(b, Side.CAT, Move.Add(from = 0, toOpponent = true, to = 1))
+        assertTrue(r.blocked)
+        assertNull(r.exploded)
+        assertEquals(listOf(1, 3), r.board.ham)
+        assertEquals(0, r.board.hamWraps)
+        assertTrue(r.info!!.blocked)
+        // 두 번째는 막지 못하고 펑
+        val r2 = GameLogic.apply(r.board, Side.CAT, Move.Add(from = 0, toOpponent = true, to = 1))
+        assertFalse(r2.blocked)
+        assertEquals(listOf(1, 0), r2.board.ham)
+    }
+
+    @Test
+    fun bubbleWrapIgnoresSafeAttacksAndOwnBoosts() {
+        val b = Board(cat = listOf(1, 1), ham = listOf(3, 2), catWraps = 1, hamWraps = 1)
+        val hit = GameLogic.apply(b, Side.CAT, Move.Add(from = 0, toOpponent = true, to = 0))
+        assertFalse(hit.blocked)
+        assertEquals(listOf(4, 2), hit.board.ham)
+        assertEquals(1, hit.board.hamWraps)
+        val self = GameLogic.apply(b, Side.HAMSTER, Move.Add(from = 0, toOpponent = false, to = 1))
+        assertFalse(self.blocked)
+        assertEquals(listOf(3, 0), self.board.ham)
+        assertEquals(1, self.board.hamWraps)
+    }
+
+    @Test
     fun revivePotionBringsBackDeadSetOnce() {
         val b = Board(cat = listOf(3, 0), ham = listOf(1, 1), catRevives = 1)
         assertTrue(GameLogic.isLegal(b, Side.CAT, Move.Revive(1)))

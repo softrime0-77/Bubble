@@ -37,6 +37,33 @@ final class GameLogicTests: XCTestCase {
         XCTAssertEqual(r.board.catRevives, 0)
     }
 
+    func testBubbleWrapBlocksOnePoppingAttack() throws {
+        let b = Board(cat: [4, 1], ham: [1, 3], hamWraps: 1)
+        let r = try GameLogic.apply(b, .cat, .add(from: 0, toOpponent: true, to: 1))
+        XCTAssertTrue(r.info.blocked)
+        XCTAssertNil(r.exploded)
+        XCTAssertEqual(r.board.ham, [1, 3])
+        XCTAssertEqual(r.board.hamWraps, 0)
+        // 두 번째는 막지 못하고 펑
+        let r2 = try GameLogic.apply(r.board, .cat, .add(from: 0, toOpponent: true, to: 1))
+        XCTAssertFalse(r2.info.blocked)
+        XCTAssertEqual(r2.board.ham, [1, 0])
+    }
+
+    func testBubbleWrapIgnoresSafeAttacksAndOwnBoosts() throws {
+        let b = Board(cat: [1, 1], ham: [3, 2], catWraps: 1, hamWraps: 1)
+        let hit = try GameLogic.apply(b, .cat, .add(from: 0, toOpponent: true, to: 0))
+        XCTAssertFalse(hit.info.blocked)
+        XCTAssertEqual(hit.board.ham, [4, 2])
+        XCTAssertEqual(hit.board.hamWraps, 1)
+        let selfPop = try GameLogic.apply(b, .hamster, .add(from: 0, toOpponent: false, to: 1))
+        XCTAssertFalse(selfPop.info.blocked)
+        XCTAssertEqual(selfPop.board.ham, [3, 0])
+        XCTAssertEqual(selfPop.board.hamWraps, 1)
+        XCTAssertEqual(Shop.wrapPrice, 70)
+        XCTAssertEqual(Shop.bundles("WRAP").map { $0.price }, [70, 189, 280, 490])
+    }
+
     func testWinnerWhenBothSetsPop() throws {
         let r = try GameLogic.apply(Board(cat: [4, 1], ham: [0, 1]), .cat, .add(from: 0, toOpponent: true, to: 1))
         XCTAssertEqual(r.board.winner, .cat)

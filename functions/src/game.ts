@@ -11,6 +11,9 @@ export interface Board {
   /** 이번 판에서 쓸 수 있는 부활물약 수 */
   catRevives?: number;
   hamRevives?: number;
+  /** 🫧 이번 판에 들고 온 뽁뽁이 수 (0 또는 1): 내 방울이 상대 공격에 펑 터질 때 한 번 막아 줌 */
+  catWraps?: number;
+  hamWraps?: number;
 }
 
 export type Move =
@@ -78,6 +81,11 @@ export function revivesLeft(b: Board, s: Side): number {
   return (s === "CAT" ? b.catRevives : b.hamRevives) ?? 0;
 }
 
+/** 🫧 남은 뽁뽁이 수 */
+export function wrapsLeft(b: Board, s: Side): number {
+  return (s === "CAT" ? b.catWraps : b.hamWraps) ?? 0;
+}
+
 export function canRevive(b: Board, side: Side, index: number): boolean {
   const mine = sets(b, side);
   return revivesLeft(b, side) > 0 && mine[index] === 0 && mine[1 - index] > 0;
@@ -100,6 +108,8 @@ export interface MoveResult {
   descriptionEn: string;
   /** 앱이 화면 언어로 설명을 만들 정보 */
   info: { power: number; sum: number; boom: boolean; splitsLeft: number };
+  /** 🫧 이번 공격을 상대의 뽁뽁이가 막았는지 */
+  blocked: boolean;
 }
 
 export function applyMove(b: Board, side: Side, m: Move): MoveResult {
@@ -117,6 +127,7 @@ export function applyMove(b: Board, side: Side, m: Move): MoveResult {
       description: `${who}: 💖 부활물약으로 ${setName(m.index)} 부활!`,
       descriptionEn: `${whoEn}: 💖 revived ${setNameEn(m.index)} with a potion!`,
       info: { power: 0, sum: 0, boom: false, splitsLeft: side === "CAT" ? b.catSplits : b.hamSplits },
+      blocked: false,
     };
   }
   if (m.kind === "split") {
@@ -129,16 +140,29 @@ export function applyMove(b: Board, side: Side, m: Move): MoveResult {
       description: `${who}: ${setName(m.from)} 분할 → ${half}마리, ${half}마리 ✂️ (분할 -1, 남은 ${left}회)`,
       descriptionEn: `${whoEn}: split ${setNameEn(m.from)} → ${half}, ${half} ✂️ (split -1, ${left} left)`,
       info: { power: half * 2, sum: half, boom: false, splitsLeft: left },
+      blocked: false,
     };
   }
   const power = sets(b, side)[m.from];
   const targetSide = m.toOpponent ? opponent(side) : side;
   const target = [...sets(b, targetSide)] as Sets;
   const sum = target[m.to] + power;
-  const boom = sum >= EXPLODE_AT;
-  target[m.to] = boom ? 0 : sum;
   const targetName = (m.toOpponent ? "상대 " : "내 ") + setName(m.to);
   const verb = m.toOpponent ? "공격" : "강화";
+  // 🫧 뽁뽁이: 상대 공격으로 펑 터질 때 한 번 막음 (방울은 그대로, 뽁뽁이 -1, 차례는 넘어감)
+  if (m.toOpponent && sum >= EXPLODE_AT && wrapsLeft(b, targetSide) > 0) {
+    const left = wrapsLeft(b, targetSide) - 1;
+    return {
+      board: targetSide === "CAT" ? { ...b, catWraps: left } : { ...b, hamWraps: left },
+      exploded: null,
+      description: `${who}: ${setName(m.from)}(${power})로 ${targetName} ${verb} → 🫧 뽁뽁이가 막았어요!`,
+      descriptionEn: `${whoEn}: ${setNameEn(m.from)} (${power}) attacks their ${setNameEn(m.to)} → 🫧 Bubble Wrap blocked it!`,
+      info: { power, sum: target[m.to], boom: false, splitsLeft: side === "CAT" ? b.catSplits : b.hamSplits },
+      blocked: true,
+    };
+  }
+  const boom = sum >= EXPLODE_AT;
+  target[m.to] = boom ? 0 : sum;
   return {
     board: withSets(b, targetSide, target),
     exploded: boom ? { side: targetSide, index: m.to } : null,
@@ -147,6 +171,7 @@ export function applyMove(b: Board, side: Side, m: Move): MoveResult {
       `${whoEn}: ${setNameEn(m.from)} (${power}) ${m.toOpponent ? "attacks their" : "boosts own"} ${setNameEn(m.to)}` +
       (boom ? " → 💥 POP!" : ` → ${sum}`),
     info: { power, sum, boom, splitsLeft: side === "CAT" ? b.catSplits : b.hamSplits },
+    blocked: false,
   };
 }
 

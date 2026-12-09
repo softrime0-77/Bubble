@@ -94,6 +94,7 @@ object Music {
         SPLIT_BOING(R.raw.sfx_split_boing, 0.9f),
         SPLIT_GOLD(R.raw.sfx_split_gold, 0.9f),
         POTION(R.raw.sfx_potion, 1.0f),
+        WRAP(R.raw.sfx_wrap, 1.0f),
         COIN(R.raw.sfx_coin, 0.85f),
         COIN_DRAGON(R.raw.sfx_coin_dragon, 0.85f),
         COIN_RABBIT(R.raw.sfx_coin_rabbit, 0.95f),
@@ -120,7 +121,7 @@ object Music {
     private val sfxIds = mutableMapOf<Sfx, Int>()
 
     /** 배경음을 줄였다가 되돌릴 큰 효과음 */
-    private val loud = setOf(Sfx.POP, Sfx.WIN, Sfx.LOSE, Sfx.POTION, Sfx.MATCH, Sfx.RANK_UP, Sfx.RANK_DOWN, Sfx.WEEKLY, Sfx.CHECKIN, Sfx.BUY, Sfx.COIN_RABBIT, Sfx.COIN_UNICORN)
+    private val loud = setOf(Sfx.POP, Sfx.WIN, Sfx.LOSE, Sfx.POTION, Sfx.WRAP, Sfx.MATCH, Sfx.RANK_UP, Sfx.RANK_DOWN, Sfx.WEEKLY, Sfx.CHECKIN, Sfx.BUY, Sfx.COIN_RABBIT, Sfx.COIN_UNICORN)
 
     fun sfx(s: Sfx) {
         if (!enabled || !foreground) return

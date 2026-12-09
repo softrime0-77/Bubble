@@ -221,6 +221,22 @@ def split_gold():
     return mix((0, snip(), 0.6), (0.05, coin(), 0.7), (0.12, coin(), 0.5), (0.14, shoot() * 0.4, 0.7))
 
 
+def wrap_block():
+    """🫧 뽁뽁이가 막음: 말랑한 막에 뾰잉~ 튕겨내고 + 뽁뽁뽁 비닐 터지는 소리 + 반짝"""
+    t = T(0.42)
+    # 고무막처럼 출렁이며 내려가는 뾰잉
+    f = 260 + 520 * np.exp(-t * 7) * (0.6 + 0.4 * np.cos(2 * np.pi * 7 * t))
+    boing = tone(f, 0.42, "tri") * np.exp(-t * 6)
+    thud = tone(150 + 90 * np.exp(-t * 30), 0.42) * np.exp(-t * 25)
+    pops = []
+    for i, (at, f0) in enumerate(((0.16, 1500), (0.22, 1850), (0.27, 1350), (0.33, 2100), (0.37, 1650))):
+        tp = T(0.05)
+        click = rng.uniform(-1, 1, len(tp)) * np.exp(-tp * 160)
+        blip = tone(f0 * np.exp(-tp * 12), 0.05) * np.exp(-tp * 70)
+        pops.append((at, click * 0.6 + blip, 0.55 - i * 0.05))
+    return np.tanh(mix((0, thud, 0.7), (0, boing, 0.9), *pops, (0.3, sparkle(base=2200, count=3), 0.3)) * 1.6)
+
+
 # ---------------- 캐릭터별 💰 받는 소리 ----------------
 def coin_lucky():
     """💰 복냥이: 띠링 + 방울 딸랑"""
@@ -459,7 +475,7 @@ SOUNDS = {"mark_ice": m_ice, "mark_gold": m_gold, "mark_heart": m_heart, "mark_c
           "rank_down": rank_down, "weekly": weekly, "match": match, "buy": buy, "equip": equip, "select": select, "shoot": shoot, "hit": hit, "pop": pop, "split": split,
           "split_ink": split_ink, "split_water": split_water, "split_ice": split_ice, "split_fire": split_fire, "split_magic": split_magic,
           "split_bamboo": split_bamboo, "split_boing": split_boing, "split_gold": split_gold,
-          "potion": potion, "coin": coin_lucky, "coin_dragon": coin_dragon, "coin_rabbit": coin_rabbit,
+          "potion": potion, "wrap": wrap_block, "coin": coin_lucky, "coin_dragon": coin_dragon, "coin_rabbit": coin_rabbit,
           "coin_unicorn": coin_unicorn, "win": win, "lose": lose}
 
 

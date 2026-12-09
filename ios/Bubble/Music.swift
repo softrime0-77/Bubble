@@ -102,7 +102,7 @@ final class Music: ObservableObject {
     // MARK: 효과음 (tools/music/make_sfx.py로 합성)
 
     enum Sfx: String, CaseIterable {
-        case select, shoot, hit, pop, split, potion, coin, win, lose, buy, equip, match
+        case select, shoot, hit, pop, split, potion, wrap, coin, win, lose, buy, equip, match
         case turn, tick, checkin, mission, weekly
         case rankUp = "rank_up", rankDown = "rank_down"
         case splitInk = "split_ink", splitWater = "split_water", splitIce = "split_ice", splitFire = "split_fire", splitMagic = "split_magic"
@@ -122,14 +122,14 @@ final class Music: ObservableObject {
             case .coin, .coinDragon: return 0.85
             case .hit, .split, .lose, .splitInk, .splitWater, .splitIce, .splitFire, .splitMagic, .splitBamboo, .splitBoing, .splitGold, .rankDown: return 0.9
             case .coinRabbit, .coinUnicorn, .mission: return 0.95
-            case .pop, .potion, .win, .buy, .match, .checkin, .rankUp, .weekly: return 1.0
+            case .pop, .potion, .wrap, .win, .buy, .match, .checkin, .rankUp, .weekly: return 1.0
             }
         }
 
         /// 배경음을 잠깐 줄였다가 되돌릴 큰 효과음
         var loud: Bool {
             switch self {
-            case .pop, .win, .lose, .potion, .match, .rankUp, .rankDown, .weekly, .checkin, .buy, .coinRabbit, .coinUnicorn: return true
+            case .pop, .win, .lose, .potion, .wrap, .match, .rankUp, .rankDown, .weekly, .checkin, .buy, .coinRabbit, .coinUnicorn: return true
             default: return false
             }
         }

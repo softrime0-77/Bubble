@@ -1303,6 +1303,142 @@ struct ReviveFx: View {
 }
 
 
+// ======================= 🫧 뽁뽁이 =======================
+
+/// 뽁뽁이가 공격을 막은 효과 하나 (좌표는 게임 화면 기준). [from]: 공격이 날아온 자리
+struct WrapBlock: Identifiable, Equatable {
+    let id = UUID()
+    let at: CGPoint
+    let radius: CGFloat
+    let from: CGPoint
+    let start = Date()
+    static let sec = 1.3
+}
+
+/// 🫧 뽁뽁이: 공격이 닿는 순간 방울을 뽁뽁이 막이 감싸고, 말랑하게 출렁이며
+/// 공격을 왔던 쪽으로 튕겨 냄 → 막의 알갱이들이 톡톡 터지며 사라지고 "🫧 막았다!"
+/// (안드로이드 ui/Fx.kt WrapBlockFx와 같은 모습)
+struct WrapBlockFx: View {
+    let block: WrapBlock
+
+    private static let blue = Color(hex: 0x6EC6FF)
+    private static let deep = Color(hex: 0x3B8FD9)
+    private static let parts = fxParts(10, seed: 77)
+
+    private static func baseR(_ w: WrapBlock) -> CGFloat { (w.radius > 0 ? w.radius : 44) * 1.22 }
+
+    private static func dir(_ w: WrapBlock) -> (CGPoint, CGFloat) {
+        let dx: CGFloat = w.from.x - w.at.x, dy: CGFloat = w.from.y - w.at.y
+        let len: CGFloat = max(1, (dx * dx + dy * dy).squareRoot())
+        return (CGPoint(x: dx / len, y: dy / len), len)
+    }
+
+    private static func draw(_ ctx: inout GraphicsContext, _ w: WrapBlock, _ t: CGFloat) {
+        let base: CGFloat = baseR(w)
+        let grow: CGFloat = t < 0.12 ? 0.55 + 0.6 * (t / 0.12) : 1.15 - 0.15 * clamp01((t - 0.12) / 0.2)
+        let wobble: CGFloat = fsin(t * 38) * 0.09 * CGFloat(exp(Double(-t * 4.5)))
+        let (d, len) = dir(w)
+        let ang: CGFloat = CGFloat(atan2(Double(d.y), Double(d.x)))
+        let fade: CGFloat = 1 - clamp01((t - 0.55) / 0.35)
+        let r: CGFloat = base * grow
+        let rx: CGFloat = r * (1 - wobble)
+        let ry: CGFloat = r * (1 + wobble)
+
+        if fade > 0 {
+            // 공격 방향으로 돌린 좌표계 (가운데 = 0,0)
+            var g = ctx
+            g.translateBy(x: w.at.x, y: w.at.y)
+            g.rotate(by: .radians(Double(ang)))
+            let oval = Path(ellipseIn: CGRect(x: -rx, y: -ry, width: rx * 2, height: ry * 2))
+            // 비닐 막
+            let film = Gradient(colors: [.white.opacity(Double(0.05 * fade)), blue.opacity(Double(0.28 * fade)), .white.opacity(Double(0.55 * fade))])
+            g.fill(oval, with: .radialGradient(film, center: .zero, startRadius: 0, endRadius: r))
+            g.stroke(oval, with: .color(.white.opacity(Double(0.95 * fade))), lineWidth: 3.2)
+            g.stroke(oval, with: .color(deep.opacity(Double(0.45 * fade))), lineWidth: 1.2)
+            // 뽁뽁이 알갱이 (막 안쪽 격자, 가운데서 먼 것부터 톡톡 터짐)
+            let cell: CGFloat = r * 0.36
+            for row in -3...3 {
+                for col in -3...3 {
+                    let ox: CGFloat = (CGFloat(col) + (row % 2 == 0 ? 0 : 0.5)) * cell
+                    let oy: CGFloat = CGFloat(row) * cell * 0.87
+                    let nx: CGFloat = ox / rx, ny: CGFloat = oy / ry
+                    let n2: CGFloat = nx * nx + ny * ny
+                    if n2 >= 0.78 { continue }
+                    let c = CGPoint(x: ox, y: oy)
+                    let popAt: CGFloat = 0.5 + 0.3 * (1 - n2.squareRoot())
+                    let pp: CGFloat = clamp01((t - popAt) / 0.08)
+                    if pp < 1 {
+                        let br: CGFloat = cell * 0.36 * (1 + pp * 0.5)
+                        g.fill(circle(c, br), with: .color(.white.opacity(Double(0.55 * (1 - pp)))))
+                        g.stroke(circle(c, br), with: .color(deep.opacity(Double(0.35 * (1 - pp)))), lineWidth: 1)
+                        g.fill(circle(CGPoint(x: c.x - br * 0.3, y: c.y - br * 0.3), br * 0.3), with: .color(.white.opacity(Double(0.9 * (1 - pp)))))
+                    } else if t < popAt + 0.16 {
+                        // 톡! 작은 고리
+                        let q: CGFloat = clamp01((t - popAt - 0.08) / 0.08)
+                        g.stroke(circle(c, cell * 0.35 * (1 + q)), with: .color(.white.opacity(Double(0.8 * (1 - q)))), lineWidth: 1.5)
+                    }
+                }
+            }
+        }
+        // 부딪힌 자리의 하얀 충격 고리
+        let hit = CGPoint(x: w.at.x + d.x * base, y: w.at.y + d.y * base)
+        if t < 0.35 {
+            let q: CGFloat = t / 0.35
+            ctx.stroke(circle(hit, 10 + 40 * q), with: .color(.white.opacity(Double(0.9 * (1 - q)))), lineWidth: 4 * (1 - q) + 0.5)
+            for k in 0..<6 {
+                let a: CGFloat = CGFloat(k) / 6 * tau + ang
+                ctx.fill(sparklePath(polar(hit, a, 14 + 36 * q), 6 * (1 - q)), with: .color(.white.opacity(Double(1 - q))))
+            }
+        }
+        // 튕겨 나가는 공격 방울: 왔던 쪽으로 포물선을 그리며 날아가 작아짐
+        if t > 0.06 && t < 0.7 {
+            let q: CGFloat = clamp01((t - 0.06) / 0.64)
+            let dist: CGFloat = min(len * 0.55, 220) * (1 - (1 - q) * (1 - q))
+            let perp = CGPoint(x: -d.y, y: d.x)
+            let arc: CGFloat = fsin(q * .pi)
+            let c = CGPoint(x: hit.x + d.x * dist + perp.x * arc * 46,
+                            y: hit.y + d.y * dist + perp.y * arc * 46 - arc * 30)
+            let br: CGFloat = 13 * (1 - q * 0.6)
+            let a: CGFloat = 1 - q
+            let glow = Gradient(colors: [.white.opacity(Double(a)), blue.opacity(Double(0.6 * a)), .clear])
+            ctx.fill(circle(c, br * 2.2), with: .radialGradient(glow, center: c, startRadius: 0, endRadius: br * 2.2))
+            ctx.stroke(circle(c, br), with: .color(.white.opacity(Double(a))), lineWidth: 2)
+            for (i, pt) in parts.enumerated() {
+                let fi = CGFloat(i)
+                let back = CGPoint(x: c.x - d.x * fi * 7 + perp.x * (pt.s - 0.5) * 10,
+                                   y: c.y - d.y * fi * 7 + perp.y * (pt.s - 0.5) * 10)
+                ctx.fill(sparklePath(back, max(1, 4 - fi * 0.3) * a), with: .color(blue.opacity(Double(a * (1 - fi / 10)))))
+            }
+        }
+    }
+
+    private func label(_ t: CGFloat) -> some View {
+        let k: CGFloat = clamp01((t - 0.08) / 0.92)
+        let scale: CGFloat = k < 0.12 ? 0.3 + k / 0.12 * 1.1 : 1.4 - (k - 0.12) * 0.4
+        let alpha: Double = t <= 0.08 ? 0 : (k < 0.75 ? 1 : Double(clamp01((1 - k) / 0.25)))
+        return Text(WrapText.blockedPop)
+            .font(.system(size: 24, weight: .black))
+            .foregroundStyle(LinearGradient(colors: [Color(hex: 0x8FD8FF), Self.deep], startPoint: .top, endPoint: .bottom))
+            .shadow(color: .white, radius: 6)
+            .fixedSize()
+            .scaleEffect(scale)
+            .opacity(alpha)
+            .position(x: block.at.x, y: block.at.y - Self.baseR(block) - 26 - k * 26)
+    }
+
+    var body: some View {
+        TimelineView(.animation) { tl in
+            let t = clamp01(CGFloat(tl.date.timeIntervalSince(block.start) / WrapBlock.sec))
+            ZStack(alignment: .topLeading) {
+                Canvas { ctx, _ in Self.draw(&ctx, block, t) }
+                label(t)
+            }
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+
 // ======================= 스킨별 승리 효과 · 타이머 테마 =======================
 
 /// 타이머 테마: ❄️ 눈송이 햄스터 = 얼음 게이지 · ✨ 황금 햄스터 = 황금 게이지

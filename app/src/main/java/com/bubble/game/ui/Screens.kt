@@ -1561,6 +1561,8 @@ private fun GameScreenBody(vm: AppViewModel) {
     // 💖 부활 효과
     val revives = remember { mutableStateListOf<ReviveBurst>() }
     var firedRevive by remember { mutableStateOf(live.lastShot?.takeIf { it.kind == ShotKind.REVIVE }?.id) }
+    // 🫧 뽁뽁이 막기 효과
+    val wrapBlocks = remember { mutableStateListOf<WrapBlock>() }
 
     /** [side]의 [from] 방울이 [to] 방울로 날아가는 효과 */
     fun fire(side: Side, from: Int, toOpp: Boolean, to: Int, pre: GameUi, split: Boolean = false) {
@@ -1572,12 +1574,14 @@ private fun GameScreenBody(vm: AppViewModel) {
         val power = if (split) count / 2 else count
         if (power <= 0) return
         val targetCount = pre.board.sets(targetSide).getOrElse(to) { 0 }
+        // 🫧 터질 공격인데 상대가 뽁뽁이를 들고 있으면 막힘 (규칙과 같은 판단: 수를 두기 전 판 기준)
+        val blocked = !split && toOpp && targetCount + power >= GameLogic.EXPLODE_AT && pre.board.wrapsLeft(targetSide) > 0
         shots += FlyingShot(
             key = System.nanoTime(),
             from = a - layerOrigin, to = b - layerOrigin,
             side = side, skin = if (side == pre.mySide) pre.mySkin else pre.opponentSkin,
-            power = power, attack = toOpp, boom = !split && targetCount + power >= GameLogic.EXPLODE_AT, split = split,
-            toRadius = radii["$targetSide$to"] ?: 0f, toIndex = to,
+            power = power, attack = toOpp, boom = !split && !blocked && targetCount + power >= GameLogic.EXPLODE_AT, split = split,
+            toRadius = radii["$targetSide$to"] ?: 0f, toIndex = to, blocked = blocked,
         )
         landAt = System.currentTimeMillis() + SHOT_FLY_MS
         com.bubble.game.audio.Music.sfx(
@@ -1880,7 +1884,11 @@ zh = "💖 复活${GameLogic.setName(reviveTarget ?: 0)} · 剩 ${g.board.revive
             shots,
             onImpact = { s ->
                 // 🔊 맞는 소리: 터지면 펑, 아니면 통 (분할은 소리 없이)
-                if (s.boom) com.bubble.game.audio.Music.sfx(com.bubble.game.audio.Music.Sfx.POP)
+                if (s.blocked) {
+                    // 🫧 뽁뽁이가 감싸서 튕겨 냄
+                    wrapBlocks += WrapBlock(System.nanoTime(), s.to, s.toRadius, s.from)
+                    com.bubble.game.audio.Music.sfx(com.bubble.game.audio.Music.Sfx.WRAP)
+                } else if (s.boom) com.bubble.game.audio.Music.sfx(com.bubble.game.audio.Music.Sfx.POP)
                 else if (s.attack && !s.split) {
                     // 상대 방울에 캐릭터 흔적 (얼음·하트·발톱… 모습만)
                     val k = markKind(s.skin, s.side)
@@ -1909,6 +1917,7 @@ zh = "💖 复活${GameLogic.setName(reviveTarget ?: 0)} · 剩 ${g.board.revive
         g.tutorial?.let { step -> if (!g.finished && !inFlight) TutorialGuide(step, g.mySide, g.myTurn, selected, centers, layerOrigin, onSkip = { vm.finishTutorial(false) }, greet = g.tutorialGreet, radii = radii) }
         coins.forEach { c -> androidx.compose.runtime.key(c.key) { CoinPopFx(c) { coins.remove(it) } } }
         revives.forEach { r -> androidx.compose.runtime.key(r.key) { ReviveFx(r) { revives.remove(it) } } }
+        wrapBlocks.forEach { w -> androidx.compose.runtime.key(w.key) { WrapBlockFx(w) { wrapBlocks.remove(it) } } }
 
         // 매칭되면 3초 동안 VS 소개 (나라·계급)
         var showVs by remember { mutableStateOf(false) }
@@ -3108,13 +3117,29 @@ private fun ReviveCounter(left: Int) {
 private fun WrapCounter(left: Int) {
     if (left <= 0) return
     Spacer(Modifier.width(4.dp))
-    Text(
-        "🫧",
-        fontWeight = FontWeight.Black, fontSize = 14.sp, color = Color(0xFF3B8FD9),
-        modifier = Modifier
+    // 🫧 이모지는 옛 기기·글꼴에서 네모로 보일 수 있어 뽁뽁이 알갱이를 직접 그림
+    Box(
+        Modifier
             .background(Color(0x333BA6FF), RoundedCornerShape(50))
             .padding(horizontal = 8.dp, vertical = 4.dp),
-    )
+    ) { WrapIcon(Modifier.size(19.dp)) }
+}
+
+/** 🫧 뽁뽁이 그림 (투명 비닐 위 알갱이 3개) */
+@Composable
+fun WrapIcon(modifier: Modifier = Modifier) {
+    androidx.compose.foundation.Canvas(modifier) {
+        val r = size.minDimension * 0.25f
+        listOf(
+            androidx.compose.ui.geometry.Offset(size.width * 0.3f, size.height * 0.33f),
+            androidx.compose.ui.geometry.Offset(size.width * 0.72f, size.height * 0.36f),
+            androidx.compose.ui.geometry.Offset(size.width * 0.5f, size.height * 0.72f),
+        ).forEach { c ->
+            drawCircle(Color(0xFFBFE6FF), r, c)
+            drawCircle(Color(0xFF3B8FD9), r, c, style = androidx.compose.ui.graphics.drawscope.Stroke(size.minDimension * 0.07f))
+            drawCircle(Color.White, r * 0.32f, c + androidx.compose.ui.geometry.Offset(-r * 0.35f, -r * 0.35f))
+        }
+    }
 }
 
 /** 계급표 팝업: 모든 계급과 점수 범위, 내 계급, 다음 계급까지 남은 점수. */

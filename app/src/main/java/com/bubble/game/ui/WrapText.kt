@@ -67,6 +67,12 @@ object WrapText {
         vi = "🫧 Đã gỡ Xốp nổ", id = "🫧 Plastik Gelembung dilepas", tw = "🫧 已卸下泡泡膜",
     )
 
+    /** 막았을 때 방울 위에 뜨는 글자 */
+    val blockedPop: String get() = tr(
+        "🫧 막았다!", "🫧 Blocked!", zh = "🫧 挡住了！", hi = "🫧 रोक लिया!", es = "🫧 ¡Bloqueado!", fr = "🫧 Bloqué !", ar = "🫧 تم الصد!",
+        de = "🫧 Geblockt!", pt = "🫧 Bloqueado!", ru = "🫧 Блок!", ja = "🫧 ガード！", th = "🫧 กันได้!", vi = "🫧 Chặn rồi!", id = "🫧 Ditahan!", tw = "🫧 擋住了！",
+    )
+
     /** 도움말 규칙 한 줄 */
     val rule: String get() = tr(
         "• 🫧 뽁뽁이(상점)를 장착하면 내 방울이 상대 공격에 펑 터질 때 한 번 막아 줘요. 모든 대전에 1개씩!\n",

@@ -860,6 +860,28 @@ class ScreenshotTest {
         shot("revive_burst", 500)
     }
 
+    /** 🫧 뽁뽁이: 상대 공격이 내 방울을 터뜨리려는 순간 막이 감싸고 튕겨 냄 */
+    @Test
+    fun wrapBlockFx() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        rule.setContent { BubbleApp(vm) }
+        vm.startAiGame(com.bubble.game.game.AiLevel.NORMAL)
+        rule.mainClock.advanceTimeBy(800)
+        vm.debugSetGame {
+            it.copy(board = Board(cat = listOf(3, 1), ham = listOf(2, 2), catWraps = 1, hamWraps = 1), mySide = Side.CAT, turn = Side.HAMSTER, busy = false, showIntro = false)
+        }
+        rule.mainClock.advanceTimeBy(500)
+        // 상대(햄스터) 2마리로 내 3마리 방울 공격 → 5마리라 터질 뻔했지만 뽁뽁이가 막음
+        vm.debugSetGame { it.copy(board = Board(cat = listOf(3, 1), ham = listOf(2, 2), catWraps = 0, hamWraps = 1), turn = Side.CAT,
+            lastShot = Shot(Side.HAMSTER, 0, true, 0, 7)) }
+        shot("wrap_fly", 300)
+        shot("wrap_hit", 350)
+        shot("wrap_bounce", 250)
+        shot("wrap_pop", 400)
+        shot("wrap_end", 700)
+    }
+
     /** 새 캐릭터 6마리 그림 확인 */
     @Test
     fun newCritters() {

@@ -29,6 +29,7 @@ struct GameView<M: GameModel>: View {
     @State private var showTutorialDone = false
     /// 💖 부활 효과
     @State private var revives: [ReviveBurst] = []
+    @State private var wrapBlocks: [WrapBlock] = []
 
     /// 승리 공유 카드 내용 (추천 코드 링크 포함 → 친구가 들어오면 둘 다 +30점)
     private var winShare: WinShare {
@@ -201,6 +202,7 @@ struct GameView<M: GameModel>: View {
             }
             ForEach(coins) { CoinPopFx(pop: $0) }
             ForEach(revives) { ReviveFx(burst: $0) }
+            ForEach(wrapBlocks) { WrapBlockFx(block: $0) }
 
             // 🎓 튜토리얼 손가락 안내
             if let step = game.tutorial, !game.finished, Date() >= inFlightUntil {
@@ -310,14 +312,22 @@ struct GameView<M: GameModel>: View {
         let power = split ? count / 2 : count
         guard power > 0 else { return }
         let key = "\(target)\(to)"
+        let reaches = game.board.sets(target)[to] + power >= GameLogic.explodeAt
+        // 🫧 터질 공격인데 상대에게 뽁뽁이가 남아 있으면 막힘 (수를 두기 전 판으로 미리 앎)
+        let blocked = !split && toOpponent && reaches && game.board.wrapsLeft(target) > 0
         let shot = FlyingShot(from: a, to: b, side: side, skin: side == me ? myLook : oppLook, power: power,
-                              attack: toOpponent, boom: !split && game.board.sets(target)[to] + power >= GameLogic.explodeAt, split: split,
+                              attack: toOpponent, boom: !split && !blocked && reaches, split: split,
                               toRadius: radii[key] ?? 0, toKey: key)
         shots.append(shot)
         Music.shared.sfx(split ? Music.splitSfx(side == me ? myLook : oppLook) : .shoot)
         DispatchQueue.main.asyncAfter(deadline: .now() + FlyingShot.flySec) {
-            // 🔊 맞는 소리: 터지면 펑, 아니면 통 (분할은 소리 없이)
-            if shot.boom {
+            // 🔊 맞는 소리: 막히면 뽁, 터지면 펑, 아니면 통 (분할은 소리 없이)
+            if blocked {
+                let w = WrapBlock(at: centers[key] ?? b, radius: radii[key] ?? shot.toRadius, from: a)
+                wrapBlocks.append(w)
+                Music.shared.sfx(.wrap)
+                DispatchQueue.main.asyncAfter(deadline: .now() + WrapBlock.sec + 0.05) { wrapBlocks.removeAll { $0.id == w.id } }
+            } else if shot.boom {
                 Music.shared.sfx(.pop)
             } else if shot.attack && !shot.split {
                 // 상대 방울에 캐릭터 흔적 (얼음·하트·발톱… 모습만)

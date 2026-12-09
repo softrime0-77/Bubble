@@ -373,6 +373,8 @@ data class FlyingShot(
     val toRadius: Float = 0f,
     /** 맞을 방울 번호 (-1이면 [to] 고정) */
     val toIndex: Int = -1,
+    /** 🫧 상대의 뽁뽁이가 막는 공격 (터지지 않고 튕겨 나감) */
+    val blocked: Boolean = false,
 )
 
 const val SHOT_FLY_MS = 520L
@@ -1087,6 +1089,133 @@ fun ReviveFx(r: ReviveBurst, onDone: (ReviveBurst) -> Unit) {
                 .graphicsLayer { translationX = -size.width / 2; translationY = -size.height / 2 }
                 .scale(if (after < 0.12f) 0.3f + after / 0.12f * 1.1f else 1.4f - (after - 0.12f) * 0.4f)
                 .alpha(if (after < 0.75f) 1f else ((1f - after) / 0.25f).coerceIn(0f, 1f)),
+        )
+    }
+}
+
+// ======================= 🫧 뽁뽁이 막기 =======================
+
+/** 뽁뽁이 막기 효과 하나: [at] 맞을 방울 가운데, [radius] 방울 반지름, [from] 공격해 온 방울 (튕겨 나갈 방향) */
+data class WrapBlock(val key: Long, val at: Offset, val radius: Float, val from: Offset)
+
+/**
+ * 🫧 뽁뽁이: 공격이 닿는 순간 방울을 뽁뽁이 막이 감싸고, 말랑하게 출렁이며
+ * 공격을 왔던 쪽으로 튕겨 냄 → 막의 알갱이들이 톡톡 터지며 사라지고 "🫧 막았다!"
+ */
+@Composable
+fun WrapBlockFx(w: WrapBlock, onDone: (WrapBlock) -> Unit) {
+    val p = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        p.animateTo(1f, tween(1_300, easing = LinearEasing))
+        onDone(w)
+    }
+    val blue = Color(0xFF6EC6FF)
+    val deep = Color(0xFF3B8FD9)
+    val density = LocalDensity.current
+    val unit = with(density) { 1.dp.toPx() }
+    val ps = remember { parts(10) }
+    val t = p.value
+    // 막 크기: 방울보다 조금 크게, 처음에 퐁 커졌다가 말랑하게 출렁
+    val baseR = (if (w.radius > 0f) w.radius else 44f * unit) * 1.22f
+    val grow = if (t < 0.12f) 0.55f + 0.6f * (t / 0.12f) else 1.15f - 0.15f * ((t - 0.12f) / 0.2f).coerceIn(0f, 1f)
+    val wobble = sin(t * 38f) * 0.09f * kotlin.math.exp(-t * 4.5f)
+    // 공격이 온 방향
+    val d = w.from - w.at
+    val len = sqrt(d.x * d.x + d.y * d.y).coerceAtLeast(1f)
+    val dir = Offset(d.x / len, d.y / len)
+    val ang = kotlin.math.atan2(dir.y, dir.x) * 180f / PI.toFloat()
+    // 막이 사라지는 정도 (0.55 ~ 0.9 동안 알갱이가 터지며 사라짐)
+    val fade = 1f - ((t - 0.55f) / 0.35f).coerceIn(0f, 1f)
+
+    Canvas(Modifier.fillMaxSize()) {
+        val r = baseR * grow
+        // 맞은 쪽이 눌렸다 튀어나오는 말랑함: 공격 방향으로 납작 ↔ 길쭉
+        val rx = r * (1f - wobble)
+        val ry = r * (1f + wobble)
+        rotate(ang, w.at) {
+            val tl = Offset(w.at.x - rx, w.at.y - ry)
+            val sz = Size(rx * 2, ry * 2)
+            if (fade > 0f) {
+                // 비닐 막
+                drawOval(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.05f * fade), blue.copy(alpha = 0.28f * fade), Color.White.copy(alpha = 0.55f * fade)), w.at, r), tl, sz)
+                drawOval(Color.White.copy(alpha = 0.95f * fade), tl, sz, style = Stroke(3.2f * unit))
+                drawOval(deep.copy(alpha = 0.45f * fade), tl, sz, style = Stroke(1.2f * unit))
+                // 뽁뽁이 알갱이 (막 안쪽 격자, 차례로 톡톡 터짐)
+                val cell = r * 0.36f
+                var row = -3
+                while (row <= 3) {
+                    var col = -3
+                    while (col <= 3) {
+                        val ox = (col + if (row % 2 == 0) 0f else 0.5f) * cell
+                        val oy = row * cell * 0.87f
+                        val nx = ox / rx
+                        val ny = oy / ry
+                        if (nx * nx + ny * ny < 0.78f) {
+                            val c = Offset(w.at.x + ox, w.at.y + oy)
+                            // 가운데서 먼 알갱이부터 터짐
+                            val popAt = 0.5f + 0.3f * (1f - sqrt(nx * nx + ny * ny))
+                            val pp = ((t - popAt) / 0.08f).coerceIn(0f, 1f)
+                            if (pp < 1f) {
+                                val br = cell * 0.36f * (1f + pp * 0.5f)
+                                drawCircle(Color.White.copy(alpha = 0.55f * (1f - pp)), br, c)
+                                drawCircle(deep.copy(alpha = 0.35f * (1f - pp)), br, c, style = Stroke(1f * unit))
+                                drawCircle(Color.White.copy(alpha = 0.9f * (1f - pp)), br * 0.3f, c + Offset(-br * 0.3f, -br * 0.3f))
+                            } else if (pp >= 1f && t < popAt + 0.16f) {
+                                // 톡! 작은 고리
+                                val q = ((t - popAt - 0.08f) / 0.08f).coerceIn(0f, 1f)
+                                drawCircle(Color.White.copy(alpha = 0.8f * (1f - q)), cell * 0.35f * (1f + q), c, style = Stroke(1.5f * unit))
+                            }
+                        }
+                        col++
+                    }
+                    row++
+                }
+            }
+        }
+        // 부딪힌 자리의 하얀 충격 고리 (공격이 온 쪽 가장자리)
+        val hitPt = w.at + dir * baseR
+        if (t < 0.35f) {
+            val q = t / 0.35f
+            drawCircle(Color.White.copy(alpha = 0.9f * (1f - q)), 10f * unit + 40f * unit * q, hitPt, style = Stroke(4f * unit * (1f - q) + 1f))
+            for (k in 0 until 6) {
+                val a = (k / 6f) * 2f * PI.toFloat() + ang * PI.toFloat() / 180f
+                val o = hitPt + Offset(cos(a), sin(a)) * (14f * unit + 36f * unit * q)
+                sparkle(o, 6f * unit * (1f - q), Color.White.copy(alpha = 1f - q))
+            }
+        }
+        // 튕겨 나가는 공격 방울: 왔던 쪽으로 포물선을 그리며 날아가 작아짐
+        if (t > 0.06f && t < 0.7f) {
+            val q = ((t - 0.06f) / 0.64f).coerceIn(0f, 1f)
+            val dist = (len * 0.55f).coerceAtMost(220f * unit) * (1f - (1f - q) * (1f - q))
+            val perp = Offset(-dir.y, dir.x)
+            val c = hitPt + dir * dist + perp * (sin(q * PI.toFloat()) * 46f * unit) - Offset(0f, sin(q * PI.toFloat()) * 30f * unit)
+            val br = 13f * unit * (1f - q * 0.6f)
+            val a = 1f - q
+            drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = a), blue.copy(alpha = 0.6f * a), Color.Transparent), c, br * 2.2f), br * 2.2f, c)
+            drawCircle(Color.White.copy(alpha = a), br, c, style = Stroke(2f * unit))
+            // 꼬리 반짝이
+            ps.forEachIndexed { i, pt ->
+                val back = c - dir * (i * 7f * unit) + perp * ((pt.s - 0.5f) * 10f * unit)
+                sparkle(back, (4f - i * 0.3f).coerceAtLeast(1f) * unit * a, blue.copy(alpha = a * (1f - i / 10f)))
+            }
+        }
+    }
+    // "🫧 막았다!"
+    if (t > 0.08f) {
+        val k = ((t - 0.08f) / 0.92f).coerceIn(0f, 1f)
+        val textPx = baseR + 26f * unit
+        Text(
+            com.bubble.game.ui.WrapText.blockedPop,
+            fontSize = 24.sp, fontWeight = FontWeight.Black,
+            style = TextStyle(
+                brush = Brush.verticalGradient(listOf(Color(0xFF8FD8FF), deep)),
+                shadow = Shadow(Color.White, Offset(0f, 0f), 12f),
+            ),
+            modifier = Modifier
+                .offset { IntOffset(w.at.x.roundToInt(), (w.at.y - textPx - k * 26f * unit).roundToInt()) }
+                .graphicsLayer { translationX = -size.width / 2; translationY = -size.height / 2 }
+                .scale(if (k < 0.12f) 0.3f + k / 0.12f * 1.1f else 1.4f - (k - 0.12f) * 0.4f)
+                .alpha(if (k < 0.75f) 1f else ((1f - k) / 0.25f).coerceIn(0f, 1f)),
         )
     }
 }

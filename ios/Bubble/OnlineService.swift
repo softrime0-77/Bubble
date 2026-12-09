@@ -386,16 +386,13 @@ final class OnlineService: ObservableObject {
         error = nil
         switch result {
         case let .failure(e):
-            if (e as? ASAuthorizationError)?.code != .canceled { self.error = appleFailed(e.localizedDescription) }
+            if (e as? ASAuthorizationError)?.code != .canceled { self.error = appleFailed(Self.errorDetail(e)) }
         case let .success(auth):
-            guard available,
-                  let cred = auth.credential as? ASAuthorizationAppleIDCredential,
-                  let data = cred.identityToken, let token = String(data: data, encoding: .utf8),
-                  let nonce = appleNonce
-            else {
-                error = appleFailed("no token")
-                return
-            }
+            // 어느 단계에서 막혔는지 문구로 구분 (심사 반려 때 원인 파악용)
+            guard available else { error = appleFailed("server unavailable"); return }
+            guard let cred = auth.credential as? ASAuthorizationAppleIDCredential else { error = appleFailed("no Apple credential"); return }
+            guard let data = cred.identityToken, let token = String(data: data, encoding: .utf8) else { error = appleFailed("no token"); return }
+            guard let nonce = appleNonce else { error = appleFailed("no nonce"); return }
             loading = true
             do {
                 let credential = OAuthProvider.appleCredential(withIDToken: token, rawNonce: nonce, fullName: nil)
@@ -403,9 +400,19 @@ final class OnlineService: ObservableObject {
                 startSession(r.user.uid)
             } catch {
                 loading = false
-                self.error = Self.isBanned(error) ? Self.bannedText : appleFailed(error.localizedDescription)
+                self.error = Self.isBanned(error) ? Self.bannedText : appleFailed(Self.errorDetail(error))
             }
         }
+    }
+
+    /// 오류 문구 + 오류 영역·코드 (예: "... [FIRAuthErrorDomain 17004]") → 사용자가 캡처만 보내도 원인을 알 수 있게
+    nonisolated static func errorDetail(_ error: Error) -> String {
+        let ns = error as NSError
+        var text = "\(ns.localizedDescription) [\(ns.domain) \(ns.code)]"
+        if let under = ns.userInfo[NSUnderlyingErrorKey] as? NSError {
+            text += " ← [\(under.domain) \(under.code)]"
+        }
+        return text
     }
 
     private func appleFailed(_ why: String) -> String {

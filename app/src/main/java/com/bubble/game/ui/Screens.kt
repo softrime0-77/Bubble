@@ -1080,7 +1080,7 @@ private fun PushToggle(on: Boolean, vm: AppViewModel, autoAsk: Boolean) {
 
 /** 🏆 지난주 TOP 3: 2위 · 1위 · 3위 단상 (이름 · 그 주 점수 · 받은 💰) */
 @Composable
-private fun LastWeekPodium(top: List<com.bubble.game.data.RankRow>, myUid: String) {
+private fun LastWeekPodium(top: List<com.bubble.game.data.RankRow>, myUid: String, onCard: (RankedPlayer) -> Unit) {
     Column(
         Modifier.fillMaxWidth()
             .background(Brush.verticalGradient(listOf(Color(0xFFFFF8E1), Color(0xFFFFEEF6))), RoundedCornerShape(16.dp))
@@ -1096,7 +1096,11 @@ private fun LastWeekPodium(top: List<com.bubble.game.data.RankRow>, myUid: Strin
             // 가운데가 1위 (2위 · 1위 · 3위)
             listOf(1, 0, 2).forEach { i ->
                 val r = top.getOrNull(i)
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                // 누르면 프로필 카드 (지난주 점수·승패로 표시)
+                Column(
+                    Modifier.weight(1f).then(if (r != null) Modifier.clip(RoundedCornerShape(12.dp)).clickable { onCard(r.ranked().copy(lastWeek = true)) } else Modifier),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
                     if (r != null) {
                         Text(listOf("🥇", "🥈", "🥉")[i], fontSize = if (i == 0) 30.sp else 24.sp)
                         Text(
@@ -1152,7 +1156,7 @@ private fun WeeklyRankingBody(w: WeeklyRanking?, myUid: String, onCard: (RankedP
     // 🏆 지난주 TOP 3
     if (w.lastTop.isNotEmpty()) {
         Spacer(Modifier.height(8.dp))
-        LastWeekPodium(w.lastTop, myUid)
+        LastWeekPodium(w.lastTop, myUid, onCard)
     }
     Spacer(Modifier.height(8.dp))
     // 남은 시간 + 내 이번 주 순위 · 예상 보상

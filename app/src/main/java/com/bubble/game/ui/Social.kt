@@ -115,22 +115,28 @@ private fun PersonRow(
     showSeen: Boolean = false,
     actions: @Composable () -> Unit,
 ) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-        OnlineDot(p.online)
-        Spacer(Modifier.width(8.dp))
-        Text(Country.flag(p.country), fontSize = 15.sp)
-        Spacer(Modifier.width(6.dp))
-        Column(Modifier.weight(1f)) {
-            Text(Blocked.shown(p.uid, p.name), fontWeight = FontWeight.Bold, color = Ui.text, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 14.sp)
-            Text(
-                listOfNotNull(sub, p.score?.let { "$it" + tr("점", " pts", zh = "分", ja = "点", th = " แต้ม", vi = " điểm", id = " poin", hi = " अंक", ar = " نقطة", es = " pts", fr = " pts", de = " Pkt", pt = " pts", ru = " очк.", tw = "分") }, onlineText(p.online)).joinToString(" · "),
-                fontSize = 11.sp, color = if (sub != null) subColor else Ui.text.copy(alpha = 0.6f), maxLines = 1,
-            )
-            if (showSeen && !p.online && p.seen != null) {
-                Text(seenText(p.seen), fontSize = 10.sp, color = Ui.text.copy(alpha = 0.5f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Column(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            OnlineDot(p.online)
+            Spacer(Modifier.width(8.dp))
+            Text(Country.flag(p.country), fontSize = 15.sp)
+            Spacer(Modifier.width(6.dp))
+            Column(Modifier.weight(1f)) {
+                Text(Blocked.shown(p.uid, p.name), fontWeight = FontWeight.Bold, color = Ui.text, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 14.sp)
+                Text(
+                    listOfNotNull(sub, p.score?.let { "$it" + tr("점", " pts", zh = "分", ja = "点", th = " แต้ม", vi = " điểm", id = " poin", hi = " अंक", ar = " نقطة", es = " pts", fr = " pts", de = " Pkt", pt = " pts", ru = " очк.", tw = "分") }, onlineText(p.online)).joinToString(" · "),
+                    fontSize = 11.sp, color = if (sub != null) subColor else Ui.text.copy(alpha = 0.6f), maxLines = 1,
+                )
             }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) { actions() }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) { actions() }
+        // 마지막 접속은 버튼 아래 줄로 빼서 가로 전체를 씀 (버튼 옆에 두면 잘림). 닉네임 줄 시작에 맞춰 들여쓰기
+        if (showSeen && !p.online && p.seen != null) {
+            Text(
+                seenText(p.seen), fontSize = 10.sp, color = Ui.text.copy(alpha = 0.5f), maxLines = 2, lineHeight = 13.sp,
+                modifier = Modifier.padding(start = 42.dp, top = 1.dp),
+            )
+        }
     }
 }
 

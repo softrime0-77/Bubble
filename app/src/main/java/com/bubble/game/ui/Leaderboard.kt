@@ -80,6 +80,8 @@ data class RankedPlayer(
     val land: Boolean = false,
     /** 📅 주간 랭킹이면 이번 주에 얻은 점수 (승패도 이번 주 것), 누적 랭킹이면 null */
     val weekPts: Int? = null,
+    /** 🏆 지난주 TOP 3에서 연 카드: weekPts·승패가 지난주 것 ("이번 주" 대신 "지난주"로 표시) */
+    val lastWeek: Boolean = false,
 )
 
 /** 주간 점수 표시: +120점 / -10점 */
@@ -616,13 +618,13 @@ private fun CardBody(p: RankedPlayer, me: Boolean, fx: FxCard, modifier: Modifie
             )
             if (p.weekPts != null) {
                 Text(
-                    tr("📅 이번 주 ", "📅 This week ", zh = "📅 本周 ", es = "📅 Esta semana ", fr = "📅 Cette semaine ", de = "📅 Diese Woche ", pt = "📅 Esta semana ", ru = "📅 За неделю ", ja = "📅 今週 ", th = "📅 สัปดาห์นี้ ", vi = "📅 Tuần này ", id = "📅 Minggu ini ", hi = "📅 इस हफ़्ते ", ar = "📅 هذا الأسبوع ", tw = "📅 本週 ") + weekPtsText(p.weekPts),
+                    (if (p.lastWeek) tr("📅 지난주 ", "📅 Last week ", zh = "📅 上周 ", es = "📅 Semana pasada ", fr = "📅 Semaine dernière ", de = "📅 Letzte Woche ", pt = "📅 Semana passada ", ru = "📅 Прошлая неделя ", ja = "📅 先週 ", th = "📅 สัปดาห์ที่แล้ว ", vi = "📅 Tuần trước ", id = "📅 Minggu lalu ", hi = "📅 पिछले हफ़्ते ", ar = "📅 الأسبوع الماضي ", tw = "📅 上週 ") else tr("📅 이번 주 ", "📅 This week ", zh = "📅 本周 ", es = "📅 Esta semana ", fr = "📅 Cette semaine ", de = "📅 Diese Woche ", pt = "📅 Esta semana ", ru = "📅 За неделю ", ja = "📅 今週 ", th = "📅 สัปดาห์นี้ ", vi = "📅 Tuần này ", id = "📅 Minggu ini ", hi = "📅 इस हफ़्ते ", ar = "📅 هذا الأسبوع ", tw = "📅 本週 ")) + weekPtsText(p.weekPts),
                     fontSize = 15.sp, fontWeight = FontWeight.Black, color = Ui.accent,
                 )
             }
             if (p.wins != null && p.losses != null) {
                 Text(
-                    (if (p.weekPts != null) tr("이번 주 ", "This week ", zh = "本周 ", es = "Semana: ", fr = "Semaine : ", de = "Woche: ", pt = "Semana: ", ru = "Неделя: ", ja = "今週 ", th = "สัปดาห์นี้ ", vi = "Tuần này ", id = "Minggu ini ", hi = "इस हफ़्ते ", ar = "هذا الأسبوع ", tw = "本週 ") else "") +
+                    (if (p.weekPts != null && p.lastWeek) tr("지난주 ", "Last week ", zh = "上周 ", es = "Semana pasada: ", fr = "Semaine dernière : ", de = "Letzte Woche: ", pt = "Semana passada: ", ru = "Прошлая неделя: ", ja = "先週 ", th = "สัปดาห์ที่แล้ว ", vi = "Tuần trước ", id = "Minggu lalu ", hi = "पिछले हफ़्ते ", ar = "الأسبوع الماضي ", tw = "上週 ") else if (p.weekPts != null) tr("이번 주 ", "This week ", zh = "本周 ", es = "Semana: ", fr = "Semaine : ", de = "Woche: ", pt = "Semana: ", ru = "Неделя: ", ja = "今週 ", th = "สัปดาห์นี้ ", vi = "Tuần này ", id = "Minggu ini ", hi = "इस हफ़्ते ", ar = "هذا الأسبوع ", tw = "本週 ") else "") +
                     tr("${p.wins}승 ${p.losses}패", "${p.wins}W ${p.losses}L", zh = "${p.wins}胜 ${p.losses}负", es = "${p.wins}V ${p.losses}D", fr = "${p.wins}V ${p.losses}D", de = "${p.wins}S ${p.losses}N", pt = "${p.wins}V ${p.losses}D", ru = "${p.wins}В ${p.losses}П", ja = "${p.wins}勝 ${p.losses}敗", th = "ชนะ ${p.wins} แพ้ ${p.losses}", vi = "${p.wins}T ${p.losses}B", id = "${p.wins}M ${p.losses}K", hi = "${p.wins} जीत ${p.losses} हार", ar = "${p.wins} فوز ${p.losses} خسارة", tw = "${p.wins}勝 ${p.losses}負"),
                     fontSize = 14.sp, color = Ui.text.copy(alpha = 0.7f),
                 )

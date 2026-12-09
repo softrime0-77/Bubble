@@ -295,19 +295,24 @@ private struct PersonRow<Actions: View>: View {
     @ViewBuilder let actions: () -> Actions
 
     var body: some View {
-        HStack(spacing: 8) {
-            Circle().fill(p.online ? onlineGreen : offlineGray).frame(width: 10, height: 10)
-            Text(flag(p.country)).font(.system(size: 15))
-            VStack(alignment: .leading, spacing: 1) {
-                Text(OnlineService.shared.shownName(p.uid, p.name)).font(.system(size: 14, weight: .bold)).foregroundColor(UiColor.text).lineLimit(1)
-                Text([sub, p.score.map { "\($0)" + tr("점", " pts", zh: "分", hi: " अंक", es: " pts", fr: " pts", ar: " نقطة", de: " Pkt", pt: " pts", ru: " очк.", ja: "点", th: " แต้ม", vi: " điểm", id: " poin", tw: "分") }, onlineText(p.online)].compactMap { $0 }.joined(separator: " · "))
-                    .font(.system(size: 11)).foregroundColor(sub != nil ? subColor : UiColor.text.opacity(0.6)).lineLimit(1)
-                if showSeen, !p.online, let seen = p.seen {
-                    Text(seenText(seen)).font(.system(size: 10)).foregroundColor(UiColor.text.opacity(0.5)).lineLimit(1)
+        VStack(alignment: .leading, spacing: 1) {
+            HStack(spacing: 8) {
+                Circle().fill(p.online ? onlineGreen : offlineGray).frame(width: 10, height: 10)
+                Text(flag(p.country)).font(.system(size: 15))
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(OnlineService.shared.shownName(p.uid, p.name)).font(.system(size: 14, weight: .bold)).foregroundColor(UiColor.text).lineLimit(1)
+                    Text([sub, p.score.map { "\($0)" + tr("점", " pts", zh: "分", hi: " अंक", es: " pts", fr: " pts", ar: " نقطة", de: " Pkt", pt: " pts", ru: " очк.", ja: "点", th: " แต้ม", vi: " điểm", id: " poin", tw: "分") }, onlineText(p.online)].compactMap { $0 }.joined(separator: " · "))
+                        .font(.system(size: 11)).foregroundColor(sub != nil ? subColor : UiColor.text.opacity(0.6)).lineLimit(1)
                 }
+                Spacer(minLength: 4)
+                HStack(spacing: 6) { actions() }.fixedSize().layoutPriority(1)
             }
-            Spacer(minLength: 4)
-            HStack(spacing: 6) { actions() }.fixedSize().layoutPriority(1)
+            // 마지막 접속은 버튼 아래 줄로 빼서 가로 전체를 씀 (버튼 옆에 두면 잘림). 닉네임 줄 시작에 맞춰 들여쓰기
+            if showSeen, !p.online, let seen = p.seen {
+                Text(seenText(seen)).font(.system(size: 10)).foregroundColor(UiColor.text.opacity(0.5)).lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.leading, 46)
+            }
         }
         .padding(.vertical, 4)
     }

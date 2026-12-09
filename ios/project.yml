@@ -60,7 +60,8 @@ targets:
     info:
       path: Bubble/Info.plist
       properties:
-        CFBundleDisplayName: Bubble
+        # 홈 화면 이름: 스토어 이름(Chopsticks: Cats vs Hamster)과 비슷해야 함 (심사 가이드라인 2.3.8)
+        CFBundleDisplayName: Chopsticks
         # XcodeGen 기본값은 버전 "1.0"·빌드 "1" 고정이라, 빌드 설정 값을 쓰게 함 (TestFlight는 빌드 번호가 매번 올라가야 함)
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)

@@ -22,6 +22,8 @@ struct RankedPlayer: Identifiable, Equatable {
     var land = false
     /// 📅 주간 랭킹이면 이번 주에 얻은 점수 (승패도 이번 주 것), 누적 랭킹이면 nil
     var weekPts: Int? = nil
+    /// 🏆 지난주 TOP 3에서 연 카드: weekPts·승패가 지난주 것 ("이번 주" 대신 "지난주"로 표시)
+    var lastWeek = false
     var id: String { uid }
 }
 
@@ -701,11 +703,11 @@ struct PlayerCardView: View {
             Text(pts(p.score)).font(.system(size: first ? 26 : 22, weight: .black))
                 .foregroundColor(first ? Color(hex: 0xC77700) : UiColor.primaryDark).padding(.top, 4)
             if let wp = p.weekPts {
-                Text(tr("📅 이번 주 ", "📅 This week ", zh: "📅 本周 ", hi: "📅 इस हफ़्ते ", es: "📅 Esta semana ", fr: "📅 Cette semaine ", ar: "📅 هذا الأسبوع ", de: "📅 Diese Woche ", pt: "📅 Esta semana ", ru: "📅 За неделю ", ja: "📅 今週 ", th: "📅 สัปดาห์นี้ ", vi: "📅 Tuần này ", id: "📅 Minggu ini ", tw: "📅 本週 ") + weekPtsText(wp))
+                Text((p.lastWeek ? tr("📅 지난주 ", "📅 Last week ", zh: "📅 上周 ", hi: "📅 पिछले हफ़्ते ", es: "📅 Semana pasada ", fr: "📅 Semaine dernière ", ar: "📅 الأسبوع الماضي ", de: "📅 Letzte Woche ", pt: "📅 Semana passada ", ru: "📅 Прошлая неделя ", ja: "📅 先週 ", th: "📅 สัปดาห์ที่แล้ว ", vi: "📅 Tuần trước ", id: "📅 Minggu lalu ", tw: "📅 上週 ") : tr("📅 이번 주 ", "📅 This week ", zh: "📅 本周 ", hi: "📅 इस हफ़्ते ", es: "📅 Esta semana ", fr: "📅 Cette semaine ", ar: "📅 هذا الأسبوع ", de: "📅 Diese Woche ", pt: "📅 Esta semana ", ru: "📅 За неделю ", ja: "📅 今週 ", th: "📅 สัปดาห์นี้ ", vi: "📅 Tuần này ", id: "📅 Minggu ini ", tw: "📅 本週 ")) + weekPtsText(wp))
                     .font(.system(size: 15, weight: .black)).foregroundColor(UiColor.accent)
             }
             if let w = p.wins, let l = p.losses {
-                Text((p.weekPts != nil ? tr("이번 주 ", "This week ", zh: "本周 ", hi: "इस हफ़्ते ", es: "Semana: ", fr: "Semaine : ", ar: "هذا الأسبوع ", de: "Woche: ", pt: "Semana: ", ru: "Неделя: ", ja: "今週 ", th: "สัปดาห์นี้ ", vi: "Tuần này ", id: "Minggu ini ", tw: "本週 ") : "") + tr("\(w)승 \(l)패", "\(w)W \(l)L", zh: "\(w)胜 \(l)负", hi: "\(w) जीत \(l) हार", es: "\(w)V \(l)D", fr: "\(w)V \(l)D", ar: "\(w) فوز \(l) خسارة", de: "\(w)S \(l)N", pt: "\(w)V \(l)D", ru: "\(w)В \(l)П", ja: "\(w)勝 \(l)敗", th: "ชนะ \(w) แพ้ \(l)", vi: "\(w)T \(l)B", id: "\(w)M \(l)K", tw: "\(w)勝 \(l)負"))
+                Text((p.weekPts != nil && p.lastWeek ? tr("지난주 ", "Last week ", zh: "上周 ", hi: "पिछले हफ़्ते ", es: "Semana pasada: ", fr: "Semaine dernière : ", ar: "الأسبوع الماضي ", de: "Letzte Woche: ", pt: "Semana passada: ", ru: "Прошлая неделя: ", ja: "先週 ", th: "สัปดาห์ที่แล้ว ", vi: "Tuần trước ", id: "Minggu lalu ", tw: "上週 ") : p.weekPts != nil ? tr("이번 주 ", "This week ", zh: "本周 ", hi: "इस हफ़्ते ", es: "Semana: ", fr: "Semaine : ", ar: "هذا الأسبوع ", de: "Woche: ", pt: "Semana: ", ru: "Неделя: ", ja: "今週 ", th: "สัปดาห์นี้ ", vi: "Tuần này ", id: "Minggu ini ", tw: "本週 ") : "") + tr("\(w)승 \(l)패", "\(w)W \(l)L", zh: "\(w)胜 \(l)负", hi: "\(w) जीत \(l) हार", es: "\(w)V \(l)D", fr: "\(w)V \(l)D", ar: "\(w) فوز \(l) خسارة", de: "\(w)S \(l)N", pt: "\(w)V \(l)D", ru: "\(w)В \(l)П", ja: "\(w)勝 \(l)敗", th: "ชนะ \(w) แพ้ \(l)", vi: "\(w)T \(l)B", id: "\(w)M \(l)K", tw: "\(w)勝 \(l)負"))
                     .font(.system(size: 14)).foregroundColor(UiColor.text.opacity(0.7))
             }
         }
@@ -802,7 +804,7 @@ struct WeeklyRankingView: View {
                 .font(.system(size: 11)).foregroundColor(UiColor.text.opacity(0.7))
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let w {
-                if !w.lastTop.isEmpty { LastWeekPodium(top: w.lastTop, myUid: myUid) }
+                if !w.lastTop.isEmpty { LastWeekPodium(top: w.lastTop, myUid: myUid, onCard: onCard) }
                 TimelineView(.periodic(from: .now, by: 30)) { tl in
                     summary(w, left: w.endsAt.timeIntervalSince(tl.date))
                 }
@@ -860,6 +862,8 @@ struct WeeklyRankingView: View {
 struct LastWeekPodium: View {
     let top: [RankRow]
     let myUid: String
+    /// 누르면 프로필 카드 (지난주 점수·승패로 표시)
+    var onCard: (RankedPlayer) -> Void = { _ in }
 
     var body: some View {
         VStack(spacing: 6) {
@@ -884,6 +888,13 @@ struct LastWeekPodium: View {
                         }
                     }
                     .frame(maxWidth: .infinity)
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        guard i < top.count else { return }
+                        var p = top[i].ranked
+                        p.lastWeek = true
+                        onCard(p)
+                    }
                 }
             }
         }

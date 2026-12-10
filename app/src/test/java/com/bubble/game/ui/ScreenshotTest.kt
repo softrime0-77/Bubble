@@ -329,6 +329,10 @@ class ScreenshotTest {
         rule.onNodeWithText(pick("랭킹", "Ranking", "ランキング")).performClick()
         repeat(4) { rule.mainClock.advanceTimeBy(200); org.robolectric.shadows.ShadowLooper.idleMainLooper() }
         shot("lobby_weekly", 300)
+        // 순위 줄(이름)을 누르면 프로필 카드가 떠야 함
+        rule.onNodeWithText("다이아냥").performClick()
+        repeat(4) { rule.mainClock.advanceTimeBy(200); org.robolectric.shadows.ShadowLooper.idleMainLooper() }
+        shot("lobby_weekly_card", 300)
     }
 
     @Test

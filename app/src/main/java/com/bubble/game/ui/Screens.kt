@@ -577,7 +577,7 @@ private fun LobbyScreen(vm: AppViewModel) {
                 InviteCard(vm, p, ui.shopBusy)
             },
         ) { showFriends = false; vm.clearSearch() }
-        if (showDaily) LobbyPopup(tr("📅 출석 체크 · 🎯 미션", "📅 Check-in · 🎯 Missions", zh = "📅 签到 · 🎯 任务", hi = "📅 हाज़िरी · 🎯 मिशन", es = "📅 Asistencia · 🎯 Misiones", fr = "📅 Présence · 🎯 Missions", ar = "📅 الحضور · 🎯 المهام", de = "📅 Check-in · 🎯 Missionen", pt = "📅 Presença · 🎯 Missões", ru = "📅 Отметка · 🎯 Миссии", ja = "📅 出席 · 🎯 ミッション", th = "📅 เช็กอิน · 🎯 ภารกิจ", vi = "📅 Điểm danh · 🎯 Nhiệm vụ", id = "📅 Absen · 🎯 Misi", tw = "📅 簽到 · 🎯 任務"), onDismiss = { showDaily = false }) {
+        if (showDaily) LobbyPopup(tr("✅ 출석 체크 · 🎯 미션", "🗓️ Check-in · 🎯 Missions", zh = "🗓️ 签到 · 🎯 任务", hi = "🗓️ हाज़िरी · 🎯 मिशन", es = "🗓️ Asistencia · 🎯 Misiones", fr = "🗓️ Présence · 🎯 Missions", ar = "🗓️ الحضور · 🎯 المهام", de = "🗓️ Check-in · 🎯 Missionen", pt = "🗓️ Presença · 🎯 Missões", ru = "🗓️ Отметка · 🎯 Миссии", ja = "🗓️ 出席 · 🎯 ミッション", th = "🗓️ เช็กอิน · 🎯 ภารกิจ", vi = "🗓️ Điểm danh · 🎯 Nhiệm vụ", id = "🗓️ Absen · 🎯 Misi", tw = "🗓️ 簽到 · 🎯 任務"), onDismiss = { showDaily = false }) {
             DailyCard(vm, p, ui.shopBusy)
         }
         if (showStarter && !p.starterPack) LobbyPopup("🎁 " + tr("선물", "Gift", zh = "礼包", hi = "उपहार", es = "Regalo", fr = "Cadeau", ar = "هدية", de = "Geschenk", pt = "Presente", ru = "Подарок", ja = "プレゼント", th = "ของขวัญ", vi = "Quà", id = "Hadiah", tw = "禮包"), onDismiss = { showStarter = false }) {
@@ -883,8 +883,9 @@ private fun LobbyScreen(vm: AppViewModel) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (p != null) {
                     LobbyIconButton(
-                        "📅", tr("출석", "Check-in", zh = "签到", hi = "हाज़िरी", es = "Asistencia", fr = "Présence", ar = "الحضور", de = "Check-in", pt = "Presença", ru = "Отметка", ja = "出席", th = "เช็กอิน", vi = "Điểm danh", id = "Absen", tw = "簽到"),
+                        "", tr("출석", "Check-in", zh = "签到", hi = "हाज़िरी", es = "Asistencia", fr = "Présence", ar = "الحضور", de = "Check-in", pt = "Presença", ru = "Отметка", ja = "出席", th = "เช็กอิน", vi = "Điểm danh", id = "Absen", tw = "簽到"),
                         badge = if (p.checkinDay != OnlineRepository.today()) "!" else null,
+                        icon = { BlankCalendarIcon() },
                         onClick = { showDaily = true },
                     )
                     if (!p.starterPack) LobbyIconButton("🎁", tr("선물", "Gift", zh = "礼包", hi = "उपहार", es = "Regalo", fr = "Cadeau", ar = "هدية", de = "Geschenk", pt = "Presente", ru = "Подарок", ja = "プレゼント", th = "ของขวัญ", vi = "Quà", id = "Hadiah", tw = "禮包"), badge = "!", wiggle = true, onClick = { showStarter = true })
@@ -1109,6 +1110,7 @@ private fun LobbyIconButton(
     bg: Color = Color.White,
     bob: Boolean = false,
     wiggle: Boolean = false,
+    icon: (@Composable () -> Unit)? = null,
     onClick: () -> Unit,
 ) {
     val t = rememberInfiniteTransition(label = "lobbyIcon")
@@ -1130,7 +1132,8 @@ private fun LobbyIconButton(
                     .background(bg.copy(alpha = 0.95f), CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(emoji, fontSize = 27.sp, modifier = Modifier.graphicsLayer { rotationZ = if (wiggle) r else 0f })
+                if (icon != null) icon()
+                else Text(emoji, fontSize = 27.sp, modifier = Modifier.graphicsLayer { rotationZ = if (wiggle) r else 0f })
             }
             badge?.let {
                 Text(
@@ -5025,5 +5028,34 @@ internal fun limitedLine(a: Animal, now: Long): String {
         d > 0 -> LimitedText.leftDays(d, h)
         h > 0 -> LimitedText.leftHours(h, m)
         else -> LimitedText.leftMinutes(m)
+    }
+}
+
+
+/** 📅 이모지는 폰에 따라 "July 17" 같은 날짜가 찍혀 나와서, 날짜 없는 달력을 직접 그린다. */
+@Composable
+private fun BlankCalendarIcon() {
+    androidx.compose.foundation.Canvas(Modifier.size(32.dp)) {
+        val w = size.width; val h = size.height
+        val body = androidx.compose.ui.geometry.CornerRadius(w * 0.14f)
+        val top = h * 0.14f
+        // 몸통 + 빨간 머리띠
+        drawRoundRect(Color(0xFFE8EEF5), androidx.compose.ui.geometry.Offset(w * 0.06f, top), androidx.compose.ui.geometry.Size(w * 0.88f, h * 0.80f), body)
+        drawRoundRect(Color(0xFFFF6B6B), androidx.compose.ui.geometry.Offset(w * 0.06f, top), androidx.compose.ui.geometry.Size(w * 0.88f, h * 0.26f), body)
+        drawRect(Color(0xFFFF6B6B), androidx.compose.ui.geometry.Offset(w * 0.06f, top + h * 0.13f), androidx.compose.ui.geometry.Size(w * 0.88f, h * 0.13f))
+        // 고리 두 개
+        for (x in listOf(0.30f, 0.70f)) drawRoundRect(
+            Color(0xFF5B6475), androidx.compose.ui.geometry.Offset(w * x - w * 0.05f, h * 0.04f),
+            androidx.compose.ui.geometry.Size(w * 0.10f, h * 0.20f), androidx.compose.ui.geometry.CornerRadius(w * 0.05f),
+        )
+        // 칸 (3×3 점) — 하나는 체크 표시처럼 색칠
+        for (r in 0 until 3) for (c in 0 until 3) {
+            val on = r == 1 && c == 1
+            drawRoundRect(
+                if (on) Color(0xFFFF9F43) else Color(0xFFB7C2D0),
+                androidx.compose.ui.geometry.Offset(w * (0.20f + c * 0.22f), h * (0.48f + r * 0.15f)),
+                androidx.compose.ui.geometry.Size(w * 0.16f, h * 0.10f), androidx.compose.ui.geometry.CornerRadius(w * 0.03f),
+            )
+        }
     }
 }

@@ -57,7 +57,127 @@ fun CharacterScene(skin: Animal?, modifier: Modifier = Modifier) {
             Animal.UNICORN -> rainbowSky(sec)
             else -> meadow(sec)
         }
+        // ✨ 모든 장면 위에: 보케 · 캐릭터 후광 · 반짝 별 · 금가루 · 빛줄기 쓸기 · 가장자리 그늘
+        magicLayer(sec, fxFor(skin))
     }
+}
+
+// ───────────────────────── ✨ 공통 반짝이 층 ─────────────────────────
+
+/** 장면마다 어울리는 빛깔: accent 보케·후광, glint 반짝이, dark 어두운 장면인지 */
+private class Fx(val accent: Color, val glint: Color, val dark: Boolean)
+
+private fun fxFor(skin: Animal?): Fx = when (skin) {
+    Animal.PINK_CAT -> Fx(Color(0xFFFF8FBF), Color(0xFFFFF0F7), false)
+    Animal.BLACK_CAT -> Fx(Color(0xFF9FA8FF), Color(0xFFFFF6D8), true)
+    Animal.TRAITOR_CAT -> Fx(Color(0xFFD28CFF), Color(0xFFFFE6FF), true)
+    Animal.SNOW_HAMSTER, Animal.PENGUIN -> Fx(Color(0xFF9FD8FF), Color.White, false)
+    Animal.GOLD_HAMSTER -> Fx(Color(0xFFFFD54F), Color(0xFFFFFBE6), false)
+    Animal.LUCKY_CAT -> Fx(Color(0xFFFFD54F), Color(0xFFFFF4C2), true)
+    Animal.OCTOPUS -> Fx(Color(0xFF8FF0FF), Color.White, true)
+    Animal.PANDA -> Fx(Color(0xFFC6F59B), Color(0xFFFFFFE6), false)
+    Animal.DRAGON -> Fx(Color(0xFFFFA040), Color(0xFFFFF0B3), true)
+    Animal.RABBIT -> Fx(Color(0xFFFF8FBF), Color.White, false)
+    Animal.KNIGHT -> Fx(Color(0xFF9EC9FF), Color.White, false)
+    Animal.MORPH -> Fx(Color(0xFFC3A6FF), Color.White, false)
+    Animal.TREASURE -> Fx(Color(0xFFFFD36B), Color(0xFFFFF8DC), true)
+    Animal.ORACLE -> Fx(Color(0xFFB79CFF), Color(0xFFFFF2B0), true)
+    Animal.TWIN -> Fx(Color(0xFFFFA6CF), Color.White, false)
+    Animal.SANTA -> Fx(Color(0xFFFF8A80), Color(0xFFFFF8E1), true)
+    Animal.NEW_YEAR -> Fx(Color(0xFFFFD54F), Color.White, true)
+    Animal.UNICORN -> Fx(Color(0xFFFFB3E6), Color.White, false)
+    else -> Fx(Color(0xFFFFB3D6), Color(0xFFFFFFF0), false)
+}
+
+/** 반짝! 하고 빛나는 별: 가운데 빛무리 + 네 갈래 별 + 길고 가는 십자 빛 */
+private fun DrawScope.scGlint(c: Offset, r: Float, color: Color, alpha: Float, spin: Float = 0f) {
+    if (alpha <= 0.02f) return
+    scGlow(c, r * 2.6f, color.copy(alpha = 0.45f * alpha))
+    rotate(spin, c) {
+        drawLine(color.copy(alpha = 0.7f * alpha), c - Offset(r * 2.4f, 0f), c + Offset(r * 2.4f, 0f), r * 0.12f, StrokeCap.Round)
+        drawLine(color.copy(alpha = 0.7f * alpha), c - Offset(0f, r * 2.4f), c + Offset(0f, r * 2.4f), r * 0.12f, StrokeCap.Round)
+        scSparkle(c, r, color.copy(alpha = alpha))
+        rotate(45f, c) { scSparkle(c, r * 0.5f, color.copy(alpha = 0.8f * alpha)) }
+    }
+    scSparkle(c, r * 0.45f, Color.White.copy(alpha = alpha))
+    drawCircle(Color.White.copy(alpha = alpha), r * 0.18f, c)
+}
+
+private fun DrawScope.magicLayer(sec: Float, fx: Fx) {
+    val w = size.width
+    val h = size.height
+    val center = Offset(w * 0.5f, h * 0.5f)
+    // 밝은 장면에서는 흰 빛이 묻히므로 테마 색으로 빛살·반짝 별을 그림
+    val ray = if (fx.dark) fx.glint else fx.accent
+    val star = if (fx.dark) fx.glint else fx.accent
+    val bokehA = if (fx.dark) 1f else 1.4f
+
+    // 1) 보케: 크고 흐릿한 빛방울이 천천히 떠오름 (깊이감)
+    scRising(scSeeds(12, 901), sec, 0.006f, 40f) { o, p ->
+        val r = w * (0.06f + p.s * 0.1f)
+        val col = if (p.s > 0.5f || !fx.dark) fx.accent else fx.glint
+        drawCircle(Brush.radialGradient(listOf(col.copy(alpha = 0.32f * bokehA), col.copy(alpha = 0.12f * bokehA), col.copy(alpha = 0f)), o, r), r, o)
+        drawCircle(col.copy(alpha = 0.18f), r * 0.92f, o, style = Stroke(1.5f))
+    }
+
+    // 2) 캐릭터 후광: 천천히 도는 빛살 + 숨 쉬듯 커졌다 작아지는 오라
+    val breathe = 0.5f + 0.5f * sin(sec * 1.6f)
+    rotate(sec * 8f, center) {
+        for (i in 0 until 14) {
+            val a = i * (2 * PI / 14).toFloat()
+            val len = w * (0.5f + 0.08f * sin(sec * 2f + i))
+            val rayPath = Path().apply {
+                moveTo(center.x, center.y)
+                lineTo(center.x + cos(a - 0.07f) * len, center.y + sin(a - 0.07f) * len)
+                lineTo(center.x + cos(a + 0.07f) * len, center.y + sin(a + 0.07f) * len)
+                close()
+            }
+            drawPath(rayPath, Brush.radialGradient(listOf(ray.copy(alpha = if (fx.dark) 0.22f else 0.3f), ray.copy(alpha = 0f)), center, len))
+        }
+    }
+    scGlow(center, w * (0.36f + 0.05f * breathe), fx.accent.copy(alpha = 0.28f + 0.12f * breathe))
+    // 반짝이 고리 (캐릭터 둘레를 도는 작은 별들)
+    for (i in 0 until 9) {
+        val a = sec * 0.5f + i * (2 * PI / 9).toFloat()
+        val o = Offset(center.x + cos(a) * w * 0.38f, center.y + sin(a) * w * 0.3f)
+        val tw = 0.5f + 0.5f * sin(sec * 4f + i * 1.7f)
+        scGlint(o, 6f + 6f * tw, star, 0.45f + 0.55f * tw, sec * 40f)
+    }
+
+    // 3) 반짝 별: 한 번씩 확 빛났다 사라짐
+    scSeeds(22, 902).forEach { p ->
+        val period = 2.2f + p.s * 2.5f
+        val k = scFrac(sec / period + p.ph)
+        val flash = if (k < 0.3f) sin(k / 0.3f * PI.toFloat()) else 0f
+        val o = Offset(p.x * w, h * (0.08f + p.y * 0.84f))
+        scGlint(o, 9f + p.s * 14f, if (p.v > 1f) star else fx.accent, flash, sec * 30f + p.ph * 57f)
+    }
+
+    // 4) 금가루: 작은 반짝 점들이 아지랑이처럼 떠오름
+    scRising(scSeeds(55, 903), sec, 0.018f, 18f) { o, p ->
+        val a = scTwinkle(sec, p, 6f)
+        drawCircle((if (fx.dark || p.s > 0.5f) fx.glint else fx.accent).copy(alpha = 0.9f * a), 1.5f + p.s * 2.5f, o)
+        if (p.s > 0.7f) scGlow(o, 12f, star.copy(alpha = 0.55f * a))
+    }
+
+    // 5) 빛줄기 쓸기: 7초마다 사선으로 반짝 지나감
+    val k = scFrac(sec / 7f)
+    if (k < 0.35f) {
+        val x = -w * 0.6f + (w * 2.2f) * (k / 0.35f)
+        val band = Path().apply {
+            moveTo(x, 0f); lineTo(x + w * 0.25f, 0f)
+            lineTo(x + w * 0.25f - h * 0.35f, h); lineTo(x - h * 0.35f, h); close()
+        }
+        drawPath(band, Brush.horizontalGradient(listOf(Color.White.copy(alpha = 0f), Color.White.copy(alpha = if (fx.dark) 0.12f else 0.22f), Color.White.copy(alpha = 0f)), x - h * 0.35f, x + w * 0.25f))
+    }
+
+    // 6) 가장자리를 살짝 어둡게/물들여 가운데에 눈이 가게
+    drawRect(
+        Brush.radialGradient(
+            listOf(Color.Transparent, Color.Transparent, (if (fx.dark) Color.Black else fx.accent).copy(alpha = if (fx.dark) 0.35f else 0.18f)),
+            center, maxOf(w, h) * 0.75f,
+        ),
+    )
 }
 
 // ───────────────────────── 공용 도구 ─────────────────────────
@@ -161,13 +281,73 @@ private fun DrawScope.driftingClouds(sec: Float, color: Color, key: Int, n: Int 
     }
 }
 
+
+/** 🦋 나비: 날개를 팔랑팔랑 */
+private fun DrawScope.scButterfly(c: Offset, r: Float, color: Color, flap: Float) {
+    val f = 0.25f + 0.75f * abs(flap)
+    scale(f, 1f, c) {
+        drawOval(color, c + Offset(-r * 1.1f, -r * 0.9f), Size(r * 1.1f, r * 0.95f))
+        drawOval(color, c + Offset(0f, -r * 0.9f), Size(r * 1.1f, r * 0.95f))
+        drawOval(color.copy(alpha = color.alpha * 0.8f), c + Offset(-r * 0.8f, -r * 0.05f), Size(r * 0.8f, r * 0.7f))
+        drawOval(color.copy(alpha = color.alpha * 0.8f), c + Offset(0f, -r * 0.05f), Size(r * 0.8f, r * 0.7f))
+        drawCircle(Color.White.copy(alpha = 0.7f), r * 0.18f, c + Offset(-r * 0.55f, -r * 0.45f))
+        drawCircle(Color.White.copy(alpha = 0.7f), r * 0.18f, c + Offset(r * 0.55f, -r * 0.45f))
+    }
+    drawLine(Color(0xFF5A4660), c - Offset(0f, r * 0.7f), c + Offset(0f, r * 0.6f), r * 0.16f, StrokeCap.Round)
+}
+
+/** ❄️ 눈꽃 결정 */
+private fun DrawScope.scSnowflake(c: Offset, r: Float, color: Color, rot: Float) {
+    rotate(rot, c) {
+        for (i in 0 until 6) {
+            val a = i * (PI / 3).toFloat()
+            val tip = Offset(c.x + cos(a) * r, c.y + sin(a) * r)
+            drawLine(color, c, tip, r * 0.12f, StrokeCap.Round)
+            val m = Offset(c.x + cos(a) * r * 0.55f, c.y + sin(a) * r * 0.55f)
+            drawLine(color, m, Offset(m.x + cos(a + 0.7f) * r * 0.32f, m.y + sin(a + 0.7f) * r * 0.32f), r * 0.1f, StrokeCap.Round)
+            drawLine(color, m, Offset(m.x + cos(a - 0.7f) * r * 0.32f, m.y + sin(a - 0.7f) * r * 0.32f), r * 0.1f, StrokeCap.Round)
+        }
+    }
+}
+
+/** 🎐 해파리: 둥근 갓 + 하늘하늘 촉수 */
+private fun DrawScope.scJelly(c: Offset, r: Float, color: Color, sec: Float, ph: Float) {
+    scGlow(c, r * 2.2f, color.copy(alpha = 0.35f))
+    val pulse = 1f + 0.12f * sin(sec * 3f + ph)
+    drawArc(color.copy(alpha = 0.75f), 180f, 180f, true, c - Offset(r * pulse, r * 0.8f), Size(r * 2 * pulse, r * 1.6f))
+    for (k in 0 until 4) {
+        val x0 = c.x - r * 0.6f + k * r * 0.4f
+        val path = Path().apply {
+            moveTo(x0, c.y)
+            var t = 0f
+            while (t <= 1f) { lineTo(x0 + sin(t * 6f + sec * 3f + k + ph) * r * 0.18f, c.y + t * r * 1.8f); t += 0.1f }
+        }
+        drawPath(path, color.copy(alpha = 0.55f), style = Stroke(r * 0.1f, cap = StrokeCap.Round))
+    }
+}
+
 // ───────────────────────── 장면들 ─────────────────────────
 
 /** 🐹 기본: 분홍 하늘 · 흘러가는 구름 · 꽃 핀 언덕 */
 private fun DrawScope.meadow(sec: Float) {
     sky(Color(0xFFFFE6F2), Color(0xFFEDE3FF), Color(0xFFDDF3E4))
     scGlow(Offset(size.width * 0.82f, size.height * 0.12f), size.width * 0.35f, Color(0x66FFF3B0))
+    // 오른쪽 위에서 내려오는 햇살
+    val sun = Offset(size.width * 0.9f, size.height * 0.2f)
+    rotate(sec * 3f, sun) {
+        for (i in 0 until 10) {
+            val a = i * (2 * PI / 10).toFloat()
+            drawLine(Color(0x33FFF3B0), sun, sun + Offset(cos(a) * size.width, sin(a) * size.width), size.width * 0.05f)
+        }
+    }
     driftingClouds(sec, Color(0xCCFFFFFF), 11)
+    // 🦋 나비들이 팔랑팔랑 8자로
+    val wings = listOf(Color(0xDDFF9EC8), Color(0xDDB8A6FF), Color(0xDDFFD36B), Color(0xDD8FD8FF))
+    scSeeds(4, 13).forEachIndexed { i, p ->
+        val a = sec * 0.35f * p.v + p.ph
+        val o = Offset(size.width * (0.5f + 0.4f * sin(a)), size.height * (0.42f + 0.18f * sin(a * 2f) + p.y * 0.1f))
+        scButterfly(o, 13f + p.s * 6f, wings[i], sin(sec * 12f + p.ph))
+    }
     scHill(0.68f, 26f, 1.2f, 0.6f, Color(0xFFC9EBC9))
     scHill(0.74f, 20f, 1.8f, 2.1f, Color(0xFFB4E2B6))
     scSeeds(26, 12).forEach { p ->
@@ -196,7 +376,18 @@ private fun DrawScope.sakura(sec: Float) {
     scSeeds(14, 21).forEach { p ->
         val x = p.x * size.width * 0.38f
         val y = size.height * (0.29f + p.y * 0.07f)
-        drawCircle(Color(0xFFFFB7D3), 16f + p.s * 14f, Offset(x, y))
+        val fc = Offset(x, y)
+        val fr = 20f + p.s * 14f
+        rotate(p.ph * 57f + sin(sec + p.ph) * 8f, fc) {
+            for (k in 0 until 5) {
+                rotate(k * 72f, fc) {
+                    drawOval(Color(0xFFFFB7D3), fc - Offset(fr * 0.42f, fr * 1.1f), Size(fr * 0.84f, fr * 1.1f))
+                    drawOval(Color(0xFFFFE1EE), fc - Offset(fr * 0.2f, fr * 0.95f), Size(fr * 0.4f, fr * 0.6f))
+                }
+            }
+        }
+        drawCircle(Color(0xFFFF7EB3), fr * 0.28f, fc)
+        drawCircle(Color(0xFFFFE082), fr * 0.12f, fc)
     }
     scFalling(scSeeds(42, 22), sec, 0.035f, 40f) { o, p ->
         rotate(sec * 60f * p.v + p.ph * 57f, o) {
@@ -211,6 +402,12 @@ private fun DrawScope.sakura(sec: Float) {
 /** 🌙 까망: 별이 반짝이는 밤 · 초승달 (배신냥은 보랏빛) */
 private fun DrawScope.moonNight(sec: Float, purple: Boolean) {
     if (purple) sky(Color(0xFF2B1240), Color(0xFF55306E), Color(0xFF8A5A9E)) else sky(Color(0xFF141A3A), Color(0xFF2E3570), Color(0xFF6B6AA8))
+    // 은하수: 사선으로 흐르는 성운
+    scSeeds(9, 33).forEach { p ->
+        val k = p.x
+        val o = Offset(size.width * (-0.1f + k * 1.2f), size.height * (0.62f - k * 0.45f) + (p.y - 0.5f) * 80f)
+        scGlow(o, size.width * (0.18f + p.s * 0.12f), (if (p.s > 0.5f) Color(0xFFB39DFF) else Color(0xFFFF9EC8)).copy(alpha = 0.22f))
+    }
     scSeeds(70, 31).forEach { p ->
         val o = Offset(p.x * size.width, p.y * size.height * 0.75f)
         val a = scTwinkle(sec, p)
@@ -221,10 +418,14 @@ private fun DrawScope.moonNight(sec: Float, purple: Boolean) {
     drawCircle(Color(0xFFFFF4C9), size.width * 0.09f, m)
     drawCircle(if (purple) Color(0xFF3A1C52) else Color(0xFF1C2350), size.width * 0.085f, m + Offset(size.width * 0.04f, -size.width * 0.02f))
     // 별똥별
-    val k = scFrac(sec / 7f)
-    if (k < 0.18f) {
-        val s = Offset(size.width * (0.15f + k * 3f), size.height * (0.08f + k * 1.2f))
-        drawLine(Brush.linearGradient(listOf(Color.White.copy(alpha = 0f), Color.White), s - Offset(90f, 40f), s), s - Offset(90f, 40f), s, 4f, StrokeCap.Round)
+    for (j in 0 until 3) {
+        val k = scFrac(sec / (4f + j * 1.7f) + j * 0.37f)
+        if (k < 0.18f) {
+            val s = Offset(size.width * (0.1f + j * 0.25f + k * 3f), size.height * (0.3f + j * 0.06f + k * 1.2f))
+            val tail = s - Offset(140f, 62f)
+            drawLine(Brush.linearGradient(listOf(Color.White.copy(alpha = 0f), Color.White), tail, s), tail, s, 4f, StrokeCap.Round)
+            scGlow(s, 16f, Color.White.copy(alpha = 0.8f))
+        }
     }
     scHill(0.76f, 18f, 1.3f, 0.4f, if (purple) Color(0xFF3A1C52) else Color(0xFF1C2350))
     // 반딧불
@@ -250,8 +451,8 @@ private fun DrawScope.snowField(sec: Float, aurora: Boolean) {
     scHill(0.66f, 30f, 1.1f, 1.2f, Color(0xFFE6F3FF))
     scHill(0.74f, 18f, 1.7f, 3f, Color.White)
     scFalling(scSeeds(70, 41), sec, 0.03f, 22f) { o, p ->
-        drawCircle(Color.White.copy(alpha = 0.9f), 2.5f + p.s * 5f, o)
-        if (p.s > 0.8f) scSparkle(o, 9f, Color.White)
+        if (p.s > 0.6f) scSnowflake(o, 8f + p.s * 10f, Color.White.copy(alpha = 0.95f), sec * 30f * p.v + p.ph * 57f)
+        else drawCircle(Color.White.copy(alpha = 0.9f), 2.5f + p.s * 5f, o)
     }
 }
 
@@ -313,6 +514,17 @@ private fun DrawScope.underwater(sec: Float) {
             lineTo(x + 120f, size.height * 0.8f); lineTo(x + 10f, size.height * 0.8f); close()
         }
         drawPath(p, Brush.verticalGradient(listOf(Color(0x44FFFFFF), Color(0x00FFFFFF)), 0f, size.height * 0.8f))
+    }
+    // 일렁이는 물빛 무늬
+    scSeeds(18, 73).forEach { p ->
+        val o = Offset(p.x * size.width + sin(sec * 0.8f + p.ph) * 20f, size.height * (0.05f + p.y * 0.6f))
+        drawOval(Color.White.copy(alpha = 0.08f + 0.06f * sin(sec * 2f + p.ph)), o - Offset(40f, 12f), Size(80f + p.s * 60f, 22f), style = Stroke(3f))
+    }
+    // 🎐 해파리
+    scSeeds(3, 74).forEachIndexed { i, p ->
+        val y = size.height * (0.72f - scFrac(sec * 0.012f * p.v + p.y) * 0.5f)
+        val x = size.width * (0.15f + i * 0.35f) + sin(sec * 0.7f + p.ph) * 20f
+        scJelly(Offset(x, y), 20f + p.s * 10f, listOf(Color(0xFFFFB3E6), Color(0xFFB3E5FF), Color(0xFFD7B3FF))[i], sec, p.ph)
     }
     // 모래 바닥
     scHill(0.76f, 12f, 1.2f, 0.5f, Color(0xFFF2DDA4))

@@ -301,7 +301,7 @@ class ScreenshotTest {
         val names = listOf("다이아냥", "루비햄찌", "금빛냥", "은빛햄찌", "구리댕댕", "흙수저양")
         vm.debugSetLobby {
             it.copy(
-                onlineAvailable = true, loading = false, profile = me,
+                onlineAvailable = true, loading = false, profile = me.copy(tutorialSeen = true), weeklyTab = true,
                 weekly = com.bubble.game.data.WeeklyRanking(
                     week = "2026-W48",
                     endsAt = System.currentTimeMillis() + 3 * 86_400_000L + 5 * 3_600_000L,
@@ -317,7 +317,11 @@ class ScreenshotTest {
             )
         }
         rule.setContent { BubbleApp(vm) }
-        shot("lobby_weekly", 900)
+        rule.mainClock.advanceTimeBy(600)
+        // 🏆 랭킹 버튼 → 📅 주간 탭 (지난주 TOP 3 단상 + 이번 주 순위)
+        rule.onNodeWithText(pick("랭킹", "Ranking", "ランキング")).performClick()
+        repeat(4) { rule.mainClock.advanceTimeBy(200); org.robolectric.shadows.ShadowLooper.idleMainLooper() }
+        shot("lobby_weekly", 300)
     }
 
     @Test

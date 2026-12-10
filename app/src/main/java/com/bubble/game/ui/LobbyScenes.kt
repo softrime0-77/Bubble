@@ -53,7 +53,7 @@ fun CharacterScene(skin: Animal?, modifier: Modifier = Modifier) {
             Animal.ORACLE -> cosmos(sec)
             Animal.TWIN -> twinHearts(sec)
             Animal.SANTA -> christmas(sec)
-            Animal.NEW_YEAR -> fireworks(sec)
+            Animal.NEW_YEAR -> newYearMorning(sec)
             Animal.UNICORN -> rainbowSky(sec)
             else -> meadow(sec)
         }
@@ -84,7 +84,7 @@ private fun fxFor(skin: Animal?): Fx = when (skin) {
     Animal.ORACLE -> Fx(Color(0xFFB79CFF), Color(0xFFFFF2B0), true)
     Animal.TWIN -> Fx(Color(0xFFFFA6CF), Color.White, false)
     Animal.SANTA -> Fx(Color(0xFFFF8A80), Color(0xFFFFF8E1), true)
-    Animal.NEW_YEAR -> Fx(Color(0xFFFFD54F), Color.White, true)
+    Animal.NEW_YEAR -> Fx(Color(0xFFFFB38A), Color(0xFFFFF4D6), false)
     Animal.UNICORN -> Fx(Color(0xFFFFB3E6), Color.White, false)
     else -> Fx(Color(0xFFFFB3D6), Color(0xFFFFFFF0), false)
 }
@@ -736,38 +736,131 @@ private fun DrawScope.christmas(sec: Float) {
     scFalling(scSeeds(60, 162), sec, 0.025f, 20f) { o, p -> drawCircle(Color.White.copy(alpha = 0.9f), 2f + p.s * 4.5f, o) }
 }
 
-/** 🎆 신년 햄스터: 밤하늘 불꽃놀이 */
-private fun DrawScope.fireworks(sec: Float) {
-    sky(Color(0xFF0E1033), Color(0xFF26215C), Color(0xFF4A2F6E))
-    scSeeds(40, 171).forEach { p -> drawCircle(Color.White.copy(alpha = scTwinkle(sec, p) * 0.7f), 1.5f, Offset(p.x * size.width, p.y * size.height * 0.7f)) }
-    val cols = listOf(Color(0xFFFF6FA8), Color(0xFFFFD54F), Color(0xFF69F0AE), Color(0xFF82B1FF), Color(0xFFFF8A65))
-    scSeeds(5, 172).forEachIndexed { i, p ->
-        val period = 2.6f + p.s * 1.4f
-        val k = scFrac(sec / period + p.ph)
-        val c = Offset(size.width * (0.12f + p.x * 0.76f), size.height * (0.3f + p.y * 0.28f))
-        val col = cols[i % cols.size]
-        if (k < 0.25f) {
-            // 쏘아 올림
-            val y = size.height * 0.95f - (size.height * 0.95f - c.y) * (k / 0.25f)
-            drawCircle(col, 4f, Offset(c.x, y))
-        } else {
-            val e = (k - 0.25f) / 0.75f
-            val r = size.width * 0.2f * (1f - (1f - e) * (1f - e))
-            val a = (1f - e).coerceIn(0f, 1f)
-            for (j in 0 until 18) {
-                val ang = j * (2 * PI / 18).toFloat()
-                val o = Offset(c.x + cos(ang) * r, c.y + sin(ang) * r + e * e * 30f)
-                drawCircle(col.copy(alpha = a), 4f, o)
-                drawLine(col.copy(alpha = a * 0.4f), Offset(c.x + cos(ang) * r * 0.6f, c.y + sin(ang) * r * 0.6f), o, 2f)
+/**
+ * 🎍 신년 햄스터: 새해 아침. 분홍빛 새벽 하늘에 떠오르는 해돋이, 눈 덮인 산과 소나무,
+ * 하늘 높이 나는 방패연·가오리연, 소복소복 내리는 눈
+ */
+private fun DrawScope.newYearMorning(sec: Float) {
+    val w = size.width
+    val h = size.height
+    // 새벽 하늘: 맑은 하늘색 → 복숭아빛 → 노을빛
+    drawRect(Brush.verticalGradient(listOf(Color(0xFF9FD4FF), Color(0xFFCFE6FF), Color(0xFFFFE3EC), Color(0xFFFFD2B0)), 0f, h * 0.72f))
+    // 🌅 해돋이: 산 뒤에서 떠오르는 해 + 햇무리와 햇살
+    val sun = Offset(w * 0.5f, h * 0.64f)
+    rotate(sec * 2f, sun) {
+        for (i in 0 until 18) {
+            val a = i * (2 * PI / 18).toFloat()
+            val ray = Path().apply {
+                moveTo(sun.x, sun.y)
+                lineTo(sun.x + cos(a - 0.05f) * h, sun.y + sin(a - 0.05f) * h)
+                lineTo(sun.x + cos(a + 0.05f) * h, sun.y + sin(a + 0.05f) * h)
+                close()
             }
-            scGlow(c, r * 0.6f, col.copy(alpha = a * 0.25f))
+            drawPath(ray, Brush.radialGradient(listOf(Color(0x55FFE9A8), Color(0x00FFE9A8)), sun, h * 0.7f))
         }
     }
-    // 도시 실루엣
-    scSeeds(14, 173).forEach { p ->
-        val w = size.width / 12f
-        val hgt = size.height * (0.05f + p.s * 0.1f)
-        drawRect(Color(0xFF151338), Offset(p.x * size.width - w / 2, size.height * 0.8f - hgt), Size(w, size.height * 0.2f + hgt))
+    scGlow(sun, w * 0.75f, Color(0x88FFD59A))
+    scGlow(sun, w * 0.3f, Color(0xCCFFF1C9))
+    drawCircle(Brush.radialGradient(listOf(Color(0xFFFFF6D6), Color(0xFFFFB36B)), sun, w * 0.16f), w * 0.16f, sun)
+    // 엷은 새벽 구름 띠
+    scSeeds(5, 191).forEach { p ->
+        val cw = w * (0.4f + p.s * 0.3f)
+        val x = scFrac(p.x + sec * 0.004f * p.v) * (w + cw * 2) - cw
+        drawOval(Color(0x88FFFFFF), Offset(x, h * (0.36f + p.y * 0.18f)), Size(cw, 14f + p.s * 14f))
+    }
+    // ⛰ 멀리 눈 덮인 산
+    val far = Path().apply {
+        moveTo(0f, h * 0.66f)
+        lineTo(w * 0.18f, h * 0.55f); lineTo(w * 0.32f, h * 0.62f); lineTo(w * 0.62f, h * 0.5f)
+        lineTo(w * 0.82f, h * 0.6f); lineTo(w, h * 0.54f); lineTo(w, h); lineTo(0f, h); close()
+    }
+    drawPath(far, Brush.verticalGradient(listOf(Color(0xFFB9C8EA), Color(0xFFDDE6F7)), h * 0.5f, h * 0.7f))
+    listOf(Triple(0.18f, 0.55f, 0.07f), Triple(0.62f, 0.5f, 0.1f), Triple(1f, 0.54f, 0.08f)).forEach { (fx, fy, sz) ->
+        val cap = Path().apply {
+            moveTo(w * fx, h * fy)
+            lineTo(w * (fx - sz), h * (fy + sz * 0.5f)); lineTo(w * (fx - sz * 0.4f), h * (fy + sz * 0.38f))
+            lineTo(w * fx, h * (fy + sz * 0.55f)); lineTo(w * (fx + sz * 0.4f), h * (fy + sz * 0.38f))
+            lineTo(w * (fx + sz), h * (fy + sz * 0.5f)); close()
+        }
+        drawPath(cap, Color.White)
+    }
+    scHill(0.70f, 22f, 1.1f, 0.8f, Color(0xFFEAF2FF))
+    scHill(0.76f, 16f, 1.6f, 2.4f, Color.White)
+    // 🌲 눈 쌓인 소나무 (양옆)
+    listOf(0.06f to 0.17f, 0.2f to 0.12f, 0.82f to 0.16f, 0.95f to 0.12f).forEach { (fx, sz) ->
+        snowyPine(Offset(w * fx, h * 0.79f), h * sz, sin(sec * 0.8f + fx * 9f) * 2f)
+    }
+    // 🪁 연: 줄이 아래로 늘어지고 꼬리가 바람에 살랑
+    kite(sec, Offset(w * 0.22f, h * 0.38f), w * 0.07f, Color(0xFFFF6B6B), Color(0xFF4D7CFE), shield = true, ph = 0f)
+    kite(sec, Offset(w * 0.8f, h * 0.32f), w * 0.06f, Color(0xFFFFC94D), Color(0xFFFF6FA8), shield = false, ph = 1.7f)
+    kite(sec, Offset(w * 0.52f, h * 0.27f), w * 0.045f, Color(0xFF6BD49A), Color(0xFF4D7CFE), shield = false, ph = 3.1f)
+    // ❄️ 소복소복 눈
+    scFalling(scSeeds(70, 192), sec, 0.022f, 26f) { o, p ->
+        if (p.s > 0.75f) scSnowflake(o, 7f + p.s * 8f, Color.White.copy(alpha = 0.95f), sec * 25f + p.ph * 57f)
+        else drawCircle(Color.White.copy(alpha = 0.92f), 2.5f + p.s * 4f, o)
+    }
+}
+
+/** 🌲 눈 쌓인 소나무: 세 층 잎 + 층마다 눈 */
+private fun DrawScope.snowyPine(base: Offset, hgt: Float, sway: Float) {
+    drawRect(Color(0xFF7A5638), Offset(base.x - hgt * 0.05f, base.y - hgt * 0.12f), Size(hgt * 0.1f, hgt * 0.14f))
+    for (k in 0 until 3) {
+        val top = base.y - hgt * (0.35f + k * 0.25f)
+        val half = hgt * (0.36f - k * 0.08f)
+        val bottom = top + hgt * 0.4f
+        val tip = Offset(base.x + sway * (k + 1), top)
+        val layer = Path().apply { moveTo(tip.x, tip.y); lineTo(base.x + half, bottom); lineTo(base.x - half, bottom); close() }
+        drawPath(layer, Color(0xFF2F7D5B))
+        val snow = Path().apply {
+            moveTo(tip.x, tip.y)
+            lineTo(base.x + half * 0.55f, top + hgt * 0.22f)
+            quadraticTo(base.x, top + hgt * 0.3f, base.x - half * 0.55f, top + hgt * 0.22f)
+            close()
+        }
+        drawPath(snow, Color.White)
+        drawOval(Color.White, Offset(base.x - half, bottom - hgt * 0.05f), Size(half * 2, hgt * 0.08f))
+    }
+}
+
+/** 🪁 연 하나: 방패연(네모 + 가운데 구멍) 또는 가오리연(마름모) + 꼬리 + 연줄 */
+private fun DrawScope.kite(sec: Float, at: Offset, r: Float, main: Color, sub: Color, shield: Boolean, ph: Float) {
+    val c = at + Offset(sin(sec * 0.6f + ph) * r * 0.8f, cos(sec * 0.5f + ph) * r * 0.5f)
+    val tilt = sin(sec * 0.9f + ph) * 10f
+    // 연줄: 화면 아래로 늘어짐
+    val line = Path().apply {
+        moveTo(c.x, c.y + r * 0.6f)
+        quadraticTo(c.x + r * 1.5f, size.height * 0.62f, c.x + r * 0.6f, size.height * 0.85f)
+    }
+    drawPath(line, Color(0xAAFFFFFF), style = Stroke(2f))
+    // 꼬리: 살랑이는 리본
+    fun tailAt(t: Float) = Offset(c.x + sin(t * 7f - sec * 4f + ph) * r * 0.5f * t, c.y + r + t * r * 4.5f)
+    val tail = Path().apply {
+        moveTo(c.x, c.y + r)
+        var t = 0f
+        while (t <= 1f) { val o = tailAt(t); lineTo(o.x, o.y); t += 0.05f }
+    }
+    drawPath(tail, sub, style = Stroke(r * 0.12f, cap = StrokeCap.Round))
+    if (!shield) for (k in 1..3) drawCircle(main, r * 0.14f, tailAt(k / 3.5f))
+    rotate(tilt, c) {
+        scGlow(c, r * 2f, Color.White.copy(alpha = 0.35f))
+        if (shield) {
+            drawRect(Color(0xFFFFFBF2), c - Offset(r * 0.8f, r), Size(r * 1.6f, r * 2f))
+            drawRect(main, c - Offset(r * 0.8f, r), Size(r * 1.6f, r * 0.45f))
+            drawCircle(sub, r * 0.38f, c + Offset(0f, r * 0.1f))
+            drawCircle(Color(0xFFCFE6FF), r * 0.28f, c + Offset(0f, r * 0.1f))
+            drawLine(Color(0xFF7A5638), c - Offset(r * 0.8f, r), c + Offset(r * 0.8f, r), 1.5f)
+            drawLine(Color(0xFF7A5638), c + Offset(r * 0.8f, -r), c + Offset(-r * 0.8f, r), 1.5f)
+            drawRect(Color(0xFF7A5638), c - Offset(r * 0.8f, r), Size(r * 1.6f, r * 2f), style = Stroke(1.5f))
+        } else {
+            val top = c - Offset(0f, r * 1.1f)
+            val bottom = c + Offset(0f, r)
+            val left = c - Offset(r, r * 0.1f)
+            val right = c + Offset(r, -r * 0.1f)
+            drawPath(Path().apply { moveTo(top.x, top.y); lineTo(right.x, right.y); lineTo(bottom.x, bottom.y); close() }, main)
+            drawPath(Path().apply { moveTo(top.x, top.y); lineTo(left.x, left.y); lineTo(bottom.x, bottom.y); close() }, sub)
+            drawLine(Color(0xFF7A5638), top, bottom, 1.5f)
+            drawLine(Color(0xFF7A5638), left, right, 1.5f)
+        }
     }
 }
 

@@ -241,7 +241,7 @@ private fun DrawScope.butterflies(sec: Float) {
             size.width * (0.5f + 0.38f * sin(sec * 0.13f * (i + 1) + i * 2f)),
             size.height * (0.4f + 0.14f * cos(sec * 0.21f + i * 1.3f)),
         )
-        scButterfly(c, 14f, col, sin(sec * 9f + i))
+        scButterfly(c, 24f, col, sin(sec * 9f + i))
     }
     scRising(scSeeds(24, 11), sec, 0.01f, 30f) { o, p -> drawCircle(Color(0xFFFFF7C2).copy(alpha = 0.8f * scTwinkle(sec, p, 3f)), 2f + p.s * 3f, o) }
 }

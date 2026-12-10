@@ -273,6 +273,10 @@ class ScreenshotTest {
         vm.debugSetLobby { it.copy(onlineAvailable = true, loading = false, profile = richProfile(28510).copy(admin = true, tutorialSeen = true), onlineCount = 1) }
         rule.setContent { BubbleApp(vm) }
         shot("lobby_admin", 900)
+        // 🛠 관리자 도구 창
+        rule.onNodeWithText("🛠").performClick()
+        repeat(4) { rule.mainClock.advanceTimeBy(200); org.robolectric.shadows.ShadowLooper.idleMainLooper() }
+        shot("lobby_admin_tool", 300)
     }
 
     @Test
@@ -301,7 +305,7 @@ class ScreenshotTest {
         val names = listOf("다이아냥", "루비햄찌", "금빛냥", "은빛햄찌", "구리댕댕", "흙수저양")
         vm.debugSetLobby {
             it.copy(
-                onlineAvailable = true, loading = false, profile = me,
+                onlineAvailable = true, loading = false, profile = me.copy(tutorialSeen = true), weeklyTab = true,
                 weekly = com.bubble.game.data.WeeklyRanking(
                     week = "2026-W48",
                     endsAt = System.currentTimeMillis() + 3 * 86_400_000L + 5 * 3_600_000L,
@@ -317,7 +321,11 @@ class ScreenshotTest {
             )
         }
         rule.setContent { BubbleApp(vm) }
-        shot("lobby_weekly", 900)
+        rule.mainClock.advanceTimeBy(600)
+        // 🏆 랭킹 버튼 → 📅 주간 탭 (지난주 TOP 3 단상 + 이번 주 순위)
+        rule.onNodeWithText(pick("랭킹", "Ranking", "ランキング")).performClick()
+        repeat(4) { rule.mainClock.advanceTimeBy(200); org.robolectric.shadows.ShadowLooper.idleMainLooper() }
+        shot("lobby_weekly", 300)
     }
 
     @Test
@@ -473,6 +481,88 @@ class ScreenshotTest {
             )
         }
         shot("vs", 600)
+    }
+
+    /** 🧭 새 로비: 가운데 내 캐릭터 + 양옆 메뉴 + 아래 랜덤 매칭 (작은 폰에서도 안 겹치는지) */
+    @Test
+    @Config(sdk = [34], qualifiers = "w360dp-h640dp-xxhdpi")
+    fun lobbyHubSmallPhone() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        vm.debugSetLobby { it.copy(onlineAvailable = true, loading = false, profile = richProfile(7300).copy(tutorialSeen = true)) }
+        rule.setContent { BubbleApp(vm) }
+        shot("lobby_hub_small", 900)
+    }
+
+    /** 📴 오프라인 로비 (Firebase 설정 없음): 옆 버튼이 없어도 캐릭터가 너무 커지지 않는지 */
+    @Test
+    fun lobbyOffline() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        vm.debugSetLobby { it.copy(onlineAvailable = false, loading = false, profile = null) }
+        rule.setContent { BubbleApp(vm) }
+        shot("lobby_offline", 900)
+    }
+
+    /** 🧭 새 로비 메뉴 팝업: 🏆 랭킹 · 📅 출석 · 🤖 AI 대전 · ⚙️ 설정 */
+    @Test
+    fun lobbyHubPopups() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        vm.debugSetLobby {
+            it.copy(
+                onlineAvailable = true, loading = false, profile = richProfile(1215).copy(tutorialSeen = true), weeklyTab = false,
+                leaderboard = listOf(12400, 7300, 5200).mapIndexed { i, sc -> com.bubble.game.data.Profile("u$i", listOf("다이아냥", "말랑고양이42", "루비햄찌")[i], sc, 0, 0) },
+            )
+        }
+        rule.setContent { BubbleApp(vm) }
+        rule.mainClock.advanceTimeBy(600)
+        fun open(label: String, name: String) {
+            rule.onNodeWithText(label).performClick()
+            repeat(4) { rule.mainClock.advanceTimeBy(200); org.robolectric.shadows.ShadowLooper.idleMainLooper() }
+            shot(name, 300)
+            rule.onAllNodesWithText("✕").onFirst().performClick()
+            repeat(3) { rule.mainClock.advanceTimeBy(200); org.robolectric.shadows.ShadowLooper.idleMainLooper() }
+        }
+        open(pick("랭킹", "Ranking", "ランキング"), "lobby_hub_ranking")
+        open(pick("출석", "Check-in", "出席"), "lobby_hub_daily")
+        open(pick("🤖  AI 대전", "🤖  AI Battle", "🤖  AI対戦"), "lobby_hub_ai")
+        open("⚙️", "lobby_hub_settings")
+        open(pick("선물", "Gift", "プレゼント"), "lobby_hub_gift")
+    }
+
+    /** 🎨 캐릭터마다 다른 로비 배경 */
+    @Test
+    fun lobbyScenes() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        val base = richProfile(1215).copy(tutorialSeen = true, starterPack = true)
+        vm.debugSetLobby { it.copy(onlineAvailable = true, loading = false, profile = base) }
+        rule.setContent { BubbleApp(vm) }
+        rule.mainClock.advanceTimeBy(600)
+        val skins = listOf(null) + com.bubble.game.game.Animal.entries.filter { (it.cosmetic && !it.retired) || it.rankOnly }
+        skins.forEach { a ->
+            vm.debugSetLobby { it.copy(profile = base.copy(equipped = a, skins = setOfNotNull(a), score = if (a?.rankOnly == true) 30000 else 1215)) }
+            shot("scene_" + (a?.name?.lowercase() ?: "default"), 3_000)
+        }
+    }
+
+    /** 🗂 상점 탭: 💰 포인트 · 🧪 아이템 · ✨ 스킨 (+ 스킨 자세히 보기) */
+    @Test
+    fun shopTabs() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        vm.debugSetLobby { it.copy(onlineAvailable = true, loading = false, profile = richProfile(1215).copy(tutorialSeen = true, skins = setOf(com.bubble.game.game.Animal.PINK_CAT), equipped = com.bubble.game.game.Animal.PINK_CAT)) }
+        rule.setContent { BubbleApp(vm) }
+        vm.openShop()
+        shot("shop_tab_points", 900)
+        rule.onNodeWithText(pick("🧪 아이템", "🧪 Items", "🧪 アイテム")).performClick()
+        shot("shop_tab_items", 600)
+        rule.onNodeWithText(pick("✨ 스킨", "✨ Skins", "✨ スキン")).performClick()
+        shot("shop_tab_skins", 600)
+        rule.onNodeWithText(com.bubble.game.game.Animal.DRAGON.label).performClick()
+        repeat(4) { rule.mainClock.advanceTimeBy(200); org.robolectric.shadows.ShadowLooper.idleMainLooper() }
+        shot("shop_skin_detail", 300)
     }
 
     /** 작은 폰(360×640dp)에서 계급표가 잘리지 않는지 (스크롤로 끝까지 보임) */

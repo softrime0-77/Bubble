@@ -67,6 +67,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -478,17 +480,215 @@ private fun LobbyScreen(vm: AppViewModel) {
         ) { cardOf = null }
     }
 
+    // 🧭 로비 메뉴 팝업들
+    var showRanking by remember { mutableStateOf(false) }
+    var showFriends by remember { mutableStateOf(false) }
+    var showDaily by remember { mutableStateOf(false) }
+    var showStarter by remember { mutableStateOf(false) }
+    var showAi by remember { mutableStateOf(false) }
+    var showSettings by remember { mutableStateOf(false) }
+    // 축하 화면·대전 요청 같은 전체 화면 알림은 팝업(Dialog)보다 아래에 그려지므로, 그동안은 팝업을 잠깐 숨김 (닫히면 다시 보임)
+    val prologueOn by vm.prologue.collectAsState()
+    val overlayOn = ui.checkin != null || ui.mission != null || ui.rankUpScore != null || ui.rankDown != null ||
+        ui.landEnding || prologueOn || ui.challenges.any { it.expiresAt > System.currentTimeMillis() } ||
+        (ui.giftPopupOn && !ui.giftPopupClosed && !ui.social?.pendingGifts.isNullOrEmpty())
+    val p = ui.profile
+    val canPlayOnline = ui.onlineAvailable && p != null && !ui.needsLogin
+
+    if (!overlayOn && p != null) {
+        if (showRanking) LobbyPopup("🏆 " + tr("랭킹", "Ranking", zh = "排行榜", hi = "रैंकिंग", es = "Ranking", fr = "Classement", ar = "الترتيب", de = "Rangliste", pt = "Ranking", ru = "Рейтинг", ja = "ランキング", th = "อันดับ", vi = "Xếp hạng", id = "Peringkat", tw = "排行榜"), onDismiss = { showRanking = false }) {
+            val prof = p
+            RankTabs(ui.weeklyTab, vm::selectRankTab)
+            Spacer(Modifier.height(8.dp))
+            if (ui.weeklyTab) {
+                WeeklyRankingBody(ui.weekly, prof.uid, onCard = { cardOf = it }) {
+                    PushToggle(ui.pushOn, vm, autoAsk = prof.tutorialSeen && ui.welcome == null)
+                }
+            } else {
+                Text(
+                    tr("🏆 처음부터 모은 점수(계급 점수) 순위예요", "🏆 Ranked by total score (your rank points)",
+                        zh = "🏆 按累计总分（段位分）排名", es = "🏆 Clasificación por puntuación total", fr = "🏆 Classement au score total",
+                        de = "🏆 Rangliste nach Gesamtpunkten", pt = "🏆 Ranking pela pontuação total", ru = "🏆 Рейтинг по общему счёту", ja = "🏆 累計スコア（ランク点）の順位", th = "🏆 จัดอันดับตามคะแนนรวม (แต้มระดับของคุณ)", vi = "🏆 Xếp theo tổng điểm (điểm hạng của bạn)", id = "🏆 Diurutkan berdasarkan skor total (poin pangkatmu)", hi = "🏆 कुल स्कोर के हिसाब से रैंकिंग (आपके रैंक अंक)", ar = "🏆 الترتيب حسب مجموع النقاط (نقاط رتبتك)", tw = "🏆 按累計總分（段位分）排名"),
+                    fontSize = 11.sp, color = Ui.text.copy(alpha = 0.7f), lineHeight = 15.sp,
+                )
+                Text(
+                    tr("🔄 1분마다 갱신 · 이름을 누르면 프로필 카드", "🔄 Updates every minute · tap a name for their card",
+                        zh = "🔄 每分钟更新 · 点名字查看名片", es = "🔄 Se actualiza cada minuto · toca un nombre", fr = "🔄 Mis à jour chaque minute · touche un nom",
+                        de = "🔄 Jede Minute aktualisiert · Namen antippen", pt = "🔄 Atualiza a cada minuto · toque num nome",
+                        ru = "🔄 Обновляется каждую минуту · нажмите на имя", ja = "🔄 1分ごとに更新 · 名前をタップでカード", th = "🔄 อัปเดตทุกนาที · แตะชื่อเพื่อดูการ์ด", vi = "🔄 Cập nhật mỗi phút · chạm tên để xem thẻ", id = "🔄 Diperbarui tiap menit · ketuk nama untuk lihat kartunya", hi = "🔄 हर मिनट अपडेट · कार्ड देखने के लिए नाम दबाएँ", ar = "🔄 يتحدّث كل دقيقة · اضغط على اسم لرؤية بطاقته", tw = "🔄 每分鐘更新 · 點名字查看名片"),
+                    fontSize = 11.sp, color = Ui.text.copy(alpha = 0.55f),
+                )
+                Spacer(Modifier.height(6.dp))
+                ui.leaderboard.forEachIndexed { i, p ->
+                    val r = p.ranked(i + 1)
+                    RankingRow(r, me = p.uid == prof.uid) { cardOf = r }
+                }
+                // TOP 100 밖이면 내 순위와 위아래 2명
+                if (ui.myRank != null && ui.aroundMe.isNotEmpty()) {
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        tr("📍 내 순위: ${ui.myRank}위", "📍 My rank: #${ui.myRank}", zh = "📍 我的排名：第 ${ui.myRank} 名", hi = "📍 मेरी रैंक: #${ui.myRank}", es = "📍 Mi puesto: #${ui.myRank}", fr = "📍 Mon rang : #${ui.myRank}", ar = "📍 ترتيبي: #${ui.myRank}", de = "📍 Mein Platz: #${ui.myRank}", pt = "📍 Minha posição: #${ui.myRank}", ru = "📍 Моё место: #${ui.myRank}", ja = "📍 自分の順位：${ui.myRank}位", th = "📍 อันดับของฉัน: #${ui.myRank}", vi = "📍 Hạng của tôi: #${ui.myRank}", id = "📍 Peringkatku: #${ui.myRank}", tw = "📍 我的排名：第 ${ui.myRank} 名"),
+                        fontWeight = FontWeight.Bold, color = Ui.text,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    ui.aroundMe.forEach { row ->
+                        val r = row.ranked()
+                        RankingRow(r, me = row.uid == prof.uid) { cardOf = r }
+                    }
+                }
+            }
+        }
+        if (showFriends) FriendsDialog(
+            vm, ui,
+            header = {
+                Button(
+                    onClick = { showFriends = false; vm.clearSearch(); vm.startFriendBattle() },
+                    enabled = canPlayOnline,
+                    shape = RoundedCornerShape(24.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Ui.accent),
+                    contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(textAlign = TextAlign.Center, lineHeight = 23.sp, text = tr("👫  친구와 대전", "👫  Battle a Friend", zh = "👫  好友对战", hi = "👫  दोस्त से मुकाबला", es = "👫  Reta a un amigo", fr = "👫  Défier un ami", ar = "👫  تحدَّ صديقًا", de = "👫  Freund herausfordern", pt = "👫  Desafiar um amigo", ru = "👫  Бой с другом", ja = "👫  友だちと対戦", th = "👫  แข่งกับเพื่อน", vi = "👫  Đấu với bạn bè", id = "👫  Tanding dengan Teman", tw = "👫  好友對戰"), fontSize = 19.sp, fontWeight = FontWeight.Black)
+                        Text(
+                            tr(
+                                "링크를 보내 1:1 · 승리 +${OnlineRepository.FRIEND_WIN_POINTS} · 패배 -${OnlineRepository.FRIEND_LOSE_POINTS}",
+                                "Send a link, play 1:1 · Win +${OnlineRepository.FRIEND_WIN_POINTS} · Lose -${OnlineRepository.FRIEND_LOSE_POINTS}",
+                                zh = "发送链接 1:1 · 胜 +${OnlineRepository.FRIEND_WIN_POINTS} · 负 -${OnlineRepository.FRIEND_LOSE_POINTS}",
+                                hi = "लिंक भेजें, 1:1 · जीत +${OnlineRepository.FRIEND_WIN_POINTS} · हार -${OnlineRepository.FRIEND_LOSE_POINTS}",
+                                es = "Envía un enlace, 1:1 · Gana +${OnlineRepository.FRIEND_WIN_POINTS} · Pierde -${OnlineRepository.FRIEND_LOSE_POINTS}",
+                                fr = "Envoie un lien, 1:1 · Victoire +${OnlineRepository.FRIEND_WIN_POINTS} · Défaite -${OnlineRepository.FRIEND_LOSE_POINTS}",
+                                de = "Link senden, 1:1 · Sieg +${OnlineRepository.FRIEND_WIN_POINTS} · Niederlage -${OnlineRepository.FRIEND_LOSE_POINTS}",
+                                pt = "Envie um link, 1:1 · Vitória +${OnlineRepository.FRIEND_WIN_POINTS} · Derrota -${OnlineRepository.FRIEND_LOSE_POINTS}",
+                                ru = "Отправьте ссылку, 1:1 · Победа +${OnlineRepository.FRIEND_WIN_POINTS} · Поражение -${OnlineRepository.FRIEND_LOSE_POINTS}",
+                                ja = "リンクを送って1対1 · 勝ち +${OnlineRepository.FRIEND_WIN_POINTS} · 負け -${OnlineRepository.FRIEND_LOSE_POINTS}", th = "ส่งลิงก์ เล่น 1:1 · ชนะ +${OnlineRepository.FRIEND_WIN_POINTS} · แพ้ -${OnlineRepository.FRIEND_LOSE_POINTS}", vi = "Gửi link, đấu 1:1 · Thắng +${OnlineRepository.FRIEND_WIN_POINTS} · Thua -${OnlineRepository.FRIEND_LOSE_POINTS}", id = "Kirim link, main 1:1 · Menang +${OnlineRepository.FRIEND_WIN_POINTS} · Kalah -${OnlineRepository.FRIEND_LOSE_POINTS}", ar = "أرسل رابطًا والعب 1:1 · فوز +${OnlineRepository.FRIEND_WIN_POINTS} · خسارة -${OnlineRepository.FRIEND_LOSE_POINTS}", tw = "發送連結 1:1 · 勝 +${OnlineRepository.FRIEND_WIN_POINTS} · 負 -${OnlineRepository.FRIEND_LOSE_POINTS}",
+                            ),
+                            fontSize = 12.sp, textAlign = TextAlign.Center, lineHeight = 15.sp,
+                        )
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+            },
+            footer = {
+                Spacer(Modifier.height(16.dp))
+                RecentBattles(vm, ui)
+                Spacer(Modifier.height(12.dp))
+                InviteCard(vm, p, ui.shopBusy)
+            },
+        ) { showFriends = false; vm.clearSearch() }
+        if (showDaily) LobbyPopup(tr("✅ 출석 체크 · 🎯 미션", "🗓️ Check-in · 🎯 Missions", zh = "🗓️ 签到 · 🎯 任务", hi = "🗓️ हाज़िरी · 🎯 मिशन", es = "🗓️ Asistencia · 🎯 Misiones", fr = "🗓️ Présence · 🎯 Missions", ar = "🗓️ الحضور · 🎯 المهام", de = "🗓️ Check-in · 🎯 Missionen", pt = "🗓️ Presença · 🎯 Missões", ru = "🗓️ Отметка · 🎯 Миссии", ja = "🗓️ 出席 · 🎯 ミッション", th = "🗓️ เช็กอิน · 🎯 ภารกิจ", vi = "🗓️ Điểm danh · 🎯 Nhiệm vụ", id = "🗓️ Absen · 🎯 Misi", tw = "🗓️ 簽到 · 🎯 任務"), onDismiss = { showDaily = false }) {
+            DailyCard(vm, p, ui.shopBusy)
+        }
+        if (showStarter && !p.starterPack) LobbyPopup("🎁 " + tr("선물", "Gift", zh = "礼包", hi = "उपहार", es = "Regalo", fr = "Cadeau", ar = "هدية", de = "Geschenk", pt = "Presente", ru = "Подарок", ja = "プレゼント", th = "ของขวัญ", vi = "Quà", id = "Hadiah", tw = "禮包"), onDismiss = { showStarter = false }) {
+            StarterPackCard(vm, ui.shopBusy)
+        }
+    }
+    if (!overlayOn && showAi) LobbyPopup(tr("🤖  AI 대전", "🤖  AI Battle", zh = "🤖  AI 对战", hi = "🤖  AI मुकाबला", es = "🤖  Batalla contra IA", fr = "🤖  Combat contre l’IA", ar = "🤖  معركة ضد الذكاء الاصطناعي", de = "🤖  KI-Duell", pt = "🤖  Batalha contra IA", ru = "🤖  Бой с ИИ", ja = "🤖  AI対戦", th = "🤖  แข่งกับ AI", vi = "🤖  Đấu với AI", id = "🤖  Laga AI", tw = "🤖  AI 對戰"), onDismiss = { showAi = false }) {
+        // 난이도마다 버튼 아래에 승·패 점수와 턴 시간을 세로로 맞춰 표시
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            AiLevel.entries.forEach { lv ->
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    OutlinedButton(
+                        onClick = { showAi = false; vm.startAiGame(lv) },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                    ) { Text(lv.label, color = Ui.accent, maxLines = 1, softWrap = false, fontSize = 14.sp) }
+                    Spacer(Modifier.height(4.dp))
+                    if (ui.profile != null) {
+                        Text(
+                            "🏆 +${lv.winPoints}   💔 ${if (lv.losePoints == 0) "0" else lv.losePoints}",
+                            fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Ui.text.copy(alpha = 0.8f),
+                            maxLines = 1, softWrap = false,
+                        )
+                    }
+                    Text(
+                        "⏱ " + tr("${lv.turnSec}초", "${lv.turnSec}s", zh = "${lv.turnSec}秒", hi = "${lv.turnSec}से",
+                            ar = "${lv.turnSec}ث", ru = "${lv.turnSec}с", ja = "${lv.turnSec}秒", th = "${lv.turnSec} วิ", vi = "${lv.turnSec}s", id = "${lv.turnSec} dtk", es = "${lv.turnSec} s", fr = "${lv.turnSec} s", de = "${lv.turnSec} s", pt = "${lv.turnSec} s", tw = "${lv.turnSec}秒"),
+                        fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Ui.accent, maxLines = 1,
+                    )
+                }
+            }
+        }
+        // 🔍 사람 찾는 중에도 로비에서 고른 AI 판은 감점 (매칭에서 넘어온 판과 그 "한 판 더"만 감점 없음)
+        if (ui.profile != null && ui.bgMatchUntil != null) {
+            Spacer(Modifier.height(6.dp))
+            Text(
+                tr("🔍 사람 찾는 중이어도 여기서 고른 AI 판은 지면 감점돼요", "🔍 Even while searching, AI games picked here cost points if you lose", zh = "🔍 即使正在寻找真人，在这里选的 AI 对战输了也会扣分", hi = "🔍 खोज के दौरान भी यहाँ चुना AI गेम हारने पर अंक कटेंगे", es = "🔍 Aunque sigas buscando, las partidas contra la IA elegidas aquí restan puntos si pierdes", fr = "🔍 Même pendant la recherche, les parties contre l’IA choisies ici coûtent des points en cas de défaite", ar = "🔍 حتى أثناء البحث، تُخصم النقاط عند خسارة مباريات الذكاء الاصطناعي التي تختارها هنا", de = "🔍 Auch während der Suche kosten hier gewählte KI-Partien bei Niederlage Punkte", pt = "🔍 Mesmo durante a busca, partidas contra a IA escolhidas aqui tiram pontos se você perder", ru = "🔍 Даже во время поиска за поражение в выбранной здесь игре с ИИ снимаются очки", ja = "🔍 人をさがしている間でも、ここで選んだAI対戦は負けると減点されます", th = "🔍 แม้กำลังหาผู้เล่น เกม AI ที่เลือกตรงนี้แพ้ก็เสียแต้ม", vi = "🔍 Kể cả khi đang tìm, trận AI chọn ở đây thua vẫn bị trừ điểm", id = "🔍 Meski sedang mencari, laga AI yang dipilih di sini tetap mengurangi poin jika kalah", tw = "🔍 即使正在尋找真人，在這裡選的 AI 對戰輸了也會扣分"),
+                fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Ui.danger,
+                textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        if (ui.profile == null) {
+            Spacer(Modifier.height(4.dp))
+            Text(
+                tr("로그인하면 AI 대전도 점수가 걸려요", "Sign in to earn points in AI battles too", zh = "登录后 AI 对战也能得分",
+                    hi = "साइन इन करें, AI मुकाबलों में भी अंक मिलेंगे", es = "Inicia sesión para ganar puntos también contra la IA",
+                    fr = "Connecte-toi pour gagner des points contre l’IA aussi", ar = "سجّل الدخول لتكسب نقاطًا في معارك الذكاء الاصطناعي أيضًا",
+                    de = "Melde dich an, um auch gegen die KI Punkte zu sammeln", pt = "Entre para ganhar pontos também contra a IA",
+                    ru = "Войдите, чтобы получать очки и в боях с ИИ", ja = "ログインするとAI対戦でもポイントがもらえます", th = "เข้าสู่ระบบเพื่อรับแต้มจากการแข่งกับ AI ด้วย", vi = "Đăng nhập để nhận điểm cả khi đấu AI", id = "Masuk untuk dapat poin juga di laga AI", tw = "登入後 AI 對戰也能得分"),
+                fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Ui.text.copy(alpha = 0.7f),
+                textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
+    if (!overlayOn && showSettings) LobbyPopup("⚙️ " + tr("설정", "Settings", zh = "设置", hi = "सेटिंग्स", es = "Ajustes", fr = "Réglages", ar = "الإعدادات", de = "Einstellungen", pt = "Ajustes", ru = "Настройки", ja = "設定", th = "ตั้งค่า", vi = "Cài đặt", id = "Pengaturan", tw = "設定"), onDismiss = { showSettings = false }) {
+        // 좁은 화면·긴 언어에서는 다음 줄로 넘어감
+        @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.Center) {
+            TextButton(onClick = { showSettings = false; showRules = true }) { Text(tr("📖 게임 규칙 보기", "📖 How to play", zh = "📖 游戏规则", hi = "📖 कैसे खेलें", es = "📖 Cómo jugar", fr = "📖 Règles du jeu", ar = "📖 طريقة اللعب", de = "📖 Spielregeln", pt = "📖 Como jogar", ru = "📖 Как играть", ja = "📖 遊び方", th = "📖 วิธีเล่น", vi = "📖 Cách chơi", id = "📖 Cara bermain", tw = "📖 遊戲規則"), color = Ui.text) }
+            // 📜 프롤로그 다시 보기
+            TextButton(onClick = { showSettings = false; vm.showPrologue() }) { Text(tr("📜 이야기", "📜 Story", zh = "📜 故事", ja = "📜 ストーリー", th = "📜 เรื่องราว", vi = "📜 Câu chuyện", id = "📜 Cerita", hi = "📜 कहानी", ar = "📜 القصة", es = "📜 Historia", fr = "📜 Histoire", de = "📜 Geschichte", pt = "📜 História", ru = "📜 История", tw = "📜 故事"), color = Ui.text) }
+            // 🎓 튜토리얼 (보상을 아직 안 받았으면 🎁 표시)
+            TextButton(onClick = { showSettings = false; vm.startTutorial() }) {
+                Text(
+                    tr("🎮 튜토리얼", "🎮 Tutorial", zh = "🎮 教程", ja = "🎮 チュートリアル", th = "🎮 บทสอน", vi = "🎮 Hướng dẫn", id = "🎮 Tutorial", hi = "🎮 ट्यूटोरियल", ar = "🎮 الدرس التعليمي", es = "🎮 Tutorial", fr = "🎮 Tutoriel", de = "🎮 Tutorial", pt = "🎮 Tutorial", ru = "🎮 Обучение", tw = "🎮 教學") + if (ui.profile?.tutorialDone == false) " 🎁" else "",
+                    color = Ui.accent, fontWeight = FontWeight.Bold,
+                )
+            }
+        }
+        if (p != null) {
+            Spacer(Modifier.height(8.dp))
+            Row {
+                TextButton(onClick = { showSettings = false; renaming = true }) { Text(tr("✏️ 닉네임 바꾸기", "✏️ Change nickname", zh = "✏️ 修改昵称", hi = "✏️ निकनेम बदलें", es = "✏️ Cambiar apodo", fr = "✏️ Changer de pseudo", ar = "✏️ تغيير اللقب", de = "✏️ Spitznamen ändern", pt = "✏️ Mudar apelido", ru = "✏️ Сменить ник", ja = "✏️ ニックネーム変更", th = "✏️ เปลี่ยนชื่อเล่น", vi = "✏️ Đổi biệt danh", id = "✏️ Ganti nama panggilan", tw = "✏️ 修改暱稱"), color = Ui.accent) }
+                Spacer(Modifier.weight(1f))
+                TextButton(onClick = { showSettings = false; vm.signOut() }) { Text(tr("로그아웃", "Sign out", zh = "退出登录", hi = "साइन आउट", es = "Cerrar sesión", fr = "Se déconnecter", ar = "تسجيل الخروج", de = "Abmelden", pt = "Sair", ru = "Выйти", ja = "ログアウト", th = "ออกจากระบบ", vi = "Đăng xuất", id = "Keluar", tw = "登出"), color = Ui.text.copy(alpha = 0.6f)) }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                Text(
+                    tr("계정 삭제", "Delete account", zh = "删除账号", hi = "खाता हटाएँ", es = "Eliminar cuenta", fr = "Supprimer le compte", ar = "حذف الحساب", de = "Konto löschen", pt = "Excluir conta", ru = "Удалить аккаунт", ja = "アカウント削除", th = "ลบบัญชี", vi = "Xóa tài khoản", id = "Hapus akun", tw = "刪除帳號"),
+                    fontSize = 12.sp,
+                    color = Ui.danger.copy(alpha = 0.7f),
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable { showSettings = false; confirmDelete = true }
+                        .padding(horizontal = 12.dp, vertical = 2.dp),
+                )
+            }
+        }
+        val privacyRequired by AdManager.privacyOptionsRequired.collectAsState()
+        if (privacyRequired) {
+            val activity = LocalContext.current as Activity
+            TextButton(onClick = { showSettings = false; AdManager.showPrivacyOptions(activity) }) {
+                Text(tr("🔒 광고 개인정보 설정", "🔒 Ad privacy settings", zh = "🔒 广告隐私设置", hi = "🔒 विज्ञापन गोपनीयता सेटिंग", es = "🔒 Privacidad de anuncios", fr = "🔒 Confidentialité des pubs", ar = "🔒 إعدادات خصوصية الإعلانات", de = "🔒 Werbe-Datenschutz", pt = "🔒 Privacidade de anúncios", ru = "🔒 Настройки рекламы", ja = "🔒 広告のプライバシー設定", th = "🔒 ตั้งค่าความเป็นส่วนตัวของโฆษณา", vi = "🔒 Cài đặt quyền riêng tư quảng cáo", id = "🔒 Pengaturan privasi iklan", tw = "🔒 廣告隱私設定"), color = Ui.text.copy(alpha = 0.7f), fontSize = 13.sp)
+            }
+        }
+    }
+
+    Box(Modifier.fillMaxSize()) {
+    // 🎨 장착한 캐릭터마다 다른 움직이는 배경
+    CharacterScene(p?.equipped.shownSkin(), Modifier.fillMaxSize())
     Column(
         Modifier
             .fillMaxSize()
             .statusBarsPadding()
             .navigationBarsPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 16.dp),
+            .padding(horizontal = 14.dp, vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        // ── 윗줄: 🌐 언어 · 🔊 음악 켜기/끄기 · 🎵 음악 고르기 · ⚙️ 설정
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            // 왼쪽 묶음이 🛒 상점 버튼을 뺀 폭을 다 쓰고, 언어 이름이 길면 언어 칩만 줄어듦
             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                 LanguageMenu(Modifier.weight(1f, fill = false))
                 Spacer(Modifier.width(8.dp))
@@ -502,7 +702,14 @@ private fun LobbyScreen(vm: AppViewModel) {
                         .padding(horizontal = 10.dp, vertical = 4.dp),
                 )
             }
-            if (ui.profile != null) ShopIconButton(onClick = vm::openShop)
+            Spacer(Modifier.width(6.dp))
+            Text(
+                "⚙️", fontSize = 18.sp,
+                modifier = Modifier
+                    .background(Color.White.copy(alpha = 0.75f), RoundedCornerShape(50))
+                    .clickable { showSettings = true }
+                    .padding(horizontal = 10.dp, vertical = 4.dp),
+            )
         }
         // 관리자만: 🛠 포인트 수정 · 🟢 동시 접속자 수 (윗줄이 좁아지지 않게 아랫줄에)
         if (ui.profile?.admin == true || ui.onlineCount != null) {
@@ -531,22 +738,6 @@ private fun LobbyScreen(vm: AppViewModel) {
                 }
             }
         }
-        TitleBanner()
-        // 좁은 화면·긴 언어에서는 다음 줄로 넘어감
-        @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.Center) {
-            TextButton(onClick = { showRules = true }) { Text(tr("📖 게임 규칙 보기", "📖 How to play", zh = "📖 游戏规则", hi = "📖 कैसे खेलें", es = "📖 Cómo jugar", fr = "📖 Règles du jeu", ar = "📖 طريقة اللعب", de = "📖 Spielregeln", pt = "📖 Como jogar", ru = "📖 Как играть", ja = "📖 遊び方", th = "📖 วิธีเล่น", vi = "📖 Cách chơi", id = "📖 Cara bermain", tw = "📖 遊戲規則"), color = Ui.text) }
-            // 📜 프롤로그 다시 보기
-            TextButton(onClick = vm::showPrologue) { Text(tr("📜 이야기", "📜 Story", zh = "📜 故事", ja = "📜 ストーリー", th = "📜 เรื่องราว", vi = "📜 Câu chuyện", id = "📜 Cerita", hi = "📜 कहानी", ar = "📜 القصة", es = "📜 Historia", fr = "📜 Histoire", de = "📜 Geschichte", pt = "📜 História", ru = "📜 История", tw = "📜 故事"), color = Ui.text) }
-            // 🎓 튜토리얼 (보상을 아직 안 받았으면 🎁 표시)
-            TextButton(onClick = vm::startTutorial) {
-                Text(
-                    tr("🎮 튜토리얼", "🎮 Tutorial", zh = "🎮 教程", ja = "🎮 チュートリアル", th = "🎮 บทสอน", vi = "🎮 Hướng dẫn", id = "🎮 Tutorial", hi = "🎮 ट्यूटोरियल", ar = "🎮 الدرس التعليمي", es = "🎮 Tutorial", fr = "🎮 Tutoriel", de = "🎮 Tutorial", pt = "🎮 Tutorial", ru = "🎮 Обучение", tw = "🎮 教學") + if (ui.profile?.tutorialDone == false) " 🎁" else "",
-                    color = Ui.accent, fontWeight = FontWeight.Bold,
-                )
-            }
-        }
-        Spacer(Modifier.height(16.dp))
 
         // Credential Manager가 실패하면 예전 방식 구글 로그인 창으로 다시 시도.
         // 로그인 중(loading)에는 로그인 카드가 화면에서 빠지므로, 항상 있는 이 자리에서 띄움
@@ -558,65 +749,54 @@ private fun LobbyScreen(vm: AppViewModel) {
             legacyIntent?.let { vm.onLegacySignInLaunched(); legacyLauncher.launch(it) }
         }
 
+        Spacer(Modifier.height(8.dp))
+        // ── 내 정보 (로그인 전에는 로그인/접속 상태 카드)
         SoftCard {
             when {
-                !ui.onlineAvailable -> Text(
-                    tr("온라인 대전은 Firebase 설정(google-services.json)을 넣고 다시 빌드하면 열려요.\n지금은 AI 연습을 즐겨 주세요!", "Online play opens once Firebase (google-services.json) is added and the app is rebuilt.\nEnjoy AI practice for now!", th = "โหมดออนไลน์จะเปิดเมื่อเพิ่ม Firebase (google-services.json) และบิลด์แอปใหม่\nตอนนี้ฝึกกับ AI ไปก่อนนะ!", vi = "Chơi online sẽ mở khi thêm Firebase (google-services.json) và build lại app.\nGiờ hãy luyện với AI nhé!", id = "Mode online terbuka setelah Firebase (google-services.json) ditambahkan dan aplikasi dibangun ulang.\nMain latihan AI dulu ya!", hi = "Firebase (google-services.json) जोड़कर ऐप दोबारा बनाने पर ऑनलाइन खेल खुलेगा।\nतब तक AI के साथ अभ्यास का मज़ा लें!", ar = "يُفتح اللعب عبر الإنترنت بعد إضافة Firebase (google-services.json) وإعادة بناء التطبيق.\nاستمتع بالتدريب مع الذكاء الاصطناعي الآن!", zh = "添加 Firebase（google-services.json）并重新构建应用后即可在线对战。\n现在先享受 AI 练习吧！", es = "El juego en línea se abre al añadir Firebase (google-services.json) y recompilar la app.\n¡Por ahora disfruta practicando con la IA!", fr = "Le jeu en ligne s’ouvre une fois Firebase (google-services.json) ajouté et l’app recompilée.\nEn attendant, entraîne-toi contre l’IA !", de = "Online-Spiele gibt es, sobald Firebase (google-services.json) hinzugefügt und die App neu gebaut ist.\nBis dahin viel Spaß beim KI-Training!", pt = "O jogo online abre depois de adicionar o Firebase (google-services.json) e recompilar o app.\nPor enquanto, divirta-se treinando com a IA!", ru = "Онлайн-игра откроется после добавления Firebase (google-services.json) и пересборки приложения.\nПока тренируйтесь с ИИ!", ja = "Firebase（google-services.json）を入れてアプリを再ビルドするとオンライン対戦が開きます。\n今はAI練習を楽しんでください！", tw = "添加 Firebase（google-services.json）並重新建置應用後即可線上對戰。\n現在先享受 AI 練習吧！"),
-                    color = Ui.text, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
-                )
-                ui.needsLogin && !ui.loading -> Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(tr(
-"구글 계정으로 로그인하면\n점수와 전적이 계정에 저장돼요",
-"Sign in with Google to save\nyour score and record",
-zh = "用 Google 登录，\n保存你的分数和战绩", hi = "Google से साइन इन करें और\nअपना स्कोर व रिकॉर्ड सेव करें", es = "Inicia sesión con Google para guardar\ntu puntuación y récord", fr = "Connecte-toi avec Google pour sauvegarder\nton score et ton palmarès", ar = "سجّل الدخول عبر Google لحفظ\nنقاطك وسجلّك", de = "Melde dich mit Google an, um\nPunkte und Bilanz zu speichern", pt = "Entre com o Google para salvar\nsua pontuação e histórico", ru = "Войдите через Google, чтобы сохранить\nсчёт и статистику", ja = "Google でログインすると\nスコアと戦績が保存されます", th = "เข้าสู่ระบบด้วย Google เพื่อบันทึก\nคะแนนและสถิติ", vi = "Đăng nhập Google để lưu\nđiểm và thành tích", id = "Masuk dengan Google untuk menyimpan\nskor dan rekormu", tw = "用 Google 登入，\n儲存你的分數和戰績",
-), color = Ui.text, textAlign = TextAlign.Center)
-                    Spacer(Modifier.height(4.dp))
-                    Text(tr(
-"상대에게는 구글 이름 대신 닉네임만 보여요",
-"Opponents only see your nickname, not your Google name",
-zh = "对手只能看到你的昵称，看不到 Google 名字", hi = "विरोधियों को सिर्फ़ आपका निकनेम दिखेगा, Google नाम नहीं", es = "Los rivales solo ven tu apodo, no tu nombre de Google", fr = "Les adversaires ne voient que ton pseudo, pas ton nom Google", ar = "يرى الخصوم لقبك فقط وليس اسمك في Google", de = "Gegner sehen nur deinen Spitznamen, nicht deinen Google-Namen", pt = "Os rivais só veem seu apelido, não seu nome do Google", ru = "Соперники видят только ваш ник, а не имя в Google", ja = "相手にはGoogleの名前ではなくニックネームだけが表示されます", th = "คู่แข่งจะเห็นแค่ชื่อเล่น ไม่เห็นชื่อ Google", vi = "Đối thủ chỉ thấy biệt danh, không thấy tên Google", id = "Lawan hanya melihat nama panggilan, bukan nama Google", tw = "對手只能看到你的暱稱，看不到 Google 名字",
-), fontSize = 12.sp, color = Ui.text.copy(alpha = 0.6f))
-                    Spacer(Modifier.height(12.dp))
-                    val activity = LocalContext.current
-                    Button(
-                        onClick = { vm.signInWithGoogle(activity) },
-                        shape = RoundedCornerShape(24.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Ui.text),
-                        border = BorderStroke(1.dp, Color(0xFFDADCE0)),
-                        modifier = Modifier.fillMaxWidth().height(52.dp),
-                    ) {
-                        Text("G", fontWeight = FontWeight.Black, fontSize = 20.sp, color = Color(0xFF4285F4))
-                        Spacer(Modifier.width(10.dp))
-                        Text(tr("Google로 시작하기", "Continue with Google", zh = "使用 Google 继续", hi = "Google के साथ जारी रखें", es = "Continuar con Google", fr = "Continuer avec Google", ar = "المتابعة باستخدام Google", de = "Mit Google fortfahren", pt = "Continuar com o Google", ru = "Продолжить с Google", ja = "Google で続ける", th = "ดำเนินการต่อด้วย Google", vi = "Tiếp tục với Google", id = "Lanjut dengan Google", tw = "使用 Google 繼續"), fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                    }
-                    if (ui.error != null) {
-                        Spacer(Modifier.height(8.dp))
-                        Text(ui.error!!, color = Ui.danger, fontSize = 12.sp, textAlign = TextAlign.Center)
-                    }
-                }
-                ui.loading -> Row(verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(Modifier.size(22.dp), color = Ui.primary, strokeWidth = 3.dp)
-                    Spacer(Modifier.width(12.dp))
-                    Text(tr("서버에 접속하는 중…", "Connecting to server…", zh = "正在连接服务器…", hi = "सर्वर से जुड़ रहे हैं…", es = "Conectando con el servidor…", fr = "Connexion au serveur…", ar = "جارٍ الاتصال بالخادم…", de = "Verbinde mit dem Server…", pt = "Conectando ao servidor…", ru = "Подключение к серверу…", ja = "サーバーに接続中…", th = "กำลังเชื่อมต่อเซิร์ฟเวอร์…", vi = "Đang kết nối máy chủ…", id = "Menghubungkan ke server…", tw = "正在連接伺服器…"), color = Ui.text)
-                }
-                ui.profile != null -> {
-                    val p = ui.profile!!
+                                !ui.onlineAvailable -> Text(
+                                    tr("온라인 대전은 Firebase 설정(google-services.json)을 넣고 다시 빌드하면 열려요.\n지금은 AI 연습을 즐겨 주세요!", "Online play opens once Firebase (google-services.json) is added and the app is rebuilt.\nEnjoy AI practice for now!", th = "โหมดออนไลน์จะเปิดเมื่อเพิ่ม Firebase (google-services.json) และบิลด์แอปใหม่\nตอนนี้ฝึกกับ AI ไปก่อนนะ!", vi = "Chơi online sẽ mở khi thêm Firebase (google-services.json) và build lại app.\nGiờ hãy luyện với AI nhé!", id = "Mode online terbuka setelah Firebase (google-services.json) ditambahkan dan aplikasi dibangun ulang.\nMain latihan AI dulu ya!", hi = "Firebase (google-services.json) जोड़कर ऐप दोबारा बनाने पर ऑनलाइन खेल खुलेगा।\nतब तक AI के साथ अभ्यास का मज़ा लें!", ar = "يُفتح اللعب عبر الإنترنت بعد إضافة Firebase (google-services.json) وإعادة بناء التطبيق.\nاستمتع بالتدريب مع الذكاء الاصطناعي الآن!", zh = "添加 Firebase（google-services.json）并重新构建应用后即可在线对战。\n现在先享受 AI 练习吧！", es = "El juego en línea se abre al añadir Firebase (google-services.json) y recompilar la app.\n¡Por ahora disfruta practicando con la IA!", fr = "Le jeu en ligne s’ouvre une fois Firebase (google-services.json) ajouté et l’app recompilée.\nEn attendant, entraîne-toi contre l’IA !", de = "Online-Spiele gibt es, sobald Firebase (google-services.json) hinzugefügt und die App neu gebaut ist.\nBis dahin viel Spaß beim KI-Training!", pt = "O jogo online abre depois de adicionar o Firebase (google-services.json) e recompilar o app.\nPor enquanto, divirta-se treinando com a IA!", ru = "Онлайн-игра откроется после добавления Firebase (google-services.json) и пересборки приложения.\nПока тренируйтесь с ИИ!", ja = "Firebase（google-services.json）を入れてアプリを再ビルドするとオンライン対戦が開きます。\n今はAI練習を楽しんでください！", tw = "添加 Firebase（google-services.json）並重新建置應用後即可線上對戰。\n現在先享受 AI 練習吧！"),
+                                    color = Ui.text, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
+                                )
+                                ui.needsLogin && !ui.loading -> Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    Text(tr(
+                "구글 계정으로 로그인하면\n점수와 전적이 계정에 저장돼요",
+                "Sign in with Google to save\nyour score and record",
+                zh = "用 Google 登录，\n保存你的分数和战绩", hi = "Google से साइन इन करें और\nअपना स्कोर व रिकॉर्ड सेव करें", es = "Inicia sesión con Google para guardar\ntu puntuación y récord", fr = "Connecte-toi avec Google pour sauvegarder\nton score et ton palmarès", ar = "سجّل الدخول عبر Google لحفظ\nنقاطك وسجلّك", de = "Melde dich mit Google an, um\nPunkte und Bilanz zu speichern", pt = "Entre com o Google para salvar\nsua pontuação e histórico", ru = "Войдите через Google, чтобы сохранить\nсчёт и статистику", ja = "Google でログインすると\nスコアと戦績が保存されます", th = "เข้าสู่ระบบด้วย Google เพื่อบันทึก\nคะแนนและสถิติ", vi = "Đăng nhập Google để lưu\nđiểm và thành tích", id = "Masuk dengan Google untuk menyimpan\nskor dan rekormu", tw = "用 Google 登入，\n儲存你的分數和戰績",
+                ), color = Ui.text, textAlign = TextAlign.Center)
+                                    Spacer(Modifier.height(4.dp))
+                                    Text(tr(
+                "상대에게는 구글 이름 대신 닉네임만 보여요",
+                "Opponents only see your nickname, not your Google name",
+                zh = "对手只能看到你的昵称，看不到 Google 名字", hi = "विरोधियों को सिर्फ़ आपका निकनेम दिखेगा, Google नाम नहीं", es = "Los rivales solo ven tu apodo, no tu nombre de Google", fr = "Les adversaires ne voient que ton pseudo, pas ton nom Google", ar = "يرى الخصوم لقبك فقط وليس اسمك في Google", de = "Gegner sehen nur deinen Spitznamen, nicht deinen Google-Namen", pt = "Os rivais só veem seu apelido, não seu nome do Google", ru = "Соперники видят только ваш ник, а не имя в Google", ja = "相手にはGoogleの名前ではなくニックネームだけが表示されます", th = "คู่แข่งจะเห็นแค่ชื่อเล่น ไม่เห็นชื่อ Google", vi = "Đối thủ chỉ thấy biệt danh, không thấy tên Google", id = "Lawan hanya melihat nama panggilan, bukan nama Google", tw = "對手只能看到你的暱稱，看不到 Google 名字",
+                ), fontSize = 12.sp, color = Ui.text.copy(alpha = 0.6f))
+                                    Spacer(Modifier.height(12.dp))
+                                    val activity = LocalContext.current
+                                    Button(
+                                        onClick = { vm.signInWithGoogle(activity) },
+                                        shape = RoundedCornerShape(24.dp),
+                                        colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Ui.text),
+                                        border = BorderStroke(1.dp, Color(0xFFDADCE0)),
+                                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                                    ) {
+                                        Text("G", fontWeight = FontWeight.Black, fontSize = 20.sp, color = Color(0xFF4285F4))
+                                        Spacer(Modifier.width(10.dp))
+                                        Text(tr("Google로 시작하기", "Continue with Google", zh = "使用 Google 继续", hi = "Google के साथ जारी रखें", es = "Continuar con Google", fr = "Continuer avec Google", ar = "المتابعة باستخدام Google", de = "Mit Google fortfahren", pt = "Continuar com o Google", ru = "Продолжить с Google", ja = "Google で続ける", th = "ดำเนินการต่อด้วย Google", vi = "Tiếp tục với Google", id = "Lanjut dengan Google", tw = "使用 Google 繼續"), fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                    }
+                                    if (ui.error != null) {
+                                        Spacer(Modifier.height(8.dp))
+                                        Text(ui.error!!, color = Ui.danger, fontSize = 12.sp, textAlign = TextAlign.Center)
+                                    }
+                                }
+                                ui.loading -> Row(verticalAlignment = Alignment.CenterVertically) {
+                                    CircularProgressIndicator(Modifier.size(22.dp), color = Ui.primary, strokeWidth = 3.dp)
+                                    Spacer(Modifier.width(12.dp))
+                                    Text(tr("서버에 접속하는 중…", "Connecting to server…", zh = "正在连接服务器…", hi = "सर्वर से जुड़ रहे हैं…", es = "Conectando con el servidor…", fr = "Connexion au serveur…", ar = "جارٍ الاتصال بالخادم…", de = "Verbinde mit dem Server…", pt = "Conectando ao servidor…", ru = "Подключение к серверу…", ja = "サーバーに接続中…", th = "กำลังเชื่อมต่อเซิร์ฟเวอร์…", vi = "Đang kết nối máy chủ…", id = "Menghubungkan ke server…", tw = "正在連接伺服器…"), color = Ui.text)
+                                }
+                p != null -> {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        // 내 캐릭터를 누르면 가진 캐릭터 중에서 바로 바꾸기
-                        Box(
-                            Modifier.clip(RoundedCornerShape(50)).clickable { showCharacters = true },
-                            contentAlignment = Alignment.BottomEnd,
-                        ) {
-                            Critter(Side.HAMSTER, Modifier.size(52.dp), skin = p.equipped.shownSkin(), ribbons = if (p.equipped == Animal.RABBIT) p.winStreak.coerceIn(0, Shop.RABBIT_MAX_RIBBONS) else 0)
-                            Text(
-                                "🔄", fontSize = 10.sp,
-                                modifier = Modifier.background(Color.White, RoundedCornerShape(50)).padding(2.dp),
-                            )
-                        }
-                        Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
                             // 🐰 연승 토끼 장착 중이면 이름 옆에 지금 연승 리본 수
                             // (계급 배지 줄에 넣으면 핑크다이아처럼 긴 배지와 겹쳐 "계급표"가 세로로 깨짐)
@@ -670,22 +850,6 @@ zh = "对手只能看到你的昵称，看不到 Google 名字", hi = "विर
                             Text(tr("점", "pts", zh = "分", hi = "अंक", es = "pts", fr = "pts", ar = "نقطة", de = "Pkt", pt = "pts", ru = "очк.", ja = "点", th = "แต้ม", vi = "điểm", id = "poin", tw = "分"), fontSize = 12.sp, color = Ui.text.copy(alpha = 0.7f))
                         }
                     }
-                    Row {
-                        TextButton(onClick = { renaming = true }) { Text(tr("✏️ 닉네임 바꾸기", "✏️ Change nickname", zh = "✏️ 修改昵称", hi = "✏️ निकनेम बदलें", es = "✏️ Cambiar apodo", fr = "✏️ Changer de pseudo", ar = "✏️ تغيير اللقب", de = "✏️ Spitznamen ändern", pt = "✏️ Mudar apelido", ru = "✏️ Сменить ник", ja = "✏️ ニックネーム変更", th = "✏️ เปลี่ยนชื่อเล่น", vi = "✏️ Đổi biệt danh", id = "✏️ Ganti nama panggilan", tw = "✏️ 修改暱稱"), color = Ui.accent) }
-                        Spacer(Modifier.weight(1f))
-                        TextButton(onClick = vm::signOut) { Text(tr("로그아웃", "Sign out", zh = "退出登录", hi = "साइन आउट", es = "Cerrar sesión", fr = "Se déconnecter", ar = "تسجيل الخروج", de = "Abmelden", pt = "Sair", ru = "Выйти", ja = "ログアウト", th = "ออกจากระบบ", vi = "Đăng xuất", id = "Keluar", tw = "登出"), color = Ui.text.copy(alpha = 0.6f)) }
-                    }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                        Text(
-                            tr("계정 삭제", "Delete account", zh = "删除账号", hi = "खाता हटाएँ", es = "Eliminar cuenta", fr = "Supprimer le compte", ar = "حذف الحساب", de = "Konto löschen", pt = "Excluir conta", ru = "Удалить аккаунт", ja = "アカウント削除", th = "ลบบัญชี", vi = "Xóa tài khoản", id = "Hapus akun", tw = "刪除帳號"),
-                            fontSize = 12.sp,
-                            color = Ui.danger.copy(alpha = 0.7f),
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .clickable { confirmDelete = true }
-                                .padding(horizontal = 12.dp, vertical = 2.dp),
-                        )
-                    }
                 }
                 else -> Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                     Text(ui.error ?: tr("접속하지 못했어요", "Could not connect", zh = "无法连接", hi = "कनेक्ट नहीं हो सका", es = "No se pudo conectar", fr = "Connexion impossible", ar = "تعذّر الاتصال", de = "Verbindung fehlgeschlagen", pt = "Não foi possível conectar", ru = "Не удалось подключиться", ja = "接続できませんでした", th = "เชื่อมต่อไม่ได้", vi = "Không kết nối được", id = "Tidak bisa terhubung", tw = "無法連接"), color = Ui.danger, textAlign = TextAlign.Center)
@@ -697,7 +861,42 @@ zh = "对手只能看到你的昵称，看不到 Google 名字", hi = "विर
             }
         }
 
-        Spacer(Modifier.height(16.dp))
+        // ── 가운데: 내 캐릭터를 크게 + 양옆 메뉴
+        Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                if (p != null) {
+                    LobbyIconButton("🛒", tr("상점", "Shop", zh = "商店", hi = "दुकान", es = "Tienda", fr = "Boutique", ar = "المتجر", de = "Shop", pt = "Loja", ru = "Магазин", ja = "ショップ", th = "ร้านค้า", vi = "Cửa hàng", id = "Toko", tw = "商店"), bg = Ui.gold, bob = true, onClick = vm::openShop)
+                    LobbyIconButton("🏆", tr("랭킹", "Ranking", zh = "排行榜", hi = "रैंकिंग", es = "Ranking", fr = "Classement", ar = "الترتيب", de = "Rangliste", pt = "Ranking", ru = "Рейтинг", ja = "ランキング", th = "อันดับ", vi = "Xếp hạng", id = "Peringkat", tw = "排行榜"), onClick = { showRanking = true })
+                    if (ui.onlineAvailable) {
+                        val social = ui.social
+                        val waiting = (social?.incoming?.size ?: 0) + (social?.pendingGifts?.size ?: 0)
+                        val online = social?.friends?.count { it.online } ?: 0
+                        LobbyIconButton(
+                            "👥", tr("친구", "Friends", zh = "好友", hi = "दोस्त", es = "Amigos", fr = "Amis", ar = "الأصدقاء", de = "Freunde", pt = "Amigos", ru = "Друзья", ja = "友だち", th = "เพื่อน", vi = "Bạn bè", id = "Teman", tw = "好友") + if (online > 0) " 🟢$online" else "",
+                            badge = if (waiting > 0) "$waiting" else null,
+                            onClick = { showFriends = true; vm.refreshSocial() },
+                        )
+                    }
+                }
+            }
+            LobbyHero(p, modifier = Modifier.weight(1f).fillMaxHeight(), onClick = { if (p != null) showCharacters = true })
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                if (p != null) {
+                    LobbyIconButton(
+                        "", tr("출석", "Check-in", zh = "签到", hi = "हाज़िरी", es = "Asistencia", fr = "Présence", ar = "الحضور", de = "Check-in", pt = "Presença", ru = "Отметка", ja = "出席", th = "เช็กอิน", vi = "Điểm danh", id = "Absen", tw = "簽到"),
+                        badge = if (p.checkinDay != OnlineRepository.today()) "!" else null,
+                        icon = { BlankCalendarIcon() },
+                        onClick = { showDaily = true },
+                    )
+                    if (!p.starterPack) LobbyIconButton("🎁", tr("선물", "Gift", zh = "礼包", hi = "उपहार", es = "Regalo", fr = "Cadeau", ar = "هدية", de = "Geschenk", pt = "Presente", ru = "Подарок", ja = "プレゼント", th = "ของขวัญ", vi = "Quà", id = "Hadiah", tw = "禮包"), badge = "!", wiggle = true, onClick = { showStarter = true })
+                }
+            }
+        }
+
+        // ── 아래: 🎲 랜덤 매칭 (가장 크게) · 🤖 AI 대전
+        ui.info?.let {
+            Text(it, color = Ui.accent, fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = TextAlign.Center)
+        }
         // 🔁 AI 대전 뒤에도 사람 상대를 찾는 중이면 랜덤 매칭 버튼 바로 위에 (눈에 잘 띄게)
         ui.bgMatchUntil?.let { until ->
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -705,162 +904,34 @@ zh = "对手只能看到你的昵称，看不到 Google 名字", hi = "विर
             }
             Spacer(Modifier.height(10.dp))
         }
-        BigButton(
-            text = tr("🎲  랜덤 매칭", "🎲  Random Match", zh = "🎲  随机匹配", hi = "🎲  रैंडम मैच", es = "🎲  Partida aleatoria", fr = "🎲  Match aléatoire", ar = "🎲  مباراة عشوائية", de = "🎲  Zufallsmatch", pt = "🎲  Partida aleatória", ru = "🎲  Случайный матч", ja = "🎲  ランダムマッチ", th = "🎲  จับคู่สุ่ม", vi = "🎲  Ghép trận ngẫu nhiên", id = "🎲  Laga Acak", tw = "🎲  隨機配對"),
-            sub = tr(
-"익명의 상대와 1:1 대결 · 승리 +${OnlineRepository.WIN_POINTS} · 패배 -${OnlineRepository.LOSE_POINTS}",
-"1:1 vs an anonymous player · Win +${OnlineRepository.WIN_POINTS} · Lose -${OnlineRepository.LOSE_POINTS}",
-zh = "与匿名玩家 1:1 对战 · 胜 +${OnlineRepository.WIN_POINTS} · 负 -${OnlineRepository.LOSE_POINTS}", hi = "गुमनाम खिलाड़ी से 1:1 · जीत +${OnlineRepository.WIN_POINTS} · हार -${OnlineRepository.LOSE_POINTS}", es = "1:1 contra un jugador anónimo · Gana +${OnlineRepository.WIN_POINTS} · Pierde -${OnlineRepository.LOSE_POINTS}", fr = "1:1 contre un joueur anonyme · Victoire +${OnlineRepository.WIN_POINTS} · Défaite -${OnlineRepository.LOSE_POINTS}", ar = "1:1 ضد لاعب مجهول · الفوز +${OnlineRepository.WIN_POINTS} · الخسارة -${OnlineRepository.LOSE_POINTS}", de = "1:1 gegen anonyme Gegner · Sieg +${OnlineRepository.WIN_POINTS} · Niederlage -${OnlineRepository.LOSE_POINTS}", pt = "1:1 contra um jogador anônimo · Vitória +${OnlineRepository.WIN_POINTS} · Derrota -${OnlineRepository.LOSE_POINTS}", ru = "1:1 с анонимным игроком · Победа +${OnlineRepository.WIN_POINTS} · Поражение -${OnlineRepository.LOSE_POINTS}", ja = "匿名の相手と1対1 · 勝ち +${OnlineRepository.WIN_POINTS} · 負け -${OnlineRepository.LOSE_POINTS}", th = "1:1 กับผู้เล่นนิรนาม · ชนะ +${OnlineRepository.WIN_POINTS} · แพ้ -${OnlineRepository.LOSE_POINTS}", vi = "1:1 với người lạ · Thắng +${OnlineRepository.WIN_POINTS} · Thua -${OnlineRepository.LOSE_POINTS}", id = "1:1 lawan pemain anonim · Menang +${OnlineRepository.WIN_POINTS} · Kalah -${OnlineRepository.LOSE_POINTS}", tw = "與匿名玩家 1:1 對戰 · 勝 +${OnlineRepository.WIN_POINTS} · 負 -${OnlineRepository.LOSE_POINTS}",
-) + "\n" + tr(
-"10초 안에 상대가 없으면 🤖 AI(보통)와 대결 · 이 판은 져도 감점 없어요",
-"No opponent in 10s? Face 🤖 AI (Normal) · No points lost if you lose",
-zh = "10 秒内没有对手将与 🤖 AI（普通）对战 · 输了也不扣分", hi = "10 सेकंड में विरोधी नहीं तो 🤖 AI (सामान्य) · हारने पर अंक नहीं कटेंगे", es = "¿Sin rival en 10 s? Juegas contra 🤖 IA (Normal) · Si pierdes, no pierdes puntos", fr = "Pas d’adversaire en 10 s ? 🤖 IA (Normal) · Aucune perte de points", ar = "لا خصم خلال 10 ث؟ ستواجه 🤖 الذكاء الاصطناعي (عادي) · بلا خسارة نقاط", de = "Kein Gegner in 10 s? 🤖 KI (Normal) · Kein Punktverlust bei Niederlage", pt = "Sem rival em 10 s? Enfrente 🤖 IA (Normal) · Sem perder pontos", ru = "Нет соперника за 10 с? 🤖 ИИ (Нормально) · Очки не снимут", ja = "10秒以内に相手がいなければ 🤖 AI（ふつう）と対戦 · 負けても減点なし", th = "ไม่มีคู่แข่งใน 10 วิ? เจอ 🤖 AI (ปกติ) · แพ้ก็ไม่เสียแต้ม", vi = "Không có đối thủ trong 10s? Đấu 🤖 AI (Thường) · Thua không bị trừ điểm", id = "Tak ada lawan dalam 10 dtk? Lawan 🤖 AI (Normal) · Kalah tak kurangi poin", tw = "10 秒內沒有對手將與 🤖 AI（普通）對戰 · 輸了也不扣分",
-),
-            enabled = ui.onlineAvailable && ui.profile != null && !ui.needsLogin,
-            onClick = vm::startMatching,
-        )
+                BigButton(
+                    text = tr("🎲  랜덤 매칭", "🎲  Random Match", zh = "🎲  随机匹配", hi = "🎲  रैंडम मैच", es = "🎲  Partida aleatoria", fr = "🎲  Match aléatoire", ar = "🎲  مباراة عشوائية", de = "🎲  Zufallsmatch", pt = "🎲  Partida aleatória", ru = "🎲  Случайный матч", ja = "🎲  ランダムマッチ", th = "🎲  จับคู่สุ่ม", vi = "🎲  Ghép trận ngẫu nhiên", id = "🎲  Laga Acak", tw = "🎲  隨機配對"),
+                    sub = tr(
+        "익명의 상대와 1:1 대결 · 승리 +${OnlineRepository.WIN_POINTS} · 패배 -${OnlineRepository.LOSE_POINTS}",
+        "1:1 vs an anonymous player · Win +${OnlineRepository.WIN_POINTS} · Lose -${OnlineRepository.LOSE_POINTS}",
+        zh = "与匿名玩家 1:1 对战 · 胜 +${OnlineRepository.WIN_POINTS} · 负 -${OnlineRepository.LOSE_POINTS}", hi = "गुमनाम खिलाड़ी से 1:1 · जीत +${OnlineRepository.WIN_POINTS} · हार -${OnlineRepository.LOSE_POINTS}", es = "1:1 contra un jugador anónimo · Gana +${OnlineRepository.WIN_POINTS} · Pierde -${OnlineRepository.LOSE_POINTS}", fr = "1:1 contre un joueur anonyme · Victoire +${OnlineRepository.WIN_POINTS} · Défaite -${OnlineRepository.LOSE_POINTS}", ar = "1:1 ضد لاعب مجهول · الفوز +${OnlineRepository.WIN_POINTS} · الخسارة -${OnlineRepository.LOSE_POINTS}", de = "1:1 gegen anonyme Gegner · Sieg +${OnlineRepository.WIN_POINTS} · Niederlage -${OnlineRepository.LOSE_POINTS}", pt = "1:1 contra um jogador anônimo · Vitória +${OnlineRepository.WIN_POINTS} · Derrota -${OnlineRepository.LOSE_POINTS}", ru = "1:1 с анонимным игроком · Победа +${OnlineRepository.WIN_POINTS} · Поражение -${OnlineRepository.LOSE_POINTS}", ja = "匿名の相手と1対1 · 勝ち +${OnlineRepository.WIN_POINTS} · 負け -${OnlineRepository.LOSE_POINTS}", th = "1:1 กับผู้เล่นนิรนาม · ชนะ +${OnlineRepository.WIN_POINTS} · แพ้ -${OnlineRepository.LOSE_POINTS}", vi = "1:1 với người lạ · Thắng +${OnlineRepository.WIN_POINTS} · Thua -${OnlineRepository.LOSE_POINTS}", id = "1:1 lawan pemain anonim · Menang +${OnlineRepository.WIN_POINTS} · Kalah -${OnlineRepository.LOSE_POINTS}", tw = "與匿名玩家 1:1 對戰 · 勝 +${OnlineRepository.WIN_POINTS} · 負 -${OnlineRepository.LOSE_POINTS}",
+        ) + "\n" + tr(
+        "10초 안에 상대가 없으면 🤖 AI(보통)와 대결 · 이 판은 져도 감점 없어요",
+        "No opponent in 10s? Face 🤖 AI (Normal) · No points lost if you lose",
+        zh = "10 秒内没有对手将与 🤖 AI（普通）对战 · 输了也不扣分", hi = "10 सेकंड में विरोधी नहीं तो 🤖 AI (सामान्य) · हारने पर अंक नहीं कटेंगे", es = "¿Sin rival en 10 s? Juegas contra 🤖 IA (Normal) · Si pierdes, no pierdes puntos", fr = "Pas d’adversaire en 10 s ? 🤖 IA (Normal) · Aucune perte de points", ar = "لا خصم خلال 10 ث؟ ستواجه 🤖 الذكاء الاصطناعي (عادي) · بلا خسارة نقاط", de = "Kein Gegner in 10 s? 🤖 KI (Normal) · Kein Punktverlust bei Niederlage", pt = "Sem rival em 10 s? Enfrente 🤖 IA (Normal) · Sem perder pontos", ru = "Нет соперника за 10 с? 🤖 ИИ (Нормально) · Очки не снимут", ja = "10秒以内に相手がいなければ 🤖 AI（ふつう）と対戦 · 負けても減点なし", th = "ไม่มีคู่แข่งใน 10 วิ? เจอ 🤖 AI (ปกติ) · แพ้ก็ไม่เสียแต้ม", vi = "Không có đối thủ trong 10s? Đấu 🤖 AI (Thường) · Thua không bị trừ điểm", id = "Tak ada lawan dalam 10 dtk? Lawan 🤖 AI (Normal) · Kalah tak kurangi poin", tw = "10 秒內沒有對手將與 🤖 AI（普通）對戰 · 輸了也不扣分",
+        ),
+                    enabled = canPlayOnline,
+                    onClick = vm::startMatching,
+                )
         Spacer(Modifier.height(10.dp))
         Button(
-            onClick = vm::startFriendBattle,
-            enabled = ui.onlineAvailable && ui.profile != null && !ui.needsLogin,
+            onClick = { showAi = true },
             shape = RoundedCornerShape(24.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Ui.accent),
-            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
+            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 6.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(textAlign = TextAlign.Center, lineHeight = 23.sp, text = tr("👫  친구와 대전", "👫  Battle a Friend", zh = "👫  好友对战", hi = "👫  दोस्त से मुकाबला", es = "👫  Reta a un amigo", fr = "👫  Défier un ami", ar = "👫  تحدَّ صديقًا", de = "👫  Freund herausfordern", pt = "👫  Desafiar um amigo", ru = "👫  Бой с другом", ja = "👫  友だちと対戦", th = "👫  แข่งกับเพื่อน", vi = "👫  Đấu với bạn bè", id = "👫  Tanding dengan Teman", tw = "👫  好友對戰"), fontSize = 19.sp, fontWeight = FontWeight.Black)
-                Text(
-                    tr(
-                        "링크를 보내 1:1 · 승리 +${OnlineRepository.FRIEND_WIN_POINTS} · 패배 -${OnlineRepository.FRIEND_LOSE_POINTS}",
-                        "Send a link, play 1:1 · Win +${OnlineRepository.FRIEND_WIN_POINTS} · Lose -${OnlineRepository.FRIEND_LOSE_POINTS}",
-                        zh = "发送链接 1:1 · 胜 +${OnlineRepository.FRIEND_WIN_POINTS} · 负 -${OnlineRepository.FRIEND_LOSE_POINTS}",
-                        hi = "लिंक भेजें, 1:1 · जीत +${OnlineRepository.FRIEND_WIN_POINTS} · हार -${OnlineRepository.FRIEND_LOSE_POINTS}",
-                        es = "Envía un enlace, 1:1 · Gana +${OnlineRepository.FRIEND_WIN_POINTS} · Pierde -${OnlineRepository.FRIEND_LOSE_POINTS}",
-                        fr = "Envoie un lien, 1:1 · Victoire +${OnlineRepository.FRIEND_WIN_POINTS} · Défaite -${OnlineRepository.FRIEND_LOSE_POINTS}",
-                        de = "Link senden, 1:1 · Sieg +${OnlineRepository.FRIEND_WIN_POINTS} · Niederlage -${OnlineRepository.FRIEND_LOSE_POINTS}",
-                        pt = "Envie um link, 1:1 · Vitória +${OnlineRepository.FRIEND_WIN_POINTS} · Derrota -${OnlineRepository.FRIEND_LOSE_POINTS}",
-                        ru = "Отправьте ссылку, 1:1 · Победа +${OnlineRepository.FRIEND_WIN_POINTS} · Поражение -${OnlineRepository.FRIEND_LOSE_POINTS}",
-                        ja = "リンクを送って1対1 · 勝ち +${OnlineRepository.FRIEND_WIN_POINTS} · 負け -${OnlineRepository.FRIEND_LOSE_POINTS}", th = "ส่งลิงก์ เล่น 1:1 · ชนะ +${OnlineRepository.FRIEND_WIN_POINTS} · แพ้ -${OnlineRepository.FRIEND_LOSE_POINTS}", vi = "Gửi link, đấu 1:1 · Thắng +${OnlineRepository.FRIEND_WIN_POINTS} · Thua -${OnlineRepository.FRIEND_LOSE_POINTS}", id = "Kirim link, main 1:1 · Menang +${OnlineRepository.FRIEND_WIN_POINTS} · Kalah -${OnlineRepository.FRIEND_LOSE_POINTS}", ar = "أرسل رابطًا والعب 1:1 · فوز +${OnlineRepository.FRIEND_WIN_POINTS} · خسارة -${OnlineRepository.FRIEND_LOSE_POINTS}", tw = "發送連結 1:1 · 勝 +${OnlineRepository.FRIEND_WIN_POINTS} · 負 -${OnlineRepository.FRIEND_LOSE_POINTS}",
-                    ),
-                    fontSize = 12.sp, textAlign = TextAlign.Center, lineHeight = 15.sp,
-                )
+                Text(tr("🤖  AI 대전", "🤖  AI Battle", zh = "🤖  AI 对战", hi = "🤖  AI मुकाबला", es = "🤖  Batalla contra IA", fr = "🤖  Combat contre l’IA", ar = "🤖  معركة ضد الذكاء الاصطناعي", de = "🤖  KI-Duell", pt = "🤖  Batalha contra IA", ru = "🤖  Бой с ИИ", ja = "🤖  AI対戦", th = "🤖  แข่งกับ AI", vi = "🤖  Đấu với AI", id = "🤖  Laga AI", tw = "🤖  AI 對戰"), fontSize = 18.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
+                Text(AiLevel.entries.joinToString(" · ") { it.label }, fontSize = 12.sp, textAlign = TextAlign.Center)
             }
         }
-        // 👥 최근 대전 5판 · 친구 목록 · 온라인 상대에게 대전 요청
-        if (ui.profile != null && ui.onlineAvailable) {
-            Spacer(Modifier.height(8.dp))
-            SocialCard(vm, ui)
-        }
-        Spacer(Modifier.height(12.dp))
-        SoftCard {
-            Text(if (ui.profile != null) tr("🤖 AI 대전", "🤖 AI Battle", zh = "🤖 AI 对战", hi = "🤖 AI मुकाबला", es = "🤖 Batalla contra IA", fr = "🤖 Combat contre l’IA", ar = "🤖 معركة ضد الذكاء الاصطناعي", de = "🤖 KI-Duell", pt = "🤖 Batalha contra IA", ru = "🤖 Бой с ИИ", ja = "🤖 AI対戦", th = "🤖 แข่งกับ AI", vi = "🤖 Đấu với AI", id = "🤖 Laga AI", tw = "🤖 AI 對戰") else tr("🤖 AI와 연습하기", "🤖 Practice with AI", zh = "🤖 与 AI 练习", hi = "🤖 AI के साथ अभ्यास", es = "🤖 Practicar con IA", fr = "🤖 S’entraîner contre l’IA", ar = "🤖 تدرّب مع الذكاء الاصطناعي", de = "🤖 Gegen KI üben", pt = "🤖 Treinar com IA", ru = "🤖 Тренировка с ИИ", ja = "🤖 AIと練習", th = "🤖 ฝึกกับ AI", vi = "🤖 Luyện với AI", id = "🤖 Latihan dengan AI", tw = "🤖 與 AI 練習"), fontWeight = FontWeight.Bold, color = Ui.text)
-            Spacer(Modifier.height(8.dp))
-            // 난이도마다 버튼 아래에 승·패 점수와 턴 시간을 세로로 맞춰 표시
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AiLevel.entries.forEach { lv ->
-                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                        OutlinedButton(
-                            onClick = { vm.startAiGame(lv) },
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(16.dp),
-                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
-                        ) { Text(lv.label, color = Ui.accent, maxLines = 1, softWrap = false, fontSize = 14.sp) }
-                        Spacer(Modifier.height(4.dp))
-                        if (ui.profile != null) {
-                            Text(
-                                "🏆 +${lv.winPoints}   💔 ${if (lv.losePoints == 0) "0" else lv.losePoints}",
-                                fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Ui.text.copy(alpha = 0.8f),
-                                maxLines = 1, softWrap = false,
-                            )
-                        }
-                        Text(
-                            "⏱ " + tr("${lv.turnSec}초", "${lv.turnSec}s", zh = "${lv.turnSec}秒", hi = "${lv.turnSec}से",
-                                ar = "${lv.turnSec}ث", ru = "${lv.turnSec}с", ja = "${lv.turnSec}秒", th = "${lv.turnSec} วิ", vi = "${lv.turnSec}s", id = "${lv.turnSec} dtk", es = "${lv.turnSec} s", fr = "${lv.turnSec} s", de = "${lv.turnSec} s", pt = "${lv.turnSec} s", tw = "${lv.turnSec}秒"),
-                            fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Ui.accent, maxLines = 1,
-                        )
-                    }
-                }
-            }
-            // 🔍 사람 찾는 중에도 로비에서 고른 AI 판은 감점 (매칭에서 넘어온 판과 그 "한 판 더"만 감점 없음)
-            if (ui.profile != null && ui.bgMatchUntil != null) {
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    tr("🔍 사람 찾는 중이어도 여기서 고른 AI 판은 지면 감점돼요", "🔍 Even while searching, AI games picked here cost points if you lose", zh = "🔍 即使正在寻找真人，在这里选的 AI 对战输了也会扣分", hi = "🔍 खोज के दौरान भी यहाँ चुना AI गेम हारने पर अंक कटेंगे", es = "🔍 Aunque sigas buscando, las partidas contra la IA elegidas aquí restan puntos si pierdes", fr = "🔍 Même pendant la recherche, les parties contre l’IA choisies ici coûtent des points en cas de défaite", ar = "🔍 حتى أثناء البحث، تُخصم النقاط عند خسارة مباريات الذكاء الاصطناعي التي تختارها هنا", de = "🔍 Auch während der Suche kosten hier gewählte KI-Partien bei Niederlage Punkte", pt = "🔍 Mesmo durante a busca, partidas contra a IA escolhidas aqui tiram pontos se você perder", ru = "🔍 Даже во время поиска за поражение в выбранной здесь игре с ИИ снимаются очки", ja = "🔍 人をさがしている間でも、ここで選んだAI対戦は負けると減点されます", th = "🔍 แม้กำลังหาผู้เล่น เกม AI ที่เลือกตรงนี้แพ้ก็เสียแต้ม", vi = "🔍 Kể cả khi đang tìm, trận AI chọn ở đây thua vẫn bị trừ điểm", id = "🔍 Meski sedang mencari, laga AI yang dipilih di sini tetap mengurangi poin jika kalah", tw = "🔍 即使正在尋找真人，在這裡選的 AI 對戰輸了也會扣分"),
-                    fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Ui.danger,
-                    textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
-                )
-            }
-            if (ui.profile == null) {
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    tr("로그인하면 AI 대전도 점수가 걸려요", "Sign in to earn points in AI battles too", zh = "登录后 AI 对战也能得分",
-                        hi = "साइन इन करें, AI मुकाबलों में भी अंक मिलेंगे", es = "Inicia sesión para ganar puntos también contra la IA",
-                        fr = "Connecte-toi pour gagner des points contre l’IA aussi", ar = "سجّل الدخول لتكسب نقاطًا في معارك الذكاء الاصطناعي أيضًا",
-                        de = "Melde dich an, um auch gegen die KI Punkte zu sammeln", pt = "Entre para ganhar pontos também contra a IA",
-                        ru = "Войдите, чтобы получать очки и в боях с ИИ", ja = "ログインするとAI対戦でもポイントがもらえます", th = "เข้าสู่ระบบเพื่อรับแต้มจากการแข่งกับ AI ด้วย", vi = "Đăng nhập để nhận điểm cả khi đấu AI", id = "Masuk untuk dapat poin juga di laga AI", tw = "登入後 AI 對戰也能得分"),
-                    fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Ui.text.copy(alpha = 0.7f),
-                    textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
-                )
-            }
-        }
-        ui.profile?.takeIf { !it.starterPack }?.let { StarterPackCard(vm, ui.shopBusy) }
-        ui.profile?.let { p -> DailyCard(vm, p, ui.shopBusy) }
-        ui.profile?.let { p -> InviteCard(vm, p, ui.shopBusy) }
-        ui.info?.let {
-            Text(it, color = Ui.accent, fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = TextAlign.Center)
-        }
-        val privacyRequired by AdManager.privacyOptionsRequired.collectAsState()
-        if (privacyRequired) {
-            val activity = LocalContext.current as Activity
-            TextButton(onClick = { AdManager.showPrivacyOptions(activity) }) {
-                Text(tr("🔒 광고 개인정보 설정", "🔒 Ad privacy settings", zh = "🔒 广告隐私设置", hi = "🔒 विज्ञापन गोपनीयता सेटिंग", es = "🔒 Privacidad de anuncios", fr = "🔒 Confidentialité des pubs", ar = "🔒 إعدادات خصوصية الإعلانات", de = "🔒 Werbe-Datenschutz", pt = "🔒 Privacidade de anúncios", ru = "🔒 Настройки рекламы", ja = "🔒 広告のプライバシー設定", th = "🔒 ตั้งค่าความเป็นส่วนตัวของโฆษณา", vi = "🔒 Cài đặt quyền riêng tư quảng cáo", id = "🔒 Pengaturan privasi iklan", tw = "🔒 廣告隱私設定"), color = Ui.text.copy(alpha = 0.7f), fontSize = 13.sp)
-            }
-        }
-
-        ui.profile?.let { prof ->
-            SoftCard {
-                RankTabs(ui.weeklyTab, vm::selectRankTab)
-                Spacer(Modifier.height(8.dp))
-                if (ui.weeklyTab) {
-                    WeeklyRankingBody(ui.weekly, prof.uid, onCard = { cardOf = it }) {
-                        PushToggle(ui.pushOn, vm, autoAsk = prof.tutorialSeen && ui.welcome == null)
-                    }
-                } else {
-                    Text(
-                        tr("🏆 처음부터 모은 점수(계급 점수) 순위예요", "🏆 Ranked by total score (your rank points)",
-                            zh = "🏆 按累计总分（段位分）排名", es = "🏆 Clasificación por puntuación total", fr = "🏆 Classement au score total",
-                            de = "🏆 Rangliste nach Gesamtpunkten", pt = "🏆 Ranking pela pontuação total", ru = "🏆 Рейтинг по общему счёту", ja = "🏆 累計スコア（ランク点）の順位", th = "🏆 จัดอันดับตามคะแนนรวม (แต้มระดับของคุณ)", vi = "🏆 Xếp theo tổng điểm (điểm hạng của bạn)", id = "🏆 Diurutkan berdasarkan skor total (poin pangkatmu)", hi = "🏆 कुल स्कोर के हिसाब से रैंकिंग (आपके रैंक अंक)", ar = "🏆 الترتيب حسب مجموع النقاط (نقاط رتبتك)", tw = "🏆 按累計總分（段位分）排名"),
-                        fontSize = 11.sp, color = Ui.text.copy(alpha = 0.7f), lineHeight = 15.sp,
-                    )
-                    Text(
-                        tr("🔄 1분마다 갱신 · 이름을 누르면 프로필 카드", "🔄 Updates every minute · tap a name for their card",
-                            zh = "🔄 每分钟更新 · 点名字查看名片", es = "🔄 Se actualiza cada minuto · toca un nombre", fr = "🔄 Mis à jour chaque minute · touche un nom",
-                            de = "🔄 Jede Minute aktualisiert · Namen antippen", pt = "🔄 Atualiza a cada minuto · toque num nome",
-                            ru = "🔄 Обновляется каждую минуту · нажмите на имя", ja = "🔄 1分ごとに更新 · 名前をタップでカード", th = "🔄 อัปเดตทุกนาที · แตะชื่อเพื่อดูการ์ด", vi = "🔄 Cập nhật mỗi phút · chạm tên để xem thẻ", id = "🔄 Diperbarui tiap menit · ketuk nama untuk lihat kartunya", hi = "🔄 हर मिनट अपडेट · कार्ड देखने के लिए नाम दबाएँ", ar = "🔄 يتحدّث كل دقيقة · اضغط على اسم لرؤية بطاقته", tw = "🔄 每分鐘更新 · 點名字查看名片"),
-                        fontSize = 11.sp, color = Ui.text.copy(alpha = 0.55f),
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    ui.leaderboard.forEachIndexed { i, p ->
-                        val r = p.ranked(i + 1)
-                        RankingRow(r, me = p.uid == prof.uid) { cardOf = r }
-                    }
-                    // TOP 100 밖이면 내 순위와 위아래 2명
-                    if (ui.myRank != null && ui.aroundMe.isNotEmpty()) {
-                        Spacer(Modifier.height(10.dp))
-                        Text(
-                            tr("📍 내 순위: ${ui.myRank}위", "📍 My rank: #${ui.myRank}", zh = "📍 我的排名：第 ${ui.myRank} 名", hi = "📍 मेरी रैंक: #${ui.myRank}", es = "📍 Mi puesto: #${ui.myRank}", fr = "📍 Mon rang : #${ui.myRank}", ar = "📍 ترتيبي: #${ui.myRank}", de = "📍 Mein Platz: #${ui.myRank}", pt = "📍 Minha posição: #${ui.myRank}", ru = "📍 Моё место: #${ui.myRank}", ja = "📍 自分の順位：${ui.myRank}位", th = "📍 อันดับของฉัน: #${ui.myRank}", vi = "📍 Hạng của tôi: #${ui.myRank}", id = "📍 Peringkatku: #${ui.myRank}", tw = "📍 我的排名：第 ${ui.myRank} 名"),
-                            fontWeight = FontWeight.Bold, color = Ui.text,
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        ui.aroundMe.forEach { row ->
-                            val r = row.ranked()
-                            RankingRow(r, me = row.uid == prof.uid) { cardOf = r }
-                        }
-                    }
-                }
-            }
-        }
+    }
     }
 
     // 처음 실행이면 📜 프롤로그를 먼저 보고 환영 팝업
@@ -977,18 +1048,130 @@ zh = "10 秒内没有对手将与 🤖 AI（普通）对战 · 输了也不扣�
     }
 }
 
+/**
+ * 🐹 로비 한가운데: 내가 장착한 캐릭터를 크게 (둥실둥실). 누르면 가진 캐릭터 중에서 바꾸기.
+ * 로그인 전에는 기본 햄스터.
+ */
 @Composable
-private fun TitleBanner() {
-    val t = rememberInfiniteTransition(label = "title")
-    val hop by t.animateFloat(0f, 1f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "hop")
-    Row(verticalAlignment = Alignment.Bottom) {
-        Critter(Side.CAT, Modifier.size(64.dp).offset(y = (-hop * 10).dp))
-        // 부제목이 긴 언어에서도 양옆 캐릭터가 작아지지 않게 가운데 글을 마지막에 잼 (넘치면 두 줄)
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f, fill = false).padding(horizontal = 6.dp)) {
-            Text("Bubble", fontSize = 44.sp, fontWeight = FontWeight.Black, color = Ui.primaryDark)
-            Text(tr("냥냥 vs 햄햄 방울 대전", "Cats vs Hamsters bubble battle", zh = "猫咪 vs 仓鼠 泡泡大战", hi = "बिल्ली बनाम हैम्स्टर बबल बैटल", es = "Gatos vs Hámsteres: batalla de burbujas", fr = "Chats contre hamsters : la bataille des bulles", ar = "قطط ضد هامستر: معركة الفقاعات", de = "Katzen gegen Hamster: Blasen-Duell", pt = "Gatos vs Hamsters: batalha de bolhas", ru = "Котики против хомяков: битва пузырей", ja = "ネコ vs ハムスター バブル対決", th = "แมว vs แฮมสเตอร์ ศึกฟองสบู่", vi = "Mèo đấu Hamster trong bong bóng", id = "Duel gelembung Kucing vs Hamster", tw = "貓咪 vs 倉鼠 泡泡大戰"), fontSize = 14.sp, color = Ui.text, textAlign = TextAlign.Center)
+private fun LobbyHero(p: com.bubble.game.data.Profile?, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val t = rememberInfiniteTransition(label = "hero")
+    val bob by t.animateFloat(-6f, 6f, infiniteRepeatable(tween(1_400), RepeatMode.Reverse), label = "bob")
+    val glow by t.animateFloat(0.55f, 0.85f, infiniteRepeatable(tween(1_800), RepeatMode.Reverse), label = "glow")
+    BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+        // 옆 버튼이 없는 화면(오프라인 등)에서도 너무 커지지 않게 최대 크기를 둠
+        val size = minOf(maxWidth, maxHeight, 250.dp) * 0.92f
+        // 뒤에 은은한 빛
+        Box(
+            Modifier
+                .size(size)
+                .background(Brush.radialGradient(listOf(Color.White.copy(alpha = glow), Color.White.copy(alpha = 0f))), CircleShape),
+        )
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(
+                Modifier
+                    .size(size * 0.66f)
+                    .offset(y = bob.dp)
+                    // 동그랗게 자르면 귀·꼬리가 잘려서 물결 효과 없이 누르기만
+                    .clickable(
+                        enabled = p != null,
+                        interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                        indication = null,
+                        onClick = onClick,
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Critter(
+                    Side.HAMSTER, Modifier.fillMaxSize(),
+                    skin = p?.equipped.shownSkin(), happy = true,
+                    ribbons = if (p?.equipped == Animal.RABBIT) p.winStreak.coerceIn(0, Shop.RABBIT_MAX_RIBBONS) else 0,
+                )
+            }
+            if (p != null) {
+                Text(
+                    tr("🔄 캐릭터 바꾸기", "🔄 Change character", zh = "🔄 更换角色", hi = "🔄 किरदार बदलें", es = "🔄 Cambiar personaje", fr = "🔄 Changer de perso", ar = "🔄 تغيير الشخصية", de = "🔄 Figur wechseln", pt = "🔄 Trocar personagem", ru = "🔄 Сменить персонажа", ja = "🔄 キャラを変える", th = "🔄 เปลี่ยนตัวละคร", vi = "🔄 Đổi nhân vật", id = "🔄 Ganti karakter", tw = "🔄 更換角色"),
+                    fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Ui.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(Color.White.copy(alpha = 0.8f))
+                        .clickable(onClick = onClick)
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                )
+            }
         }
-        Critter(Side.HAMSTER, Modifier.size(64.dp).offset(y = (-(1 - hop) * 10).dp))
+    }
+}
+
+/** 로비 양옆의 동그란 메뉴 버튼: 이모지 + 짧은 이름 (+ 빨간 숫자/느낌표) */
+@Composable
+private fun LobbyIconButton(
+    emoji: String,
+    label: String,
+    badge: String? = null,
+    bg: Color = Color.White,
+    bob: Boolean = false,
+    wiggle: Boolean = false,
+    icon: (@Composable () -> Unit)? = null,
+    onClick: () -> Unit,
+) {
+    val t = rememberInfiniteTransition(label = "lobbyIcon")
+    val y by t.animateFloat(-3f, 3f, infiniteRepeatable(tween(800), RepeatMode.Reverse), label = "y")
+    val r by t.animateFloat(-8f, 8f, infiniteRepeatable(tween(600), RepeatMode.Reverse), label = "r")
+    Column(
+        Modifier
+            .width(72.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .clickable(onClick = onClick)
+            .padding(vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(Modifier.offset(y = if (bob) y.dp else 0.dp)) {
+            Box(
+                Modifier
+                    .size(56.dp)
+                    .shadow(3.dp, CircleShape)
+                    .background(bg.copy(alpha = 0.95f), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (icon != null) icon()
+                else Text(emoji, fontSize = 27.sp, modifier = Modifier.graphicsLayer { rotationZ = if (wiggle) r else 0f })
+            }
+            badge?.let {
+                Text(
+                    it, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Black,
+                    modifier = Modifier.align(Alignment.TopEnd).background(Ui.danger, CircleShape).padding(horizontal = 6.dp, vertical = 1.dp),
+                )
+            }
+        }
+        Spacer(Modifier.height(3.dp))
+        Text(
+            label, fontSize = 11.sp, fontWeight = FontWeight.Black, color = Ui.text,
+            textAlign = TextAlign.Center, maxLines = 2, lineHeight = 13.sp,
+            modifier = Modifier.background(Color.White.copy(alpha = 0.7f), RoundedCornerShape(8.dp)).padding(horizontal = 4.dp),
+        )
+    }
+}
+
+/** 로비 메뉴(랭킹·출석·AI 대전·설정…)를 누르면 뜨는 팝업 틀: 제목 + ✕ + 스크롤 내용 */
+@Composable
+private fun LobbyPopup(title: String, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    BackHandler(onBack = onDismiss)
+    androidx.compose.ui.window.Dialog(
+        onDismissRequest = onDismiss,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Card(
+            colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF6FB)),
+            shape = RoundedCornerShape(24.dp),
+            modifier = Modifier.fillMaxWidth(0.94f).heightIn(max = 680.dp),
+        ) {
+            Column(Modifier.padding(18.dp).verticalScroll(rememberScrollState())) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(title, fontWeight = FontWeight.Black, fontSize = 20.sp, color = Ui.text, modifier = Modifier.weight(1f))
+                    TextButton(onClick = onDismiss) { Text("✕", fontSize = 18.sp, color = Ui.text) }
+                }
+                content()
+            }
+        }
     }
 }
 
@@ -2468,20 +2651,6 @@ zh = "看广告可拿回\n你损失的 ${points} 分", hi = "विज्ञा�
 
 // ======================= 상점 =======================
 
-@Composable
-private fun ShopIconButton(onClick: () -> Unit) {
-    val t = rememberInfiniteTransition(label = "shopIcon")
-    val bob by t.animateFloat(-3f, 3f, infiniteRepeatable(tween(800), RepeatMode.Reverse), label = "bob")
-    Button(
-        onClick = onClick,
-        shape = RoundedCornerShape(20.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = Ui.gold, contentColor = Ui.text),
-        modifier = Modifier.offset(y = bob.dp),
-    ) {
-        Text(tr("🛒 상점", "🛒 Shop", zh = "🛒 商店", hi = "🛒 दुकान", es = "🛒 Tienda", fr = "🛒 Boutique", ar = "🛒 المتجر", de = "🛒 Shop", pt = "🛒 Loja", ru = "🛒 Магазин", ja = "🛒 ショップ", th = "🛒 ร้านค้า", vi = "🛒 Cửa hàng", id = "🛒 Toko", tw = "🛒 商店"), fontWeight = FontWeight.Black, fontSize = 16.sp, maxLines = 1, softWrap = false)
-    }
-}
-
 /** 상점 안내: 아이템이 어떤 대전에서 효과가 있는지 한눈에 */
 @Composable
 private fun ItemUsageCard() {
@@ -2564,12 +2733,17 @@ private fun ShopScreen(vm: AppViewModel) {
     // 👯 쌍둥이 효과 고르기 창
     var twinPicker by remember { mutableStateOf(false) }
 
+    // 🗂 탭: 0 💰 포인트 충전 · 1 🧪 아이템(소모품) · 2 ✨ 스킨 (튜토리얼 상점 안내로 들어오면 스킨부터)
+    var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(if (ui.shopTour) 2 else 0) }
+    // ✨ 스킨 칸을 누르면 뜨는 자세한 설명 창
+    var detail by remember { mutableStateOf<Animal?>(null) }
+    val now = saleClock()
+
     Column(
         Modifier
             .fillMaxSize()
             .statusBarsPadding()
             .navigationBarsPadding()
-            .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -2594,337 +2768,373 @@ private fun ShopScreen(vm: AppViewModel) {
         if (p == null) return@Column
         // 🎓 튜토리얼에서 들어왔으면 캐릭터 안내
         if (ui.shopTour) ShopTourCard(onDismiss = vm::dismissShopTour)
-
-        // 포인트 충전·광고 제거: 구글 플레이 빌드는 Play 결제, 원스토어 빌드는 원스토어 결제
-        PointsCard(vm)
-        ItemUsageCard()
-
-        // 부활물약
-        ShopCard(
-            title = tr("💖 부활물약", "💖 Revive Potion", zh = "💖 复活药水", hi = "💖 रिवाइव पोशन", es = "💖 Poción de revivir", fr = "💖 Potion de résurrection", ar = "💖 جرعة الإحياء", de = "💖 Wiederbelebungstrank", pt = "💖 Poção de reviver", ru = "💖 Зелье оживления", ja = "💖 復活薬", th = "💖 ยาชุบชีวิต", vi = "💖 Thuốc hồi sinh", id = "💖 Ramuan Hidup", tw = "💖 復活藥水"),
-            desc = tr(
-"내 차례에 터진(0마리) 방울 하나를 1마리로 살려요.\n한 판에 최대 ${Shop.MAX_REVIVES_PER_GAME}번 (랜덤 매칭 1번) · 쓸 때마다 1개 소모 · 온라인 대전 전용",
-"On your turn, bring a popped (empty) bubble back with 1 critter.\nUp to ${Shop.MAX_REVIVES_PER_GAME} per game (1 in random matches) · 1 used each time · online only",
-zh = "在你的回合，让一个破掉（空）的泡泡带着 1 只复活。\n每局最多 ${Shop.MAX_REVIVES_PER_GAME} 次（随机匹配 1 次） · 每次消耗 1 瓶 · 仅限在线对战", hi = "अपनी बारी में फटे (खाली) बबल को 1 जीव के साथ वापस लाएँ।\nहर गेम में अधिकतम ${Shop.MAX_REVIVES_PER_GAME} (रैंडम मैच में 1) · हर बार 1 खर्च · सिर्फ़ ऑनलाइन", es = "En tu turno, revive una burbuja reventada (vacía) con 1 bichito.\nHasta ${Shop.MAX_REVIVES_PER_GAME} por partida (1 en aleatorias) · gasta 1 cada vez · solo en línea", fr = "À ton tour, ranime une bulle éclatée (vide) avec 1 bestiole.\nJusqu’à ${Shop.MAX_REVIVES_PER_GAME} par partie (1 en aléatoire) · 1 utilisée à chaque fois · en ligne uniquement", ar = "في دورك، أعِد فقاعة منفجرة (فارغة) بمخلوق واحد.\nحتى ${Shop.MAX_REVIVES_PER_GAME} في كل مباراة (1 في العشوائية) · تُستهلك واحدة كل مرة · عبر الإنترنت فقط", de = "Hol in deinem Zug eine geplatzte (leere) Blase mit 1 Tierchen zurück.\nBis zu ${Shop.MAX_REVIVES_PER_GAME} pro Partie (1 im Zufallsmatch) · 1 pro Einsatz · nur online", pt = "Na sua vez, reviva uma bolha estourada (vazia) com 1 bichinho.\nAté ${Shop.MAX_REVIVES_PER_GAME} por partida (1 em aleatórias) · gasta 1 por uso · só online", ru = "В свой ход верните лопнувший (пустой) пузырь с 1 зверьком.\nДо ${Shop.MAX_REVIVES_PER_GAME} за партию (1 в случайном) · 1 за раз · только онлайн", ja = "自分の番に、割れた（空の）バブルを1匹で復活させます。\n1ゲーム最大${Shop.MAX_REVIVES_PER_GAME}回（ランダムマッチは1回） · 使うたびに1個消費 · オンライン対戦のみ", th = "ในตาของคุณ ทำให้ฟองที่แตก (ว่าง) กลับมาพร้อม 1 ตัว\nสูงสุด ${Shop.MAX_REVIVES_PER_GAME} ครั้งต่อเกม (จับคู่สุ่ม 1 ครั้ง) · ใช้ครั้งละ 1 · เฉพาะออนไลน์", vi = "Đến lượt, đưa bong bóng đã vỡ (trống) trở lại với 1 con.\nTối đa ${Shop.MAX_REVIVES_PER_GAME} lần mỗi trận (1 lần ở trận ngẫu nhiên) · mỗi lần dùng 1 · chỉ online", id = "Di giliranmu, kembalikan gelembung yang pecah (kosong) dengan 1 hewan.\nMaks ${Shop.MAX_REVIVES_PER_GAME} per laga (1 di laga acak) · 1 terpakai tiap kali · hanya online", tw = "在你的回合，讓一個破掉（空）的泡泡帶著 1 隻復活。\n每局最多 ${Shop.MAX_REVIVES_PER_GAME} 次（隨機配對 1 次） · 每次消耗 1 瓶 · 僅限線上對戰",
-),
-            price = Shop.POTION_PRICE,
-            owned = tr("보유 ${p.potions}개", "Owned: ${p.potions}", zh = "拥有：${p.potions}", hi = "पास में: ${p.potions}", es = "Tienes: ${p.potions}", fr = "Possédées : ${p.potions}", ar = "لديك: ${p.potions}", de = "Im Besitz: ${p.potions}", pt = "Você tem: ${p.potions}", ru = "Есть: ${p.potions}", ja = "所持：${p.potions}個", th = "มี ${p.potions}", vi = "Có: ${p.potions}", id = "Punya: ${p.potions}", tw = "擁有：${p.potions}"),
-            art = { PotionArt(Modifier.size(84.dp)) },
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                // 묶음 할인: 1 · 3 · 5 · 10개
-                BundleButtons("POTION", p.score + p.coins, !ui.shopBusy) { qty, price ->
-                    val name = tr("부활물약", "Revive Potion", zh = "复活药水", hi = "रिवाइव पोशन", es = "Poción de revivir", fr = "Potion de résurrection", ar = "جرعة الإحياء", de = "Wiederbelebungstrank", pt = "Poção de reviver", ru = "Зелье оживления", ja = "復活薬", th = "ยาชุบชีวิต", vi = "Thuốc hồi sinh", id = "Ramuan Hidup", tw = "復活藥水")
-                    confirm = Purchase("POTION", if (qty == 1) name else "$name ×$qty", price, qty)
-                }
-                PotionAdButton(vm, p)
-            }
-        }
-
-        // 🫧 뽁뽁이: 장착해 두면 모든 대전에 1개, 막았을 때만 소모
-        ShopCard(
-            title = WrapText.title,
-            desc = WrapText.desc,
-            price = Shop.WRAP_PRICE,
-            owned = WrapText.owned(p.wraps) + if (p.wrapOn && p.wraps > 0) WrapText.equippedTag else "",
-            art = { Text("🫧", fontSize = 54.sp) },
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                BundleButtons("WRAP", p.score + p.coins, !ui.shopBusy) { qty, price ->
-                    confirm = Purchase("WRAP", if (qty == 1) WrapText.name else "${WrapText.name} ×$qty", price, qty)
-                }
-                if (p.wraps > 0) {
-                    OutlinedButton(onClick = { vm.setWrap(!p.wrapOn) }, enabled = !ui.shopBusy, shape = RoundedCornerShape(16.dp)) {
-                        Text(if (p.wrapOn) WrapText.unequip else WrapText.equip, color = Ui.text, maxLines = 1, softWrap = false)
-                    }
-                }
-            }
-        }
-
-        // ✏️ 닉네임 변경권
-        ShopCard(
-            title = tr("✏️ 닉네임 변경권", "✏️ Rename Ticket", zh = "✏️ 改名券", es = "✏️ Cupón de cambio de apodo", fr = "✏️ Ticket de pseudo",
-                de = "✏️ Namensticket", pt = "✏️ Cupom de troca de apelido", ru = "✏️ Талон смены ника", ja = "✏️ ニックネーム変更券", th = "✏️ ตั๋วเปลี่ยนชื่อ", vi = "✏️ Vé đổi tên", id = "✏️ Tiket Ganti Nama", hi = "✏️ निकनेम टिकट", ar = "✏️ تذكرة تغيير الاسم", tw = "✏️ 改名券"),
-            desc = tr("닉네임을 한 번 바꿀 수 있어요. 첫 변경은 무료!", "Change your nickname once. Your first change is free!",
-                zh = "可以修改一次昵称。第一次免费！", es = "Cambia tu apodo una vez. ¡El primer cambio es gratis!", fr = "Change ton pseudo une fois. Le premier est gratuit !",
-                de = "Ändere deinen Namen einmal. Die erste Änderung ist gratis!", pt = "Troque seu apelido uma vez. A primeira é grátis!",
-                ru = "Смените ник один раз. Первая смена бесплатно!", ja = "ニックネームを1回変更できます。最初の変更は無料！", th = "เปลี่ยนชื่อเล่นได้ 1 ครั้ง ครั้งแรกฟรี!", vi = "Đổi biệt danh 1 lần. Lần đầu miễn phí!", id = "Ganti nama panggilan sekali. Ganti pertama gratis!", hi = "अपना निकनेम एक बार बदलें। पहली बार मुफ़्त!", ar = "غيّر اسمك المستعار مرة واحدة. التغيير الأول مجاني!", tw = "可以修改一次暱稱。第一次免費！") +
-                (if (!p.freeRenameUsed) "\n" + tr("🎁 아직 무료 변경이 남아 있어요", "🎁 You still have a free change", zh = "🎁 你还有一次免费修改", es = "🎁 Aún tienes un cambio gratis",
-                    fr = "🎁 Il te reste un changement gratuit", de = "🎁 Du hast noch eine Gratis-Änderung", pt = "🎁 Você ainda tem uma troca grátis",
-                    ru = "🎁 У вас ещё есть бесплатная смена", ja = "🎁 無料変更がまだ残っています", th = "🎁 คุณยังเปลี่ยนฟรีได้", vi = "🎁 Bạn vẫn còn 1 lần đổi miễn phí", id = "🎁 Kamu masih punya ganti gratis", hi = "🎁 आपके पास अभी एक मुफ़्त बदलाव बाकी है", ar = "🎁 لا يزال لديك تغيير مجاني", tw = "🎁 你還有一次免費修改") else ""),
-            price = Shop.RENAME_PRICE,
-            owned = if (p.renameTickets > 0) tr("보유 ${p.renameTickets}장", "Owned: ${p.renameTickets}", zh = "拥有 ${p.renameTickets} 张", es = "Tienes: ${p.renameTickets}",
-                fr = "Possédés : ${p.renameTickets}", de = "Im Besitz: ${p.renameTickets}", pt = "Você tem: ${p.renameTickets}", ru = "Есть: ${p.renameTickets}", ja = "所持 ${p.renameTickets}枚", th = "มี ${p.renameTickets}", vi = "Có: ${p.renameTickets}", id = "Punya: ${p.renameTickets}", hi = "पास में: ${p.renameTickets}", ar = "لديك: ${p.renameTickets}", tw = "擁有 ${p.renameTickets} 張") else null,
-            art = { Text("✏️", fontSize = 54.sp) },
-        ) {
-            Button(
-                onClick = { confirm = Purchase("RENAME", tr("닉네임 변경권", "Rename Ticket", zh = "改名券", es = "Cupón de cambio", fr = "Ticket de pseudo", de = "Namensticket", pt = "Cupom de troca", ru = "Талон смены ника", ja = "変更券", th = "ตั๋วเปลี่ยนชื่อ", vi = "Vé đổi tên", id = "Tiket Ganti Nama", hi = "निकनेम टिकट", ar = "تذكرة تغيير الاسم", tw = "改名券"), Shop.RENAME_PRICE) },
-                enabled = !ui.shopBusy && p.score + p.coins >= Shop.RENAME_PRICE,
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Ui.primary),
-            ) { Text(tr("${Shop.RENAME_PRICE}점에 사기", "Buy for ${Shop.RENAME_PRICE} pts", zh = "${Shop.RENAME_PRICE} 分购买", es = "Comprar por ${Shop.RENAME_PRICE} pts", fr = "Acheter pour ${Shop.RENAME_PRICE} pts", de = "Für ${Shop.RENAME_PRICE} Pkt kaufen", pt = "Comprar por ${Shop.RENAME_PRICE} pts", ru = "Купить за ${Shop.RENAME_PRICE} очк.", ja = "${Shop.RENAME_PRICE}点で買う", th = "ซื้อ ${Shop.RENAME_PRICE} แต้ม", vi = "Mua ${Shop.RENAME_PRICE} điểm", id = "Beli ${Shop.RENAME_PRICE} poin", hi = "${Shop.RENAME_PRICE} अंक में खरीदें", ar = "اشترِ مقابل ${Shop.RENAME_PRICE} نقطة", tw = "${Shop.RENAME_PRICE} 分購買"), fontWeight = FontWeight.Bold) }
-        }
-
-        // ×3 점수 부스터
-        ShopCard(
-            title = tr("×3 점수 부스터", "x3 Score Booster", zh = "×3 分数加成", hi = "×3 स्कोर बूस्टर", es = "Potenciador x3",
-                fr = "Booster x3", ar = "مضاعِف النقاط ×3", de = "x3-Punkte-Booster", pt = "Impulso de pontos x3",
-                ru = "Бустер очков x3", ja = "×3 スコアブースター", th = "บูสเตอร์คะแนน x3", vi = "Booster điểm x3", id = "Booster Skor x3", tw = "×3 分數加成"),
-            desc = tr("켜두면 랜덤 매칭에서 이길 때 얻는 점수가 3배! 이긴 판에만 1개를 쓰고, 지면 그대로 남아요 (AI 대전에는 쓰지 않아요)",
-                "When on, winning a random match triples your points! One is used only when you win — lose and you keep it (Not used in AI battles)",
-                zh = "开启后，随机匹配获胜得分翻 3 倍！只有获胜时才使用 1 个，输了不扣（AI 对战不使用）", hi = "चालू होने पर रैंडम मैच जीतने पर अंक 3 गुना! सिर्फ़ जीतने पर 1 इस्तेमाल होगा — हारने पर बचा रहेगा (AI मुकाबलों में नहीं)", es = "Activado, si ganas una partida aleatoria tus puntos se triplican. Solo se gasta uno al ganar; si pierdes, lo conservas (No se usa contra la IA)", fr = "Activé, gagner un match aléatoire triple tes points ! Un n’est utilisé qu’en cas de victoire ; si tu perds, tu le gardes (Pas contre l’IA)", ar = "عند تشغيله تتضاعف نقاطك 3 مرات عند الفوز في مباراة عشوائية! يُستخدم واحد فقط عند الفوز، وإذا خسرت يبقى معك (لا يُستخدم ضد الذكاء الاصطناعي)", de = "Eingeschaltet gibt ein Sieg im Zufallsmatch 3-fache Punkte! Nur bei einem Sieg wird einer verbraucht – verlierst du, behältst du ihn (Nicht gegen die KI)", pt = "Ligado, vencer uma partida aleatória triplica seus pontos! Só é usado um quando você vence; se perder, continua com ele (Não é usado contra a IA)", ru = "Если включён, победа в случайном матче утраивает очки! Тратится 1 только при победе — при поражении остаётся (В боях с ИИ не тратится)", ja = "ONにするとランダムマッチで勝ったとき獲得点数が3倍！使うのは勝った試合だけで、負けたら減りません（AI対戦では使いません）", th = "เมื่อเปิดไว้ ชนะจับคู่สุ่มได้แต้ม 3 เท่า! ใช้ 1 อันเฉพาะตอนชนะ แพ้ก็ไม่เสีย (ไม่ใช้ในการแข่งกับ AI)", vi = "Khi bật, thắng trận ngẫu nhiên được gấp 3 điểm! Chỉ dùng 1 cái khi thắng — thua thì giữ lại (Không dùng khi đấu AI)", id = "Saat aktif, menang laga acak dapat poin 3 kali lipat! Terpakai 1 hanya saat menang — kalah tetap utuh (Tidak dipakai di laga AI)", tw = "開啟後，隨機配對獲勝得分翻 3 倍！只有獲勝時才使用 1 個，輸了不扣（AI 對戰不使用）"),
-            price = Shop.BOOST_PRICE,
-            owned = if (p.boosts > 0) {
-                tr("보유 ${p.boosts}개", "Owned: ${p.boosts}", zh = "拥有 ${p.boosts} 个", hi = "पास में: ${p.boosts}", es = "Tienes: ${p.boosts}",
-                    fr = "Possédés : ${p.boosts}", ar = "لديك: ${p.boosts}", de = "Im Besitz: ${p.boosts}", pt = "Você tem: ${p.boosts}",
-                    ru = "Есть: ${p.boosts}", ja = "所持 ${p.boosts}個", th = "มี ${p.boosts}", vi = "Có: ${p.boosts}", id = "Punya: ${p.boosts}", tw = "擁有 ${p.boosts} 個") + if (p.boostOn) tr("  ·  🔥 사용 중", "  ·  🔥 On",
-                    zh = "  ·  🔥 使用中", hi = "  ·  🔥 चालू", es = "  ·  🔥 Activo", fr = "  ·  🔥 Activé", ar = "  ·  🔥 مُفعَّل",
-                    de = "  ·  🔥 An", pt = "  ·  🔥 Ligado", ru = "  ·  🔥 Вкл.", ja = "  ·  🔥 使用中", th = "  ·  🔥 เปิด", vi = "  ·  🔥 Bật", id = "  ·  🔥 Aktif", tw = "  ·  🔥 使用中") else ""
-            } else {
-                null
-            },
-            art = { BoostArt() },
-        ) {
-            // 버튼 글이 긴 언어(Ausschalten · Matikan…)는 끄기 버튼이 다음 줄로 (글자가 세로로 쪼개지지 않게)
-            @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Button(
-                    onClick = { confirm = Purchase("BOOST", tr("×3 부스터", "x3 booster", zh = "×3 加成", hi = "×3 बूस्टर", es = "potenciador x3",
-                        fr = "booster x3", ar = "المضاعِف ×3", de = "x3-Booster", pt = "impulso x3", ru = "бустер x3", ja = "×3 ブースター", th = "บูสเตอร์ x3", vi = "booster x3", id = "booster x3", tw = "×3 加成"), Shop.BOOST_PRICE) },
-                    enabled = !ui.shopBusy && p.score + p.coins >= Shop.BOOST_PRICE,
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Ui.primary),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                ) {
-                    Text(tr("${Shop.BOOST_PRICE}점에 사기", "Buy for ${Shop.BOOST_PRICE} pts", zh = "${Shop.BOOST_PRICE} 分购买",
-                        hi = "${Shop.BOOST_PRICE} अंक में खरीदें", es = "Comprar por ${Shop.BOOST_PRICE} pts", fr = "Acheter pour ${Shop.BOOST_PRICE} pts",
-                        ar = "اشترِ مقابل ${Shop.BOOST_PRICE} نقطة", de = "Für ${Shop.BOOST_PRICE} Pkt kaufen", pt = "Comprar por ${Shop.BOOST_PRICE} pts",
-                        ru = "Купить за ${Shop.BOOST_PRICE} очк.", ja = "${Shop.BOOST_PRICE}点で買う", th = "ซื้อ ${Shop.BOOST_PRICE} แต้ม", vi = "Mua ${Shop.BOOST_PRICE} điểm", id = "Beli ${Shop.BOOST_PRICE} poin", tw = "${Shop.BOOST_PRICE} 分購買"), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
-                }
-                if (p.boosts > 0) {
-                    OutlinedButton(onClick = { vm.setBoost(!p.boostOn) }, enabled = !ui.shopBusy, shape = RoundedCornerShape(16.dp)) {
-                        Text(
-                            if (p.boostOn) tr("끄기", "Turn off", zh = "关闭", hi = "बंद करें", es = "Desactivar", fr = "Désactiver",
-                                ar = "إيقاف", de = "Ausschalten", pt = "Desligar", ru = "Выключить", ja = "OFFにする", th = "ปิด", vi = "Tắt", id = "Matikan", tw = "關閉")
-                            else tr("켜기", "Turn on", zh = "开启", hi = "चालू करें", es = "Activar", fr = "Activer",
-                                ar = "تشغيل", de = "Einschalten", pt = "Ligar", ru = "Включить", ja = "ONにする", th = "เปิด", vi = "Bật", id = "Nyalakan", tw = "開啟"),
-                            color = Ui.text, maxLines = 1, softWrap = false,
-                        )
-                    }
-                }
-            }
-        }
-
         Spacer(Modifier.height(6.dp))
-        Text(tr("🐾 동물 친구들", "🐾 Animal Friends", zh = "🐾 动物伙伴", hi = "🐾 जानवर दोस्त", es = "🐾 Amigos animales", fr = "🐾 Amis animaux", ar = "🐾 أصدقاء الحيوانات", de = "🐾 Tierfreunde", pt = "🐾 Amigos animais", ru = "🐾 Друзья-зверята", ja = "🐾 どうぶつの仲間", th = "🐾 เพื่อนสัตว์", vi = "🐾 Bạn thú", id = "🐾 Teman Hewan", tw = "🐾 動物夥伴"), fontSize = 22.sp, fontWeight = FontWeight.Black, color = Ui.text, modifier = Modifier.fillMaxWidth())
-        Spacer(Modifier.height(6.dp))
-
-        // 무료 햄스터 옷: 사지 않고 바로 장착 (모습만 바뀌고 효과 없음)
-        val hamOn = p.equipped == Animal.HAMSTER
-        ShopCard(
-            title = tr("🐹 햄스터", "🐹 Hamster", zh = "🐹 仓鼠", hi = "🐹 हैम्स्टर", es = "🐹 Hámster", fr = "🐹 Hamster", ar = "🐹 هامستر", de = "🐹 Hamster", pt = "🐹 Hamster", ru = "🐹 Хомяк", ja = "🐹 ハムスター", th = "🐹 แฮมสเตอร์", vi = "🐹 Hamster", id = "🐹 Hamster", tw = "🐹 倉鼠"),
-            desc = tr(
-                "🎁 무료! 내 캐릭터를 햄스터로 바꿔요.\n효과는 없고 몇 판을 해도 줄지 않아요 (모든 대전에서 모습만)",
-                "🎁 Free! Turn your character into a hamster.\nNo effect and never used up (look only, in every battle)",
-                zh = "🎁 免费！把你的角色换成仓鼠。\n没有效果，也不会消耗（所有对战中仅外观）",
-                hi = "🎁 मुफ़्त! अपने किरदार को हैम्स्टर बनाएँ।\nकोई असर नहीं, कभी खत्म नहीं होता (हर मुकाबले में सिर्फ़ रूप)",
-                es = "🎁 ¡Gratis! Convierte tu personaje en hámster.\nSin efecto y nunca se gasta (solo aspecto, en todas las batallas)",
-                fr = "🎁 Gratuit ! Transforme ton perso en hamster.\nAucun effet, jamais consommé (look seulement, dans tous les combats)",
-                ar = "🎁 مجانًا! حوّل شخصيتك إلى هامستر.\nبلا تأثير ولا يُستهلك أبدًا (الشكل فقط في كل المعارك)",
-                de = "🎁 Gratis! Mach deine Figur zum Hamster.\nKein Effekt, wird nie verbraucht (nur Look, in jedem Duell)",
-                pt = "🎁 Grátis! Transforme seu personagem em hamster.\nSem efeito e nunca acaba (só visual, em todas as batalhas)",
-                ru = "🎁 Бесплатно! Превратите персонажа в хомяка.\nБез эффекта и не тратится (только вид, в любом бою)",
-                ja = "🎁 無料！自分のキャラをハムスターに。\n効果なし・減りません（どの対戦でも見た目だけ）", th = "🎁 ฟรี! เปลี่ยนตัวละครเป็นแฮมสเตอร์\nไม่มีผลและไม่หมด (แค่หน้าตา ทุกการแข่ง)", vi = "🎁 Miễn phí! Biến nhân vật thành hamster.\nKhông có hiệu ứng, không bao giờ hết (chỉ ngoại hình, mọi trận)", id = "🎁 Gratis! Ubah karaktermu jadi hamster.\nTanpa efek dan tak pernah habis (tampilan saja, di semua laga)", tw = "🎁 免費！把你的角色換成倉鼠。\n沒有效果，也不會消耗（所有對戰中僅外觀）",
-            ),
-            price = null,
-            owned = if (hamOn) tr("✅ 장착 중", "✅ Equipped", zh = "✅ 已装备", hi = "✅ लगाया हुआ", es = "✅ Equipado", fr = "✅ Équipé", ar = "✅ مُجهَّز", de = "✅ Ausgerüstet", pt = "✅ Equipado", ru = "✅ Надето", ja = "✅ 装備中", th = "✅ ใส่อยู่", vi = "✅ Đang dùng", id = "✅ Dipakai", tw = "✅ 已裝備") else null,
-            art = { Critter(Side.HAMSTER, Modifier.size(84.dp), skin = Animal.HAMSTER, happy = hamOn) },
+        ShopTabs(tab, listOf(tr("💰 포인트", "💰 Points", zh = "💰 积分", hi = "💰 पॉइंट", es = "💰 Puntos", fr = "💰 Points", ar = "💰 النقاط", de = "💰 Punkte", pt = "💰 Pontos", ru = "💰 Очки", ja = "💰 ポイント", th = "💰 แต้ม", vi = "💰 Điểm", id = "💰 Poin", tw = "💰 積分"), tr("🧪 아이템", "🧪 Items", zh = "🧪 道具", hi = "🧪 आइटम", es = "🧪 Objetos", fr = "🧪 Objets", ar = "🧪 العناصر", de = "🧪 Items", pt = "🧪 Itens", ru = "🧪 Предметы", ja = "🧪 アイテム", th = "🧪 ไอเทม", vi = "🧪 Vật phẩm", id = "🧪 Item", tw = "🧪 道具"), tr("✨ 스킨", "✨ Skins", zh = "✨ 皮肤", hi = "✨ स्किन", es = "✨ Aspectos", fr = "✨ Skins", ar = "✨ المظاهر", de = "✨ Skins", pt = "✨ Skins", ru = "✨ Скины", ja = "✨ スキン", th = "✨ สกิน", vi = "✨ Trang phục", id = "✨ Skin", tw = "✨ 造型"))) { tab = it }
+        Spacer(Modifier.height(8.dp))
+        // 탭마다 따로 스크롤 (탭을 바꾸면 맨 위부터)
+        androidx.compose.runtime.key(tab) {
+        Column(
+            Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            if (hamOn) {
-                OutlinedButton(onClick = { vm.equip(null) }, enabled = !ui.shopBusy, shape = RoundedCornerShape(16.dp)) {
-                    Text(tr("장착 해제", "Unequip", zh = "卸下", hi = "हटाएँ", es = "Quitar", fr = "Retirer", ar = "إزالة", de = "Ablegen", pt = "Desequipar", ru = "Снять", ja = "外す", th = "ถอด", vi = "Tháo", id = "Lepas", tw = "卸下"), color = Ui.text)
+            when (tab) {
+                0 -> {
+                    // 포인트 충전·광고 제거: 구글 플레이 빌드는 Play 결제, 원스토어 빌드는 원스토어 결제
+                    PointsCard(vm)
                 }
-            } else {
-                Button(
-                    onClick = { vm.equip(Animal.HAMSTER) }, enabled = !ui.shopBusy, shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Ui.accent),
-                ) { Text(tr("무료로 장착", "Equip for free", zh = "免费装备", hi = "मुफ़्त में लगाएँ", es = "Equipar gratis", fr = "Équiper gratuitement", ar = "تجهيز مجانًا", de = "Gratis ausrüsten", pt = "Equipar grátis", ru = "Надеть бесплатно", ja = "無料で装備", th = "ใส่ฟรี", vi = "Trang bị miễn phí", id = "Pakai gratis", tw = "免費裝備"), fontWeight = FontWeight.Bold) }
-            }
-        }
+                1 -> {
+                    ItemUsageCard()
 
-        // ✨ 유료 스킨: 한 번 사면 계속, 모습만 바뀜
-        Spacer(Modifier.height(6.dp))
-        Text(
-            tr("✨ 스킨 (한 번 사면 계속)", "✨ Skins (yours forever)", zh = "✨ 皮肤（买一次永久拥有）", hi = "✨ स्किन (हमेशा के लिए)",
-                es = "✨ Aspectos (para siempre)", fr = "✨ Skins (à vie)", ar = "✨ الأشكال (لك للأبد)", de = "✨ Skins (für immer)",
-                pt = "✨ Skins (para sempre)", ru = "✨ Скины (навсегда)", ja = "✨ スキン（買い切り）", th = "✨ สกิน (เป็นของคุณตลอดไป)", vi = "✨ Skin (của bạn mãi mãi)", id = "✨ Skin (milikmu selamanya)", tw = "✨ 造型（買一次永久擁有）"),
-            fontWeight = FontWeight.Black, fontSize = 20.sp, color = Ui.text, modifier = Modifier.fillMaxWidth(),
-        )
-        Text(
-            tr("승패에는 영향이 없어요. 💰 복햄이 · 📜 출석 햄스터 · 🔥 불꽃 햄스터는 상점 포인트 보너스가 있어요",
-                "No effect on winning. 💰 Lucky, 📜 Check-in and 🔥 Fire Hamsters give shop-point bonuses",
-                zh = "不影响胜负。💰 招财猫 · 🐼 熊猫 · 🔥 火焰仓鼠有商店积分奖励", es = "No afectan al resultado. 💰 Gato, 🐼 Panda y 🔥 Hámster de fuego dan puntos de tienda",
-                fr = "Aucun effet sur la victoire. 💰 Chat, 🐼 Panda et 🔥 Hamster de feu donnent des points boutique", de = "Kein Einfluss auf Sieg. 💰 Katze, 🐼 Panda und 🔥 Feuerhamster geben Shop-Punkte",
-                pt = "Não afetam a vitória. 💰 Gato, 🐼 Panda e 🔥 Hamster de fogo dão pontos da loja", ru = "На победу не влияют. 💰 Котик, 🐼 Панда и 🔥 Огненный хомяк дают очки магазина",
-                ja = "勝敗には影響なし。💰 まねきネコ · 🐼 パンダ · 🔥 ほのおハムスターはポイントボーナスあり", th = "ไม่มีผลต่อการชนะ แฮมสเตอร์ 💰 นำโชค 📜 เช็กอิน และ 🔥 ไฟ ให้โบนัสแต้มร้านค้า", vi = "Không ảnh hưởng thắng thua. Hamster 💰 May mắn, 📜 Điểm danh và 🔥 Lửa cho thưởng điểm cửa hàng", id = "Tidak memengaruhi menang. Hamster 💰 Hoki, 📜 Absen, dan 🔥 Api memberi bonus poin toko", hi = "जीत पर कोई असर नहीं। 💰 लकी, 📜 हाज़िरी और 🔥 आग हैम्स्टर शॉप पॉइंट बोनस देते हैं", ar = "لا تأثير على الفوز. هامستر 💰 الحظ و📜 الحضور و🔥 النار تمنح مكافآت من نقاط المتجر", tw = "不影響勝負。💰 招財貓 · 🐼 熊貓 · 🔥 火焰倉鼠有商店積分獎勵"),
-            fontSize = 12.sp, color = Ui.text.copy(alpha = 0.7f), modifier = Modifier.fillMaxWidth(),
-        )
-        Spacer(Modifier.height(6.dp))
-        // 싼 것부터 위로 (같은 가격은 원래 순서), 🦄 계급 캐릭터는 그 아래 맨 밑
-        // ⏳ 기간 한정 캐릭터: 판매 기간에만 보이고(맨 위), 기간이 지나면 가진 사람에게만 보임
-        val now = saleClock()
-        Animal.entries.filter { it.cosmetic && !it.retired && (it.onSale(now) || it in p.skins) }
-            .sortedWith(compareBy<Animal>({ !(it.limited && it.onSale(now)) }, { it.price })).forEach { a ->
-            val have = a in p.skins
-            val selling = a.onSale(now)
-            val on = p.equipped == a
-            val side = if (a.looksLikeCat) Side.CAT else Side.HAMSTER
-            ShopCard(
-                title = if (a.limited) "${a.label}  ${LimitedText.badge}" else a.label,
-                desc = (if (a.limited) limitedLine(a, now) + "\n" else "") + skinDesc(a, p) + "\n" + markDesc(a),
-                price = if (have) null else a.price,
-                owned = when {
-                    on -> tr("✅ 장착 중", "✅ Equipped", zh = "✅ 已装备", hi = "✅ लगाया हुआ", es = "✅ Equipado", fr = "✅ Équipé", ar = "✅ مُجهَّز", de = "✅ Ausgerüstet", pt = "✅ Equipado", ru = "✅ Надето", ja = "✅ 装備中", th = "✅ ใส่อยู่", vi = "✅ Đang dùng", id = "✅ Dipakai", tw = "✅ 已裝備")
-                    have -> tr("💎 보유 중", "💎 Owned", zh = "💎 已拥有", es = "💎 Tuyo", fr = "💎 Possédé", de = "💎 Im Besitz", pt = "💎 Seu", ru = "💎 Есть", ja = "💎 所持中", th = "💎 มีแล้ว", vi = "💎 Đã có", id = "💎 Dimiliki", hi = "💎 आपके पास है", ar = "💎 تملكه", tw = "💎 已擁有")
-                    else -> null
-                },
-                art = { Critter(side, Modifier.size(84.dp), skin = a, happy = on, ribbons = if (a == Animal.RABBIT) p.winStreak.coerceIn(0, Shop.RABBIT_MAX_RIBBONS).coerceAtLeast(if (have) 0 else 3) else 0) },
-            ) {
-                when {
-                    on -> OutlinedButton(onClick = { vm.equip(null) }, enabled = !ui.shopBusy, shape = RoundedCornerShape(16.dp)) {
-                        Text(tr("장착 해제", "Unequip", zh = "卸下", hi = "हटाएँ", es = "Quitar", fr = "Retirer", ar = "إزالة", de = "Ablegen", pt = "Desequipar", ru = "Снять", ja = "外す", th = "ถอด", vi = "Tháo", id = "Lepas", tw = "卸下"), color = Ui.text)
-                    }
-                    have -> Button(
-                        onClick = { vm.equip(a) }, enabled = !ui.shopBusy, shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Ui.accent),
-                    ) { Text(tr("장착하기", "Equip", zh = "装备", hi = "लगाएँ", es = "Equipar", fr = "Équiper", ar = "تجهيز", de = "Ausrüsten", pt = "Equipar", ru = "Надеть", ja = "装備する", th = "ใส่", vi = "Trang bị", id = "Pakai", tw = "裝備"), fontWeight = FontWeight.Bold) }
-                    else -> Button(
-                        onClick = { confirm = Purchase(a.name, a.label, a.price) },
-                        enabled = !ui.shopBusy && selling && p.score + p.coins >= a.price,
-                        shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Ui.primary),
-                    ) { Text(tr("${a.price}점에 사기", "Buy for ${a.price} pts", zh = "${a.price} 分购买", hi = "${a.price} अंक में खरीदें", es = "Comprar por ${a.price} pts", fr = "Acheter pour ${a.price} pts", ar = "اشترِ مقابل ${a.price} نقطة", de = "Für ${a.price} Pkt kaufen", pt = "Comprar por ${a.price} pts", ru = "Купить за ${a.price} очк.", ja = "${a.price}点で買う", th = "ซื้อ ${a.price} แต้ม", vi = "Mua ${a.price} điểm", id = "Beli ${a.price} poin", tw = "${a.price} 分購買"), fontWeight = FontWeight.Bold) }
-                }
-                if (have && a == Animal.TWIN) {
-                    OutlinedButton(onClick = { twinPicker = true }, enabled = !ui.shopBusy, shape = RoundedCornerShape(16.dp)) {
-                        Text(CharText.twinPickButton, fontWeight = FontWeight.Bold)
-                    }
-                }
-                if (have) LobbyMusicButton(a)
-            }
-        }
-        if (twinPicker) TwinPickDialog(p, onSave = { vm.setTwinPick(it); twinPicker = false }, onClose = { twinPicker = false })
+                            // 부활물약
+                            ShopCard(
+                                title = tr("💖 부활물약", "💖 Revive Potion", zh = "💖 复活药水", hi = "💖 रिवाइव पोशन", es = "💖 Poción de revivir", fr = "💖 Potion de résurrection", ar = "💖 جرعة الإحياء", de = "💖 Wiederbelebungstrank", pt = "💖 Poção de reviver", ru = "💖 Зелье оживления", ja = "💖 復活薬", th = "💖 ยาชุบชีวิต", vi = "💖 Thuốc hồi sinh", id = "💖 Ramuan Hidup", tw = "💖 復活藥水"),
+                                desc = tr(
+                    "내 차례에 터진(0마리) 방울 하나를 1마리로 살려요.\n한 판에 최대 ${Shop.MAX_REVIVES_PER_GAME}번 (랜덤 매칭 1번) · 쓸 때마다 1개 소모 · 온라인 대전 전용",
+                    "On your turn, bring a popped (empty) bubble back with 1 critter.\nUp to ${Shop.MAX_REVIVES_PER_GAME} per game (1 in random matches) · 1 used each time · online only",
+                    zh = "在你的回合，让一个破掉（空）的泡泡带着 1 只复活。\n每局最多 ${Shop.MAX_REVIVES_PER_GAME} 次（随机匹配 1 次） · 每次消耗 1 瓶 · 仅限在线对战", hi = "अपनी बारी में फटे (खाली) बबल को 1 जीव के साथ वापस लाएँ।\nहर गेम में अधिकतम ${Shop.MAX_REVIVES_PER_GAME} (रैंडम मैच में 1) · हर बार 1 खर्च · सिर्फ़ ऑनलाइन", es = "En tu turno, revive una burbuja reventada (vacía) con 1 bichito.\nHasta ${Shop.MAX_REVIVES_PER_GAME} por partida (1 en aleatorias) · gasta 1 cada vez · solo en línea", fr = "À ton tour, ranime une bulle éclatée (vide) avec 1 bestiole.\nJusqu’à ${Shop.MAX_REVIVES_PER_GAME} par partie (1 en aléatoire) · 1 utilisée à chaque fois · en ligne uniquement", ar = "في دورك، أعِد فقاعة منفجرة (فارغة) بمخلوق واحد.\nحتى ${Shop.MAX_REVIVES_PER_GAME} في كل مباراة (1 في العشوائية) · تُستهلك واحدة كل مرة · عبر الإنترنت فقط", de = "Hol in deinem Zug eine geplatzte (leere) Blase mit 1 Tierchen zurück.\nBis zu ${Shop.MAX_REVIVES_PER_GAME} pro Partie (1 im Zufallsmatch) · 1 pro Einsatz · nur online", pt = "Na sua vez, reviva uma bolha estourada (vazia) com 1 bichinho.\nAté ${Shop.MAX_REVIVES_PER_GAME} por partida (1 em aleatórias) · gasta 1 por uso · só online", ru = "В свой ход верните лопнувший (пустой) пузырь с 1 зверьком.\nДо ${Shop.MAX_REVIVES_PER_GAME} за партию (1 в случайном) · 1 за раз · только онлайн", ja = "自分の番に、割れた（空の）バブルを1匹で復活させます。\n1ゲーム最大${Shop.MAX_REVIVES_PER_GAME}回（ランダムマッチは1回） · 使うたびに1個消費 · オンライン対戦のみ", th = "ในตาของคุณ ทำให้ฟองที่แตก (ว่าง) กลับมาพร้อม 1 ตัว\nสูงสุด ${Shop.MAX_REVIVES_PER_GAME} ครั้งต่อเกม (จับคู่สุ่ม 1 ครั้ง) · ใช้ครั้งละ 1 · เฉพาะออนไลน์", vi = "Đến lượt, đưa bong bóng đã vỡ (trống) trở lại với 1 con.\nTối đa ${Shop.MAX_REVIVES_PER_GAME} lần mỗi trận (1 lần ở trận ngẫu nhiên) · mỗi lần dùng 1 · chỉ online", id = "Di giliranmu, kembalikan gelembung yang pecah (kosong) dengan 1 hewan.\nMaks ${Shop.MAX_REVIVES_PER_GAME} per laga (1 di laga acak) · 1 terpakai tiap kali · hanya online", tw = "在你的回合，讓一個破掉（空）的泡泡帶著 1 隻復活。\n每局最多 ${Shop.MAX_REVIVES_PER_GAME} 次（隨機配對 1 次） · 每次消耗 1 瓶 · 僅限線上對戰",
+                    ),
+                                price = Shop.POTION_PRICE,
+                                owned = tr("보유 ${p.potions}개", "Owned: ${p.potions}", zh = "拥有：${p.potions}", hi = "पास में: ${p.potions}", es = "Tienes: ${p.potions}", fr = "Possédées : ${p.potions}", ar = "لديك: ${p.potions}", de = "Im Besitz: ${p.potions}", pt = "Você tem: ${p.potions}", ru = "Есть: ${p.potions}", ja = "所持：${p.potions}個", th = "มี ${p.potions}", vi = "Có: ${p.potions}", id = "Punya: ${p.potions}", tw = "擁有：${p.potions}"),
+                                art = { PotionArt(Modifier.size(84.dp)) },
+                            ) {
+                                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    // 묶음 할인: 1 · 3 · 5 · 10개
+                                    BundleButtons("POTION", p.score + p.coins, !ui.shopBusy) { qty, price ->
+                                        val name = tr("부활물약", "Revive Potion", zh = "复活药水", hi = "रिवाइव पोशन", es = "Poción de revivir", fr = "Potion de résurrection", ar = "جرعة الإحياء", de = "Wiederbelebungstrank", pt = "Poção de reviver", ru = "Зелье оживления", ja = "復活薬", th = "ยาชุบชีวิต", vi = "Thuốc hồi sinh", id = "Ramuan Hidup", tw = "復活藥水")
+                                        confirm = Purchase("POTION", if (qty == 1) name else "$name ×$qty", price, qty)
+                                    }
+                                    PotionAdButton(vm, p)
+                                }
+                            }
 
-        // 🦄 계급 캐릭터: 팔지 않고 다이아 계급이면 무료로 장착
-        Animal.entries.filter { it.rankOnly }.forEach { a ->
-            val unlocked = p.score >= a.rankMin
-            val on = p.equipped == a
-            ShopCard(
-                title = a.label,
-                desc = unicornDesc(p, a.rankMin) + "\n" + markDesc(a),
-                price = null,
-                owned = when {
-                    on -> tr("✅ 장착 중", "✅ Equipped", zh = "✅ 已装备", es = "✅ Equipado", fr = "✅ Équipé", de = "✅ Ausgerüstet", pt = "✅ Equipado", ru = "✅ Надето", ja = "✅ 装備中", th = "✅ ใส่อยู่", vi = "✅ Đang dùng", id = "✅ Dipakai", hi = "✅ लगाया हुआ", ar = "✅ مُجهَّز", tw = "✅ 已裝備")
-                    unlocked -> tr("💎 해금됨", "💎 Unlocked", zh = "💎 已解锁", es = "💎 Desbloqueado", fr = "💎 Débloqué", de = "💎 Freigeschaltet", pt = "💎 Desbloqueado", ru = "💎 Открыто", ja = "💎 解放済み", th = "💎 ปลดล็อกแล้ว", vi = "💎 Đã mở khóa", id = "💎 Terbuka", hi = "💎 खुल गया", ar = "💎 مفتوح", tw = "💎 已解鎖")
-                    else -> tr("🔒 앞으로 ${a.rankMin - p.score}점", "🔒 ${a.rankMin - p.score} pts to go", zh = "🔒 还差 ${a.rankMin - p.score} 分", es = "🔒 Faltan ${a.rankMin - p.score} pts",
-                        fr = "🔒 Encore ${a.rankMin - p.score} pts", de = "🔒 Noch ${a.rankMin - p.score} Pkt", pt = "🔒 Faltam ${a.rankMin - p.score} pts", ru = "🔒 Ещё ${a.rankMin - p.score} очк.", ja = "🔒 あと${a.rankMin - p.score}点", th = "🔒 อีก ${a.rankMin - p.score} แต้ม", vi = "🔒 Còn ${a.rankMin - p.score} điểm", id = "🔒 Kurang ${a.rankMin - p.score} poin", hi = "🔒 ${a.rankMin - p.score} अंक बाकी", ar = "🔒 باقي ${a.rankMin - p.score} نقطة", tw = "🔒 還差 ${a.rankMin - p.score} 分")
-                },
-                art = { Critter(Side.HAMSTER, Modifier.size(84.dp).alpha(if (unlocked) 1f else 0.55f), skin = a, happy = on) },
-            ) {
-                when {
-                    on -> OutlinedButton(onClick = { vm.equip(null) }, enabled = !ui.shopBusy, shape = RoundedCornerShape(16.dp)) {
-                        Text(tr("장착 해제", "Unequip", zh = "卸下", es = "Quitar", fr = "Retirer", de = "Ablegen", pt = "Desequipar", ru = "Снять", ja = "外す", th = "ถอด", vi = "Tháo", id = "Lepas", hi = "हटाएँ", ar = "إزالة", tw = "卸下"), color = Ui.text)
-                    }
-                    else -> Button(
-                        onClick = { vm.equip(a) }, enabled = unlocked && !ui.shopBusy, shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Ui.accent),
-                    ) { Text(if (unlocked) tr("장착하기", "Equip", zh = "装备", es = "Equipar", fr = "Équiper", de = "Ausrüsten", pt = "Equipar", ru = "Надеть", ja = "装備する", th = "ใส่", vi = "Trang bị", id = "Pakai", hi = "लगाएँ", ar = "تجهيز", tw = "裝備") else "🔒", fontWeight = FontWeight.Bold) }
-                }
-            }
-        }
+                            // 🫧 뽁뽁이: 장착해 두면 모든 대전에 1개, 막았을 때만 소모
+                            ShopCard(
+                                title = WrapText.title,
+                                desc = WrapText.desc,
+                                price = Shop.WRAP_PRICE,
+                                owned = WrapText.owned(p.wraps) + if (p.wrapOn && p.wraps > 0) WrapText.equippedTag else "",
+                                art = { Text("🫧", fontSize = 54.sp) },
+                            ) {
+                                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    BundleButtons("WRAP", p.score + p.coins, !ui.shopBusy) { qty, price ->
+                                        confirm = Purchase("WRAP", if (qty == 1) WrapText.name else "${WrapText.name} ×$qty", price, qty)
+                                    }
+                                    if (p.wraps > 0) {
+                                        OutlinedButton(onClick = { vm.setWrap(!p.wrapOn) }, enabled = !ui.shopBusy, shape = RoundedCornerShape(16.dp)) {
+                                            Text(if (p.wrapOn) WrapText.unequip else WrapText.equip, color = Ui.text, maxLines = 1, softWrap = false)
+                                        }
+                                    }
+                                }
+                            }
 
-        Text(ClockText.shopTitle, fontWeight = FontWeight.Black, fontSize = 17.sp, color = Ui.text, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
-        Text(ClockText.shopNote, fontSize = 12.sp, color = Ui.text.copy(alpha = 0.7f), modifier = Modifier.fillMaxWidth())
-        Animal.entries.filter { it.consumable }.forEach { a ->
-            val count = p.animalCount(a)
-            val have = count > 0
-            val on = p.clock == a && have
-            ShopCard(
-                title = a.label,
-                desc = tr(
-"⏱ 상대 턴 시간 ${Shop.DEFAULT_TURN_SEC}초 → ${a.opponentTurnSec}초",
-"⏱ Opponent turn ${Shop.DEFAULT_TURN_SEC}s → ${a.opponentTurnSec}s",
-zh = "⏱ 对手回合 ${Shop.DEFAULT_TURN_SEC}秒 → ${a.opponentTurnSec}秒", hi = "⏱ विरोधी की बारी ${Shop.DEFAULT_TURN_SEC}से → ${a.opponentTurnSec}से", es = "⏱ Turno del rival ${Shop.DEFAULT_TURN_SEC}s → ${a.opponentTurnSec}s", fr = "⏱ Tour adverse ${Shop.DEFAULT_TURN_SEC}s → ${a.opponentTurnSec}s", ar = "⏱ دور الخصم ${Shop.DEFAULT_TURN_SEC}ث ← ${a.opponentTurnSec}ث", de = "⏱ Gegnerzug ${Shop.DEFAULT_TURN_SEC}s → ${a.opponentTurnSec}s", pt = "⏱ Turno do rival ${Shop.DEFAULT_TURN_SEC}s → ${a.opponentTurnSec}s", ru = "⏱ Ход соперника ${Shop.DEFAULT_TURN_SEC}с → ${a.opponentTurnSec}с", ja = "⏱ 相手のターン ${Shop.DEFAULT_TURN_SEC}秒 → ${a.opponentTurnSec}秒", th = "⏱ ตาคู่แข่ง ${Shop.DEFAULT_TURN_SEC} วิ → ${a.opponentTurnSec} วิ", vi = "⏱ Lượt đối thủ ${Shop.DEFAULT_TURN_SEC}s → ${a.opponentTurnSec}s", id = "⏱ Giliran lawan ${Shop.DEFAULT_TURN_SEC} dtk → ${a.opponentTurnSec} dtk", tw = "⏱ 對手回合 ${Shop.DEFAULT_TURN_SEC}秒 → ${a.opponentTurnSec}秒",
-) + when (a) { Animal.SHEEP -> tr(" · 이기면 구름 둥실", " · win: floating clouds", zh = " · 获胜：云朵飘飘", hi = " · जीत: तैरते बादल", es = " · al ganar: nubes flotantes", fr = " · victoire : nuages flottants", ar = " · الفوز: سحب طافية", de = " · Sieg: schwebende Wolken", pt = " · vitória: nuvens flutuantes", ru = " · победа: плывущие облака", ja = " · 勝つと雲がふわふわ", th = " · ชนะ: เมฆลอยฟ่อง", vi = " · thắng: mây bồng bềnh", id = " · menang: awan melayang", tw = " · 獲勝：雲朵飄飄"); Animal.DOG -> tr(" · 이기면 발자국 콩콩", " · win: paw prints", zh = " · 获胜：小脚印", hi = " · जीत: पंजों के निशान", es = " · al ganar: huellas", fr = " · victoire : empreintes de pattes", ar = " · الفوز: آثار أقدام", de = " · Sieg: Pfotenabdrücke", pt = " · vitória: pegadas", ru = " · победа: следы лапок", ja = " · 勝つと足あとがぽんぽん", th = " · ชนะ: รอยเท้าป๊อกแป๊ก", vi = " · thắng: dấu chân lon ton", id = " · menang: jejak kaki", tw = " · 獲勝：小腳印"); else -> tr(" · 이기면 잎사귀 회오리", " · win: leaf whirl", zh = " · 获胜：树叶旋风", hi = " · जीत: पत्तियों का भँवर", es = " · al ganar: remolino de hojas", fr = " · victoire : tourbillon de feuilles", ar = " · الفوز: دوّامة أوراق", de = " · Sieg: Blätterwirbel", pt = " · vitória: redemoinho de folhas", ru = " · победа: вихрь листьев", ja = " · 勝つと葉っぱがくるくる", th = " · ชนะ: ลมหมุนใบไม้", vi = " · thắng: lốc lá xoáy", id = " · menang: pusaran daun", tw = " · 獲勝：樹葉旋風") },
-                price = a.price,
-                owned = when {
-                    have && on -> ClockText.ownedApplied(count)
-                    have -> tr("보유 ${count}개", "Owned: $count", zh = "拥有 $count 个", hi = "पास में: $count", es = "Tienes: $count",
-                        fr = "Possédés : $count", ar = "لديك: $count", de = "Im Besitz: $count", pt = "Você tem: $count",
-                        ru = "Есть: $count", ja = "所持 ${count}個", th = "มี ${count}", vi = "Có: ${count}", id = "Punya: ${count}", tw = "擁有 ${count} 個")
-                    else -> null
-                },
-                art = { Critter(Side.CAT, Modifier.size(84.dp), skin = a, happy = on) },
-            ) {
-                // 묶음 할인: 1 · 3개
-                BundleButtons(a.name, p.score + p.coins, !ui.shopBusy) { qty, price ->
-                    confirm = Purchase(a.name, if (qty == 1) a.label else "${a.label} ×$qty", price, qty)
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (on) {
-                        OutlinedButton(onClick = { vm.applyClock(null) }, enabled = !ui.shopBusy, shape = RoundedCornerShape(16.dp)) {
-                            Text(ClockText.unapply, color = Ui.text)
+                            // ✏️ 닉네임 변경권
+                            ShopCard(
+                                title = tr("✏️ 닉네임 변경권", "✏️ Rename Ticket", zh = "✏️ 改名券", es = "✏️ Cupón de cambio de apodo", fr = "✏️ Ticket de pseudo",
+                                    de = "✏️ Namensticket", pt = "✏️ Cupom de troca de apelido", ru = "✏️ Талон смены ника", ja = "✏️ ニックネーム変更券", th = "✏️ ตั๋วเปลี่ยนชื่อ", vi = "✏️ Vé đổi tên", id = "✏️ Tiket Ganti Nama", hi = "✏️ निकनेम टिकट", ar = "✏️ تذكرة تغيير الاسم", tw = "✏️ 改名券"),
+                                desc = tr("닉네임을 한 번 바꿀 수 있어요. 첫 변경은 무료!", "Change your nickname once. Your first change is free!",
+                                    zh = "可以修改一次昵称。第一次免费！", es = "Cambia tu apodo una vez. ¡El primer cambio es gratis!", fr = "Change ton pseudo une fois. Le premier est gratuit !",
+                                    de = "Ändere deinen Namen einmal. Die erste Änderung ist gratis!", pt = "Troque seu apelido uma vez. A primeira é grátis!",
+                                    ru = "Смените ник один раз. Первая смена бесплатно!", ja = "ニックネームを1回変更できます。最初の変更は無料！", th = "เปลี่ยนชื่อเล่นได้ 1 ครั้ง ครั้งแรกฟรี!", vi = "Đổi biệt danh 1 lần. Lần đầu miễn phí!", id = "Ganti nama panggilan sekali. Ganti pertama gratis!", hi = "अपना निकनेम एक बार बदलें। पहली बार मुफ़्त!", ar = "غيّر اسمك المستعار مرة واحدة. التغيير الأول مجاني!", tw = "可以修改一次暱稱。第一次免費！") +
+                                    (if (!p.freeRenameUsed) "\n" + tr("🎁 아직 무료 변경이 남아 있어요", "🎁 You still have a free change", zh = "🎁 你还有一次免费修改", es = "🎁 Aún tienes un cambio gratis",
+                                        fr = "🎁 Il te reste un changement gratuit", de = "🎁 Du hast noch eine Gratis-Änderung", pt = "🎁 Você ainda tem uma troca grátis",
+                                        ru = "🎁 У вас ещё есть бесплатная смена", ja = "🎁 無料変更がまだ残っています", th = "🎁 คุณยังเปลี่ยนฟรีได้", vi = "🎁 Bạn vẫn còn 1 lần đổi miễn phí", id = "🎁 Kamu masih punya ganti gratis", hi = "🎁 आपके पास अभी एक मुफ़्त बदलाव बाकी है", ar = "🎁 لا يزال لديك تغيير مجاني", tw = "🎁 你還有一次免費修改") else ""),
+                                price = Shop.RENAME_PRICE,
+                                owned = if (p.renameTickets > 0) tr("보유 ${p.renameTickets}장", "Owned: ${p.renameTickets}", zh = "拥有 ${p.renameTickets} 张", es = "Tienes: ${p.renameTickets}",
+                                    fr = "Possédés : ${p.renameTickets}", de = "Im Besitz: ${p.renameTickets}", pt = "Você tem: ${p.renameTickets}", ru = "Есть: ${p.renameTickets}", ja = "所持 ${p.renameTickets}枚", th = "มี ${p.renameTickets}", vi = "Có: ${p.renameTickets}", id = "Punya: ${p.renameTickets}", hi = "पास में: ${p.renameTickets}", ar = "لديك: ${p.renameTickets}", tw = "擁有 ${p.renameTickets} 張") else null,
+                                art = { Text("✏️", fontSize = 54.sp) },
+                            ) {
+                                Button(
+                                    onClick = { confirm = Purchase("RENAME", tr("닉네임 변경권", "Rename Ticket", zh = "改名券", es = "Cupón de cambio", fr = "Ticket de pseudo", de = "Namensticket", pt = "Cupom de troca", ru = "Талон смены ника", ja = "変更券", th = "ตั๋วเปลี่ยนชื่อ", vi = "Vé đổi tên", id = "Tiket Ganti Nama", hi = "निकनेम टिकट", ar = "تذكرة تغيير الاسم", tw = "改名券"), Shop.RENAME_PRICE) },
+                                    enabled = !ui.shopBusy && p.score + p.coins >= Shop.RENAME_PRICE,
+                                    shape = RoundedCornerShape(16.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = Ui.primary),
+                                ) { Text(tr("${Shop.RENAME_PRICE}점에 사기", "Buy for ${Shop.RENAME_PRICE} pts", zh = "${Shop.RENAME_PRICE} 分购买", es = "Comprar por ${Shop.RENAME_PRICE} pts", fr = "Acheter pour ${Shop.RENAME_PRICE} pts", de = "Für ${Shop.RENAME_PRICE} Pkt kaufen", pt = "Comprar por ${Shop.RENAME_PRICE} pts", ru = "Купить за ${Shop.RENAME_PRICE} очк.", ja = "${Shop.RENAME_PRICE}点で買う", th = "ซื้อ ${Shop.RENAME_PRICE} แต้ม", vi = "Mua ${Shop.RENAME_PRICE} điểm", id = "Beli ${Shop.RENAME_PRICE} poin", hi = "${Shop.RENAME_PRICE} अंक में खरीदें", ar = "اشترِ مقابل ${Shop.RENAME_PRICE} نقطة", tw = "${Shop.RENAME_PRICE} 分購買"), fontWeight = FontWeight.Bold) }
+                            }
+
+                            // ×3 점수 부스터
+                            ShopCard(
+                                title = tr("×3 점수 부스터", "x3 Score Booster", zh = "×3 分数加成", hi = "×3 स्कोर बूस्टर", es = "Potenciador x3",
+                                    fr = "Booster x3", ar = "مضاعِف النقاط ×3", de = "x3-Punkte-Booster", pt = "Impulso de pontos x3",
+                                    ru = "Бустер очков x3", ja = "×3 スコアブースター", th = "บูสเตอร์คะแนน x3", vi = "Booster điểm x3", id = "Booster Skor x3", tw = "×3 分數加成"),
+                                desc = tr("켜두면 랜덤 매칭에서 이길 때 얻는 점수가 3배! 이긴 판에만 1개를 쓰고, 지면 그대로 남아요 (AI 대전에는 쓰지 않아요)",
+                                    "When on, winning a random match triples your points! One is used only when you win — lose and you keep it (Not used in AI battles)",
+                                    zh = "开启后，随机匹配获胜得分翻 3 倍！只有获胜时才使用 1 个，输了不扣（AI 对战不使用）", hi = "चालू होने पर रैंडम मैच जीतने पर अंक 3 गुना! सिर्फ़ जीतने पर 1 इस्तेमाल होगा — हारने पर बचा रहेगा (AI मुकाबलों में नहीं)", es = "Activado, si ganas una partida aleatoria tus puntos se triplican. Solo se gasta uno al ganar; si pierdes, lo conservas (No se usa contra la IA)", fr = "Activé, gagner un match aléatoire triple tes points ! Un n’est utilisé qu’en cas de victoire ; si tu perds, tu le gardes (Pas contre l’IA)", ar = "عند تشغيله تتضاعف نقاطك 3 مرات عند الفوز في مباراة عشوائية! يُستخدم واحد فقط عند الفوز، وإذا خسرت يبقى معك (لا يُستخدم ضد الذكاء الاصطناعي)", de = "Eingeschaltet gibt ein Sieg im Zufallsmatch 3-fache Punkte! Nur bei einem Sieg wird einer verbraucht – verlierst du, behältst du ihn (Nicht gegen die KI)", pt = "Ligado, vencer uma partida aleatória triplica seus pontos! Só é usado um quando você vence; se perder, continua com ele (Não é usado contra a IA)", ru = "Если включён, победа в случайном матче утраивает очки! Тратится 1 только при победе — при поражении остаётся (В боях с ИИ не тратится)", ja = "ONにするとランダムマッチで勝ったとき獲得点数が3倍！使うのは勝った試合だけで、負けたら減りません（AI対戦では使いません）", th = "เมื่อเปิดไว้ ชนะจับคู่สุ่มได้แต้ม 3 เท่า! ใช้ 1 อันเฉพาะตอนชนะ แพ้ก็ไม่เสีย (ไม่ใช้ในการแข่งกับ AI)", vi = "Khi bật, thắng trận ngẫu nhiên được gấp 3 điểm! Chỉ dùng 1 cái khi thắng — thua thì giữ lại (Không dùng khi đấu AI)", id = "Saat aktif, menang laga acak dapat poin 3 kali lipat! Terpakai 1 hanya saat menang — kalah tetap utuh (Tidak dipakai di laga AI)", tw = "開啟後，隨機配對獲勝得分翻 3 倍！只有獲勝時才使用 1 個，輸了不扣（AI 對戰不使用）"),
+                                price = Shop.BOOST_PRICE,
+                                owned = if (p.boosts > 0) {
+                                    tr("보유 ${p.boosts}개", "Owned: ${p.boosts}", zh = "拥有 ${p.boosts} 个", hi = "पास में: ${p.boosts}", es = "Tienes: ${p.boosts}",
+                                        fr = "Possédés : ${p.boosts}", ar = "لديك: ${p.boosts}", de = "Im Besitz: ${p.boosts}", pt = "Você tem: ${p.boosts}",
+                                        ru = "Есть: ${p.boosts}", ja = "所持 ${p.boosts}個", th = "มี ${p.boosts}", vi = "Có: ${p.boosts}", id = "Punya: ${p.boosts}", tw = "擁有 ${p.boosts} 個") + if (p.boostOn) tr("  ·  🔥 사용 중", "  ·  🔥 On",
+                                        zh = "  ·  🔥 使用中", hi = "  ·  🔥 चालू", es = "  ·  🔥 Activo", fr = "  ·  🔥 Activé", ar = "  ·  🔥 مُفعَّل",
+                                        de = "  ·  🔥 An", pt = "  ·  🔥 Ligado", ru = "  ·  🔥 Вкл.", ja = "  ·  🔥 使用中", th = "  ·  🔥 เปิด", vi = "  ·  🔥 Bật", id = "  ·  🔥 Aktif", tw = "  ·  🔥 使用中") else ""
+                                } else {
+                                    null
+                                },
+                                art = { BoostArt() },
+                            ) {
+                                // 버튼 글이 긴 언어(Ausschalten · Matikan…)는 끄기 버튼이 다음 줄로 (글자가 세로로 쪼개지지 않게)
+                                @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+                                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Button(
+                                        onClick = { confirm = Purchase("BOOST", tr("×3 부스터", "x3 booster", zh = "×3 加成", hi = "×3 बूस्टर", es = "potenciador x3",
+                                            fr = "booster x3", ar = "المضاعِف ×3", de = "x3-Booster", pt = "impulso x3", ru = "бустер x3", ja = "×3 ブースター", th = "บูสเตอร์ x3", vi = "booster x3", id = "booster x3", tw = "×3 加成"), Shop.BOOST_PRICE) },
+                                        enabled = !ui.shopBusy && p.score + p.coins >= Shop.BOOST_PRICE,
+                                        shape = RoundedCornerShape(16.dp),
+                                        colors = ButtonDefaults.buttonColors(containerColor = Ui.primary),
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                                    ) {
+                                        Text(tr("${Shop.BOOST_PRICE}점에 사기", "Buy for ${Shop.BOOST_PRICE} pts", zh = "${Shop.BOOST_PRICE} 分购买",
+                                            hi = "${Shop.BOOST_PRICE} अंक में खरीदें", es = "Comprar por ${Shop.BOOST_PRICE} pts", fr = "Acheter pour ${Shop.BOOST_PRICE} pts",
+                                            ar = "اشترِ مقابل ${Shop.BOOST_PRICE} نقطة", de = "Für ${Shop.BOOST_PRICE} Pkt kaufen", pt = "Comprar por ${Shop.BOOST_PRICE} pts",
+                                            ru = "Купить за ${Shop.BOOST_PRICE} очк.", ja = "${Shop.BOOST_PRICE}点で買う", th = "ซื้อ ${Shop.BOOST_PRICE} แต้ม", vi = "Mua ${Shop.BOOST_PRICE} điểm", id = "Beli ${Shop.BOOST_PRICE} poin", tw = "${Shop.BOOST_PRICE} 分購買"), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                                    }
+                                    if (p.boosts > 0) {
+                                        OutlinedButton(onClick = { vm.setBoost(!p.boostOn) }, enabled = !ui.shopBusy, shape = RoundedCornerShape(16.dp)) {
+                                            Text(
+                                                if (p.boostOn) tr("끄기", "Turn off", zh = "关闭", hi = "बंद करें", es = "Desactivar", fr = "Désactiver",
+                                                    ar = "إيقاف", de = "Ausschalten", pt = "Desligar", ru = "Выключить", ja = "OFFにする", th = "ปิด", vi = "Tắt", id = "Matikan", tw = "關閉")
+                                                else tr("켜기", "Turn on", zh = "开启", hi = "चालू करें", es = "Activar", fr = "Activer",
+                                                    ar = "تشغيل", de = "Einschalten", pt = "Ligar", ru = "Включить", ja = "ONにする", th = "เปิด", vi = "Bật", id = "Nyalakan", tw = "開啟"),
+                                                color = Ui.text, maxLines = 1, softWrap = false,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            Text(ClockText.shopTitle, fontWeight = FontWeight.Black, fontSize = 17.sp, color = Ui.text, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+                            Text(ClockText.shopNote, fontSize = 12.sp, color = Ui.text.copy(alpha = 0.7f), modifier = Modifier.fillMaxWidth())
+                            Animal.entries.filter { it.consumable }.forEach { a ->
+                                val count = p.animalCount(a)
+                                val have = count > 0
+                                val on = p.clock == a && have
+                                ShopCard(
+                                    title = a.label,
+                                    desc = tr(
+                    "⏱ 상대 턴 시간 ${Shop.DEFAULT_TURN_SEC}초 → ${a.opponentTurnSec}초",
+                    "⏱ Opponent turn ${Shop.DEFAULT_TURN_SEC}s → ${a.opponentTurnSec}s",
+                    zh = "⏱ 对手回合 ${Shop.DEFAULT_TURN_SEC}秒 → ${a.opponentTurnSec}秒", hi = "⏱ विरोधी की बारी ${Shop.DEFAULT_TURN_SEC}से → ${a.opponentTurnSec}से", es = "⏱ Turno del rival ${Shop.DEFAULT_TURN_SEC}s → ${a.opponentTurnSec}s", fr = "⏱ Tour adverse ${Shop.DEFAULT_TURN_SEC}s → ${a.opponentTurnSec}s", ar = "⏱ دور الخصم ${Shop.DEFAULT_TURN_SEC}ث ← ${a.opponentTurnSec}ث", de = "⏱ Gegnerzug ${Shop.DEFAULT_TURN_SEC}s → ${a.opponentTurnSec}s", pt = "⏱ Turno do rival ${Shop.DEFAULT_TURN_SEC}s → ${a.opponentTurnSec}s", ru = "⏱ Ход соперника ${Shop.DEFAULT_TURN_SEC}с → ${a.opponentTurnSec}с", ja = "⏱ 相手のターン ${Shop.DEFAULT_TURN_SEC}秒 → ${a.opponentTurnSec}秒", th = "⏱ ตาคู่แข่ง ${Shop.DEFAULT_TURN_SEC} วิ → ${a.opponentTurnSec} วิ", vi = "⏱ Lượt đối thủ ${Shop.DEFAULT_TURN_SEC}s → ${a.opponentTurnSec}s", id = "⏱ Giliran lawan ${Shop.DEFAULT_TURN_SEC} dtk → ${a.opponentTurnSec} dtk", tw = "⏱ 對手回合 ${Shop.DEFAULT_TURN_SEC}秒 → ${a.opponentTurnSec}秒",
+                    ) + when (a) { Animal.SHEEP -> tr(" · 이기면 구름 둥실", " · win: floating clouds", zh = " · 获胜：云朵飘飘", hi = " · जीत: तैरते बादल", es = " · al ganar: nubes flotantes", fr = " · victoire : nuages flottants", ar = " · الفوز: سحب طافية", de = " · Sieg: schwebende Wolken", pt = " · vitória: nuvens flutuantes", ru = " · победа: плывущие облака", ja = " · 勝つと雲がふわふわ", th = " · ชนะ: เมฆลอยฟ่อง", vi = " · thắng: mây bồng bềnh", id = " · menang: awan melayang", tw = " · 獲勝：雲朵飄飄"); Animal.DOG -> tr(" · 이기면 발자국 콩콩", " · win: paw prints", zh = " · 获胜：小脚印", hi = " · जीत: पंजों के निशान", es = " · al ganar: huellas", fr = " · victoire : empreintes de pattes", ar = " · الفوز: آثار أقدام", de = " · Sieg: Pfotenabdrücke", pt = " · vitória: pegadas", ru = " · победа: следы лапок", ja = " · 勝つと足あとがぽんぽん", th = " · ชนะ: รอยเท้าป๊อกแป๊ก", vi = " · thắng: dấu chân lon ton", id = " · menang: jejak kaki", tw = " · 獲勝：小腳印"); else -> tr(" · 이기면 잎사귀 회오리", " · win: leaf whirl", zh = " · 获胜：树叶旋风", hi = " · जीत: पत्तियों का भँवर", es = " · al ganar: remolino de hojas", fr = " · victoire : tourbillon de feuilles", ar = " · الفوز: دوّامة أوراق", de = " · Sieg: Blätterwirbel", pt = " · vitória: redemoinho de folhas", ru = " · победа: вихрь листьев", ja = " · 勝つと葉っぱがくるくる", th = " · ชนะ: ลมหมุนใบไม้", vi = " · thắng: lốc lá xoáy", id = " · menang: pusaran daun", tw = " · 獲勝：樹葉旋風") },
+                                    price = a.price,
+                                    owned = when {
+                                        have && on -> ClockText.ownedApplied(count)
+                                        have -> tr("보유 ${count}개", "Owned: $count", zh = "拥有 $count 个", hi = "पास में: $count", es = "Tienes: $count",
+                                            fr = "Possédés : $count", ar = "لديك: $count", de = "Im Besitz: $count", pt = "Você tem: $count",
+                                            ru = "Есть: $count", ja = "所持 ${count}個", th = "มี ${count}", vi = "Có: ${count}", id = "Punya: ${count}", tw = "擁有 ${count} 個")
+                                        else -> null
+                                    },
+                                    art = { Critter(Side.CAT, Modifier.size(84.dp), skin = a, happy = on) },
+                                ) {
+                                    // 묶음 할인: 1 · 3개
+                                    BundleButtons(a.name, p.score + p.coins, !ui.shopBusy) { qty, price ->
+                                        confirm = Purchase(a.name, if (qty == 1) a.label else "${a.label} ×$qty", price, qty)
+                                    }
+                                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        if (on) {
+                                            OutlinedButton(onClick = { vm.applyClock(null) }, enabled = !ui.shopBusy, shape = RoundedCornerShape(16.dp)) {
+                                                Text(ClockText.unapply, color = Ui.text)
+                                            }
+                                        } else if (have) {
+                                            Button(
+                                                onClick = { vm.applyClock(a) }, enabled = !ui.shopBusy, shape = RoundedCornerShape(16.dp),
+                                                colors = ButtonDefaults.buttonColors(containerColor = Ui.accent),
+                                            ) { Text(ClockText.apply, fontWeight = FontWeight.Bold) }
+                                        }
+                                    }
+                                }
+                            }
+
+                    // 🌈 땅: 최종 목표. 점수로만 (💰 상점 포인트는 결제로 살 수 있어서 못 씀), 한 번만
+                    val landName = tr("땅", "Land", zh = "土地", ja = "土地", th = "ดินแดน", vi = "Vùng đất", id = "Lahan", hi = "ज़मीन", ar = "الأرض", es = "Tierra", fr = "Terre", de = "Land", pt = "Terra", ru = "Земля", tw = "土地")
+                    ShopCard(
+                        title = tr("🌈 땅", "🌈 Land", zh = "🌈 土地", ja = "🌈 土地", th = "🌈 ดินแดน", vi = "🌈 Vùng đất", id = "🌈 Lahan", hi = "🌈 ज़मीन", ar = "🌈 الأرض", es = "🌈 Tierra", fr = "🌈 Terre", de = "🌈 Land", pt = "🌈 Terra", ru = "🌈 Земля", tw = "🌈 土地"),
+                        desc = tr(
+                            "고양이 왕국 한가운데의 작은 땅 한 조각.\n이걸 사면… 독립을?!\n🎮 게임으로 모은 점수로만 살 수 있어요 (💰 상점 포인트 사용 불가)",
+                            "A small patch of land in the middle of the Cat Kingdom.\nIf you buy it… independence?!\n🎮 Score earned in games only (💰 shop points can't be used)",
+                            zh = "猫咪王国正中央的一小块土地。\n买下它……就能独立？！\n🎮 只能用游戏赢得的分数购买（不能用 💰 商店积分）",
+                            ja = "ネコ王国のまんなかにある小さな土地。\nこれを買えば…独立！？\n🎮 ゲームで集めたスコアだけで買えます（💰 ショップポイントは使えません）", th = "ผืนดินเล็กๆ กลางอาณาจักรแมว\nถ้าซื้อได้… อิสรภาพ?!\n🎮 ใช้ได้แค่คะแนนจากเกม (ใช้ 💰 แต้มร้านค้าไม่ได้)", vi = "Một mảnh đất nhỏ giữa Vương quốc Mèo.\nNếu mua được… độc lập?!\n🎮 Chỉ dùng điểm kiếm từ trận (không dùng 💰 điểm cửa hàng)", id = "Sepetak lahan kecil di tengah Kerajaan Kucing.\nKalau dibeli… merdeka?!\n🎮 Hanya skor dari laga (💰 poin toko tidak bisa dipakai)", hi = "बिल्ली राज्य के बीचों-बीच ज़मीन का एक छोटा टुकड़ा।\nअगर इसे खरीद लें… तो आज़ादी?!\n🎮 सिर्फ़ गेम में कमाया स्कोर (💰 शॉप पॉइंट नहीं चलेंगे)", ar = "قطعة أرض صغيرة في قلب مملكة القطط.\nإن اشتريتها… استقلال؟!\n🎮 بالنقاط المكتسبة من المباريات فقط (لا تُقبل 💰 نقاط المتجر)", es = "Un pequeño terreno en medio del Reino Gatuno.\nSi lo compras… ¿independencia?!\n🎮 Solo con puntos ganados en partidas (no valen 💰 puntos de tienda)", fr = "Un petit bout de terre au milieu du Royaume des chats.\nSi tu l’achètes… l’indépendance ?!\n🎮 Seulement avec le score gagné en jeu (pas de 💰 points boutique)", de = "Ein kleines Stück Land mitten im Katzenreich.\nWenn du es kaufst … Unabhängigkeit?!\n🎮 Nur mit im Spiel verdienten Punkten (keine 💰 Shop-Punkte)", pt = "Um pedacinho de terra no meio do Reino dos Gatos.\nSe você comprar… independência?!\n🎮 Só com pontos ganhos em partidas (💰 pontos da loja não valem)", ru = "Маленький участок земли посреди Кошачьего королевства.\nКупите его… и независимость?!\n🎮 Только за очки из игр (💰 очки магазина не подходят)", tw = "貓咪王國正中央的一小塊土地。\n買下它……就能獨立？！\n🎮 只能用遊戲贏得的分數購買（不能用 💰 商店積分）",
+                        ) + "\n" + tr(
+                            "🌾 매일 출석 때 💰 +${Shop.LAND_HARVEST_COINS} 수확 · 🚩 공격하면 무지개 깃발 · 🏳️ 대전 입장 연출",
+                            "🌾 💰 +${Shop.LAND_HARVEST_COINS} harvest every check-in · 🚩 rainbow flag on attacks · 🏳️ battle entrance",
+                            zh = "🌾 每天签到收获 💰 +${Shop.LAND_HARVEST_COINS} · 🚩 攻击时插上彩虹旗 · 🏳️ 对战入场特效",
+                            ja = "🌾 毎日の出席で 💰 +${Shop.LAND_HARVEST_COINS} 収穫 · 🚩 攻撃で虹の旗 · 🏳️ 対戦入場演出", th = "🌾 💰 +${Shop.LAND_HARVEST_COINS} ทุกครั้งที่เช็กอิน · 🚩 ธงสายรุ้งเมื่อโจมตี · 🏳️ ฉากเข้าแข่ง", vi = "🌾 💰 +${Shop.LAND_HARVEST_COINS} mỗi lần điểm danh · 🚩 cờ cầu vồng khi tấn công · 🏳️ màn ra sân", id = "🌾 💰 +${Shop.LAND_HARVEST_COINS} panen tiap absen · 🚩 bendera pelangi saat menyerang · 🏳️ pintu masuk laga", hi = "🌾 हर हाज़िरी पर 💰 +${Shop.LAND_HARVEST_COINS} फ़सल · 🚩 हमले पर इंद्रधनुषी झंडा · 🏳️ मुकाबले में खास एंट्री", ar = "🌾 حصاد 💰 +${Shop.LAND_HARVEST_COINS} مع كل تسجيل حضور · 🚩 علم قوس قزح عند الهجوم · 🏳️ دخول مميز للمباراة", es = "🌾 Cosecha 💰 +${Shop.LAND_HARVEST_COINS} en cada asistencia · 🚩 bandera arcoíris al atacar · 🏳️ entrada a la batalla", fr = "🌾 Récolte 💰 +${Shop.LAND_HARVEST_COINS} à chaque présence · 🚩 drapeau arc-en-ciel en attaque · 🏳️ entrée en combat", de = "🌾 Ernte 💰 +${Shop.LAND_HARVEST_COINS} bei jedem Check-in · 🚩 Regenbogenflagge beim Angriff · 🏳️ Auftritt zum Duellstart", pt = "🌾 Colheita 💰 +${Shop.LAND_HARVEST_COINS} a cada presença · 🚩 bandeira arco-íris ao atacar · 🏳️ entrada na batalha", ru = "🌾 Урожай 💰 +${Shop.LAND_HARVEST_COINS} за каждую отметку · 🚩 радужный флаг при атаке · 🏳️ выход на бой", tw = "🌾 每天簽到收穫 💰 +${Shop.LAND_HARVEST_COINS} · 🚩 攻擊時插上彩虹旗 · 🏳️ 對戰入場特效",
+                        ),
+                        price = Shop.LAND_PRICE,
+                        owned = if (p.land) tr("🌈 우리 땅!", "🌈 Ours!", zh = "🌈 我们的土地！", ja = "🌈 ぼくらの土地！", th = "🌈 ของเรา!", vi = "🌈 Của ta!", id = "🌈 Milik kita!", hi = "🌈 हमारी है!", ar = "🌈 أرضنا!", es = "🌈 ¡Es nuestra!", fr = "🌈 À nous !", de = "🌈 Unser!", pt = "🌈 É nossa!", ru = "🌈 Наша!", tw = "🌈 我們的土地！") else null,
+                        art = { LandArt(Modifier.size(88.dp)) },
+                    ) {
+                        if (p.land) {
+                            Button(
+                                onClick = vm::showLandEnding, shape = RoundedCornerShape(16.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = Ui.accent),
+                            ) { Text(tr("엔딩 다시 보기", "Watch the ending again", zh = "再看一次结局", ja = "エンディングをもう一度", th = "ดูฉากจบอีกครั้ง", vi = "Xem lại đoạn kết", id = "Tonton ending lagi", hi = "अंत फिर से देखें", ar = "شاهد النهاية مجددًا", es = "Ver el final otra vez", fr = "Revoir la fin", de = "Ende noch mal ansehen", pt = "Ver o final de novo", ru = "Посмотреть финал снова", tw = "再看一次結局"), fontWeight = FontWeight.Bold) }
+                        } else {
+                            Button(
+                                onClick = { confirm = Purchase("LAND", landName, Shop.LAND_PRICE) },
+                                enabled = !ui.shopBusy && p.score >= Shop.LAND_PRICE,
+                                shape = RoundedCornerShape(16.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = Ui.primary),
+                            ) {
+                                Text(
+                                    if (p.score >= Shop.LAND_PRICE) tr("점수 ${Shop.LAND_PRICE}점에 사기", "Buy for ${Shop.LAND_PRICE} score", zh = "用 ${Shop.LAND_PRICE} 分购买", ja = "スコア${Shop.LAND_PRICE}点で買う", th = "ซื้อด้วยคะแนน ${Shop.LAND_PRICE}", vi = "Mua bằng ${Shop.LAND_PRICE} điểm hạng", id = "Beli dengan ${Shop.LAND_PRICE} skor", hi = "${Shop.LAND_PRICE} स्कोर में खरीदें", ar = "اشترِ مقابل ${Shop.LAND_PRICE} نقطة", es = "Comprar por ${Shop.LAND_PRICE} puntos", fr = "Acheter pour ${Shop.LAND_PRICE} de score", de = "Für ${Shop.LAND_PRICE} Punkte kaufen", pt = "Comprar por ${Shop.LAND_PRICE} pontos", ru = "Купить за ${Shop.LAND_PRICE} очков", tw = "用 ${Shop.LAND_PRICE} 分購買")
+                                    else tr("${Shop.LAND_PRICE - p.score}점 더 모아요", "${Shop.LAND_PRICE - p.score} more to go", zh = "还差 ${Shop.LAND_PRICE - p.score} 分", ja = "あと${Shop.LAND_PRICE - p.score}点", th = "อีก ${Shop.LAND_PRICE - p.score}", vi = "Còn ${Shop.LAND_PRICE - p.score} nữa", id = "Kurang ${Shop.LAND_PRICE - p.score} lagi", hi = "${Shop.LAND_PRICE - p.score} और चाहिए", ar = "باقي ${Shop.LAND_PRICE - p.score}", es = "Faltan ${Shop.LAND_PRICE - p.score}", fr = "Encore ${Shop.LAND_PRICE - p.score}", de = "Noch ${Shop.LAND_PRICE - p.score}", pt = "Faltam ${Shop.LAND_PRICE - p.score}", ru = "Осталось ${Shop.LAND_PRICE - p.score}", tw = "還差 ${Shop.LAND_PRICE - p.score} 分"),
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
                         }
-                    } else if (have) {
-                        Button(
-                            onClick = { vm.applyClock(a) }, enabled = !ui.shopBusy, shape = RoundedCornerShape(16.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Ui.accent),
-                        ) { Text(ClockText.apply, fontWeight = FontWeight.Bold) }
+                    }
+                }
+                else -> {
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        tr("✨ 스킨 (한 번 사면 계속)", "✨ Skins (yours forever)", zh = "✨ 皮肤（买一次永久拥有）", hi = "✨ स्किन (हमेशा के लिए)",
+                            es = "✨ Aspectos (para siempre)", fr = "✨ Skins (à vie)", ar = "✨ الأشكال (لك للأبد)", de = "✨ Skins (für immer)",
+                            pt = "✨ Skins (para sempre)", ru = "✨ Скины (навсегда)", ja = "✨ スキン（買い切り）", th = "✨ สกิน (เป็นของคุณตลอดไป)", vi = "✨ Skin (của bạn mãi mãi)", id = "✨ Skin (milikmu selamanya)", tw = "✨ 造型（買一次永久擁有）"),
+                        fontWeight = FontWeight.Black, fontSize = 20.sp, color = Ui.text, modifier = Modifier.fillMaxWidth(),
+                    )
+                    Text(
+                        tr("승패에는 영향이 없어요. 💰 복햄이 · 📜 출석 햄스터 · 🔥 불꽃 햄스터는 상점 포인트 보너스가 있어요",
+                            "No effect on winning. 💰 Lucky, 📜 Check-in and 🔥 Fire Hamsters give shop-point bonuses",
+                            zh = "不影响胜负。💰 招财猫 · 🐼 熊猫 · 🔥 火焰仓鼠有商店积分奖励", es = "No afectan al resultado. 💰 Gato, 🐼 Panda y 🔥 Hámster de fuego dan puntos de tienda",
+                            fr = "Aucun effet sur la victoire. 💰 Chat, 🐼 Panda et 🔥 Hamster de feu donnent des points boutique", de = "Kein Einfluss auf Sieg. 💰 Katze, 🐼 Panda und 🔥 Feuerhamster geben Shop-Punkte",
+                            pt = "Não afetam a vitória. 💰 Gato, 🐼 Panda e 🔥 Hamster de fogo dão pontos da loja", ru = "На победу не влияют. 💰 Котик, 🐼 Панда и 🔥 Огненный хомяк дают очки магазина",
+                            ja = "勝敗には影響なし。💰 まねきネコ · 🐼 パンダ · 🔥 ほのおハムスターはポイントボーナスあり", th = "ไม่มีผลต่อการชนะ แฮมสเตอร์ 💰 นำโชค 📜 เช็กอิน และ 🔥 ไฟ ให้โบนัสแต้มร้านค้า", vi = "Không ảnh hưởng thắng thua. Hamster 💰 May mắn, 📜 Điểm danh và 🔥 Lửa cho thưởng điểm cửa hàng", id = "Tidak memengaruhi menang. Hamster 💰 Hoki, 📜 Absen, dan 🔥 Api memberi bonus poin toko", hi = "जीत पर कोई असर नहीं। 💰 लकी, 📜 हाज़िरी और 🔥 आग हैम्स्टर शॉप पॉइंट बोनस देते हैं", ar = "لا تأثير على الفوز. هامستر 💰 الحظ و📜 الحضور و🔥 النار تمنح مكافآت من نقاط المتجر", tw = "不影響勝負。💰 招財貓 · 🐼 熊貓 · 🔥 火焰倉鼠有商店積分獎勵"),
+                        fontSize = 12.sp, color = Ui.text.copy(alpha = 0.7f), modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text(tr("👆 캐릭터를 누르면 자세한 설명과 사기·장착 버튼이 나와요", "👆 Tap a character for details and to buy or equip", zh = "👆 点角色可查看详情并购买或装备", hi = "👆 विवरण और खरीदने/लगाने के लिए किरदार दबाएँ", es = "👆 Toca un personaje para ver detalles y comprar o equipar", fr = "👆 Touche un perso pour voir les détails et l’acheter ou l’équiper", ar = "👆 اضغط على شخصية لرؤية التفاصيل والشراء أو التجهيز", de = "👆 Tippe auf eine Figur für Details, Kauf oder Ausrüsten", pt = "👆 Toque num personagem para ver detalhes e comprar ou equipar", ru = "👆 Нажмите на персонажа, чтобы увидеть описание, купить или надеть", ja = "👆 キャラをタップすると詳しい説明と購入・装備ボタンが出るよ", th = "👆 แตะตัวละครเพื่อดูรายละเอียดและซื้อหรือใส่", vi = "👆 Chạm vào nhân vật để xem chi tiết và mua hoặc dùng", id = "👆 Ketuk karakter untuk detail dan beli atau pakai", tw = "👆 點角色可查看詳情並購買或裝備"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Ui.accent, modifier = Modifier.fillMaxWidth())
+                    Spacer(Modifier.height(8.dp))
+                    // 싼 것부터 (기간 한정은 맨 앞), 🐹 무료 햄스터는 처음, 🦄 계급 캐릭터는 맨 끝
+                    val grid = listOf(Animal.HAMSTER) +
+                        Animal.entries.filter { it.cosmetic && !it.retired && (it.onSale(now) || it in p.skins) }
+                            .sortedWith(compareBy<Animal>({ !(it.limited && it.onSale(now)) }, { it.price })) +
+                        Animal.entries.filter { it.rankOnly }
+                    grid.chunked(3).forEach { row ->
+                        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            row.forEach { a -> SkinTile(a, p, now, Modifier.weight(1f)) { detail = a } }
+                            repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                        }
                     }
                 }
             }
+            Spacer(Modifier.height(16.dp))
         }
+        }
+    }
 
-        // 🌈 땅: 최종 목표. 점수로만 (💰 상점 포인트는 결제로 살 수 있어서 못 씀), 한 번만
-        val landName = tr("땅", "Land", zh = "土地", ja = "土地", th = "ดินแดน", vi = "Vùng đất", id = "Lahan", hi = "ज़मीन", ar = "الأرض", es = "Tierra", fr = "Terre", de = "Land", pt = "Terra", ru = "Земля", tw = "土地")
-        ShopCard(
-            title = tr("🌈 땅", "🌈 Land", zh = "🌈 土地", ja = "🌈 土地", th = "🌈 ดินแดน", vi = "🌈 Vùng đất", id = "🌈 Lahan", hi = "🌈 ज़मीन", ar = "🌈 الأرض", es = "🌈 Tierra", fr = "🌈 Terre", de = "🌈 Land", pt = "🌈 Terra", ru = "🌈 Земля", tw = "🌈 土地"),
-            desc = tr(
-                "고양이 왕국 한가운데의 작은 땅 한 조각.\n이걸 사면… 독립을?!\n🎮 게임으로 모은 점수로만 살 수 있어요 (💰 상점 포인트 사용 불가)",
-                "A small patch of land in the middle of the Cat Kingdom.\nIf you buy it… independence?!\n🎮 Score earned in games only (💰 shop points can't be used)",
-                zh = "猫咪王国正中央的一小块土地。\n买下它……就能独立？！\n🎮 只能用游戏赢得的分数购买（不能用 💰 商店积分）",
-                ja = "ネコ王国のまんなかにある小さな土地。\nこれを買えば…独立！？\n🎮 ゲームで集めたスコアだけで買えます（💰 ショップポイントは使えません）", th = "ผืนดินเล็กๆ กลางอาณาจักรแมว\nถ้าซื้อได้… อิสรภาพ?!\n🎮 ใช้ได้แค่คะแนนจากเกม (ใช้ 💰 แต้มร้านค้าไม่ได้)", vi = "Một mảnh đất nhỏ giữa Vương quốc Mèo.\nNếu mua được… độc lập?!\n🎮 Chỉ dùng điểm kiếm từ trận (không dùng 💰 điểm cửa hàng)", id = "Sepetak lahan kecil di tengah Kerajaan Kucing.\nKalau dibeli… merdeka?!\n🎮 Hanya skor dari laga (💰 poin toko tidak bisa dipakai)", hi = "बिल्ली राज्य के बीचों-बीच ज़मीन का एक छोटा टुकड़ा।\nअगर इसे खरीद लें… तो आज़ादी?!\n🎮 सिर्फ़ गेम में कमाया स्कोर (💰 शॉप पॉइंट नहीं चलेंगे)", ar = "قطعة أرض صغيرة في قلب مملكة القطط.\nإن اشتريتها… استقلال؟!\n🎮 بالنقاط المكتسبة من المباريات فقط (لا تُقبل 💰 نقاط المتجر)", es = "Un pequeño terreno en medio del Reino Gatuno.\nSi lo compras… ¿independencia?!\n🎮 Solo con puntos ganados en partidas (no valen 💰 puntos de tienda)", fr = "Un petit bout de terre au milieu du Royaume des chats.\nSi tu l’achètes… l’indépendance ?!\n🎮 Seulement avec le score gagné en jeu (pas de 💰 points boutique)", de = "Ein kleines Stück Land mitten im Katzenreich.\nWenn du es kaufst … Unabhängigkeit?!\n🎮 Nur mit im Spiel verdienten Punkten (keine 💰 Shop-Punkte)", pt = "Um pedacinho de terra no meio do Reino dos Gatos.\nSe você comprar… independência?!\n🎮 Só com pontos ganhos em partidas (💰 pontos da loja não valem)", ru = "Маленький участок земли посреди Кошачьего королевства.\nКупите его… и независимость?!\n🎮 Только за очки из игр (💰 очки магазина не подходят)", tw = "貓咪王國正中央的一小塊土地。\n買下它……就能獨立？！\n🎮 只能用遊戲贏得的分數購買（不能用 💰 商店積分）",
-            ) + "\n" + tr(
-                "🌾 매일 출석 때 💰 +${Shop.LAND_HARVEST_COINS} 수확 · 🚩 공격하면 무지개 깃발 · 🏳️ 대전 입장 연출",
-                "🌾 💰 +${Shop.LAND_HARVEST_COINS} harvest every check-in · 🚩 rainbow flag on attacks · 🏳️ battle entrance",
-                zh = "🌾 每天签到收获 💰 +${Shop.LAND_HARVEST_COINS} · 🚩 攻击时插上彩虹旗 · 🏳️ 对战入场特效",
-                ja = "🌾 毎日の出席で 💰 +${Shop.LAND_HARVEST_COINS} 収穫 · 🚩 攻撃で虹の旗 · 🏳️ 対戦入場演出", th = "🌾 💰 +${Shop.LAND_HARVEST_COINS} ทุกครั้งที่เช็กอิน · 🚩 ธงสายรุ้งเมื่อโจมตี · 🏳️ ฉากเข้าแข่ง", vi = "🌾 💰 +${Shop.LAND_HARVEST_COINS} mỗi lần điểm danh · 🚩 cờ cầu vồng khi tấn công · 🏳️ màn ra sân", id = "🌾 💰 +${Shop.LAND_HARVEST_COINS} panen tiap absen · 🚩 bendera pelangi saat menyerang · 🏳️ pintu masuk laga", hi = "🌾 हर हाज़िरी पर 💰 +${Shop.LAND_HARVEST_COINS} फ़सल · 🚩 हमले पर इंद्रधनुषी झंडा · 🏳️ मुकाबले में खास एंट्री", ar = "🌾 حصاد 💰 +${Shop.LAND_HARVEST_COINS} مع كل تسجيل حضور · 🚩 علم قوس قزح عند الهجوم · 🏳️ دخول مميز للمباراة", es = "🌾 Cosecha 💰 +${Shop.LAND_HARVEST_COINS} en cada asistencia · 🚩 bandera arcoíris al atacar · 🏳️ entrada a la batalla", fr = "🌾 Récolte 💰 +${Shop.LAND_HARVEST_COINS} à chaque présence · 🚩 drapeau arc-en-ciel en attaque · 🏳️ entrée en combat", de = "🌾 Ernte 💰 +${Shop.LAND_HARVEST_COINS} bei jedem Check-in · 🚩 Regenbogenflagge beim Angriff · 🏳️ Auftritt zum Duellstart", pt = "🌾 Colheita 💰 +${Shop.LAND_HARVEST_COINS} a cada presença · 🚩 bandeira arco-íris ao atacar · 🏳️ entrada na batalha", ru = "🌾 Урожай 💰 +${Shop.LAND_HARVEST_COINS} за каждую отметку · 🚩 радужный флаг при атаке · 🏳️ выход на бой", tw = "🌾 每天簽到收穫 💰 +${Shop.LAND_HARVEST_COINS} · 🚩 攻擊時插上彩虹旗 · 🏳️ 對戰入場特效",
-            ),
-            price = Shop.LAND_PRICE,
-            owned = if (p.land) tr("🌈 우리 땅!", "🌈 Ours!", zh = "🌈 我们的土地！", ja = "🌈 ぼくらの土地！", th = "🌈 ของเรา!", vi = "🌈 Của ta!", id = "🌈 Milik kita!", hi = "🌈 हमारी है!", ar = "🌈 أرضنا!", es = "🌈 ¡Es nuestra!", fr = "🌈 À nous !", de = "🌈 Unser!", pt = "🌈 É nossa!", ru = "🌈 Наша!", tw = "🌈 我們的土地！") else null,
-            art = { LandArt(Modifier.size(88.dp)) },
-        ) {
-            if (p.land) {
-                Button(
-                    onClick = vm::showLandEnding, shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Ui.accent),
-                ) { Text(tr("엔딩 다시 보기", "Watch the ending again", zh = "再看一次结局", ja = "エンディングをもう一度", th = "ดูฉากจบอีกครั้ง", vi = "Xem lại đoạn kết", id = "Tonton ending lagi", hi = "अंत फिर से देखें", ar = "شاهد النهاية مجددًا", es = "Ver el final otra vez", fr = "Revoir la fin", de = "Ende noch mal ansehen", pt = "Ver o final de novo", ru = "Посмотреть финал снова", tw = "再看一次結局"), fontWeight = FontWeight.Bold) }
-            } else {
-                Button(
-                    onClick = { confirm = Purchase("LAND", landName, Shop.LAND_PRICE) },
-                    enabled = !ui.shopBusy && p.score >= Shop.LAND_PRICE,
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Ui.primary),
-                ) {
-                    Text(
-                        if (p.score >= Shop.LAND_PRICE) tr("점수 ${Shop.LAND_PRICE}점에 사기", "Buy for ${Shop.LAND_PRICE} score", zh = "用 ${Shop.LAND_PRICE} 分购买", ja = "スコア${Shop.LAND_PRICE}点で買う", th = "ซื้อด้วยคะแนน ${Shop.LAND_PRICE}", vi = "Mua bằng ${Shop.LAND_PRICE} điểm hạng", id = "Beli dengan ${Shop.LAND_PRICE} skor", hi = "${Shop.LAND_PRICE} स्कोर में खरीदें", ar = "اشترِ مقابل ${Shop.LAND_PRICE} نقطة", es = "Comprar por ${Shop.LAND_PRICE} puntos", fr = "Acheter pour ${Shop.LAND_PRICE} de score", de = "Für ${Shop.LAND_PRICE} Punkte kaufen", pt = "Comprar por ${Shop.LAND_PRICE} pontos", ru = "Купить за ${Shop.LAND_PRICE} очков", tw = "用 ${Shop.LAND_PRICE} 分購買")
-                        else tr("${Shop.LAND_PRICE - p.score}점 더 모아요", "${Shop.LAND_PRICE - p.score} more to go", zh = "还差 ${Shop.LAND_PRICE - p.score} 分", ja = "あと${Shop.LAND_PRICE - p.score}点", th = "อีก ${Shop.LAND_PRICE - p.score}", vi = "Còn ${Shop.LAND_PRICE - p.score} nữa", id = "Kurang ${Shop.LAND_PRICE - p.score} lagi", hi = "${Shop.LAND_PRICE - p.score} और चाहिए", ar = "باقي ${Shop.LAND_PRICE - p.score}", es = "Faltan ${Shop.LAND_PRICE - p.score}", fr = "Encore ${Shop.LAND_PRICE - p.score}", de = "Noch ${Shop.LAND_PRICE - p.score}", pt = "Faltam ${Shop.LAND_PRICE - p.score}", ru = "Осталось ${Shop.LAND_PRICE - p.score}", tw = "還差 ${Shop.LAND_PRICE - p.score} 分"),
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
+    // ✨ 스킨 자세히 보기: 큰 그림 · 설명 · 사기/장착
+    val d = detail
+    if (p != null && d != null) LobbyPopup(d.label, onDismiss = { detail = null }) {
+        when {
+            d == Animal.HAMSTER -> {
+                    // 무료 햄스터 옷: 사지 않고 바로 장착 (모습만 바뀌고 효과 없음)
+                    val hamOn = p.equipped == Animal.HAMSTER
+                    ShopCard(
+                        vertical = true,
+                        title = tr("🐹 햄스터", "🐹 Hamster", zh = "🐹 仓鼠", hi = "🐹 हैम्स्टर", es = "🐹 Hámster", fr = "🐹 Hamster", ar = "🐹 هامستر", de = "🐹 Hamster", pt = "🐹 Hamster", ru = "🐹 Хомяк", ja = "🐹 ハムスター", th = "🐹 แฮมสเตอร์", vi = "🐹 Hamster", id = "🐹 Hamster", tw = "🐹 倉鼠"),
+                        desc = tr(
+                            "🎁 무료! 내 캐릭터를 햄스터로 바꿔요.\n효과는 없고 몇 판을 해도 줄지 않아요 (모든 대전에서 모습만)",
+                            "🎁 Free! Turn your character into a hamster.\nNo effect and never used up (look only, in every battle)",
+                            zh = "🎁 免费！把你的角色换成仓鼠。\n没有效果，也不会消耗（所有对战中仅外观）",
+                            hi = "🎁 मुफ़्त! अपने किरदार को हैम्स्टर बनाएँ।\nकोई असर नहीं, कभी खत्म नहीं होता (हर मुकाबले में सिर्फ़ रूप)",
+                            es = "🎁 ¡Gratis! Convierte tu personaje en hámster.\nSin efecto y nunca se gasta (solo aspecto, en todas las batallas)",
+                            fr = "🎁 Gratuit ! Transforme ton perso en hamster.\nAucun effet, jamais consommé (look seulement, dans tous les combats)",
+                            ar = "🎁 مجانًا! حوّل شخصيتك إلى هامستر.\nبلا تأثير ولا يُستهلك أبدًا (الشكل فقط في كل المعارك)",
+                            de = "🎁 Gratis! Mach deine Figur zum Hamster.\nKein Effekt, wird nie verbraucht (nur Look, in jedem Duell)",
+                            pt = "🎁 Grátis! Transforme seu personagem em hamster.\nSem efeito e nunca acaba (só visual, em todas as batalhas)",
+                            ru = "🎁 Бесплатно! Превратите персонажа в хомяка.\nБез эффекта и не тратится (только вид, в любом бою)",
+                            ja = "🎁 無料！自分のキャラをハムスターに。\n効果なし・減りません（どの対戦でも見た目だけ）", th = "🎁 ฟรี! เปลี่ยนตัวละครเป็นแฮมสเตอร์\nไม่มีผลและไม่หมด (แค่หน้าตา ทุกการแข่ง)", vi = "🎁 Miễn phí! Biến nhân vật thành hamster.\nKhông có hiệu ứng, không bao giờ hết (chỉ ngoại hình, mọi trận)", id = "🎁 Gratis! Ubah karaktermu jadi hamster.\nTanpa efek dan tak pernah habis (tampilan saja, di semua laga)", tw = "🎁 免費！把你的角色換成倉鼠。\n沒有效果，也不會消耗（所有對戰中僅外觀）",
+                        ),
+                        price = null,
+                        owned = if (hamOn) tr("✅ 장착 중", "✅ Equipped", zh = "✅ 已装备", hi = "✅ लगाया हुआ", es = "✅ Equipado", fr = "✅ Équipé", ar = "✅ مُجهَّز", de = "✅ Ausgerüstet", pt = "✅ Equipado", ru = "✅ Надето", ja = "✅ 装備中", th = "✅ ใส่อยู่", vi = "✅ Đang dùng", id = "✅ Dipakai", tw = "✅ 已裝備") else null,
+                        art = { Critter(Side.HAMSTER, Modifier.size(84.dp), skin = Animal.HAMSTER, happy = hamOn) },
+                    ) {
+                        if (hamOn) {
+                            OutlinedButton(onClick = { vm.equip(null) }, enabled = !ui.shopBusy, shape = RoundedCornerShape(16.dp)) {
+                                Text(tr("장착 해제", "Unequip", zh = "卸下", hi = "हटाएँ", es = "Quitar", fr = "Retirer", ar = "إزالة", de = "Ablegen", pt = "Desequipar", ru = "Снять", ja = "外す", th = "ถอด", vi = "Tháo", id = "Lepas", tw = "卸下"), color = Ui.text)
+                            }
+                        } else {
+                            Button(
+                                onClick = { vm.equip(Animal.HAMSTER) }, enabled = !ui.shopBusy, shape = RoundedCornerShape(16.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = Ui.accent),
+                            ) { Text(tr("무료로 장착", "Equip for free", zh = "免费装备", hi = "मुफ़्त में लगाएँ", es = "Equipar gratis", fr = "Équiper gratuitement", ar = "تجهيز مجانًا", de = "Gratis ausrüsten", pt = "Equipar grátis", ru = "Надеть бесплатно", ja = "無料で装備", th = "ใส่ฟรี", vi = "Trang bị miễn phí", id = "Pakai gratis", tw = "免費裝備"), fontWeight = FontWeight.Bold) }
+                        }
+                    }
+            }
+            d.rankOnly -> {
+                val a = d
+                        val unlocked = p.score >= a.rankMin
+                        val on = p.equipped == a
+                        ShopCard(
+                            vertical = true,
+                            title = a.label,
+                            desc = unicornDesc(p, a.rankMin) + "\n" + markDesc(a),
+                            price = null,
+                            owned = when {
+                                on -> tr("✅ 장착 중", "✅ Equipped", zh = "✅ 已装备", es = "✅ Equipado", fr = "✅ Équipé", de = "✅ Ausgerüstet", pt = "✅ Equipado", ru = "✅ Надето", ja = "✅ 装備中", th = "✅ ใส่อยู่", vi = "✅ Đang dùng", id = "✅ Dipakai", hi = "✅ लगाया हुआ", ar = "✅ مُجهَّز", tw = "✅ 已裝備")
+                                unlocked -> tr("💎 해금됨", "💎 Unlocked", zh = "💎 已解锁", es = "💎 Desbloqueado", fr = "💎 Débloqué", de = "💎 Freigeschaltet", pt = "💎 Desbloqueado", ru = "💎 Открыто", ja = "💎 解放済み", th = "💎 ปลดล็อกแล้ว", vi = "💎 Đã mở khóa", id = "💎 Terbuka", hi = "💎 खुल गया", ar = "💎 مفتوح", tw = "💎 已解鎖")
+                                else -> tr("🔒 앞으로 ${a.rankMin - p.score}점", "🔒 ${a.rankMin - p.score} pts to go", zh = "🔒 还差 ${a.rankMin - p.score} 分", es = "🔒 Faltan ${a.rankMin - p.score} pts",
+                                    fr = "🔒 Encore ${a.rankMin - p.score} pts", de = "🔒 Noch ${a.rankMin - p.score} Pkt", pt = "🔒 Faltam ${a.rankMin - p.score} pts", ru = "🔒 Ещё ${a.rankMin - p.score} очк.", ja = "🔒 あと${a.rankMin - p.score}点", th = "🔒 อีก ${a.rankMin - p.score} แต้ม", vi = "🔒 Còn ${a.rankMin - p.score} điểm", id = "🔒 Kurang ${a.rankMin - p.score} poin", hi = "🔒 ${a.rankMin - p.score} अंक बाकी", ar = "🔒 باقي ${a.rankMin - p.score} نقطة", tw = "🔒 還差 ${a.rankMin - p.score} 分")
+                            },
+                            art = { Critter(Side.HAMSTER, Modifier.size(84.dp).alpha(if (unlocked) 1f else 0.55f), skin = a, happy = on) },
+                        ) {
+                            when {
+                                on -> OutlinedButton(onClick = { vm.equip(null) }, enabled = !ui.shopBusy, shape = RoundedCornerShape(16.dp)) {
+                                    Text(tr("장착 해제", "Unequip", zh = "卸下", es = "Quitar", fr = "Retirer", de = "Ablegen", pt = "Desequipar", ru = "Снять", ja = "外す", th = "ถอด", vi = "Tháo", id = "Lepas", hi = "हटाएँ", ar = "إزالة", tw = "卸下"), color = Ui.text)
+                                }
+                                else -> Button(
+                                    onClick = { vm.equip(a) }, enabled = unlocked && !ui.shopBusy, shape = RoundedCornerShape(16.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = Ui.accent),
+                                ) { Text(if (unlocked) tr("장착하기", "Equip", zh = "装备", es = "Equipar", fr = "Équiper", de = "Ausrüsten", pt = "Equipar", ru = "Надеть", ja = "装備する", th = "ใส่", vi = "Trang bị", id = "Pakai", hi = "लगाएँ", ar = "تجهيز", tw = "裝備") else "🔒", fontWeight = FontWeight.Bold) }
+                            }
+                        }
+            }
+            else -> {
+                val a = d
+                        val have = a in p.skins
+                        val selling = a.onSale(now)
+                        val on = p.equipped == a
+                        val side = if (a.looksLikeCat) Side.CAT else Side.HAMSTER
+                        ShopCard(
+                            vertical = true,
+                            title = if (a.limited) "${a.label}  ${LimitedText.badge}" else a.label,
+                            desc = (if (a.limited) limitedLine(a, now) + "\n" else "") + skinDesc(a, p) + "\n" + markDesc(a),
+                            price = if (have) null else a.price,
+                            owned = when {
+                                on -> tr("✅ 장착 중", "✅ Equipped", zh = "✅ 已装备", hi = "✅ लगाया हुआ", es = "✅ Equipado", fr = "✅ Équipé", ar = "✅ مُجهَّز", de = "✅ Ausgerüstet", pt = "✅ Equipado", ru = "✅ Надето", ja = "✅ 装備中", th = "✅ ใส่อยู่", vi = "✅ Đang dùng", id = "✅ Dipakai", tw = "✅ 已裝備")
+                                have -> tr("💎 보유 중", "💎 Owned", zh = "💎 已拥有", es = "💎 Tuyo", fr = "💎 Possédé", de = "💎 Im Besitz", pt = "💎 Seu", ru = "💎 Есть", ja = "💎 所持中", th = "💎 มีแล้ว", vi = "💎 Đã có", id = "💎 Dimiliki", hi = "💎 आपके पास है", ar = "💎 تملكه", tw = "💎 已擁有")
+                                else -> null
+                            },
+                            art = { Critter(side, Modifier.size(84.dp), skin = a, happy = on, ribbons = if (a == Animal.RABBIT) p.winStreak.coerceIn(0, Shop.RABBIT_MAX_RIBBONS).coerceAtLeast(if (have) 0 else 3) else 0) },
+                        ) {
+                            when {
+                                on -> OutlinedButton(onClick = { vm.equip(null) }, enabled = !ui.shopBusy, shape = RoundedCornerShape(16.dp)) {
+                                    Text(tr("장착 해제", "Unequip", zh = "卸下", hi = "हटाएँ", es = "Quitar", fr = "Retirer", ar = "إزالة", de = "Ablegen", pt = "Desequipar", ru = "Снять", ja = "外す", th = "ถอด", vi = "Tháo", id = "Lepas", tw = "卸下"), color = Ui.text)
+                                }
+                                have -> Button(
+                                    onClick = { vm.equip(a) }, enabled = !ui.shopBusy, shape = RoundedCornerShape(16.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = Ui.accent),
+                                ) { Text(tr("장착하기", "Equip", zh = "装备", hi = "लगाएँ", es = "Equipar", fr = "Équiper", ar = "تجهيز", de = "Ausrüsten", pt = "Equipar", ru = "Надеть", ja = "装備する", th = "ใส่", vi = "Trang bị", id = "Pakai", tw = "裝備"), fontWeight = FontWeight.Bold) }
+                                else -> Button(
+                                    onClick = { confirm = Purchase(a.name, a.label, a.price) },
+                                    enabled = !ui.shopBusy && selling && p.score + p.coins >= a.price,
+                                    shape = RoundedCornerShape(16.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = Ui.primary),
+                                ) { Text(tr("${a.price}점에 사기", "Buy for ${a.price} pts", zh = "${a.price} 分购买", hi = "${a.price} अंक में खरीदें", es = "Comprar por ${a.price} pts", fr = "Acheter pour ${a.price} pts", ar = "اشترِ مقابل ${a.price} نقطة", de = "Für ${a.price} Pkt kaufen", pt = "Comprar por ${a.price} pts", ru = "Купить за ${a.price} очк.", ja = "${a.price}点で買う", th = "ซื้อ ${a.price} แต้ม", vi = "Mua ${a.price} điểm", id = "Beli ${a.price} poin", tw = "${a.price} 分購買"), fontWeight = FontWeight.Bold) }
+                            }
+                            if (have && a == Animal.TWIN) {
+                                OutlinedButton(onClick = { twinPicker = true }, enabled = !ui.shopBusy, shape = RoundedCornerShape(16.dp)) {
+                                    Text(CharText.twinPickButton, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                            if (have) LobbyMusicButton(a)
+                        }
             }
         }
     }
+    if (p != null) {
+        if (twinPicker) TwinPickDialog(p, onSave = { vm.setTwinPick(it); twinPicker = false }, onClose = { twinPicker = false })
+    }
+
 
     confirm?.let { (item, label, price, qty) ->
         // 상점 포인트 먼저, 모자라면 랭킹 점수 (서버와 같은 규칙). 🌈 땅은 랭킹 점수로만
@@ -3038,8 +3248,26 @@ private fun ShopCard(
     price: Int?,
     owned: String?,
     art: @Composable () -> Unit,
+    /** ✨ 스킨 자세히 보기 창: 큰 그림을 위에, 글과 버튼은 아래에 */
+    vertical: Boolean = false,
     action: @Composable () -> Unit,
 ) {
+    if (vertical) {
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(
+                Modifier.size(180.dp).background(Brush.radialGradient(listOf(Color.White, Ui.bgTop)), RoundedCornerShape(36.dp)),
+                contentAlignment = Alignment.Center,
+            ) { Box(Modifier.scale(1.75f)) { art() } }
+            Spacer(Modifier.height(10.dp))
+            if (price != null) Text(tr("${price}점", "${price} pts", zh = "${price} 分", hi = "${price} अंक", es = "${price} pts", fr = "${price} pts", ar = "${price} نقطة", de = "${price} Pkt", pt = "${price} pts", ru = "${price} очк.", ja = "${price}点", th = "${price} แต้ม", vi = "${price} điểm", id = "${price} poin", tw = "${price} 分"), fontWeight = FontWeight.Black, fontSize = 20.sp, color = Ui.primaryDark)
+            if (owned != null) Text(owned, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Ui.accent)
+            Spacer(Modifier.height(8.dp))
+            Text(desc, fontSize = 14.sp, color = Ui.text.copy(alpha = 0.85f), lineHeight = 20.sp, modifier = Modifier.fillMaxWidth())
+            Spacer(Modifier.height(12.dp))
+            action()
+        }
+        return
+    }
     SoftCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
@@ -3060,6 +3288,75 @@ if (price != null) Text(maxLines = 1, softWrap = false, text = tr("${price}점",
                 action()
             }
         }
+    }
+}
+
+/** 🗂 상점 탭 줄 */
+@Composable
+private fun ShopTabs(selected: Int, labels: List<String>, onSelect: (Int) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.7f), RoundedCornerShape(50)).padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        labels.forEachIndexed { i, label ->
+            val on = i == selected
+            Box(
+                Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(50))
+                    .background(if (on) Ui.primary else Color.Transparent)
+                    .clickable { onSelect(i) }
+                    .padding(vertical = 9.dp, horizontal = 4.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    label, fontSize = 14.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center,
+                    color = if (on) Color.White else Ui.text, maxLines = 2, lineHeight = 16.sp,
+                )
+            }
+        }
+    }
+}
+
+/** ✨ 스킨 칸: 캐릭터 그림 + 이름 + 가격/상태 (누르면 자세히 보기) */
+@Composable
+private fun SkinTile(a: Animal, p: com.bubble.game.data.Profile, now: Long, modifier: Modifier, onClick: () -> Unit) {
+    val on = p.equipped == a || (a == Animal.HAMSTER && p.equipped == Animal.HAMSTER)
+    val have = a == Animal.HAMSTER || a in p.skins || (a.rankOnly && p.score >= a.rankMin)
+    val side = if (a.looksLikeCat) Side.CAT else Side.HAMSTER
+    Column(
+        modifier
+            .shadow(if (on) 4.dp else 1.dp, RoundedCornerShape(20.dp))
+            .background(if (on) Color(0xFFFFF0F7) else Color.White, RoundedCornerShape(20.dp))
+            .border(if (on) 2.dp else 0.dp, if (on) Ui.primary else Color.Transparent, RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(20.dp))
+            .clickable(onClick = onClick)
+            .padding(vertical = 8.dp, horizontal = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(contentAlignment = Alignment.TopStart) {
+            Critter(
+                side, Modifier.size(78.dp).alpha(if (a.rankOnly && !have) 0.55f else 1f), skin = a, happy = on,
+                ribbons = if (a == Animal.RABBIT) p.winStreak.coerceIn(0, Shop.RABBIT_MAX_RIBBONS).coerceAtLeast(if (a in p.skins) 0 else 3) else 0,
+            )
+            if (a.limited) Text(
+                "⏳", fontSize = 13.sp,
+                modifier = Modifier.background(Color(0xFFFFF3C4), CircleShape).padding(3.dp),
+            )
+        }
+        Text(
+            a.label, fontSize = 12.sp, fontWeight = FontWeight.Black, color = Ui.text,
+            textAlign = TextAlign.Center, maxLines = 2, lineHeight = 14.sp, minLines = 2,
+        )
+        val (status, color) = when {
+            on -> tr("✅ 장착 중", "✅ Equipped", zh = "✅ 已装备", hi = "✅ लगाया हुआ", es = "✅ Equipado", fr = "✅ Équipé", ar = "✅ مُجهَّز", de = "✅ Ausgerüstet", pt = "✅ Equipado", ru = "✅ Надето", ja = "✅ 装備中", th = "✅ ใส่อยู่", vi = "✅ Đang dùng", id = "✅ Dipakai", tw = "✅ 已裝備") to Ui.primaryDark
+            a == Animal.HAMSTER -> tr("무료", "Free", zh = "免费", hi = "मुफ़्त", es = "Gratis", fr = "Gratuit", ar = "مجاني", de = "Gratis", pt = "Grátis", ru = "Бесплатно", ja = "無料", th = "ฟรี", vi = "Miễn phí", id = "Gratis", tw = "免費") to Color(0xFF2E9E5B)
+            have -> tr("💎 보유", "💎 Owned", zh = "💎 已拥有", hi = "💎 आपका", es = "💎 Tuyo", fr = "💎 Possédé", ar = "💎 تملكه", de = "💎 Im Besitz", pt = "💎 Seu", ru = "💎 Есть", ja = "💎 所持", th = "💎 มีแล้ว", vi = "💎 Đã có", id = "💎 Dimiliki", tw = "💎 已擁有") to Ui.accent
+            a.rankOnly -> "🔒 ${a.rankMin}" to Ui.text.copy(alpha = 0.6f)
+            !a.onSale(now) -> "⏳ —" to Ui.text.copy(alpha = 0.6f)
+            else -> "💰 ${a.price}" to Color(0xFFC88A00)
+        }
+        Text(status, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -3324,6 +3621,7 @@ private fun StarterPackCard(vm: AppViewModel, busy: Boolean) {
                         ja = "🚀 ×3ブースター3個 + 💖 復活薬3個（アカウントごとに1回）", th = "🚀 บูสเตอร์ x3 จำนวน 3 อัน + 💖 ยาชุบชีวิต 3 ขวด (บัญชีละครั้ง)", vi = "🚀 3 booster x3 + 💖 3 thuốc hồi sinh (mỗi tài khoản một lần)", id = "🚀 3 booster x3 + 💖 3 ramuan hidup (sekali per akun)", tw = "🚀 ×3 加成 3 個 + 💖 復活藥水 3 瓶（每個帳號一次）"),
                     fontSize = 12.sp, color = Ui.text.copy(alpha = 0.8f), lineHeight = 16.sp,
                 )
+                Text(tr("🫧 뽁뽁이(방어막) 3개도 함께!", "🫧 Plus 3 bubble wraps (shields)!", zh = "🫧 还有 3 个泡泡膜（护盾）！", hi = "🫧 साथ में 3 बबल रैप (ढाल)!", es = "🫧 ¡Y 3 plásticos de burbujas (escudos)!", fr = "🫧 Et 3 papiers bulle (boucliers) !", ar = "🫧 ومعها 3 أغلفة فقاعات (دروع)!", de = "🫧 Dazu 3 Luftpolsterfolien (Schilde)!", pt = "🫧 E 3 plásticos-bolha (escudos)!", ru = "🫧 И ещё 3 пупырки (щиты)!", ja = "🫧 プチプチ（シールド）3個も！", th = "🫧 แถมบับเบิ้ลกันกระแทก (โล่) 3 อัน!", vi = "🫧 Kèm 3 màng bong bóng (khiên)!", id = "🫧 Plus 3 bubble wrap (perisai)!", tw = "🫧 還有 3 個泡泡紙（護盾）！"), fontSize = 12.sp, fontWeight = FontWeight.Black, color = Color(0xFF3A7BD5), lineHeight = 16.sp)
             }
             Spacer(Modifier.width(8.dp))
             Button(
@@ -4731,5 +5029,34 @@ internal fun limitedLine(a: Animal, now: Long): String {
         d > 0 -> LimitedText.leftDays(d, h)
         h > 0 -> LimitedText.leftHours(h, m)
         else -> LimitedText.leftMinutes(m)
+    }
+}
+
+
+/** 📅 이모지는 폰에 따라 "July 17" 같은 날짜가 찍혀 나와서, 날짜 없는 달력을 직접 그린다. */
+@Composable
+private fun BlankCalendarIcon() {
+    androidx.compose.foundation.Canvas(Modifier.size(32.dp)) {
+        val w = size.width; val h = size.height
+        val body = androidx.compose.ui.geometry.CornerRadius(w * 0.14f)
+        val top = h * 0.14f
+        // 몸통 + 빨간 머리띠
+        drawRoundRect(Color(0xFFE8EEF5), androidx.compose.ui.geometry.Offset(w * 0.06f, top), androidx.compose.ui.geometry.Size(w * 0.88f, h * 0.80f), body)
+        drawRoundRect(Color(0xFFFF6B6B), androidx.compose.ui.geometry.Offset(w * 0.06f, top), androidx.compose.ui.geometry.Size(w * 0.88f, h * 0.26f), body)
+        drawRect(Color(0xFFFF6B6B), androidx.compose.ui.geometry.Offset(w * 0.06f, top + h * 0.13f), androidx.compose.ui.geometry.Size(w * 0.88f, h * 0.13f))
+        // 고리 두 개
+        for (x in listOf(0.30f, 0.70f)) drawRoundRect(
+            Color(0xFF5B6475), androidx.compose.ui.geometry.Offset(w * x - w * 0.05f, h * 0.04f),
+            androidx.compose.ui.geometry.Size(w * 0.10f, h * 0.20f), androidx.compose.ui.geometry.CornerRadius(w * 0.05f),
+        )
+        // 칸 (3×3 점) — 하나는 체크 표시처럼 색칠
+        for (r in 0 until 3) for (c in 0 until 3) {
+            val on = r == 1 && c == 1
+            drawRoundRect(
+                if (on) Color(0xFFFF9F43) else Color(0xFFB7C2D0),
+                androidx.compose.ui.geometry.Offset(w * (0.20f + c * 0.22f), h * (0.48f + r * 0.15f)),
+                androidx.compose.ui.geometry.Size(w * 0.16f, h * 0.10f), androidx.compose.ui.geometry.CornerRadius(w * 0.03f),
+            )
+        }
     }
 }

@@ -142,90 +142,58 @@ private fun PersonRow(
 
 private fun battleLabel() = tr("⚔️ 대전", "⚔️ Battle", zh = "⚔️ 对战", es = "⚔️ Retar", ja = "⚔️ 対戦", th = "⚔️ แข่ง", vi = "⚔️ Đấu", id = "⚔️ Tanding", hi = "⚔️ मुकाबला", ar = "⚔️ مباراة", fr = "⚔️ Combat", de = "⚔️ Duell", pt = "⚔️ Batalha", ru = "⚔️ Бой", tw = "⚔️ 對戰")
 
-/** 로비 카드: 최근 대전 5판 (+ 친구 목록 버튼) */
+/** 👥 친구 창 안: 최근 대전 5판 (친구 신청 · 온라인 상대에게 대전 신청) */
 @Composable
-fun SocialCard(vm: AppViewModel, ui: LobbyUi) {
-    var showFriends by remember { mutableStateOf(false) }
+internal fun RecentBattles(vm: AppViewModel, ui: LobbyUi) {
     val social = ui.social
-    if (showFriends) FriendsDialog(vm, ui) { showFriends = false; vm.clearSearch() }
-    Card(
-        colors = CardDefaults.cardColors(containerColor = Ui.card),
-        shape = RoundedCornerShape(24.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-    ) {
-        Column(Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(tr("⚔️ 최근 대전", "⚔️ Recent battles", zh = "⚔️ 最近对战", es = "⚔️ Partidas recientes", ja = "⚔️ 最近の対戦", th = "⚔️ การแข่งล่าสุด", vi = "⚔️ Trận gần đây", id = "⚔️ Laga terbaru", hi = "⚔️ हाल के मुकाबले", ar = "⚔️ المباريات الأخيرة", fr = "⚔️ Combats récents", de = "⚔️ Letzte Duelle", pt = "⚔️ Batalhas recentes", ru = "⚔️ Последние бои", tw = "⚔️ 最近對戰"), fontWeight = FontWeight.Bold, color = Ui.text, modifier = Modifier.weight(1f))
-                val onlineFriends = social?.friends?.count { it.online } ?: 0
-                Box {
-                    Button(
-                        onClick = { showFriends = true; vm.refreshSocial() },
-                        shape = RoundedCornerShape(18.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Ui.primary),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                    ) {
-                        Text(
-                            "👥 " + tr("친구", "Friends", zh = "好友", es = "Amigos", ja = "友だち", th = "เพื่อน", vi = "Bạn bè", id = "Teman", hi = "दोस्त", ar = "الأصدقاء", fr = "Amis", de = "Freunde", pt = "Amigos", ru = "Друзья", tw = "好友") +
-                                " ${social?.friends?.size ?: 0}/${social?.max ?: OnlineRepository.MAX_FRIENDS}" +
-                                if (onlineFriends > 0) "  🟢$onlineFriends" else "",
-                            fontSize = 13.sp, fontWeight = FontWeight.Bold,
-                        )
-                    }
-                    val req = social?.incoming?.size ?: 0
-                    // 받은 친구 요청 수 + 오늘 아직 선물 안 한 친구가 있으면 🎁 표시
-                if (req == 0 && social?.friends?.any { !it.giftedToday } == true) {
-                    Text("🎁", fontSize = 13.sp, modifier = Modifier.align(Alignment.TopEnd))
-                }
-                if (req > 0) {
-                        Text(
-                            "$req", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Black,
-                            modifier = Modifier.align(Alignment.TopEnd).background(Ui.danger, CircleShape).padding(horizontal = 6.dp, vertical = 1.dp),
-                        )
-                    }
-                }
-            }
-            Spacer(Modifier.height(4.dp))
-            when {
-                social == null -> Text(tr("불러오는 중…", "Loading…", zh = "加载中…", es = "Cargando…", ja = "読み込み中…", th = "กำลังโหลด…", vi = "Đang tải…", id = "Memuat…", hi = "लोड हो रहा है…", ar = "جارٍ التحميل…", fr = "Chargement…", de = "Lädt…", pt = "Carregando…", ru = "Загрузка…", tw = "載入中…"), fontSize = 12.sp, color = Ui.text.copy(alpha = 0.6f))
-                social.recent.isEmpty() -> Text(
-                    tr("아직 대전 기록이 없어요. 랜덤 매칭이나 친구 대전을 해 보세요!", "No battles yet. Try a random match or a friend battle!",
-                        zh = "还没有对战记录。试试随机匹配或好友对战吧！", es = "Aún no hay partidas. ¡Prueba una partida aleatoria!", ja = "まだ対戦記録がありません。ランダムマッチや友だち対戦をしてみよう！", th = "ยังไม่มีการแข่ง ลองจับคู่สุ่มหรือแข่งกับเพื่อนสิ!", vi = "Chưa có trận nào. Thử trận ngẫu nhiên hoặc đấu bạn bè nhé!", id = "Belum ada laga. Coba laga acak atau tanding teman!", hi = "अभी कोई मुकाबला नहीं। रैंडम मैच या दोस्त से मुकाबला आज़माएँ!", ar = "لا مباريات بعد. جرّب مباراة عشوائية أو مباراة صديق!", fr = "Aucun combat pour l’instant. Essaie un match aléatoire ou un combat entre amis !", de = "Noch keine Duelle. Probier ein Zufallsmatch oder ein Freundesduell!", pt = "Nenhuma batalha ainda. Tente uma partida aleatória ou com amigo!", ru = "Боёв пока нет. Попробуйте случайный матч или бой с другом!", tw = "還沒有對戰記錄。試試隨機配對或好友對戰吧！"),
-                    fontSize = 12.sp, color = Ui.text.copy(alpha = 0.6f),
-                )
-                else -> social.recent.forEach { g ->
-                    val p = g.player
-                    PersonRow(
-                        p,
-                        sub = if (g.won) tr("🏆 승", "🏆 Won", zh = "🏆 胜", es = "🏆 Ganó", ja = "🏆 勝ち", th = "🏆 ชนะ", vi = "🏆 Thắng", id = "🏆 Menang", hi = "🏆 जीते", ar = "🏆 فوز", fr = "🏆 Gagné", de = "🏆 Gewonnen", pt = "🏆 Venceu", ru = "🏆 Победа", tw = "🏆 勝") else tr("💔 패", "💔 Lost", zh = "💔 负", es = "💔 Perdió", ja = "💔 負け", th = "💔 แพ้", vi = "💔 Thua", id = "💔 Kalah", hi = "💔 हारे", ar = "💔 خسارة", fr = "💔 Perdu", de = "💔 Verloren", pt = "💔 Perdeu", ru = "💔 Поражение", tw = "💔 負"),
-                        subColor = if (g.won) Ui.accent else Ui.danger,
-                    ) {
-                        val blocked = p.uid in Blocked.ids
-                        if (!g.gone && !p.friend && !blocked) {
-                            val requested = p.requested || p.uid in social.outgoing
-                            Pill(if (requested) tr("요청됨", "Sent", zh = "已申请", es = "Enviada", ja = "申請済み", th = "ส่งแล้ว", vi = "Đã gửi", id = "Terkirim", hi = "भेजा", ar = "أُرسل", fr = "Envoyé", de = "Gesendet", pt = "Enviado", ru = "Отправлено", tw = "已申請") else tr("+친구", "+Friend", zh = "+好友", es = "+Amigo", ja = "+友だち", th = "+เพื่อน", vi = "+Bạn", id = "+Teman", hi = "+दोस्त", ar = "+صديق", fr = "+Ami", de = "+Freund", pt = "+Amigo", ru = "+Друг", tw = "+好友"),
-                                enabled = !requested && !ui.socialBusy, color = Ui.primary) { vm.addFriend(p) }
-                        }
-                        if (!blocked) Pill(battleLabel(), enabled = p.online && !g.gone) { vm.challenge(p) }
-                        if (!g.gone) PlayerActionsMenu(vm, p.uid, p.name, gameId = g.gameId.ifBlank { null })
-                    }
-                }
-            }
-            Spacer(Modifier.height(4.dp))
-            Text(
-                tr("🟢 온라인인 상대에게 1:1 대전을 신청할 수 있어요 · 승리 +${OnlineRepository.FRIEND_WIN_POINTS} · 패배 -${OnlineRepository.FRIEND_LOSE_POINTS} (같은 상대와 하루 ${OnlineRepository.FRIEND_RATED_PER_DAY}판까지)",
-                    "🟢 Challenge online players to a 1:1 · Win +${OnlineRepository.FRIEND_WIN_POINTS} · Lose -${OnlineRepository.FRIEND_LOSE_POINTS} (${OnlineRepository.FRIEND_RATED_PER_DAY} scored games per person per day)",
-                    zh = "🟢 可向在线玩家发起 1:1 对战 · 胜 +${OnlineRepository.FRIEND_WIN_POINTS} · 负 -${OnlineRepository.FRIEND_LOSE_POINTS}（同一对手每天 ${OnlineRepository.FRIEND_RATED_PER_DAY} 局计分）",
-                    ja = "🟢 オンラインの相手に1対1を申し込めます · 勝ち +${OnlineRepository.FRIEND_WIN_POINTS} · 負け -${OnlineRepository.FRIEND_LOSE_POINTS}（同じ相手とは1日${OnlineRepository.FRIEND_RATED_PER_DAY}戦まで）", th = "🟢 ท้าผู้เล่นออนไลน์แบบ 1:1 · ชนะ +${OnlineRepository.FRIEND_WIN_POINTS} · แพ้ -${OnlineRepository.FRIEND_LOSE_POINTS} (นับแต้ม ${OnlineRepository.FRIEND_RATED_PER_DAY} เกมต่อคนต่อวัน)", vi = "🟢 Thách đấu 1:1 người đang online · Thắng +${OnlineRepository.FRIEND_WIN_POINTS} · Thua -${OnlineRepository.FRIEND_LOSE_POINTS} (${OnlineRepository.FRIEND_RATED_PER_DAY} trận tính điểm mỗi người mỗi ngày)", id = "🟢 Tantang pemain online 1:1 · Menang +${OnlineRepository.FRIEND_WIN_POINTS} · Kalah -${OnlineRepository.FRIEND_LOSE_POINTS} (${OnlineRepository.FRIEND_RATED_PER_DAY} laga berpoin per orang per hari)", hi = "🟢 ऑनलाइन खिलाड़ियों को 1:1 की चुनौती दें · जीत +${OnlineRepository.FRIEND_WIN_POINTS} · हार -${OnlineRepository.FRIEND_LOSE_POINTS} (हर व्यक्ति के साथ दिन में ${OnlineRepository.FRIEND_RATED_PER_DAY} अंकों वाले गेम)", ar = "🟢 تحدَّ اللاعبين المتصلين 1:1 · فوز +${OnlineRepository.FRIEND_WIN_POINTS} · خسارة -${OnlineRepository.FRIEND_LOSE_POINTS} (${OnlineRepository.FRIEND_RATED_PER_DAY} مباريات بنقاط مع كل شخص يوميًا)", es = "🟢 Reta a jugadores en línea 1:1 · Gana +${OnlineRepository.FRIEND_WIN_POINTS} · Pierde -${OnlineRepository.FRIEND_LOSE_POINTS} (${OnlineRepository.FRIEND_RATED_PER_DAY} partidas con puntos por persona al día)", fr = "🟢 Défie les joueurs en ligne en 1:1 · Victoire +${OnlineRepository.FRIEND_WIN_POINTS} · Défaite -${OnlineRepository.FRIEND_LOSE_POINTS} (${OnlineRepository.FRIEND_RATED_PER_DAY} parties notées par personne et par jour)", de = "🟢 Fordere Online-Spieler 1:1 heraus · Sieg +${OnlineRepository.FRIEND_WIN_POINTS} · Niederlage -${OnlineRepository.FRIEND_LOSE_POINTS} (${OnlineRepository.FRIEND_RATED_PER_DAY} gewertete Partien pro Person und Tag)", pt = "🟢 Desafie jogadores online 1:1 · Vitória +${OnlineRepository.FRIEND_WIN_POINTS} · Derrota -${OnlineRepository.FRIEND_LOSE_POINTS} (${OnlineRepository.FRIEND_RATED_PER_DAY} partidas valendo pontos por pessoa por dia)", ru = "🟢 Вызывайте игроков онлайн на бой 1:1 · Победа +${OnlineRepository.FRIEND_WIN_POINTS} · Поражение -${OnlineRepository.FRIEND_LOSE_POINTS} (${OnlineRepository.FRIEND_RATED_PER_DAY} игр на очки с каждым в день)", tw = "🟢 可向線上玩家發起 1:1 對戰 · 勝 +${OnlineRepository.FRIEND_WIN_POINTS} · 負 -${OnlineRepository.FRIEND_LOSE_POINTS}（同一對手每天 ${OnlineRepository.FRIEND_RATED_PER_DAY} 局計分）"),
-                fontSize = 11.sp, color = Ui.text.copy(alpha = 0.55f), lineHeight = 15.sp,
+    Column {
+        Text(tr("⚔️ 최근 대전", "⚔️ Recent battles", zh = "⚔️ 最近对战", es = "⚔️ Partidas recientes", ja = "⚔️ 最近の対戦", th = "⚔️ การแข่งล่าสุด", vi = "⚔️ Trận gần đây", id = "⚔️ Laga terbaru", hi = "⚔️ हाल के मुकाबले", ar = "⚔️ المباريات الأخيرة", fr = "⚔️ Combats récents", de = "⚔️ Letzte Duelle", pt = "⚔️ Batalhas recentes", ru = "⚔️ Последние бои", tw = "⚔️ 最近對戰"), fontWeight = FontWeight.Bold, color = Ui.text)
+        Spacer(Modifier.height(4.dp))
+        when {
+            social == null -> Text(tr("불러오는 중…", "Loading…", zh = "加载中…", es = "Cargando…", ja = "読み込み中…", th = "กำลังโหลด…", vi = "Đang tải…", id = "Memuat…", hi = "लोड हो रहा है…", ar = "جارٍ التحميل…", fr = "Chargement…", de = "Lädt…", pt = "Carregando…", ru = "Загрузка…", tw = "載入中…"), fontSize = 12.sp, color = Ui.text.copy(alpha = 0.6f))
+            social.recent.isEmpty() -> Text(
+                tr("아직 대전 기록이 없어요. 랜덤 매칭이나 친구 대전을 해 보세요!", "No battles yet. Try a random match or a friend battle!",
+                    zh = "还没有对战记录。试试随机匹配或好友对战吧！", es = "Aún no hay partidas. ¡Prueba una partida aleatoria!", ja = "まだ対戦記録がありません。ランダムマッチや友だち対戦をしてみよう！", th = "ยังไม่มีการแข่ง ลองจับคู่สุ่มหรือแข่งกับเพื่อนสิ!", vi = "Chưa có trận nào. Thử trận ngẫu nhiên hoặc đấu bạn bè nhé!", id = "Belum ada laga. Coba laga acak atau tanding teman!", hi = "अभी कोई मुकाबला नहीं। रैंडम मैच या दोस्त से मुकाबला आज़माएँ!", ar = "لا مباريات بعد. جرّب مباراة عشوائية أو مباراة صديق!", fr = "Aucun combat pour l’instant. Essaie un match aléatoire ou un combat entre amis !", de = "Noch keine Duelle. Probier ein Zufallsmatch oder ein Freundesduell!", pt = "Nenhuma batalha ainda. Tente uma partida aleatória ou com amigo!", ru = "Боёв пока нет. Попробуйте случайный матч или бой с другом!", tw = "還沒有對戰記錄。試試隨機配對或好友對戰吧！"),
+                fontSize = 12.sp, color = Ui.text.copy(alpha = 0.6f),
             )
+            else -> social.recent.forEach { g ->
+                val p = g.player
+                PersonRow(
+                    p,
+                    sub = if (g.won) tr("🏆 승", "🏆 Won", zh = "🏆 胜", es = "🏆 Ganó", ja = "🏆 勝ち", th = "🏆 ชนะ", vi = "🏆 Thắng", id = "🏆 Menang", hi = "🏆 जीते", ar = "🏆 فوز", fr = "🏆 Gagné", de = "🏆 Gewonnen", pt = "🏆 Venceu", ru = "🏆 Победа", tw = "🏆 勝") else tr("💔 패", "💔 Lost", zh = "💔 负", es = "💔 Perdió", ja = "💔 負け", th = "💔 แพ้", vi = "💔 Thua", id = "💔 Kalah", hi = "💔 हारे", ar = "💔 خسارة", fr = "💔 Perdu", de = "💔 Verloren", pt = "💔 Perdeu", ru = "💔 Поражение", tw = "💔 負"),
+                    subColor = if (g.won) Ui.accent else Ui.danger,
+                ) {
+                    val blocked = p.uid in Blocked.ids
+                    if (!g.gone && !p.friend && !blocked) {
+                        val requested = p.requested || p.uid in social.outgoing
+                        Pill(if (requested) tr("요청됨", "Sent", zh = "已申请", es = "Enviada", ja = "申請済み", th = "ส่งแล้ว", vi = "Đã gửi", id = "Terkirim", hi = "भेजा", ar = "أُرسل", fr = "Envoyé", de = "Gesendet", pt = "Enviado", ru = "Отправлено", tw = "已申請") else tr("+친구", "+Friend", zh = "+好友", es = "+Amigo", ja = "+友だち", th = "+เพื่อน", vi = "+Bạn", id = "+Teman", hi = "+दोस्त", ar = "+صديق", fr = "+Ami", de = "+Freund", pt = "+Amigo", ru = "+Друг", tw = "+好友"),
+                            enabled = !requested && !ui.socialBusy, color = Ui.primary) { vm.addFriend(p) }
+                    }
+                    if (!blocked) Pill(battleLabel(), enabled = p.online && !g.gone) { vm.challenge(p) }
+                    if (!g.gone) PlayerActionsMenu(vm, p.uid, p.name, gameId = g.gameId.ifBlank { null })
+                }
+            }
         }
+        Spacer(Modifier.height(4.dp))
+        Text(
+            tr("🟢 온라인인 상대에게 1:1 대전을 신청할 수 있어요 · 승리 +${OnlineRepository.FRIEND_WIN_POINTS} · 패배 -${OnlineRepository.FRIEND_LOSE_POINTS} (같은 상대와 하루 ${OnlineRepository.FRIEND_RATED_PER_DAY}판까지)",
+                "🟢 Challenge online players to a 1:1 · Win +${OnlineRepository.FRIEND_WIN_POINTS} · Lose -${OnlineRepository.FRIEND_LOSE_POINTS} (${OnlineRepository.FRIEND_RATED_PER_DAY} scored games per person per day)",
+                zh = "🟢 可向在线玩家发起 1:1 对战 · 胜 +${OnlineRepository.FRIEND_WIN_POINTS} · 负 -${OnlineRepository.FRIEND_LOSE_POINTS}（同一对手每天 ${OnlineRepository.FRIEND_RATED_PER_DAY} 局计分）",
+                ja = "🟢 オンラインの相手に1対1を申し込めます · 勝ち +${OnlineRepository.FRIEND_WIN_POINTS} · 負け -${OnlineRepository.FRIEND_LOSE_POINTS}（同じ相手とは1日${OnlineRepository.FRIEND_RATED_PER_DAY}戦まで）", th = "🟢 ท้าผู้เล่นออนไลน์แบบ 1:1 · ชนะ +${OnlineRepository.FRIEND_WIN_POINTS} · แพ้ -${OnlineRepository.FRIEND_LOSE_POINTS} (นับแต้ม ${OnlineRepository.FRIEND_RATED_PER_DAY} เกมต่อคนต่อวัน)", vi = "🟢 Thách đấu 1:1 người đang online · Thắng +${OnlineRepository.FRIEND_WIN_POINTS} · Thua -${OnlineRepository.FRIEND_LOSE_POINTS} (${OnlineRepository.FRIEND_RATED_PER_DAY} trận tính điểm mỗi người mỗi ngày)", id = "🟢 Tantang pemain online 1:1 · Menang +${OnlineRepository.FRIEND_WIN_POINTS} · Kalah -${OnlineRepository.FRIEND_LOSE_POINTS} (${OnlineRepository.FRIEND_RATED_PER_DAY} laga berpoin per orang per hari)", hi = "🟢 ऑनलाइन खिलाड़ियों को 1:1 की चुनौती दें · जीत +${OnlineRepository.FRIEND_WIN_POINTS} · हार -${OnlineRepository.FRIEND_LOSE_POINTS} (हर व्यक्ति के साथ दिन में ${OnlineRepository.FRIEND_RATED_PER_DAY} अंकों वाले गेम)", ar = "🟢 تحدَّ اللاعبين المتصلين 1:1 · فوز +${OnlineRepository.FRIEND_WIN_POINTS} · خسارة -${OnlineRepository.FRIEND_LOSE_POINTS} (${OnlineRepository.FRIEND_RATED_PER_DAY} مباريات بنقاط مع كل شخص يوميًا)", es = "🟢 Reta a jugadores en línea 1:1 · Gana +${OnlineRepository.FRIEND_WIN_POINTS} · Pierde -${OnlineRepository.FRIEND_LOSE_POINTS} (${OnlineRepository.FRIEND_RATED_PER_DAY} partidas con puntos por persona al día)", fr = "🟢 Défie les joueurs en ligne en 1:1 · Victoire +${OnlineRepository.FRIEND_WIN_POINTS} · Défaite -${OnlineRepository.FRIEND_LOSE_POINTS} (${OnlineRepository.FRIEND_RATED_PER_DAY} parties notées par personne et par jour)", de = "🟢 Fordere Online-Spieler 1:1 heraus · Sieg +${OnlineRepository.FRIEND_WIN_POINTS} · Niederlage -${OnlineRepository.FRIEND_LOSE_POINTS} (${OnlineRepository.FRIEND_RATED_PER_DAY} gewertete Partien pro Person und Tag)", pt = "🟢 Desafie jogadores online 1:1 · Vitória +${OnlineRepository.FRIEND_WIN_POINTS} · Derrota -${OnlineRepository.FRIEND_LOSE_POINTS} (${OnlineRepository.FRIEND_RATED_PER_DAY} partidas valendo pontos por pessoa por dia)", ru = "🟢 Вызывайте игроков онлайн на бой 1:1 · Победа +${OnlineRepository.FRIEND_WIN_POINTS} · Поражение -${OnlineRepository.FRIEND_LOSE_POINTS} (${OnlineRepository.FRIEND_RATED_PER_DAY} игр на очки с каждым в день)", tw = "🟢 可向線上玩家發起 1:1 對戰 · 勝 +${OnlineRepository.FRIEND_WIN_POINTS} · 負 -${OnlineRepository.FRIEND_LOSE_POINTS}（同一對手每天 ${OnlineRepository.FRIEND_RATED_PER_DAY} 局計分）"),
+            fontSize = 11.sp, color = Ui.text.copy(alpha = 0.55f), lineHeight = 15.sp,
+        )
     }
 }
 
 /** 👥 친구 창: 닉네임으로 찾기 · 받은 친구 요청 · 친구 목록(온라인 먼저) */
 @Composable
-private fun FriendsDialog(vm: AppViewModel, ui: LobbyUi, onDismiss: () -> Unit) {
+internal fun FriendsDialog(
+    vm: AppViewModel,
+    ui: LobbyUi,
+    header: @Composable () -> Unit = {},
+    footer: @Composable () -> Unit = {},
+    onDismiss: () -> Unit,
+) {
     val social = ui.social
     var query by remember { mutableStateOf("") }
     var removing by remember { mutableStateOf<SocialPlayer?>(null) }
@@ -252,6 +220,7 @@ private fun FriendsDialog(vm: AppViewModel, ui: LobbyUi, onDismiss: () -> Unit) 
                     )
                     TextButton(onClick = onDismiss) { Text("✕", fontSize = 18.sp, color = Ui.text) }
                 }
+                header()
 
                 // 🎁 친구가 준 선물 받기 + 선물 팝업 켜기/끄기
                 val gifts = social?.pendingGifts.orEmpty()
@@ -382,6 +351,7 @@ private fun FriendsDialog(vm: AppViewModel, ui: LobbyUi, onDismiss: () -> Unit) 
                         ja = "友だちは${OnlineRepository.MAX_FRIENDS}人まで · 🟢 オンラインの友だちにだけ対戦を申し込めます", th = "เพื่อนได้สูงสุด ${OnlineRepository.MAX_FRIENDS} คน · ท้าได้เฉพาะเพื่อนที่ 🟢 ออนไลน์ (เปิดแอปอยู่)", vi = "Tối đa ${OnlineRepository.MAX_FRIENDS} bạn · Chỉ thách đấu được bạn 🟢 đang online (đang mở app)", id = "Maks ${OnlineRepository.MAX_FRIENDS} teman · Hanya bisa menantang teman yang 🟢 online (aplikasi terbuka)", hi = "अधिकतम ${OnlineRepository.MAX_FRIENDS} दोस्त · सिर्फ़ 🟢 ऑनलाइन दोस्तों (ऐप खुला हो) को चुनौती दे सकते हैं", ar = "حتى ${OnlineRepository.MAX_FRIENDS} أصدقاء · يمكنك تحدي 🟢 الأصدقاء المتصلين فقط (التطبيق مفتوح)", fr = "Jusqu’à ${OnlineRepository.MAX_FRIENDS} amis · Tu ne peux défier que les amis 🟢 en ligne (app ouverte)", de = "Bis zu ${OnlineRepository.MAX_FRIENDS} Freunde · Herausfordern kannst du nur 🟢 Online-Freunde (App offen)", pt = "Até ${OnlineRepository.MAX_FRIENDS} amigos · Só dá para desafiar amigos 🟢 online (app aberto)", ru = "До ${OnlineRepository.MAX_FRIENDS} друзей · Вызывать можно только 🟢 друзей в сети (приложение открыто)", tw = "最多 ${OnlineRepository.MAX_FRIENDS} 位好友 · 只能向 🟢 線上好友發起對戰"),
                     fontSize = 11.sp, color = Ui.text.copy(alpha = 0.55f), lineHeight = 15.sp,
                 )
+                footer()
             }
         }
     }

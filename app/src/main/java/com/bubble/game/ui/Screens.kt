@@ -1057,7 +1057,8 @@ private fun LobbyHero(p: com.bubble.game.data.Profile?, modifier: Modifier = Mod
     val bob by t.animateFloat(-6f, 6f, infiniteRepeatable(tween(1_400), RepeatMode.Reverse), label = "bob")
     val glow by t.animateFloat(0.55f, 0.85f, infiniteRepeatable(tween(1_800), RepeatMode.Reverse), label = "glow")
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
-        val size = minOf(maxWidth, maxHeight) * 0.92f
+        // 옆 버튼이 없는 화면(오프라인 등)에서도 너무 커지지 않게 최대 크기를 둠
+        val size = minOf(maxWidth, maxHeight, 250.dp) * 0.92f
         // 뒤에 은은한 빛
         Box(
             Modifier

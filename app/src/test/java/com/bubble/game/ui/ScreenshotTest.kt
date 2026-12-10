@@ -494,6 +494,16 @@ class ScreenshotTest {
         shot("lobby_hub_small", 900)
     }
 
+    /** 📴 오프라인 로비 (Firebase 설정 없음): 옆 버튼이 없어도 캐릭터가 너무 커지지 않는지 */
+    @Test
+    fun lobbyOffline() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        vm.debugSetLobby { it.copy(onlineAvailable = false, loading = false, profile = null) }
+        rule.setContent { BubbleApp(vm) }
+        shot("lobby_offline", 900)
+    }
+
     /** 🧭 새 로비 메뉴 팝업: 🏆 랭킹 · 📅 출석 · 🤖 AI 대전 · ⚙️ 설정 */
     @Test
     fun lobbyHubPopups() {

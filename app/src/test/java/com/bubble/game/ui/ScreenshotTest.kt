@@ -475,6 +475,43 @@ class ScreenshotTest {
         shot("vs", 600)
     }
 
+    /** 🧭 새 로비: 가운데 내 캐릭터 + 양옆 메뉴 + 아래 랜덤 매칭 (작은 폰에서도 안 겹치는지) */
+    @Test
+    @Config(sdk = [34], qualifiers = "w360dp-h640dp-xxhdpi")
+    fun lobbyHubSmallPhone() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        vm.debugSetLobby { it.copy(onlineAvailable = true, loading = false, profile = richProfile(7300).copy(tutorialSeen = true)) }
+        rule.setContent { BubbleApp(vm) }
+        shot("lobby_hub_small", 900)
+    }
+
+    /** 🧭 새 로비 메뉴 팝업: 🏆 랭킹 · 📅 출석 · 🤖 AI 대전 · ⚙️ 설정 */
+    @Test
+    fun lobbyHubPopups() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        vm.debugSetLobby {
+            it.copy(
+                onlineAvailable = true, loading = false, profile = richProfile(1215).copy(tutorialSeen = true), weeklyTab = false,
+                leaderboard = listOf(12400, 7300, 5200).mapIndexed { i, sc -> com.bubble.game.data.Profile("u$i", listOf("다이아냥", "말랑고양이42", "루비햄찌")[i], sc, 0, 0) },
+            )
+        }
+        rule.setContent { BubbleApp(vm) }
+        rule.mainClock.advanceTimeBy(600)
+        fun open(label: String, name: String) {
+            rule.onNodeWithText(label).performClick()
+            repeat(4) { rule.mainClock.advanceTimeBy(200); org.robolectric.shadows.ShadowLooper.idleMainLooper() }
+            shot(name, 300)
+            rule.onAllNodesWithText("✕").onFirst().performClick()
+            repeat(3) { rule.mainClock.advanceTimeBy(200); org.robolectric.shadows.ShadowLooper.idleMainLooper() }
+        }
+        open(pick("랭킹", "Ranking", "ランキング"), "lobby_hub_ranking")
+        open(pick("출석", "Check-in", "出席"), "lobby_hub_daily")
+        open(pick("🤖  AI 대전", "🤖  AI Battle", "🤖  AI対戦"), "lobby_hub_ai")
+        open("⚙️", "lobby_hub_settings")
+    }
+
     /** 작은 폰(360×640dp)에서 계급표가 잘리지 않는지 (스크롤로 끝까지 보임) */
     @Test
     @Config(sdk = [34], qualifiers = "w360dp-h640dp-xxhdpi")

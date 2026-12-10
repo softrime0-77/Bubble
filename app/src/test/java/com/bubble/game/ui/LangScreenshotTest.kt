@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
@@ -164,6 +165,9 @@ class LangScreenshotTest(private val lang: Lang.Code) {
         val vm = lobbyVm()
         rule.setContent { BubbleApp(vm) }
         rule.mainClock.advanceTimeBy(600)
+        // 새 로비: ⚙️ 설정 안에 📖 게임 규칙
+        rule.onNodeWithText("⚙️").performClick()
+        settle()
         rule.onAllNodesWithText("📖", substring = true).onFirst().performClick()
         settle()
         shot("rules", 300)
@@ -186,6 +190,9 @@ class LangScreenshotTest(private val lang: Lang.Code) {
         val vm = lobbyVm()
         rule.setContent { BubbleApp(vm) }
         rule.mainClock.advanceTimeBy(600)
+        // 새 로비: 👥 친구 팝업 안에 👫 친구와 대전
+        rule.onAllNodesWithText("👥", substring = true).onFirst().performClick()
+        settle()
         rule.onAllNodesWithText("👫", substring = true).onFirst().performClick()
         settle()
         shot("friends", 300)

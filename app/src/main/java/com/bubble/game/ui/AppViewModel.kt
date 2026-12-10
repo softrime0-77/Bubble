@@ -1559,13 +1559,13 @@ zh = "无法连接服务器，本局为不计分练习", hi = "सर्वर �
 
     fun dismissCheckin() = _lobby.update { it.copy(checkin = null) }
 
-    /** 🎁 스타터팩 받기 (×3 부스터 3개 + 💖 부활물약 3개, 구글 계정당 한 번) */
+    /** 🎁 스타터팩 받기 (×3 부스터 3개 + 💖 부활물약 3개 + 🫧 뽁뽁이 3개, 구글 계정당 한 번) */
     fun claimStarterPack() {
         if (_lobby.value.shopBusy) return
         _lobby.update { it.copy(shopBusy = true, error = null, info = null) }
         viewModelScope.launch {
             try {
-                val (n, p) = repo.claimStarterPack()
+                val (n, p, w) = repo.claimStarterPack()
                 if (n > 0) com.bubble.game.audio.Music.sfx(com.bubble.game.audio.Music.Sfx.BUY)
                 _lobby.update {
                     it.copy(
@@ -1582,7 +1582,8 @@ zh = "无法连接服务器，本局为不计分练习", hi = "सर्वर �
                             pt = "🎁 Pacote inicial! 🚀 $n boosters ×3 ativados e 💖 $p poções de reviver. Vença uma partida aleatória e triplique os pontos!",
                             ru = "🎁 Стартовый набор! 🚀 $n бустеров ×3 включены, плюс 💖 $p зелья оживления. Победа в случайном бою — тройные очки!",
                             ja = "🎁 スターターパック到着！🚀 ×3ブースター${n}個がオン、💖 復活薬${p}個も入りました。ランダムマッチで勝つと点数3倍！", th = "🎁 แพ็กเริ่มต้น! 🚀 เปิดบูสเตอร์ x3 ${n} อัน พร้อม 💖 ยาชุบชีวิต ${p} ขวด ชนะแมตช์สุ่มรับแต้ม 3 เท่า!", vi = "🎁 Gói khởi đầu! 🚀 Bật ${n} booster x3, kèm 💖 ${p} thuốc hồi sinh. Thắng trận ngẫu nhiên để nhận gấp 3 điểm!", id = "🎁 Paket awal! 🚀 ${n} booster x3 aktif, plus 💖 ${p} ramuan hidup. Menangkan laga acak untuk poin 3 kali lipat!", tw = "🎁 新手禮包到啦！🚀 ×3 加成 ${n} 個已開啟，還有 💖 復活藥水 ${p} 瓶。隨機配對獲勝得 3 倍分數！",
-                        ) else tr("🎁 이 계정은 이미 스타터팩을 받았어요", "🎁 This account already got its starter pack",
+                        ) + (if (w > 0) "\n" + tr("🫧 뽁뽁이 ${w}개도 장착됐어요 (내 방울이 터질 때 한 번 막아 줘요)", "🫧 ${w} bubble wraps are equipped too (they block one pop)", zh = "🫧 ${w} 个泡泡膜也装备好了（可挡一次爆破）", hi = "🫧 ${w} बबल रैप भी लगे हैं (एक बार फूटने से बचाते हैं)", es = "🫧 También tienes ${w} plásticos de burbujas equipados (bloquean un estallido)", fr = "🫧 ${w} papiers bulle équipés aussi (ils bloquent un éclatement)", ar = "🫧 تم تجهيز ${w} أغلفة فقاعات أيضًا (تصد فرقعة واحدة)", de = "🫧 Außerdem ${w} Luftpolsterfolien ausgerüstet (blocken ein Platzen)", pt = "🫧 ${w} plásticos-bolha também equipados (bloqueiam um estouro)", ru = "🫧 Ещё ${w} пупырки надеты (блокируют один лопнувший пузырь)", ja = "🫧 プチプチ${w}個も装備したよ（1回だけ破裂を防ぐ）", th = "🫧 ติดบับเบิ้ลกันกระแทก ${w} อันแล้ว (กันการแตกได้ 1 ครั้ง)", vi = "🫧 Đã trang bị thêm ${w} màng bong bóng (chặn một lần nổ)", id = "🫧 ${w} bubble wrap juga terpasang (menahan satu letusan)", tw = "🫧 ${w} 個泡泡紙也裝備好了（可擋一次爆破）") else "")
+                        else tr("🎁 이 계정은 이미 스타터팩을 받았어요", "🎁 This account already got its starter pack",
                             zh = "🎁 此账号已领取过新手礼包", es = "🎁 Esta cuenta ya recibió su pack de inicio", ja = "🎁 このアカウントはスターターパックを受け取り済みです", th = "🎁 บัญชีนี้รับแพ็กเริ่มต้นไปแล้ว", vi = "🎁 Tài khoản này đã nhận gói khởi đầu", id = "🎁 Akun ini sudah menerima paket awal", hi = "🎁 इस खाते को स्टार्टर पैक पहले ही मिल चुका है", ar = "🎁 حصل هذا الحساب على حزمة البداية من قبل", fr = "🎁 Ce compte a déjà reçu son pack de départ", de = "🎁 Dieses Konto hat sein Starterpaket schon bekommen", pt = "🎁 Esta conta já recebeu o pacote inicial", ru = "🎁 Этот аккаунт уже получил стартовый набор", tw = "🎁 此帳號已領取過新手禮包"),
                     )
                 }

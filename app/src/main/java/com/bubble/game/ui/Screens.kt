@@ -3621,6 +3621,7 @@ private fun StarterPackCard(vm: AppViewModel, busy: Boolean) {
                         ja = "🚀 ×3ブースター3個 + 💖 復活薬3個（アカウントごとに1回）", th = "🚀 บูสเตอร์ x3 จำนวน 3 อัน + 💖 ยาชุบชีวิต 3 ขวด (บัญชีละครั้ง)", vi = "🚀 3 booster x3 + 💖 3 thuốc hồi sinh (mỗi tài khoản một lần)", id = "🚀 3 booster x3 + 💖 3 ramuan hidup (sekali per akun)", tw = "🚀 ×3 加成 3 個 + 💖 復活藥水 3 瓶（每個帳號一次）"),
                     fontSize = 12.sp, color = Ui.text.copy(alpha = 0.8f), lineHeight = 16.sp,
                 )
+                Text(tr("🫧 뽁뽁이(방어막) 3개도 함께!", "🫧 Plus 3 bubble wraps (shields)!", zh = "🫧 还有 3 个泡泡膜（护盾）！", hi = "🫧 साथ में 3 बबल रैप (ढाल)!", es = "🫧 ¡Y 3 plásticos de burbujas (escudos)!", fr = "🫧 Et 3 papiers bulle (boucliers) !", ar = "🫧 ومعها 3 أغلفة فقاعات (دروع)!", de = "🫧 Dazu 3 Luftpolsterfolien (Schilde)!", pt = "🫧 E 3 plásticos-bolha (escudos)!", ru = "🫧 И ещё 3 пупырки (щиты)!", ja = "🫧 プチプチ（シールド）3個も！", th = "🫧 แถมบับเบิ้ลกันกระแทก (โล่) 3 อัน!", vi = "🫧 Kèm 3 màng bong bóng (khiên)!", id = "🫧 Plus 3 bubble wrap (perisai)!", tw = "🫧 還有 3 個泡泡紙（護盾）！"), fontSize = 12.sp, fontWeight = FontWeight.Black, color = Color(0xFF3A7BD5), lineHeight = 16.sp)
             }
             Spacer(Modifier.width(8.dp))
             Button(

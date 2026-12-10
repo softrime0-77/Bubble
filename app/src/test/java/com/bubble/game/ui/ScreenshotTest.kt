@@ -528,6 +528,7 @@ class ScreenshotTest {
         open(pick("출석", "Check-in", "出席"), "lobby_hub_daily")
         open(pick("🤖  AI 대전", "🤖  AI Battle", "🤖  AI対戦"), "lobby_hub_ai")
         open("⚙️", "lobby_hub_settings")
+        open(pick("선물", "Gift", "プレゼント"), "lobby_hub_gift")
     }
 
     /** 🎨 캐릭터마다 다른 로비 배경 */

@@ -533,6 +533,11 @@ class LangScreenshotTest(private val lang: Lang.Code) {
         rule.setContent { BubbleApp(vm) }
         vm.openShop()
         rule.mainClock.advanceTimeBy(900)
+        // 새 상점: ✨ 스킨 탭 → 쌍둥이 햄스터 칸 → 자세히 보기 창 안의 버튼
+        rule.onAllNodesWithText("✨", substring = true).onFirst().performClick()
+        settle()
+        rule.onAllNodesWithText(Animal.TWIN.label).onFirst().performClick()
+        settle()
         shot("shop_twin", 300)
         rule.onAllNodesWithText(CharText.twinPickButton).onFirst().performClick()
         settle()

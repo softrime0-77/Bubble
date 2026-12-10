@@ -512,6 +512,40 @@ class ScreenshotTest {
         open("⚙️", "lobby_hub_settings")
     }
 
+    /** 🎨 캐릭터마다 다른 로비 배경 */
+    @Test
+    fun lobbyScenes() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        val base = richProfile(1215).copy(tutorialSeen = true, starterPack = true)
+        vm.debugSetLobby { it.copy(onlineAvailable = true, loading = false, profile = base) }
+        rule.setContent { BubbleApp(vm) }
+        rule.mainClock.advanceTimeBy(600)
+        val skins = listOf(null) + com.bubble.game.game.Animal.entries.filter { (it.cosmetic && !it.retired) || it.rankOnly }
+        skins.forEach { a ->
+            vm.debugSetLobby { it.copy(profile = base.copy(equipped = a, skins = setOfNotNull(a), score = if (a?.rankOnly == true) 30000 else 1215)) }
+            shot("scene_" + (a?.name?.lowercase() ?: "default"), 3_000)
+        }
+    }
+
+    /** 🗂 상점 탭: 💰 포인트 · 🧪 아이템 · ✨ 스킨 (+ 스킨 자세히 보기) */
+    @Test
+    fun shopTabs() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        vm.debugSetLobby { it.copy(onlineAvailable = true, loading = false, profile = richProfile(1215).copy(tutorialSeen = true, skins = setOf(com.bubble.game.game.Animal.PINK_CAT), equipped = com.bubble.game.game.Animal.PINK_CAT)) }
+        rule.setContent { BubbleApp(vm) }
+        vm.openShop()
+        shot("shop_tab_points", 900)
+        rule.onNodeWithText(pick("🧪 아이템", "🧪 Items", "🧪 アイテム")).performClick()
+        shot("shop_tab_items", 600)
+        rule.onNodeWithText(pick("✨ 스킨", "✨ Skins", "✨ スキン")).performClick()
+        shot("shop_tab_skins", 600)
+        rule.onNodeWithText(com.bubble.game.game.Animal.DRAGON.label).performClick()
+        repeat(4) { rule.mainClock.advanceTimeBy(200); org.robolectric.shadows.ShadowLooper.idleMainLooper() }
+        shot("shop_skin_detail", 300)
+    }
+
     /** 작은 폰(360×640dp)에서 계급표가 잘리지 않는지 (스크롤로 끝까지 보임) */
     @Test
     @Config(sdk = [34], qualifiers = "w360dp-h640dp-xxhdpi")

@@ -218,7 +218,7 @@ private fun lerpColor(a: Color, b: Color, f: Float) = Color(
 )
 
 /**
- * [front] false: 줄 뒤 (햇살·후광·배경·빛 줄기·빛나는 테두리)
+ * [front] false: 줄 뒤 (후광·배경·빛 줄기·빛나는 테두리)
  * [front] true: 줄 앞 (반짝이·떠오르는 빛가루·도는 별빛)
  */
 @Composable
@@ -230,7 +230,6 @@ private fun RowFx(position: Int, level: Int, shape: RoundedCornerShape, front: B
     val hue by t.animateFloat(0f, 1f, infiniteRepeatable(tween(3_000, easing = LinearEasing)), label = "hue")
     val glow by t.animateFloat(0.35f, 1f, infiniteRepeatable(tween(850), RepeatMode.Reverse), label = "glow")
     val rise by t.animateFloat(0f, 1f, infiniteRepeatable(tween(2_600, easing = LinearEasing)), label = "rise")
-    val spin by t.animateFloat(0f, 360f, infiniteRepeatable(tween(9_000, easing = LinearEasing)), label = "spin")
     // 1위 10 → 10위 1: 반짝이 32 → 5 / 11~30위: 3개
     val count = if (level >= 1) 3 + level * 2 + (if (level == 10) 9 else 0) else 3
     val seeds = remember(position) {
@@ -247,26 +246,6 @@ private fun RowFx(position: Int, level: Int, shape: RoundedCornerShape, front: B
     Box(modifier) {
         if (!front) {
             if (level >= 1) {
-                // 1~3위: 메달 뒤에서 도는 햇살 (1위는 크고 길게)
-                if (level >= 8) {
-                    Canvas(Modifier.matchParentSize()) {
-                        val c = Offset(30.dp.toPx(), size.height / 2)
-                        val len = if (level == 10) size.width * 0.75f else size.width * 0.35f
-                        val rays = if (level == 10) 16 else 10
-                        val alpha = if (level == 10) 0.32f + 0.18f * glow else 0.18f + 0.08f * glow
-                        repeat(rays) { i ->
-                            val a0 = (spin / 360f + i.toFloat() / rays) * 2 * PI.toFloat()
-                            val w = if (i % 2 == 0) 0.09f else 0.05f
-                            val path = Path().apply {
-                                moveTo(c.x, c.y)
-                                lineTo(c.x + cos(a0 - w) * len, c.y + sin(a0 - w) * len)
-                                lineTo(c.x + cos(a0 + w) * len, c.y + sin(a0 + w) * len)
-                                close()
-                            }
-                            drawPath(path, Brush.radialGradient(listOf(tc.copy(alpha = alpha), Color.Transparent), center = c, radius = len))
-                        }
-                    }
-                }
                 // 후광: 줄 바깥으로 번지는 빛 (위로 갈수록 크고 진하게)
                 Canvas(Modifier.matchParentSize().scale(1f + 0.012f * level + if (level == 10) 0.05f * glow else 0f, 1f + 0.05f * level + if (level == 10) 0.25f * glow else 0f)) {
                     val a = (0.12f + level * 0.035f) * (0.6f + 0.4f * glow)

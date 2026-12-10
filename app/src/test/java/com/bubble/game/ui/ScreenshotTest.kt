@@ -273,6 +273,10 @@ class ScreenshotTest {
         vm.debugSetLobby { it.copy(onlineAvailable = true, loading = false, profile = richProfile(28510).copy(admin = true, tutorialSeen = true), onlineCount = 1) }
         rule.setContent { BubbleApp(vm) }
         shot("lobby_admin", 900)
+        // 🛠 관리자 도구 창
+        rule.onNodeWithText("🛠").performClick()
+        repeat(4) { rule.mainClock.advanceTimeBy(200); org.robolectric.shadows.ShadowLooper.idleMainLooper() }
+        shot("lobby_admin_tool", 300)
     }
 
     @Test

@@ -148,6 +148,9 @@ class ScreenshotTest {
         shot("land_lobby_before", 900)
         vm.openShop()
         rule.mainClock.advanceTimeBy(900)
+        // 🚩 땅은 🧪 아이템 탭 맨 아래
+        rule.onNodeWithText(com.bubble.game.i18n.tr("🧪 아이템", "🧪 Items", zh = "🧪 道具", hi = "🧪 आइटम", es = "🧪 Objetos", fr = "🧪 Objets", ar = "🧪 العناصر", de = "🧪 Items", pt = "🧪 Itens", ru = "🧪 Предметы", ja = "🧪 アイテム", th = "🧪 ไอเทม", vi = "🧪 Vật phẩm", id = "🧪 Item", tw = "🧪 道具")).performClick()
+        rule.mainClock.advanceTimeBy(600)
         // 상점 맨 아래(🚩 땅)까지 쓸어 올리기
         repeat(8) {
             rule.onNodeWithText(shopLabel(), useUnmergedTree = true).performTouchInput { swipeUp(startY = bottom + 1500f, endY = top - 1500f) }
@@ -326,6 +329,10 @@ class ScreenshotTest {
         rule.onNodeWithText(pick("랭킹", "Ranking", "ランキング")).performClick()
         repeat(4) { rule.mainClock.advanceTimeBy(200); org.robolectric.shadows.ShadowLooper.idleMainLooper() }
         shot("lobby_weekly", 300)
+        // 순위 줄(이름)을 누르면 프로필 카드가 떠야 함
+        rule.onNodeWithText("다이아냥").performClick()
+        repeat(4) { rule.mainClock.advanceTimeBy(200); org.robolectric.shadows.ShadowLooper.idleMainLooper() }
+        shot("lobby_weekly_card", 300)
     }
 
     @Test

@@ -41,10 +41,13 @@ import kotlin.random.Random
  * (그림 속 가운데 자리는 비워 두었고, 로비의 큰 캐릭터가 그 자리에 올라감)
  */
 @Composable
-fun CharacterScene(skin: Animal?, modifier: Modifier = Modifier) {
-    val t = rememberInfiniteTransition(label = "scene")
-    // 0 → 60초를 계속 되풀이 (장면마다 이 시간으로 움직임을 계산)
-    val sec by t.animateFloat(0f, 60f, infiniteRepeatable(tween(60_000, easing = LinearEasing)), label = "sec")
+fun CharacterScene(skin: Animal?, modifier: Modifier = Modifier, paused: Boolean = false) {
+    // 0 → 60초를 계속 되풀이 (장면마다 이 시간으로 움직임을 계산).
+    // 팝업이 떠 있으면 [paused]: 배경은 가려져 있으니 멈춰서 폰이 팝업(랭킹 등)을 그리고 터치를 받는 데 힘을 쓰게
+    val secState: androidx.compose.runtime.State<Float> =
+        if (paused) androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+        else rememberInfiniteTransition(label = "scene").animateFloat(0f, 60f, infiniteRepeatable(tween(60_000, easing = LinearEasing)), label = "sec")
+    val sec by secState
     Box(modifier) {
         Image(
             painterResource(sceneArt(skin)),

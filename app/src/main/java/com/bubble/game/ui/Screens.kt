@@ -6,6 +6,8 @@ import com.bubble.game.data.Invite
 import com.bubble.game.data.Country
 import com.bubble.game.billing.BillingManager
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.unit.LayoutDirection
@@ -496,42 +498,46 @@ private fun LobbyScreen(vm: AppViewModel) {
     val canPlayOnline = ui.onlineAvailable && p != null && !ui.needsLogin
 
     if (!overlayOn && p != null) {
-        if (showRanking) LobbyPopup("🏆 " + tr("랭킹", "Ranking", zh = "排行榜", hi = "रैंकिंग", es = "Ranking", fr = "Classement", ar = "الترتيب", de = "Rangliste", pt = "Ranking", ru = "Рейтинг", ja = "ランキング", th = "อันดับ", vi = "Xếp hạng", id = "Peringkat", tw = "排行榜"), onDismiss = { showRanking = false }) {
+        if (showRanking) LobbyLazyPopup("🏆 " + tr("랭킹", "Ranking", zh = "排行榜", hi = "रैंकिंग", es = "Ranking", fr = "Classement", ar = "الترتيب", de = "Rangliste", pt = "Ranking", ru = "Рейтинг", ja = "ランキング", th = "อันดับ", vi = "Xếp hạng", id = "Peringkat", tw = "排行榜"), onDismiss = { showRanking = false }) {
             val prof = p
-            RankTabs(ui.weeklyTab, vm::selectRankTab)
-            Spacer(Modifier.height(8.dp))
+            item { RankTabs(ui.weeklyTab, vm::selectRankTab); Spacer(Modifier.height(8.dp)) }
             if (ui.weeklyTab) {
-                WeeklyRankingBody(ui.weekly, prof.uid, onCard = { cardOf = it }) {
+                // 순위 줄은 화면에 보이는 것만 그림 (100줄을 한꺼번에 그리면 반짝이 애니메이션 때문에 폰이 버벅여 터치가 씹힘)
+                weeklyRankingItems(ui.weekly, prof.uid, onCard = { cardOf = it }) {
                     PushToggle(ui.pushOn, vm, autoAsk = prof.tutorialSeen && ui.welcome == null)
                 }
             } else {
-                Text(
-                    tr("🏆 처음부터 모은 점수(계급 점수) 순위예요", "🏆 Ranked by total score (your rank points)",
-                        zh = "🏆 按累计总分（段位分）排名", es = "🏆 Clasificación por puntuación total", fr = "🏆 Classement au score total",
-                        de = "🏆 Rangliste nach Gesamtpunkten", pt = "🏆 Ranking pela pontuação total", ru = "🏆 Рейтинг по общему счёту", ja = "🏆 累計スコア（ランク点）の順位", th = "🏆 จัดอันดับตามคะแนนรวม (แต้มระดับของคุณ)", vi = "🏆 Xếp theo tổng điểm (điểm hạng của bạn)", id = "🏆 Diurutkan berdasarkan skor total (poin pangkatmu)", hi = "🏆 कुल स्कोर के हिसाब से रैंकिंग (आपके रैंक अंक)", ar = "🏆 الترتيب حسب مجموع النقاط (نقاط رتبتك)", tw = "🏆 按累計總分（段位分）排名"),
-                    fontSize = 11.sp, color = Ui.text.copy(alpha = 0.7f), lineHeight = 15.sp,
-                )
-                Text(
-                    tr("🔄 1분마다 갱신 · 이름을 누르면 프로필 카드", "🔄 Updates every minute · tap a name for their card",
-                        zh = "🔄 每分钟更新 · 点名字查看名片", es = "🔄 Se actualiza cada minuto · toca un nombre", fr = "🔄 Mis à jour chaque minute · touche un nom",
-                        de = "🔄 Jede Minute aktualisiert · Namen antippen", pt = "🔄 Atualiza a cada minuto · toque num nome",
-                        ru = "🔄 Обновляется каждую минуту · нажмите на имя", ja = "🔄 1分ごとに更新 · 名前をタップでカード", th = "🔄 อัปเดตทุกนาที · แตะชื่อเพื่อดูการ์ด", vi = "🔄 Cập nhật mỗi phút · chạm tên để xem thẻ", id = "🔄 Diperbarui tiap menit · ketuk nama untuk lihat kartunya", hi = "🔄 हर मिनट अपडेट · कार्ड देखने के लिए नाम दबाएँ", ar = "🔄 يتحدّث كل دقيقة · اضغط على اسم لرؤية بطاقته", tw = "🔄 每分鐘更新 · 點名字查看名片"),
-                    fontSize = 11.sp, color = Ui.text.copy(alpha = 0.55f),
-                )
-                Spacer(Modifier.height(6.dp))
-                ui.leaderboard.forEachIndexed { i, p ->
-                    val r = p.ranked(i + 1)
-                    RankingRow(r, me = p.uid == prof.uid) { cardOf = r }
+                item {
+                    Text(
+                        tr("🏆 처음부터 모은 점수(계급 점수) 순위예요", "🏆 Ranked by total score (your rank points)",
+                            zh = "🏆 按累计总分（段位分）排名", es = "🏆 Clasificación por puntuación total", fr = "🏆 Classement au score total",
+                            de = "🏆 Rangliste nach Gesamtpunkten", pt = "🏆 Ranking pela pontuação total", ru = "🏆 Рейтинг по общему счёту", ja = "🏆 累計スコア（ランク点）の順位", th = "🏆 จัดอันดับตามคะแนนรวม (แต้มระดับของคุณ)", vi = "🏆 Xếp theo tổng điểm (điểm hạng của bạn)", id = "🏆 Diurutkan berdasarkan skor total (poin pangkatmu)", hi = "🏆 कुल स्कोर के हिसाब से रैंकिंग (आपके रैंक अंक)", ar = "🏆 الترتيب حسب مجموع النقاط (نقاط رتبتك)", tw = "🏆 按累計總分（段位分）排名"),
+                        fontSize = 11.sp, color = Ui.text.copy(alpha = 0.7f), lineHeight = 15.sp,
+                    )
+                    Text(
+                        tr("🔄 1분마다 갱신 · 이름을 누르면 프로필 카드", "🔄 Updates every minute · tap a name for their card",
+                            zh = "🔄 每分钟更新 · 点名字查看名片", es = "🔄 Se actualiza cada minuto · toca un nombre", fr = "🔄 Mis à jour chaque minute · touche un nom",
+                            de = "🔄 Jede Minute aktualisiert · Namen antippen", pt = "🔄 Atualiza a cada minuto · toque num nome",
+                            ru = "🔄 Обновляется каждую минуту · нажмите на имя", ja = "🔄 1分ごとに更新 · 名前をタップでカード", th = "🔄 อัปเดตทุกนาที · แตะชื่อเพื่อดูการ์ด", vi = "🔄 Cập nhật mỗi phút · chạm tên để xem thẻ", id = "🔄 Diperbarui tiap menit · ketuk nama untuk lihat kartunya", hi = "🔄 हर मिनट अपडेट · कार्ड देखने के लिए नाम दबाएँ", ar = "🔄 يتحدّث كل دقيقة · اضغط على اسم لرؤية بطاقته", tw = "🔄 每分鐘更新 · 點名字查看名片"),
+                        fontSize = 11.sp, color = Ui.text.copy(alpha = 0.55f),
+                    )
+                    Spacer(Modifier.height(6.dp))
+                }
+                itemsIndexed(ui.leaderboard) { i, row ->
+                    val r = row.ranked(i + 1)
+                    RankingRow(r, me = row.uid == prof.uid) { cardOf = r }
                 }
                 // TOP 100 밖이면 내 순위와 위아래 2명
                 if (ui.myRank != null && ui.aroundMe.isNotEmpty()) {
-                    Spacer(Modifier.height(10.dp))
-                    Text(
-                        tr("📍 내 순위: ${ui.myRank}위", "📍 My rank: #${ui.myRank}", zh = "📍 我的排名：第 ${ui.myRank} 名", hi = "📍 मेरी रैंक: #${ui.myRank}", es = "📍 Mi puesto: #${ui.myRank}", fr = "📍 Mon rang : #${ui.myRank}", ar = "📍 ترتيبي: #${ui.myRank}", de = "📍 Mein Platz: #${ui.myRank}", pt = "📍 Minha posição: #${ui.myRank}", ru = "📍 Моё место: #${ui.myRank}", ja = "📍 自分の順位：${ui.myRank}位", th = "📍 อันดับของฉัน: #${ui.myRank}", vi = "📍 Hạng của tôi: #${ui.myRank}", id = "📍 Peringkatku: #${ui.myRank}", tw = "📍 我的排名：第 ${ui.myRank} 名"),
-                        fontWeight = FontWeight.Bold, color = Ui.text,
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    ui.aroundMe.forEach { row ->
+                    item {
+                        Spacer(Modifier.height(10.dp))
+                        Text(
+                            tr("📍 내 순위: ${ui.myRank}위", "📍 My rank: #${ui.myRank}", zh = "📍 我的排名：第 ${ui.myRank} 名", hi = "📍 मेरी रैंक: #${ui.myRank}", es = "📍 Mi puesto: #${ui.myRank}", fr = "📍 Mon rang : #${ui.myRank}", ar = "📍 ترتيبي: #${ui.myRank}", de = "📍 Mein Platz: #${ui.myRank}", pt = "📍 Minha posição: #${ui.myRank}", ru = "📍 Моё место: #${ui.myRank}", ja = "📍 自分の順位：${ui.myRank}位", th = "📍 อันดับของฉัน: #${ui.myRank}", vi = "📍 Hạng của tôi: #${ui.myRank}", id = "📍 Peringkatku: #${ui.myRank}", tw = "📍 我的排名：第 ${ui.myRank} 名"),
+                            fontWeight = FontWeight.Bold, color = Ui.text,
+                        )
+                        Spacer(Modifier.height(4.dp))
+                    }
+                    items(ui.aroundMe) { row ->
                         val r = row.ranked()
                         RankingRow(r, me = row.uid == prof.uid) { cardOf = r }
                     }
@@ -678,7 +684,9 @@ private fun LobbyScreen(vm: AppViewModel) {
 
     Box(Modifier.fillMaxSize()) {
     // 🎨 장착한 캐릭터마다 다른 움직이는 배경
-    CharacterScene(p?.equipped.shownSkin(), Modifier.fillMaxSize())
+    val popupOn = showRanking || showFriends || showDaily || showStarter || showAi || showSettings || showCharacters ||
+        showRules || showRanks || showAdmin || showMusic || cardOf != null
+    CharacterScene(p?.equipped.shownSkin(), Modifier.fillMaxSize(), paused = popupOn)
     Column(
         Modifier
             .fillMaxSize()
@@ -1175,6 +1183,30 @@ private fun LobbyPopup(title: String, onDismiss: () -> Unit, content: @Composabl
     }
 }
 
+/** [LobbyPopup]과 같은 모양인데 내용이 긴 목록(랭킹 100줄)일 때: 화면에 보이는 줄만 그림 */
+@Composable
+private fun LobbyLazyPopup(title: String, onDismiss: () -> Unit, content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) {
+    BackHandler(onBack = onDismiss)
+    androidx.compose.ui.window.Dialog(
+        onDismissRequest = onDismiss,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Card(
+            colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF6FB)),
+            shape = RoundedCornerShape(24.dp),
+            modifier = Modifier.fillMaxWidth(0.94f).heightIn(max = 680.dp),
+        ) {
+            Column(Modifier.padding(18.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(title, fontWeight = FontWeight.Black, fontSize = 20.sp, color = Ui.text, modifier = Modifier.weight(1f))
+                    TextButton(onClick = onDismiss) { Text("✕", fontSize = 18.sp, color = Ui.text) }
+                }
+                androidx.compose.foundation.lazy.LazyColumn(Modifier.weight(1f, fill = false), content = content)
+            }
+        }
+    }
+}
+
 /** 랭킹 탭: 📅 주간 · 🏆 누적 */
 @Composable
 private fun RankTabs(weekly: Boolean, onSelect: (Boolean) -> Unit) {
@@ -1317,8 +1349,36 @@ private fun leftText(ms: Long): String {
 }
 
 /** 📅 주간 랭킹: 남은 시간 · 보상표 · 내 순위/예상 보상 · TOP 100 */
+private fun androidx.compose.foundation.lazy.LazyListScope.weeklyRankingItems(
+    w: WeeklyRanking?, myUid: String, onCard: (RankedPlayer) -> Unit, push: @Composable () -> Unit = {},
+) {
+    item { WeeklyRankingHeader(w, myUid, onCard, push) }
+    if (w == null) return
+    items(w.rows) { row ->
+        val r = row.ranked()
+        RankingRow(r, me = row.uid == myUid) { onCard(r) }
+    }
+    // TOP 100 밖이면 내 순위와 위아래 2명 (누적 랭킹과 같음)
+    if (w.myRank != null && w.around.isNotEmpty()) {
+        item {
+            Spacer(Modifier.height(10.dp))
+            Text(
+                tr("📍 내 순위: ${w.myRank}위", "📍 My rank: #${w.myRank}", zh = "📍 我的排名：第 ${w.myRank} 名", hi = "📍 मेरी रैंक: #${w.myRank}", es = "📍 Mi puesto: #${w.myRank}", fr = "📍 Mon rang : #${w.myRank}", ar = "📍 ترتيبي: #${w.myRank}", de = "📍 Mein Platz: #${w.myRank}", pt = "📍 Minha posição: #${w.myRank}", ru = "📍 Моё место: #${w.myRank}", ja = "📍 自分の順位：${w.myRank}位", th = "📍 อันดับของฉัน: #${w.myRank}", vi = "📍 Hạng của tôi: #${w.myRank}", id = "📍 Peringkatku: #${w.myRank}", tw = "📍 我的排名：第 ${w.myRank} 名"),
+                fontWeight = FontWeight.Bold, color = Ui.text,
+            )
+            Spacer(Modifier.height(4.dp))
+        }
+        items(w.around) { row ->
+            val r = row.ranked()
+            RankingRow(r, me = row.uid == myUid) { onCard(r) }
+        }
+    }
+}
+
+/** 📅 주간 랭킹 윗부분 (설명 · 지난주 TOP 3 · 남은 시간/내 순위 · 알림). 순위 줄은 [weeklyRankingItems]가 따로 */
 @Composable
-private fun WeeklyRankingBody(w: WeeklyRanking?, myUid: String, onCard: (RankedPlayer) -> Unit, push: @Composable () -> Unit = {}) {
+private fun WeeklyRankingHeader(w: WeeklyRanking?, myUid: String, onCard: (RankedPlayer) -> Unit, push: @Composable () -> Unit) {
+    Column {
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { delay(30_000L); now = System.currentTimeMillis() } }
     Text(
@@ -1388,23 +1448,8 @@ private fun WeeklyRankingBody(w: WeeklyRanking?, myUid: String, onCard: (RankedP
         Text(tr("이번 주 첫 1위의 주인공이 되어 보세요! 🏆", "Be this week's first #1! 🏆", zh = "成为本周第一个第 1 名吧！🏆", es = "¡Sé el primer #1 de la semana! 🏆", fr = "Sois le premier #1 de la semaine ! 🏆", de = "Werde die erste Nr. 1 der Woche! 🏆", pt = "Seja o primeiro #1 da semana! 🏆", ru = "Станьте первым #1 недели! 🏆", ja = "今週最初の1位になろう！🏆", th = "มาเป็นที่ 1 คนแรกของสัปดาห์นี้! 🏆", vi = "Hãy là người #1 đầu tiên tuần này! 🏆", id = "Jadilah #1 pertama minggu ini! 🏆", hi = "इस हफ़्ते के पहले #1 बनें! 🏆", ar = "كن أول #1 هذا الأسبوع! 🏆", tw = "成為本週第一個第 1 名吧！🏆"),
             fontSize = 13.sp, color = Ui.text.copy(alpha = 0.7f), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     }
-    w.rows.forEach { row ->
-        val r = row.ranked()
-        RankingRow(r, me = row.uid == myUid) { onCard(r) }
     }
-    // TOP 100 밖이면 내 순위와 위아래 2명 (누적 랭킹과 같음)
-    if (w.myRank != null && w.around.isNotEmpty()) {
-        Spacer(Modifier.height(10.dp))
-        Text(
-            tr("📍 내 순위: ${w.myRank}위", "📍 My rank: #${w.myRank}", zh = "📍 我的排名：第 ${w.myRank} 名", hi = "📍 मेरी रैंक: #${w.myRank}", es = "📍 Mi puesto: #${w.myRank}", fr = "📍 Mon rang : #${w.myRank}", ar = "📍 ترتيبي: #${w.myRank}", de = "📍 Mein Platz: #${w.myRank}", pt = "📍 Minha posição: #${w.myRank}", ru = "📍 Моё место: #${w.myRank}", ja = "📍 自分の順位：${w.myRank}位", th = "📍 อันดับของฉัน: #${w.myRank}", vi = "📍 Hạng của tôi: #${w.myRank}", id = "📍 Peringkatku: #${w.myRank}", tw = "📍 我的排名：第 ${w.myRank} 名"),
-            fontWeight = FontWeight.Bold, color = Ui.text,
-        )
-        Spacer(Modifier.height(4.dp))
-        w.around.forEach { row ->
-            val r = row.ranked()
-            RankingRow(r, me = row.uid == myUid) { onCard(r) }
-        }
-    }
+
 }
 
 @Composable

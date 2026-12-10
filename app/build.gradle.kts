@@ -33,8 +33,8 @@ android {
         applicationId = "com.softrime.bubble"
         minSdk = 24
         targetSdk = 36
-        versionCode = 71
-        versionName = "1.51.1"
+        versionCode = 72
+        versionName = "1.51.2"
 
         // 원스토어용 빌드(onestore)에서만 true: 구글 플레이 결제 대신 원스토어 결제를 씀
         buildConfigField("Boolean", "ONESTORE", "false")

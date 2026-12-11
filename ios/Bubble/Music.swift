@@ -138,13 +138,13 @@ final class Music: ObservableObject {
     /// 캐릭터별 분할 소리
     static func splitSfx(_ skin: Animal?) -> Sfx {
         switch skin {
-        case .octopus: return .splitWater   // 💧 촤악 물보라
+        case .octopus, .pirate: return .splitWater   // 💧 촤악 물보라 (🏴‍☠️ 파도)
         case .penguin, .snowHamster, .santa: return .splitIce
         case .dragon: return .splitFire
-        case .unicorn, .pinkCat, .oracle, .twin: return .splitMagic
+        case .unicorn, .pinkCat, .oracle, .twin, .space: return .splitMagic
         case .panda: return .splitBamboo
         case .rabbit: return .splitBoing
-        case .luckyCat, .goldHamster, .knight, .treasure, .newYear: return .splitGold
+        case .luckyCat, .goldHamster, .knight, .treasure, .newYear, .crown: return .splitGold
         default: return .split
         }
     }
@@ -246,6 +246,9 @@ final class Music: ObservableObject {
         case .twin: return "bgm_twin"
         case .santa: return "bgm_santa"
         case .newYear: return "bgm_new_year"
+        case .crown: return "bgm_crown"
+        case .space: return "bgm_space"
+        case .pirate: return "bgm_pirate"
         case .traitorCat: return "bgm_cat"
         case .hamster: return "bgm_hamster"
         default: return side == .cat ? "bgm_cat" : "bgm_hamster"

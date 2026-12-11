@@ -554,6 +554,45 @@ class ScreenshotTest {
         }
     }
 
+    /** [text]가 화면 안쪽(위아래 여유 300px)에 보이는지 */
+    private fun isOnScreen(text: String): Boolean {
+        val n = rule.onAllNodesWithText(text).fetchSemanticsNodes().firstOrNull() ?: return false
+        val h = rule.activity.window.decorView.height
+        return n.boundsInWindow.top > 300 && n.boundsInWindow.bottom < h - 300
+    }
+
+    /** 👑 · 🌌 · 🏴‍☠️ 새 캐릭터: 로비 배경 + 상점 설명 */
+    @Test
+    fun premiumChars() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        val news = listOf(com.bubble.game.game.Animal.CROWN, com.bubble.game.game.Animal.SPACE, com.bubble.game.game.Animal.PIRATE)
+        val base = richProfile(1215).copy(tutorialSeen = true, starterPack = true, spaceStars = 7)
+        vm.debugSetLobby { it.copy(onlineAvailable = true, loading = false, profile = base) }
+        rule.setContent { BubbleApp(vm) }
+        rule.mainClock.advanceTimeBy(600)
+        news.forEach { a ->
+            vm.debugSetLobby { it.copy(profile = base.copy(equipped = a, skins = setOf(a))) }
+            shot("premium_scene_" + a.name.lowercase(), 3_000)
+        }
+        vm.debugSetLobby { it.copy(profile = base.copy(equipped = null, skins = emptySet())) }
+        vm.openShop()
+        rule.mainClock.advanceTimeBy(900)
+        rule.onNodeWithText(pick("✨ 스킨", "✨ Skins", "✨ スキン")).performClick()
+        news.forEach { a ->
+            var tries = 0
+            while (!isOnScreen(a.label) && tries++ < 30) {
+                rule.onNodeWithText(shopLabel(), useUnmergedTree = true).performTouchInput { swipeUp(startY = bottom + 1400f, endY = top - 200f) }
+                rule.mainClock.advanceTimeBy(300)
+            }
+            rule.onAllNodesWithText(a.label).onFirst().performClick()
+            repeat(4) { rule.mainClock.advanceTimeBy(200); org.robolectric.shadows.ShadowLooper.idleMainLooper() }
+            shot("premium_shop_" + a.name.lowercase(), 300)
+            rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+            rule.mainClock.advanceTimeBy(400)
+        }
+    }
+
     /** 🗂 상점 탭: 💰 포인트 · 🧪 아이템 · ✨ 스킨 (+ 스킨 자세히 보기) */
     @Test
     fun shopTabs() {

@@ -88,6 +88,9 @@ private fun sceneArt(skin: Animal?): Int = when (skin) {
     Animal.SANTA -> R.drawable.lobby_bg_santa
     Animal.NEW_YEAR -> R.drawable.lobby_bg_new_year
     Animal.UNICORN -> R.drawable.lobby_bg_unicorn
+    Animal.CROWN -> R.drawable.lobby_bg_crown
+    Animal.SPACE -> R.drawable.lobby_bg_space
+    Animal.PIRATE -> R.drawable.lobby_bg_pirate
     else -> R.drawable.lobby_bg_default
 }
 
@@ -108,7 +111,9 @@ private fun DrawScope.sceneParticles(skin: Animal?, sec: Float) {
         Animal.TREASURE -> gemGlints(sec)
         Animal.TWIN -> risingHearts(sec)
         Animal.UNICORN -> pastelStars(sec)
-        Animal.KNIGHT -> goldDust(sec)
+        Animal.KNIGHT, Animal.CROWN -> goldDust(sec)
+        Animal.SPACE -> pastelStars(sec)
+        Animal.PIRATE -> bubbles(sec, rainbow = false)
         else -> butterflies(sec)
     }
 }
@@ -273,6 +278,9 @@ private fun fxFor(skin: Animal?): Fx = when (skin) {
     Animal.SANTA -> Fx(Color(0xFFFF8A80), Color(0xFFFFF8E1), true)
     Animal.NEW_YEAR -> Fx(Color(0xFFFFB38A), Color(0xFFFFF4D6), false)
     Animal.UNICORN -> Fx(Color(0xFFFFB3E6), Color.White, false)
+    Animal.CROWN -> Fx(Color(0xFFFFD54F), Color(0xFFFFF8DC), false)
+    Animal.SPACE -> Fx(Color(0xFFB79CFF), Color(0xFFE6F0FF), true)
+    Animal.PIRATE -> Fx(Color(0xFF7FE0FF), Color.White, false)
     else -> Fx(Color(0xFFFFB3D6), Color(0xFFFFFFF0), false)
 }
 

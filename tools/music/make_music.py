@@ -395,6 +395,18 @@ THEMES = {
     "new_year": dict(bpm=120, key=2, scale=PENTA, prog=[0, 3, 4, 0], seed=201, lead="pluck", lead2="bell", lead_gain=0.16,
                      rhythm=R_BOUNCY, bass=BASS_4, bass_wave="sine", stabs=[], arp=True, arp_wave="pluck", arp_gain=0.07,
                      wood=800, coin=0.14, shaker=0.04, kicks=(0, 2)),
+    # 👑 왕관 햄스터: 왕궁의 화려한 팡파르 (금관 같은 톱니파 + 행진 스네어 + 동전)
+    "crown": dict(bpm=118, key=5, scale=MAJOR, prog=[0, 3, 4, 0], seed=211, lead="saw", lead_cut=2800, lead2="bell", lead_gain=0.13,
+                  rhythm=R_BUSY, bass=BASS_4, bass_wave="saw", stabs=[(0, 0.5), (2, 0.25), (2.5, 0.25), (3, 0.5)], chord_wave="saw",
+                  snares=(1, 3), kicks=(0, 2), punch=1.1, pad=0.05, coin=0.1),
+    # 🌌 우주 햄스터: 둥실둥실 우주 유영 (리디안 + 종소리 아르페지오 + 긴 메아리)
+    "space": dict(bpm=112, key=9, scale=LYDIAN, prog=LYDIAN_PROG, seed=221, lead="sine", lead2="bell", lead_gain=0.15, vib=0.01,
+                  rhythm=R_BOUNCY, bass=BASS_4, bass_wave="sine", arp=True, arp_wave="bell", arp_gain=0.07, stabs=[], pad=0.07,
+                  echo=0.45, shaker=0.03, kicks=(0, 2)),
+    # 🏴‍☠️ 해적 햄스터: 영차영차 신나는 뱃노래 (도리안 + 뜯는 소리 + 스윙 + 목탁)
+    "pirate": dict(bpm=132, key=2, scale=DORIAN, prog=[0, 6, 3, 4], seed=231, lead="pluck", lead2="square", duty=0.25, lead_gain=0.15,
+                   rhythm=R_BOUNCY, bass=BASS_BOUNCE, stabs=OFF_STABS, swing=0.2, wood=900, coin=0.08, shaker=0.05,
+                   snares=(1, 3), kicks=(0, 2)),
     # 🌈 독립 엔딩: 느리고 따뜻한 승리의 노래 (종소리 + 넓은 화음)
     "ending": dict(bpm=92, key=7, scale=MAJOR, prog=[0, 4, 5, 3], seed=131, lead="bell", lead2="sine", lead_gain=0.14,
                    rhythm=R_CALM, bass=BASS_4, bass_wave="sine", arp=True, arp_wave="bell", arp_gain=0.06, stabs=[], pad=0.06,

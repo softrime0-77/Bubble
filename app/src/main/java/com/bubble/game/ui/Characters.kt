@@ -105,7 +105,8 @@ fun Critter(
                 Animal.DRAGON -> drawDragon(eyesClosed, happy)
                 Animal.RABBIT -> drawRabbit(eyesClosed, happy, ribbons)
                 Animal.UNICORN -> drawUnicorn(eyesClosed, happy)
-                Animal.KNIGHT, Animal.MORPH, Animal.TREASURE, Animal.ORACLE, Animal.TWIN, Animal.SANTA, Animal.NEW_YEAR -> drawHamster(eyesClosed, happy)
+                Animal.KNIGHT, Animal.MORPH, Animal.TREASURE, Animal.ORACLE, Animal.TWIN, Animal.SANTA, Animal.NEW_YEAR,
+                Animal.CROWN, Animal.SPACE, Animal.PIRATE -> drawHamster(eyesClosed, happy)
                 Animal.TRAITOR_CAT -> drawCat(eyesClosed, happy)
                 Animal.LUCKY_CAT -> {
                     drawCat(eyesClosed, happy, fur = Color(0xFFFFFBF2), stripe = Color(0xFFF2A33A), muzzle = Color(0xFFFFFFFF))
@@ -139,6 +140,9 @@ private fun skinArt(skin: Animal, happy: Boolean): Int? = when (skin) {
     Animal.TWIN -> if (happy) R.drawable.skin_twin_happy else R.drawable.skin_twin_idle
     Animal.SANTA -> if (happy) R.drawable.skin_santa_happy else R.drawable.skin_santa_idle
     Animal.NEW_YEAR -> if (happy) R.drawable.skin_new_year_happy else R.drawable.skin_new_year_idle
+    Animal.CROWN -> if (happy) R.drawable.skin_crown_happy else R.drawable.skin_crown_idle
+    Animal.SPACE -> if (happy) R.drawable.skin_space_happy else R.drawable.skin_space_idle
+    Animal.PIRATE -> if (happy) R.drawable.skin_pirate_happy else R.drawable.skin_pirate_idle
     Animal.TRAITOR_CAT -> if (happy) R.drawable.skin_traitor_cat_happy else R.drawable.skin_traitor_cat_idle
     else -> null // 🐧 펭귄은 아직 그림 없음
 }

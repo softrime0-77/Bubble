@@ -19,7 +19,7 @@ import { GoogleAuth } from "google-auth-library";
 import { createHash } from "node:crypto";
 import { AiLevel, chooseMove, isAiLevel } from "./ai";
 import { nameCandidates, nameKey, withSuffix } from "./catalog";
-import { ANIMALS, BOOST_PRICE, cleanCountry, COSMETIC_SKINS, isCosmetic, isFreeSkin, lookSkin, DEFAULT_TURN_MS, POTION_PRICE, winPoints, rankBonus, revivesForGame, splitPayment, turnLimitAgainst, firstBuyBonus, LUCKY_SKIN, luckyRoll, isRankSkin, RANK_SKINS, PANDA_CHECKIN_BONUS, pandaEquipped, DRAGON_SKIN, dragonCoins, RABBIT_MAX_RIBBONS, RABBIT_SKIN, rabbitCoins, UNICORN_SKIN, unicornCoins, TUTORIAL_COINS, TUTORIAL_POTIONS, RANKED_MAX_REVIVES, BUNDLES, WRAP_PRICE, wrapsForGame, bundlePrice, RENAME_PRICE, cleanName, renameCost, adminValue, LAND_PRICE, landCheck, landHarvest, isBadName, knightShield, KNIGHT_SKIN, MORPH_SKIN, morphPick, TREASURE_SKIN, treasureRoll, ORACLE_SKIN, oracleWin, TWIN_SKIN, TWIN_COUNT, twinFx, twinPool, onSale, SANTA_SKIN, santaCoins, NEW_YEAR_SKIN, newYearCoins, skinEquipped, clockOf, isClock } from "./catalog";
+import { ANIMALS, BOOST_PRICE, cleanCountry, COSMETIC_SKINS, isCosmetic, isFreeSkin, lookSkin, DEFAULT_TURN_MS, POTION_PRICE, winPoints, rankBonus, revivesForGame, splitPayment, turnLimitAgainst, firstBuyBonus, LUCKY_SKIN, luckyRoll, isRankSkin, RANK_SKINS, PANDA_CHECKIN_BONUS, pandaEquipped, DRAGON_SKIN, dragonCoins, RABBIT_MAX_RIBBONS, RABBIT_SKIN, rabbitCoins, UNICORN_SKIN, unicornCoins, TUTORIAL_COINS, TUTORIAL_POTIONS, RANKED_MAX_REVIVES, BUNDLES, WRAP_PRICE, wrapsForGame, bundlePrice, RENAME_PRICE, cleanName, renameCost, adminValue, LAND_PRICE, landCheck, landHarvest, isBadName, knightShield, KNIGHT_SKIN, MORPH_SKIN, morphPick, TREASURE_SKIN, treasureRoll, ORACLE_SKIN, oracleWin, TWIN_SKIN, TWIN_COUNT, twinFx, twinPool, onSale, SANTA_SKIN, santaCoins, CROWN_SKIN, crownCoins, SPACE_SKIN, spaceStars, SPACE_STARS_RANDOM, SPACE_STARS_FRIEND, PIRATE_SKIN, pirateCoins, NEW_YEAR_SKIN, newYearCoins, skinEquipped, clockOf, isClock } from "./catalog";
 import { CHECKIN_COINS, CHECKIN_POTION_DAY, MISSIONS, completesAll, dailyMissions, MISSION_ALL_BONUS, missionProgress, nextStreak, POTION_ADS_PER_DAY, potionAdsToday, weekEndsAt, weekKey, weeklyReward } from "./rewards";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { getMessaging } from "firebase-admin/messaging";
@@ -326,15 +326,64 @@ function santaWin(winner: DocumentSnapshot, fx: string[]) {
   return { user: { santaDay: today, santaCoins: got + coins }, coins };
 }
 
-/** 이긴 사람 보상(토끼·유니콘·산타)을 합침: 💰은 한 번에 더함 */
-function winRewards(winner: DocumentSnapshot, fx: string[]) {
+/** 👑 왕관 햄스터: 이기면 왕의 하사금 (하루 첫 승리 💰 +30, 그다음 💰 +3, 하루 최대 60) */
+function crownWin(winner: DocumentSnapshot, fx: string[]) {
+  if (!fx.includes(CROWN_SKIN)) return { user: {}, coins: 0 };
+  const today = dayKey(Date.now());
+  const got = winner.get("crownDay") === today ? ((winner.get("crownCoins") as number | undefined) ?? 0) : 0;
+  const coins = crownCoins(got);
+  if (coins <= 0) return { user: {}, coins: 0 };
+  return { user: { crownDay: today, crownCoins: got + coins }, coins };
+}
+
+/** 🌌 우주 햄스터: 이기면 ⭐ 별 조각, 10개 모이면 💖 (하루 최대 3개) */
+function spaceWin(winner: DocumentSnapshot, fx: string[], random: boolean) {
+  if (!fx.includes(SPACE_SKIN)) return { user: {}, stars: 0, potions: 0 };
+  const today = dayKey(Date.now());
+  const todayPotions = winner.get("spaceDay") === today ? ((winner.get("spacePotions") as number | undefined) ?? 0) : 0;
+  const r = spaceStars((winner.get("spaceStars") as number | undefined) ?? 0, random ? SPACE_STARS_RANDOM : SPACE_STARS_FRIEND, todayPotions);
+  if (r.gained <= 0) return { user: {}, stars: 0, potions: 0 };
+  const user: Record<string, unknown> = { spaceStars: r.stars, spaceDay: today, spacePotions: todayPotions + r.potions };
+  return { user, stars: r.gained, potions: r.potions };
+}
+
+/** 🏴‍☠️ 해적 햄스터: 랜덤 매칭을 이기면 약탈 💰 (상대가 👑·🌌이면 더), 하루 최대 40 */
+function pirateWin(winner: DocumentSnapshot, fx: string[], preyFx: string[]) {
+  if (!fx.includes(PIRATE_SKIN)) return { user: {}, coins: 0 };
+  const today = dayKey(Date.now());
+  const got = winner.get("pirateDay") === today ? ((winner.get("pirateCoins") as number | undefined) ?? 0) : 0;
+  const coins = pirateCoins(preyFx, got);
+  if (coins <= 0) return { user: {}, coins: 0 };
+  return { user: { pirateDay: today, pirateCoins: got + coins }, coins };
+}
+
+/**
+ * 이긴 사람 보상(토끼·유니콘·산타·왕관·우주, 랜덤 매칭이면 해적까지)을 합침: 💰·💖은 한 번에 더함.
+ * [preyFx]는 진 상대의 효과 목록 (해적용)
+ */
+function winRewards(winner: DocumentSnapshot, fx: string[], random: boolean, preyFx: string[] = []) {
   const r = rabbitWin(winner, fx);
   const u = unicornWin(winner, fx);
   const sa = santaWin(winner, fx);
-  const coins = r.coins + u.coins + sa.coins;
-  const user: Record<string, unknown> = { ...r.user, ...u.user, ...sa.user };
+  const cr = crownWin(winner, fx);
+  const sp = spaceWin(winner, fx, random);
+  const pi = random ? pirateWin(winner, fx, preyFx) : { user: {}, coins: 0 };
+  const coins = r.coins + u.coins + sa.coins + cr.coins + pi.coins;
+  const user: Record<string, unknown> = { ...r.user, ...u.user, ...sa.user, ...cr.user, ...sp.user, ...pi.user };
   if (coins > 0) user.coins = FieldValue.increment(coins);
-  return { user, rabbitCoins: r.coins, rabbitStreak: r.streak, unicornCoins: u.coins, santaCoins: sa.coins };
+  if (sp.potions > 0) user.potions = FieldValue.increment(sp.potions);
+  return {
+    user, coins, rabbitCoins: r.coins, rabbitStreak: r.streak, unicornCoins: u.coins, santaCoins: sa.coins,
+    crownCoins: cr.coins, spaceStars: sp.stars, spacePotions: sp.potions, pirateCoins: pi.coins,
+  };
+}
+
+/** 결과 화면용으로 게임 문서에 남길 이긴 사람 보상 */
+function rewardFields(r: ReturnType<typeof winRewards>) {
+  return {
+    rabbitCoins: r.rabbitCoins, rabbitStreak: r.rabbitStreak, unicornCoins: r.unicornCoins, santaCoins: r.santaCoins,
+    crownCoins: r.crownCoins, spaceStars: r.spaceStars, spacePotions: r.spacePotions, pirateCoins: r.pirateCoins,
+  };
 }
 
 /**
@@ -417,12 +466,10 @@ function finishGame(
       : { delta: d.lose, used: false, user: {} };
     const catDelta = catWon ? d.win : shield.delta;
     const hamDelta = catWon ? shield.delta : d.win;
-    const rabbit = game.rated
-      ? winRewards(catWon ? users.cat : users.ham, fxOf(game, win))
-      : { user: {}, rabbitCoins: 0, rabbitStreak: 0, unicornCoins: 0, santaCoins: 0 };
+    const rabbit = game.rated ? winRewards(catWon ? users.cat : users.ham, fxOf(game, win), false) : null;
     tx.update(gameRef, {
       ...extra, status: "finished", winner: win, reason, catDelta, hamDelta, catBonus: 0, hamBonus: 0,
-      rabbitCoins: rabbit.rabbitCoins, rabbitStreak: rabbit.rabbitStreak, unicornCoins: rabbit.unicornCoins, santaCoins: rabbit.santaCoins,
+      ...(rabbit ? rewardFields(rabbit) : { rabbitCoins: 0, rabbitStreak: 0, unicornCoins: 0, santaCoins: 0 }),
       catShield: !catWon && shield.used, hamShield: catWon && shield.used,
     });
     recordRecent(tx, gameRef.id, game, win, users);
@@ -433,13 +480,13 @@ function finishGame(
         ...missionProgress(users.cat.data() ?? {}, today, { play: 1, win: catWon ? 1 : 0, random: 0 }),
         ...scoreInc(users.cat, catDelta), [catWon ? "wins" : "losses"]: FieldValue.increment(1),
         ...streakField(catWon, fxOf(game, "CAT")),
-        ...(catWon ? rabbit.user : shield.user),
+        ...(catWon ? rabbit?.user : shield.user),
       });
       tx.update(users.ham.ref, {
         ...missionProgress(users.ham.data() ?? {}, today, { play: 1, win: catWon ? 0 : 1, random: 0 }),
         ...scoreInc(users.ham, hamDelta), [catWon ? "losses" : "wins"]: FieldValue.increment(1),
         ...streakField(!catWon, fxOf(game, "HAMSTER")),
-        ...(catWon ? shield.user : rabbit.user),
+        ...(catWon ? shield.user : rabbit?.user),
       });
       weeklyPoints(tx, users.cat, catDelta, catWon);
       weeklyPoints(tx, users.ham, hamDelta, !catWon);
@@ -456,19 +503,21 @@ function finishGame(
   const catDelta = catWon ? winPoints(WIN_POINTS, catBonus, game.catBoost === true) : shield.delta;
   const hamDelta = catWon ? shield.delta : winPoints(WIN_POINTS, hamBonus, game.hamBoost === true);
   // 🐰 연승 토끼 · 🦄 유니콘 보상 (이긴 쪽만)
-  const rabbit = winRewards(catWon ? users.cat : users.ham, fxOf(game, win));
+  const rabbit = winRewards(catWon ? users.cat : users.ham, fxOf(game, win), true, fxOf(game, catWon ? "HAMSTER" : "CAT"));
   // 📦 보물상자 (이긴 쪽만)
   const chest = treasureWin(catWon ? users.cat : users.ham, fxOf(game, win));
   const chestUser: Record<string, unknown> = { ...chest.user };
-  if (chest.potions > 0) chestUser.potions = FieldValue.increment(chest.potions);
+  // rabbit.user의 coins·potions는 아래에서 보물과 합친 값으로 덮어씀
   const winUser: Record<string, unknown> = { ...rabbit.user, ...chestUser };
-  // 토끼·유니콘·산타 💰과 보물 💰은 한 번에 더함
-  const winCoins = rabbit.rabbitCoins + rabbit.unicornCoins + rabbit.santaCoins + chest.coins;
+  // 토끼·유니콘·산타·왕관·해적 💰과 보물 💰, 우주·보물 💖은 한 번에 더함
+  const winCoins = rabbit.coins + chest.coins;
   if (winCoins > 0) winUser.coins = FieldValue.increment(winCoins);
+  const winPotions = rabbit.spacePotions + chest.potions;
+  if (winPotions > 0) winUser.potions = FieldValue.increment(winPotions);
   recordRecent(tx, gameRef.id, game, win, users);
   tx.update(gameRef, {
     ...extra, status: "finished", winner: win, reason, catDelta, hamDelta, catBonus, hamBonus,
-    rabbitCoins: rabbit.rabbitCoins, rabbitStreak: rabbit.rabbitStreak, unicornCoins: rabbit.unicornCoins, santaCoins: rabbit.santaCoins,
+    ...rewardFields(rabbit),
     catShield: !catWon && shield.used, hamShield: catWon && shield.used,
     treasureCoins: chest.coins, treasurePotions: chest.potions,
   });

@@ -70,6 +70,12 @@ struct FxTheme {
             return FxTheme(colors: [Color(hex: 0xE5303F), .white, Color(hex: 0x4CAF50), Color(hex: 0xFFD54F)], shapes: [.snow, .star, .heart], emoji: "🎁")
         case .newYear:
             return FxTheme(colors: [Color(hex: 0xE5303F), Color(hex: 0xFFC21A), Color(hex: 0xFF9EC7), .white], shapes: [.coin, .stamp, .star], emoji: "🧧")
+        case .crown:
+            return FxTheme(colors: [Color(hex: 0xFFC21A), Color(hex: 0xE5303F), Color(hex: 0xFFE680), .white], shapes: [.coin, .star, .heart], emoji: "👑")
+        case .space:
+            return FxTheme(colors: [Color(hex: 0xB39DFF), Color(hex: 0x8FD3FF), Color(hex: 0xFFE680), Color(hex: 0xFFB3E6), .white], shapes: [.star, .moon], emoji: "🌌")
+        case .pirate:
+            return FxTheme(colors: [Color(hex: 0x29B6F6), Color(hex: 0xFFC21A), Color(hex: 0xB3E5FC), .white], shapes: [.coin, .drop, .star], emoji: "🏴‍☠️")
         case .traitorCat:
             return FxTheme(colors: [Color(hex: 0xFF8C96), Color(hex: 0xFFE482), Color(hex: 0x8CC3FF), Color(hex: 0xA0E1A0), .white], shapes: [.paw, .star], emoji: "🐱")
         case .luckyCat:
@@ -1454,6 +1460,9 @@ struct TimerTheme {
         case .pinkCat: return TimerTheme(icon: "💗", colors: [Color(hex: 0xFFD6EC), Color(hex: 0xFF8FC4), Color(hex: 0xFF4FA0)], flake: .heart)
         case .santa: return TimerTheme(icon: "🎄", colors: [.white, Color(hex: 0xFF6B6B), Color(hex: 0xE5303F)], flake: .snow)
         case .newYear: return TimerTheme(icon: "🧧", colors: [Color(hex: 0xFFE680), Color(hex: 0xFF8A65), Color(hex: 0xE5303F)], flake: .coin)
+        case .crown: return TimerTheme(icon: "👑", colors: [Color(hex: 0xFFF4B0), Color(hex: 0xFFC21A), Color(hex: 0xE5303F)], flake: .coin)
+        case .space: return TimerTheme(icon: "🌌", colors: [Color(hex: 0xB3C7FF), Color(hex: 0x9B7BFF), Color(hex: 0x3B2A6B)], flake: .star)
+        case .pirate: return TimerTheme(icon: "⚓", colors: [Color(hex: 0xB3E5FC), Color(hex: 0x29B6F6), Color(hex: 0x0277BD)], flake: .drop)
         case .blackCat: return TimerTheme(icon: "🌙", colors: [Color(hex: 0x9B8CFF), Color(hex: 0x6A4DE0), Color(hex: 0x3B2A6B)], flake: .star)
         default: return nil
         }
@@ -1506,6 +1515,9 @@ func winFx(_ side: Side, _ skin: Animal?) -> [WinFx] {
     case .twin: return [.fireworks]                // 💞 하트 폭죽
     case .santa: return [.fireworks, .storm]       // 🎅 선물 폭죽 + 눈보라
     case .newYear: return [.fireworks]             // 🧧 복주머니 금화 폭죽
+    case .crown: return [.fireworks, .rainbow]     // 👑 금빛 꽃가루 폭죽 + 왕실 무지개
+    case .space: return [.night, .fireworks]       // 🌌 밤하늘 별똥별 + 은하 폭죽
+    case .pirate: return [.fireworks, .storm]      // 🏴‍☠️ 금화 폭죽 + 파도 물보라
     case .traitorCat: return [.rainbow, .paws]     // 🐱 무지개 + 고양이 발자국 (햄스터 편!)
     case .sheep: return [.clouds]                  // ☁️ 구름이 둥실
     case .dog: return [.paws]                      // 🦴 발자국

@@ -167,6 +167,10 @@ struct OracleBar: View {
 func newCharResultLines(_ g: OnlineGame) -> [String] {
     var out: [String] = []
     if g.santaCoins > 0 { out.append(LimitedText.santaGift(g.santaCoins)) }
+    if g.crownCoins > 0 { out.append(PremiumText.crownGift(g.crownCoins)) }
+    if g.spaceStars > 0 { out.append(PremiumText.spaceStarsGot(g.spaceStars)) }
+    if g.spacePotions > 0 { out.append(PremiumText.spacePotion(g.spacePotions)) }
+    if g.pirateCoins > 0 { out.append(PremiumText.pirateLoot(g.pirateCoins)) }
     if g.treasureCoins > 0 { out.append(CharText.treasureCoins(g.treasureCoins)) }
     if g.treasurePotions > 0 { out.append(CharText.treasurePotion) }
     if g.hintUsed && g.isAi && g.winner == g.mySide { out.append(CharText.oracleHalf) }

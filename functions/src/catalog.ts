@@ -198,6 +198,12 @@ export const COSMETIC_SKINS: Record<string, number> = {
   SANTA: 1500,
   // 🧧 신년 햄스터 (기간 한정): 장착하고 출석하면 세뱃돈 💰 20~100 (10% 확률로 100)
   NEW_YEAR: 1500,
+  // 👑 왕관 햄스터: 랜덤 매칭·점수 걸린 친구 대전을 이기면 왕의 하사금 (하루 첫 승리 💰 +30, 그다음 💰 +3, 하루 최대 60)
+  CROWN: 3000,
+  // 🌌 우주 햄스터: 이기면 ⭐ 별 조각 (랜덤 매칭 2개 · 점수 걸린 친구 대전 1개), 10개 모이면 💖 부활물약 1개 (하루 최대 3개)
+  SPACE: 3000,
+  // 🏴‍☠️ 해적 햄스터: 랜덤 매칭을 이기면 약탈 💰 +5 (상대가 👑·🌌이면 +10), 하루 최대 40. 상대 💰는 안 줄어듦
+  PIRATE: 2000,
 };
 
 /**
@@ -236,6 +242,53 @@ export const SANTA_DAILY_MAX = 80;
 export function santaCoins(todayCoins: number): number {
   const base = todayCoins <= 0 ? SANTA_FIRST_WIN_COINS : SANTA_WIN_COINS;
   return Math.max(0, Math.min(base, SANTA_DAILY_MAX - todayCoins));
+}
+
+/** 👑 왕관 햄스터: 하루 첫 승리 💰, 그다음 승리마다 💰, 하루 최대 */
+export const CROWN_SKIN = "CROWN";
+export const CROWN_FIRST_WIN_COINS = 30;
+export const CROWN_WIN_COINS = 3;
+export const CROWN_DAILY_MAX = 60;
+
+/** 👑 이번 승리로 받을 왕의 하사금 💰. [todayCoins]는 오늘 이미 받은 💰 (0이면 오늘 첫 승리) */
+export function crownCoins(todayCoins: number): number {
+  const base = todayCoins <= 0 ? CROWN_FIRST_WIN_COINS : CROWN_WIN_COINS;
+  return Math.max(0, Math.min(base, CROWN_DAILY_MAX - todayCoins));
+}
+
+/** 🌌 우주 햄스터: 승리 한 번에 얻는 ⭐ (랜덤 매칭 · 점수 걸린 친구 대전), ⭐ 몇 개면 💖 1개, 하루 최대 💖 */
+export const SPACE_SKIN = "SPACE";
+export const SPACE_STARS_RANDOM = 2;
+export const SPACE_STARS_FRIEND = 1;
+export const SPACE_STARS_PER_POTION = 10;
+export const SPACE_DAILY_POTIONS = 3;
+
+/**
+ * 🌌 별 조각 [add]개를 더한 결과. [stars]는 지금 모은 ⭐ (0~9), [todayPotions]는 오늘 이미 바꾼 💖.
+ * 10개가 되면 💖로 바뀌고, 오늘 💖를 다 받았으면 ⭐는 9개에서 멈춤 (다음 날 이어서).
+ */
+export function spaceStars(stars: number, add: number, todayPotions: number): { stars: number; potions: number; gained: number } {
+  const now = Math.max(0, Math.min(SPACE_STARS_PER_POTION - 1, Math.floor(stars) || 0));
+  const left = Math.max(0, SPACE_DAILY_POTIONS - todayPotions);
+  let total = now + Math.max(0, add);
+  const potions = Math.min(left, Math.floor(total / SPACE_STARS_PER_POTION));
+  total -= potions * SPACE_STARS_PER_POTION;
+  const next = Math.min(SPACE_STARS_PER_POTION - 1, total);
+  return { stars: next, potions, gained: next + potions * SPACE_STARS_PER_POTION - now };
+}
+
+/** 🏴‍☠️ 해적 햄스터: 랜덤 매칭 승리 약탈 💰 (상대가 비싼 캐릭터면 더), 하루 최대 */
+export const PIRATE_SKIN = "PIRATE";
+export const PIRATE_WIN_COINS = 5;
+export const PIRATE_BIG_COINS = 10;
+export const PIRATE_DAILY_MAX = 40;
+/** 🏴‍☠️ "대어"로 치는 상대 캐릭터 (3000짜리) */
+export const PIRATE_BIG_PREY = ["CROWN", "SPACE"];
+
+/** 🏴‍☠️ 이번 승리로 약탈할 💰. [preyFx]는 진 상대의 효과 목록, [todayCoins]는 오늘 이미 받은 💰 */
+export function pirateCoins(preyFx: string[], todayCoins: number): number {
+  const base = preyFx.some((s) => PIRATE_BIG_PREY.includes(s)) ? PIRATE_BIG_COINS : PIRATE_WIN_COINS;
+  return Math.max(0, Math.min(base, PIRATE_DAILY_MAX - todayCoins));
 }
 
 /** 🧧 신년 햄스터: 세뱃돈 💰와 확률(%) — 20 (30%) · 30 (25%) · 40 (20%) · 50 (15%) · 100 (10%) */

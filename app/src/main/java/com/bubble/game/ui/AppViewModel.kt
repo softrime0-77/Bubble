@@ -177,6 +177,11 @@ data class GameUi(
     val treasurePotions: Int = 0,
     /** 🎅 이긴 판에 산타의 선물로 받은 💰 */
     val santaCoins: Int = 0,
+    /** 👑 왕의 하사금 💰 · 🌌 별 조각 ⭐와 💖 · 🏴‍☠️ 약탈 💰 (이긴 판) */
+    val crownCoins: Int = 0,
+    val spaceStars: Int = 0,
+    val spacePotions: Int = 0,
+    val pirateCoins: Int = 0,
 ) {
     /** 🔮 예언을 쓸 수 있는 판 (점수가 걸린 AI 대전 + 예언 효과) */
     val canOracle: Boolean get() = scoredAi && !finished && Animal.ORACLE in myFx
@@ -1394,6 +1399,10 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
             treasureCoins = if (og.winner == side) og.treasureCoins else 0,
             treasurePotions = if (og.winner == side) og.treasurePotions else 0,
             santaCoins = if (og.winner == side) og.santaCoins else 0,
+            crownCoins = if (og.winner == side) og.crownCoins else 0,
+            spaceStars = if (og.winner == side) og.spaceStars else 0,
+            spacePotions = if (og.winner == side) og.spacePotions else 0,
+            pirateCoins = if (og.winner == side) og.pirateCoins else 0,
             myRibbons = og.ribbonsOf(side),
             opponentRibbons = og.ribbonsOf(side.opponent),
             myCountry = og.countryOf(side),

@@ -472,6 +472,9 @@ struct ShotFx: View {
                 ctx.fill(sparklePath(pos, orb * 0.2 * fade), with: .color(.white.opacity(Double(fade))))
             }
         }
+        // 🌌 우주: 별가루가 쏟아지는 꼬리 · 🏴‍☠️ 해적: 물살 꼬리
+        if shot.skin == .space { drawStardustTrail(&ctx, shot.at, f, orb) }
+        if shot.skin == .pirate { drawWaveTrail(&ctx, shot.at, f, orb) }
         let head = shot.at(f)
         if shot.skin == .penguin {
             // 🐧 서리 오라 + 속도선 + 날 밑에서 튀는 눈가루·얼음 조각
@@ -531,6 +534,9 @@ struct ShotFx: View {
             ? shot.toRadius * (shot.boom ? 1.05 : 0.9)
             : shot.orb * (1.5 + CGFloat(shot.power) * 0.08) * (shot.boom ? 1.2 : 1)
         drawBurst(&ctx, shot.to, radius, h, theme, ps, rays: shot.boom ? 18 : 12)
+        // 🌌 은하수 별가루 · 🏴‍☠️ 큰 파도 (방울을 덮칠 만큼 크게)
+        if shot.skin == .space && shot.attack { drawGalaxyBurst(&ctx, shot.to, radius * 1.25, h) }
+        if shot.skin == .pirate && shot.attack { drawPirateWave(&ctx, shot.to, radius * 1.15, h) }
     }
 
     @ViewBuilder

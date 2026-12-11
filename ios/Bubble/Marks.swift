@@ -9,7 +9,7 @@ private func msin(_ x: CGFloat) -> CGFloat { CGFloat(sin(Double(x))) }
 private func clamp(_ x: CGFloat) -> CGFloat { min(1, max(0, x)) }
 
 enum MarkKind: CaseIterable {
-    case ice, gold, heart, claw, stamp, ink, snow, bamboo, fire, hop, magic, stardust, jewel, twinHeart, paw, seed, splash, check, flag, slash, leaf
+    case ice, gold, heart, claw, stamp, ink, snow, bamboo, fire, hop, magic, stardust, jewel, twinHeart, paw, seed, splash, check, flag, slash, leaf, galaxy, wave
 
     static func of(_ skin: Animal?, _ side: Side) -> MarkKind {
         switch skin {
@@ -32,8 +32,8 @@ enum MarkKind: CaseIterable {
         case .santa: return .snow       // 🎅 산타 햄스터: 눈이 소복이
         case .newYear: return .stamp    // 🧧 신년 햄스터: 빨간 福 도장
         case .crown: return .gold       // 👑 왕관 햄스터: 왕실 금빛 코팅
-        case .space: return .stardust   // 🌌 우주 햄스터: 별가루
-        case .pirate: return .splash    // 🏴‍☠️ 해적 햄스터: 파도가 촤악
+        case .space: return .galaxy     // 🌌 우주 햄스터: 은하수 별가루
+        case .pirate: return .wave      // 🏴‍☠️ 해적 햄스터: 큰 파도가 촤악
         case .traitorCat: return .paw   // 🐱 배신냥: 고양이 발도장
         case .hamster: return .seed
         default: return SideLook.of(side) == .cat ? .paw : .seed
@@ -53,9 +53,9 @@ enum MarkKind: CaseIterable {
         case .bamboo: return .markBamboo
         case .fire: return .markFire
         case .hop: return .markHop
-        case .magic, .stardust: return .markMagic
+        case .magic, .stardust, .galaxy: return .markMagic
         case .paw, .seed: return .hit
-        case .splash: return .markSplash
+        case .splash, .wave: return .markSplash
         // 💮 출석 도장 · 🚩 깃발 (비슷한 소리 재사용)
         case .check: return .markStamp
         case .flag: return .markHop
@@ -122,6 +122,8 @@ struct HitMarkFx: View {
         case .flag: flag(&ctx, c, r, p, a)
         case .slash: slash(&ctx, c, r, p, a)
         case .leaf: leaves(&ctx, c, r, p)
+        case .galaxy: drawGalaxyBurst(&ctx, c, r, p)
+        case .wave: drawPirateWave(&ctx, c, r * 0.95, p)
         }
         if mark.landFlag { landFlag(&ctx, c, r, p) }
     }

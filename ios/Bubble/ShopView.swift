@@ -9,9 +9,12 @@ struct ShopView: View {
     let onClose: () -> Void
 
     @State private var twinPicker = false
+    /// 🗂 탭: 0 💰 포인트 충전 · 1 🧪 아이템(소모품) · 2 ✨ 스킨 (상점에 들어오면 스킨부터, 안드로이드와 같음)
+    @State private var tab = 2
     @State private var confirm: (item: String, label: String, price: Int, qty: Int)? = nil
 
     var body: some View {
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(spacing: 12) {
                 HStack {
@@ -25,6 +28,7 @@ struct ShopView: View {
                         Text("  💰 \(p.coins)").font(.system(size: 18, weight: .black)).foregroundColor(Color(hex: 0xC88A00)).fixedSize()
                     }
                 }
+                .id("shopTop")
                 Text(t("🛒 상점")).font(.system(size: 34, weight: .black)).foregroundColor(UiColor.primaryDark)
                 Text(tr("💰 상점 포인트를 먼저 쓰고, 모자라면 랭킹 점수에서 빠져요", "💰 Shop points are spent first, then your rank score", zh: "先使用 💰 商店积分，不够时从排行榜分数中扣除", hi: "पहले 💰 शॉप पॉइंट खर्च होंगे, फिर रैंक स्कोर से कटेगा", es: "Primero se gastan los 💰 puntos de tienda y luego tu puntuación de rango", fr: "Les 💰 points boutique sont utilisés d’abord, puis ton score de rang", ar: "تُستخدم 💰 نقاط المتجر أولًا ثم تُخصم من نقاط رتبتك", de: "Zuerst werden 💰 Shop-Punkte verwendet, dann deine Rangpunkte", pt: "Primeiro são usados os 💰 pontos da loja, depois sua pontuação de ranking", ru: "Сначала тратятся 💰 очки магазина, потом рейтинговые очки", ja: "💰 ショップポイントから先に使い、足りない分はランキングスコアから引かれます", th: "💰 ใช้แต้มร้านค้าก่อน แล้วค่อยหักจากคะแนนแรงก์", vi: "💰 Dùng điểm cửa hàng trước, rồi trừ vào điểm hạng", id: "💰 Poin toko dipakai dulu, lalu dipotong dari skor peringkat", tw: "先使用 💰 商店積分，不夠時從排行榜分數中扣除"))
                     .font(.system(size: 12)).foregroundColor(UiColor.text.opacity(0.7)).multilineTextAlignment(.center)
@@ -37,119 +41,23 @@ struct ShopView: View {
                 if let p = online.profile {
                     // 🎓 튜토리얼에서 들어왔으면 캐릭터 안내
                     if online.shopTour { ShopTourCard { online.shopTour = false } }
-                    pointsCard
-                    itemUsageCard
-                    shopCard(title: t("💖 부활물약"),
-                             desc: tf("내 차례에 터진(0마리) 방울 하나를 1마리로 살려요.\n한 판에 최대 {0}번 (랜덤 매칭 1번) · 쓸 때마다 1개 소모 · 온라인 대전 전용", Shop.maxRevivesPerGame),
-                             price: Shop.potionPrice, owned: tf("보유 {0}개", p.potions), art: AnyView(PotionArt().frame(width: 84, height: 84))) {
-                        VStack(alignment: .leading, spacing: 6) {
-                            // 묶음 할인: 1 · 3 · 5 · 10개
-                            bundleButtons("POTION", t("부활물약"), p)
-                            potionAdButton(p)
-                        }
+                    shopTabs
+                    if tab == 0 {
+                        pointsCard
                     }
-                    // 🫧 뽁뽁이: 장착해 두면 모든 대전에 1개, 막았을 때만 소모
-                    shopCard(title: WrapText.title, desc: WrapText.desc,
-                             price: Shop.wrapPrice, owned: WrapText.owned(p.wraps) + (p.wrapOn && p.wraps > 0 ? WrapText.equippedTag : ""),
-                             art: AnyView(Text("🫧").font(.system(size: 54)))) {
-                        VStack(alignment: .leading, spacing: 6) {
-                            bundleButtons("WRAP", WrapText.name, p)
-                            if p.wraps > 0 {
-                                outlineButton(p.wrapOn ? WrapText.unequip : WrapText.equip) { Task { await online.setWrap(!p.wrapOn) } }
-                            }
-                        }
+                    if tab == 1 {
+                        itemsTab(p)
                     }
-                    // ✏️ 닉네임 변경권
-                    shopCard(title: tr("✏️ 닉네임 변경권", "✏️ Rename Ticket", zh: "✏️ 改名券", hi: "✏️ निकनेम टिकट", es: "✏️ Cupón de cambio de apodo", fr: "✏️ Ticket de pseudo",
-                                       ar: "✏️ تذكرة تغيير الاسم", de: "✏️ Namensticket", pt: "✏️ Cupom de troca de apelido", ru: "✏️ Талон смены ника", ja: "✏️ ニックネーム変更券", th: "✏️ ตั๋วเปลี่ยนชื่อ", vi: "✏️ Vé đổi tên", id: "✏️ Tiket Ganti Nama", tw: "✏️ 改名券"),
-                             desc: tr("닉네임을 한 번 바꿀 수 있어요. 첫 변경은 무료!", "Change your nickname once. Your first change is free!",
-                                      zh: "可以修改一次昵称。第一次免费！", hi: "अपना निकनेम एक बार बदलें। पहली बार मुफ़्त!", es: "Cambia tu apodo una vez. ¡El primer cambio es gratis!", fr: "Change ton pseudo une fois. Le premier est gratuit !",
-                                      ar: "غيّر اسمك المستعار مرة واحدة. التغيير الأول مجاني!", de: "Ändere deinen Namen einmal. Die erste Änderung ist gratis!", pt: "Troque seu apelido uma vez. A primeira é grátis!",
-                                      ru: "Смените ник один раз. Первая смена бесплатно!", ja: "ニックネームを1回変更できます。最初の変更は無料！", th: "เปลี่ยนชื่อเล่นได้ 1 ครั้ง ครั้งแรกฟรี!", vi: "Đổi biệt danh 1 lần. Lần đầu miễn phí!", id: "Ganti nama panggilan sekali. Ganti pertama gratis!", tw: "可以修改一次暱稱。第一次免費！")
-                                + (p.freeRenameUsed ? "" : "\n" + tr("🎁 아직 무료 변경이 남아 있어요", "🎁 You still have a free change", zh: "🎁 你还有一次免费修改",
-                                                                     hi: "🎁 आपके पास अभी एक मुफ़्त बदलाव बाकी है", es: "🎁 Aún tienes un cambio gratis", fr: "🎁 Il te reste un changement gratuit", ar: "🎁 لا يزال لديك تغيير مجاني", de: "🎁 Du hast noch eine Gratis-Änderung",
-                                                                     pt: "🎁 Você ainda tem uma troca grátis", ru: "🎁 У вас ещё есть бесплатная смена", ja: "🎁 無料変更がまだ残っています", th: "🎁 คุณยังเปลี่ยนฟรีได้", vi: "🎁 Bạn vẫn còn 1 lần đổi miễn phí", id: "🎁 Kamu masih punya ganti gratis", tw: "🎁 你還有一次免費修改")),
-                             price: Shop.renamePrice,
-                             owned: p.renameTickets > 0 ? tr("보유 \(p.renameTickets)장", "Owned: \(p.renameTickets)", zh: "拥有 \(p.renameTickets) 张", hi: "पास में: \(p.renameTickets)", es: "Tienes: \(p.renameTickets)",
-                                                            fr: "Possédés : \(p.renameTickets)", ar: "لديك: \(p.renameTickets)", de: "Im Besitz: \(p.renameTickets)", pt: "Você tem: \(p.renameTickets)", ru: "Есть: \(p.renameTickets)", ja: "所持 \(p.renameTickets)枚", th: "มี \(p.renameTickets)", vi: "Có: \(p.renameTickets)", id: "Punya: \(p.renameTickets)", tw: "擁有 \(p.renameTickets) 張") : nil,
-                             art: AnyView(Text("✏️").font(.system(size: 54)))) {
-                        buyButton("RENAME", tr("닉네임 변경권", "Rename Ticket", zh: "改名券", hi: "निकनेम टिकट", es: "Cupón de cambio", fr: "Ticket de pseudo", ar: "تذكرة تغيير الاسم", de: "Namensticket",
-                                              pt: "Cupom de troca", ru: "Талон смены ника", ja: "変更券", th: "ตั๋วเปลี่ยนชื่อ", vi: "Vé đổi tên", id: "Tiket Ganti Nama", tw: "改名券"), Shop.renamePrice, p)
+                    if tab == 2 {
+                        skinsTab(p)
                     }
-                    shopCard(title: t("×3 점수 부스터"),
-                             desc: t("켜두면 랜덤 매칭에서 이길 때 얻는 점수가 3배! 이긴 판에만 1개를 쓰고, 지면 그대로 남아요 (AI 대전에는 쓰지 않아요)"),
-                             price: Shop.boostPrice,
-                             owned: p.boosts > 0 ? tf("보유 {0}개", p.boosts) + (p.boostOn ? t("  ·  🔥 사용 중") : "") : nil,
-                             art: AnyView(BoostArt())) {
-                        // 버튼 글이 긴 언어(Ausschalten · Matikan…)는 끄기 버튼이 아랫줄로
-                        ViewThatFits(in: .horizontal) {
-                            HStack(spacing: 6) { boostButtons(p) }
-                            VStack(alignment: .leading, spacing: 6) { boostButtons(p) }
-                        }
-                    }
-                    Text(t("🐾 동물 친구들")).font(.system(size: 20, weight: .black)).foregroundColor(UiColor.text)
-                        .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 6)
-                    // 무료 햄스터: 사지 않고 바로 장착 (모습만 바뀌고 효과 없음)
-                    let hamOn = p.equipped == .hamster
-                    shopCard(title: tr("🐹 햄스터", "🐹 Hamster", zh: "🐹 仓鼠", hi: "🐹 हैम्स्टर", es: "🐹 Hámster", fr: "🐹 Hamster", ar: "🐹 هامستر", de: "🐹 Hamster", pt: "🐹 Hamster", ru: "🐹 Хомяк", ja: "🐹 ハムスター", th: "🐹 แฮมสเตอร์", vi: "🐹 Hamster", id: "🐹 Hamster", tw: "🐹 倉鼠"),
-                             desc: tr("🎁 무료! 내 캐릭터를 햄스터로 바꿔요.\n효과는 없고 몇 판을 해도 줄지 않아요 (모든 대전에서 모습만)",
-                                      "🎁 Free! Turn your character into a hamster.\nNo effect and never used up (look only, in every battle)",
-                                      zh: "🎁 免费！把你的角色换成仓鼠。\n没有效果，也不会消耗（所有对战中仅外观）",
-                                      hi: "🎁 मुफ़्त! अपने किरदार को हैम्स्टर बनाएँ।\nकोई असर नहीं, कभी खत्म नहीं होता (हर मुकाबले में सिर्फ़ रूप)", es: "🎁 ¡Gratis! Convierte tu personaje en hámster.\nSin efecto y nunca se gasta (solo aspecto, en todas las batallas)",
-                                      fr: "🎁 Gratuit ! Transforme ton perso en hamster.\nAucun effet, jamais consommé (look seulement, dans tous les combats)",
-                                      ar: "🎁 مجانًا! حوّل شخصيتك إلى هامستر.\nبلا تأثير ولا يُستهلك أبدًا (الشكل فقط في كل المعارك)", de: "🎁 Gratis! Mach deine Figur zum Hamster.\nKein Effekt, wird nie verbraucht (nur Look, in jedem Duell)",
-                                      pt: "🎁 Grátis! Transforme seu personagem em hamster.\nSem efeito e nunca acaba (só visual, em todas as batalhas)",
-                                      ru: "🎁 Бесплатно! Превратите персонажа в хомяка.\nБез эффекта и не тратится (только вид, в любом бою)",
-                                      ja: "🎁 無料！自分のキャラをハムスターに。\n効果なし・減りません（どの対戦でも見た目だけ）", th: "🎁 ฟรี! เปลี่ยนตัวละครเป็นแฮมสเตอร์\nไม่มีผลและไม่หมด (แค่หน้าตา ทุกการแข่ง)", vi: "🎁 Miễn phí! Biến nhân vật thành hamster.\nKhông có hiệu ứng, không bao giờ hết (chỉ ngoại hình, mọi trận)", id: "🎁 Gratis! Ubah karaktermu jadi hamster.\nTanpa efek dan tak pernah habis (tampilan saja, di semua laga)", tw: "🎁 免費！把你的角色換成倉鼠。\n沒有效果，也不會消耗（所有對戰中僅外觀）"),
-                             price: nil,
-                             owned: hamOn ? tr("✅ 장착 중", "✅ Equipped", zh: "✅ 已装备", hi: "✅ लगाया हुआ", es: "✅ Equipado", fr: "✅ Équipé", ar: "✅ مُجهَّز", de: "✅ Ausgerüstet", pt: "✅ Equipado", ru: "✅ Надето", ja: "✅ 装備中", th: "✅ ใส่อยู่", vi: "✅ Đang dùng", id: "✅ Dipakai", tw: "✅ 已裝備") : nil,
-                             art: AnyView(Critter(side: .hamster, skin: .hamster, happy: hamOn).frame(width: 84, height: 84))) {
-                        if hamOn {
-                            outlineButton(t("장착 해제")) { Task { await online.equip(nil) } }
-                        } else {
-                            Button { Task { await online.equip(.hamster) } } label: {
-                                Text(tr("무료로 장착", "Equip for free", zh: "免费装备", hi: "मुफ़्त में लगाएँ", es: "Equipar gratis", fr: "Équiper gratuitement", ar: "تجهيز مجانًا", de: "Gratis ausrüsten", pt: "Equipar grátis", ru: "Надеть бесплатно", ja: "無料で装備", th: "ใส่ฟรี", vi: "Trang bị miễn phí", id: "Pakai gratis", tw: "免費裝備"))
-                                    .font(.system(size: 14, weight: .bold)).foregroundColor(.white)
-                                    .padding(.horizontal, 12).padding(.vertical, 8)
-                                    .background(Capsule().fill(UiColor.accent))
-                            }
-                            .disabled(online.busy)
-                        }
-                    }
-                    skinsSection(p)
-                    Text(ClockText.shopTitle).font(.system(size: 17, weight: .black)).foregroundColor(UiColor.text)
-                        .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8)
-                    Text(ClockText.shopNote).font(.system(size: 12)).foregroundColor(UiColor.text.opacity(0.7))
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    ForEach(Animal.allCases.filter { $0.consumable }, id: \.self) { a in
-                        let count = p.animalCount(a)
-                        let on = p.clock == a && count > 0
-                        shopCard(title: a.label,
-                                 desc: tf("⏱ 상대 턴 시간 {0}초 → {1}초", Shop.defaultTurnSec, a.opponentTurnSec) + (a == .sheep ? tr(" · 이기면 구름 둥실", " · win: floating clouds", zh: " · 获胜：云朵飘飘", hi: " · जीत: तैरते बादल", es: " · al ganar: nubes flotantes", fr: " · victoire : nuages flottants", ar: " · الفوز: سحب طافية", de: " · Sieg: schwebende Wolken", pt: " · vitória: nuvens flutuantes", ru: " · победа: плывущие облака", ja: " · 勝つと雲がふわふわ", th: " · ชนะ: เมฆลอยฟ่อง", vi: " · thắng: mây bồng bềnh", id: " · menang: awan melayang", tw: " · 獲勝：雲朵飄飄") : a == .dog ? tr(" · 이기면 발자국 콩콩", " · win: paw prints", zh: " · 获胜：小脚印", hi: " · जीत: पंजों के निशान", es: " · al ganar: huellas", fr: " · victoire : empreintes de pattes", ar: " · الفوز: آثار أقدام", de: " · Sieg: Pfotenabdrücke", pt: " · vitória: pegadas", ru: " · победа: следы лапок", ja: " · 勝つと足あとがぽんぽん", th: " · ชนะ: รอยเท้าป๊อกแป๊ก", vi: " · thắng: dấu chân lon ton", id: " · menang: jejak kaki", tw: " · 獲勝：小腳印") : tr(" · 이기면 잎사귀 회오리", " · win: leaf whirl", zh: " · 获胜：树叶旋风", hi: " · जीत: पत्तियों का भँवर", es: " · al ganar: remolino de hojas", fr: " · victoire : tourbillon de feuilles", ar: " · الفوز: دوّامة أوراق", de: " · Sieg: Blätterwirbel", pt: " · vitória: redemoinho de folhas", ru: " · победа: вихрь листьев", ja: " · 勝つと葉っぱがくるくる", th: " · ชนะ: ลมหมุนใบไม้", vi: " · thắng: lốc lá xoáy", id: " · menang: pusaran daun", tw: " · 獲勝：樹葉旋風")),
-                                 price: a.price,
-                                 owned: count > 0 ? (on ? ClockText.ownedApplied(count) : tf("보유 {0}개", count)) : nil,
-                                 art: AnyView(Critter(side: .cat, skin: a, happy: on).frame(width: 84, height: 84))) {
-                            // 묶음 할인: 1 · 3개
-                            bundleButtons(a.rawValue, a.label, p)
-                            HStack(spacing: 6) {
-                                if on {
-                                    outlineButton(ClockText.unapply) { Task { await online.applyClock(nil) } }
-                                } else if count > 0 {
-                                    Button { Task { await online.applyClock(a) } } label: {
-                                        Text(ClockText.apply).font(.system(size: 14, weight: .bold)).foregroundColor(.white)
-                                            .padding(.horizontal, 12).padding(.vertical, 8)
-                                            .background(Capsule().fill(UiColor.accent))
-                                    }
-                                    .disabled(online.busy)
-                                }
-                            }
-                        }
-                    }
-                    landCard(p)
                 }
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
+        }
+        // 탭을 바꾸면 맨 위부터
+        .onChange(of: tab) { _ in proxy.scrollTo("shopTop", anchor: .top) }
         }
         .pauseFxWhileScrolling()
         .onAppear {
@@ -174,6 +82,155 @@ struct ShopView: View {
             }
         } message: {
             Text(confirmText)
+        }
+    }
+
+
+    // ======================= 🗂 탭 (안드로이드 ShopTabs와 같음) =======================
+
+    private var shopTabs: some View {
+        let labels = [
+            tr("💰 포인트", "💰 Points", zh: "💰 积分", hi: "💰 पॉइंट", es: "💰 Puntos", fr: "💰 Points", ar: "💰 النقاط", de: "💰 Punkte", pt: "💰 Pontos", ru: "💰 Очки", ja: "💰 ポイント", th: "💰 แต้ม", vi: "💰 Điểm", id: "💰 Poin", tw: "💰 積分"),
+            tr("🧪 아이템", "🧪 Items", zh: "🧪 道具", hi: "🧪 आइटम", es: "🧪 Objetos", fr: "🧪 Objets", ar: "🧪 العناصر", de: "🧪 Items", pt: "🧪 Itens", ru: "🧪 Предметы", ja: "🧪 アイテム", th: "🧪 ไอเทม", vi: "🧪 Vật phẩm", id: "🧪 Item", tw: "🧪 道具"),
+            tr("✨ 스킨", "✨ Skins", zh: "✨ 皮肤", hi: "✨ स्किन", es: "✨ Aspectos", fr: "✨ Skins", ar: "✨ المظاهر", de: "✨ Skins", pt: "✨ Skins", ru: "✨ Скины", ja: "✨ スキン", th: "✨ สกิน", vi: "✨ Trang phục", id: "✨ Skin", tw: "✨ 造型"),
+        ]
+        return HStack(spacing: 4) {
+            ForEach(0..<labels.count, id: \.self) { i in
+                let on = i == tab
+                Button { tab = i } label: {
+                    Text(labels[i])
+                        .font(.system(size: 14, weight: .black))
+                        .foregroundColor(on ? .white : UiColor.text)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 9)
+                        .padding(.horizontal, 4)
+                        .background(Capsule().fill(on ? UiColor.primary : Color.clear))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(4)
+        .background(Capsule().fill(Color.white.opacity(0.7)))
+    }
+
+    /// 🧪 아이템 탭: 부활물약 · 뽁뽁이 · 닉네임 변경권 · 부스터 · 시간 동물 · 땅
+    private func itemsTab(_ p: Profile) -> some View {
+        VStack(spacing: 12) {
+            itemUsageCard
+            shopCard(title: t("💖 부활물약"),
+                     desc: tf("내 차례에 터진(0마리) 방울 하나를 1마리로 살려요.\n한 판에 최대 {0}번 (랜덤 매칭 1번) · 쓸 때마다 1개 소모 · 온라인 대전 전용", Shop.maxRevivesPerGame),
+                     price: Shop.potionPrice, owned: tf("보유 {0}개", p.potions), art: AnyView(PotionArt().frame(width: 84, height: 84))) {
+                VStack(alignment: .leading, spacing: 6) {
+                    // 묶음 할인: 1 · 3 · 5 · 10개
+                    bundleButtons("POTION", t("부활물약"), p)
+                    potionAdButton(p)
+                }
+            }
+            // 🫧 뽁뽁이: 장착해 두면 모든 대전에 1개, 막았을 때만 소모
+            shopCard(title: WrapText.title, desc: WrapText.desc,
+                     price: Shop.wrapPrice, owned: WrapText.owned(p.wraps) + (p.wrapOn && p.wraps > 0 ? WrapText.equippedTag : ""),
+                     art: AnyView(Text("🫧").font(.system(size: 54)))) {
+                VStack(alignment: .leading, spacing: 6) {
+                    bundleButtons("WRAP", WrapText.name, p)
+                    if p.wraps > 0 {
+                        outlineButton(p.wrapOn ? WrapText.unequip : WrapText.equip) { Task { await online.setWrap(!p.wrapOn) } }
+                    }
+                }
+            }
+            // ✏️ 닉네임 변경권
+            shopCard(title: tr("✏️ 닉네임 변경권", "✏️ Rename Ticket", zh: "✏️ 改名券", hi: "✏️ निकनेम टिकट", es: "✏️ Cupón de cambio de apodo", fr: "✏️ Ticket de pseudo",
+                               ar: "✏️ تذكرة تغيير الاسم", de: "✏️ Namensticket", pt: "✏️ Cupom de troca de apelido", ru: "✏️ Талон смены ника", ja: "✏️ ニックネーム変更券", th: "✏️ ตั๋วเปลี่ยนชื่อ", vi: "✏️ Vé đổi tên", id: "✏️ Tiket Ganti Nama", tw: "✏️ 改名券"),
+                     desc: tr("닉네임을 한 번 바꿀 수 있어요. 첫 변경은 무료!", "Change your nickname once. Your first change is free!",
+                              zh: "可以修改一次昵称。第一次免费！", hi: "अपना निकनेम एक बार बदलें। पहली बार मुफ़्त!", es: "Cambia tu apodo una vez. ¡El primer cambio es gratis!", fr: "Change ton pseudo une fois. Le premier est gratuit !",
+                              ar: "غيّر اسمك المستعار مرة واحدة. التغيير الأول مجاني!", de: "Ändere deinen Namen einmal. Die erste Änderung ist gratis!", pt: "Troque seu apelido uma vez. A primeira é grátis!",
+                              ru: "Смените ник один раз. Первая смена бесплатно!", ja: "ニックネームを1回変更できます。最初の変更は無料！", th: "เปลี่ยนชื่อเล่นได้ 1 ครั้ง ครั้งแรกฟรี!", vi: "Đổi biệt danh 1 lần. Lần đầu miễn phí!", id: "Ganti nama panggilan sekali. Ganti pertama gratis!", tw: "可以修改一次暱稱。第一次免費！")
+                        + (p.freeRenameUsed ? "" : "\n" + tr("🎁 아직 무료 변경이 남아 있어요", "🎁 You still have a free change", zh: "🎁 你还有一次免费修改",
+                                                             hi: "🎁 आपके पास अभी एक मुफ़्त बदलाव बाकी है", es: "🎁 Aún tienes un cambio gratis", fr: "🎁 Il te reste un changement gratuit", ar: "🎁 لا يزال لديك تغيير مجاني", de: "🎁 Du hast noch eine Gratis-Änderung",
+                                                             pt: "🎁 Você ainda tem uma troca grátis", ru: "🎁 У вас ещё есть бесплатная смена", ja: "🎁 無料変更がまだ残っています", th: "🎁 คุณยังเปลี่ยนฟรีได้", vi: "🎁 Bạn vẫn còn 1 lần đổi miễn phí", id: "🎁 Kamu masih punya ganti gratis", tw: "🎁 你還有一次免費修改")),
+                     price: Shop.renamePrice,
+                     owned: p.renameTickets > 0 ? tr("보유 \(p.renameTickets)장", "Owned: \(p.renameTickets)", zh: "拥有 \(p.renameTickets) 张", hi: "पास में: \(p.renameTickets)", es: "Tienes: \(p.renameTickets)",
+                                                    fr: "Possédés : \(p.renameTickets)", ar: "لديك: \(p.renameTickets)", de: "Im Besitz: \(p.renameTickets)", pt: "Você tem: \(p.renameTickets)", ru: "Есть: \(p.renameTickets)", ja: "所持 \(p.renameTickets)枚", th: "มี \(p.renameTickets)", vi: "Có: \(p.renameTickets)", id: "Punya: \(p.renameTickets)", tw: "擁有 \(p.renameTickets) 張") : nil,
+                     art: AnyView(Text("✏️").font(.system(size: 54)))) {
+                buyButton("RENAME", tr("닉네임 변경권", "Rename Ticket", zh: "改名券", hi: "निकनेम टिकट", es: "Cupón de cambio", fr: "Ticket de pseudo", ar: "تذكرة تغيير الاسم", de: "Namensticket",
+                                      pt: "Cupom de troca", ru: "Талон смены ника", ja: "変更券", th: "ตั๋วเปลี่ยนชื่อ", vi: "Vé đổi tên", id: "Tiket Ganti Nama", tw: "改名券"), Shop.renamePrice, p)
+            }
+            shopCard(title: t("×3 점수 부스터"),
+                     desc: t("켜두면 랜덤 매칭에서 이길 때 얻는 점수가 3배! 이긴 판에만 1개를 쓰고, 지면 그대로 남아요 (AI 대전에는 쓰지 않아요)"),
+                     price: Shop.boostPrice,
+                     owned: p.boosts > 0 ? tf("보유 {0}개", p.boosts) + (p.boostOn ? t("  ·  🔥 사용 중") : "") : nil,
+                     art: AnyView(BoostArt())) {
+                // 버튼 글이 긴 언어(Ausschalten · Matikan…)는 끄기 버튼이 아랫줄로
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 6) { boostButtons(p) }
+                    VStack(alignment: .leading, spacing: 6) { boostButtons(p) }
+                }
+            }
+            Text(ClockText.shopTitle).font(.system(size: 17, weight: .black)).foregroundColor(UiColor.text)
+                .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8)
+            Text(ClockText.shopNote).font(.system(size: 12)).foregroundColor(UiColor.text.opacity(0.7))
+                .frame(maxWidth: .infinity, alignment: .leading)
+            ForEach(Animal.allCases.filter { $0.consumable }, id: \.self) { a in
+                let count = p.animalCount(a)
+                let on = p.clock == a && count > 0
+                shopCard(title: a.label,
+                         desc: tf("⏱ 상대 턴 시간 {0}초 → {1}초", Shop.defaultTurnSec, a.opponentTurnSec) + (a == .sheep ? tr(" · 이기면 구름 둥실", " · win: floating clouds", zh: " · 获胜：云朵飘飘", hi: " · जीत: तैरते बादल", es: " · al ganar: nubes flotantes", fr: " · victoire : nuages flottants", ar: " · الفوز: سحب طافية", de: " · Sieg: schwebende Wolken", pt: " · vitória: nuvens flutuantes", ru: " · победа: плывущие облака", ja: " · 勝つと雲がふわふわ", th: " · ชนะ: เมฆลอยฟ่อง", vi: " · thắng: mây bồng bềnh", id: " · menang: awan melayang", tw: " · 獲勝：雲朵飄飄") : a == .dog ? tr(" · 이기면 발자국 콩콩", " · win: paw prints", zh: " · 获胜：小脚印", hi: " · जीत: पंजों के निशान", es: " · al ganar: huellas", fr: " · victoire : empreintes de pattes", ar: " · الفوز: آثار أقدام", de: " · Sieg: Pfotenabdrücke", pt: " · vitória: pegadas", ru: " · победа: следы лапок", ja: " · 勝つと足あとがぽんぽん", th: " · ชนะ: รอยเท้าป๊อกแป๊ก", vi: " · thắng: dấu chân lon ton", id: " · menang: jejak kaki", tw: " · 獲勝：小腳印") : tr(" · 이기면 잎사귀 회오리", " · win: leaf whirl", zh: " · 获胜：树叶旋风", hi: " · जीत: पत्तियों का भँवर", es: " · al ganar: remolino de hojas", fr: " · victoire : tourbillon de feuilles", ar: " · الفوز: دوّامة أوراق", de: " · Sieg: Blätterwirbel", pt: " · vitória: redemoinho de folhas", ru: " · победа: вихрь листьев", ja: " · 勝つと葉っぱがくるくる", th: " · ชนะ: ลมหมุนใบไม้", vi: " · thắng: lốc lá xoáy", id: " · menang: pusaran daun", tw: " · 獲勝：樹葉旋風")),
+                         price: a.price,
+                         owned: count > 0 ? (on ? ClockText.ownedApplied(count) : tf("보유 {0}개", count)) : nil,
+                         art: AnyView(Critter(side: .cat, skin: a, happy: on).frame(width: 84, height: 84))) {
+                    // 묶음 할인: 1 · 3개
+                    bundleButtons(a.rawValue, a.label, p)
+                    HStack(spacing: 6) {
+                        if on {
+                            outlineButton(ClockText.unapply) { Task { await online.applyClock(nil) } }
+                        } else if count > 0 {
+                            Button { Task { await online.applyClock(a) } } label: {
+                                Text(ClockText.apply).font(.system(size: 14, weight: .bold)).foregroundColor(.white)
+                                    .padding(.horizontal, 12).padding(.vertical, 8)
+                                    .background(Capsule().fill(UiColor.accent))
+                            }
+                            .disabled(online.busy)
+                        }
+                    }
+                }
+            }
+            landCard(p)
+        }
+    }
+
+    /// ✨ 스킨 탭: 스킨 칸 + 무료 햄스터
+    private func skinsTab(_ p: Profile) -> some View {
+        VStack(spacing: 12) {
+            skinsSection(p)
+            // 무료 햄스터: 사지 않고 바로 장착 (모습만 바뀌고 효과 없음)
+            let hamOn = p.equipped == .hamster
+            shopCard(title: tr("🐹 햄스터", "🐹 Hamster", zh: "🐹 仓鼠", hi: "🐹 हैम्स्टर", es: "🐹 Hámster", fr: "🐹 Hamster", ar: "🐹 هامستر", de: "🐹 Hamster", pt: "🐹 Hamster", ru: "🐹 Хомяк", ja: "🐹 ハムスター", th: "🐹 แฮมสเตอร์", vi: "🐹 Hamster", id: "🐹 Hamster", tw: "🐹 倉鼠"),
+                     desc: tr("🎁 무료! 내 캐릭터를 햄스터로 바꿔요.\n효과는 없고 몇 판을 해도 줄지 않아요 (모든 대전에서 모습만)",
+                              "🎁 Free! Turn your character into a hamster.\nNo effect and never used up (look only, in every battle)",
+                              zh: "🎁 免费！把你的角色换成仓鼠。\n没有效果，也不会消耗（所有对战中仅外观）",
+                              hi: "🎁 मुफ़्त! अपने किरदार को हैम्स्टर बनाएँ।\nकोई असर नहीं, कभी खत्म नहीं होता (हर मुकाबले में सिर्फ़ रूप)", es: "🎁 ¡Gratis! Convierte tu personaje en hámster.\nSin efecto y nunca se gasta (solo aspecto, en todas las batallas)",
+                              fr: "🎁 Gratuit ! Transforme ton perso en hamster.\nAucun effet, jamais consommé (look seulement, dans tous les combats)",
+                              ar: "🎁 مجانًا! حوّل شخصيتك إلى هامستر.\nبلا تأثير ولا يُستهلك أبدًا (الشكل فقط في كل المعارك)", de: "🎁 Gratis! Mach deine Figur zum Hamster.\nKein Effekt, wird nie verbraucht (nur Look, in jedem Duell)",
+                              pt: "🎁 Grátis! Transforme seu personagem em hamster.\nSem efeito e nunca acaba (só visual, em todas as batalhas)",
+                              ru: "🎁 Бесплатно! Превратите персонажа в хомяка.\nБез эффекта и не тратится (только вид, в любом бою)",
+                              ja: "🎁 無料！自分のキャラをハムスターに。\n効果なし・減りません（どの対戦でも見た目だけ）", th: "🎁 ฟรี! เปลี่ยนตัวละครเป็นแฮมสเตอร์\nไม่มีผลและไม่หมด (แค่หน้าตา ทุกการแข่ง)", vi: "🎁 Miễn phí! Biến nhân vật thành hamster.\nKhông có hiệu ứng, không bao giờ hết (chỉ ngoại hình, mọi trận)", id: "🎁 Gratis! Ubah karaktermu jadi hamster.\nTanpa efek dan tak pernah habis (tampilan saja, di semua laga)", tw: "🎁 免費！把你的角色換成倉鼠。\n沒有效果，也不會消耗（所有對戰中僅外觀）"),
+                     price: nil,
+                     owned: hamOn ? tr("✅ 장착 중", "✅ Equipped", zh: "✅ 已装备", hi: "✅ लगाया हुआ", es: "✅ Equipado", fr: "✅ Équipé", ar: "✅ مُجهَّز", de: "✅ Ausgerüstet", pt: "✅ Equipado", ru: "✅ Надето", ja: "✅ 装備中", th: "✅ ใส่อยู่", vi: "✅ Đang dùng", id: "✅ Dipakai", tw: "✅ 已裝備") : nil,
+                     art: AnyView(Critter(side: .hamster, skin: .hamster, happy: hamOn).frame(width: 84, height: 84))) {
+                if hamOn {
+                    outlineButton(t("장착 해제")) { Task { await online.equip(nil) } }
+                } else {
+                    Button { Task { await online.equip(.hamster) } } label: {
+                        Text(tr("무료로 장착", "Equip for free", zh: "免费装备", hi: "मुफ़्त में लगाएँ", es: "Equipar gratis", fr: "Équiper gratuitement", ar: "تجهيز مجانًا", de: "Gratis ausrüsten", pt: "Equipar grátis", ru: "Надеть бесплатно", ja: "無料で装備", th: "ใส่ฟรี", vi: "Trang bị miễn phí", id: "Pakai gratis", tw: "免費裝備"))
+                            .font(.system(size: 14, weight: .bold)).foregroundColor(.white)
+                            .padding(.horizontal, 12).padding(.vertical, 8)
+                            .background(Capsule().fill(UiColor.accent))
+                    }
+                    .disabled(online.busy)
+                }
+            }
         }
     }
 

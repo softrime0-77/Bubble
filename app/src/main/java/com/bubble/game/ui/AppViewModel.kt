@@ -1559,6 +1559,9 @@ zh = "无法连接服务器，本局为不计分练习", hi = "सर्वर �
 
     fun dismissCheckin() = _lobby.update { it.copy(checkin = null) }
 
+    /** 언어를 바꾸면 이전 언어로 만들어 둔 안내·오류 문구를 지움 (예: 한국어로 남아 있던 "산타 햄스터 장착!") */
+    fun clearLobbyMessages() = _lobby.update { it.copy(info = null, error = null) }
+
     /** 🎁 스타터팩 받기 (×3 부스터 3개 + 💖 부활물약 3개 + 🫧 뽁뽁이 3개, 구글 계정당 한 번) */
     fun claimStarterPack() {
         if (_lobby.value.shopBusy) return

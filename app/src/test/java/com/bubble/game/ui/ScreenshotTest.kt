@@ -784,6 +784,39 @@ class ScreenshotTest {
         shot("shot_pop", 200)
     }
 
+    /** 👑 · 🌌 · 🏴‍☠️ 새 캐릭터가 공격할 때: 날아감 → 맞음(흔적) → 펑 */
+    @Test
+    fun premiumAttackFx() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        rule.setContent { BubbleApp(vm) }
+        vm.startAiGame(com.bubble.game.game.AiLevel.NORMAL)
+        rule.mainClock.advanceTimeBy(800)
+        for (a in listOf(com.bubble.game.game.Animal.CROWN, com.bubble.game.game.Animal.SPACE, com.bubble.game.game.Animal.PIRATE)) {
+            vm.debugSetGame {
+                it.copy(
+                    board = Board(cat = listOf(2, 3), ham = listOf(4, 2)), lastShot = null, explosion = null,
+                    mySide = Side.CAT, turn = Side.HAMSTER, busy = false, showIntro = false,
+                    mySkin = com.bubble.game.game.Animal.HAMSTER, opponentSkin = a,
+                )
+            }
+            rule.mainClock.advanceTimeBy(1_500)
+            vm.debugSetGame {
+                it.copy(
+                    board = Board(cat = listOf(0, 3), ham = listOf(4, 2)), turn = Side.CAT,
+                    lastShot = Shot(Side.HAMSTER, 0, true, 0, 1),
+                    explosion = Explosion(Side.CAT, 0, 99),
+                )
+            }
+            val n = a.name.lowercase()
+            shot("attack_${n}_1", 330)
+            shot("attack_${n}_2", 250)
+            shot("attack_${n}_3", 250)
+            shot("attack_${n}_4", 250)
+            rule.mainClock.advanceTimeBy(2_000)
+        }
+    }
+
     @Test
     fun timeHamsterAlert() {
         rule.mainClock.autoAdvance = false

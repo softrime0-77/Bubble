@@ -1,7 +1,7 @@
 # 1.52 업데이트 내용 (스토어용, 이모지 없음)
 
 Android 1.52.0 (74) · iOS 1.13. 두 앱 모두 새 햄스터 3종이 들어갔어요.
-Android에는 1.51.3의 '상점은 스킨 탭부터' 변경도 함께 들어가 있어요 (iOS 노트에는 없음).
+iOS는 이번에 상점이 탭으로 나뉘어서 그 내용이 한 줄 더 있어요.
 
 ## Google Play (Android 1.52.0)
 
@@ -294,6 +294,7 @@ App Store Connect → 1.13 버전 → 각 언어의 '이 버전의 새로운 기
 - 우주 햄스터: 이기면 별을 모아 물약으로 바꿔요
 - 해적 햄스터: 이기면 코인, 3연승마다 보물지도 보너스
 - 새 캐릭터마다 전용 공격 효과, 로비 배경, 음악
+- 상점을 탭으로 나눴어요: 들어가면 스킨 탭부터 보여요
 - 자잘한 개선 및 버그 수정
 
 ### English
@@ -302,6 +303,7 @@ App Store Connect → 1.13 버전 → 각 언어의 '이 버전의 새로운 기
 - Space Hamster: collect stars by winning and turn them into potions
 - Pirate Hamster: coins for every win, plus a treasure map bonus every 3 wins in a row
 - Each new character has its own attack effects, lobby background and music
+- The shop is now organized into tabs and opens on the Skins tab
 - Minor improvements and bug fixes
 
 ### 简体中文
@@ -310,6 +312,7 @@ App Store Connect → 1.13 버전 → 각 언어의 '이 버전의 새로운 기
 - 宇宙仓鼠：获胜收集星星，可兑换药水
 - 海盗仓鼠：获胜得金币，每 3 连胜额外获得藏宝图奖励
 - 每个新角色都有专属攻击特效、大厅背景和音乐
+- 商店分为多个标签页，进入时先显示皮肤
 - 细节优化与问题修复
 
 ### 繁體中文
@@ -318,6 +321,7 @@ App Store Connect → 1.13 버전 → 각 언어의 '이 버전의 새로운 기
 - 宇宙倉鼠：獲勝收集星星，可兌換藥水
 - 海盜倉鼠：獲勝得金幣，每 3 連勝額外獲得藏寶圖獎勵
 - 每個新角色都有專屬攻擊特效、大廳背景和音樂
+- 商店分成多個分頁，進入時先顯示造型
 - 細節優化與問題修正
 
 ### 日本語
@@ -326,6 +330,7 @@ App Store Connect → 1.13 버전 → 각 언어의 '이 버전의 새로운 기
 - 宇宙ハムスター：勝って星を集めるとポーションに交換できます
 - 海賊ハムスター：勝つとコイン、3連勝ごとに宝の地図ボーナス
 - 新キャラクターごとに専用の攻撃演出、ロビー背景、音楽
+- ショップをタブ分けし、開くとスキンのタブから表示されます
 - 細かな改善と不具合の修正
 
 ### हिन्दी
@@ -334,6 +339,7 @@ App Store Connect → 1.13 버전 → 각 언어의 '이 버전의 새로운 기
 - स्पेस हैम्स्टर: जीतकर तारे जमा करें और उन्हें दवा में बदलें
 - पाइरेट हैम्स्टर: हर जीत पर सिक्के, और लगातार 3 जीत पर खज़ाने के नक्शे का बोनस
 - हर नए किरदार के अपने हमले के इफ़ेक्ट, लॉबी पृष्ठभूमि और संगीत
+- दुकान अब टैब में बंटी है और स्किन टैब से खुलती है
 - छोटे सुधार और बग फ़िक्स
 
 ### Español
@@ -342,6 +348,7 @@ App Store Connect → 1.13 버전 → 각 언어의 '이 버전의 새로운 기
 - Hámster Espacial: gana para reunir estrellas y cámbialas por pociones
 - Hámster Pirata: monedas al ganar y un mapa del tesoro extra cada 3 victorias seguidas
 - Cada personaje nuevo trae sus propios efectos de ataque, fondo y música
+- La tienda ahora tiene pestañas y se abre en la de aspectos
 - Pequeñas mejoras y correcciones
 
 ### Français
@@ -350,6 +357,7 @@ App Store Connect → 1.13 버전 → 각 언어의 '이 버전의 새로운 기
 - Hamster de l’Espace : gagne des étoiles et échange-les contre des potions
 - Hamster Pirate : pièces à chaque victoire, carte au trésor toutes les 3 victoires d’affilée
 - Effets d’attaque, décor et musique propres à chacun
+- La boutique est organisée en onglets et s’ouvre sur les skins
 - Améliorations et corrections mineures
 
 ### العربية
@@ -358,6 +366,7 @@ App Store Connect → 1.13 버전 → 각 언어의 '이 버전의 새로운 기
 - هامستر الفضاء: اجمع النجوم بالفوز وبدّلها بجرعات
 - هامستر القراصنة: عملات مع كل فوز، ومكافأة خريطة كنز كل 3 انتصارات متتالية
 - لكل شخصية جديدة مؤثرات هجوم وخلفية ردهة وموسيقى خاصة بها
+- أصبح المتجر مقسمًا إلى تبويبات ويفتح على تبويب المظاهر
 - تحسينات وإصلاحات بسيطة
 
 ### Deutsch
@@ -366,6 +375,7 @@ App Store Connect → 1.13 버전 → 각 언어의 '이 버전의 새로운 기
 - Weltraum-Hamster: Sammle durch Siege Sterne und tausche sie gegen Tränke
 - Piraten-Hamster: Münzen für jeden Sieg und eine Schatzkarte alle 3 Siege in Folge
 - Jede neue Figur hat eigene Angriffseffekte, Hintergründe und Musik
+- Der Shop ist jetzt in Tabs unterteilt und öffnet mit den Skins
 - Kleinere Verbesserungen und Fehlerbehebungen
 
 ### Português
@@ -374,6 +384,7 @@ App Store Connect → 1.13 버전 → 각 언어의 '이 버전의 새로운 기
 - Hamster Espacial: vença para juntar estrelas e troque por poções
 - Hamster Pirata: moedas a cada vitória e um mapa do tesouro bônus a cada 3 vitórias seguidas
 - Cada personagem novo tem efeitos de ataque, fundo de lobby e música próprios
+- A loja agora tem abas e abre na aba de skins
 - Pequenas melhorias e correções
 
 ### Русский
@@ -382,6 +393,7 @@ App Store Connect → 1.13 버전 → 각 언어의 '이 버전의 새로운 기
 - Космический хомяк: собирайте звёзды за победы и обменивайте их на зелья
 - Хомяк-Пират: монеты за каждую победу и бонусная карта сокровищ за каждые 3 победы подряд
 - У каждого нового персонажа свои эффекты атаки, фон лобби и музыка
+- Магазин разделён на вкладки и открывается на скинах
 - Небольшие улучшения и исправления
 
 ### ไทย
@@ -390,6 +402,7 @@ App Store Connect → 1.13 버전 → 각 언어의 '이 버전의 새로운 기
 - แฮมสเตอร์อวกาศ: ชนะเพื่อสะสมดาว แล้วแลกเป็นยาวิเศษ
 - แฮมสเตอร์โจรสลัด: ได้เหรียญทุกครั้งที่ชนะ และโบนัสแผนที่ขุมทรัพย์ทุกการชนะติดกัน 3 ครั้ง
 - ตัวละครใหม่แต่ละตัวมีเอฟเฟกต์โจมตี ฉากหลังล็อบบี้ และเพลงของตัวเอง
+- ร้านค้าแบ่งเป็นแท็บแล้ว และเปิดที่แท็บสกินก่อน
 - ปรับปรุงเล็กน้อยและแก้ไขข้อผิดพลาด
 
 ### Tiếng Việt
@@ -398,6 +411,7 @@ App Store Connect → 1.13 버전 → 각 언어의 '이 버전의 새로운 기
 - Hamster Vũ Trụ: thắng để gom sao rồi đổi thành bình thuốc
 - Hamster Hải Tặc: nhận xu mỗi trận thắng, thêm thưởng bản đồ kho báu sau mỗi 3 trận thắng liên tiếp
 - Mỗi nhân vật mới có hiệu ứng tấn công, hình nền sảnh và nhạc riêng
+- Cửa hàng giờ chia thành các tab và mở ở tab trang phục trước
 - Cải thiện nhỏ và sửa lỗi
 
 ### Bahasa Indonesia
@@ -406,4 +420,5 @@ App Store Connect → 1.13 버전 → 각 언어의 '이 버전의 새로운 기
 - Hamster Antariksa: kumpulkan bintang dengan menang lalu tukar jadi ramuan
 - Hamster Bajak Laut: koin setiap menang dan peta harta karun tiap 3 kali menang beruntun
 - Setiap karakter baru punya efek serangan, latar lobi, dan musik sendiri
+- Toko kini dibagi menjadi tab dan terbuka di tab skin lebih dulu
 - Peningkatan kecil dan perbaikan bug

@@ -11,6 +11,8 @@ struct ShopView: View {
     @State private var twinPicker = false
     /// 🗂 탭: 0 💰 포인트 충전 · 1 🧪 아이템(소모품) · 2 ✨ 스킨 (상점에 들어오면 스킨부터, 안드로이드와 같음)
     @State private var tab = 2
+    /// ✨ 스킨 칸을 누르면 뜨는 자세한 설명 창 (안드로이드와 같음)
+    @State private var detail: Animal? = nil
     @State private var confirm: (item: String, label: String, price: Int, qty: Int)? = nil
 
     var body: some View {
@@ -58,6 +60,9 @@ struct ShopView: View {
         }
         // 탭을 바꾸면 맨 위부터
         .onChange(of: tab) { _ in proxy.scrollTo("shopTop", anchor: .top) }
+        }
+        .overlay {
+            if let d = detail, let p = online.profile { skinDetail(d, p) }
         }
         .pauseFxWhileScrolling()
         .onAppear {
@@ -200,37 +205,129 @@ struct ShopView: View {
         }
     }
 
-    /// ✨ 스킨 탭: 스킨 칸 + 무료 햄스터
+    /// ✨ 스킨 탭: 캐릭터 칸 (3줄 격자) — 누르면 자세한 설명과 사기·장착 버튼 (안드로이드와 같음)
     private func skinsTab(_ p: Profile) -> some View {
         VStack(spacing: 12) {
             skinsSection(p)
-            // 무료 햄스터: 사지 않고 바로 장착 (모습만 바뀌고 효과 없음)
-            let hamOn = p.equipped == .hamster
-            shopCard(title: tr("🐹 햄스터", "🐹 Hamster", zh: "🐹 仓鼠", hi: "🐹 हैम्स्टर", es: "🐹 Hámster", fr: "🐹 Hamster", ar: "🐹 هامستر", de: "🐹 Hamster", pt: "🐹 Hamster", ru: "🐹 Хомяк", ja: "🐹 ハムスター", th: "🐹 แฮมสเตอร์", vi: "🐹 Hamster", id: "🐹 Hamster", tw: "🐹 倉鼠"),
-                     desc: tr("🎁 무료! 내 캐릭터를 햄스터로 바꿔요.\n효과는 없고 몇 판을 해도 줄지 않아요 (모든 대전에서 모습만)",
-                              "🎁 Free! Turn your character into a hamster.\nNo effect and never used up (look only, in every battle)",
-                              zh: "🎁 免费！把你的角色换成仓鼠。\n没有效果，也不会消耗（所有对战中仅外观）",
-                              hi: "🎁 मुफ़्त! अपने किरदार को हैम्स्टर बनाएँ।\nकोई असर नहीं, कभी खत्म नहीं होता (हर मुकाबले में सिर्फ़ रूप)", es: "🎁 ¡Gratis! Convierte tu personaje en hámster.\nSin efecto y nunca se gasta (solo aspecto, en todas las batallas)",
-                              fr: "🎁 Gratuit ! Transforme ton perso en hamster.\nAucun effet, jamais consommé (look seulement, dans tous les combats)",
-                              ar: "🎁 مجانًا! حوّل شخصيتك إلى هامستر.\nبلا تأثير ولا يُستهلك أبدًا (الشكل فقط في كل المعارك)", de: "🎁 Gratis! Mach deine Figur zum Hamster.\nKein Effekt, wird nie verbraucht (nur Look, in jedem Duell)",
-                              pt: "🎁 Grátis! Transforme seu personagem em hamster.\nSem efeito e nunca acaba (só visual, em todas as batalhas)",
-                              ru: "🎁 Бесплатно! Превратите персонажа в хомяка.\nБез эффекта и не тратится (только вид, в любом бою)",
-                              ja: "🎁 無料！自分のキャラをハムスターに。\n効果なし・減りません（どの対戦でも見た目だけ）", th: "🎁 ฟรี! เปลี่ยนตัวละครเป็นแฮมสเตอร์\nไม่มีผลและไม่หมด (แค่หน้าตา ทุกการแข่ง)", vi: "🎁 Miễn phí! Biến nhân vật thành hamster.\nKhông có hiệu ứng, không bao giờ hết (chỉ ngoại hình, mọi trận)", id: "🎁 Gratis! Ubah karaktermu jadi hamster.\nTanpa efek dan tak pernah habis (tampilan saja, di semua laga)", tw: "🎁 免費！把你的角色換成倉鼠。\n沒有效果，也不會消耗（所有對戰中僅外觀）"),
-                     price: nil,
-                     owned: hamOn ? tr("✅ 장착 중", "✅ Equipped", zh: "✅ 已装备", hi: "✅ लगाया हुआ", es: "✅ Equipado", fr: "✅ Équipé", ar: "✅ مُجهَّز", de: "✅ Ausgerüstet", pt: "✅ Equipado", ru: "✅ Надето", ja: "✅ 装備中", th: "✅ ใส่อยู่", vi: "✅ Đang dùng", id: "✅ Dipakai", tw: "✅ 已裝備") : nil,
-                     art: AnyView(Critter(side: .hamster, skin: .hamster, happy: hamOn).frame(width: 84, height: 84))) {
-                if hamOn {
-                    outlineButton(t("장착 해제")) { Task { await online.equip(nil) } }
-                } else {
-                    Button { Task { await online.equip(.hamster) } } label: {
-                        Text(tr("무료로 장착", "Equip for free", zh: "免费装备", hi: "मुफ़्त में लगाएँ", es: "Equipar gratis", fr: "Équiper gratuitement", ar: "تجهيز مجانًا", de: "Gratis ausrüsten", pt: "Equipar grátis", ru: "Надеть бесплатно", ja: "無料で装備", th: "ใส่ฟรี", vi: "Trang bị miễn phí", id: "Pakai gratis", tw: "免費裝備"))
-                            .font(.system(size: 14, weight: .bold)).foregroundColor(.white)
-                            .padding(.horizontal, 12).padding(.vertical, 8)
-                            .background(Capsule().fill(UiColor.accent))
-                    }
-                    .disabled(online.busy)
+        }
+    }
+
+    /// 🐹 무료 햄스터 카드 (자세히 보기 창 안)
+    @ViewBuilder
+    private func freeHamsterCard(_ p: Profile) -> some View {
+        // 무료 햄스터: 사지 않고 바로 장착 (모습만 바뀌고 효과 없음)
+        let hamOn = p.equipped == .hamster
+        shopCard(title: tr("🐹 햄스터", "🐹 Hamster", zh: "🐹 仓鼠", hi: "🐹 हैम्स्टर", es: "🐹 Hámster", fr: "🐹 Hamster", ar: "🐹 هامستر", de: "🐹 Hamster", pt: "🐹 Hamster", ru: "🐹 Хомяк", ja: "🐹 ハムスター", th: "🐹 แฮมสเตอร์", vi: "🐹 Hamster", id: "🐹 Hamster", tw: "🐹 倉鼠"),
+                 desc: tr("🎁 무료! 내 캐릭터를 햄스터로 바꿔요.\n효과는 없고 몇 판을 해도 줄지 않아요 (모든 대전에서 모습만)",
+                          "🎁 Free! Turn your character into a hamster.\nNo effect and never used up (look only, in every battle)",
+                          zh: "🎁 免费！把你的角色换成仓鼠。\n没有效果，也不会消耗（所有对战中仅外观）",
+                          hi: "🎁 मुफ़्त! अपने किरदार को हैम्स्टर बनाएँ।\nकोई असर नहीं, कभी खत्म नहीं होता (हर मुकाबले में सिर्फ़ रूप)", es: "🎁 ¡Gratis! Convierte tu personaje en hámster.\nSin efecto y nunca se gasta (solo aspecto, en todas las batallas)",
+                          fr: "🎁 Gratuit ! Transforme ton perso en hamster.\nAucun effet, jamais consommé (look seulement, dans tous les combats)",
+                          ar: "🎁 مجانًا! حوّل شخصيتك إلى هامستر.\nبلا تأثير ولا يُستهلك أبدًا (الشكل فقط في كل المعارك)", de: "🎁 Gratis! Mach deine Figur zum Hamster.\nKein Effekt, wird nie verbraucht (nur Look, in jedem Duell)",
+                          pt: "🎁 Grátis! Transforme seu personagem em hamster.\nSem efeito e nunca acaba (só visual, em todas as batalhas)",
+                          ru: "🎁 Бесплатно! Превратите персонажа в хомяка.\nБез эффекта и не тратится (только вид, в любом бою)",
+                          ja: "🎁 無料！自分のキャラをハムスターに。\n効果なし・減りません（どの対戦でも見た目だけ）", th: "🎁 ฟรี! เปลี่ยนตัวละครเป็นแฮมสเตอร์\nไม่มีผลและไม่หมด (แค่หน้าตา ทุกการแข่ง)", vi: "🎁 Miễn phí! Biến nhân vật thành hamster.\nKhông có hiệu ứng, không bao giờ hết (chỉ ngoại hình, mọi trận)", id: "🎁 Gratis! Ubah karaktermu jadi hamster.\nTanpa efek dan tak pernah habis (tampilan saja, di semua laga)", tw: "🎁 免費！把你的角色換成倉鼠。\n沒有效果，也不會消耗（所有對戰中僅外觀）"),
+                 price: nil,
+                 owned: hamOn ? tr("✅ 장착 중", "✅ Equipped", zh: "✅ 已装备", hi: "✅ लगाया हुआ", es: "✅ Equipado", fr: "✅ Équipé", ar: "✅ مُجهَّز", de: "✅ Ausgerüstet", pt: "✅ Equipado", ru: "✅ Надето", ja: "✅ 装備中", th: "✅ ใส่อยู่", vi: "✅ Đang dùng", id: "✅ Dipakai", tw: "✅ 已裝備") : nil,
+                 art: AnyView(Critter(side: .hamster, skin: .hamster, happy: hamOn).frame(width: 84, height: 84))) {
+            if hamOn {
+                outlineButton(t("장착 해제")) { Task { await online.equip(nil) } }
+            } else {
+                Button { Task { await online.equip(.hamster) } } label: {
+                    Text(tr("무료로 장착", "Equip for free", zh: "免费装备", hi: "मुफ़्त में लगाएँ", es: "Equipar gratis", fr: "Équiper gratuitement", ar: "تجهيز مجانًا", de: "Gratis ausrüsten", pt: "Equipar grátis", ru: "Надеть бесплатно", ja: "無料で装備", th: "ใส่ฟรี", vi: "Trang bị miễn phí", id: "Pakai gratis", tw: "免費裝備"))
+                        .font(.system(size: 14, weight: .bold)).foregroundColor(.white)
+                        .padding(.horizontal, 12).padding(.vertical, 8)
+                        .background(Capsule().fill(UiColor.accent))
                 }
+                .disabled(online.busy)
             }
+        }
+    }
+
+    // ======================= ✨ 스킨 칸 · 자세히 보기 =======================
+
+    /// 스킨 칸: 캐릭터 그림 + 이름 + 가격/상태
+    private func skinTile(_ a: Animal, _ p: Profile, now: Date) -> some View {
+        let on = p.equipped == a
+        let have = a == .hamster || p.skins.contains(a) || (a.rankOnly && p.score >= a.rankMin)
+        let status: String
+        let color: Color
+        if on {
+            status = tr("✅ 장착 중", "✅ Equipped", zh: "✅ 已装备", hi: "✅ लगाया हुआ", es: "✅ Equipado", fr: "✅ Équipé", ar: "✅ مُجهَّز", de: "✅ Ausgerüstet", pt: "✅ Equipado", ru: "✅ Надето", ja: "✅ 装備中", th: "✅ ใส่อยู่", vi: "✅ Đang dùng", id: "✅ Dipakai", tw: "✅ 已裝備")
+            color = UiColor.primaryDark
+        } else if a == .hamster {
+            status = tr("무료", "Free", zh: "免费", hi: "मुफ़्त", es: "Gratis", fr: "Gratuit", ar: "مجاني", de: "Gratis", pt: "Grátis", ru: "Бесплатно", ja: "無料", th: "ฟรี", vi: "Miễn phí", id: "Gratis", tw: "免費")
+            color = Color(hex: 0x2E9E5B)
+        } else if have {
+            status = tr("💎 보유", "💎 Owned", zh: "💎 已拥有", hi: "💎 आपका", es: "💎 Tuyo", fr: "💎 Possédé", ar: "💎 تملكه", de: "💎 Im Besitz", pt: "💎 Seu", ru: "💎 Есть", ja: "💎 所持", th: "💎 มีแล้ว", vi: "💎 Đã có", id: "💎 Dimiliki", tw: "💎 已擁有")
+            color = UiColor.accent
+        } else if a.rankOnly {
+            status = "🔒 \(a.rankMin)"
+            color = UiColor.text.opacity(0.6)
+        } else if !a.onSale(now) {
+            status = "⏳ —"
+            color = UiColor.text.opacity(0.6)
+        } else {
+            status = "💰 \(a.price)"
+            color = Color(hex: 0xC88A00)
+        }
+        return Button { detail = a } label: {
+            VStack(spacing: 2) {
+                ZStack(alignment: .topTrailing) {
+                    Critter(side: a.looksLikeCat ? .cat : .hamster, skin: a, happy: on,
+                            ribbons: a == .rabbit ? (p.skins.contains(a) ? min(p.winStreak, Shop.rabbitMaxRibbons) : 3) : 0)
+                        .frame(width: 78, height: 78)
+                        .opacity(a.rankOnly && !have ? 0.55 : 1)
+                    if a.limited {
+                        Text("⏳").font(.system(size: 13)).padding(3).background(Circle().fill(Color(hex: 0xFFF3C4)))
+                    }
+                }
+                Text(a.label)
+                    .font(.system(size: 12, weight: .black)).foregroundColor(UiColor.text)
+                    .multilineTextAlignment(.center).lineLimit(2)
+                    .frame(minHeight: 30)
+                Text(status)
+                    .font(.system(size: 12, weight: .bold)).foregroundColor(color).lineLimit(1)
+            }
+            .padding(.vertical, 8).padding(.horizontal, 4)
+            .frame(maxWidth: .infinity)
+            .background(RoundedRectangle(cornerRadius: 20).fill(on ? Color(hex: 0xFFF0F7) : Color.white))
+            .overlay(RoundedRectangle(cornerRadius: 20).stroke(on ? UiColor.primary : Color.clear, lineWidth: 2))
+            .shadow(color: .black.opacity(on ? 0.12 : 0.06), radius: on ? 4 : 2, y: 1)
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// 칸을 누르면 뜨는 자세히 보기 창: 설명 + 사기·장착 버튼 (원래 카드 그대로)
+    private func skinDetail(_ a: Animal, _ p: Profile) -> some View {
+        ZStack {
+            Color.black.opacity(0.35).ignoresSafeArea().onTapGesture { detail = nil }
+            VStack(spacing: 8) {
+                HStack {
+                    Text(a.label).font(.system(size: 20, weight: .black)).foregroundColor(UiColor.text)
+                    Spacer()
+                    Button { detail = nil } label: {
+                        Text("✕").font(.system(size: 18, weight: .bold)).foregroundColor(UiColor.text).padding(6)
+                    }
+                }
+                ScrollView {
+                    VStack(spacing: 12) {
+                        if a == .hamster {
+                            freeHamsterCard(p)
+                        } else if a.rankOnly {
+                            rankCard(a, p)
+                        } else {
+                            TimelineView(.periodic(from: .now, by: 60)) { tl in
+                                skinCard(a, p, now: tl.date)
+                            }
+                        }
+                    }
+                }
+                .frame(maxHeight: 560)
+            }
+            .padding(18)
+            .background(RoundedRectangle(cornerRadius: 24).fill(Color(hex: 0xFFF6FB)))
+            .padding(.horizontal, 14)
         }
     }
 
@@ -462,18 +559,19 @@ struct ShopView: View {
                 ja: "勝敗には影響なし。💰 まねきネコ · 🐼 パンダ · 🔥 ほのおハムスターはポイントボーナスあり", th: "ไม่มีผลต่อการชนะ แฮมสเตอร์ 💰 นำโชค 📜 เช็กอิน และ 🔥 ไฟ ให้โบนัสแต้มร้านค้า", vi: "Không ảnh hưởng thắng thua. Hamster 💰 May mắn, 📜 Điểm danh và 🔥 Lửa cho thưởng điểm cửa hàng", id: "Tidak memengaruhi menang. Hamster 💰 Hoki, 📜 Absen, dan 🔥 Api memberi bonus poin toko", tw: "不影響勝負。💰 招財貓 · 🐼 熊貓 · 🔥 火焰倉鼠有商店積分獎勵"))
             .font(.system(size: 12)).foregroundColor(UiColor.text.opacity(0.7))
             .frame(maxWidth: .infinity, alignment: .leading)
-        // 싼 것부터 위로 (같은 가격은 원래 순서), 🦄 계급 캐릭터는 그 아래 맨 밑
-        // ⏳ 기간 한정 캐릭터: 판매 기간에만 보이고(맨 위), 기간이 지나면 가진 사람에게만 보임. 남은 시간은 1분마다 다시 그림
+        Text(tr("👆 캐릭터를 누르면 자세한 설명과 사기·장착 버튼이 나와요", "👆 Tap a character for details and to buy or equip", zh: "👆 点角色可查看详情并购买或装备", hi: "👆 विवरण और खरीदने/लगाने के लिए किरदार दबाएँ", es: "👆 Toca un personaje para ver detalles y comprar o equipar", fr: "👆 Touche un perso pour voir les détails et l’acheter ou l’équiper", ar: "👆 اضغط على شخصية لرؤية التفاصيل والشراء أو التجهيز", de: "👆 Tippe auf eine Figur für Details, Kauf oder Ausrüsten", pt: "👆 Toque num personagem para ver detalhes e comprar ou equipar", ru: "👆 Нажмите на персонажа, чтобы увидеть описание, купить или надеть", ja: "👆 キャラをタップすると詳しい説明と購入・装備ボタンが出るよ", th: "👆 แตะตัวละครเพื่อดูรายละเอียดและซื้อหรือใส่", vi: "👆 Chạm vào nhân vật để xem chi tiết và mua hoặc dùng", id: "👆 Ketuk karakter untuk detail dan beli atau pakai", tw: "👆 點角色可查看詳情並購買或裝備"))
+            .font(.system(size: 12, weight: .bold)).foregroundColor(UiColor.accent)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        // 🐹 무료 햄스터는 처음, 그다음 판매 중인 기간 한정 → 싼 것부터, 🦄 계급 캐릭터는 맨 끝
+        // ⏳ 기간 한정 캐릭터: 판매 기간에만 보이고, 기간이 지나면 가진 사람에게만 보임. 남은 시간은 1분마다 다시 그림
         TimelineView(.periodic(from: .now, by: 60)) { tl in
             let now = tl.date
-            VStack(spacing: 12) {
-                ForEach(skinList(p, now), id: \.self) { a in
-                    skinCard(a, p, now: now)
+            let grid: [Animal] = [.hamster] + skinList(p, now) + Animal.allCases.filter { $0.rankOnly }
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
+                ForEach(grid, id: \.self) { a in
+                    skinTile(a, p, now: now)
                 }
             }
-        }
-        ForEach(Animal.allCases.filter { $0.rankOnly }, id: \.self) { a in
-            rankCard(a, p)
         }
     }
 

@@ -521,6 +521,21 @@ class ScreenshotTest {
         shot("lobby_hub_small", 900)
     }
 
+    /** 🔠 큰 글씨 폰 + 아래 안내 문구: 왼쪽 세 번째 버튼(친구) 글자가 잘리지 않는지 */
+    @Test
+    @Config(sdk = [34], qualifiers = "w411dp-h880dp-xxhdpi")
+    fun lobbyHubBigFont() {
+        org.robolectric.RuntimeEnvironment.setFontScale(1.3f)
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        vm.debugSetLobby {
+            it.copy(onlineAvailable = true, loading = false, info = "🎅 산타 햄스터 장착!",
+                profile = richProfile(1413).copy(tutorialSeen = true, starterPack = true, equipped = com.bubble.game.game.Animal.SANTA))
+        }
+        rule.setContent { BubbleApp(vm) }
+        shot("lobby_hub_bigfont", 900)
+    }
+
     /** 📴 오프라인 로비 (Firebase 설정 없음): 옆 버튼이 없어도 캐릭터가 너무 커지지 않는지 */
     @Test
     fun lobbyOffline() {
@@ -621,11 +636,14 @@ class ScreenshotTest {
         vm.debugSetLobby { it.copy(onlineAvailable = true, loading = false, profile = richProfile(1215).copy(tutorialSeen = true, skins = setOf(com.bubble.game.game.Animal.PINK_CAT), equipped = com.bubble.game.game.Animal.PINK_CAT)) }
         rule.setContent { BubbleApp(vm) }
         vm.openShop()
-        shot("shop_tab_points", 900)
+        // 상점에 들어오면 ✨ 스킨 탭부터
+        shot("shop_tab_skins", 900)
+        rule.onNodeWithText(pick("💰 포인트", "💰 Points", "💰 ポイント")).performClick()
+        shot("shop_tab_points", 600)
         rule.onNodeWithText(pick("🧪 아이템", "🧪 Items", "🧪 アイテム")).performClick()
         shot("shop_tab_items", 600)
         rule.onNodeWithText(pick("✨ 스킨", "✨ Skins", "✨ スキン")).performClick()
-        shot("shop_tab_skins", 600)
+        rule.mainClock.advanceTimeBy(600)
         rule.onNodeWithText(com.bubble.game.game.Animal.DRAGON.label).performClick()
         repeat(4) { rule.mainClock.advanceTimeBy(200); org.robolectric.shadows.ShadowLooper.idleMainLooper() }
         shot("shop_skin_detail", 300)
@@ -983,6 +1001,8 @@ class ScreenshotTest {
         }
         rule.setContent { BubbleApp(vm) }
         vm.openShop()
+        rule.mainClock.advanceTimeBy(600)
+        rule.onNodeWithText(pick("💰 포인트", "💰 Points", "💰 ポイント")).performClick()
         shot("shop_firstbuy", 800)
     }
 

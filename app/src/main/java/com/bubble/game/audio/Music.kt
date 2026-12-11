@@ -227,10 +227,10 @@ object Music {
         com.bubble.game.ui.MarkKind.BAMBOO -> Sfx.MARK_BAMBOO
         com.bubble.game.ui.MarkKind.FIRE -> Sfx.MARK_FIRE
         com.bubble.game.ui.MarkKind.HOP -> Sfx.MARK_HOP
-        com.bubble.game.ui.MarkKind.MAGIC, com.bubble.game.ui.MarkKind.STARDUST -> Sfx.MARK_MAGIC
+        com.bubble.game.ui.MarkKind.MAGIC, com.bubble.game.ui.MarkKind.STARDUST, com.bubble.game.ui.MarkKind.GALAXY -> Sfx.MARK_MAGIC
         com.bubble.game.ui.MarkKind.JEWEL -> Sfx.MARK_GOLD
         com.bubble.game.ui.MarkKind.TWIN_HEART -> Sfx.MARK_HEART
-        com.bubble.game.ui.MarkKind.SPLASH -> Sfx.MARK_SPLASH
+        com.bubble.game.ui.MarkKind.SPLASH, com.bubble.game.ui.MarkKind.WAVE -> Sfx.MARK_SPLASH
         // 💮 출석 도장 · 🚩 깃발 (비슷한 소리 재사용)
         com.bubble.game.ui.MarkKind.CHECK -> Sfx.MARK_STAMP
         com.bubble.game.ui.MarkKind.FLAG -> Sfx.MARK_HOP

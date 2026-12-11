@@ -313,6 +313,8 @@ struct PopBurst: View {
     let side: Side
     let skin: Animal?
     let p: Double
+    /// 터뜨린 쪽 (상대 공격에 터지면 상대 캐릭터 모양: 👑 왕관이면 👑 펑!)
+    var by: (side: Side, skin: Animal?)? = nil
 
     private static let parts = fxParts(30, seed: 11)
 
@@ -322,7 +324,7 @@ struct PopBurst: View {
     }
 
     var body: some View {
-        let theme = FxTheme.of(side, skin)
+        let theme = by.map { FxTheme.of($0.side, $0.skin) } ?? FxTheme.of(side, skin)
         let q = CGFloat(p)
         let fade: Double = min(1, (1 - p) * 1.4)
         let angle: Double = -8 + p * 10

@@ -1965,6 +1965,8 @@ private fun GameScreenBody(vm: AppViewModel) {
                         ribbons = g.opponentRibbons,
                         preview = if (target) previewFor(theirs[i]) else null,
                         explodeKey = g.explosion?.takeIf { it.side == opp && it.index == i }?.id,
+                        boomSide = if (g.lastShot?.let { it.toOpponent && it.side == me } == true) me else opp,
+                        boomSkin = if (g.lastShot?.let { it.toOpponent && it.side == me } == true) g.mySkin else g.opponentSkin,
                         onClick = if (target) ({ shoot(sel!!, true, i) }) else null,
                         modifier = Modifier.onGloballyPositioned { c ->
                             centers["$opp$i"] = c.positionInRoot() + androidx.compose.ui.geometry.Offset(c.size.width / 2f, c.size.height / 2f)
@@ -2000,6 +2002,8 @@ private fun GameScreenBody(vm: AppViewModel) {
                         ribbons = g.myRibbons,
                         preview = if (boostTarget) "💪 " + previewFor(mine[i]) else null,
                         explodeKey = g.explosion?.takeIf { it.side == me && it.index == i }?.id,
+                        boomSide = if (g.lastShot?.let { it.toOpponent && it.side == opp } == true) opp else me,
+                        boomSkin = if (g.lastShot?.let { it.toOpponent && it.side == opp } == true) g.opponentSkin else g.mySkin,
                         modifier = Modifier.onGloballyPositioned { c ->
                             centers["$me$i"] = c.positionInRoot() + androidx.compose.ui.geometry.Offset(c.size.width / 2f, c.size.height / 2f)
                             radii["$me$i"] = minOf(c.size.width, c.size.height) / 2f * 0.92f

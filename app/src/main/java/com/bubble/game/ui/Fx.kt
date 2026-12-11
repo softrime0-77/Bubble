@@ -311,8 +311,9 @@ private fun DrawScope.burst(c: Offset, radius: Float, p: Float, theme: FxTheme, 
 
 /** 방울이 터질 때 캐릭터별 화려한 효과. [p]가 1이면 안 보임. */
 @Composable
-fun PopBurst(side: Side, skin: Animal?, p: Float) {
-    val theme = remember(side, skin) { fxTheme(side, skin) }
+fun PopBurst(side: Side, skin: Animal?, p: Float, bySide: Side = side, bySkin: Animal? = skin) {
+    // 터뜨린 쪽 캐릭터 모양으로 (👑 왕관 햄스터가 터뜨리면 👑 펑!)
+    val theme = remember(bySide, bySkin) { fxTheme(bySide, bySkin) }
     val ps = remember { parts(30) }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize().graphicsLayer { clip = false }) {
@@ -464,6 +465,9 @@ private fun ShotFx(s0: FlyingShot, target: (FlyingShot) -> Pair<Offset, Float>?,
                     sparkle(pos, orbPx * 0.2f * fade, Color.White.copy(alpha = fade))
                 }
             }
+            // 🌌 우주: 별가루가 쏟아지는 꼬리 · 🏴‍☠️ 해적: 물살 꼬리
+            if (s.skin == Animal.SPACE) stardustTrail(::at, f, orbPx)
+            if (s.skin == Animal.PIRATE) waveTrail(::at, f, orbPx)
             if (s.skin == Animal.PENGUIN) {
                 // 🐧 썰매: 서리 오라 + 속도선 + 날 밑에서 튀는 눈가루·얼음 조각 + 두 줄 스키 자국
                 drawCircle(
@@ -511,6 +515,9 @@ private fun ShotFx(s0: FlyingShot, target: (FlyingShot) -> Pair<Offset, Float>?,
             val br = if (s.toRadius > 0f) s.toRadius * (if (s.boom) 1.05f else 0.9f)
             else orbPx * (1.5f + s.power * 0.08f) * (if (s.boom) 1.2f else 1f)
             burst(s.to, br, hit.value, theme, ps, rays = if (s.boom) 18 else 12)
+            // 🌌 은하수 별가루 · 🏴‍☠️ 큰 파도 (방울을 덮칠 만큼 크게)
+            if (s.skin == Animal.SPACE && s.attack) galaxyBurst(s.to, br * 1.25f, hit.value)
+            if (s.skin == Animal.PIRATE && s.attack) pirateWave(s.to, br * 1.15f, hit.value)
         }
     }
     // ✂️ 가위가 휙 지나감

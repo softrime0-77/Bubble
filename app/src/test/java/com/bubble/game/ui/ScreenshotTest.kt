@@ -814,6 +814,16 @@ class ScreenshotTest {
             shot("attack_${n}_3", 250)
             shot("attack_${n}_4", 250)
             rule.mainClock.advanceTimeBy(2_000)
+            // 안 터지는 공격: 맞은 방울에 남는 흔적
+            vm.debugSetGame {
+                it.copy(board = Board(cat = listOf(4, 3), ham = listOf(4, 2)), turn = Side.CAT,
+                    lastShot = Shot(Side.HAMSTER, 1, true, 0, 2), explosion = null)
+            }
+            shot("attack_${n}_5", 330)
+            shot("attack_${n}_6", 250)
+            shot("attack_${n}_7", 300)
+            shot("attack_${n}_8", 300)
+            rule.mainClock.advanceTimeBy(2_000)
         }
     }
 

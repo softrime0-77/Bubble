@@ -5,7 +5,7 @@ import {
   RABBIT_DAILY_MAX, rabbitCoins, UNICORN_DAILY_MAX, unicornCoins,
   knightShield, morphPool, morphPick,
   treasureRoll, TREASURE_DAILY_MAX, oracleWin, twinPool, twinFx,
-  onSale, LIMITED_SALES, santaCoins, SANTA_WIN_COINS, crownCoins, CROWN_DAILY_MAX, spaceStars, SPACE_DAILY_POTIONS, pirateCoins, PIRATE_DAILY_MAX, newYearCoins, skinEquipped,
+  onSale, LIMITED_SALES, santaCoins, SANTA_WIN_COINS, crownCoins, CROWN_DAILY_MAX, spaceStars, SPACE_DAILY_POTIONS, pirateCoins, PIRATE_DAILY_MAX, pirateMapCoins, newYearCoins, skinEquipped,
 } from "../src/catalog";
 
 test("new characters prices", () => {
@@ -198,12 +198,20 @@ test("space: 10 stars make a potion, max 3 potions a day, stars wait at 9", () =
   assert.equal(potions, SPACE_DAILY_POTIONS);
 });
 
-test("pirate: 5 a win, 10 against crown/space, max 40 a day", () => {
+test("pirate: 5 a win, 10 against crown, max 40 a day", () => {
   assert.equal(pirateCoins(["HAMSTER"], 0), 5);
   assert.equal(pirateCoins([], 0), 5);
   assert.equal(pirateCoins(["CROWN"], 0), 10);
-  assert.equal(pirateCoins(["TWIN", "SPACE"], 0), 10);
+  assert.equal(pirateCoins(["TWIN", "SPACE"], 0), 5);
   assert.equal(pirateCoins(["CROWN"], 35), 5);
   assert.equal(pirateCoins(["HAMSTER"], 40), 0);
   assert.equal(PIRATE_DAILY_MAX, 40);
+});
+
+test("pirate treasure map: every 3rd win in a row, 20, twice a day", () => {
+  assert.equal(pirateMapCoins(1, 0), 0);
+  assert.equal(pirateMapCoins(3, 0), 20);
+  assert.equal(pirateMapCoins(6, 1), 20);
+  assert.equal(pirateMapCoins(9, 2), 0);
+  assert.equal(pirateMapCoins(4, 0), 0);
 });

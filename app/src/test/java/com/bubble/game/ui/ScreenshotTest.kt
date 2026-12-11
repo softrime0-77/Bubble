@@ -86,6 +86,26 @@ class ScreenshotTest {
         }
     }
 
+    /** 👑 왕관 햄스터 VS 입장 (레드카펫 + 왕관) → 대전 이름표의 👑 */
+    @Test
+    fun vsIntroCrown() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        rule.setContent { BubbleApp(vm) }
+        vm.startAiGame(com.bubble.game.game.AiLevel.HARD)
+        rule.mainClock.advanceTimeBy(800)
+        vm.debugSetGame {
+            it.copy(
+                online = true, aiLevel = null, gameId = "g1", myName = pick("말랑고양이42", "FluffyCat42", "ふわふわネコ42"), opponentName = "SleepyCat77",
+                myCountry = "KR", opponentCountry = "JP", myScore = 7300, opponentScore = 2400,
+                mySide = Side.CAT, turn = Side.CAT, busy = false,
+                mySkin = com.bubble.game.game.Animal.CROWN, opponentSkin = com.bubble.game.game.Animal.PIRATE,
+            )
+        }
+        shot("vs_crown", 1_800)
+        shot("game_crown_tag", 3_000)
+    }
+
     /** 🚩 독립 햄스터끼리 만났을 때 VS 입장 연출 */
     @Test
     fun vsIntroLand() {

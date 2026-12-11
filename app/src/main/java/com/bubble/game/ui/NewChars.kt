@@ -173,6 +173,7 @@ fun newCharResultLines(g: GameUi): List<String> = listOfNotNull(
     if (g.spaceStars > 0) PremiumText.spaceStarsGot(g.spaceStars) else null,
     if (g.spacePotions > 0) PremiumText.spacePotion(g.spacePotions) else null,
     if (g.pirateCoins > 0) PremiumText.pirateLoot(g.pirateCoins) else null,
+    if (g.pirateMap > 0) PremiumText.pirateMap(g.pirateMap) else null,
     if (g.treasureCoins > 0) CharText.treasureCoins(g.treasureCoins) else null,
     if (g.treasurePotions > 0) CharText.treasurePotion else null,
     if (g.hintUsed && g.scoredAi && g.winner == g.mySide) CharText.oracleHalf else null,

@@ -202,7 +202,8 @@ export const COSMETIC_SKINS: Record<string, number> = {
   CROWN: 3000,
   // 🌌 우주 햄스터: 이기면 ⭐ 별 조각 (랜덤 매칭 2개 · 점수 걸린 친구 대전 1개), 10개 모이면 💖 부활물약 1개 (하루 최대 3개)
   SPACE: 3000,
-  // 🏴‍☠️ 해적 햄스터: 랜덤 매칭을 이기면 약탈 💰 +5 (상대가 👑·🌌이면 +10), 하루 최대 40. 상대 💰는 안 줄어듦
+  // 🏴‍☠️ 해적 햄스터: 랜덤 매칭을 이기면 약탈 💰 +5 (상대가 👑 왕관이면 +10), 하루 최대 40. 상대 💰는 안 줄어듦
+  //    3연승마다 🗺️ 보물지도 💰 +20 (하루 2번)
   PIRATE: 2000,
 };
 
@@ -282,13 +283,23 @@ export const PIRATE_SKIN = "PIRATE";
 export const PIRATE_WIN_COINS = 5;
 export const PIRATE_BIG_COINS = 10;
 export const PIRATE_DAILY_MAX = 40;
-/** 🏴‍☠️ "대어"로 치는 상대 캐릭터 (3000짜리) */
-export const PIRATE_BIG_PREY = ["CROWN", "SPACE"];
+/** 🏴‍☠️ "대어"로 치는 상대 캐릭터: 👑 왕관 햄스터 (왕 = 부자) */
+export const PIRATE_BIG_PREY = ["CROWN"];
 
 /** 🏴‍☠️ 이번 승리로 약탈할 💰. [preyFx]는 진 상대의 효과 목록, [todayCoins]는 오늘 이미 받은 💰 */
 export function pirateCoins(preyFx: string[], todayCoins: number): number {
   const base = preyFx.some((s) => PIRATE_BIG_PREY.includes(s)) ? PIRATE_BIG_COINS : PIRATE_WIN_COINS;
   return Math.max(0, Math.min(base, PIRATE_DAILY_MAX - todayCoins));
+}
+
+/** 🏴‍☠️ 🗺️ 보물지도: 해적으로 랜덤 매칭 몇 연승마다, 💰, 하루 최대 몇 장 */
+export const PIRATE_MAP_STREAK = 3;
+export const PIRATE_MAP_COINS = 20;
+export const PIRATE_MAP_DAILY = 2;
+
+/** 🗺️ [streak]연승이 됐을 때 받을 보물지도 💰 ([todayMaps]는 오늘 이미 찾은 지도 수) */
+export function pirateMapCoins(streak: number, todayMaps: number): number {
+  return streak > 0 && streak % PIRATE_MAP_STREAK === 0 && todayMaps < PIRATE_MAP_DAILY ? PIRATE_MAP_COINS : 0;
 }
 
 /** 🧧 신년 햄스터: 세뱃돈 💰와 확률(%) — 20 (30%) · 30 (25%) · 40 (20%) · 50 (15%) · 100 (10%) */

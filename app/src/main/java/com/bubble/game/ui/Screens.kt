@@ -2303,9 +2303,10 @@ private fun PlayerTag(
         Spacer(Modifier.width(6.dp))
         // 윗줄: 닉네임 (길면 말줄임) · 아랫줄: 계급 배지 + 점수 (줄바꿈 없음)
         Column(Modifier.weight(1f, fill = false)) {
+            // 👑 왕관 햄스터: 이름 앞에 황금 왕관
             Text(
-                name,
-                color = Ui.text, fontWeight = FontWeight.SemiBold, fontSize = 14.sp,
+                if (skin == Animal.CROWN) "👑 $name" else name,
+                color = if (skin == Animal.CROWN) Color(0xFFB8860B) else Ui.text, fontWeight = if (skin == Animal.CROWN) FontWeight.Black else FontWeight.SemiBold, fontSize = 14.sp,
                 maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
             )
             if (score != null || extra != null) {
@@ -2450,7 +2451,7 @@ private fun ResultOverlay(g: GameUi, refCode: String?, rewardOffer: Int?, onLobb
                     newCharResultLines(g).forEach { line ->
                         Text(line, fontSize = 15.sp, fontWeight = FontWeight.Black, color = Color(0xFF6A4FD8), textAlign = TextAlign.Center)
                     }
-                    CoinSummary(g.mySkin, g.gameCoins, if (won) g.rabbitCoins + g.unicornCoins + g.treasureCoins + g.santaCoins + g.crownCoins + g.pirateCoins else 0)
+                    CoinSummary(g.mySkin, g.gameCoins, if (won) g.rabbitCoins + g.unicornCoins + g.treasureCoins + g.santaCoins + g.crownCoins + g.pirateCoins + g.pirateMap else 0)
                     if (rewardOffer != null) {
                         Text(
                             tr(
@@ -3995,6 +3996,7 @@ private fun skinDesc(a: Animal, p: com.bubble.game.data.Profile): String = when 
     Animal.PIRATE -> PremiumText.pirateDesc(
         Shop.PIRATE_WIN_COINS, Shop.PIRATE_BIG_COINS, Shop.PIRATE_DAILY_MAX,
         if (p.pirateDay == OnlineRepository.today()) p.pirateCoins else 0,
+        Shop.PIRATE_MAP_STREAK, Shop.PIRATE_MAP_COINS, Shop.PIRATE_MAP_DAILY, p.pirateStreak,
     )
     Animal.TWIN -> CharText.twinDesc(
         Shop.twinFx(p.twinPick, p.skins, p.score).joinToString(" + ") { it.label }.ifEmpty { CharText.twinNone },
@@ -4480,6 +4482,8 @@ private fun VsIntro(g: GameUi, onClose: () -> Unit) {
                 Text("VS", fontSize = 30.sp, fontWeight = FontWeight.Black, color = Ui.gold, modifier = Modifier.padding(horizontal = 10.dp))
                 VsCard(g.mySide.opponent, g.opponentSkin, g.opponentName, g.opponentCountry, g.opponentScore, isAi = g.aiLevel != null, Modifier.weight(1f), land = g.opponentLand)
             }
+            // 👑 레드카펫이 카드 아래로 이어지는 자리
+            if (g.mySkin == Animal.CROWN || g.opponentSkin == Animal.CROWN) Spacer(Modifier.height(36.dp))
             // 🚩 독립 햄스터 입장
             if (g.opponentLand || g.myLand) {
                 Spacer(Modifier.height(16.dp))
@@ -4547,6 +4551,11 @@ private fun VsIntro(g: GameUi, onClose: () -> Unit) {
                         Color(0xFF6F8FD8),
                     )
                 }
+            }
+            // 👑 왕관 햄스터 입장
+            if (g.mySkin == Animal.CROWN || g.opponentSkin == Animal.CROWN) {
+                Spacer(Modifier.height(10.dp))
+                VsNotice(if (g.mySkin == Animal.CROWN) PremiumText.crownEnterMine else PremiumText.crownEnterRival, Color(0xFFC62828))
             }
             // 🦄 유니콘 등장 / 내 무지개 축복
             if (g.opponentSkin == Animal.UNICORN) {
@@ -4661,7 +4670,22 @@ private fun VsCard(side: Side, skin: Animal?, name: String, country: String?, sc
         if (land) { delay(450); com.bubble.game.audio.Music.sfx(com.bubble.game.audio.Music.Sfx.RANK_UP) }
     }
     val rainbow = listOf(Color(0xFFFF7FAE), Color(0xFFFFB86B), Color(0xFFFFE066), Color(0xFF8EDB9F), Color(0xFF7FB8FF), Color(0xFFB58CFF), Color(0xFFFF7FAE))
-    Box(modifier.fillMaxHeight()) {
+    // 👑 왕관 햄스터 입장: 레드카펫이 촤르륵 펼쳐지고 왕관이 쿵, 팡파레
+    val royal = skin == Animal.CROWN
+    val carpet = remember { Animatable(0f) }
+    val crownDrop = remember { Animatable(if (royal) -140f else 0f) }
+    LaunchedEffect(royal) {
+        if (!royal) return@LaunchedEffect
+        delay(200)
+        com.bubble.game.audio.Music.sfx(com.bubble.game.audio.Music.Sfx.RANK_UP)
+        carpet.animateTo(1f, tween(700, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+        crownDrop.animateTo(0f, spring(dampingRatio = 0.45f, stiffness = 320f))
+    }
+    Box(
+        modifier.fillMaxHeight().then(
+            if (royal) Modifier.drawBehind { drawRedCarpet(carpet.value, spin) } else Modifier,
+        ),
+    ) {
     Card(
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = if (land) Color(0xFFFFFBEF) else Color.White),
@@ -4704,6 +4728,38 @@ private fun VsCard(side: Side, skin: Animal?, name: String, country: String?, sc
         }
     }
         if (land) WavingFlag(Modifier.size(54.dp).align(Alignment.TopEnd).offset(x = 8.dp, y = (-22).dp + drop.value.dp))
+        if (royal && carpet.value > 0.95f) Text("👑", fontSize = 34.sp, modifier = Modifier.align(Alignment.TopCenter).offset(y = (-26).dp + crownDrop.value.dp))
+    }
+}
+
+/** 👑 레드카펫: 카드 아래에서 금테 두른 빨간 카펫이 [p](0~1)만큼 펼쳐지고, 금가루가 반짝 ([sec]은 반짝임 시계, 각도) */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawRedCarpet(p: Float, sec: Float) {
+    if (p <= 0f) return
+    // 카드 뒤 위쪽부터 카드보다 넓게 깔려서 양옆 금테가 보이고, 카드 아래로 길게 이어짐
+    val top = size.height * 0.12f
+    val full = size.height * 1.3f
+    val len = full * p
+    val wTop = size.width * 1.1f
+    val wBot = size.width * 1.45f
+    val cx = size.width / 2f
+    val widthAt = { y: Float -> wTop + (wBot - wTop) * ((y - top) / full) }
+    val path = androidx.compose.ui.graphics.Path().apply {
+        moveTo(cx - wTop / 2f, top)
+        lineTo(cx + wTop / 2f, top)
+        lineTo(cx + widthAt(top + len) / 2f, top + len)
+        lineTo(cx - widthAt(top + len) / 2f, top + len)
+        close()
+    }
+    drawPath(path, Brush.verticalGradient(listOf(Color(0xFFB71C1C), Color(0xFFE53935)), top, top + len))
+    drawPath(path, Color(0xFFFFC94D), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 4.dp.toPx()))
+    // 금가루
+    for (i in 0 until 10) {
+        val fx = ((i * 37) % 100) / 100f - 0.5f
+        val fy = ((i * 53) % 100) / 100f
+        val y = top + len * fy
+        val x = cx + widthAt(y) * fx * 0.9f
+        val a = 0.5f + 0.5f * kotlin.math.sin(Math.toRadians((sec * 2f + i * 36f).toDouble())).toFloat()
+        drawCircle(Color(0xFFFFE680).copy(alpha = a), 2.5.dp.toPx(), androidx.compose.ui.geometry.Offset(x, y))
     }
 }
 

@@ -50,6 +50,7 @@ final class OnlineGame: GameModel {
     @Published private(set) var spaceStars = 0
     @Published private(set) var spacePotions = 0
     @Published private(set) var pirateCoins = 0
+    @Published private(set) var pirateMap = 0
     @Published private(set) var deadline: Date? = nil
     @Published private(set) var turnSec = Shop.defaultTurnSec
     @Published private(set) var busy = true
@@ -230,6 +231,7 @@ final class OnlineGame: GameModel {
         spaceStars = g.winner == side ? g.spaceStars : 0
         spacePotions = g.winner == side ? g.spacePotions : 0
         pirateCoins = g.winner == side ? g.pirateCoins : 0
+        pirateMap = g.winner == side ? g.pirateMap : 0
         opponentSkin = g.skin(side.opponent)
         myCountry = g.country(side)
         opponentCountry = g.country(side.opponent)

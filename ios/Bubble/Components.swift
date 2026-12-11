@@ -271,9 +271,10 @@ struct PlayerTag: View {
             HStack(spacing: 6) {
                 Critter(side: side, skin: skin).frame(width: 26, height: 26)
                 // 캐릭터는 그림으로 보이니 닉네임만 (긴 캐릭터 이름 때문에 줄이 넘치지 않게)
-                Text(name)
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundColor(UiColor.text)
+                // 👑 왕관 햄스터: 이름 앞에 황금 왕관
+                Text(skin == .crown ? "👑 \(name)" : name)
+                    .font(.system(size: 14, weight: skin == .crown ? .black : .semibold))
+                    .foregroundColor(skin == .crown ? Color(hex: 0xB8860B) : UiColor.text)
                     .lineLimit(1)
                     .truncationMode(.tail)
             }

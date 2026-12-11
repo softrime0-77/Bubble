@@ -115,7 +115,7 @@ public enum Animal: String, CaseIterable, Sendable {
     case crown = "CROWN"
     /// 🌌 우주 햄스터: 이기면 ⭐ 별 조각 (랜덤 매칭 2 · 점수 걸린 친구 대전 1), 10개면 💖 1개 (하루 최대 3개)
     case space = "SPACE"
-    /// 🏴‍☠️ 해적 햄스터: 랜덤 매칭을 이기면 약탈 💰 +5 (상대가 👑·🌌이면 +10), 하루 최대 40
+    /// 🏴‍☠️ 해적 햄스터: 랜덤 매칭을 이기면 약탈 💰 +5 (상대가 👑 왕관이면 +10), 하루 최대 40
     case pirate = "PIRATE"
     /// 🦄 유니콘: 팔지 않음. 다이아 계급 이상이면 장착
     case unicorn = "UNICORN"
@@ -259,10 +259,14 @@ public enum Shop {
     public static let spaceStarsFriend = 1
     public static let spaceStarsPerPotion = 10
     public static let spaceDailyPotions = 3
-    /// 🏴‍☠️ 약탈: 랜덤 매칭 승리 💰, 상대가 👑·🌌이면 💰, 하루 최대 (functions/src/catalog.ts PIRATE_*와 같게)
+    /// 🏴‍☠️ 약탈: 랜덤 매칭 승리 💰, 상대가 👑 왕관이면 💰, 하루 최대 (functions/src/catalog.ts PIRATE_*와 같게)
     public static let pirateWinCoins = 5
     public static let pirateBigCoins = 10
     public static let pirateDailyMax = 40
+    /// 🗺️ 보물지도: 몇 연승마다, 💰, 하루 몇 번 (functions/src/catalog.ts PIRATE_MAP_*와 같게)
+    public static let pirateMapStreak = 3
+    public static let pirateMapCoins = 20
+    public static let pirateMapDaily = 2
     /// 🧧 세뱃돈 범위와 대박(100) 확률(%) (functions/src/catalog.ts NEW_YEAR_TABLE과 같게)
     public static let newYearMin = 20
     public static let newYearMax = 100

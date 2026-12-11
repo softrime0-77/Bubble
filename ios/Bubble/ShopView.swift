@@ -571,7 +571,8 @@ struct ShopView: View {
                                          p.spaceStars, p.spaceDay == OnlineService.today() ? p.spacePotions : 0)
         case .pirate:
             return PremiumText.pirateDesc(Shop.pirateWinCoins, Shop.pirateBigCoins, Shop.pirateDailyMax,
-                                          p.pirateDay == OnlineService.today() ? p.pirateCoins : 0)
+                                          p.pirateDay == OnlineService.today() ? p.pirateCoins : 0,
+                                          Shop.pirateMapStreak, Shop.pirateMapCoins, Shop.pirateMapDaily, p.pirateStreak)
         case .twin:
             let picks = Shop.twinFx(p.twinPick, owned: p.skins, score: p.score)
             return CharText.twinDesc(picks.isEmpty ? CharText.twinNone : picks.map { $0.label }.joined(separator: " + "))

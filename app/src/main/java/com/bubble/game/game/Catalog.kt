@@ -141,7 +141,7 @@ enum class Animal(
     CROWN("왕관 햄스터", "Crown Hamster", 3000, Shop.DEFAULT_TURN_SEC, cosmetic = true),
     /** 🌌 우주 햄스터: 이기면 ⭐ 별 조각 (랜덤 매칭 2 · 점수 걸린 친구 대전 1), 10개면 💖 1개 (하루 최대 3개) */
     SPACE("우주 햄스터", "Space Hamster", 3000, Shop.DEFAULT_TURN_SEC, cosmetic = true),
-    /** 🏴‍☠️ 해적 햄스터: 랜덤 매칭을 이기면 약탈 💰 +5 (상대가 👑·🌌이면 +10), 하루 최대 40 */
+    /** 🏴‍☠️ 해적 햄스터: 랜덤 매칭을 이기면 약탈 💰 +5 (상대가 👑 왕관이면 +10), 하루 최대 40 */
     PIRATE("해적 햄스터", "Pirate Hamster", 2000, Shop.DEFAULT_TURN_SEC, cosmetic = true),
     /** 🦄 유니콘: 팔지 않음. 다이아 계급 이상이면 장착 */
     UNICORN("유니콘 햄스터", "Unicorn Hamster", 0, Shop.DEFAULT_TURN_SEC),
@@ -294,10 +294,14 @@ object Shop {
     const val SPACE_STARS_FRIEND = 1
     const val SPACE_STARS_PER_POTION = 10
     const val SPACE_DAILY_POTIONS = 3
-    /** 🏴‍☠️ 약탈: 랜덤 매칭 승리 💰, 상대가 👑·🌌이면 💰, 하루 최대 (functions/src/catalog.ts PIRATE_*와 같게) */
+    /** 🏴‍☠️ 약탈: 랜덤 매칭 승리 💰, 상대가 👑 왕관이면 💰, 하루 최대 (functions/src/catalog.ts PIRATE_*와 같게) */
     const val PIRATE_WIN_COINS = 5
     const val PIRATE_BIG_COINS = 10
     const val PIRATE_DAILY_MAX = 40
+    /** 🗺️ 보물지도: 몇 연승마다, 💰, 하루 몇 번 (functions/src/catalog.ts PIRATE_MAP_*와 같게) */
+    const val PIRATE_MAP_STREAK = 3
+    const val PIRATE_MAP_COINS = 20
+    const val PIRATE_MAP_DAILY = 2
     /** 🧧 세뱃돈 범위와 대박(100)이 나올 확률(%) (functions/src/catalog.ts NEW_YEAR_TABLE과 같게) */
     const val NEW_YEAR_MIN = 20
     const val NEW_YEAR_MAX = 100

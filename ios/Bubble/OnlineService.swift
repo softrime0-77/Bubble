@@ -71,6 +71,8 @@ struct Profile: Equatable {
     /// 🏴‍☠️ 약탈로 오늘 받은 💰 (pirateDay가 오늘일 때만 유효)
     var pirateDay: String? = nil
     var pirateCoins = 0
+    /// 🏴‍☠️ 해적으로 랜덤 매칭 연승 수 (🗺️ 보물지도용)
+    var pirateStreak = 0
     /// 👯 쌍둥이 햄스터가 같이 쓸 캐릭터 (nil이면 아직 안 고름 → 서버가 앞의 2개)
     var twinPick: [String]? = nil
     var winStreak = 0
@@ -237,6 +239,8 @@ struct OnlineGameDoc {
     var spaceStars: Int = 0
     var spacePotions: Int = 0
     var pirateCoins: Int = 0
+    /// 🗺️ 이긴 쪽이 보물지도로 받은 💰
+    var pirateMap: Int = 0
 
     /// 이 판에서 [s]에게 적용되는 캐릭터 효과 (지금 캐릭터 + 👯 쌍둥이가 고른 것). 서버 fxOf와 같게
     func fx(_ s: Side) -> [Animal] { (skin(s).map { [$0] } ?? []) + (s == .cat ? catFx : hamFx) }
@@ -1234,6 +1238,7 @@ final class OnlineService: ObservableObject {
             spacePotions: int(d["spacePotions"]) ?? 0,
             pirateDay: d["pirateDay"] as? String,
             pirateCoins: int(d["pirateCoins"]) ?? 0,
+            pirateStreak: int(d["pirateStreak"]) ?? 0,
             twinPick: (d["twinPick"] as? [Any])?.compactMap { $0 as? String },
             winStreak: int(d["winStreak"]) ?? 0,
             freeRenameUsed: d["freeRenameUsed"] as? Bool ?? false,
@@ -1331,7 +1336,8 @@ final class OnlineService: ObservableObject {
             crownCoins: int(d["crownCoins"]) ?? 0,
             spaceStars: int(d["spaceStars"]) ?? 0,
             spacePotions: int(d["spacePotions"]) ?? 0,
-            pirateCoins: int(d["pirateCoins"]) ?? 0
+            pirateCoins: int(d["pirateCoins"]) ?? 0,
+            pirateMap: int(d["pirateMap"]) ?? 0
         )
     }
 

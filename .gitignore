@@ -11,3 +11,5 @@ keystore/
 
 # 배포할 때만 만드는 함수 설정 (원스토어 Client secret 등). 저장소에 올리지 않음
 functions/.env*
+
+__pycache__/

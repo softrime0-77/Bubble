@@ -95,6 +95,9 @@ fun fxTheme(side: Side, skin: Animal?): FxTheme = when (skin ?: if (com.bubble.g
     Animal.ORACLE -> FxTheme(listOf(Color(0xFFB39DFF), Color(0xFF8FD3FF), Color(0xFFFFE680), Color.White), listOf(FxShape.STAR, FxShape.MOON), "🔮")
     Animal.SANTA -> FxTheme(listOf(Color(0xFFE5303F), Color.White, Color(0xFF4CAF50), Color(0xFFFFD54F)), listOf(FxShape.SNOW, FxShape.STAR, FxShape.HEART), "🎁")
     Animal.NEW_YEAR -> FxTheme(listOf(Color(0xFFE5303F), Color(0xFFFFC21A), Color(0xFFFF9EC7), Color.White), listOf(FxShape.COIN, FxShape.STAMP, FxShape.STAR), "🧧")
+    Animal.CROWN -> FxTheme(listOf(Color(0xFFFFC21A), Color(0xFFE5303F), Color(0xFFFFE680), Color.White), listOf(FxShape.COIN, FxShape.STAR, FxShape.HEART), "👑")
+    Animal.SPACE -> FxTheme(listOf(Color(0xFFB39DFF), Color(0xFF8FD3FF), Color(0xFFFFE680), Color(0xFFFFB3E6), Color.White), listOf(FxShape.STAR, FxShape.MOON), "🌌")
+    Animal.PIRATE -> FxTheme(listOf(Color(0xFF29B6F6), Color(0xFFFFC21A), Color(0xFFB3E5FC), Color.White), listOf(FxShape.COIN, FxShape.DROP, FxShape.STAR), "🏴‍☠️")
     Animal.TWIN -> FxTheme(listOf(Color(0xFFFF9EC7), Color(0xFFC6A8FF), Color(0xFFFFD7A8), Color.White), listOf(FxShape.HEART, FxShape.STAR), "💞")
     Animal.TRAITOR_CAT -> FxTheme(listOf(Color(0xFFFF8C96), Color(0xFFFFE482), Color(0xFF8CC3FF), Color(0xFFA0E1A0), Color.White), listOf(FxShape.PAW, FxShape.STAR), "🐱")
     Animal.LUCKY_CAT -> FxTheme(listOf(Color(0xFFFFC21A), Color(0xFFE5303F), Color.White, Color(0xFFFFE680)), listOf(FxShape.COIN, FxShape.STAR, FxShape.HEART), "💰")
@@ -308,8 +311,9 @@ private fun DrawScope.burst(c: Offset, radius: Float, p: Float, theme: FxTheme, 
 
 /** 방울이 터질 때 캐릭터별 화려한 효과. [p]가 1이면 안 보임. */
 @Composable
-fun PopBurst(side: Side, skin: Animal?, p: Float) {
-    val theme = remember(side, skin) { fxTheme(side, skin) }
+fun PopBurst(side: Side, skin: Animal?, p: Float, bySide: Side = side, bySkin: Animal? = skin) {
+    // 터뜨린 쪽 캐릭터 모양으로 (👑 왕관 햄스터가 터뜨리면 👑 펑!)
+    val theme = remember(bySide, bySkin) { fxTheme(bySide, bySkin) }
     val ps = remember { parts(30) }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize().graphicsLayer { clip = false }) {
@@ -461,6 +465,9 @@ private fun ShotFx(s0: FlyingShot, target: (FlyingShot) -> Pair<Offset, Float>?,
                     sparkle(pos, orbPx * 0.2f * fade, Color.White.copy(alpha = fade))
                 }
             }
+            // 🌌 우주: 별가루가 쏟아지는 꼬리 · 🏴‍☠️ 해적: 물살 꼬리
+            if (s.skin == Animal.SPACE) stardustTrail(::at, f, orbPx)
+            if (s.skin == Animal.PIRATE) waveTrail(::at, f, orbPx)
             if (s.skin == Animal.PENGUIN) {
                 // 🐧 썰매: 서리 오라 + 속도선 + 날 밑에서 튀는 눈가루·얼음 조각 + 두 줄 스키 자국
                 drawCircle(
@@ -508,6 +515,9 @@ private fun ShotFx(s0: FlyingShot, target: (FlyingShot) -> Pair<Offset, Float>?,
             val br = if (s.toRadius > 0f) s.toRadius * (if (s.boom) 1.05f else 0.9f)
             else orbPx * (1.5f + s.power * 0.08f) * (if (s.boom) 1.2f else 1f)
             burst(s.to, br, hit.value, theme, ps, rays = if (s.boom) 18 else 12)
+            // 🌌 은하수 별가루 · 🏴‍☠️ 큰 파도 (방울을 덮칠 만큼 크게)
+            if (s.skin == Animal.SPACE && s.attack) galaxyBurst(s.to, br * 1.25f, hit.value)
+            if (s.skin == Animal.PIRATE && s.attack) pirateWave(s.to, br * 1.15f, hit.value)
         }
     }
     // ✂️ 가위가 휙 지나감
@@ -1250,6 +1260,9 @@ fun winFx(side: Side, skin: Animal?): List<WinFx> = when (skin ?: if (com.bubble
     Animal.TWIN -> listOf(WinFx.FIREWORKS)                  // 💞 하트 폭죽
     Animal.SANTA -> listOf(WinFx.FIREWORKS, WinFx.STORM)    // 🎅 선물 폭죽 + 눈보라
     Animal.NEW_YEAR -> listOf(WinFx.FIREWORKS)              // 🧧 복주머니 금화 폭죽
+    Animal.CROWN -> listOf(WinFx.FIREWORKS, WinFx.RAINBOW)  // 👑 금빛 꽃가루 폭죽 + 왕실 무지개
+    Animal.SPACE -> listOf(WinFx.NIGHT, WinFx.FIREWORKS)    // 🌌 밤하늘 별똥별 + 은하 폭죽
+    Animal.PIRATE -> listOf(WinFx.FIREWORKS, WinFx.STORM)   // 🏴‍☠️ 금화 폭죽 + 파도 물보라
     Animal.TRAITOR_CAT -> listOf(WinFx.RAINBOW, WinFx.PAWS) // 🐱 무지개 + 고양이 발자국 (햄스터 편!)
     Animal.SHEEP -> listOf(WinFx.CLOUDS)                    // ☁️ 구름이 둥실
     Animal.DOG -> listOf(WinFx.PAWS)                        // 🦴 발자국 + 뼈다귀
@@ -1535,6 +1548,9 @@ fun timerTheme(skin: Animal?): TimerTheme? = when (skin) {
     Animal.PINK_CAT -> TimerTheme("💗", listOf(Color(0xFFFFD6EC), Color(0xFFFF8FC4), Color(0xFFFF4FA0)), FxShape.HEART)
     Animal.SANTA -> TimerTheme("🎄", listOf(Color(0xFFFFFFFF), Color(0xFFFF6B6B), Color(0xFFE5303F)), FxShape.SNOW)
     Animal.NEW_YEAR -> TimerTheme("🧧", listOf(Color(0xFFFFE680), Color(0xFFFF8A65), Color(0xFFE5303F)), FxShape.COIN)
+    Animal.CROWN -> TimerTheme("👑", listOf(Color(0xFFFFF4B0), Color(0xFFFFC21A), Color(0xFFE5303F)), FxShape.COIN)
+    Animal.SPACE -> TimerTheme("🌌", listOf(Color(0xFFB3C7FF), Color(0xFF9B7BFF), Color(0xFF3B2A6B)), FxShape.STAR)
+    Animal.PIRATE -> TimerTheme("⚓", listOf(Color(0xFFB3E5FC), Color(0xFF29B6F6), Color(0xFF0277BD)), FxShape.DROP)
     Animal.BLACK_CAT -> TimerTheme("🌙", listOf(Color(0xFF9B8CFF), Color(0xFF6A4DE0), Color(0xFF3B2A6B)), FxShape.STAR)
     else -> null
 }

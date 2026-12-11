@@ -205,13 +205,13 @@ object Music {
 
     /** 캐릭터별 분할 소리 */
     fun splitSfx(skin: Animal?): Sfx = when (skin) {
-        Animal.OCTOPUS -> Sfx.SPLIT_WATER   // 💧 촤악 물보라
+        Animal.OCTOPUS, Animal.PIRATE -> Sfx.SPLIT_WATER   // 💧 촤악 물보라 (🏴‍☠️ 파도)
         Animal.PENGUIN, Animal.SNOW_HAMSTER, Animal.SANTA -> Sfx.SPLIT_ICE
         Animal.DRAGON -> Sfx.SPLIT_FIRE
-        Animal.UNICORN, Animal.PINK_CAT, Animal.ORACLE, Animal.TWIN -> Sfx.SPLIT_MAGIC
+        Animal.UNICORN, Animal.PINK_CAT, Animal.ORACLE, Animal.TWIN, Animal.SPACE -> Sfx.SPLIT_MAGIC
         Animal.PANDA -> Sfx.SPLIT_BAMBOO
         Animal.RABBIT -> Sfx.SPLIT_BOING
-        Animal.LUCKY_CAT, Animal.GOLD_HAMSTER, Animal.KNIGHT, Animal.TREASURE, Animal.NEW_YEAR -> Sfx.SPLIT_GOLD
+        Animal.LUCKY_CAT, Animal.GOLD_HAMSTER, Animal.KNIGHT, Animal.TREASURE, Animal.NEW_YEAR, Animal.CROWN -> Sfx.SPLIT_GOLD
         else -> Sfx.SPLIT
     }
 
@@ -227,10 +227,10 @@ object Music {
         com.bubble.game.ui.MarkKind.BAMBOO -> Sfx.MARK_BAMBOO
         com.bubble.game.ui.MarkKind.FIRE -> Sfx.MARK_FIRE
         com.bubble.game.ui.MarkKind.HOP -> Sfx.MARK_HOP
-        com.bubble.game.ui.MarkKind.MAGIC, com.bubble.game.ui.MarkKind.STARDUST -> Sfx.MARK_MAGIC
+        com.bubble.game.ui.MarkKind.MAGIC, com.bubble.game.ui.MarkKind.STARDUST, com.bubble.game.ui.MarkKind.GALAXY -> Sfx.MARK_MAGIC
         com.bubble.game.ui.MarkKind.JEWEL -> Sfx.MARK_GOLD
         com.bubble.game.ui.MarkKind.TWIN_HEART -> Sfx.MARK_HEART
-        com.bubble.game.ui.MarkKind.SPLASH -> Sfx.MARK_SPLASH
+        com.bubble.game.ui.MarkKind.SPLASH, com.bubble.game.ui.MarkKind.WAVE -> Sfx.MARK_SPLASH
         // 💮 출석 도장 · 🚩 깃발 (비슷한 소리 재사용)
         com.bubble.game.ui.MarkKind.CHECK -> Sfx.MARK_STAMP
         com.bubble.game.ui.MarkKind.FLAG -> Sfx.MARK_HOP
@@ -267,6 +267,9 @@ object Music {
         Animal.TWIN -> R.raw.bgm_twin
         Animal.SANTA -> R.raw.bgm_santa
         Animal.NEW_YEAR -> R.raw.bgm_new_year
+        Animal.CROWN -> R.raw.bgm_crown
+        Animal.SPACE -> R.raw.bgm_space
+        Animal.PIRATE -> R.raw.bgm_pirate
         Animal.TRAITOR_CAT -> R.raw.bgm_cat
         Animal.HAMSTER -> R.raw.bgm_hamster
         else -> if (side == Side.CAT) R.raw.bgm_cat else R.raw.bgm_hamster

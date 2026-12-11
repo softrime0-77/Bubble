@@ -111,6 +111,12 @@ public enum Animal: String, CaseIterable, Sendable {
     case santa = "SANTA"
     /// 🧧 신년 햄스터 (기간 한정 1/1~2/28): 장착하고 출석하면 세뱃돈 💰 20~100
     case newYear = "NEW_YEAR"
+    /// 👑 왕관 햄스터: 랜덤 매칭·점수 걸린 친구 대전을 이기면 왕의 하사금 (하루 첫 승리 💰 +30, 그다음 +3, 하루 최대 60)
+    case crown = "CROWN"
+    /// 🌌 우주 햄스터: 이기면 ⭐ 별 조각 (랜덤 매칭 2 · 점수 걸린 친구 대전 1), 10개면 💖 1개 (하루 최대 3개)
+    case space = "SPACE"
+    /// 🏴‍☠️ 해적 햄스터: 랜덤 매칭을 이기면 약탈 💰 +5 (상대가 👑 왕관이면 +10), 하루 최대 40
+    case pirate = "PIRATE"
     /// 🦄 유니콘: 팔지 않음. 다이아 계급 이상이면 장착
     case unicorn = "UNICORN"
 
@@ -133,6 +139,8 @@ public enum Animal: String, CaseIterable, Sendable {
         case .treasure: return 1000
         case .oracle, .twin: return 2000
         case .santa, .newYear: return 1500
+        case .crown, .space: return 3000
+        case .pirate: return 2000
         case .unicorn: return 0
         }
     }
@@ -141,11 +149,11 @@ public enum Animal: String, CaseIterable, Sendable {
         case .sheep: return 12
         case .dog: return 15
         case .giraffe: return 8
-        case .hamster, .pinkCat, .blackCat, .snowHamster, .goldHamster, .traitorCat, .luckyCat, .octopus, .penguin, .panda, .dragon, .rabbit, .knight, .morph, .treasure, .oracle, .twin, .santa, .newYear, .unicorn: return Shop.defaultTurnSec
+        case .hamster, .pinkCat, .blackCat, .snowHamster, .goldHamster, .traitorCat, .luckyCat, .octopus, .penguin, .panda, .dragon, .rabbit, .knight, .morph, .treasure, .oracle, .twin, .santa, .newYear, .crown, .space, .pirate, .unicorn: return Shop.defaultTurnSec
         }
     }
     /// 유료 스킨 (한 번 사면 계속, 모습만)
-    public var cosmetic: Bool { [.pinkCat, .blackCat, .snowHamster, .goldHamster, .traitorCat, .luckyCat, .octopus, .penguin, .panda, .dragon, .rabbit, .knight, .morph, .treasure, .oracle, .twin, .santa, .newYear].contains(self) }
+    public var cosmetic: Bool { [.pinkCat, .blackCat, .snowHamster, .goldHamster, .traitorCat, .luckyCat, .octopus, .penguin, .panda, .dragon, .rabbit, .knight, .morph, .treasure, .oracle, .twin, .santa, .newYear, .crown, .space, .pirate].contains(self) }
     /// 계급 캐릭터 (팔지 않음): 🦄 유니콘은 다이아(10001점) 이상이면 무료로 장착
     public var rankOnly: Bool { self == .unicorn }
     public var rankMin: Int { self == .unicorn ? 10_001 : 0 }
@@ -242,6 +250,23 @@ public enum Shop {
     public static let santaFirstWinCoins = 40
     public static let santaWinCoins = 5
     public static let santaDailyMax = 80
+    /// 👑 왕의 하사금: 하루 첫 승리 💰, 그다음 승리마다 💰, 하루 최대 (functions/src/catalog.ts CROWN_*와 같게)
+    public static let crownFirstWinCoins = 30
+    public static let crownWinCoins = 3
+    public static let crownDailyMax = 60
+    /// 🌌 별 조각: 승리 때 ⭐, ⭐ 몇 개면 💖 1개, 하루 최대 💖 (functions/src/catalog.ts SPACE_*와 같게)
+    public static let spaceStarsRandom = 2
+    public static let spaceStarsFriend = 1
+    public static let spaceStarsPerPotion = 10
+    public static let spaceDailyPotions = 3
+    /// 🏴‍☠️ 약탈: 랜덤 매칭 승리 💰, 상대가 👑 왕관이면 💰, 하루 최대 (functions/src/catalog.ts PIRATE_*와 같게)
+    public static let pirateWinCoins = 5
+    public static let pirateBigCoins = 10
+    public static let pirateDailyMax = 40
+    /// 🗺️ 보물지도: 몇 연승마다, 💰, 하루 몇 번 (functions/src/catalog.ts PIRATE_MAP_*와 같게)
+    public static let pirateMapStreak = 3
+    public static let pirateMapCoins = 20
+    public static let pirateMapDaily = 2
     /// 🧧 세뱃돈 범위와 대박(100) 확률(%) (functions/src/catalog.ts NEW_YEAR_TABLE과 같게)
     public static let newYearMin = 20
     public static let newYearMax = 100

@@ -34,7 +34,7 @@ import kotlin.random.Random
  * 눈송이 얼음 · 황금 코팅 · 핑크 하트 · 까망 발톱 · 복냥이 福 도장 · 문어 먹물 · 펭귄 눈 ·
  * 판다 발도장 · 아기 용 불꽃 · 토끼 발자국 · 유니콘 별가루 · 예언 수정구슬 별가루 · 보물 보석·금화 · 쌍둥이 하트 · 기본 고양이 발도장 · 기본 햄스터 해바라기씨
  */
-enum class MarkKind { ICE, GOLD, HEART, CLAW, STAMP, INK, SNOW, BAMBOO, FIRE, HOP, MAGIC, STARDUST, JEWEL, TWIN_HEART, PAW, SEED, SPLASH, CHECK, FLAG, SLASH, LEAF }
+enum class MarkKind { ICE, GOLD, HEART, CLAW, STAMP, INK, SNOW, BAMBOO, FIRE, HOP, MAGIC, STARDUST, JEWEL, TWIN_HEART, PAW, SEED, SPLASH, CHECK, FLAG, SLASH, LEAF, GALAXY, WAVE }
 
 fun markKind(skin: Animal?, side: Side): MarkKind = when (skin) {
     Animal.SNOW_HAMSTER -> MarkKind.ICE
@@ -56,6 +56,9 @@ fun markKind(skin: Animal?, side: Side): MarkKind = when (skin) {
     Animal.SANTA -> MarkKind.SNOW       // 🎅 산타 햄스터: 눈이 소복이
     Animal.NEW_YEAR -> MarkKind.STAMP   // 🧧 신년 햄스터: 빨간 福 도장
     Animal.TRAITOR_CAT -> MarkKind.PAW  // 🐱 배신냥: 고양이 발도장
+    Animal.CROWN -> MarkKind.GOLD       // 👑 왕관 햄스터: 왕실 금빛 코팅
+    Animal.SPACE -> MarkKind.GALAXY     // 🌌 우주 햄스터: 은하수 별가루
+    Animal.PIRATE -> MarkKind.WAVE      // 🏴‍☠️ 해적 햄스터: 큰 파도가 촤악
     Animal.HAMSTER -> MarkKind.SEED
     else -> if (com.bubble.game.game.SideLook.of(side) == Side.CAT) MarkKind.PAW else MarkKind.SEED
 }
@@ -336,6 +339,10 @@ private fun DrawScope.drawMark(kind: MarkKind, c: Offset, r: Float, p: Float, s:
                 }
             }
         }
+        // 🌌 우주: 은하수가 빙글 돌며 별가루가 펑
+        MarkKind.GALAXY -> galaxyBurst(c, r, p)
+        // 🏴‍☠️ 해적: 큰 파도가 덮치고 물보라·금화
+        MarkKind.WAVE -> pirateWave(c, r * 0.95f, p)
         // 💧 물보라: 물결 고리 두 겹 + 사방으로 튀는 물방울
         MarkKind.SPLASH -> {
             val water = Color(0xFF4FC3F7)

@@ -121,6 +121,9 @@ fun SetBubble(
     modifier: Modifier = Modifier,
     /** 🐰 연승 토끼 리본 수 */
     ribbons: Int = 0,
+    /** 펑! 터뜨린 쪽 (상대 공격에 터지면 상대 캐릭터 모양으로) */
+    boomSide: Side = side,
+    boomSkin: com.bubble.game.game.Animal? = skin,
 ) {
     val t = rememberInfiniteTransition(label = "bubble")
     val breathe by t.animateFloat(
@@ -252,7 +255,7 @@ fun SetBubble(
         }
 
         // 펑! (캐릭터마다 다른 모양으로 터짐)
-        if (boom.value < 1f) PopBurst(side, skin, boom.value)
+        if (boom.value < 1f) PopBurst(side, skin, boom.value, boomSide, boomSkin)
 
         // 결과 미리보기 말풍선
         if (preview != null) {

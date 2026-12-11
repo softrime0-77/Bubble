@@ -5,7 +5,7 @@ import {
   RABBIT_DAILY_MAX, rabbitCoins, UNICORN_DAILY_MAX, unicornCoins,
   knightShield, morphPool, morphPick,
   treasureRoll, TREASURE_DAILY_MAX, oracleWin, twinPool, twinFx,
-  onSale, LIMITED_SALES, santaCoins, SANTA_WIN_COINS, newYearCoins, skinEquipped,
+  onSale, LIMITED_SALES, santaCoins, SANTA_WIN_COINS, crownCoins, CROWN_DAILY_MAX, spaceStars, SPACE_DAILY_POTIONS, pirateCoins, PIRATE_DAILY_MAX, pirateMapCoins, newYearCoins, skinEquipped,
 } from "../src/catalog";
 
 test("new characters prices", () => {
@@ -168,4 +168,50 @@ test("santa gift: first win 40, then 5, max 80 a day; new year money 20~100", ()
   assert.equal(skinEquipped("NEW_YEAR", "NEW_YEAR", []), false);
   assert.equal(skinEquipped("NEW_YEAR", "TWIN", ["TWIN", "NEW_YEAR"], ["NEW_YEAR"]), true);
   assert.equal(skinEquipped("NEW_YEAR", "TWIN", ["TWIN"], ["NEW_YEAR"]), false);
+});
+
+test("crown / space / pirate prices", () => {
+  assert.deepEqual(["CROWN", "SPACE", "PIRATE"].map((k) => COSMETIC_SKINS[k]), [3000, 3000, 2000]);
+});
+
+test("crown: first win 30, then 3, max 60 a day", () => {
+  assert.equal(crownCoins(0), 30);
+  assert.equal(crownCoins(30), 3);
+  assert.equal(crownCoins(59), 1);
+  assert.equal(crownCoins(60), 0);
+  let got = 0;
+  for (let i = 0; i < 30; i++) got += crownCoins(got);
+  assert.equal(got, CROWN_DAILY_MAX);
+});
+
+test("space: 10 stars make a potion, max 3 potions a day, stars wait at 9", () => {
+  assert.deepEqual(spaceStars(0, 2, 0), { stars: 2, potions: 0, gained: 2 });
+  assert.deepEqual(spaceStars(9, 2, 0), { stars: 1, potions: 1, gained: 2 });
+  assert.deepEqual(spaceStars(8, 2, 2), { stars: 0, potions: 1, gained: 2 });
+  // 오늘 💖를 다 받았으면 ⭐는 9에서 멈춤
+  assert.deepEqual(spaceStars(8, 2, 3), { stars: 9, potions: 0, gained: 1 });
+  assert.deepEqual(spaceStars(9, 2, 3), { stars: 9, potions: 0, gained: 0 });
+  // 이상한 값은 0~9로
+  assert.deepEqual(spaceStars(42, 1, 0), { stars: 0, potions: 1, gained: 1 });
+  let stars = 0, potions = 0;
+  for (let i = 0; i < 40; i++) { const r = spaceStars(stars, 2, potions); stars = r.stars; potions += r.potions; }
+  assert.equal(potions, SPACE_DAILY_POTIONS);
+});
+
+test("pirate: 5 a win, 10 against crown, max 40 a day", () => {
+  assert.equal(pirateCoins(["HAMSTER"], 0), 5);
+  assert.equal(pirateCoins([], 0), 5);
+  assert.equal(pirateCoins(["CROWN"], 0), 10);
+  assert.equal(pirateCoins(["TWIN", "SPACE"], 0), 5);
+  assert.equal(pirateCoins(["CROWN"], 35), 5);
+  assert.equal(pirateCoins(["HAMSTER"], 40), 0);
+  assert.equal(PIRATE_DAILY_MAX, 40);
+});
+
+test("pirate treasure map: every 3rd win in a row, 20, twice a day", () => {
+  assert.equal(pirateMapCoins(1, 0), 0);
+  assert.equal(pirateMapCoins(3, 0), 20);
+  assert.equal(pirateMapCoins(6, 1), 20);
+  assert.equal(pirateMapCoins(9, 2), 0);
+  assert.equal(pirateMapCoins(4, 0), 0);
 });

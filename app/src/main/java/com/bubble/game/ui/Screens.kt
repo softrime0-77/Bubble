@@ -1979,6 +1979,8 @@ private fun GameScreenBody(vm: AppViewModel) {
                         ribbons = g.opponentRibbons,
                         preview = if (target) previewFor(theirs[i]) else null,
                         explodeKey = g.explosion?.takeIf { it.side == opp && it.index == i }?.id,
+                        boomSide = if (g.lastShot?.let { it.toOpponent && it.side == me } == true) me else opp,
+                        boomSkin = if (g.lastShot?.let { it.toOpponent && it.side == me } == true) g.mySkin else g.opponentSkin,
                         onClick = if (target) ({ shoot(sel!!, true, i) }) else null,
                         modifier = Modifier.onGloballyPositioned { c ->
                             centers["$opp$i"] = c.positionInRoot() + androidx.compose.ui.geometry.Offset(c.size.width / 2f, c.size.height / 2f)
@@ -2014,6 +2016,8 @@ private fun GameScreenBody(vm: AppViewModel) {
                         ribbons = g.myRibbons,
                         preview = if (boostTarget) "💪 " + previewFor(mine[i]) else null,
                         explodeKey = g.explosion?.takeIf { it.side == me && it.index == i }?.id,
+                        boomSide = if (g.lastShot?.let { it.toOpponent && it.side == opp } == true) opp else me,
+                        boomSkin = if (g.lastShot?.let { it.toOpponent && it.side == opp } == true) g.opponentSkin else g.mySkin,
                         modifier = Modifier.onGloballyPositioned { c ->
                             centers["$me$i"] = c.positionInRoot() + androidx.compose.ui.geometry.Offset(c.size.width / 2f, c.size.height / 2f)
                             radii["$me$i"] = minOf(c.size.width, c.size.height) / 2f * 0.92f
@@ -2317,9 +2321,10 @@ private fun PlayerTag(
         Spacer(Modifier.width(6.dp))
         // 윗줄: 닉네임 (길면 말줄임) · 아랫줄: 계급 배지 + 점수 (줄바꿈 없음)
         Column(Modifier.weight(1f, fill = false)) {
+            // 👑 왕관 햄스터: 이름 앞에 황금 왕관
             Text(
-                name,
-                color = Ui.text, fontWeight = FontWeight.SemiBold, fontSize = 14.sp,
+                if (skin == Animal.CROWN) "👑 $name" else name,
+                color = if (skin == Animal.CROWN) Color(0xFFB8860B) else Ui.text, fontWeight = if (skin == Animal.CROWN) FontWeight.Black else FontWeight.SemiBold, fontSize = 14.sp,
                 maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
             )
             if (score != null || extra != null) {
@@ -2464,7 +2469,7 @@ private fun ResultOverlay(g: GameUi, refCode: String?, rewardOffer: Int?, onLobb
                     newCharResultLines(g).forEach { line ->
                         Text(line, fontSize = 15.sp, fontWeight = FontWeight.Black, color = Color(0xFF6A4FD8), textAlign = TextAlign.Center)
                     }
-                    CoinSummary(g.mySkin, g.gameCoins, if (won) g.rabbitCoins + g.unicornCoins + g.treasureCoins + g.santaCoins else 0)
+                    CoinSummary(g.mySkin, g.gameCoins, if (won) g.rabbitCoins + g.unicornCoins + g.treasureCoins + g.santaCoins + g.crownCoins + g.pirateCoins + g.pirateMap else 0)
                     if (rewardOffer != null) {
                         Text(
                             tr(
@@ -3998,6 +4003,19 @@ private fun skinDesc(a: Animal, p: com.bubble.game.data.Profile): String = when 
         if (p.santaDay == OnlineRepository.today()) p.santaCoins else 0,
     )
     Animal.NEW_YEAR -> LimitedText.newYearDesc(Shop.NEW_YEAR_MIN, Shop.NEW_YEAR_MAX, Shop.NEW_YEAR_JACKPOT_PCT)
+    Animal.CROWN -> PremiumText.crownDesc(
+        Shop.CROWN_FIRST_WIN_COINS, Shop.CROWN_WIN_COINS, Shop.CROWN_DAILY_MAX,
+        if (p.crownDay == OnlineRepository.today()) p.crownCoins else 0,
+    )
+    Animal.SPACE -> PremiumText.spaceDesc(
+        Shop.SPACE_STARS_RANDOM, Shop.SPACE_STARS_FRIEND, Shop.SPACE_STARS_PER_POTION, Shop.SPACE_DAILY_POTIONS,
+        p.spaceStars, if (p.spaceDay == OnlineRepository.today()) p.spacePotions else 0,
+    )
+    Animal.PIRATE -> PremiumText.pirateDesc(
+        Shop.PIRATE_WIN_COINS, Shop.PIRATE_BIG_COINS, Shop.PIRATE_DAILY_MAX,
+        if (p.pirateDay == OnlineRepository.today()) p.pirateCoins else 0,
+        Shop.PIRATE_MAP_STREAK, Shop.PIRATE_MAP_COINS, Shop.PIRATE_MAP_DAILY, p.pirateStreak,
+    )
     Animal.TWIN -> CharText.twinDesc(
         Shop.twinFx(p.twinPick, p.skins, p.score).joinToString(" + ") { it.label }.ifEmpty { CharText.twinNone },
     )
@@ -4013,6 +4031,9 @@ private fun markDesc(a: Animal): String = when (a) {
     Animal.TWIN -> CharText.markTwin
     Animal.SANTA -> markDesc(Animal.PENGUIN)       // ☃️ 눈이 소복이 (펭귄과 같은 흔적)
     Animal.NEW_YEAR -> markDesc(Animal.LUCKY_CAT)  // 🧧 빨간 福 도장 (복햄이와 같은 흔적)
+    Animal.CROWN -> PremiumText.markCrown
+    Animal.SPACE -> PremiumText.markSpace
+    Animal.PIRATE -> PremiumText.markPirate
     Animal.SNOW_HAMSTER -> tr("❄️ 공격하면 맞은 방울이 꽁꽁 얼었다가 쨍그랑! (모습만)", "❄️ Hit bubbles freeze over, then shatter! (look only)", ja = "❄️ 攻撃した泡がカチコチに凍ってパリン！（見た目だけ）", zh = "❄️ 被打的泡泡结冰后啪地碎裂！（仅外观）", th = "❄️ ฟองที่โดนจะแข็งเป็นน้ำแข็งแล้วแตก! (แค่หน้าตา)", vi = "❄️ Bong bóng trúng đòn đóng băng rồi vỡ vụn! (chỉ ngoại hình)", id = "❄️ Gelembung yang kena membeku lalu pecah! (tampilan saja)", hi = "❄️ चोट खाए बबल जम जाते हैं, फिर चकनाचूर! (सिर्फ़ रूप)", ar = "❄️ الفقاعات المصابة تتجمد ثم تتحطم! (شكل فقط)", es = "❄️ ¡Las burbujas golpeadas se congelan y luego se rompen! (solo aspecto)", fr = "❄️ Les bulles touchées gèlent puis volent en éclats ! (look seulement)", de = "❄️ Getroffene Blasen frieren ein und zerspringen! (nur Optik)", pt = "❄️ As bolhas atingidas congelam e depois se estilhaçam! (só visual)", ru = "❄️ Пузыри после удара замерзают и разбиваются! (только вид)", tw = "❄️ 被打的泡泡結冰後啪地碎裂！（僅外觀）")
     Animal.GOLD_HAMSTER -> tr("✨ 공격하면 맞은 방울이 금빛으로 반짝 코팅 (모습만)", "✨ Hit bubbles get a shiny gold coat (look only)", ja = "✨ 攻撃した泡が金色にキラリ（見た目だけ）", zh = "✨ 被打的泡泡镀上金光（仅外观）", th = "✨ ฟองที่โดนจะเคลือบทองวาววับ (แค่หน้าตา)", vi = "✨ Bong bóng trúng đòn được phủ vàng óng (chỉ ngoại hình)", id = "✨ Gelembung yang kena dilapisi emas berkilau (tampilan saja)", hi = "✨ चोट खाए बबल पर चमकदार सुनहरी परत (सिर्फ़ रूप)", ar = "✨ الفقاعات المصابة تكتسي بطبقة ذهبية لامعة (شكل فقط)", es = "✨ Las burbujas golpeadas se cubren de oro brillante (solo aspecto)", fr = "✨ Les bulles touchées se couvrent d’or brillant (look seulement)", de = "✨ Getroffene Blasen bekommen einen glänzenden Goldüberzug (nur Optik)", pt = "✨ As bolhas atingidas ganham uma camada de ouro brilhante (só visual)", ru = "✨ Пузыри после удара покрываются блестящим золотом (только вид)", tw = "✨ 被打的泡泡鍍上金光（僅外觀）")
     Animal.PINK_CAT -> tr("💕 공격하면 맞은 방울에 하트 뿅뿅, 볼이 발그레 (모습만)", "💕 Hit bubbles blush and float hearts (look only)", ja = "💕 攻撃した泡にハートがポンポン（見た目だけ）", zh = "💕 被打的泡泡冒出爱心、脸红（仅外观）", th = "💕 ฟองที่โดนจะแก้มแดงและมีหัวใจลอย (แค่หน้าตา)", vi = "💕 Bong bóng trúng đòn ửng hồng và bay tim (chỉ ngoại hình)", id = "💕 Gelembung yang kena merona dan muncul hati (tampilan saja)", hi = "💕 चोट खाए बबल शरमाते हैं और दिल उड़ते हैं (सिर्फ़ रूप)", ar = "💕 الفقاعات المصابة تخجل وتطفو منها القلوب (شكل فقط)", es = "💕 Las burbujas golpeadas se sonrojan y sueltan corazones (solo aspecto)", fr = "💕 Les bulles touchées rougissent et font flotter des cœurs (look seulement)", de = "💕 Getroffene Blasen erröten und lassen Herzen schweben (nur Optik)", pt = "💕 As bolhas atingidas coram e soltam corações (só visual)", ru = "💕 Пузыри после удара краснеют, вокруг летают сердечки (только вид)", tw = "💕 被打的泡泡冒出愛心、臉紅（僅外觀）")
@@ -4479,6 +4500,8 @@ private fun VsIntro(g: GameUi, onClose: () -> Unit) {
                 Text("VS", fontSize = 30.sp, fontWeight = FontWeight.Black, color = Ui.gold, modifier = Modifier.padding(horizontal = 10.dp))
                 VsCard(g.mySide.opponent, g.opponentSkin, g.opponentName, g.opponentCountry, g.opponentScore, isAi = g.aiLevel != null, Modifier.weight(1f), land = g.opponentLand)
             }
+            // 👑 레드카펫이 카드 아래로 이어지는 자리
+            if (g.mySkin == Animal.CROWN || g.opponentSkin == Animal.CROWN) Spacer(Modifier.height(36.dp))
             // 🚩 독립 햄스터 입장
             if (g.opponentLand || g.myLand) {
                 Spacer(Modifier.height(16.dp))
@@ -4546,6 +4569,11 @@ private fun VsIntro(g: GameUi, onClose: () -> Unit) {
                         Color(0xFF6F8FD8),
                     )
                 }
+            }
+            // 👑 왕관 햄스터 입장
+            if (g.mySkin == Animal.CROWN || g.opponentSkin == Animal.CROWN) {
+                Spacer(Modifier.height(10.dp))
+                VsNotice(if (g.mySkin == Animal.CROWN) PremiumText.crownEnterMine else PremiumText.crownEnterRival, Color(0xFFC62828))
             }
             // 🦄 유니콘 등장 / 내 무지개 축복
             if (g.opponentSkin == Animal.UNICORN) {
@@ -4660,7 +4688,22 @@ private fun VsCard(side: Side, skin: Animal?, name: String, country: String?, sc
         if (land) { delay(450); com.bubble.game.audio.Music.sfx(com.bubble.game.audio.Music.Sfx.RANK_UP) }
     }
     val rainbow = listOf(Color(0xFFFF7FAE), Color(0xFFFFB86B), Color(0xFFFFE066), Color(0xFF8EDB9F), Color(0xFF7FB8FF), Color(0xFFB58CFF), Color(0xFFFF7FAE))
-    Box(modifier.fillMaxHeight()) {
+    // 👑 왕관 햄스터 입장: 레드카펫이 촤르륵 펼쳐지고 왕관이 쿵, 팡파레
+    val royal = skin == Animal.CROWN
+    val carpet = remember { Animatable(0f) }
+    val crownDrop = remember { Animatable(if (royal) -140f else 0f) }
+    LaunchedEffect(royal) {
+        if (!royal) return@LaunchedEffect
+        delay(200)
+        com.bubble.game.audio.Music.sfx(com.bubble.game.audio.Music.Sfx.RANK_UP)
+        carpet.animateTo(1f, tween(700, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+        crownDrop.animateTo(0f, spring(dampingRatio = 0.45f, stiffness = 320f))
+    }
+    Box(
+        modifier.fillMaxHeight().then(
+            if (royal) Modifier.drawBehind { drawRedCarpet(carpet.value, spin) } else Modifier,
+        ),
+    ) {
     Card(
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = if (land) Color(0xFFFFFBEF) else Color.White),
@@ -4703,6 +4746,38 @@ private fun VsCard(side: Side, skin: Animal?, name: String, country: String?, sc
         }
     }
         if (land) WavingFlag(Modifier.size(54.dp).align(Alignment.TopEnd).offset(x = 8.dp, y = (-22).dp + drop.value.dp))
+        if (royal && carpet.value > 0.95f) Text("👑", fontSize = 34.sp, modifier = Modifier.align(Alignment.TopCenter).offset(y = (-26).dp + crownDrop.value.dp))
+    }
+}
+
+/** 👑 레드카펫: 카드 아래에서 금테 두른 빨간 카펫이 [p](0~1)만큼 펼쳐지고, 금가루가 반짝 ([sec]은 반짝임 시계, 각도) */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawRedCarpet(p: Float, sec: Float) {
+    if (p <= 0f) return
+    // 카드 뒤 위쪽부터 카드보다 넓게 깔려서 양옆 금테가 보이고, 카드 아래로 길게 이어짐
+    val top = size.height * 0.12f
+    val full = size.height * 1.3f
+    val len = full * p
+    val wTop = size.width * 1.1f
+    val wBot = size.width * 1.45f
+    val cx = size.width / 2f
+    val widthAt = { y: Float -> wTop + (wBot - wTop) * ((y - top) / full) }
+    val path = androidx.compose.ui.graphics.Path().apply {
+        moveTo(cx - wTop / 2f, top)
+        lineTo(cx + wTop / 2f, top)
+        lineTo(cx + widthAt(top + len) / 2f, top + len)
+        lineTo(cx - widthAt(top + len) / 2f, top + len)
+        close()
+    }
+    drawPath(path, Brush.verticalGradient(listOf(Color(0xFFB71C1C), Color(0xFFE53935)), top, top + len))
+    drawPath(path, Color(0xFFFFC94D), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 4.dp.toPx()))
+    // 금가루
+    for (i in 0 until 10) {
+        val fx = ((i * 37) % 100) / 100f - 0.5f
+        val fy = ((i * 53) % 100) / 100f
+        val y = top + len * fy
+        val x = cx + widthAt(y) * fx * 0.9f
+        val a = 0.5f + 0.5f * kotlin.math.sin(Math.toRadians((sec * 2f + i * 36f).toDouble())).toFloat()
+        drawCircle(Color(0xFFFFE680).copy(alpha = a), 2.5.dp.toPx(), androidx.compose.ui.geometry.Offset(x, y))
     }
 }
 

@@ -137,6 +137,12 @@ enum class Animal(
     SANTA("산타 햄스터", "Santa Hamster", 1500, Shop.DEFAULT_TURN_SEC, cosmetic = true),
     /** 🧧 신년 햄스터 (기간 한정 1/1~2/28): 장착하고 출석하면 세뱃돈 💰 20~100 */
     NEW_YEAR("신년 햄스터", "New Year Hamster", 1500, Shop.DEFAULT_TURN_SEC, cosmetic = true),
+    /** 👑 왕관 햄스터: 랜덤 매칭·점수 걸린 친구 대전을 이기면 왕의 하사금 (하루 첫 승리 💰 +30, 그다음 +3, 하루 최대 60) */
+    CROWN("왕관 햄스터", "Crown Hamster", 3000, Shop.DEFAULT_TURN_SEC, cosmetic = true),
+    /** 🌌 우주 햄스터: 이기면 ⭐ 별 조각 (랜덤 매칭 2 · 점수 걸린 친구 대전 1), 10개면 💖 1개 (하루 최대 3개) */
+    SPACE("우주 햄스터", "Space Hamster", 3000, Shop.DEFAULT_TURN_SEC, cosmetic = true),
+    /** 🏴‍☠️ 해적 햄스터: 랜덤 매칭을 이기면 약탈 💰 +5 (상대가 👑 왕관이면 +10), 하루 최대 40 */
+    PIRATE("해적 햄스터", "Pirate Hamster", 2000, Shop.DEFAULT_TURN_SEC, cosmetic = true),
     /** 🦄 유니콘: 팔지 않음. 다이아 계급 이상이면 장착 */
     UNICORN("유니콘 햄스터", "Unicorn Hamster", 0, Shop.DEFAULT_TURN_SEC),
     ;
@@ -208,6 +214,9 @@ enum class Animal(
             TWIN -> listOf("双胞胎仓鼠", "जुड़वाँ हैम्स्टर", "Hámsteres gemelos", "Hamsters jumeaux", "الهامستر التوأم", "Zwillingshamster", "Hamsters gêmeos", "Хомяки-близнецы", "ふたごハムスター", "แฮมสเตอร์ฝาแฝด", "Hamster sinh đôi", "Hamster Kembar", "雙胞胎倉鼠")
             SANTA -> listOf("圣诞老人仓鼠", "सांता हैम्स्टर", "Hámster Santa", "Hamster Père Noël", "هامستر سانتا", "Weihnachtshamster", "Hamster Papai Noel", "Хомяк-Санта", "サンタハムスター", "แฮมสเตอร์ซานต้า", "Hamster ông già Noel", "Hamster Sinterklas", "聖誕老人倉鼠")
             NEW_YEAR -> listOf("新年仓鼠", "नववर्ष हैम्स्टर", "Hámster de Año Nuevo", "Hamster du Nouvel An", "هامستر رأس السنة", "Neujahrshamster", "Hamster de Ano Novo", "Новогодний хомяк", "おしょうがつハムスター", "แฮมสเตอร์ปีใหม่", "Hamster năm mới", "Hamster Tahun Baru", "新年倉鼠")
+            CROWN -> listOf("王冠仓鼠", "क्राउन हैम्स्टर", "Hámster corona", "Hamster couronne", "هامستر التاج", "Kronenhamster", "Hamster coroa", "Хомяк в короне", "おうかんハムスター", "แฮมสเตอร์มงกุฎ", "Hamster vương miện", "Hamster mahkota", "王冠倉鼠")
+            SPACE -> listOf("宇宙仓鼠", "अंतरिक्ष हैम्स्टर", "Hámster espacial", "Hamster de l’espace", "هامستر الفضاء", "Weltraumhamster", "Hamster espacial", "Космический хомяк", "うちゅうハムスター", "แฮมสเตอร์อวกาศ", "Hamster vũ trụ", "Hamster antariksa", "宇宙倉鼠")
+            PIRATE -> listOf("海盗仓鼠", "समुद्री डाकू हैम्स्टर", "Hámster pirata", "Hamster pirate", "هامستر القرصان", "Piratenhamster", "Hamster pirata", "Хомяк-пират", "かいぞくハムスター", "แฮมสเตอร์โจรสลัด", "Hamster cướp biển", "Hamster bajak laut", "海盜倉鼠")
             UNICORN -> listOf("独角兽仓鼠", "यूनिकॉर्न हैम्स्टर", "Hámster unicornio", "Hamster licorne", "هامستر وحيد القرن", "Einhorn-Hamster", "Hamster unicórnio", "Хомяк-единорог", "ユニコーンハムスター", "แฮมสเตอร์ยูนิคอร์น", "Hamster kỳ lân", "Hamster Unicorn", "獨角獸倉鼠")
         }
 
@@ -276,6 +285,23 @@ object Shop {
     const val SANTA_FIRST_WIN_COINS = 40
     const val SANTA_WIN_COINS = 5
     const val SANTA_DAILY_MAX = 80
+    /** 👑 왕의 하사금: 하루 첫 승리 💰, 그다음 승리마다 💰, 하루 최대 (functions/src/catalog.ts CROWN_*와 같게) */
+    const val CROWN_FIRST_WIN_COINS = 30
+    const val CROWN_WIN_COINS = 3
+    const val CROWN_DAILY_MAX = 60
+    /** 🌌 별 조각: 랜덤 매칭·친구 대전 승리 때 ⭐, ⭐ 몇 개면 💖 1개, 하루 최대 💖 (functions/src/catalog.ts SPACE_*와 같게) */
+    const val SPACE_STARS_RANDOM = 2
+    const val SPACE_STARS_FRIEND = 1
+    const val SPACE_STARS_PER_POTION = 10
+    const val SPACE_DAILY_POTIONS = 3
+    /** 🏴‍☠️ 약탈: 랜덤 매칭 승리 💰, 상대가 👑 왕관이면 💰, 하루 최대 (functions/src/catalog.ts PIRATE_*와 같게) */
+    const val PIRATE_WIN_COINS = 5
+    const val PIRATE_BIG_COINS = 10
+    const val PIRATE_DAILY_MAX = 40
+    /** 🗺️ 보물지도: 몇 연승마다, 💰, 하루 몇 번 (functions/src/catalog.ts PIRATE_MAP_*와 같게) */
+    const val PIRATE_MAP_STREAK = 3
+    const val PIRATE_MAP_COINS = 20
+    const val PIRATE_MAP_DAILY = 2
     /** 🧧 세뱃돈 범위와 대박(100)이 나올 확률(%) (functions/src/catalog.ts NEW_YEAR_TABLE과 같게) */
     const val NEW_YEAR_MIN = 20
     const val NEW_YEAR_MAX = 100

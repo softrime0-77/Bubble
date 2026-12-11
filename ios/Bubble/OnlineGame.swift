@@ -45,6 +45,12 @@ final class OnlineGame: GameModel {
     @Published private(set) var treasurePotions = 0
     /// 🎅 이긴 판에 산타의 선물로 받은 💰
     @Published private(set) var santaCoins = 0
+    /// 👑 왕의 하사금 💰 · 🌌 별 조각 ⭐와 💖 · 🏴‍☠️ 약탈 💰 (이긴 판)
+    @Published private(set) var crownCoins = 0
+    @Published private(set) var spaceStars = 0
+    @Published private(set) var spacePotions = 0
+    @Published private(set) var pirateCoins = 0
+    @Published private(set) var pirateMap = 0
     @Published private(set) var deadline: Date? = nil
     @Published private(set) var turnSec = Shop.defaultTurnSec
     @Published private(set) var busy = true
@@ -221,6 +227,11 @@ final class OnlineGame: GameModel {
         treasureCoins = g.winner == side ? g.treasureCoins : 0
         treasurePotions = g.winner == side ? g.treasurePotions : 0
         santaCoins = g.winner == side ? g.santaCoins : 0
+        crownCoins = g.winner == side ? g.crownCoins : 0
+        spaceStars = g.winner == side ? g.spaceStars : 0
+        spacePotions = g.winner == side ? g.spacePotions : 0
+        pirateCoins = g.winner == side ? g.pirateCoins : 0
+        pirateMap = g.winner == side ? g.pirateMap : 0
         opponentSkin = g.skin(side.opponent)
         myCountry = g.country(side)
         opponentCountry = g.country(side.opponent)

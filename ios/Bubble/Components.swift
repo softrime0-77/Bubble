@@ -128,6 +128,8 @@ struct SetBubbleView: View {
     /// 🐰 연승 토끼 리본 수
     var ribbons: Int = 0
     var onTap: (() -> Void)? = nil
+    /// 펑! 터뜨린 쪽 (상대 공격에 터지면 상대 캐릭터 모양으로)
+    var boomBy: (side: Side, skin: Animal?)? = nil
 
     @State private var bounce: CGFloat = 1
     @State private var boomStart: Date? = nil
@@ -155,7 +157,7 @@ struct SetBubbleView: View {
                 if let start = boomStart {
                     let p = min(1, tl.date.timeIntervalSince(start) / 1.2)
                     // 캐릭터마다 다른 모양으로 화려하게 터짐
-                    if p < 1 { PopBurst(side: side, skin: skin, p: p) }
+                    if p < 1 { PopBurst(side: side, skin: skin, p: p, by: boomBy) }
                 }
                 if let preview {
                     Text(preview)
@@ -271,9 +273,10 @@ struct PlayerTag: View {
             HStack(spacing: 6) {
                 Critter(side: side, skin: skin).frame(width: 26, height: 26)
                 // 캐릭터는 그림으로 보이니 닉네임만 (긴 캐릭터 이름 때문에 줄이 넘치지 않게)
-                Text(name)
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundColor(UiColor.text)
+                // 👑 왕관 햄스터: 이름 앞에 황금 왕관
+                Text(skin == .crown ? "👑 \(name)" : name)
+                    .font(.system(size: 14, weight: skin == .crown ? .black : .semibold))
+                    .foregroundColor(skin == .crown ? Color(hex: 0xB8860B) : UiColor.text)
                     .lineLimit(1)
                     .truncationMode(.tail)
             }

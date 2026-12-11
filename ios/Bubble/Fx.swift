@@ -70,6 +70,12 @@ struct FxTheme {
             return FxTheme(colors: [Color(hex: 0xE5303F), .white, Color(hex: 0x4CAF50), Color(hex: 0xFFD54F)], shapes: [.snow, .star, .heart], emoji: "🎁")
         case .newYear:
             return FxTheme(colors: [Color(hex: 0xE5303F), Color(hex: 0xFFC21A), Color(hex: 0xFF9EC7), .white], shapes: [.coin, .stamp, .star], emoji: "🧧")
+        case .crown:
+            return FxTheme(colors: [Color(hex: 0xFFC21A), Color(hex: 0xE5303F), Color(hex: 0xFFE680), .white], shapes: [.coin, .star, .heart], emoji: "👑")
+        case .space:
+            return FxTheme(colors: [Color(hex: 0xB39DFF), Color(hex: 0x8FD3FF), Color(hex: 0xFFE680), Color(hex: 0xFFB3E6), .white], shapes: [.star, .moon], emoji: "🌌")
+        case .pirate:
+            return FxTheme(colors: [Color(hex: 0x29B6F6), Color(hex: 0xFFC21A), Color(hex: 0xB3E5FC), .white], shapes: [.coin, .drop, .star], emoji: "🏴‍☠️")
         case .traitorCat:
             return FxTheme(colors: [Color(hex: 0xFF8C96), Color(hex: 0xFFE482), Color(hex: 0x8CC3FF), Color(hex: 0xA0E1A0), .white], shapes: [.paw, .star], emoji: "🐱")
         case .luckyCat:
@@ -307,6 +313,8 @@ struct PopBurst: View {
     let side: Side
     let skin: Animal?
     let p: Double
+    /// 터뜨린 쪽 (상대 공격에 터지면 상대 캐릭터 모양: 👑 왕관이면 👑 펑!)
+    var by: (side: Side, skin: Animal?)? = nil
 
     private static let parts = fxParts(30, seed: 11)
 
@@ -316,7 +324,7 @@ struct PopBurst: View {
     }
 
     var body: some View {
-        let theme = FxTheme.of(side, skin)
+        let theme = by.map { FxTheme.of($0.side, $0.skin) } ?? FxTheme.of(side, skin)
         let q = CGFloat(p)
         let fade: Double = min(1, (1 - p) * 1.4)
         let angle: Double = -8 + p * 10
@@ -464,6 +472,9 @@ struct ShotFx: View {
                 ctx.fill(sparklePath(pos, orb * 0.2 * fade), with: .color(.white.opacity(Double(fade))))
             }
         }
+        // 🌌 우주: 별가루가 쏟아지는 꼬리 · 🏴‍☠️ 해적: 물살 꼬리
+        if shot.skin == .space { drawStardustTrail(&ctx, shot.at, f, orb) }
+        if shot.skin == .pirate { drawWaveTrail(&ctx, shot.at, f, orb) }
         let head = shot.at(f)
         if shot.skin == .penguin {
             // 🐧 서리 오라 + 속도선 + 날 밑에서 튀는 눈가루·얼음 조각
@@ -523,6 +534,9 @@ struct ShotFx: View {
             ? shot.toRadius * (shot.boom ? 1.05 : 0.9)
             : shot.orb * (1.5 + CGFloat(shot.power) * 0.08) * (shot.boom ? 1.2 : 1)
         drawBurst(&ctx, shot.to, radius, h, theme, ps, rays: shot.boom ? 18 : 12)
+        // 🌌 은하수 별가루 · 🏴‍☠️ 큰 파도 (방울을 덮칠 만큼 크게)
+        if shot.skin == .space && shot.attack { drawGalaxyBurst(&ctx, shot.to, radius * 1.25, h) }
+        if shot.skin == .pirate && shot.attack { drawPirateWave(&ctx, shot.to, radius * 1.15, h) }
     }
 
     @ViewBuilder
@@ -1454,6 +1468,9 @@ struct TimerTheme {
         case .pinkCat: return TimerTheme(icon: "💗", colors: [Color(hex: 0xFFD6EC), Color(hex: 0xFF8FC4), Color(hex: 0xFF4FA0)], flake: .heart)
         case .santa: return TimerTheme(icon: "🎄", colors: [.white, Color(hex: 0xFF6B6B), Color(hex: 0xE5303F)], flake: .snow)
         case .newYear: return TimerTheme(icon: "🧧", colors: [Color(hex: 0xFFE680), Color(hex: 0xFF8A65), Color(hex: 0xE5303F)], flake: .coin)
+        case .crown: return TimerTheme(icon: "👑", colors: [Color(hex: 0xFFF4B0), Color(hex: 0xFFC21A), Color(hex: 0xE5303F)], flake: .coin)
+        case .space: return TimerTheme(icon: "🌌", colors: [Color(hex: 0xB3C7FF), Color(hex: 0x9B7BFF), Color(hex: 0x3B2A6B)], flake: .star)
+        case .pirate: return TimerTheme(icon: "⚓", colors: [Color(hex: 0xB3E5FC), Color(hex: 0x29B6F6), Color(hex: 0x0277BD)], flake: .drop)
         case .blackCat: return TimerTheme(icon: "🌙", colors: [Color(hex: 0x9B8CFF), Color(hex: 0x6A4DE0), Color(hex: 0x3B2A6B)], flake: .star)
         default: return nil
         }
@@ -1506,6 +1523,9 @@ func winFx(_ side: Side, _ skin: Animal?) -> [WinFx] {
     case .twin: return [.fireworks]                // 💞 하트 폭죽
     case .santa: return [.fireworks, .storm]       // 🎅 선물 폭죽 + 눈보라
     case .newYear: return [.fireworks]             // 🧧 복주머니 금화 폭죽
+    case .crown: return [.fireworks, .rainbow]     // 👑 금빛 꽃가루 폭죽 + 왕실 무지개
+    case .space: return [.night, .fireworks]       // 🌌 밤하늘 별똥별 + 은하 폭죽
+    case .pirate: return [.fireworks, .storm]      // 🏴‍☠️ 금화 폭죽 + 파도 물보라
     case .traitorCat: return [.rainbow, .paws]     // 🐱 무지개 + 고양이 발자국 (햄스터 편!)
     case .sheep: return [.clouds]                  // ☁️ 구름이 둥실
     case .dog: return [.paws]                      // 🦴 발자국

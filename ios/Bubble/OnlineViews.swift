@@ -344,6 +344,8 @@ struct VsIntro: View {
                     Text("VS").font(.system(size: 30, weight: .black)).foregroundColor(UiColor.gold)
                     card(game.mySide.opponent, game.opponentSkin.shownSkin, game.opponentName, game.opponentCountry, game.opponentScore, ai: game.isAi, land: game.opponentLand)
                 }
+                // 👑 레드카펫이 카드 아래로 이어지는 자리
+                .padding(.bottom, game.mySkin == .crown || game.opponentSkin == .crown ? 36 : 0)
                 .fixedSize(horizontal: false, vertical: true)
                 // 🚩 독립 햄스터 입장
                 if game.myLand || game.opponentLand {
@@ -406,6 +408,9 @@ struct VsIntro: View {
 
     /// 🐰 연승 토끼 알림: 상대가 5연승 이상이면 경고, 내가 토끼면 다음 보상
     @ViewBuilder private var rabbitNotices: some View {
+        if game.mySkin == .crown || game.opponentSkin == .crown {
+            notice(game.mySkin == .crown ? PremiumText.crownEnterMine : PremiumText.crownEnterRival, Color(hex: 0xC62828))
+        }
         if game.opponentSkin == .unicorn {
             notice(tr("🦄 다이아 전용 유니콘 등장!", "🦄 A Diamond-only Unicorn appears!", zh: "🦄 钻石专属独角兽登场！", hi: "🦄 सिर्फ़ डायमंड वाला यूनिकॉर्न आया!", es: "🦄 ¡Aparece un unicornio exclusivo de Diamante!",
                       fr: "🦄 Une licorne réservée au Diamant apparaît !", ar: "🦄 ظهر وحيد القرن الخاص بالماس!", de: "🦄 Ein Diamant-Einhorn erscheint!", pt: "🦄 Surge um unicórnio exclusivo do Diamante!",
@@ -464,6 +469,71 @@ struct VsIntro: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(RoundedRectangle(cornerRadius: 24).fill(land ? Color(hex: 0xFFFBEF) : .white))
         .modifier(LandCardDecor(on: land))
+        .modifier(RoyalCardDecor(on: skin == .crown))
+    }
+}
+
+/// 👑 왕관 햄스터 VS 카드: 레드카펫이 촤르륵 펼쳐지고 왕관이 쿵, 팡파레
+private struct RoyalCardDecor: ViewModifier {
+    let on: Bool
+    @State private var unroll: CGFloat = 0
+    @State private var dropped = false
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if on {
+            content
+                .background {
+                    // 카드 뒤 위쪽부터 카드보다 넓게 깔려서 양옆 금테가 보이고, 카드 아래로 길게 이어짐
+                    GeometryReader { geo in
+                        let w = geo.size.width, h = geo.size.height
+                        TimelineView(.animation) { tl in
+                            Canvas { ctx, size in
+                                let ox = (size.width - w) / 2
+                                let top = h * 0.12
+                                let full = h * 1.3
+                                let len = full * unroll
+                                guard len > 0 else { return }
+                                let wTop = w * 1.1, wBot = w * 1.45, cx = ox + w / 2
+                                let wAt = { (y: CGFloat) in wTop + (wBot - wTop) * ((y - top) / full) }
+                                var p = Path()
+                                p.move(to: CGPoint(x: cx - wTop / 2, y: top))
+                                p.addLine(to: CGPoint(x: cx + wTop / 2, y: top))
+                                p.addLine(to: CGPoint(x: cx + wAt(top + len) / 2, y: top + len))
+                                p.addLine(to: CGPoint(x: cx - wAt(top + len) / 2, y: top + len))
+                                p.closeSubpath()
+                                ctx.fill(p, with: .linearGradient(Gradient(colors: [Color(hex: 0xB71C1C), Color(hex: 0xE53935)]),
+                                                                  startPoint: CGPoint(x: cx, y: top), endPoint: CGPoint(x: cx, y: top + len)))
+                                ctx.stroke(p, with: .color(Color(hex: 0xFFC94D)), lineWidth: 4)
+                                let sec = tl.date.timeIntervalSinceReferenceDate
+                                for i in 0..<10 {
+                                    let fx = CGFloat((i * 37) % 100) / 100 - 0.5
+                                    let fy = CGFloat((i * 53) % 100) / 100
+                                    let y = top + len * fy
+                                    let x = cx + wAt(y) * fx * 0.9
+                                    let a = 0.5 + 0.5 * sin(sec * 3 + Double(i))
+                                    ctx.fill(Path(ellipseIn: CGRect(x: x - 2.5, y: y - 2.5, width: 5, height: 5)), with: .color(Color(hex: 0xFFE680).opacity(a)))
+                                }
+                            }
+                            .frame(width: w * 1.6, height: h * 1.5)
+                            .offset(x: -w * 0.3)
+                        }
+                    }
+                    .allowsHitTesting(false)
+                }
+                .overlay(alignment: .top) {
+                    Text("👑").font(.system(size: 34))
+                        .offset(y: dropped ? -26 : -160)
+                        .opacity(dropped ? 1 : 0)
+                }
+                .onAppear {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { Music.shared.sfx(.rankUp) }
+                    withAnimation(.easeOut(duration: 0.7).delay(0.2)) { unroll = 1 }
+                    withAnimation(.spring(response: 0.5, dampingFraction: 0.45).delay(0.9)) { dropped = true }
+                }
+        } else {
+            content
+        }
     }
 }
 

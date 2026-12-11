@@ -97,6 +97,18 @@ data class Profile(
     /** 🎅 산타의 선물로 오늘 받은 💰 (santaDay가 오늘일 때만 유효) */
     val santaDay: String? = null,
     val santaCoins: Int = 0,
+    /** 👑 왕의 하사금으로 오늘 받은 💰 (crownDay가 오늘일 때만 유효) */
+    val crownDay: String? = null,
+    val crownCoins: Int = 0,
+    /** 🌌 지금 모은 ⭐ 별 조각 (0~9)과 오늘 바꾼 💖 (spaceDay가 오늘일 때만 유효) */
+    val spaceStars: Int = 0,
+    val spaceDay: String? = null,
+    val spacePotions: Int = 0,
+    /** 🏴‍☠️ 약탈로 오늘 받은 💰 (pirateDay가 오늘일 때만 유효) */
+    val pirateDay: String? = null,
+    val pirateCoins: Int = 0,
+    /** 🏴‍☠️ 해적으로 랜덤 매칭 연승 수 (🗺️ 보물지도용) */
+    val pirateStreak: Int = 0,
     /** 👯 쌍둥이 햄스터가 같이 쓸 캐릭터 (null이면 아직 안 고름 → 서버가 앞의 2개) */
     val twinPick: List<String>? = null,
     /** 🐰 연승 (랜덤 매칭·점수 걸린 친구 대전) */
@@ -306,6 +318,13 @@ data class OnlineGame(
     val treasurePotions: Int = 0,
     /** 🎅 이긴 쪽이 산타의 선물로 받은 💰 */
     val santaCoins: Int = 0,
+    /** 👑 왕의 하사금 💰 · 🌌 별 조각 ⭐와 바꾼 💖 · 🏴‍☠️ 약탈 💰 (이긴 쪽) */
+    val crownCoins: Int = 0,
+    val spaceStars: Int = 0,
+    val spacePotions: Int = 0,
+    val pirateCoins: Int = 0,
+    /** 🗺️ 이긴 쪽이 보물지도로 받은 💰 */
+    val pirateMap: Int = 0,
 ) {
     /** 이 판에서 [side]에게 적용되는 캐릭터 효과 (지금 캐릭터 + 👯 쌍둥이가 고른 것). 서버 fxOf와 같게 */
     fun fxOf(side: Side): List<Animal> = listOfNotNull(skinOf(side)) + (if (side == Side.CAT) catFx else hamFx)
@@ -920,6 +939,14 @@ class OnlineRepository(context: Context) {
         treasureCount = (getLong("treasureCount") ?: 0).toInt(),
         santaDay = getString("santaDay"),
         santaCoins = (getLong("santaCoins") ?: 0).toInt(),
+        crownDay = getString("crownDay"),
+        crownCoins = (getLong("crownCoins") ?: 0).toInt(),
+        spaceStars = (getLong("spaceStars") ?: 0).toInt(),
+        spaceDay = getString("spaceDay"),
+        spacePotions = (getLong("spacePotions") ?: 0).toInt(),
+        pirateDay = getString("pirateDay"),
+        pirateCoins = (getLong("pirateCoins") ?: 0).toInt(),
+        pirateStreak = (getLong("pirateStreak") ?: 0).toInt(),
         twinPick = (get("twinPick") as? List<*>)?.mapNotNull { it as? String },
         winStreak = (getLong("winStreak") ?: 0).toInt(),
         freeRenameUsed = getBoolean("freeRenameUsed") ?: false,
@@ -1023,6 +1050,11 @@ class OnlineRepository(context: Context) {
             hintMove = getString("hintMove")?.let { Move.decode(it) },
             treasureCoins = (getLong("treasureCoins") ?: 0).toInt(),
             santaCoins = (getLong("santaCoins") ?: 0).toInt(),
+            crownCoins = (getLong("crownCoins") ?: 0).toInt(),
+            spaceStars = (getLong("spaceStars") ?: 0).toInt(),
+            spacePotions = (getLong("spacePotions") ?: 0).toInt(),
+            pirateCoins = (getLong("pirateCoins") ?: 0).toInt(),
+            pirateMap = (getLong("pirateMap") ?: 0).toInt(),
             treasurePotions = (getLong("treasurePotions") ?: 0).toInt(),
             turnStartedAt = getLong("turnStartedAt") ?: System.currentTimeMillis(),
             catDelta = getLong("catDelta")?.toInt(),

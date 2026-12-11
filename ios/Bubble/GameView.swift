@@ -74,7 +74,7 @@ struct GameView<M: GameModel>: View {
                              online: game.isOnline, bonus: game.scoreBonus, boosted: game.myBoost, friendly: game.friendlyMatch, rewardOffer: rewardOffer,
                              rabbitStreak: game.rabbitStreak, ribbonsBefore: game.myRibbons,
                              rabbitCoins: game.rabbitCoins, unicornCoins: game.unicornCoins, gameCoins: game.gameCoins,
-                             treasureCoins: ((game as? OnlineGame)?.treasureCoins ?? 0) + ((game as? OnlineGame)?.santaCoins ?? 0),
+                             treasureCoins: (game as? OnlineGame).map { $0.treasureCoins + $0.santaCoins + $0.crownCoins + $0.pirateCoins + $0.pirateMap } ?? 0,
                              shield: game.myShield,
                              noLoss: game.isAi && game.noLossPenalty,
                              extraLines: (game as? OnlineGame).map { newCharResultLines($0) } ?? [],
@@ -432,9 +432,16 @@ struct GameView<M: GameModel>: View {
         return SetBubbleView(
             side: opp, count: count, title: setName(i), mode: target ? .target : .normal, size: size,
             preview: target ? previewFor(count) : nil, explodeKey: explodeKey(opp, i),
-            skin: oppLook, ribbons: game.opponentRibbons, onTap: action
+            skin: oppLook, ribbons: game.opponentRibbons, onTap: action,
+            boomBy: boomBy(hit: opp)
         )
         .background(centerReader(opp, i))
+    }
+
+    /// 상대 공격에 터졌으면 공격한 쪽 캐릭터로 펑!
+    private func boomBy(hit side: Side) -> (side: Side, skin: Animal?)? {
+        guard let s = game.lastShot, s.toOpponent, s.side != side else { return nil }
+        return (s.side, s.side == me ? myLook : oppLook)
     }
 
     private func myBubble(_ i: Int, size: CGFloat) -> some View {
@@ -455,7 +462,8 @@ struct GameView<M: GameModel>: View {
                     if !isSel { Music.shared.sfx(.select) }
                     game.selected = isSel ? nil : i
                 }
-            }
+            },
+            boomBy: boomBy(hit: me)
         )
         .background(centerReader(me, i))
     }

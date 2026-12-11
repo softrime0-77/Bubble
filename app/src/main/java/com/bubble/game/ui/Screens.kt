@@ -482,6 +482,11 @@ private fun LobbyScreen(vm: AppViewModel) {
         ) { cardOf = null }
     }
 
+    // 🌐 언어를 바꾸면 이전 언어의 안내 문구는 지움 (처음 한 번은 건너뜀)
+    val langNow = com.bubble.game.i18n.Lang.current
+    var langSeen by remember { mutableStateOf(langNow) }
+    LaunchedEffect(langNow) { if (langNow != langSeen) { langSeen = langNow; vm.clearLobbyMessages() } }
+
     // 🧭 로비 메뉴 팝업들
     var showRanking by remember { mutableStateOf(false) }
     var showFriends by remember { mutableStateOf(false) }
@@ -870,11 +875,17 @@ private fun LobbyScreen(vm: AppViewModel) {
         }
 
         // ── 가운데: 내 캐릭터를 크게 + 양옆 메뉴
-        Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+        // 양옆 버튼이 들어갈 높이가 모자라면 (작은 폰 · 큰 글씨 · 아래 안내 문구) 버튼을 줄여서 글자가 잘리지 않게
+        val sideCount = maxOf(if (ui.onlineAvailable) 3 else 2, if (p?.starterPack == false) 2 else 1)
+        val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+        val perButton = 70f + 14f * fontScale
+        val sideScale = (maxHeight.value / (sideCount * perButton + (sideCount - 1) * 6f)).coerceIn(0.6f, 1f)
+        Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp * sideScale), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (p != null) {
-                    LobbyIconButton("🛒", tr("상점", "Shop", zh = "商店", hi = "दुकान", es = "Tienda", fr = "Boutique", ar = "المتجر", de = "Shop", pt = "Loja", ru = "Магазин", ja = "ショップ", th = "ร้านค้า", vi = "Cửa hàng", id = "Toko", tw = "商店"), bg = Ui.gold, bob = true, onClick = vm::openShop)
-                    LobbyIconButton("🏆", tr("랭킹", "Ranking", zh = "排行榜", hi = "रैंकिंग", es = "Ranking", fr = "Classement", ar = "الترتيب", de = "Rangliste", pt = "Ranking", ru = "Рейтинг", ja = "ランキング", th = "อันดับ", vi = "Xếp hạng", id = "Peringkat", tw = "排行榜"), onClick = { showRanking = true })
+                    LobbyIconButton("🛒", tr("상점", "Shop", zh = "商店", hi = "दुकान", es = "Tienda", fr = "Boutique", ar = "المتجر", de = "Shop", pt = "Loja", ru = "Магазин", ja = "ショップ", th = "ร้านค้า", vi = "Cửa hàng", id = "Toko", tw = "商店"), bg = Ui.gold, bob = true, scale = sideScale, onClick = vm::openShop)
+                    LobbyIconButton("🏆", tr("랭킹", "Ranking", zh = "排行榜", hi = "रैंकिंग", es = "Ranking", fr = "Classement", ar = "الترتيب", de = "Rangliste", pt = "Ranking", ru = "Рейтинг", ja = "ランキング", th = "อันดับ", vi = "Xếp hạng", id = "Peringkat", tw = "排行榜"), scale = sideScale, onClick = { showRanking = true })
                     if (ui.onlineAvailable) {
                         val social = ui.social
                         val waiting = (social?.incoming?.size ?: 0) + (social?.pendingGifts?.size ?: 0)
@@ -882,7 +893,7 @@ private fun LobbyScreen(vm: AppViewModel) {
                         LobbyIconButton(
                             "👥", tr("친구", "Friends", zh = "好友", hi = "दोस्त", es = "Amigos", fr = "Amis", ar = "الأصدقاء", de = "Freunde", pt = "Amigos", ru = "Друзья", ja = "友だち", th = "เพื่อน", vi = "Bạn bè", id = "Teman", tw = "好友") + if (online > 0) " 🟢$online" else "",
                             badge = if (waiting > 0) "$waiting" else null,
-                            onClick = { showFriends = true; vm.refreshSocial() },
+                            scale = sideScale, onClick = { showFriends = true; vm.refreshSocial() },
                         )
                     }
                 }
@@ -894,11 +905,12 @@ private fun LobbyScreen(vm: AppViewModel) {
                         "", tr("출석", "Check-in", zh = "签到", hi = "हाज़िरी", es = "Asistencia", fr = "Présence", ar = "الحضور", de = "Check-in", pt = "Presença", ru = "Отметка", ja = "出席", th = "เช็กอิน", vi = "Điểm danh", id = "Absen", tw = "簽到"),
                         badge = if (p.checkinDay != OnlineRepository.today()) "!" else null,
                         icon = { BlankCalendarIcon() },
-                        onClick = { showDaily = true },
+                        scale = sideScale, onClick = { showDaily = true },
                     )
-                    if (!p.starterPack) LobbyIconButton("🎁", tr("선물", "Gift", zh = "礼包", hi = "उपहार", es = "Regalo", fr = "Cadeau", ar = "هدية", de = "Geschenk", pt = "Presente", ru = "Подарок", ja = "プレゼント", th = "ของขวัญ", vi = "Quà", id = "Hadiah", tw = "禮包"), badge = "!", wiggle = true, onClick = { showStarter = true })
+                    if (!p.starterPack) LobbyIconButton("🎁", tr("선물", "Gift", zh = "礼包", hi = "उपहार", es = "Regalo", fr = "Cadeau", ar = "هدية", de = "Geschenk", pt = "Presente", ru = "Подарок", ja = "プレゼント", th = "ของขวัญ", vi = "Quà", id = "Hadiah", tw = "禮包"), badge = "!", wiggle = true, scale = sideScale, onClick = { showStarter = true })
                 }
             }
+        }
         }
 
         // ── 아래: 🎲 랜덤 매칭 (가장 크게) · 🤖 AI 대전
@@ -1119,6 +1131,8 @@ private fun LobbyIconButton(
     bob: Boolean = false,
     wiggle: Boolean = false,
     icon: (@Composable () -> Unit)? = null,
+    /** 자리가 모자랄 때 동그라미·글자를 이 비율로 줄임 (1 = 원래 크기) */
+    scale: Float = 1f,
     onClick: () -> Unit,
 ) {
     val t = rememberInfiniteTransition(label = "lobbyIcon")
@@ -1135,13 +1149,13 @@ private fun LobbyIconButton(
         Box(Modifier.offset(y = if (bob) y.dp else 0.dp)) {
             Box(
                 Modifier
-                    .size(56.dp)
+                    .size(56.dp * scale)
                     .shadow(3.dp, CircleShape)
                     .background(bg.copy(alpha = 0.95f), CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                if (icon != null) icon()
-                else Text(emoji, fontSize = 27.sp, modifier = Modifier.graphicsLayer { rotationZ = if (wiggle) r else 0f })
+                if (icon != null) Box(Modifier.graphicsLayer { scaleX = scale; scaleY = scale }) { icon() }
+                else Text(emoji, fontSize = 27.sp * scale, modifier = Modifier.graphicsLayer { rotationZ = if (wiggle) r else 0f })
             }
             badge?.let {
                 Text(

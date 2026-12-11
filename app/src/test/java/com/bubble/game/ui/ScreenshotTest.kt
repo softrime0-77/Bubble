@@ -501,6 +501,21 @@ class ScreenshotTest {
         shot("lobby_hub_small", 900)
     }
 
+    /** 🔠 큰 글씨 폰 + 아래 안내 문구: 왼쪽 세 번째 버튼(친구) 글자가 잘리지 않는지 */
+    @Test
+    @Config(sdk = [34], qualifiers = "w411dp-h880dp-xxhdpi")
+    fun lobbyHubBigFont() {
+        org.robolectric.RuntimeEnvironment.setFontScale(1.3f)
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        vm.debugSetLobby {
+            it.copy(onlineAvailable = true, loading = false, info = "🎅 산타 햄스터 장착!",
+                profile = richProfile(1413).copy(tutorialSeen = true, starterPack = true, equipped = com.bubble.game.game.Animal.SANTA))
+        }
+        rule.setContent { BubbleApp(vm) }
+        shot("lobby_hub_bigfont", 900)
+    }
+
     /** 📴 오프라인 로비 (Firebase 설정 없음): 옆 버튼이 없어도 캐릭터가 너무 커지지 않는지 */
     @Test
     fun lobbyOffline() {

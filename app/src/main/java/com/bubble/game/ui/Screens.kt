@@ -2791,9 +2791,9 @@ private fun ShopScreen(vm: AppViewModel) {
     var confirm by remember { mutableStateOf<Purchase?>(null) }
     // 👯 쌍둥이 효과 고르기 창
     var twinPicker by remember { mutableStateOf(false) }
-
+    // 🗂 탭: 0 💰 포인트 충전 · 1 🧪 아이템(소모품) · 2 ✨ 스킨 (상점에 들어오면 스킨부터)
     // 🗂 탭: 0 💰 포인트 충전 · 1 🧪 아이템(소모품) · 2 ✨ 스킨 (튜토리얼 상점 안내로 들어오면 스킨부터)
-    var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(if (ui.shopTour) 2 else 0) }
+    var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(2) }
     // ✨ 스킨 칸을 누르면 뜨는 자세한 설명 창
     var detail by remember { mutableStateOf<Animal?>(null) }
     val now = saleClock()

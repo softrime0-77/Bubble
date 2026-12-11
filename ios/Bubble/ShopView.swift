@@ -253,7 +253,7 @@ struct ShopView: View {
         let status: String
         let color: Color
         if on {
-            status = tr("✅ 장착 중", "✅ Equipped", ja: "✅ 装備中", zh: "✅ 已装备", th: "✅ ใส่อยู่", vi: "✅ Đang dùng", id: "✅ Dipakai", hi: "✅ लगाया हुआ", ar: "✅ مُجهَّز", es: "✅ Equipado", fr: "✅ Équipé", de: "✅ Ausgerüstet", pt: "✅ Equipado", ru: "✅ Надето", tw: "✅ 已裝備")
+            status = tr("✅ 장착 중", "✅ Equipped", zh: "✅ 已装备", hi: "✅ लगाया हुआ", es: "✅ Equipado", fr: "✅ Équipé", ar: "✅ مُجهَّز", de: "✅ Ausgerüstet", pt: "✅ Equipado", ru: "✅ Надето", ja: "✅ 装備中", th: "✅ ใส่อยู่", vi: "✅ Đang dùng", id: "✅ Dipakai", tw: "✅ 已裝備")
             color = UiColor.primaryDark
         } else if a == .hamster {
             status = tr("무료", "Free", zh: "免费", hi: "मुफ़्त", es: "Gratis", fr: "Gratuit", ar: "مجاني", de: "Gratis", pt: "Grátis", ru: "Бесплатно", ja: "無料", th: "ฟรี", vi: "Miễn phí", id: "Gratis", tw: "免費")

@@ -585,7 +585,7 @@ struct ShopView: View {
         let owned: String? = on ? tr("✅ 장착 중", "✅ Equipped", zh: "✅ 已装备", hi: "✅ लगाया हुआ", es: "✅ Equipado", fr: "✅ Équipé", ar: "✅ مُجهَّز", de: "✅ Ausgerüstet", pt: "✅ Equipado", ru: "✅ Надето", ja: "✅ 装備中", th: "✅ ใส่อยู่", vi: "✅ Đang dùng", id: "✅ Dipakai", tw: "✅ 已裝備")
             : have ? tr("💎 보유 중", "💎 Owned", zh: "💎 已拥有", hi: "💎 आपके पास है", es: "💎 Tuyo", fr: "💎 Possédé", ar: "💎 تملكه", de: "💎 Im Besitz", pt: "💎 Seu", ru: "💎 Есть", ja: "💎 所持中", th: "💎 มีแล้ว", vi: "💎 Đã có", id: "💎 Dimiliki", tw: "💎 已擁有") : nil
         return shopCard(title: a.limited ? a.label + "  " + LimitedText.badge : a.label,
-                        desc: (a.limited ? limitedLine(a, now) + "\n" : "") + skinCardDesc(a, p),
+                        desc: (a.limited ? limitedLine(a, now) + "\n" : "") + Self.skinCardDesc(a, p),
                         price: have ? nil : a.price, owned: owned,
                         art: AnyView(Critter(side: a.looksLikeCat ? .cat : .hamster, skin: a, happy: on,
                                              ribbons: a == .rabbit ? (have ? min(p.winStreak, Shop.rabbitMaxRibbons) : 3) : 0).frame(width: 84, height: 84))) {
@@ -609,7 +609,7 @@ struct ShopView: View {
     }
 
     /// 🐙 🐧 🐼 🐉 🐰 효과 설명 (조건은 숫자 그대로)
-    private func specialDesc(_ a: Animal, _ p: Profile) -> String {
+    static func specialDesc(_ a: Animal, _ p: Profile) -> String {
         switch a {
         case .pinkCat:
             return tr("✨ 영구 스킨 · 💗 하트 타이머, 이기면 하트 비 (승패 영향 없음)", "✨ Permanent skin · 💗 Heart timer, heart rain when you win (no effect on winning)",
@@ -734,11 +734,26 @@ struct ShopView: View {
     }
 
     /// 스킨 카드 설명: 효과 설명 + 맞은 방울 흔적
-    private func skinCardDesc(_ a: Animal, _ p: Profile) -> String {
-        let base: String = [.octopus, .penguin, .panda, .dragon, .rabbit, .knight, .morph, .treasure, .oracle, .twin, .santa, .newYear, .crown, .space, .pirate, .pinkCat, .blackCat, .snowHamster, .goldHamster, .traitorCat].contains(a) ? specialDesc(a, p) : a.lucky ? luckyDesc(p) : tr("✨ 영구 스킨 · 효과 없음", "✨ Permanent skin · no effect", zh: "✨ 永久皮肤 · 无效果", hi: "✨ हमेशा की स्किन · कोई असर नहीं", es: "✨ Aspecto permanente · sin efecto",
+    static func skinCardDesc(_ a: Animal, _ p: Profile) -> String {
+        let base: String = [.octopus, .penguin, .panda, .dragon, .rabbit, .knight, .morph, .treasure, .oracle, .twin, .santa, .newYear, .crown, .space, .pirate, .pinkCat, .blackCat, .snowHamster, .goldHamster, .traitorCat].contains(a) ? Self.specialDesc(a, p) : a.lucky ? Self.luckyDesc(p) : tr("✨ 영구 스킨 · 효과 없음", "✨ Permanent skin · no effect", zh: "✨ 永久皮肤 · 无效果", hi: "✨ हमेशा की स्किन · कोई असर नहीं", es: "✨ Aspecto permanente · sin efecto",
                                  fr: "✨ Skin permanent · aucun effet", ar: "✨ مظهر دائم · بلا تأثير", de: "✨ Dauerhafter Skin · kein Effekt", pt: "✨ Skin permanente · sem efeito",
                                  ru: "✨ Навсегда · без эффекта", ja: "✨ 永久スキン · 効果なし", th: "✨ สกินถาวร · ไม่มีผล", vi: "✨ Skin vĩnh viễn · không có hiệu ứng", id: "✨ Skin permanen · tanpa efek", tw: "✨ 永久造型 · 無效果")
         return base + "\n" + markDesc(a)
+    }
+
+    /// 🦄 계급 캐릭터 효과 설명 (상점 카드 · 로비 내 캐릭터 팝업)
+    static func unicornDesc(_ a: Animal, _ p: Profile) -> String {
+        let today = p.unicornDay == OnlineService.today() ? p.unicornCoins : 0
+        let c = Shop.unicornWinCoins, mx = Shop.unicornDailyMax, mn = a.rankMin
+        return tr("🌈 무지개 축복!\n· 이길 때마다 💰 +\(c) (하루 최대 \(mx) · 오늘 \(today)/\(mx))\n· 매칭되면 상대에게 \"다이아 전용 유니콘 등장!\"\n· 랭킹에서 닉네임이 무지개색 · 이기면 무지개와 별 폭죽\n· 판매하지 않아요: 💎 다이아 계급(\(mn)점)부터 무료로 장착\n· 랜덤 매칭·점수 걸린 친구 대전만",
+                      "🌈 Rainbow blessing!\n· 💰 +\(c) per win (max \(mx) a day · today \(today)/\(mx))\n· Rivals see \"A Diamond-only Unicorn appears!\"\n· Rainbow name on the leaderboard · rainbow & star fireworks when you win\n· Not for sale: free from 💎 Diamond (\(mn) pts)\n· Random & scored friend matches",
+                      zh: "🌈 彩虹祝福！\n· 每胜 💰 +\(c)（每天最多 \(mx) · 今天 \(today)/\(mx)）\n· 匹配时对手会看到“钻石专属独角兽登场！”\n· 排行榜上名字变彩虹色\n· 非卖品：💎 钻石（\(mn) 分）起免费装备",
+                      hi: "🌈 इंद्रधनुषी आशीर्वाद!\n· हर जीत पर 💰 +\(c) (दिन में अधिकतम \(mx) · आज \(today)/\(mx))\n· विरोधी को दिखेगा \"सिर्फ़ डायमंड वाला यूनिकॉर्न आया!\"\n· लीडरबोर्ड पर इंद्रधनुषी नाम · जीतने पर इंद्रधनुष और तारों की आतिशबाज़ी\n· बिक्री के लिए नहीं: 💎 डायमंड (\(mn) अंक) से मुफ़्त\n· रैंडम और अंकों वाले दोस्त मैच", es: "🌈 ¡Bendición arcoíris!\n· 💰 +\(c) por victoria (máx. \(mx) al día · hoy \(today)/\(mx))\n· Tu rival verá el aviso del unicornio\n· Nombre arcoíris en la clasificación\n· No se vende: gratis desde 💎 Diamante (\(mn) pts)",
+                      fr: "🌈 Bénédiction arc-en-ciel !\n· 💰 +\(c) par victoire (max \(mx) par jour · aujourd’hui \(today)/\(mx))\n· L’adversaire voit l’arrivée de la licorne\n· Pseudo arc-en-ciel au classement\n· Pas à vendre : gratuit dès 💎 Diamant (\(mn) pts)",
+                      ar: "🌈 بركة قوس قزح!\n· 💰 +\(c) لكل فوز (حتى \(mx) يوميًا · اليوم \(today)/\(mx))\n· يرى الخصوم \"ظهر وحيد القرن الخاص بالماس!\"\n· اسم بألوان قوس قزح في لوحة المتصدرين · ألعاب نارية من قوس قزح ونجوم عند الفوز\n· ليس للبيع: مجاني من رتبة 💎 الماس (\(mn) نقطة)\n· المباريات العشوائية ومباريات الأصدقاء بنقاط", de: "🌈 Regenbogensegen!\n· 💰 +\(c) pro Sieg (max. \(mx) pro Tag · heute \(today)/\(mx))\n· Gegner sehen: Diamant-Einhorn erscheint\n· Regenbogenname in der Bestenliste\n· Nicht käuflich: gratis ab 💎 Diamant (\(mn) Pkt)",
+                      pt: "🌈 Bênção arco-íris!\n· 💰 +\(c) por vitória (máx. \(mx) por dia · hoje \(today)/\(mx))\n· O rival vê o aviso do unicórnio\n· Nome arco-íris no ranking\n· Não vende: grátis a partir de 💎 Diamante (\(mn) pts)",
+                      ru: "🌈 Радужное благословение!\n· 💰 +\(c) за победу (макс. \(mx) в день · сегодня \(today)/\(mx))\n· Соперник увидит появление единорога\n· Радужное имя в рейтинге\n· Не продаётся: бесплатно с 💎 Алмаза (\(mn) очк.)",
+                      ja: "🌈 にじの祝福！\n· 勝つたびに 💰 +\(c)（1日最大\(mx) · 今日 \(today)/\(mx)）\n· マッチすると相手に「ダイヤ専用ユニコーン登場！」\n· ランキングで名前が虹色\n· 非売品：💎 ダイヤ（\(mn)点）から無料で装備", th: "🌈 พรสายรุ้ง!\n· 💰 +\(c) ต่อการชนะ (สูงสุด \(mx) ต่อวัน · วันนี้ \(today)/\(mx))\n· คู่แข่งจะเห็น \"ยูนิคอร์นเฉพาะระดับเพชรปรากฏ!\"\n· ชื่อสีรุ้งในกระดานอันดับ · พลุรุ้งและดาวเมื่อชนะ\n· ไม่ขาย: ฟรีตั้งแต่ 💎 เพชร (\(mn) แต้ม)\n· จับคู่สุ่มและแข่งเพื่อนแบบนับแต้ม", vi: "🌈 Phước lành cầu vồng!\n· 💰 +\(c) mỗi trận thắng (tối đa \(mx) mỗi ngày · hôm nay \(today)/\(mx))\n· Đối thủ thấy \"Kỳ lân chỉ dành cho Kim cương xuất hiện!\"\n· Tên cầu vồng trên bảng xếp hạng · pháo hoa cầu vồng & sao khi thắng\n· Không bán: miễn phí từ 💎 Kim cương (\(mn) điểm)\n· Trận ngẫu nhiên & đấu bạn bè tính điểm", id: "🌈 Berkah pelangi!\n· 💰 +\(c) per menang (maks \(mx) sehari · hari ini \(today)/\(mx))\n· Lawan melihat \"Unicorn khusus Berlian muncul!\"\n· Nama pelangi di papan peringkat · kembang api pelangi & bintang saat menang\n· Tidak dijual: gratis mulai 💎 Berlian (\(mn) poin)\n· Laga acak & tanding teman berpoin", tw: "🌈 彩虹祝福！\n· 每勝 💰 +\(c)（每天最多 \(mx) · 今天 \(today)/\(mx)）\n· 配對時對手會看到「鑽石專屬獨角獸登場！」\n· 排行榜上名字變彩虹色\n· 非賣品：💎 鑽石（\(mn) 分）起免費裝備")
     }
 
     /// 🦄 계급 캐릭터: 팔지 않고 다이아 계급이면 무료로 장착
@@ -750,17 +765,7 @@ struct ShopView: View {
             : unlocked ? tr("💎 해금됨", "💎 Unlocked", zh: "💎 已解锁", hi: "💎 खुल गया", es: "💎 Desbloqueado", fr: "💎 Débloqué", ar: "💎 مفتوح", de: "💎 Freigeschaltet", pt: "💎 Desbloqueado", ru: "💎 Открыто", ja: "💎 解放済み", th: "💎 ปลดล็อกแล้ว", vi: "💎 Đã mở khóa", id: "💎 Terbuka", tw: "💎 已解鎖")
             : tr("🔒 앞으로 \(need)점", "🔒 \(need) pts to go", zh: "🔒 还差 \(need) 分", hi: "🔒 \(need) अंक बाकी", es: "🔒 Faltan \(need) pts", fr: "🔒 Encore \(need) pts",
                  ar: "🔒 باقي \(need) نقطة", de: "🔒 Noch \(need) Pkt", pt: "🔒 Faltam \(need) pts", ru: "🔒 Ещё \(need) очк.", ja: "🔒 あと\(need)点", th: "🔒 อีก \(need) แต้ม", vi: "🔒 Còn \(need) điểm", id: "🔒 Kurang \(need) poin", tw: "🔒 還差 \(need) 分")
-        let today = p.unicornDay == OnlineService.today() ? p.unicornCoins : 0
-        let c = Shop.unicornWinCoins, mx = Shop.unicornDailyMax, mn = a.rankMin
-        let desc = tr("🌈 무지개 축복!\n· 이길 때마다 💰 +\(c) (하루 최대 \(mx) · 오늘 \(today)/\(mx))\n· 매칭되면 상대에게 \"다이아 전용 유니콘 등장!\"\n· 랭킹에서 닉네임이 무지개색 · 이기면 무지개와 별 폭죽\n· 판매하지 않아요: 💎 다이아 계급(\(mn)점)부터 무료로 장착\n· 랜덤 매칭·점수 걸린 친구 대전만",
-                      "🌈 Rainbow blessing!\n· 💰 +\(c) per win (max \(mx) a day · today \(today)/\(mx))\n· Rivals see \"A Diamond-only Unicorn appears!\"\n· Rainbow name on the leaderboard · rainbow & star fireworks when you win\n· Not for sale: free from 💎 Diamond (\(mn) pts)\n· Random & scored friend matches",
-                      zh: "🌈 彩虹祝福！\n· 每胜 💰 +\(c)（每天最多 \(mx) · 今天 \(today)/\(mx)）\n· 匹配时对手会看到“钻石专属独角兽登场！”\n· 排行榜上名字变彩虹色\n· 非卖品：💎 钻石（\(mn) 分）起免费装备",
-                      hi: "🌈 इंद्रधनुषी आशीर्वाद!\n· हर जीत पर 💰 +\(c) (दिन में अधिकतम \(mx) · आज \(today)/\(mx))\n· विरोधी को दिखेगा \"सिर्फ़ डायमंड वाला यूनिकॉर्न आया!\"\n· लीडरबोर्ड पर इंद्रधनुषी नाम · जीतने पर इंद्रधनुष और तारों की आतिशबाज़ी\n· बिक्री के लिए नहीं: 💎 डायमंड (\(mn) अंक) से मुफ़्त\n· रैंडम और अंकों वाले दोस्त मैच", es: "🌈 ¡Bendición arcoíris!\n· 💰 +\(c) por victoria (máx. \(mx) al día · hoy \(today)/\(mx))\n· Tu rival verá el aviso del unicornio\n· Nombre arcoíris en la clasificación\n· No se vende: gratis desde 💎 Diamante (\(mn) pts)",
-                      fr: "🌈 Bénédiction arc-en-ciel !\n· 💰 +\(c) par victoire (max \(mx) par jour · aujourd’hui \(today)/\(mx))\n· L’adversaire voit l’arrivée de la licorne\n· Pseudo arc-en-ciel au classement\n· Pas à vendre : gratuit dès 💎 Diamant (\(mn) pts)",
-                      ar: "🌈 بركة قوس قزح!\n· 💰 +\(c) لكل فوز (حتى \(mx) يوميًا · اليوم \(today)/\(mx))\n· يرى الخصوم \"ظهر وحيد القرن الخاص بالماس!\"\n· اسم بألوان قوس قزح في لوحة المتصدرين · ألعاب نارية من قوس قزح ونجوم عند الفوز\n· ليس للبيع: مجاني من رتبة 💎 الماس (\(mn) نقطة)\n· المباريات العشوائية ومباريات الأصدقاء بنقاط", de: "🌈 Regenbogensegen!\n· 💰 +\(c) pro Sieg (max. \(mx) pro Tag · heute \(today)/\(mx))\n· Gegner sehen: Diamant-Einhorn erscheint\n· Regenbogenname in der Bestenliste\n· Nicht käuflich: gratis ab 💎 Diamant (\(mn) Pkt)",
-                      pt: "🌈 Bênção arco-íris!\n· 💰 +\(c) por vitória (máx. \(mx) por dia · hoje \(today)/\(mx))\n· O rival vê o aviso do unicórnio\n· Nome arco-íris no ranking\n· Não vende: grátis a partir de 💎 Diamante (\(mn) pts)",
-                      ru: "🌈 Радужное благословение!\n· 💰 +\(c) за победу (макс. \(mx) в день · сегодня \(today)/\(mx))\n· Соперник увидит появление единорога\n· Радужное имя в рейтинге\n· Не продаётся: бесплатно с 💎 Алмаза (\(mn) очк.)",
-                      ja: "🌈 にじの祝福！\n· 勝つたびに 💰 +\(c)（1日最大\(mx) · 今日 \(today)/\(mx)）\n· マッチすると相手に「ダイヤ専用ユニコーン登場！」\n· ランキングで名前が虹色\n· 非売品：💎 ダイヤ（\(mn)点）から無料で装備", th: "🌈 พรสายรุ้ง!\n· 💰 +\(c) ต่อการชนะ (สูงสุด \(mx) ต่อวัน · วันนี้ \(today)/\(mx))\n· คู่แข่งจะเห็น \"ยูนิคอร์นเฉพาะระดับเพชรปรากฏ!\"\n· ชื่อสีรุ้งในกระดานอันดับ · พลุรุ้งและดาวเมื่อชนะ\n· ไม่ขาย: ฟรีตั้งแต่ 💎 เพชร (\(mn) แต้ม)\n· จับคู่สุ่มและแข่งเพื่อนแบบนับแต้ม", vi: "🌈 Phước lành cầu vồng!\n· 💰 +\(c) mỗi trận thắng (tối đa \(mx) mỗi ngày · hôm nay \(today)/\(mx))\n· Đối thủ thấy \"Kỳ lân chỉ dành cho Kim cương xuất hiện!\"\n· Tên cầu vồng trên bảng xếp hạng · pháo hoa cầu vồng & sao khi thắng\n· Không bán: miễn phí từ 💎 Kim cương (\(mn) điểm)\n· Trận ngẫu nhiên & đấu bạn bè tính điểm", id: "🌈 Berkah pelangi!\n· 💰 +\(c) per menang (maks \(mx) sehari · hari ini \(today)/\(mx))\n· Lawan melihat \"Unicorn khusus Berlian muncul!\"\n· Nama pelangi di papan peringkat · kembang api pelangi & bintang saat menang\n· Tidak dijual: gratis mulai 💎 Berlian (\(mn) poin)\n· Laga acak & tanding teman berpoin", tw: "🌈 彩虹祝福！\n· 每勝 💰 +\(c)（每天最多 \(mx) · 今天 \(today)/\(mx)）\n· 配對時對手會看到「鑽石專屬獨角獸登場！」\n· 排行榜上名字變彩虹色\n· 非賣品：💎 鑽石（\(mn) 分）起免費裝備")
+        let desc = Self.unicornDesc(a, p)
         return shopCard(title: a.label, desc: desc + "\n" + markDesc(a), price: nil, owned: owned,
                         art: AnyView(Critter(side: .hamster, skin: a, happy: on).frame(width: 84, height: 84).opacity(unlocked ? 1 : 0.55))) {
             if on {
@@ -777,7 +782,7 @@ struct ShopView: View {
     }
 
     /// 💰 복냥이 설명: 확률·하루 최대를 숫자 그대로 (확률 정보 공개) + 오늘 받은 양
-    private func luckyDesc(_ p: Profile) -> String {
+    static func luckyDesc(_ p: Profile) -> String {
         let today = p.luckyDay == OnlineService.today() ? p.luckyCoins : 0
         let pct = Shop.luckyChancePct, mx = Shop.luckyDailyMax
         return tr("💰 상대를 공격할 때마다 \(pct)% 확률로 상점 포인트 +1\n(하루 최대 \(mx) · 오늘 \(today)/\(mx)) · 이기면 금화 폭죽 · 영구 캐릭터",

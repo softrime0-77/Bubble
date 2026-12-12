@@ -760,7 +760,67 @@ func equippableAnimals(_ p: Profile) -> [Animal?] {
     return list
 }
 
-/// 👆 로비 캐릭터를 누르면: 가진 캐릭터 목록에서 골라 바로 바꾸기 (상세 설명은 상점에서)
+/// 👆 로비 캐릭터를 누르면: 지금 장착한 캐릭터의 설명 → [캐릭터 바꾸기]를 누르면 같은 시트에서 고르기 창으로
+/// (시트를 닫았다 다시 여는 대신 한 시트 안에서 바꿔서, 시트가 겹쳐 안 뜨는 일이 없게)
+struct CharacterInfoSheet: View {
+    @ObservedObject private var online = OnlineService.shared
+    let onShop: () -> Void
+    let onClose: () -> Void
+    @State private var picking = false
+
+    var body: some View {
+        if picking {
+            CharacterPickerSheet(onShop: onShop, onClose: onClose)
+        } else {
+            sheetFrame(title: HeroText.title, onClose: onClose) {
+                if let p = online.profile {
+                    // 기본 햄스터(장착 없음 · 무료 햄스터)는 nil
+                    let a: Animal? = p.equipped.shownSkin.flatMap { $0 == .hamster ? nil : $0 }
+                    Critter(side: .hamster, skin: a, happy: true,
+                            ribbons: a == .rabbit ? min(max(p.winStreak, 0), Shop.rabbitMaxRibbons) : 0)
+                        .frame(width: 140, height: 140)
+                    Text(a?.label ?? HeroText.basicName)
+                        .font(.system(size: 20, weight: .black)).foregroundColor(UiColor.text).multilineTextAlignment(.center)
+                    Text(HeroText.equipped).font(.system(size: 13, weight: .bold)).foregroundColor(UiColor.primaryDark)
+                    Text(desc(a, p))
+                        .font(.system(size: 14)).foregroundColor(UiColor.text)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 6)
+                    if let c = p.clock, p.animalCount(c) > 0 {
+                        Text(ClockText.lobbyBadge(c.label, p.animalCount(c)))
+                            .font(.system(size: 12, weight: .bold)).foregroundColor(Color(hex: 0xC77700))
+                            .padding(.horizontal, 8).padding(.vertical, 2)
+                            .background(RoundedRectangle(cornerRadius: 10).fill(Color(hex: 0xFFF3C4)))
+                            .padding(.top, 4)
+                    }
+                    Button { picking = true } label: {
+                        Text(HeroText.change).font(.system(size: 16, weight: .bold)).foregroundColor(.white)
+                            .padding(.horizontal, 22).padding(.vertical, 10)
+                            .background(Capsule().fill(UiColor.primary))
+                    }
+                    .padding(.top, 10)
+                    if a == nil {
+                        Button(action: onShop) {
+                            Text(HeroText.shop).font(.system(size: 15, weight: .bold)).foregroundColor(UiColor.accent)
+                                .padding(.horizontal, 18).padding(.vertical, 8)
+                                .overlay(Capsule().stroke(UiColor.accent))
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// 상점 카드와 같은 설명 (효과 + 공격 흔적)
+    private func desc(_ a: Animal?, _ p: Profile) -> String {
+        guard let a else { return HeroText.basicDesc }
+        if a.rankOnly { return ShopView.unicornDesc(a, p) + "\n" + markDesc(a) }
+        return ShopView.skinCardDesc(a, p)
+    }
+}
+
+/// 🐾 캐릭터 바꾸기: 가진 캐릭터 목록에서 골라 바로 바꾸기 (로비 캐릭터 → CharacterInfoSheet → 여기)
 struct CharacterPickerSheet: View {
     @ObservedObject private var online = OnlineService.shared
     let onShop: () -> Void

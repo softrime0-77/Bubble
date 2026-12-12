@@ -184,7 +184,7 @@ internal fun equippable(p: com.bubble.game.data.Profile): List<Animal?> =
         Animal.entries.filter { it.cosmetic && !it.retired && it in p.skins } +
         Animal.entries.filter { it.rankOnly && p.score >= it.rankMin }
 
-/** 👆 로비 캐릭터를 누르면: 가진 캐릭터 목록에서 골라 바로 바꾸기 (상세 설명은 상점에서) */
+/** 🐾 캐릭터 바꾸기: 가진 캐릭터 목록에서 골라 바로 바꾸기 (로비 캐릭터 → 설명 팝업 [CharacterInfo] → 여기) */
 @Composable
 private fun CharacterPicker(
     p: com.bubble.game.data.Profile,
@@ -244,6 +244,61 @@ private fun CharacterPicker(
             }
         },
     )
+}
+
+/** 👆 로비 캐릭터를 누르면: 지금 장착한 캐릭터의 설명 팝업. [캐릭터 바꾸기] → [CharacterPicker] */
+@Composable
+private fun CharacterInfo(
+    p: com.bubble.game.data.Profile,
+    onChange: () -> Unit,
+    onShop: () -> Unit,
+    onClose: () -> Unit,
+) {
+    // 기본 햄스터(장착 없음 · 무료 햄스터)는 null
+    val a = p.equipped.shownSkin()?.takeUnless { it == Animal.HAMSTER }
+    val clock = p.clock?.takeIf { p.animalCount(it) > 0 }
+    AlertDialog(
+        onDismissRequest = onClose,
+        confirmButton = {
+            Button(onClick = onChange, shape = RoundedCornerShape(16.dp), colors = ButtonDefaults.buttonColors(containerColor = Ui.primary)) {
+                Text(HeroText.change, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+            }
+        },
+        dismissButton = {
+            Row {
+                if (a == null) TextButton(onClick = onShop) { Text(HeroText.shop) }
+                TextButton(onClick = onClose) { Text(HeroText.close) }
+            }
+        },
+        title = { Text(HeroText.title, fontWeight = FontWeight.Black) },
+        text = {
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+                Critter(
+                    Side.HAMSTER, Modifier.size(140.dp), skin = a, happy = true,
+                    ribbons = if (a == Animal.RABBIT) p.winStreak.coerceIn(0, Shop.RABBIT_MAX_RIBBONS) else 0,
+                )
+                Text(a?.label ?: HeroText.basicName, fontSize = 20.sp, fontWeight = FontWeight.Black, color = Ui.text, textAlign = TextAlign.Center)
+                Text(HeroText.equipped, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Ui.primaryDark)
+                Spacer(Modifier.height(10.dp))
+                Text(heroDesc(a, p), fontSize = 14.sp, color = Ui.text, lineHeight = 20.sp, modifier = Modifier.fillMaxWidth())
+                if (clock != null) {
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        ClockText.lobbyBadge(clock.label, p.animalCount(clock)),
+                        fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFFC77700),
+                        modifier = Modifier.background(Color(0xFFFFF3C4), RoundedCornerShape(10.dp)).padding(horizontal = 8.dp, vertical = 2.dp),
+                    )
+                }
+            }
+        },
+    )
+}
+
+/** 내 캐릭터 설명 팝업 글: 상점 카드와 같은 설명 (효과 + 공격 흔적) */
+private fun heroDesc(a: Animal?, p: com.bubble.game.data.Profile): String = when {
+    a == null -> HeroText.basicDesc
+    a.rankOnly -> unicornDesc(p, a.rankMin) + "\n" + markDesc(a)
+    else -> skinDesc(a, p) + "\n" + markDesc(a)
 }
 
 /**
@@ -454,7 +509,14 @@ private fun LobbyScreen(vm: AppViewModel) {
     var showMusic by remember { mutableStateOf(false) }
     if (showMusic) MusicPicker(ui.profile) { showMusic = false }
     var showCharacters by remember { mutableStateOf(false) }
+    var showHeroInfo by remember { mutableStateOf(false) }
     ui.profile?.let { p ->
+        if (showHeroInfo) CharacterInfo(
+            p,
+            onChange = { showHeroInfo = false; showCharacters = true },
+            onShop = { showHeroInfo = false; vm.openShop() },
+            onClose = { showHeroInfo = false },
+        )
         if (showCharacters) CharacterPicker(
             p, busy = ui.shopBusy,
             onPick = { a -> vm.equip(a); showCharacters = false },
@@ -689,7 +751,7 @@ private fun LobbyScreen(vm: AppViewModel) {
 
     Box(Modifier.fillMaxSize()) {
     // 🎨 장착한 캐릭터마다 다른 움직이는 배경
-    val popupOn = showRanking || showFriends || showDaily || showStarter || showAi || showSettings || showCharacters ||
+    val popupOn = showRanking || showFriends || showDaily || showStarter || showAi || showSettings || showCharacters || showHeroInfo ||
         showRules || showRanks || showAdmin || showMusic || cardOf != null
     CharacterScene(p?.equipped.shownSkin(), Modifier.fillMaxSize(), paused = popupOn)
     Column(
@@ -898,7 +960,11 @@ private fun LobbyScreen(vm: AppViewModel) {
                     }
                 }
             }
-            LobbyHero(p, modifier = Modifier.weight(1f).fillMaxHeight(), onClick = { if (p != null) showCharacters = true })
+            LobbyHero(
+                p, modifier = Modifier.weight(1f).fillMaxHeight(),
+                onClick = { if (p != null) showHeroInfo = true },
+                onChange = { if (p != null) showCharacters = true },
+            )
             Column(verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (p != null) {
                     LobbyIconButton(
@@ -1069,11 +1135,11 @@ private fun LobbyScreen(vm: AppViewModel) {
 }
 
 /**
- * 🐹 로비 한가운데: 내가 장착한 캐릭터를 크게 (둥실둥실). 누르면 가진 캐릭터 중에서 바꾸기.
+ * 🐹 로비 한가운데: 내가 장착한 캐릭터를 크게 (둥실둥실). 캐릭터를 누르면 설명 팝업, 🔄 버튼은 바로 바꾸기.
  * 로그인 전에는 기본 햄스터.
  */
 @Composable
-private fun LobbyHero(p: com.bubble.game.data.Profile?, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun LobbyHero(p: com.bubble.game.data.Profile?, modifier: Modifier = Modifier, onClick: () -> Unit, onChange: () -> Unit) {
     val t = rememberInfiniteTransition(label = "hero")
     val bob by t.animateFloat(-6f, 6f, infiniteRepeatable(tween(1_400), RepeatMode.Reverse), label = "bob")
     val glow by t.animateFloat(0.55f, 0.85f, infiniteRepeatable(tween(1_800), RepeatMode.Reverse), label = "glow")
@@ -1113,7 +1179,7 @@ private fun LobbyHero(p: com.bubble.game.data.Profile?, modifier: Modifier = Mod
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
                         .background(Color.White.copy(alpha = 0.8f))
-                        .clickable(onClick = onClick)
+                        .clickable(onClick = onChange)
                         .padding(horizontal = 10.dp, vertical = 4.dp),
                 )
             }

@@ -24,6 +24,7 @@ struct LobbyView: View {
     @State private var tutorialAsked = false
     @State private var showMusic = false
     @State private var showCharacters = false
+    @State private var showHeroInfo = false
     @State private var cardOf: RankedPlayer?
 
     /// 닉네임: 첫 변경은 무료, 그다음은 변경권이 있어야
@@ -291,6 +292,9 @@ struct LobbyView: View {
         .sheet(isPresented: $showCharacters) {
             CharacterPickerSheet(onShop: { showCharacters = false; onShop() }) { showCharacters = false }
         }
+        .sheet(isPresented: $showHeroInfo) {
+            CharacterInfoSheet(onShop: { showHeroInfo = false; onShop() }) { showHeroInfo = false }
+        }
         .sheet(isPresented: $showRanks) { RanksSheet(myScore: online.profile?.score ?? 0) { showRanks = false } }
         .alert(t("닉네임"), isPresented: $renaming) {
             TextField(t("최대 12자"), text: $newName)
@@ -386,15 +390,20 @@ struct LobbyView: View {
                 .font(.system(size: 14)).foregroundColor(UiColor.text).multilineTextAlignment(.center)
         } else if let p = online.profile {
             HStack(spacing: 10) {
-                // 내 캐릭터를 누르면 가진 캐릭터 중에서 바로 바꾸기
-                Button { showCharacters = true } label: {
-                    Critter(side: .hamster, skin: p.equipped.shownSkin, ribbons: p.equipped == .rabbit ? min(max(p.winStreak, 0), Shop.rabbitMaxRibbons) : 0)
-                        .frame(width: 52, height: 52)
-                        .overlay(alignment: .bottomTrailing) {
-                            Text("🔄").font(.system(size: 10)).padding(2).background(Circle().fill(.white))
-                        }
+                // 내 캐릭터를 누르면 설명 팝업 · 🔄 배지를 누르면 바로 바꾸기
+                ZStack(alignment: .bottomTrailing) {
+                    Button { showHeroInfo = true } label: {
+                        Critter(side: .hamster, skin: p.equipped.shownSkin, ribbons: p.equipped == .rabbit ? min(max(p.winStreak, 0), Shop.rabbitMaxRibbons) : 0)
+                            .frame(width: 52, height: 52)
+                    }
+                    .buttonStyle(.plain)
+                    Button { showCharacters = true } label: {
+                        Text("🔄").font(.system(size: 12)).padding(3).background(Circle().fill(.white))
+                            .padding(4).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .offset(x: 6, y: 6)
                 }
-                .buttonStyle(.plain)
                 VStack(alignment: .leading, spacing: 4) {
                     // 🐰 연승 토끼 장착 중이면 이름 옆에 지금 연승 리본 수 (계급 배지 줄에 넣으면 줄이 깨짐)
                     HStack(spacing: 6) {

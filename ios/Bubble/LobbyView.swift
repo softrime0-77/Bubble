@@ -54,17 +54,39 @@ struct LobbyView: View {
     @State private var newName = ""
     @State private var confirmDelete = false
     @State private var showAdmin = false
+    // 🧭 로비 메뉴 팝업들
+    @State private var showRanking = false
+    @State private var showFriends = false
+    @State private var showDaily = false
+    @State private var showStarter = false
+    @State private var showAi = false
+    @State private var showSettings = false
+
+    /// 👥 친구 버튼 빨간 숫자: 받은 친구 요청 + 받은 선물
+    private var friendBadge: String? {
+        let n = (online.social?.incoming.count ?? 0) + (online.social?.pendingGifts.count ?? 0)
+        return n > 0 ? "\(n)" : nil
+    }
+
+    /// 팝업(시트)이 떠 있으면 배경·가운데 캐릭터 움직임을 멈춤 (가려져 있으니 폰이 팝업을 그리는 데 힘을 쓰게)
+    private var popupOn: Bool {
+        showRules || showMusic || showCharacters || showHeroInfo || showRanks || showAdmin || cardOf != nil ||
+            showRanking || showFriends || showDaily || showStarter || showAi || showSettings || renaming || confirmDelete
+    }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 14) {
+        ZStack {
+            // 🎨 장착한 캐릭터마다 다른 움직이는 배경
+            CharacterScene(skin: online.profile?.equipped.shownSkin, paused: popupOn)
+            VStack(spacing: 8) {
+                // ── 윗줄: 🌐 언어 · 🔊 음악 켜기/끄기 · 🎵 음악 고르기 · ⚙️ 설정
                 HStack(spacing: 8) {
                     Menu {
                         ForEach(LangCode.allCases) { code in
                             Button((code == lang.code ? "✓ " : "") + code.label) { lang.code = code }
                         }
                     } label: {
-                        // 언어 이름이 길면 칩만 줄어듦 (🛒 상점 버튼은 그대로)
+                        // 언어 이름이 길면 칩만 줄어듦 (⚙️ 설정 버튼은 그대로)
                         Text("🌐 \(lang.code.chip) ▾")
                             .font(.system(size: 13, weight: .bold))
                             .lineLimit(1).truncationMode(.tail)
@@ -80,7 +102,12 @@ struct LobbyView: View {
                     }
                     .buttonStyle(.plain)
                     Spacer()
-                    if online.profile != nil { ShopButton(action: onShop).fixedSize() }
+                    Button { showSettings = true } label: {
+                        Text("⚙️").font(.system(size: 18))
+                            .padding(.horizontal, 10).padding(.vertical, 4)
+                            .background(Capsule().fill(.white.opacity(0.75)))
+                    }
+                    .buttonStyle(.plain)
                 }
                 // 관리자만: 🛠 포인트 수정 · 🟢 동시 접속자 수 (윗줄이 좁아지지 않게 아랫줄에)
                 if online.profile?.admin == true || online.onlineCount != nil {
@@ -104,25 +131,49 @@ struct LobbyView: View {
                     }
                 }
 
-                TitleBanner()
-                HStack(spacing: 14) {
-                    Button(t("📖 게임 규칙 보기")) { showRules = true }
-                        .font(.system(size: 15)).foregroundColor(UiColor.text)
-                    // 📜 프롤로그 다시 보기
-                    Button(tr("📜 이야기", "📜 Story", zh: "📜 故事", hi: "📜 कहानी", es: "📜 Historia", fr: "📜 Histoire", ar: "📜 القصة", de: "📜 Geschichte", pt: "📜 História", ru: "📜 История", ja: "📜 ストーリー", th: "📜 เรื่องราว", vi: "📜 Câu chuyện", id: "📜 Cerita", tw: "📜 故事")) { StoryState.shared.showPrologue = true }
-                        .font(.system(size: 15)).foregroundColor(UiColor.text)
-                    // 🎓 튜토리얼 (보상을 아직 안 받았으면 🎁 표시)
-                    Button(tr("🎮 튜토리얼", "🎮 Tutorial", zh: "🎮 教程", hi: "🎮 ट्यूटोरियल", es: "🎮 Tutorial", fr: "🎮 Tutoriel", ar: "🎮 الدرس التعليمي", de: "🎮 Tutorial", pt: "🎮 Tutorial", ru: "🎮 Обучение", ja: "🎮 チュートリアル", th: "🎮 บทสอน", vi: "🎮 Hướng dẫn", id: "🎮 Tutorial", tw: "🎮 教學") + (online.profile?.tutorialDone == false ? " 🎁" : "")) { onTutorial() }
-                        .font(.system(size: 15, weight: .bold)).foregroundColor(UiColor.accent)
-                }
 
+                // ── 내 정보 (로그인 전에는 로그인/접속 상태 카드)
                 card { accountSection }
 
+                // ── 가운데: 내 캐릭터를 크게 + 양옆 메뉴
+                HStack(alignment: .center, spacing: 0) {
+                    VStack(spacing: 6) {
+                        if online.profile != nil {
+                            LobbyIconButton(emoji: "🛒", label: LobbyText.shop, bg: UiColor.gold, bob: true, paused: popupOn, action: onShop)
+                            LobbyIconButton(emoji: "🏆", label: LobbyText.ranking, paused: popupOn) { showRanking = true }
+                            if online.available {
+                                LobbyIconButton(emoji: "👥", label: LobbyText.friends, badge: friendBadge, paused: popupOn) {
+                                    showFriends = true
+                                    Task { await online.refreshSocial() }
+                                }
+                            }
+                        }
+                    }
+                    LobbyHero(profile: online.profile, paused: popupOn,
+                              onTap: { if online.profile != nil { showHeroInfo = true } },
+                              onChange: { if online.profile != nil { showCharacters = true } })
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    VStack(spacing: 6) {
+                        if let p = online.profile {
+                            LobbyIconButton(emoji: "", label: LobbyText.checkin, badge: p.checkinDay != OnlineService.today() ? "!" : nil,
+                                            icon: AnyView(BlankCalendarIcon()), paused: popupOn) { showDaily = true }
+                            if !p.starterPack {
+                                LobbyIconButton(emoji: "🎁", label: LobbyText.gift, badge: "!", wiggle: true, paused: popupOn) { showStarter = true }
+                            }
+                        }
+                    }
+                }
+                .frame(maxHeight: .infinity)
+
+                // ── 아래: 🎲 랜덤 매칭 (가장 크게) · 🤖 AI 대전
+                if let i = online.info {
+                    Text(i).font(.system(size: 14, weight: .bold)).foregroundColor(UiColor.accent).multilineTextAlignment(.center)
+                }
+                // 🔁 AI 대전 뒤에도 사람 상대를 찾는 중이면 랜덤 매칭 버튼 바로 위에 (눈에 잘 띄게)
                 if let until = searchingUntil {
                     BackgroundMatchChip(until: until, compact: false, onCancel: onStopSearching)
                         .background(Capsule().fill(Color.white).shadow(radius: 3))
                 }
-
                 Button(action: onRandomMatch) {
                     VStack(spacing: 2) {
                         Text(t("🎲  랜덤 매칭")).font(.system(size: 22, weight: .black))
@@ -147,87 +198,26 @@ struct LobbyView: View {
                     .background(RoundedRectangle(cornerRadius: 28).fill(UiColor.primary.opacity(online.profile == nil ? 0.4 : 1)))
                 }
                 .disabled(online.profile == nil)
-
-                Button(action: onFriendBattle) {
+                Button { showAi = true } label: {
                     VStack(spacing: 2) {
-                        Text(tr("👫  친구와 대전", "👫  Battle a Friend", zh: "👫  好友对战", hi: "👫  दोस्त से मुकाबला", es: "👫  Reta a un amigo", fr: "👫  Défier un ami",
-                                ar: "👫  تحدَّ صديقًا", de: "👫  Freund herausfordern", pt: "👫  Desafiar um amigo", ru: "👫  Бой с другом", ja: "👫  友だちと対戦", th: "👫  แข่งกับเพื่อน", vi: "👫  Đấu với bạn bè", id: "👫  Tanding dengan Teman", tw: "👫  好友對戰"))
-                            .font(.system(size: 19, weight: .black))
-                        Text(tr("링크를 보내 1:1 · 승리 +\(Shop.friendWinPoints) · 패배 -\(Shop.friendLosePoints)",
-                                "Send a link, play 1:1 · Win +\(Shop.friendWinPoints) · Lose -\(Shop.friendLosePoints)",
-                                zh: "发送链接 1:1 · 胜 +\(Shop.friendWinPoints) · 负 -\(Shop.friendLosePoints)",
-                                hi: "लिंक भेजें, 1:1 · जीत +\(Shop.friendWinPoints) · हार -\(Shop.friendLosePoints)", es: "Envía un enlace, 1:1 · Gana +\(Shop.friendWinPoints) · Pierde -\(Shop.friendLosePoints)",
-                                fr: "Envoie un lien, 1:1 · Victoire +\(Shop.friendWinPoints) · Défaite -\(Shop.friendLosePoints)",
-                                ar: "أرسل رابطًا والعب 1:1 · فوز +\(Shop.friendWinPoints) · خسارة -\(Shop.friendLosePoints)", de: "Link senden, 1:1 · Sieg +\(Shop.friendWinPoints) · Niederlage -\(Shop.friendLosePoints)",
-                                pt: "Envie um link, 1:1 · Vitória +\(Shop.friendWinPoints) · Derrota -\(Shop.friendLosePoints)",
-                                ru: "Отправьте ссылку, 1:1 · Победа +\(Shop.friendWinPoints) · Поражение -\(Shop.friendLosePoints)",
-                                ja: "リンクを送って1対1 · 勝ち +\(Shop.friendWinPoints) · 負け -\(Shop.friendLosePoints)", th: "ส่งลิงก์ เล่น 1:1 · ชนะ +\(Shop.friendWinPoints) · แพ้ -\(Shop.friendLosePoints)", vi: "Gửi link, đấu 1:1 · Thắng +\(Shop.friendWinPoints) · Thua -\(Shop.friendLosePoints)", id: "Kirim link, main 1:1 · Menang +\(Shop.friendWinPoints) · Kalah -\(Shop.friendLosePoints)", tw: "發送連結 1:1 · 勝 +\(Shop.friendWinPoints) · 負 -\(Shop.friendLosePoints)"))
-                            .font(.system(size: 12))
+                        Text(t("🤖 AI 대전")).font(.system(size: 19, weight: .black))
+                        Text(AiLevel.allCases.map { $0.label }.joined(separator: " · ")).font(.system(size: 12))
                     }
                     .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 18).padding(.vertical, 10)
+                    .padding(.horizontal, 18).padding(.vertical, 6)
                     .foregroundColor(.white)
-                    .frame(maxWidth: .infinity, minHeight: 64)
-                    .background(RoundedRectangle(cornerRadius: 24).fill(UiColor.accent.opacity(online.profile == nil ? 0.4 : 1)))
+                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .background(RoundedRectangle(cornerRadius: 24).fill(UiColor.accent))
                 }
-                .disabled(online.profile == nil)
-
-                // 👥 최근 대전 5판 · 친구 목록 · 온라인 상대에게 대전 요청
-                if online.profile != nil && online.available { SocialCard(onChallenge: onChallenge) }
-
-                card {
-                    Text(online.profile != nil ? t("🤖 AI 대전") : t("🤖 AI와 연습하기"))
-                        .font(.system(size: 17, weight: .bold))
-                        .foregroundColor(UiColor.text)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    HStack(spacing: 8) {
-                        ForEach(AiLevel.allCases, id: \.self) { lv in
-                            VStack(spacing: 4) {
-                                Button { onStartAi(lv) } label: {
-                                    Text(lv.label)
-                                        .font(.system(size: 15, weight: .medium))
-                                        .foregroundColor(UiColor.accent)
-                                        .lineLimit(1)
-                                        .minimumScaleFactor(0.7)
-                                        .frame(maxWidth: .infinity)
-                                        .padding(.vertical, 12)
-                                        .overlay(RoundedRectangle(cornerRadius: 16).stroke(UiColor.text.opacity(0.5)))
-                                }
-                                if online.profile != nil {
-                                    Text("🏆 +\(lv.winPoints)   💔 \(lv.losePoints)")
-                                        .font(.system(size: 12, weight: .bold)).foregroundColor(UiColor.text.opacity(0.8)).lineLimit(1)
-                                }
-                                Text("⏱ " + secs(lv.turnSec))
-                                    .font(.system(size: 12, weight: .bold))
-                                    .foregroundColor(UiColor.accent)
-                            }
-                        }
-                    }
-                    if online.profile == nil {
-                        Text(t("로그인하면 AI 대전도 점수가 걸려요"))
-                            .font(.system(size: 12, weight: .semibold)).foregroundColor(UiColor.text.opacity(0.7))
-                    }
-                    // 🔍 사람 찾는 중에도 로비에서 고른 AI 판은 감점 (매칭에서 넘어온 판과 그 "한 판 더"만 감점 없음)
-                    if online.profile != nil && searchingUntil != nil {
-                        Text(tr("🔍 사람 찾는 중이어도 여기서 고른 AI 판은 지면 감점돼요", "🔍 Even while searching, AI games picked here cost points if you lose", zh: "🔍 即使正在寻找真人，在这里选的 AI 对战输了也会扣分", hi: "🔍 खोज के दौरान भी यहाँ चुना AI गेम हारने पर अंक कटेंगे", es: "🔍 Aunque sigas buscando, las partidas contra la IA elegidas aquí restan puntos si pierdes", fr: "🔍 Même pendant la recherche, les parties contre l’IA choisies ici coûtent des points en cas de défaite", ar: "🔍 حتى أثناء البحث، تُخصم النقاط عند خسارة مباريات الذكاء الاصطناعي التي تختارها هنا", de: "🔍 Auch während der Suche kosten hier gewählte KI-Partien bei Niederlage Punkte", pt: "🔍 Mesmo durante a busca, partidas contra a IA escolhidas aqui tiram pontos se você perder", ru: "🔍 Даже во время поиска за поражение в выбранной здесь игре с ИИ снимаются очки", ja: "🔍 人をさがしている間でも、ここで選んだAI対戦は負けると減点されます", th: "🔍 แม้กำลังหาผู้เล่น เกม AI ที่เลือกตรงนี้แพ้ก็เสียแต้ม", vi: "🔍 Kể cả khi đang tìm, trận AI chọn ở đây thua vẫn bị trừ điểm", id: "🔍 Meski sedang mencari, laga AI yang dipilih di sini tetap mengurangi poin jika kalah", tw: "🔍 即使正在尋找真人，在這裡選的 AI 對戰輸了也會扣分"))
-                            .font(.system(size: 12, weight: .semibold)).foregroundColor(UiColor.danger).multilineTextAlignment(.center)
-                    }
-                }
-
-                if let p = online.profile, !p.starterPack { StarterPackCard() }
-                if let p = online.profile { DailyCard(profile: p) }
-                if let p = online.profile { InviteCard(profile: p) }
-                if let i = online.info {
-                    Text(i).font(.system(size: 14, weight: .bold)).foregroundColor(UiColor.accent).multilineTextAlignment(.center)
-                }
-                if ads.privacyOptionsRequired {
-                    Button(t("🔒 광고 개인정보 설정")) { ads.showPrivacyOptions() }
-                        .font(.system(size: 13)).foregroundColor(UiColor.text.opacity(0.7))
-                }
-
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+        }
+        // 🧭 로비 메뉴 팝업들
+        .sheet(isPresented: $showRanking) {
+            sheetFrame(title: "🏆 " + LobbyText.ranking, onClose: { showRanking = false }) {
                 if let me = online.profile {
-                    card {
+                    VStack(spacing: 8) {
                         RankTabsView(weekly: online.weeklyTab) { online.selectRankTab(weekly: $0) }
                         if online.weeklyTab {
                             WeeklyRankingView(w: online.weekly, myUid: me.uid, autoAskPush: me.tutorialSeen && online.welcome == nil) { cardOf = $0 }
@@ -261,18 +251,102 @@ struct LobbyView: View {
                         }
                     }
                 }
+
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 16)
-        }
-        // 스크롤하는 동안 캐릭터·랭킹 반짝이를 잠깐 멈춰서 부드럽게
-        .pauseFxWhileScrolling()
-        .overlay {
-            if let c = cardOf {
-                PlayerCardView(p: c, me: c.uid == online.profile?.uid) { cardOf = nil }
+            // 이름을 누르면 프로필 카드 (팝업 위에 띄움)
+            .overlay {
+                if let c = cardOf {
+                    PlayerCardView(p: c, me: c.uid == online.profile?.uid) { cardOf = nil }
+                }
             }
         }
-        .sheet(isPresented: $showRules) { RulesSheet(onTutorial: { showRules = false; onTutorial() }) { showRules = false } }
+        .sheet(isPresented: $showFriends) {
+            sheetFrame(title: "👥 " + LobbyText.friends, onClose: { showFriends = false }) {
+                Button(action: { showFriends = false; onFriendBattle() }) {
+                    VStack(spacing: 2) {
+                        Text(tr("👫  친구와 대전", "👫  Battle a Friend", zh: "👫  好友对战", hi: "👫  दोस्त से मुकाबला", es: "👫  Reta a un amigo", fr: "👫  Défier un ami",
+                                ar: "👫  تحدَّ صديقًا", de: "👫  Freund herausfordern", pt: "👫  Desafiar um amigo", ru: "👫  Бой с другом", ja: "👫  友だちと対戦", th: "👫  แข่งกับเพื่อน", vi: "👫  Đấu với bạn bè", id: "👫  Tanding dengan Teman", tw: "👫  好友對戰"))
+                            .font(.system(size: 19, weight: .black))
+                        Text(tr("링크를 보내 1:1 · 승리 +\(Shop.friendWinPoints) · 패배 -\(Shop.friendLosePoints)",
+                                "Send a link, play 1:1 · Win +\(Shop.friendWinPoints) · Lose -\(Shop.friendLosePoints)",
+                                zh: "发送链接 1:1 · 胜 +\(Shop.friendWinPoints) · 负 -\(Shop.friendLosePoints)",
+                                hi: "लिंक भेजें, 1:1 · जीत +\(Shop.friendWinPoints) · हार -\(Shop.friendLosePoints)", es: "Envía un enlace, 1:1 · Gana +\(Shop.friendWinPoints) · Pierde -\(Shop.friendLosePoints)",
+                                fr: "Envoie un lien, 1:1 · Victoire +\(Shop.friendWinPoints) · Défaite -\(Shop.friendLosePoints)",
+                                ar: "أرسل رابطًا والعب 1:1 · فوز +\(Shop.friendWinPoints) · خسارة -\(Shop.friendLosePoints)", de: "Link senden, 1:1 · Sieg +\(Shop.friendWinPoints) · Niederlage -\(Shop.friendLosePoints)",
+                                pt: "Envie um link, 1:1 · Vitória +\(Shop.friendWinPoints) · Derrota -\(Shop.friendLosePoints)",
+                                ru: "Отправьте ссылку, 1:1 · Победа +\(Shop.friendWinPoints) · Поражение -\(Shop.friendLosePoints)",
+                                ja: "リンクを送って1対1 · 勝ち +\(Shop.friendWinPoints) · 負け -\(Shop.friendLosePoints)", th: "ส่งลิงก์ เล่น 1:1 · ชนะ +\(Shop.friendWinPoints) · แพ้ -\(Shop.friendLosePoints)", vi: "Gửi link, đấu 1:1 · Thắng +\(Shop.friendWinPoints) · Thua -\(Shop.friendLosePoints)", id: "Kirim link, main 1:1 · Menang +\(Shop.friendWinPoints) · Kalah -\(Shop.friendLosePoints)", tw: "發送連結 1:1 · 勝 +\(Shop.friendWinPoints) · 負 -\(Shop.friendLosePoints)"))
+                            .font(.system(size: 12))
+                    }
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 18).padding(.vertical, 10)
+                    .foregroundColor(.white)
+                    .frame(maxWidth: .infinity, minHeight: 64)
+                    .background(RoundedRectangle(cornerRadius: 24).fill(UiColor.accent.opacity(online.profile == nil ? 0.4 : 1)))
+                }
+                .disabled(online.profile == nil)
+
+                // 👥 최근 대전 5판 · 친구 목록 · 온라인 상대에게 대전 요청
+                if online.profile != nil && online.available {
+                    SocialCard(onChallenge: { p in showFriends = false; onChallenge(p) })
+                }
+                if let p = online.profile { InviteCard(profile: p) }
+            }
+        }
+        .sheet(isPresented: $showDaily) {
+            sheetFrame(title: LobbyText.dailyTitle, onClose: { showDaily = false }) {
+                if let p = online.profile { DailyCard(profile: p) }
+            }
+        }
+        .sheet(isPresented: $showStarter) {
+            sheetFrame(title: "🎁 " + LobbyText.gift, onClose: { showStarter = false }) {
+                if let p = online.profile, !p.starterPack { StarterPackCard() }
+            }
+        }
+        // 🎁 받으면 선물 팝업은 닫음
+        .onChange(of: online.profile?.starterPack ?? false) { got in
+            if got { showStarter = false }
+        }
+        .sheet(isPresented: $showAi) {
+            sheetFrame(title: t("🤖 AI 대전"), onClose: { showAi = false }) {
+                VStack(spacing: 8) {
+                    HStack(spacing: 8) {
+                        ForEach(AiLevel.allCases, id: \.self) { lv in
+                            VStack(spacing: 4) {
+                                Button { showAi = false; onStartAi(lv) } label: {
+                                    Text(lv.label)
+                                        .font(.system(size: 15, weight: .medium))
+                                        .foregroundColor(UiColor.accent)
+                                        .lineLimit(1)
+                                        .minimumScaleFactor(0.7)
+                                        .frame(maxWidth: .infinity)
+                                        .padding(.vertical, 12)
+                                        .overlay(RoundedRectangle(cornerRadius: 16).stroke(UiColor.text.opacity(0.5)))
+                                }
+                                if online.profile != nil {
+                                    Text("🏆 +\(lv.winPoints)   💔 \(lv.losePoints)")
+                                        .font(.system(size: 12, weight: .bold)).foregroundColor(UiColor.text.opacity(0.8)).lineLimit(1)
+                                }
+                                Text("⏱ " + secs(lv.turnSec))
+                                    .font(.system(size: 12, weight: .bold))
+                                    .foregroundColor(UiColor.accent)
+                            }
+                        }
+                    }
+                    if online.profile == nil {
+                        Text(t("로그인하면 AI 대전도 점수가 걸려요"))
+                            .font(.system(size: 12, weight: .semibold)).foregroundColor(UiColor.text.opacity(0.7))
+                    }
+                    // 🔍 사람 찾는 중에도 로비에서 고른 AI 판은 감점 (매칭에서 넘어온 판과 그 "한 판 더"만 감점 없음)
+                    if online.profile != nil && searchingUntil != nil {
+                        Text(tr("🔍 사람 찾는 중이어도 여기서 고른 AI 판은 지면 감점돼요", "🔍 Even while searching, AI games picked here cost points if you lose", zh: "🔍 即使正在寻找真人，在这里选的 AI 对战输了也会扣分", hi: "🔍 खोज के दौरान भी यहाँ चुना AI गेम हारने पर अंक कटेंगे", es: "🔍 Aunque sigas buscando, las partidas contra la IA elegidas aquí restan puntos si pierdes", fr: "🔍 Même pendant la recherche, les parties contre l’IA choisies ici coûtent des points en cas de défaite", ar: "🔍 حتى أثناء البحث، تُخصم النقاط عند خسارة مباريات الذكاء الاصطناعي التي تختارها هنا", de: "🔍 Auch während der Suche kosten hier gewählte KI-Partien bei Niederlage Punkte", pt: "🔍 Mesmo durante a busca, partidas contra a IA escolhidas aqui tiram pontos se você perder", ru: "🔍 Даже во время поиска за поражение в выбранной здесь игре с ИИ снимаются очки", ja: "🔍 人をさがしている間でも、ここで選んだAI対戦は負けると減点されます", th: "🔍 แม้กำลังหาผู้เล่น เกม AI ที่เลือกตรงนี้แพ้ก็เสียแต้ม", vi: "🔍 Kể cả khi đang tìm, trận AI chọn ở đây thua vẫn bị trừ điểm", id: "🔍 Meski sedang mencari, laga AI yang dipilih di sini tetap mengurangi poin jika kalah", tw: "🔍 即使正在尋找真人，在這裡選的 AI 對戰輸了也會扣分"))
+                            .font(.system(size: 12, weight: .semibold)).foregroundColor(UiColor.danger).multilineTextAlignment(.center)
+                    }
+                }
+            }
+        }
+        .sheet(isPresented: $showSettings) { settingsSheet }
         // 🎓 처음 한 번: 튜토리얼 권하기 (가입 환영 안내가 닫힌 뒤)
         .alert(tr("🎓 1분 튜토리얼", "🎓 1-minute tutorial", zh: "🎓 1分钟教程", hi: "🎓 1 मिनट का ट्यूटोरियल", es: "🎓 Tutorial de 1 minuto", fr: "🎓 Tutoriel d’1 minute", ar: "🎓 درس تعليمي في دقيقة", de: "🎓 1-Minuten-Tutorial", pt: "🎓 Tutorial de 1 minuto", ru: "🎓 Обучение за 1 минуту", ja: "🎓 1分チュートリアル", th: "🎓 บทสอน 1 นาที", vi: "🎓 Hướng dẫn 1 phút", id: "🎓 Tutorial 1 menit", tw: "🎓 1分鐘教學"),
                isPresented: Binding(get: { needsTutorial }, set: { if !$0 { tutorialAsked = true } })) {
@@ -296,24 +370,6 @@ struct LobbyView: View {
             CharacterInfoSheet(onShop: { showHeroInfo = false; onShop() }) { showHeroInfo = false }
         }
         .sheet(isPresented: $showRanks) { RanksSheet(myScore: online.profile?.score ?? 0) { showRanks = false } }
-        .alert(t("닉네임"), isPresented: $renaming) {
-            TextField(t("최대 12자"), text: $newName)
-            Button(t("취소"), role: .cancel) {}
-            if canRename {
-                Button(t("저장")) { online.rename(newName) }
-            } else {
-                Button(tr("🛒 상점 가기", "🛒 Go to shop", zh: "🛒 去商店", hi: "🛒 दुकान पर जाएँ", es: "🛒 Ir a la tienda", fr: "🛒 Aller à la boutique", ar: "🛒 اذهب إلى المتجر", de: "🛒 Zum Shop",
-                          pt: "🛒 Ir à loja", ru: "🛒 В магазин", ja: "🛒 ショップへ", th: "🛒 ไปร้านค้า", vi: "🛒 Tới cửa hàng", id: "🛒 Ke toko", tw: "🛒 去商店")) { onShop() }
-            }
-        } message: {
-            Text(renameNote)
-        }
-        .alert(t("정말 계정을 삭제할까요?"), isPresented: $confirmDelete) {
-            Button(t("취소"), role: .cancel) {}
-            Button(t("삭제"), role: .destructive) { Task { await online.deleteAccount() } }
-        } message: {
-            Text(deleteWarning)
-        }
         .onChange(of: online.profile?.weeklyReward.map { !$0.seen } ?? false) { show in
             if show { Music.shared.sfx(.weekly) }
         }
@@ -345,6 +401,73 @@ struct LobbyView: View {
         } message: {
             Text(welcomeText)
         }
+    }
+
+    /// ⚙️ 설정 팝업: 규칙 · 이야기 · 튜토리얼 · 닉네임 · 로그아웃 · 계정 삭제 · 광고 개인정보
+    private var settingsSheet: some View {
+        sheetFrame(title: "⚙️ " + LobbyText.settings, onClose: { showSettings = false }) {
+            // 좁은 화면·긴 언어에서는 세로로
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 14) { settingsLinks }
+                VStack(spacing: 10) { settingsLinks }
+            }
+            if let p = online.profile {
+                HStack {
+                    Button(t("✏️ 닉네임 바꾸기")) { newName = p.name; renaming = true }
+                        .font(.system(size: 14)).foregroundColor(UiColor.accent)
+                    Spacer()
+                    Button(t("로그아웃")) { showSettings = false; online.signOut() }.font(.system(size: 14)).foregroundColor(UiColor.text.opacity(0.6))
+                }
+                .padding(.top, 8)
+                HStack {
+                    Spacer()
+                    if online.busy { ProgressView().padding(.trailing, 6) }
+                    Button(t("계정 삭제")) { confirmDelete = true }
+                        .font(.system(size: 12)).foregroundColor(UiColor.danger.opacity(0.7))
+                        .disabled(online.busy)
+                }
+            }
+            if ads.privacyOptionsRequired {
+                Button(t("🔒 광고 개인정보 설정")) {
+                    // 광고 동의 창은 팝업이 닫힌 뒤에 띄움 (팝업 위에는 안 뜸)
+                    showSettings = false
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { ads.showPrivacyOptions() }
+                }
+                .font(.system(size: 13)).foregroundColor(UiColor.text.opacity(0.7))
+            }
+        }
+        .sheet(isPresented: $showRules) {
+            RulesSheet(onTutorial: { showRules = false; showSettings = false; onTutorial() }) { showRules = false }
+        }
+        .alert(t("닉네임"), isPresented: $renaming) {
+            TextField(t("최대 12자"), text: $newName)
+            Button(t("취소"), role: .cancel) {}
+            if canRename {
+                Button(t("저장")) { online.rename(newName) }
+            } else {
+                Button(tr("🛒 상점 가기", "🛒 Go to shop", zh: "🛒 去商店", hi: "🛒 दुकान पर जाएँ", es: "🛒 Ir a la tienda", fr: "🛒 Aller à la boutique", ar: "🛒 اذهب إلى المتجر", de: "🛒 Zum Shop",
+                          pt: "🛒 Ir à loja", ru: "🛒 В магазин", ja: "🛒 ショップへ", th: "🛒 ไปร้านค้า", vi: "🛒 Tới cửa hàng", id: "🛒 Ke toko", tw: "🛒 去商店")) { showSettings = false; onShop() }
+            }
+        } message: {
+            Text(renameNote)
+        }
+        .alert(t("정말 계정을 삭제할까요?"), isPresented: $confirmDelete) {
+            Button(t("취소"), role: .cancel) {}
+            Button(t("삭제"), role: .destructive) { Task { await online.deleteAccount() } }
+        } message: {
+            Text(deleteWarning)
+        }
+    }
+
+    @ViewBuilder private var settingsLinks: some View {
+        Button(t("📖 게임 규칙 보기")) { showRules = true }
+            .font(.system(size: 15)).foregroundColor(UiColor.text)
+        // 📜 프롤로그 다시 보기
+        Button(tr("📜 이야기", "📜 Story", zh: "📜 故事", hi: "📜 कहानी", es: "📜 Historia", fr: "📜 Histoire", ar: "📜 القصة", de: "📜 Geschichte", pt: "📜 História", ru: "📜 История", ja: "📜 ストーリー", th: "📜 เรื่องราว", vi: "📜 Câu chuyện", id: "📜 Cerita", tw: "📜 故事")) { showSettings = false; StoryState.shared.showPrologue = true }
+            .font(.system(size: 15)).foregroundColor(UiColor.text)
+        // 🎓 튜토리얼 (보상을 아직 안 받았으면 🎁 표시)
+        Button(tr("🎮 튜토리얼", "🎮 Tutorial", zh: "🎮 教程", hi: "🎮 ट्यूटोरियल", es: "🎮 Tutorial", fr: "🎮 Tutoriel", ar: "🎮 الدرس التعليمي", de: "🎮 Tutorial", pt: "🎮 Tutorial", ru: "🎮 Обучение", ja: "🎮 チュートリアル", th: "🎮 บทสอน", vi: "🎮 Hướng dẫn", id: "🎮 Tutorial", tw: "🎮 教學") + (online.profile?.tutorialDone == false ? " 🎁" : "")) { showSettings = false; onTutorial() }
+            .font(.system(size: 15, weight: .bold)).foregroundColor(UiColor.accent)
     }
 
     private var needsTutorial: Bool {
@@ -390,20 +513,6 @@ struct LobbyView: View {
                 .font(.system(size: 14)).foregroundColor(UiColor.text).multilineTextAlignment(.center)
         } else if let p = online.profile {
             HStack(spacing: 10) {
-                // 내 캐릭터를 누르면 설명 팝업 · 🔄 배지를 누르면 바로 바꾸기
-                ZStack(alignment: .bottomTrailing) {
-                    Button { showHeroInfo = true } label: {
-                        Critter(side: .hamster, skin: p.equipped.shownSkin, ribbons: p.equipped == .rabbit ? min(max(p.winStreak, 0), Shop.rabbitMaxRibbons) : 0)
-                            .frame(width: 52, height: 52)
-                    }
-                    .buttonStyle(.plain)
-                    Button { showCharacters = true } label: {
-                        Text("🔄").font(.system(size: 12)).padding(3).background(Circle().fill(.white))
-                            .padding(4).contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .offset(x: 6, y: 6)
-                }
                 VStack(alignment: .leading, spacing: 4) {
                     // 🐰 연승 토끼 장착 중이면 이름 옆에 지금 연승 리본 수 (계급 배지 줄에 넣으면 줄이 깨짐)
                     HStack(spacing: 6) {
@@ -443,19 +552,6 @@ struct LobbyView: View {
                         .lineLimit(1).minimumScaleFactor(0.5)
                     Text(t("점")).font(.system(size: 12)).foregroundColor(UiColor.text.opacity(0.7))
                 }
-            }
-            HStack {
-                Button(t("✏️ 닉네임 바꾸기")) { newName = p.name; renaming = true }
-                    .font(.system(size: 14)).foregroundColor(UiColor.accent)
-                Spacer()
-                Button(t("로그아웃")) { online.signOut() }.font(.system(size: 14)).foregroundColor(UiColor.text.opacity(0.6))
-            }
-            HStack {
-                Spacer()
-                if online.busy { ProgressView().padding(.trailing, 6) }
-                Button(t("계정 삭제")) { confirmDelete = true }
-                    .font(.system(size: 12)).foregroundColor(UiColor.danger.opacity(0.7))
-                    .disabled(online.busy)
             }
             if let e = online.error {
                 Text(e).font(.system(size: 12)).foregroundColor(UiColor.danger).multilineTextAlignment(.center)

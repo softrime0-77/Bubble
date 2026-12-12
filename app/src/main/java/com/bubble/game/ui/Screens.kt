@@ -1,5 +1,6 @@
 package com.bubble.game.ui
 
+import androidx.compose.ui.platform.testTag
 import com.bubble.game.i18n.tr
 import com.bubble.game.data.WeeklyRanking
 import com.bubble.game.data.Invite
@@ -1157,6 +1158,7 @@ private fun LobbyHero(p: com.bubble.game.data.Profile?, modifier: Modifier = Mod
                 Modifier
                     .size(size * 0.66f)
                     .offset(y = bob.dp)
+                    .testTag("lobbyHero")
                     // 동그랗게 자르면 귀·꼬리가 잘려서 물결 효과 없이 누르기만
                     .clickable(
                         enabled = p != null,

@@ -4,6 +4,8 @@ import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onAllNodesWithText
@@ -228,6 +230,50 @@ class ScreenshotTest {
         rule.runOnUiThread { view.draw(android.graphics.Canvas(bmp)) }
         File(dir).mkdirs()
         File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    /** 🐾 로비 캐릭터 → 설명 팝업 → 캐릭터 바꾸기 · 🔄 버튼은 바로 바꾸기 · 기본 햄스터 팝업 */
+    @Test
+    fun heroInfo() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        val oracle = richProfile(1215).copy(
+            tutorialSeen = true, tutorialDone = true,
+            skins = setOf(com.bubble.game.game.Animal.ORACLE, com.bubble.game.game.Animal.TREASURE, com.bubble.game.game.Animal.LUCKY_CAT),
+            equipped = com.bubble.game.game.Animal.ORACLE,
+        )
+        vm.debugSetLobby { it.copy(onlineAvailable = true, loading = false, profile = oracle) }
+        rule.setContent { BubbleApp(vm) }
+        shot("hero_0_lobby", 900)
+        rule.onNodeWithTag("lobbyHero").performClick()
+        shot("hero_1_info", 700)
+        rule.onNodeWithText(HeroText.change).performClick()
+        shot("hero_2_picker", 700)
+        rule.onNodeWithText(HeroText.close).performClick()
+        rule.mainClock.advanceTimeBy(500)
+        rule.onNodeWithText(com.bubble.game.i18n.tr("🔄 캐릭터 바꾸기", "🔄 Change character")).performClick()
+        shot("hero_3_picker_direct", 700)
+        rule.onNodeWithText(HeroText.close).performClick()
+        rule.mainClock.advanceTimeBy(500)
+        vm.debugSetLobby { it.copy(profile = oracle.copy(equipped = null)) }
+        rule.mainClock.advanceTimeBy(300)
+        rule.onNodeWithTag("lobbyHero").performClick()
+        shot("hero_4_basic", 700)
+    }
+
+    /** 🚀 ×3 부스터 묶음 할인 카드 */
+    @Test
+    fun boostBundles() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        vm.debugSetLobby { it.copy(onlineAvailable = true, loading = false, profile = richProfile(1215).copy(tutorialSeen = true, tutorialDone = true)) }
+        rule.setContent { BubbleApp(vm) }
+        vm.openShop()
+        rule.mainClock.advanceTimeBy(900)
+        rule.onNodeWithText(pick("🧪 아이템", "🧪 Items", "🧪 アイテム")).performClick()
+        rule.mainClock.advanceTimeBy(500)
+        rule.onNodeWithText("×3 점수 부스터").performScrollTo()
+        shot("shop_boost_bundles", 600)
     }
 
     @Test

@@ -962,7 +962,7 @@ private fun LobbyScreen(vm: AppViewModel) {
                 }
             }
             LobbyHero(
-                p, modifier = Modifier.weight(1f).fillMaxHeight(),
+                p, modifier = Modifier.weight(1f).fillMaxHeight(), paused = popupOn,
                 onClick = { if (p != null) showHeroInfo = true },
                 onChange = { if (p != null) showCharacters = true },
             )
@@ -1140,10 +1140,18 @@ private fun LobbyScreen(vm: AppViewModel) {
  * 로그인 전에는 기본 햄스터.
  */
 @Composable
-private fun LobbyHero(p: com.bubble.game.data.Profile?, modifier: Modifier = Modifier, onClick: () -> Unit, onChange: () -> Unit) {
-    val t = rememberInfiniteTransition(label = "hero")
-    val bob by t.animateFloat(-6f, 6f, infiniteRepeatable(tween(1_400), RepeatMode.Reverse), label = "bob")
-    val glow by t.animateFloat(0.55f, 0.85f, infiniteRepeatable(tween(1_800), RepeatMode.Reverse), label = "glow")
+private fun LobbyHero(p: com.bubble.game.data.Profile?, modifier: Modifier = Modifier, paused: Boolean = false, onClick: () -> Unit, onChange: () -> Unit) {
+    // 팝업이 떠 있으면 [paused]: 둥실둥실·빛도 멈춤 (뒤 배경 [CharacterScene]과 같이)
+    val bob: Float
+    val glow: Float
+    if (paused) {
+        bob = 0f
+        glow = 0.7f
+    } else {
+        val t = rememberInfiniteTransition(label = "hero")
+        bob = t.animateFloat(-6f, 6f, infiniteRepeatable(tween(1_400), RepeatMode.Reverse), label = "bob").value
+        glow = t.animateFloat(0.55f, 0.85f, infiniteRepeatable(tween(1_800), RepeatMode.Reverse), label = "glow").value
+    }
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         // 옆 버튼이 없는 화면(오프라인 등)에서도 너무 커지지 않게 최대 크기를 둠
         val size = minOf(maxWidth, maxHeight, 250.dp) * 0.92f

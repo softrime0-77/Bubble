@@ -24,14 +24,14 @@ struct LobbyHero: View {
                         .fill(RadialGradient(colors: [Color.white.opacity(glow), Color.white.opacity(0)], center: .center, startRadius: 0, endRadius: size / 2))
                         .frame(width: size, height: size)
                     VStack(spacing: 4) {
-                        Button(action: onTap) {
+                        Button(action: { if profile != nil { onTap() } }) {
                             Critter(side: .hamster, skin: profile?.equipped.shownSkin, happy: true,
                                     ribbons: profile?.equipped == .rabbit ? min(max(profile?.winStreak ?? 0, 0), Shop.rabbitMaxRibbons) : 0)
                                 .frame(width: size * 0.66, height: size * 0.66)
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .disabled(profile == nil)
+                        // 로그인 전에도 흐려지지 않게 disabled 대신 누르면 아무 일도 안 함
                         .offset(y: bob)
                         if profile != nil {
                             Button(action: onChange) {

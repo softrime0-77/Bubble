@@ -569,6 +569,8 @@ struct LobbyView: View {
                         pt: "Entre para salvar\nsua pontuação e histórico", ru: "Войдите, чтобы сохранить\nсчёт и статистику",
                         ja: "ログインすると\nスコアと戦績が保存されます", th: "เข้าสู่ระบบเพื่อบันทึก\nคะแนนและสถิติ", vi: "Đăng nhập để lưu\nđiểm và thành tích", id: "Masuk untuk menyimpan\nskor dan rekormu", tw: "登入後，\n分數和戰績會儲存到帳號"))
                     .foregroundColor(UiColor.text).multilineTextAlignment(.center)
+                    // 작은 화면(SE)에서도 "로그인하면…"으로 잘리지 않게 두 줄 다 보여 줌
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(tr("상대에게는 계정 이름 대신 닉네임만 보여요", "Opponents only see your nickname, not your account name",
                         zh: "对手只能看到你的昵称，看不到账号名", hi: "विरोधी सिर्फ़ आपका निकनेम देखते हैं, खाते का नाम नहीं", es: "Los rivales solo ven tu apodo, no el nombre de tu cuenta",
                         fr: "Les adversaires ne voient que ton pseudo, pas le nom de ton compte", ar: "يرى الخصوم اسمك المستعار فقط، لا اسم حسابك", de: "Gegner sehen nur deinen Spitznamen, nicht deinen Kontonamen",

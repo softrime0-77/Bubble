@@ -1317,7 +1317,7 @@ export const buyItem = onCall(async (req) => {
   if (typeof item !== "string" || (item !== "POTION" && item !== "WRAP" && item !== "BOOST" && item !== "RENAME" && !ANIMALS[item] && !isCosmetic(item))) {
     throw err("invalid-argument", "없는 상품이에요", "No such item");
   }
-  // 물약·동물은 묶음 할인 (1·3·5·10개), 나머지는 1개씩
+  // 물약·뽁뽁이·부스터·동물은 묶음 할인 (1·3·5·10개), 나머지는 1개씩
   const bundle = BUNDLES[item] ? bundlePrice(item, qty) : (qty === 1 ? 0 : null);
   if (bundle === null) throw err("invalid-argument", "없는 묶음이에요", "No such bundle");
   const count = BUNDLES[item] ? (qty as number) : 1;
@@ -1351,8 +1351,8 @@ export const buyItem = onCall(async (req) => {
         // ✏️ 닉네임 변경권 1장
         ? { ...spendScore(u, fromScore), coins: FieldValue.increment(-fromCoins), renameTickets: FieldValue.increment(1) }
         : item === "BOOST"
-        // 부스터: 1개 추가하고 바로 켬
-        ? { ...spendScore(u, fromScore), coins: FieldValue.increment(-fromCoins), boosts: FieldValue.increment(1), boostOn: true }
+        // 부스터: 산 개수만큼 추가하고 바로 켬
+        ? { ...spendScore(u, fromScore), coins: FieldValue.increment(-fromCoins), boosts: FieldValue.increment(count), boostOn: true }
         : {
           // ⏱ 시계 햄스터는 소모품: 개수를 더하고 바로 적용 (장착 캐릭터는 그대로)
           ...spendScore(u, fromScore), coins: FieldValue.increment(-fromCoins),

@@ -62,6 +62,7 @@ final class GameLogicTests: XCTestCase {
         XCTAssertEqual(selfPop.board.hamWraps, 1)
         XCTAssertEqual(Shop.wrapPrice, 70)
         XCTAssertEqual(Shop.bundles("WRAP").map { $0.price }, [70, 189, 280, 490])
+        XCTAssertEqual(Shop.bundles("BOOST").map { $0.price }, [100, 270, 400, 700])
     }
 
     func testWinnerWhenBothSetsPop() throws {

@@ -2935,21 +2935,12 @@ private fun ShopScreen(vm: AppViewModel) {
                                 },
                                 art = { BoostArt() },
                             ) {
-                                // 버튼 글이 긴 언어(Ausschalten · Matikan…)는 끄기 버튼이 다음 줄로 (글자가 세로로 쪼개지지 않게)
-                                @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-                                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Button(
-                                        onClick = { confirm = Purchase("BOOST", tr("×3 부스터", "x3 booster", zh = "×3 加成", hi = "×3 बूस्टर", es = "potenciador x3",
-                                            fr = "booster x3", ar = "المضاعِف ×3", de = "x3-Booster", pt = "impulso x3", ru = "бустер x3", ja = "×3 ブースター", th = "บูสเตอร์ x3", vi = "booster x3", id = "booster x3", tw = "×3 加成"), Shop.BOOST_PRICE) },
-                                        enabled = !ui.shopBusy && p.score + p.coins >= Shop.BOOST_PRICE,
-                                        shape = RoundedCornerShape(16.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = Ui.primary),
-                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                                    ) {
-                                        Text(tr("${Shop.BOOST_PRICE}점에 사기", "Buy for ${Shop.BOOST_PRICE} pts", zh = "${Shop.BOOST_PRICE} 分购买",
-                                            hi = "${Shop.BOOST_PRICE} अंक में खरीदें", es = "Comprar por ${Shop.BOOST_PRICE} pts", fr = "Acheter pour ${Shop.BOOST_PRICE} pts",
-                                            ar = "اشترِ مقابل ${Shop.BOOST_PRICE} نقطة", de = "Für ${Shop.BOOST_PRICE} Pkt kaufen", pt = "Comprar por ${Shop.BOOST_PRICE} pts",
-                                            ru = "Купить за ${Shop.BOOST_PRICE} очк.", ja = "${Shop.BOOST_PRICE}点で買う", th = "ซื้อ ${Shop.BOOST_PRICE} แต้ม", vi = "Mua ${Shop.BOOST_PRICE} điểm", id = "Beli ${Shop.BOOST_PRICE} poin", tw = "${Shop.BOOST_PRICE} 分購買"), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    // 묶음 할인: 1 · 3 · 5 · 10개
+                                    BundleButtons("BOOST", p.score + p.coins, !ui.shopBusy) { qty, price ->
+                                        val name = tr("×3 부스터", "x3 booster", zh = "×3 加成", hi = "×3 बूस्टर", es = "potenciador x3",
+                                            fr = "booster x3", ar = "المضاعِف ×3", de = "x3-Booster", pt = "impulso x3", ru = "бустер x3", ja = "×3 ブースター", th = "บูสเตอร์ x3", vi = "booster x3", id = "booster x3", tw = "×3 加成")
+                                        confirm = Purchase("BOOST", if (qty == 1) name else "$name ×$qty", price, qty)
                                     }
                                     if (p.boosts > 0) {
                                         OutlinedButton(onClick = { vm.setBoost(!p.boostOn) }, enabled = !ui.shopBusy, shape = RoundedCornerShape(16.dp)) {

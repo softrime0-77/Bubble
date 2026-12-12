@@ -167,11 +167,8 @@ struct ShopView: View {
                      price: Shop.boostPrice,
                      owned: p.boosts > 0 ? tf("보유 {0}개", p.boosts) + (p.boostOn ? t("  ·  🔥 사용 중") : "") : nil,
                      art: AnyView(BoostArt())) {
-                // 버튼 글이 긴 언어(Ausschalten · Matikan…)는 끄기 버튼이 아랫줄로
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 6) { boostButtons(p) }
-                    VStack(alignment: .leading, spacing: 6) { boostButtons(p) }
-                }
+                // 묶음 할인: 1 · 3 · 5 · 10개, 켜기/끄기는 아랫줄
+                VStack(alignment: .leading, spacing: 6) { boostButtons(p) }
             }
             Text(ClockText.shopTitle).font(.system(size: 17, weight: .black)).foregroundColor(UiColor.text)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8)
@@ -893,7 +890,7 @@ struct ShopView: View {
 
     @ViewBuilder
     private func boostButtons(_ p: Profile) -> some View {
-        buyButton("BOOST", t("×3 부스터"), Shop.boostPrice, p)
+        bundleButtons("BOOST", t("×3 부스터"), p)
         if p.boosts > 0 {
             outlineButton(p.boostOn ? t("끄기") : t("켜기")) { Task { await online.setBoost(!p.boostOn) } }
         }

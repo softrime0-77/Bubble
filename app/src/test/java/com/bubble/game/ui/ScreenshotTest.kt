@@ -5,7 +5,6 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onAllNodesWithText
@@ -225,9 +224,21 @@ class ScreenshotTest {
     private fun shot(name: String, advanceMs: Long = 600) {
         rule.mainClock.advanceTimeBy(advanceMs)
         val dir = System.getenv("SCREENSHOT_DIR") ?: return
-        val view = topWindowView() ?: rule.activity.window.decorView.rootView
-        val bmp = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-        rule.runOnUiThread { view.draw(android.graphics.Canvas(bmp)) }
+        val root = rule.activity.window.decorView.rootView
+        val top = topWindowView() ?: root
+        val bmp = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)
+        rule.runOnUiThread {
+            val c = android.graphics.Canvas(bmp)
+            root.draw(c)
+            // AlertDialog 같은 작은 창: 화면 위에 어둡게 깔고 제자리에 그림 (전체 화면 창은 그대로)
+            if (top !== root) {
+                if (top.width < root.width || top.height < root.height) c.drawColor(0x99000000.toInt())
+                val at = IntArray(2).also { top.getLocationOnScreen(it) }
+                val x = if (at[0] == 0 && top.width < root.width) (root.width - top.width) / 2f else at[0].toFloat()
+                val y = if (at[1] == 0 && top.height < root.height) (root.height - top.height) / 2f else at[1].toFloat()
+                c.save(); c.translate(x, y); top.draw(c); c.restore()
+            }
+        }
         File(dir).mkdirs()
         File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
@@ -272,8 +283,12 @@ class ScreenshotTest {
         rule.mainClock.advanceTimeBy(900)
         rule.onNodeWithText(pick("🧪 아이템", "🧪 Items", "🧪 アイテム")).performClick()
         rule.mainClock.advanceTimeBy(500)
-        rule.onNodeWithText("×3 점수 부스터").performScrollTo()
-        shot("shop_boost_bundles", 600)
+        // 아이템 탭을 조금씩 쓸어 올리며 찍기 (물약 · 뽁뽁이 · 변경권 · 부스터)
+        shot("shop_items_0", 300)
+        for (i in 1..4) {
+            rule.onNodeWithText(shopLabel(), useUnmergedTree = true).performTouchInput { swipeUp(startY = bottom + 900f, endY = bottom + 300f) }
+            shot("shop_items_$i", 500)
+        }
     }
 
     @Test

@@ -497,6 +497,14 @@ struct RootView: View {
             screen = .local(g)
         case "lobby":
             online.setDemoProfile(profile)
+        case "lobbyclean":
+            // 📱 작은 화면 확인용: 튜토리얼 안내창 없이 로비만 (분홍 고양이 배경)
+            var p = profile
+            p.tutorialDone = true
+            p.tutorialSeen = true
+            p.skins = [.pinkCat]
+            p.equipped = .pinkCat
+            online.setDemoProfile(p)
         case "independent":
             // 🌈 땅을 산 독립 햄스터 로비 (칭호 배지)
             var p = profile

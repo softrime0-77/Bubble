@@ -63,14 +63,8 @@ struct RootView: View {
     /// 패배 후 보상형 광고로 돌려받는 최대 점수 (서버 AD_REFUND_POINTS와 같음)
     static let adRefundPoints = 8
 
-    /// 🎨 로비에 있을 때만 장착한 캐릭터의 그림 배경
-    private var lobbyBackground: String? {
-        if case .lobby = screen { return lobbyArt(online.profile?.equipped) }
-        return nil
-    }
-
     var body: some View {
-        BubbleBackground(art: lobbyBackground) {
+        BubbleBackground {
             switch screen {
             case .lobby:
                 LobbyView(onStartAi: { startAi($0) }, onRandomMatch: startMatching, onFriendBattle: startFriendBattle, onShop: { screen = .shop },
@@ -508,6 +502,14 @@ struct RootView: View {
             screen = .local(g)
         case "lobby":
             online.setDemoProfile(profile)
+        case "lobbyclean":
+            // 📱 작은 화면 확인용: 튜토리얼 안내창 없이 로비만 (분홍 고양이 배경)
+            var p = profile
+            p.tutorialDone = true
+            p.tutorialSeen = true
+            p.skins = [.pinkCat]
+            p.equipped = .pinkCat
+            online.setDemoProfile(p)
         case "independent":
             // 🌈 땅을 산 독립 햄스터 로비 (칭호 배지)
             var p = profile

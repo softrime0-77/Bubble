@@ -109,12 +109,39 @@ jobs:
           shot prologue_ko -lang ko -demo prologue
           shot ending_ko -lang ko -demo ending
           shot independent_ko -lang ko -demo independent
-          shot lobby_stray_cat_ko -lang ko -demo lobby -skin STRAY_CAT
-          shot lobby_ninja_cat_ko -lang ko -demo lobby -skin NINJA_CAT
-          shot lobby_spy_cat_ko -lang ko -demo lobby -skin SPY_CAT
+          shot lobby_stray_cat_ko -lang ko -demo lobbyclean -skin STRAY_CAT
+          shot lobby_ninja_cat_ko -lang ko -demo lobbyclean -skin NINJA_CAT
+          shot lobby_spy_cat_ko -lang ko -demo lobbyclean -skin SPY_CAT
           shot lobby_ja -lang ja
           shot shop_en -lang en -demo shop
           shot game_ar -lang ar -demo game
+          shot lobbyclean_ko -lang ko -demo lobbyclean
+          xcrun simctl shutdown "$UDID" || true
+
+          # 📱 작은 화면(아이폰 SE 3세대 · 12 미니)에서 로비가 잘리지 않는지 확인
+          RUNTIME=$(xcrun simctl list runtimes available -j | python3 -c "
+          import json, sys
+          r = [x for x in json.load(sys.stdin)['runtimes'] if x['platform'] == 'iOS']
+          print(r[-1]['identifier'])
+          ")
+          small() {
+            TYPE=$(xcrun simctl list devicetypes -j | python3 -c "
+          import json, sys
+          print(next((x['identifier'] for x in json.load(sys.stdin)['devicetypes'] if x['name'] == '$2'), ''))
+          ")
+            if [ -z "$TYPE" ]; then echo "::warning::$2 시뮬레이터 종류가 없어서 건너뜀"; return 0; fi
+            UDID=$(xcrun simctl create "small-$1" "$TYPE" "$RUNTIME")
+            xcrun simctl boot "$UDID"
+            xcrun simctl bootstatus "$UDID" -b
+            xcrun simctl install "$UDID" "$APP"
+            shot "lobby_ko_$1" -lang ko
+            shot "lobbyclean_ko_$1" -lang ko -demo lobbyclean
+            shot "lobby_in_ko_$1" -lang ko -demo lobby
+            xcrun simctl shutdown "$UDID" || true
+            xcrun simctl delete "$UDID" || true
+          }
+          small se "iPhone SE (3rd generation)"
+          small mini "iPhone 12 mini"
 
       - uses: actions/upload-artifact@v4
         if: always()

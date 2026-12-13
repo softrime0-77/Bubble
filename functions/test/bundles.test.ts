@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ANIMALS, BUNDLES, bundlePrice, POTION_PRICE, WRAP_PRICE } from "../src/catalog";
+import { ANIMALS, BOOST_PRICE, BUNDLES, bundlePrice, POTION_PRICE, WRAP_PRICE } from "../src/catalog";
 
 test("animal prices and bundles", () => {
   assert.deepEqual([ANIMALS.DOG.price, ANIMALS.SHEEP.price, ANIMALS.GIRAFFE.price], [20, 40, 70]);
@@ -30,6 +30,17 @@ test("bubble wrap costs 70 with the same discounts as revive potions", () => {
   // 할인율이 부활물약과 같음
   for (const q of [3, 5, 10]) {
     assert.equal(BUNDLES.WRAP[q] / (WRAP_PRICE * q), BUNDLES.POTION[q] / (POTION_PRICE * q));
+  }
+});
+
+test("x3 boosters come in 1·3·5·10 bundles with the same discounts as revive potions", () => {
+  assert.equal(bundlePrice("BOOST", 1), BOOST_PRICE);
+  assert.equal(bundlePrice("BOOST", 3), 270);
+  assert.equal(bundlePrice("BOOST", 5), 400);
+  assert.equal(bundlePrice("BOOST", 10), 700);
+  assert.equal(bundlePrice("BOOST", 2), null);
+  for (const q of [3, 5, 10]) {
+    assert.equal(BUNDLES.BOOST[q] / (BOOST_PRICE * q), BUNDLES.POTION[q] / (POTION_PRICE * q));
   }
 });
 

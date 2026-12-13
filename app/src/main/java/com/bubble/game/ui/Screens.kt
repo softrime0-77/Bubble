@@ -1,5 +1,6 @@
 package com.bubble.game.ui
 
+import androidx.compose.ui.platform.testTag
 import com.bubble.game.i18n.tr
 import com.bubble.game.data.WeeklyRanking
 import com.bubble.game.data.Invite
@@ -184,7 +185,7 @@ internal fun equippable(p: com.bubble.game.data.Profile): List<Animal?> =
         Animal.entries.filter { it.cosmetic && !it.retired && it in p.skins } +
         Animal.entries.filter { it.rankOnly && p.score >= it.rankMin }
 
-/** 👆 로비 캐릭터를 누르면: 가진 캐릭터 목록에서 골라 바로 바꾸기 (상세 설명은 상점에서) */
+/** 🐾 캐릭터 바꾸기: 가진 캐릭터 목록에서 골라 바로 바꾸기 (로비 캐릭터 → 설명 팝업 [CharacterInfo] → 여기) */
 @Composable
 private fun CharacterPicker(
     p: com.bubble.game.data.Profile,
@@ -244,6 +245,61 @@ private fun CharacterPicker(
             }
         },
     )
+}
+
+/** 👆 로비 캐릭터를 누르면: 지금 장착한 캐릭터의 설명 팝업. [캐릭터 바꾸기] → [CharacterPicker] */
+@Composable
+private fun CharacterInfo(
+    p: com.bubble.game.data.Profile,
+    onChange: () -> Unit,
+    onShop: () -> Unit,
+    onClose: () -> Unit,
+) {
+    // 기본 햄스터(장착 없음 · 무료 햄스터)는 null
+    val a = p.equipped.shownSkin()?.takeUnless { it == Animal.HAMSTER }
+    val clock = p.clock?.takeIf { p.animalCount(it) > 0 }
+    AlertDialog(
+        onDismissRequest = onClose,
+        confirmButton = {
+            Button(onClick = onChange, shape = RoundedCornerShape(16.dp), colors = ButtonDefaults.buttonColors(containerColor = Ui.primary)) {
+                Text(HeroText.change, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+            }
+        },
+        dismissButton = {
+            Row {
+                if (a == null) TextButton(onClick = onShop) { Text(HeroText.shop) }
+                TextButton(onClick = onClose) { Text(HeroText.close) }
+            }
+        },
+        title = { Text(HeroText.title, fontWeight = FontWeight.Black) },
+        text = {
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+                Critter(
+                    Side.HAMSTER, Modifier.size(140.dp), skin = a, happy = true,
+                    ribbons = if (a == Animal.RABBIT) p.winStreak.coerceIn(0, Shop.RABBIT_MAX_RIBBONS) else 0,
+                )
+                Text(a?.label ?: HeroText.basicName, fontSize = 20.sp, fontWeight = FontWeight.Black, color = Ui.text, textAlign = TextAlign.Center)
+                Text(HeroText.equipped, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Ui.primaryDark)
+                Spacer(Modifier.height(10.dp))
+                Text(heroDesc(a, p), fontSize = 14.sp, color = Ui.text, lineHeight = 20.sp, modifier = Modifier.fillMaxWidth())
+                if (clock != null) {
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        ClockText.lobbyBadge(clock.label, p.animalCount(clock)),
+                        fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFFC77700),
+                        modifier = Modifier.background(Color(0xFFFFF3C4), RoundedCornerShape(10.dp)).padding(horizontal = 8.dp, vertical = 2.dp),
+                    )
+                }
+            }
+        },
+    )
+}
+
+/** 내 캐릭터 설명 팝업 글: 상점 카드와 같은 설명 (효과 + 공격 흔적) */
+private fun heroDesc(a: Animal?, p: com.bubble.game.data.Profile): String = when {
+    a == null -> HeroText.basicDesc
+    a.rankOnly -> unicornDesc(p, a.rankMin) + "\n" + markDesc(a)
+    else -> skinDesc(a, p) + "\n" + markDesc(a)
 }
 
 /**
@@ -454,7 +510,14 @@ private fun LobbyScreen(vm: AppViewModel) {
     var showMusic by remember { mutableStateOf(false) }
     if (showMusic) MusicPicker(ui.profile) { showMusic = false }
     var showCharacters by remember { mutableStateOf(false) }
+    var showHeroInfo by remember { mutableStateOf(false) }
     ui.profile?.let { p ->
+        if (showHeroInfo) CharacterInfo(
+            p,
+            onChange = { showHeroInfo = false; showCharacters = true },
+            onShop = { showHeroInfo = false; vm.openShop() },
+            onClose = { showHeroInfo = false },
+        )
         if (showCharacters) CharacterPicker(
             p, busy = ui.shopBusy,
             onPick = { a -> vm.equip(a); showCharacters = false },
@@ -689,7 +752,7 @@ private fun LobbyScreen(vm: AppViewModel) {
 
     Box(Modifier.fillMaxSize()) {
     // 🎨 장착한 캐릭터마다 다른 움직이는 배경
-    val popupOn = showRanking || showFriends || showDaily || showStarter || showAi || showSettings || showCharacters ||
+    val popupOn = showRanking || showFriends || showDaily || showStarter || showAi || showSettings || showCharacters || showHeroInfo ||
         showRules || showRanks || showAdmin || showMusic || cardOf != null
     CharacterScene(p?.equipped.shownSkin(), Modifier.fillMaxSize(), paused = popupOn)
     Column(
@@ -898,7 +961,11 @@ private fun LobbyScreen(vm: AppViewModel) {
                     }
                 }
             }
-            LobbyHero(p, modifier = Modifier.weight(1f).fillMaxHeight(), onClick = { if (p != null) showCharacters = true })
+            LobbyHero(
+                p, modifier = Modifier.weight(1f).fillMaxHeight(), paused = popupOn,
+                onClick = { if (p != null) showHeroInfo = true },
+                onChange = { if (p != null) showCharacters = true },
+            )
             Column(verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (p != null) {
                     LobbyIconButton(
@@ -1069,14 +1136,22 @@ private fun LobbyScreen(vm: AppViewModel) {
 }
 
 /**
- * 🐹 로비 한가운데: 내가 장착한 캐릭터를 크게 (둥실둥실). 누르면 가진 캐릭터 중에서 바꾸기.
+ * 🐹 로비 한가운데: 내가 장착한 캐릭터를 크게 (둥실둥실). 캐릭터를 누르면 설명 팝업, 🔄 버튼은 바로 바꾸기.
  * 로그인 전에는 기본 햄스터.
  */
 @Composable
-private fun LobbyHero(p: com.bubble.game.data.Profile?, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val t = rememberInfiniteTransition(label = "hero")
-    val bob by t.animateFloat(-6f, 6f, infiniteRepeatable(tween(1_400), RepeatMode.Reverse), label = "bob")
-    val glow by t.animateFloat(0.55f, 0.85f, infiniteRepeatable(tween(1_800), RepeatMode.Reverse), label = "glow")
+private fun LobbyHero(p: com.bubble.game.data.Profile?, modifier: Modifier = Modifier, paused: Boolean = false, onClick: () -> Unit, onChange: () -> Unit) {
+    // 팝업이 떠 있으면 [paused]: 둥실둥실·빛도 멈춤 (뒤 배경 [CharacterScene]과 같이)
+    val bob: Float
+    val glow: Float
+    if (paused) {
+        bob = 0f
+        glow = 0.7f
+    } else {
+        val t = rememberInfiniteTransition(label = "hero")
+        bob = t.animateFloat(-6f, 6f, infiniteRepeatable(tween(1_400), RepeatMode.Reverse), label = "bob").value
+        glow = t.animateFloat(0.55f, 0.85f, infiniteRepeatable(tween(1_800), RepeatMode.Reverse), label = "glow").value
+    }
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         // 옆 버튼이 없는 화면(오프라인 등)에서도 너무 커지지 않게 최대 크기를 둠
         val size = minOf(maxWidth, maxHeight, 250.dp) * 0.92f
@@ -1091,6 +1166,7 @@ private fun LobbyHero(p: com.bubble.game.data.Profile?, modifier: Modifier = Mod
                 Modifier
                     .size(size * 0.66f)
                     .offset(y = bob.dp)
+                    .testTag("lobbyHero")
                     // 동그랗게 자르면 귀·꼬리가 잘려서 물결 효과 없이 누르기만
                     .clickable(
                         enabled = p != null,
@@ -1113,7 +1189,7 @@ private fun LobbyHero(p: com.bubble.game.data.Profile?, modifier: Modifier = Mod
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
                         .background(Color.White.copy(alpha = 0.8f))
-                        .clickable(onClick = onClick)
+                        .clickable(onClick = onChange)
                         .padding(horizontal = 10.dp, vertical = 4.dp),
                 )
             }
@@ -2935,21 +3011,12 @@ private fun ShopScreen(vm: AppViewModel) {
                                 },
                                 art = { BoostArt() },
                             ) {
-                                // 버튼 글이 긴 언어(Ausschalten · Matikan…)는 끄기 버튼이 다음 줄로 (글자가 세로로 쪼개지지 않게)
-                                @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-                                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Button(
-                                        onClick = { confirm = Purchase("BOOST", tr("×3 부스터", "x3 booster", zh = "×3 加成", hi = "×3 बूस्टर", es = "potenciador x3",
-                                            fr = "booster x3", ar = "المضاعِف ×3", de = "x3-Booster", pt = "impulso x3", ru = "бустер x3", ja = "×3 ブースター", th = "บูสเตอร์ x3", vi = "booster x3", id = "booster x3", tw = "×3 加成"), Shop.BOOST_PRICE) },
-                                        enabled = !ui.shopBusy && p.score + p.coins >= Shop.BOOST_PRICE,
-                                        shape = RoundedCornerShape(16.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = Ui.primary),
-                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                                    ) {
-                                        Text(tr("${Shop.BOOST_PRICE}점에 사기", "Buy for ${Shop.BOOST_PRICE} pts", zh = "${Shop.BOOST_PRICE} 分购买",
-                                            hi = "${Shop.BOOST_PRICE} अंक में खरीदें", es = "Comprar por ${Shop.BOOST_PRICE} pts", fr = "Acheter pour ${Shop.BOOST_PRICE} pts",
-                                            ar = "اشترِ مقابل ${Shop.BOOST_PRICE} نقطة", de = "Für ${Shop.BOOST_PRICE} Pkt kaufen", pt = "Comprar por ${Shop.BOOST_PRICE} pts",
-                                            ru = "Купить за ${Shop.BOOST_PRICE} очк.", ja = "${Shop.BOOST_PRICE}点で買う", th = "ซื้อ ${Shop.BOOST_PRICE} แต้ม", vi = "Mua ${Shop.BOOST_PRICE} điểm", id = "Beli ${Shop.BOOST_PRICE} poin", tw = "${Shop.BOOST_PRICE} 分購買"), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    // 묶음 할인: 1 · 3 · 5 · 10개
+                                    BundleButtons("BOOST", p.score + p.coins, !ui.shopBusy) { qty, price ->
+                                        val name = tr("×3 부스터", "x3 booster", zh = "×3 加成", hi = "×3 बूस्टर", es = "potenciador x3",
+                                            fr = "booster x3", ar = "المضاعِف ×3", de = "x3-Booster", pt = "impulso x3", ru = "бустер x3", ja = "×3 ブースター", th = "บูสเตอร์ x3", vi = "booster x3", id = "booster x3", tw = "×3 加成")
+                                        confirm = Purchase("BOOST", if (qty == 1) name else "$name ×$qty", price, qty)
                                     }
                                     if (p.boosts > 0) {
                                         OutlinedButton(onClick = { vm.setBoost(!p.boostOn) }, enabled = !ui.shopBusy, shape = RoundedCornerShape(16.dp)) {

@@ -3228,7 +3228,8 @@ private fun ShopScreen(vm: AppViewModel) {
                         ShopCard(
                             vertical = true,
                             title = if (a.limited) "${a.label}  ${LimitedText.badge}" else a.label,
-                            desc = (if (a.limited) limitedLine(a, now) + "\n" else "") + skinDesc(a, p) + "\n" + markDesc(a),
+                            lead = if (a.limited) limitedLine(a, now) else null,
+                            desc = skinDesc(a, p) + "\n" + markDesc(a),
                             price = if (have) null else a.price,
                             owned = when {
                                 on -> tr("✅ 장착 중", "✅ Equipped", zh = "✅ 已装备", hi = "✅ लगाया हुआ", es = "✅ Equipado", fr = "✅ Équipé", ar = "✅ مُجهَّز", de = "✅ Ausgerüstet", pt = "✅ Equipado", ru = "✅ Надето", ja = "✅ 装備中", th = "✅ ใส่อยู่", vi = "✅ Đang dùng", id = "✅ Dipakai", tw = "✅ 已裝備")
@@ -3381,6 +3382,8 @@ private fun ShopCard(
     art: @Composable () -> Unit,
     /** ✨ 스킨 자세히 보기 창: 큰 그림을 위에, 글과 버튼은 아래에 */
     vertical: Boolean = false,
+    /** ⏳ 기간 한정 남은 시간처럼 설명 위에 굵게 강조할 한 줄 */
+    lead: String? = null,
     action: @Composable () -> Unit,
 ) {
     if (vertical) {
@@ -3393,6 +3396,7 @@ private fun ShopCard(
             if (price != null) Text(tr("${price}점", "${price} pts", zh = "${price} 分", hi = "${price} अंक", es = "${price} pts", fr = "${price} pts", ar = "${price} نقطة", de = "${price} Pkt", pt = "${price} pts", ru = "${price} очк.", ja = "${price}点", th = "${price} แต้ม", vi = "${price} điểm", id = "${price} poin", tw = "${price} 分"), fontWeight = FontWeight.Black, fontSize = 20.sp, color = Ui.primaryDark)
             if (owned != null) Text(owned, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Ui.accent)
             Spacer(Modifier.height(8.dp))
+            if (!lead.isNullOrEmpty()) Text(lead, fontSize = 15.sp, fontWeight = FontWeight.Black, color = Ui.text, lineHeight = 20.sp, modifier = Modifier.fillMaxWidth())
             Text(desc, fontSize = 14.sp, color = Ui.text.copy(alpha = 0.85f), lineHeight = 20.sp, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(12.dp))
             action()
@@ -3413,6 +3417,7 @@ private fun ShopCard(
                     Spacer(Modifier.width(6.dp))
 if (price != null) Text(maxLines = 1, softWrap = false, text = tr("${price}점", "${price} pts", zh = "${price} 分", hi = "${price} अंक", es = "${price} pts", fr = "${price} pts", ar = "${price} نقطة", de = "${price} Pkt", pt = "${price} pts", ru = "${price} очк.", ja = "${price}点", th = "${price} แต้ม", vi = "${price} điểm", id = "${price} poin", tw = "${price} 分"), fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Ui.primaryDark)
                 }
+                if (!lead.isNullOrEmpty()) Text(lead, fontSize = 14.sp, fontWeight = FontWeight.Black, color = Ui.text, lineHeight = 18.sp)
                 Text(desc, fontSize = 13.sp, color = Ui.text.copy(alpha = 0.8f), lineHeight = 18.sp)
                 if (owned != null) Text(owned, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Ui.accent)
                 Spacer(Modifier.height(6.dp))
@@ -3455,11 +3460,17 @@ private fun SkinTile(a: Animal, p: com.bubble.game.data.Profile, now: Long, modi
     val on = p.equipped == a || (a == Animal.HAMSTER && p.equipped == Animal.HAMSTER)
     val have = a == Animal.HAMSTER || a in p.skins || (a.rankOnly && p.score >= a.rankMin)
     val side = if (a.looksLikeCat) Side.CAT else Side.HAMSTER
+    // ⏳ 지금 파는 기간 한정 캐릭터는 주황 테두리 + 노란 바탕 + "기간 한정" 띠로 눈에 띄게
+    val hot = a.limited && a.onSale(now)
     Column(
         modifier
-            .shadow(if (on) 4.dp else 1.dp, RoundedCornerShape(20.dp))
-            .background(if (on) Color(0xFFFFF0F7) else Color.White, RoundedCornerShape(20.dp))
-            .border(if (on) 2.dp else 0.dp, if (on) Ui.primary else Color.Transparent, RoundedCornerShape(20.dp))
+            .shadow(if (on || hot) 4.dp else 1.dp, RoundedCornerShape(20.dp))
+            .background(if (on) Color(0xFFFFF0F7) else if (hot) Color(0xFFFFF8DC) else Color.White, RoundedCornerShape(20.dp))
+            .border(
+                if (on || hot) 2.dp else 0.dp,
+                if (on) Ui.primary else if (hot) Color(0xFFFF9F43) else Color.Transparent,
+                RoundedCornerShape(20.dp),
+            )
             .clip(RoundedCornerShape(20.dp))
             .clickable(onClick = onClick)
             .padding(vertical = 8.dp, horizontal = 4.dp),
@@ -3470,9 +3481,16 @@ private fun SkinTile(a: Animal, p: com.bubble.game.data.Profile, now: Long, modi
                 side, Modifier.size(78.dp).alpha(if (a.rankOnly && !have) 0.55f else 1f), skin = a, happy = on,
                 ribbons = if (a == Animal.RABBIT) p.winStreak.coerceIn(0, Shop.RABBIT_MAX_RIBBONS).coerceAtLeast(if (a in p.skins) 0 else 3) else 0,
             )
-            if (a.limited) Text(
+            if (a.limited && !hot) Text(
                 "⏳", fontSize = 13.sp,
                 modifier = Modifier.background(Color(0xFFFFF3C4), CircleShape).padding(3.dp),
+            )
+            // 칸 높이가 다른 칸과 같도록 그림 아래쪽에 겹쳐 띠를 올린다
+            if (hot) Text(
+                LimitedText.badge, fontSize = 11.sp, fontWeight = FontWeight.Black, color = Color.White,
+                maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+                modifier = Modifier.align(Alignment.BottomCenter)
+                    .background(Color(0xFFFF7A1A), RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 2.dp),
             )
         }
         Text(

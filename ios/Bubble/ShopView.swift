@@ -247,6 +247,8 @@ struct ShopView: View {
     private func skinTile(_ a: Animal, _ p: Profile, now: Date) -> some View {
         let on = p.equipped == a
         let have = a == .hamster || p.skins.contains(a) || (a.rankOnly && p.score >= a.rankMin)
+        // ⏳ 지금 파는 기간 한정 캐릭터는 주황 테두리 + 노란 바탕 + "기간 한정" 띠로 눈에 띄게
+        let hot = a.limited && a.onSale(now)
         let status: String
         let color: Color
         if on {
@@ -275,7 +277,18 @@ struct ShopView: View {
                             ribbons: a == .rabbit ? (p.skins.contains(a) ? min(p.winStreak, Shop.rabbitMaxRibbons) : 3) : 0)
                         .frame(width: 78, height: 78)
                         .opacity(a.rankOnly && !have ? 0.55 : 1)
-                    if a.limited {
+                        // 칸 높이가 다른 칸과 같도록 그림 아래쪽에 겹쳐 띠를 올린다
+                        .overlay(alignment: .bottom) {
+                            if hot {
+                                Text(LimitedText.badge)
+                                    .font(.system(size: 11, weight: .black)).foregroundColor(.white)
+                                    .lineLimit(1).minimumScaleFactor(0.6)
+                                    .padding(.horizontal, 8).padding(.vertical, 2)
+                                    .background(Capsule().fill(Color(hex: 0xFF7A1A)))
+                                    .fixedSize()
+                            }
+                        }
+                    if a.limited && !hot {
                         Text("⏳").font(.system(size: 13)).padding(3).background(Circle().fill(Color(hex: 0xFFF3C4)))
                     }
                 }
@@ -288,9 +301,9 @@ struct ShopView: View {
             }
             .padding(.vertical, 8).padding(.horizontal, 4)
             .frame(maxWidth: .infinity)
-            .background(RoundedRectangle(cornerRadius: 20).fill(on ? Color(hex: 0xFFF0F7) : Color.white))
-            .overlay(RoundedRectangle(cornerRadius: 20).stroke(on ? UiColor.primary : Color.clear, lineWidth: 2))
-            .shadow(color: .black.opacity(on ? 0.12 : 0.06), radius: on ? 4 : 2, y: 1)
+            .background(RoundedRectangle(cornerRadius: 20).fill(on ? Color(hex: 0xFFF0F7) : hot ? Color(hex: 0xFFF8DC) : Color.white))
+            .overlay(RoundedRectangle(cornerRadius: 20).stroke(on ? UiColor.primary : hot ? Color(hex: 0xFF9F43) : Color.clear, lineWidth: 2))
+            .shadow(color: .black.opacity(on || hot ? 0.12 : 0.06), radius: on || hot ? 4 : 2, y: 1)
         }
         .buttonStyle(.plain)
     }
@@ -585,7 +598,8 @@ struct ShopView: View {
         let owned: String? = on ? tr("✅ 장착 중", "✅ Equipped", zh: "✅ 已装备", hi: "✅ लगाया हुआ", es: "✅ Equipado", fr: "✅ Équipé", ar: "✅ مُجهَّز", de: "✅ Ausgerüstet", pt: "✅ Equipado", ru: "✅ Надето", ja: "✅ 装備中", th: "✅ ใส่อยู่", vi: "✅ Đang dùng", id: "✅ Dipakai", tw: "✅ 已裝備")
             : have ? tr("💎 보유 중", "💎 Owned", zh: "💎 已拥有", hi: "💎 आपके पास है", es: "💎 Tuyo", fr: "💎 Possédé", ar: "💎 تملكه", de: "💎 Im Besitz", pt: "💎 Seu", ru: "💎 Есть", ja: "💎 所持中", th: "💎 มีแล้ว", vi: "💎 Đã có", id: "💎 Dimiliki", tw: "💎 已擁有") : nil
         return shopCard(title: a.limited ? a.label + "  " + LimitedText.badge : a.label,
-                        desc: (a.limited ? limitedLine(a, now) + "\n" : "") + Self.skinCardDesc(a, p),
+                        lead: a.limited ? limitedLine(a, now) : nil,
+                        desc: Self.skinCardDesc(a, p),
                         price: have ? nil : a.price, owned: owned,
                         art: AnyView(Critter(side: a.looksLikeCat ? .cat : .hamster, skin: a, happy: on,
                                              ribbons: a == .rabbit ? (have ? min(p.winStreak, Shop.rabbitMaxRibbons) : 3) : 0).frame(width: 84, height: 84))) {
@@ -916,7 +930,7 @@ struct ShopView: View {
         .disabled(online.busy)
     }
 
-    private func shopCard<A: View>(title: String, desc: String, price: Int?, owned: String?, art: AnyView, @ViewBuilder action: () -> A) -> some View {
+    private func shopCard<A: View>(title: String, lead: String? = nil, desc: String, price: Int?, owned: String?, art: AnyView, @ViewBuilder action: () -> A) -> some View {
         card {
             HStack(alignment: .center, spacing: 12) {
                 art
@@ -928,6 +942,10 @@ struct ShopView: View {
                         if let price {
                             Text(pts(price)).font(.system(size: 14, weight: .bold)).foregroundColor(UiColor.primaryDark).lineLimit(1).fixedSize()
                         }
+                    }
+                    // ⏳ 기간 한정 남은 판매 기간은 굵게 강조
+                    if let lead, !lead.isEmpty {
+                        Text(lead).font(.system(size: 14, weight: .black)).foregroundColor(UiColor.text).fixedSize(horizontal: false, vertical: true)
                     }
                     Text(desc).font(.system(size: 13)).foregroundColor(UiColor.text.opacity(0.8)).fixedSize(horizontal: false, vertical: true)
                     if let owned {

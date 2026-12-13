@@ -507,8 +507,10 @@ struct RootView: View {
             var p = profile
             p.tutorialDone = true
             p.tutorialSeen = true
-            p.skins = [.pinkCat]
-            p.equipped = .pinkCat
+            if !args.contains("-skin") {
+                p.skins = [.pinkCat]
+                p.equipped = .pinkCat
+            }
             online.setDemoProfile(p)
         case "independent":
             // 🌈 땅을 산 독립 햄스터 로비 (칭호 배지)

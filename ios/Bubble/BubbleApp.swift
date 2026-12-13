@@ -489,7 +489,7 @@ struct RootView: View {
         // "-skin SPY_CAT": 그 캐릭터를 장착한 모습으로 (로비 배경·캐릭터 스크린샷용)
         if let i = args.firstIndex(of: "-skin"), i + 1 < args.count, let skin = Animal(rawValue: args[i + 1]) {
             profile.equipped = skin
-            profile.skins = [skin]
+            profile.skins = Array(Set([skin, .strayCat, .ninjaCat, .spyCat, .pinkCat, .luckyCat]))
         }
         switch demo {
         case "game":

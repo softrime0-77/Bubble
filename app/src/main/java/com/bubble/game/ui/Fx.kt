@@ -69,7 +69,7 @@ import kotlin.random.Random
 // ======================= 캐릭터별 이펙트 테마 =======================
 
 /** 터질 때·날아갈 때 흩뿌리는 모양 */
-enum class FxShape { STAR, HEART, PAW, SNOW, COIN, BONE, LEAF, CLOUD, MOON, SEED, INK, FLAME, ICE, DROP, FLAG, STAMP }
+enum class FxShape { STAR, HEART, PAW, SNOW, COIN, BONE, LEAF, CLOUD, MOON, SEED, INK, FLAME, ICE, DROP, FLAG, STAMP, SHURIKEN }
 
 /** 캐릭터마다 다른 반짝이 색과 모양, 터질 때 붙는 이모지 */
 data class FxTheme(val colors: List<Color>, val shapes: List<FxShape>, val emoji: String) {
@@ -232,6 +232,26 @@ fun DrawScope.fxShape(shape: FxShape, c: Offset, r: Float, color: Color, rot: Fl
                 }
                 drawPath(p, color)
                 drawCircle(Color.White.copy(alpha = color.alpha * 0.7f), r * 0.2f, c + Offset(-r * 0.3f, r * 0.15f))
+            }
+            FxShape.SHURIKEN -> {
+                // 🥷 수리검: 날 네 개짜리 별 + 날마다 밝은 면 + 가운데 구멍
+                val blade = Path()
+                val shine = Path()
+                for (k in 0 until 4) {
+                    val a = k * PI / 2
+                    val tip = c + Offset((cos(a) * r * 1.2f).toFloat(), (sin(a) * r * 1.2f).toFloat())
+                    val l = c + Offset((cos(a - PI / 4) * r * 0.38f).toFloat(), (sin(a - PI / 4) * r * 0.38f).toFloat())
+                    val rr = c + Offset((cos(a + PI / 4) * r * 0.38f).toFloat(), (sin(a + PI / 4) * r * 0.38f).toFloat())
+                    if (k == 0) blade.moveTo(l.x, l.y) else blade.lineTo(l.x, l.y)
+                    blade.lineTo(tip.x, tip.y)
+                    blade.lineTo(rr.x, rr.y)
+                    shine.moveTo(c.x, c.y); shine.lineTo(tip.x, tip.y); shine.lineTo(rr.x, rr.y); shine.close()
+                }
+                blade.close()
+                drawPath(blade, color)
+                drawPath(shine, Color.White.copy(alpha = color.alpha * 0.35f))
+                drawCircle(Color(0xFF2A2E38).copy(alpha = color.alpha), r * 0.2f, c)
+                drawCircle(Color.White.copy(alpha = color.alpha * 0.8f), r * 0.09f, c)
             }
             FxShape.STAMP -> {
                 // 💮 출석 도장: 하얀 종이 위 빨간 동그라미 + 체크 (테마 색과 상관없이 도장은 빨강)
@@ -1268,7 +1288,7 @@ fun winFx(side: Side, skin: Animal?): List<WinFx> = when (skin ?: if (com.bubble
     Animal.PIRATE -> listOf(WinFx.FIREWORKS, WinFx.STORM)   // 🏴‍☠️ 금화 폭죽 + 파도 물보라
     Animal.TRAITOR_CAT -> listOf(WinFx.RAINBOW, WinFx.PAWS) // 🐱 무지개 + 고양이 발자국 (햄스터 편!)
     Animal.STRAY_CAT -> listOf(WinFx.FIREWORKS, WinFx.PAWS)  // 🍼 동전 폭죽 + 길냥이 발자국
-    Animal.NINJA_CAT -> listOf(WinFx.STORM, WinFx.PAWS)      // 🥷 꽃잎 회오리 + 닌자 발자국
+    Animal.NINJA_CAT -> listOf(WinFx.STORM, WinFx.PAWS)      // 🥷 수리검 회오리 + 닌자 발자국
     Animal.SPY_CAT -> listOf(WinFx.NIGHT, WinFx.FIREWORKS)   // 🕶️ 밤 골목 + 불꽃놀이
     Animal.SHEEP -> listOf(WinFx.CLOUDS)                    // ☁️ 구름이 둥실
     Animal.DOG -> listOf(WinFx.PAWS)                        // 🦴 발자국 + 뼈다귀
@@ -1416,14 +1436,25 @@ private fun WinRainBase(side: Side, skin: Animal?) {
             drawRect(Brush.verticalGradient(listOf(Color.Transparent, frost.copy(alpha = 0.55f)), h * 0.8f, h))
             drawRect(Brush.horizontalGradient(listOf(frost.copy(alpha = 0.45f), Color.Transparent), 0f, w * 0.18f))
             drawRect(Brush.horizontalGradient(listOf(Color.Transparent, frost.copy(alpha = 0.45f)), w * 0.82f, w))
-            val big = if (skin == Animal.OCTOPUS) FxShape.DROP else FxShape.SNOW
+            // 💧 문어는 물방울, 🥷 닌자냥은 빙글빙글 수리검, 나머지는 눈송이
+            val big = when (skin) {
+                Animal.OCTOPUS -> FxShape.DROP
+                Animal.NINJA_CAT -> FxShape.SHURIKEN
+                else -> FxShape.SNOW
+            }
             flakes.forEachIndexed { i, q ->
                 val tt = (fall * (0.8f + q.s * 0.5f) + q.a) % 1f
                 val x = -60f + tt * (w + 160f) + sin(tt * 9f + i) * 40f
                 val y = (q.spin + 1f) / 2f * h * 0.9f + tt * h * 0.35f - h * 0.1f + cos(tt * 7f + i) * 30f
                 val r = (10f + q.s * 14f) * density
-                val c = if (big == FxShape.SNOW) (if (i % 3 == 0) Color(0xFF7FD3FF) else Color.White) else theme.colors[i % theme.colors.size]
-                fxShape(big, Offset(x, y), r, c.copy(alpha = 0.95f), tt * 540f + i * 20f)
+                val c = when (big) {
+                    FxShape.SNOW -> if (i % 3 == 0) Color(0xFF7FD3FF) else Color.White
+                    FxShape.SHURIKEN -> if (i % 3 == 0) Color(0xFF3A3F4B) else Color(0xFF7D8799)
+                    else -> theme.colors[i % theme.colors.size]
+                }
+                // 수리검은 훨씬 빠르게 돈다
+                val spin = if (big == FxShape.SHURIKEN) tt * 2160f else tt * 540f
+                fxShape(big, Offset(x, y), r, c.copy(alpha = 0.95f), spin + i * 20f)
                 if (i % 4 == 0) sparkle(Offset(x + r, y - r), r * 0.5f * (0.5f + 0.5f * sin(fall * 40f + i)), Color.White)
             }
         }

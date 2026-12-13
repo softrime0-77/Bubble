@@ -20,7 +20,7 @@ private func circle(_ c: CGPoint, _ r: CGFloat) -> Path {
 // ======================= 캐릭터별 이펙트 테마 =======================
 
 /// 터질 때·날아갈 때 흩뿌리는 모양
-enum FxShape { case star, heart, paw, snow, coin, bone, leaf, cloud, moon, seed, ink, flame, ice, drop, flag, stamp }
+enum FxShape { case star, heart, paw, snow, coin, bone, leaf, cloud, moon, seed, ink, flame, ice, drop, flag, stamp, shuriken }
 
 /// 캐릭터마다 다른 반짝이 색과 모양, 터질 때 붙는 이모지
 struct FxTheme {
@@ -218,6 +218,25 @@ func drawFx(_ ctx: inout GraphicsContext, _ shape: FxShape, _ c: CGPoint, _ r: C
         p.closeSubpath()
         g.fill(p, with: .color(color))
         g.fill(Path(ellipseIn: CGRect(x: -r * 0.5, y: -r * 0.05, width: r * 0.4, height: r * 0.4)), with: .color(.white.opacity(0.7)))
+    case .shuriken:
+        // 🥷 수리검: 날 네 개짜리 별 + 날마다 밝은 면 + 가운데 구멍
+        var blade = Path()
+        var shineP = Path()
+        for k in 0..<4 {
+            let a = CGFloat(k) * .pi / 2
+            let tip = CGPoint(x: fcos(a) * r * 1.2, y: fsin(a) * r * 1.2)
+            let l = CGPoint(x: fcos(a - .pi / 4) * r * 0.38, y: fsin(a - .pi / 4) * r * 0.38)
+            let rr = CGPoint(x: fcos(a + .pi / 4) * r * 0.38, y: fsin(a + .pi / 4) * r * 0.38)
+            if k == 0 { blade.move(to: l) } else { blade.addLine(to: l) }
+            blade.addLine(to: tip)
+            blade.addLine(to: rr)
+            shineP.move(to: o); shineP.addLine(to: tip); shineP.addLine(to: rr); shineP.closeSubpath()
+        }
+        blade.closeSubpath()
+        g.fill(blade, with: .color(color))
+        g.fill(shineP, with: .color(.white.opacity(0.35)))
+        g.fill(circle(o, r * 0.2), with: .color(Color(hex: 0x2A2E38)))
+        g.fill(circle(o, r * 0.09), with: .color(.white.opacity(0.8)))
     case .stamp:
         // 💮 출석 도장: 하얀 종이 위 빨간 동그라미 + 체크 (테마 색과 상관없이 도장은 빨강)
         // 테마 색으로 모양을 그린 뒤 sourceIn으로 색만 바꿈 → 사라질 때의 투명도는 그대로
@@ -1537,7 +1556,7 @@ func winFx(_ side: Side, _ skin: Animal?) -> [WinFx] {
     case .pirate: return [.fireworks, .storm]      // 🏴‍☠️ 금화 폭죽 + 파도 물보라
     case .traitorCat: return [.rainbow, .paws]     // 🐱 무지개 + 고양이 발자국 (햄스터 편!)
     case .strayCat: return [.fireworks, .paws]     // 🍼 동전 폭죽 + 길냥이 발자국
-    case .ninjaCat: return [.storm, .paws]         // 🥷 꽃잎 회오리 + 닌자 발자국
+    case .ninjaCat: return [.storm, .paws]         // 🥷 수리검 회오리 + 닌자 발자국
     case .spyCat: return [.night, .fireworks]      // 🕶️ 밤 골목 + 불꽃놀이
     case .sheep: return [.clouds]                  // ☁️ 구름이 둥실
     case .dog: return [.paws]                      // 🦴 발자국
@@ -1679,15 +1698,20 @@ struct WinRain: View {
                  with: .linearGradient(Gradient(colors: [frost.opacity(0.45), .clear]), startPoint: .zero, endPoint: CGPoint(x: w * 0.18, y: 0)))
         ctx.fill(Path(CGRect(x: w * 0.82, y: 0, width: w * 0.18, height: h)),
                  with: .linearGradient(Gradient(colors: [.clear, frost.opacity(0.45)]), startPoint: CGPoint(x: w * 0.82, y: 0), endPoint: CGPoint(x: w, y: 0)))
-        let big: FxShape = skin == .octopus ? .drop : .snow
+        // 💧 문어는 물방울, 🥷 닌자냥은 빙글빙글 수리검, 나머지는 눈송이
+        let big: FxShape = skin == .octopus ? .drop : skin == .ninjaCat ? .shuriken : .snow
         for (i, q) in flakes.enumerated() {
             let fi = CGFloat(i)
             let tt: CGFloat = (fall * (0.8 + q.s * 0.5) + q.a).truncatingRemainder(dividingBy: 1)
             let x: CGFloat = -60 + tt * (w + 160) + fsin(tt * 9 + fi) * 40
             let y: CGFloat = (q.spin + 1) / 2 * h * 0.9 + tt * h * 0.35 - h * 0.1 + fcos(tt * 7 + fi) * 30
             let r: CGFloat = 10 + q.s * 14
-            let color: Color = big == .snow ? (i % 3 == 0 ? Color(hex: 0x7FD3FF) : .white) : theme.color(i)
-            drawFx(&ctx, big, CGPoint(x: x, y: y), r, color.opacity(0.95), rot: tt * 540 + fi * 20)
+            let color: Color = big == .snow ? (i % 3 == 0 ? Color(hex: 0x7FD3FF) : .white)
+                : big == .shuriken ? (i % 3 == 0 ? Color(hex: 0x3A3F4B) : Color(hex: 0x7D8799))
+                : theme.color(i)
+            // 수리검은 훨씬 빠르게 돈다
+            let spin: CGFloat = big == .shuriken ? tt * 2160 : tt * 540
+            drawFx(&ctx, big, CGPoint(x: x, y: y), r, color.opacity(0.95), rot: spin + fi * 20)
             if i % 4 == 0 {
                 ctx.fill(sparklePath(CGPoint(x: x + r, y: y - r), r * 0.5 * (0.5 + 0.5 * fsin(fall * 40 + fi))), with: .color(.white))
             }

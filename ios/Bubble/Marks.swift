@@ -9,7 +9,7 @@ private func msin(_ x: CGFloat) -> CGFloat { CGFloat(sin(Double(x))) }
 private func clamp(_ x: CGFloat) -> CGFloat { min(1, max(0, x)) }
 
 enum MarkKind: CaseIterable {
-    case ice, gold, heart, claw, stamp, ink, snow, bamboo, fire, hop, magic, stardust, jewel, twinHeart, paw, seed, splash, check, flag, slash, leaf, galaxy, wave
+    case ice, gold, heart, claw, stamp, ink, snow, bamboo, fire, hop, magic, stardust, jewel, twinHeart, paw, seed, splash, check, flag, slash, leaf, galaxy, wave, shuriken
 
     static func of(_ skin: Animal?, _ side: Side) -> MarkKind {
         switch skin {
@@ -36,7 +36,7 @@ enum MarkKind: CaseIterable {
         case .pirate: return .wave      // 🏴‍☠️ 해적 햄스터: 큰 파도가 촤악
         case .traitorCat: return .paw   // 🐱 배신냥: 고양이 발도장
         case .strayCat: return .paw     // 🍼 길냥이: 고양이 발도장
-        case .ninjaCat: return .slash   // 🥷 닌자냥: 수리검이 쓱
+        case .ninjaCat: return .shuriken // 🥷 닌자냥: 수리검이 휙 날아와 콱
         case .spyCat: return .claw      // 🕶️ 스파이냥: 몰래 할퀴기
         case .hamster: return .seed
         default: return SideLook.of(side) == .cat ? .paw : .seed
@@ -62,7 +62,7 @@ enum MarkKind: CaseIterable {
         // 💮 출석 도장 · 🚩 깃발 (비슷한 소리 재사용)
         case .check: return .markStamp
         case .flag: return .markHop
-        case .slash: return .markSlash
+        case .slash, .shuriken: return .markSlash
         case .leaf: return .markLeaf
         }
     }
@@ -81,16 +81,19 @@ struct HitMark: Identifiable, Equatable {
 struct HitMarkFx: View {
     let mark: HitMark
     private let seeds: [(CGFloat, CGFloat, CGFloat)]
+    /// 스크린샷 데모: 이 순간(0~1)에 멈춘 모습
+    var frozen: CGFloat? = nil
 
-    init(mark: HitMark) {
+    init(mark: HitMark, frozen: CGFloat? = nil) {
         self.mark = mark
+        self.frozen = frozen
         var g = SeededRandom(seed: UInt64(abs(mark.id.hashValue) % 100_000 + 1))
         seeds = (0..<14).map { _ in (g.next(), g.next(), g.next()) }
     }
 
     var body: some View {
         TimelineView(.animation) { tl in
-            let p = clamp(CGFloat(tl.date.timeIntervalSince(mark.start) / HitMark.sec))
+            let p = frozen ?? clamp(CGFloat(tl.date.timeIntervalSince(mark.start) / HitMark.sec))
             Canvas { ctx, _ in draw(&ctx, p) }
         }
         .allowsHitTesting(false)
@@ -127,6 +130,7 @@ struct HitMarkFx: View {
         case .leaf: leaves(&ctx, c, r, p)
         case .galaxy: drawGalaxyBurst(&ctx, c, r, p)
         case .wave: drawPirateWave(&ctx, c, r * 0.95, p)
+        case .shuriken: shuriken(&ctx, c, r, p)
         }
         if mark.landFlag { landFlag(&ctx, c, r, p) }
     }
@@ -563,6 +567,85 @@ struct HitMarkFx: View {
         }
     }
 
+    // 🥷 수리검: 왼쪽 위에서 핑글핑글 날아와 방울에 콱! 박힘 → 금 + 불티 → 살짝 흔들리다 멈춤 (안드로이드 Marks.kt shuriken과 같게)
+    private func shuriken(_ ctx: inout GraphicsContext, _ c: CGPoint, _ r: CGFloat, _ p: CGFloat) {
+        let hitAt: CGFloat = 0.22
+        let target = CGPoint(x: c.x + r * 0.08, y: c.y - r * 0.05)
+        let from = CGPoint(x: c.x - r * 2.3, y: c.y - r * 1.7)
+        let fade = Double(1 - clamp((p - 0.75) / 0.25))
+        let size = r * 0.58
+        if p < hitAt {
+            let q = p / hitAt
+            let e = q * q * (3 - 2 * q)
+            let pos = CGPoint(x: from.x + (target.x - from.x) * e, y: from.y + (target.y - from.y) * e)
+            for k in 0..<3 {
+                let off = CGFloat(k - 1) * size * 0.45
+                let back = CGPoint(x: pos.x - (target.x - from.x) * 0.28, y: pos.y - (target.y - from.y) * 0.28)
+                line(&ctx, CGPoint(x: back.x + off * 0.6, y: back.y - off), CGPoint(x: pos.x + off * 0.6, y: pos.y - off),
+                     Color(hex: 0xB8C4D6).opacity(0.55 * (1 - Double(k) * 0.25)), 3 - CGFloat(k) * 0.6)
+            }
+            shurikenStar(&ctx, pos, size, q * 1440, 1)
+            return
+        }
+        let lp = p - hitAt
+        // 박힌 자리: 방울에 금이 쩍
+        let crack = clamp(lp / 0.08)
+        for i in 0..<7 {
+            let (u, v, _) = seeds[i]
+            let ang = CGFloat(i) * mTau / 7 + u * 0.6
+            let len = r * (0.55 + v * 0.35) * crack
+            let mid = CGPoint(x: target.x + mcos(ang) * len * 0.55, y: target.y + msin(ang) * len * 0.55)
+            let bend = ang + (v - 0.5) * 0.7
+            let end = CGPoint(x: mid.x + mcos(bend) * len * 0.45, y: mid.y + msin(bend) * len * 0.45)
+            line(&ctx, target, mid, Color.white.opacity(0.85 * fade), 2.5)
+            line(&ctx, mid, end, Color.white.opacity(0.7 * fade), 1.8)
+            line(&ctx, target, mid, Color(hex: 0x6E7A90).opacity(0.35 * fade), 0.8)
+        }
+        // 콱! 충격 고리 + 불티
+        if lp < 0.25 {
+            let q = lp / 0.25
+            ctx.stroke(circle(target, size * (0.6 + q * 1.1)), with: .color(Color.white.opacity(0.8 * Double(1 - q))), lineWidth: 5 * (1 - q) + 1)
+            for i in 7..<14 {
+                let (u, v, w) = seeds[i]
+                let ang = u * mTau
+                let d = size * (0.5 + q * (1.2 + v))
+                let pt = CGPoint(x: target.x + mcos(ang) * d, y: target.y + msin(ang) * d + q * q * r * 0.3)
+                ctx.fill(circle(pt, (2.5 + w * 2.5) * (1 - q * 0.5)), with: .color(Color(hex: 0xFFE08A).opacity(Double(1 - q))))
+            }
+        }
+        // 박힌 수리검: 부르르 떨다가 멈춤
+        let wob = msin(lp * 70) * 9 * (1 - clamp(lp / 0.3))
+        shurikenStar(&ctx, target, size, 1440 + 18 + wob, fade)
+    }
+
+    /// 네 날 수리검 한 개 (은빛 날 + 밝은 모서리 + 가운데 구멍). [deg]만큼 돌린 모양
+    private func shurikenStar(_ ctx: inout GraphicsContext, _ c: CGPoint, _ size: CGFloat, _ deg: CGFloat, _ a: Double) {
+        let rot = deg * .pi / 180
+        func at(_ t: CGFloat, _ d: CGFloat) -> CGPoint { CGPoint(x: c.x + mcos(t + rot) * d, y: c.y + msin(t + rot) * d) }
+        var blade = Path()
+        for i in 0..<4 {
+            let t = CGFloat(i) * .pi / 2 - .pi / 2
+            let l = at(t - 0.62, size * 0.3)
+            if i == 0 { blade.move(to: l) } else { blade.addLine(to: l) }
+            blade.addLine(to: at(t, size))
+            // 날이 살짝 휘어 돌아가는 모양
+            blade.addQuadCurve(to: at(t + 0.62, size * 0.3), control: at(t + 0.35, size * 0.72))
+        }
+        blade.closeSubpath()
+        // 그림자
+        ctx.fill(blade.applying(CGAffineTransform(translationX: 2.5, y: 3)), with: .color(Color.black.opacity(0.18 * a)))
+        ctx.fill(blade, with: .linearGradient(Gradient(colors: [Color(hex: 0xE9EEF5).opacity(a), Color(hex: 0x9AA6B8).opacity(a), Color(hex: 0x4E5767).opacity(a)]),
+                                              startPoint: CGPoint(x: c.x - size, y: c.y - size), endPoint: CGPoint(x: c.x + size, y: c.y + size)))
+        ctx.stroke(blade, with: .color(Color(hex: 0x2E3440).opacity(0.8 * a)), lineWidth: 1.6)
+        // 날마다 반짝이는 칼날 선
+        for i in 0..<4 {
+            let t = CGFloat(i) * .pi / 2 - .pi / 2
+            line(&ctx, at(t, size * 0.25), at(t, size * 0.85), Color.white.opacity(0.75 * a), 1.4)
+        }
+        ctx.fill(circle(c, size * 0.17), with: .color(Color(hex: 0x3B4250).opacity(a)))
+        ctx.fill(circle(c, size * 0.09), with: .color(Color(hex: 0xE7E1F5).opacity(a)))
+    }
+
     // 🛡️ 은빛 칼날이 쓱-싹! 휘어진 칼 궤적 → 빛나는 X자 베인 자국 → 칼끝에서 불꽃이 튐
     private func slash(_ ctx: inout GraphicsContext, _ c: CGPoint, _ r: CGFloat, _ p: CGFloat, _ a: Double) {
         let cuts: [(CGPoint, CGPoint, CGFloat)] = [
@@ -712,5 +795,33 @@ func markDesc(_ a: Animal) -> String {
     case .ninjaCat: return CatText.markNinja
     case .spyCat: return CatText.markSpy
     default: return ""
+    }
+}
+
+/// 📸 CI 스크린샷 데모 ("-demo marks"): 새 고양이 흔적을 애니메이션 세 순간에 멈춰서 나란히
+struct MarksDemoView: View {
+    private let cats: [Animal] = [.strayCat, .ninjaCat, .spyCat]
+    private let moments: [CGFloat] = [0.12, 0.3, 0.55]
+
+    var body: some View {
+        VStack(spacing: 18) {
+            ForEach(cats, id: \.self) { a in
+                VStack(spacing: 2) {
+                    Text(a.label).font(.system(size: 18, weight: .bold)).foregroundColor(UiColor.text)
+                    HStack(spacing: 0) {
+                        ForEach(moments, id: \.self) { t in
+                            ZStack {
+                                Circle().fill(Color(hex: 0xE7D6FF)).frame(width: 96, height: 96)
+                                    .overlay(Circle().stroke(Color.white, lineWidth: 3))
+                                HitMarkFx(mark: HitMark(at: CGPoint(x: 65, y: 80), kind: MarkKind.of(a, .cat)), frozen: t)
+                            }
+                            .frame(width: 130, height: 160)
+                        }
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(hex: 0xFFF1F6).ignoresSafeArea())
     }
 }

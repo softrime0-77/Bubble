@@ -54,6 +54,8 @@ struct RootView: View {
     @State private var matchTask: Task<Void, Never>? = nil
     @State private var friendTask: Task<Void, Never>? = nil
     @State private var showVs = false
+    /// 📸 "-demo marks": 캐릭터 흔적 스크린샷 화면
+    @State private var demoMarks = false
     /// 🔁 AI 대전·로비·상점에 있는 동안에도 사람 상대를 찾는 중이면 그 마감 시각
     @State private var bgMatchUntil: Date? = nil
     @ObservedObject private var ads = Ads.shared
@@ -163,6 +165,9 @@ struct RootView: View {
             }
         }
         // 🌈 독립 엔딩 · 📜 프롤로그 (전체 화면, 가장 위)
+        .overlay {
+            if demoMarks { MarksDemoView() }
+        }
         .overlay {
             if online.landEnding, screen.key == "lobby" || screen.key == "shop" {
                 LandEnding(name: online.profile?.name, wins: online.profile?.wins, landAt: online.profile?.landAt) { online.landEnding = false }.transition(.opacity)
@@ -502,6 +507,8 @@ struct RootView: View {
             screen = .local(g)
         case "lobby":
             online.setDemoProfile(profile)
+        case "marks":
+            demoMarks = true
         case "lobbyclean":
             // 📱 작은 화면 확인용: 튜토리얼 안내창 없이 로비만 (분홍 고양이 배경)
             var p = profile

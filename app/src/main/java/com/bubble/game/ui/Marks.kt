@@ -34,7 +34,7 @@ import kotlin.random.Random
  * 눈송이 얼음 · 황금 코팅 · 핑크 하트 · 까망 발톱 · 복냥이 福 도장 · 문어 먹물 · 펭귄 눈 ·
  * 판다 발도장 · 아기 용 불꽃 · 토끼 발자국 · 유니콘 별가루 · 예언 수정구슬 별가루 · 보물 보석·금화 · 쌍둥이 하트 · 기본 고양이 발도장 · 기본 햄스터 해바라기씨
  */
-enum class MarkKind { ICE, GOLD, HEART, CLAW, STAMP, INK, SNOW, BAMBOO, FIRE, HOP, MAGIC, STARDUST, JEWEL, TWIN_HEART, PAW, SEED, SPLASH, CHECK, FLAG, SLASH, LEAF, GALAXY, WAVE }
+enum class MarkKind { ICE, GOLD, HEART, CLAW, STAMP, INK, SNOW, BAMBOO, FIRE, HOP, MAGIC, STARDUST, JEWEL, TWIN_HEART, PAW, SEED, SPLASH, CHECK, FLAG, SLASH, LEAF, GALAXY, WAVE, SHURIKEN }
 
 fun markKind(skin: Animal?, side: Side): MarkKind = when (skin) {
     Animal.SNOW_HAMSTER -> MarkKind.ICE
@@ -60,7 +60,7 @@ fun markKind(skin: Animal?, side: Side): MarkKind = when (skin) {
     Animal.SPACE -> MarkKind.GALAXY     // 🌌 우주 햄스터: 은하수 별가루
     Animal.PIRATE -> MarkKind.WAVE      // 🏴‍☠️ 해적 햄스터: 큰 파도가 촤악
     Animal.STRAY_CAT -> MarkKind.PAW    // 🍼 길냥이: 고양이 발도장
-    Animal.NINJA_CAT -> MarkKind.SLASH  // 🥷 닌자냥: 수리검이 쓱
+    Animal.NINJA_CAT -> MarkKind.SHURIKEN // 🥷 닌자냥: 수리검이 휙 날아와 콱
     Animal.SPY_CAT -> MarkKind.CLAW     // 🕶️ 스파이냥: 몰래 할퀴기
     Animal.HAMSTER -> MarkKind.SEED
     else -> if (com.bubble.game.game.SideLook.of(side) == Side.CAT) MarkKind.PAW else MarkKind.SEED
@@ -346,6 +346,7 @@ private fun DrawScope.drawMark(kind: MarkKind, c: Offset, r: Float, p: Float, s:
         MarkKind.GALAXY -> galaxyBurst(c, r, p)
         // 🏴‍☠️ 해적: 큰 파도가 덮치고 물보라·금화
         MarkKind.WAVE -> pirateWave(c, r * 0.95f, p)
+        MarkKind.SHURIKEN -> shuriken(c, r, p, s)
         // 💧 물보라: 물결 고리 두 겹 + 사방으로 튀는 물방울
         MarkKind.SPLASH -> {
             val water = Color(0xFF4FC3F7)
@@ -575,4 +576,89 @@ private fun DrawScope.flame(base: Offset, h: Float, a: Float) {
         close()
     }
     drawPath(inner, Color(0xFFFFEB3B).copy(alpha = 0.95f * a))
+}
+
+/** 🥷 수리검: 왼쪽 위에서 핑글핑글 날아와 방울에 콱! 박힘 → 금 + 불티 → 살짝 흔들리다 멈춤 */
+private fun DrawScope.shuriken(c: Offset, r: Float, p: Float, s: List<Triple<Float, Float, Float>>) {
+    val hitAt = 0.22f
+    val target = Offset(c.x + r * 0.08f, c.y - r * 0.05f)
+    val from = Offset(c.x - r * 2.3f, c.y - r * 1.7f)
+    val fade = 1f - ((p - 0.75f) / 0.25f).coerceIn(0f, 1f)
+    val size = r * 0.58f
+    if (p < hitAt) {
+        // 날아오는 중: 빠르게 돌며 바람 줄 3개
+        val q = p / hitAt
+        val e = q * q * (3f - 2f * q)
+        val pos = Offset(from.x + (target.x - from.x) * e, from.y + (target.y - from.y) * e)
+        for (k in 0..2) {
+            val off = (k - 1) * size * 0.45f
+            val back = Offset(pos.x - (target.x - from.x) * 0.28f, pos.y - (target.y - from.y) * 0.28f)
+            drawLine(Color(0xFFB8C4D6).copy(alpha = 0.55f * (1f - k * 0.25f)), Offset(back.x + off * 0.6f, back.y - off), Offset(pos.x + off * 0.6f, pos.y - off), (3f - k * 0.6f).dp.toPx(), StrokeCap.Round)
+        }
+        shurikenStar(pos, size, q * 1440f, 1f)
+        return
+    }
+    val lp = p - hitAt
+    // 박힌 자리: 방울에 금이 쩍
+    val crack = (lp / 0.08f).coerceIn(0f, 1f)
+    repeat(7) { i ->
+        val (u, v, _) = s[i]
+        val ang = i * (2 * PI.toFloat()) / 7 + u * 0.6f
+        val len = r * (0.55f + v * 0.35f) * crack
+        val mid = Offset(target.x + cos(ang) * len * 0.55f, target.y + sin(ang) * len * 0.55f)
+        val bend = ang + (v - 0.5f) * 0.7f
+        val end = Offset(mid.x + cos(bend) * len * 0.45f, mid.y + sin(bend) * len * 0.45f)
+        drawLine(Color.White.copy(alpha = 0.85f * fade), target, mid, 2.5f.dp.toPx(), StrokeCap.Round)
+        drawLine(Color.White.copy(alpha = 0.7f * fade), mid, end, 1.8f.dp.toPx(), StrokeCap.Round)
+        drawLine(Color(0xFF6E7A90).copy(alpha = 0.35f * fade), target, mid, 0.8f.dp.toPx(), StrokeCap.Round)
+    }
+    // 콱! 충격 고리 + 불티
+    if (lp < 0.25f) {
+        val q = lp / 0.25f
+        drawCircle(Color.White.copy(alpha = 0.8f * (1f - q)), size * (0.6f + q * 1.1f), target, style = Stroke((5f * (1f - q) + 1f).dp.toPx()))
+        s.drop(7).take(7).forEach { (u, v, w) ->
+            val ang = u * 2 * PI.toFloat()
+            val d = size * (0.5f + q * (1.2f + v))
+            val pt = Offset(target.x + cos(ang) * d, target.y + sin(ang) * d + q * q * r * 0.3f)
+            drawCircle(Color(0xFFFFE08A).copy(alpha = 1f - q), (2.5f + w * 2.5f).dp.toPx() * (1f - q * 0.5f), pt)
+        }
+    }
+    // 박힌 수리검: 부르르 떨다가 멈춤
+    val wob = sin(lp * 70f) * 9f * (1f - (lp / 0.3f).coerceIn(0f, 1f))
+    shurikenStar(target, size, 1440f + 18f + wob, fade)
+}
+
+/** 네 날 수리검 한 개 (은빛 날 + 밝은 모서리 + 가운데 구멍) */
+private fun DrawScope.shurikenStar(c: Offset, size: Float, deg: Float, a: Float) {
+    rotate(deg, c) {
+        val blade = Path()
+        for (i in 0 until 4) {
+            val t = i * PI.toFloat() / 2 - PI.toFloat() / 2
+            val tip = Offset(c.x + cos(t) * size, c.y + sin(t) * size)
+            val l = Offset(c.x + cos(t - 0.62f) * size * 0.3f, c.y + sin(t - 0.62f) * size * 0.3f)
+            val rr = Offset(c.x + cos(t + 0.62f) * size * 0.3f, c.y + sin(t + 0.62f) * size * 0.3f)
+            // 날이 살짝 휘어 돌아가는 모양
+            val hook = Offset(c.x + cos(t + 0.35f) * size * 0.72f, c.y + sin(t + 0.35f) * size * 0.72f)
+            if (i == 0) blade.moveTo(l.x, l.y) else blade.lineTo(l.x, l.y)
+            blade.lineTo(tip.x, tip.y)
+            blade.quadraticTo(hook.x, hook.y, rr.x, rr.y)
+        }
+        blade.close()
+        // 그림자
+        translateShadow(blade, a)
+        drawPath(blade, Brush.linearGradient(listOf(Color(0xFFE9EEF5), Color(0xFF9AA6B8), Color(0xFF4E5767)), Offset(c.x - size, c.y - size), Offset(c.x + size, c.y + size)), alpha = a)
+        drawPath(blade, Color(0xFF2E3440).copy(alpha = 0.8f * a), style = Stroke(1.6f.dp.toPx()))
+        // 날마다 반짝이는 칼날 선
+        for (i in 0 until 4) {
+            val t = i * PI.toFloat() / 2 - PI.toFloat() / 2
+            drawLine(Color.White.copy(alpha = 0.75f * a), Offset(c.x + cos(t) * size * 0.25f, c.y + sin(t) * size * 0.25f), Offset(c.x + cos(t) * size * 0.85f, c.y + sin(t) * size * 0.85f), 1.4f.dp.toPx(), StrokeCap.Round)
+        }
+        drawCircle(Color(0xFF3B4250).copy(alpha = a), size * 0.17f, c)
+        drawCircle(Color(0xFFE7E1F5).copy(alpha = a), size * 0.09f, c)
+    }
+}
+
+private fun DrawScope.translateShadow(path: Path, a: Float) {
+    val sh = Path().apply { addPath(path, Offset(2.5f.dp.toPx(), 3f.dp.toPx())) }
+    drawPath(sh, Color.Black.copy(alpha = 0.18f * a))
 }

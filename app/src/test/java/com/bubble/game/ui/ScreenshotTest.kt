@@ -327,7 +327,10 @@ class ScreenshotTest {
                 }
             }
         }
-        shot("marks_new_cats", 750)
+        // 날아오는 중 · 막 박힘 · 박혀서 멈춤
+        shot("marks_new_cats_0", 150)
+        shot("marks_new_cats_1", 250)
+        shot("marks_new_cats_2", 350)
     }
 
     @Test

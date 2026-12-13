@@ -115,6 +115,7 @@ jobs:
           shot hero_info_spy_cat_ko -lang ko -demo lobbyclean -skin SPY_CAT -open info
           shot hero_info_ninja_cat_ko -lang ko -demo lobbyclean -skin NINJA_CAT -open info
           shot hero_picker_ko -lang ko -demo lobbyclean -skin STRAY_CAT -open picker
+          shot marks_new_cats_ko -lang ko -demo marks
           shot lobby_ja -lang ja
           shot shop_en -lang en -demo shop
           shot game_ar -lang ar -demo game

@@ -102,12 +102,12 @@ object CatText {
     )
 
     val markNinja: String get() = tr(
-        "🗡️ 공격하면 맞은 방울을 수리검이 쓱! (모습만)", "🗡️ A shuriken slices through hit bubbles! (look only)",
-        zh = "🗡️ 手里剑划过被攻击的泡泡！（仅外观）", hi = "🗡️ शुरिकेन मारे गए बुलबुलों को चीरता है! (सिर्फ़ रूप)", es = "🗡️ ¡Un shuriken corta las burbujas golpeadas! (solo aspecto)",
-        fr = "🗡️ Un shuriken tranche les bulles touchées ! (apparence)", ar = "🗡️ نجمة نينجا تشقّ الفقاعات المصابة! (مظهر فقط)", de = "🗡️ Ein Shuriken schlitzt getroffene Blasen! (nur Optik)",
-        pt = "🗡️ Uma shuriken corta as bolhas atingidas! (só visual)", ru = "🗡️ Сюрикен рассекает задетые пузыри! (только вид)", ja = "🗡️ 攻撃した泡をしゅりけんがシュッ！（見た目だけ）",
-        th = "🗡️ ดาวกระจายเฉือนฟองที่โดนโจมตี! (แค่หน้าตา)", vi = "🗡️ Phi tiêu chém qua bong bóng bị đánh! (chỉ ngoại hình)", id = "🗡️ Shuriken menyayat gelembung yang kena! (hanya tampilan)",
-        tw = "🗡️ 手裡劍劃過被攻擊的泡泡！（僅外觀）",
+        "🥷 공격하면 맞은 방울에 수리검이 휙 날아와 콱! (모습만)", "🥷 A shuriken whirls in and sticks into hit bubbles! (look only)",
+        zh = "🥷 手里剑旋转飞来，扎进被攻击的泡泡！（仅外观）", hi = "🥷 शुरिकेन घूमता हुआ आकर मारे गए बुलबुलों में धँस जाता है! (सिर्फ़ रूप)", es = "🥷 ¡Un shuriken llega girando y se clava en las burbujas golpeadas! (solo aspecto)",
+        fr = "🥷 Un shuriken arrive en tournoyant et se plante dans les bulles touchées ! (apparence)", ar = "🥷 نجمة نينجا تدور وتنغرس في الفقاعات المصابة! (مظهر فقط)", de = "🥷 Ein Shuriken wirbelt heran und steckt in getroffenen Blasen! (nur Optik)",
+        pt = "🥷 Uma shuriken chega girando e crava nas bolhas atingidas! (só visual)", ru = "🥷 Сюрикен влетает, вращаясь, и вонзается в задетые пузыри! (только вид)", ja = "🥷 攻撃した泡にしゅりけんがクルクル飛んできてグサッ！（見た目だけ）",
+        th = "🥷 ดาวกระจายหมุนติ้วมาปักฟองที่โดนโจมตี! (แค่หน้าตา)", vi = "🥷 Phi tiêu xoay tít bay tới cắm vào bong bóng bị đánh! (chỉ ngoại hình)", id = "🥷 Shuriken berputar datang dan menancap di gelembung yang kena! (hanya tampilan)",
+        tw = "🥷 手裡劍旋轉飛來，扎進被攻擊的泡泡！（僅外觀）",
     )
 
     val markSpy: String get() = tr(

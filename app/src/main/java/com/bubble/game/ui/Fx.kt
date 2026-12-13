@@ -1285,7 +1285,7 @@ fun winFx(side: Side, skin: Animal?): List<WinFx> = when (skin ?: if (com.bubble
     Animal.NEW_YEAR -> listOf(WinFx.FIREWORKS)              // 🧧 복주머니 금화 폭죽
     Animal.CROWN -> listOf(WinFx.FIREWORKS, WinFx.RAINBOW)  // 👑 금빛 꽃가루 폭죽 + 왕실 무지개
     Animal.SPACE -> listOf(WinFx.NIGHT, WinFx.FIREWORKS)    // 🌌 밤하늘 별똥별 + 은하 폭죽
-    Animal.PIRATE -> listOf(WinFx.FIREWORKS, WinFx.STORM)   // 🏴‍☠️ 금화 폭죽 + 파도 물보라
+    Animal.PIRATE -> listOf(WinFx.FIREWORKS, WinFx.STORM)   // 🏴‍☠️ 금화 폭죽 + 파도 물방울
     Animal.TRAITOR_CAT -> listOf(WinFx.RAINBOW, WinFx.PAWS) // 🐱 무지개 + 고양이 발자국 (햄스터 편!)
     Animal.STRAY_CAT -> listOf(WinFx.FIREWORKS, WinFx.PAWS)  // 🍼 동전 폭죽 + 길냥이 발자국
     Animal.NINJA_CAT -> listOf(WinFx.STORM, WinFx.PAWS)      // 🥷 수리검 회오리 + 닌자 발자국
@@ -1436,12 +1436,17 @@ private fun WinRainBase(side: Side, skin: Animal?) {
             drawRect(Brush.verticalGradient(listOf(Color.Transparent, frost.copy(alpha = 0.55f)), h * 0.8f, h))
             drawRect(Brush.horizontalGradient(listOf(frost.copy(alpha = 0.45f), Color.Transparent), 0f, w * 0.18f))
             drawRect(Brush.horizontalGradient(listOf(Color.Transparent, frost.copy(alpha = 0.45f)), w * 0.82f, w))
-            // 💧 문어는 물방울, 🥷 닌자냥은 빙글빙글 수리검, 나머지는 눈송이
+            // 캐릭터마다 날리는 것: 💧 문어·🏴‍☠️ 해적 = 물방울, 🥷 닌자냥 = 수리검,
+            // 🎭 변신·🦒 큰 시계 햄스터 = 나뭇잎, ❄️ 눈송이·🐧 펭귄·🎅 산타 = 눈송이
             val big = when (skin) {
-                Animal.OCTOPUS -> FxShape.DROP
+                Animal.OCTOPUS, Animal.PIRATE -> FxShape.DROP
                 Animal.NINJA_CAT -> FxShape.SHURIKEN
+                Animal.MORPH, Animal.GIRAFFE -> FxShape.LEAF
                 else -> FxShape.SNOW
             }
+            // 하얀 물방울·나뭇잎은 안 보여서 테마 색 중 흰색은 뺀다 (해적은 바다색만)
+            val tint = if (skin == Animal.PIRATE) listOf(Color(0xFF29B6F6), Color(0xFFB3E5FC), Color(0xFF0277BD))
+                else theme.colors.filter { it != Color.White }.ifEmpty { theme.colors }
             flakes.forEachIndexed { i, q ->
                 val tt = (fall * (0.8f + q.s * 0.5f) + q.a) % 1f
                 val x = -60f + tt * (w + 160f) + sin(tt * 9f + i) * 40f
@@ -1450,7 +1455,7 @@ private fun WinRainBase(side: Side, skin: Animal?) {
                 val c = when (big) {
                     FxShape.SNOW -> if (i % 3 == 0) Color(0xFF7FD3FF) else Color.White
                     FxShape.SHURIKEN -> if (i % 3 == 0) Color(0xFF3A3F4B) else Color(0xFF7D8799)
-                    else -> theme.colors[i % theme.colors.size]
+                    else -> tint[i % tint.size]
                 }
                 // 수리검은 훨씬 빠르게 돈다
                 val spin = if (big == FxShape.SHURIKEN) tt * 2160f else tt * 540f

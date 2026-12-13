@@ -1553,7 +1553,7 @@ func winFx(_ side: Side, _ skin: Animal?) -> [WinFx] {
     case .newYear: return [.fireworks]             // 🧧 복주머니 금화 폭죽
     case .crown: return [.fireworks, .rainbow]     // 👑 금빛 꽃가루 폭죽 + 왕실 무지개
     case .space: return [.night, .fireworks]       // 🌌 밤하늘 별똥별 + 은하 폭죽
-    case .pirate: return [.fireworks, .storm]      // 🏴‍☠️ 금화 폭죽 + 파도 물보라
+    case .pirate: return [.fireworks, .storm]      // 🏴‍☠️ 금화 폭죽 + 파도 물방울
     case .traitorCat: return [.rainbow, .paws]     // 🐱 무지개 + 고양이 발자국 (햄스터 편!)
     case .strayCat: return [.fireworks, .paws]     // 🍼 동전 폭죽 + 길냥이 발자국
     case .ninjaCat: return [.storm, .paws]         // 🥷 수리검 회오리 + 닌자 발자국
@@ -1698,8 +1698,18 @@ struct WinRain: View {
                  with: .linearGradient(Gradient(colors: [frost.opacity(0.45), .clear]), startPoint: .zero, endPoint: CGPoint(x: w * 0.18, y: 0)))
         ctx.fill(Path(CGRect(x: w * 0.82, y: 0, width: w * 0.18, height: h)),
                  with: .linearGradient(Gradient(colors: [.clear, frost.opacity(0.45)]), startPoint: CGPoint(x: w * 0.82, y: 0), endPoint: CGPoint(x: w, y: 0)))
-        // 💧 문어는 물방울, 🥷 닌자냥은 빙글빙글 수리검, 나머지는 눈송이
-        let big: FxShape = skin == .octopus ? .drop : skin == .ninjaCat ? .shuriken : .snow
+        // 캐릭터마다 날리는 것: 💧 문어·🏴‍☠️ 해적 = 물방울, 🥷 닌자냥 = 수리검,
+        // 🎭 변신·🦒 큰 시계 햄스터 = 나뭇잎, ❄️ 눈송이·🐧 펭귄·🎅 산타 = 눈송이
+        let big: FxShape
+        switch skin {
+        case .octopus, .pirate: big = .drop
+        case .ninjaCat: big = .shuriken
+        case .morph, .giraffe: big = .leaf
+        default: big = .snow
+        }
+        // 하얀 물방울·나뭇잎은 안 보여서 테마 색 중 흰색은 뺀다 (해적은 바다색만)
+        let tint: [Color] = skin == .pirate ? [Color(hex: 0x29B6F6), Color(hex: 0xB3E5FC), Color(hex: 0x0277BD)]
+            : { let c = theme.colors.filter { $0 != .white }; return c.isEmpty ? theme.colors : c }()
         for (i, q) in flakes.enumerated() {
             let fi = CGFloat(i)
             let tt: CGFloat = (fall * (0.8 + q.s * 0.5) + q.a).truncatingRemainder(dividingBy: 1)
@@ -1708,7 +1718,7 @@ struct WinRain: View {
             let r: CGFloat = 10 + q.s * 14
             let color: Color = big == .snow ? (i % 3 == 0 ? Color(hex: 0x7FD3FF) : .white)
                 : big == .shuriken ? (i % 3 == 0 ? Color(hex: 0x3A3F4B) : Color(hex: 0x7D8799))
-                : theme.color(i)
+                : tint[i % tint.count]
             // 수리검은 훨씬 빠르게 돈다
             let spin: CGFloat = big == .shuriken ? tt * 2160 : tt * 540
             drawFx(&ctx, big, CGPoint(x: x, y: y), r, color.opacity(0.95), rot: spin + fi * 20)

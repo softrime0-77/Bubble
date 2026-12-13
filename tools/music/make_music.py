@@ -407,6 +407,18 @@ THEMES = {
     "pirate": dict(bpm=132, key=2, scale=DORIAN, prog=[0, 6, 3, 4], seed=231, lead="pluck", lead2="square", duty=0.25, lead_gain=0.15,
                    rhythm=R_BOUNCY, bass=BASS_BOUNCE, stabs=OFF_STABS, swing=0.2, wood=900, coin=0.08, shaker=0.05,
                    snares=(1, 3), kicks=(0, 2)),
+    # 🍼 길냥이: 골목길 느긋한 스윙 (뜯는 소리 + 워킹 베이스 + 동전 짤랑, 살짝 쓸쓸하지만 귀엽게)
+    "stray_cat": dict(bpm=108, key=10, scale=MAJOR, prog=[0, 5, 1, 4], seed=241, lead="pluck", lead2="tri", lead_gain=0.15,
+                      rhythm=R_CALM, bass=BASS_WALK, bass_wave="sine", stabs=[(1.5, 0.25), (3.5, 0.25)], chord_wave="tri",
+                      swing=0.3, coin=0.12, shaker=0.04, echo=0.25, kicks=(0, 2), snare_tone=170),
+    # 🥷 닌자냥: 기와지붕 위를 휙휙 (오음계 + 빠른 16비트 + 목탁 + 단조 긴장감)
+    "ninja_cat": dict(bpm=132, key=4, scale=[0, 1, 5, 7, 8], prog=[0, 3, 2, 3], seed=251, lead="pluck", lead2="square", duty=0.25,
+                      lead_gain=0.15, rhythm=R_16, steps=16, bass=BASS_8, bass_wave="saw", stabs=[(0, 0.25), (2.5, 0.25)],
+                      wood=1300, hat16=True, snares=(1, 3), punch=1.2, lead_decay=0.06),
+    # 🕶️ 스파이냥: 밤 골목 첩보 작전 (단조 서프 기타 같은 톱니파 + 워킹 베이스 + 스윙)
+    "spy_cat": dict(bpm=124, key=4, scale=MINOR, prog=[0, 5, 6, 4], seed=261, lead="saw", lead_cut=2400, lead2="square",
+                    lead_gain=0.13, rhythm=R_BOUNCY, bass=BASS_WALK, bass_wave="saw", stabs=[(1.5, 0.25), (3.5, 0.25)],
+                    swing=0.25, echo=0.35, snares=(1, 3), kicks=(0, 2), snare_tone=180, hat16=True),
     # 🌈 독립 엔딩: 느리고 따뜻한 승리의 노래 (종소리 + 넓은 화음)
     "ending": dict(bpm=92, key=7, scale=MAJOR, prog=[0, 4, 5, 3], seed=131, lead="bell", lead2="sine", lead_gain=0.14,
                    rhythm=R_CALM, bass=BASS_4, bass_wave="sine", arp=True, arp_wave="bell", arp_gain=0.06, stabs=[], pad=0.06,

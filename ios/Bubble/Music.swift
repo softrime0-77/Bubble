@@ -249,7 +249,10 @@ final class Music: ObservableObject {
         case .crown: return "bgm_crown"
         case .space: return "bgm_space"
         case .pirate: return "bgm_pirate"
-        case .traitorCat, .strayCat, .ninjaCat, .spyCat: return "bgm_cat"
+        case .traitorCat: return "bgm_cat"
+        case .strayCat: return "bgm_stray_cat"
+        case .ninjaCat: return "bgm_ninja_cat"
+        case .spyCat: return "bgm_spy_cat"
         case .hamster: return "bgm_hamster"
         default: return side == .cat ? "bgm_cat" : "bgm_hamster"
         }

@@ -63,8 +63,14 @@ struct RootView: View {
     /// 패배 후 보상형 광고로 돌려받는 최대 점수 (서버 AD_REFUND_POINTS와 같음)
     static let adRefundPoints = 8
 
+    /// 🎨 로비에 있을 때만 장착한 캐릭터의 그림 배경
+    private var lobbyBackground: String? {
+        if case .lobby = screen { return lobbyArt(online.profile?.equipped) }
+        return nil
+    }
+
     var body: some View {
-        BubbleBackground {
+        BubbleBackground(art: lobbyBackground) {
             switch screen {
             case .lobby:
                 LobbyView(onStartAi: { startAi($0) }, onRandomMatch: startMatching, onFriendBattle: startFriendBattle, onShop: { screen = .shop },

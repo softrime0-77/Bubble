@@ -2,7 +2,7 @@
 
     python3 tools/art/cat_skins.py 폴더
 폴더 안에 stray_cat_idle.png · stray_cat_happy.png · stray_cat_bg.png (ninja_cat_*, spy_cat_*도 같게)
-→ 안드로이드 webp(320) · iOS png(256) · docs/art webp(기본만) · 로비 배경 webp(756×1344)
+→ 안드로이드 webp(320) · iOS png(256) · docs/art webp(기본만) · 로비 배경 (안드로이드 webp · iOS jpg, 756×1344)
 배경 그림은 세로 9:16이 아니면 가운데를 9:16으로 잘라서 씀
 """
 import os
@@ -50,6 +50,15 @@ def portrait(im: Image.Image) -> Image.Image:
     return im.resize((BG_W, BG_H), Image.LANCZOS)
 
 
+def save_ios_bg(name: str, bg: Image.Image) -> None:
+    """iOS 로비 배경 (Assets.xcassets, jpg)"""
+    d = os.path.join(ROOT, f"ios/Bubble/Assets.xcassets/{name}.imageset")
+    os.makedirs(d, exist_ok=True)
+    bg.save(os.path.join(d, f"{name}.jpg"), "JPEG", quality=82, optimize=True, progressive=True)
+    with open(os.path.join(d, "Contents.json"), "w") as f:
+        f.write('{\n  "images": [\n    {\n      "filename": "%s.jpg",\n      "idiom": "universal"\n    }\n  ],\n  "info": {\n    "author": "xcode",\n    "version": 1\n  }\n}' % name)
+
+
 if __name__ == "__main__":
     src = sys.argv[1]
     for n in NAMES:
@@ -58,4 +67,5 @@ if __name__ == "__main__":
         save(f"skin_{n}_happy", happy)
         bg = portrait(Image.open(os.path.join(src, f"{n}_bg.png")).convert("RGB"))
         bg.save(os.path.join(ROOT, f"app/src/main/res/drawable-nodpi/lobby_bg_{n}.webp"), "WEBP", quality=82, method=6)
+        save_ios_bg(f"lobby_bg_{n}", bg)
     print("ok")

@@ -1,5 +1,6 @@
 import BubbleCore
 import SwiftUI
+import UIKit
 
 /// 배경 방울 위치 (제네릭 타입 안에는 static 저장 속성을 둘 수 없어 파일 수준에 둠)
 private let backgroundSeeds: [(CGFloat, CGFloat, CGFloat)] = {
@@ -7,14 +8,53 @@ private let backgroundSeeds: [(CGFloat, CGFloat, CGFloat)] = {
     return (0..<16).map { _ in (g.next(), g.next(), 10 + g.next() * 34) }
 }()
 
-/// 둥실둥실 떠오르는 비눗방울 배경
+/// 🎨 로비 배경 그림 (Assets.xcassets lobby_bg_*, 안드로이드 LobbyScenes.kt sceneArt와 같게).
+/// 장착한 캐릭터 그림이 있으면 그것, 없으면 기본 그림. ⏱ 시계 햄스터(소모품)는 모습이 아니라 기본 그림
+func lobbyArt(_ skin: Animal?) -> String {
+    guard let skin = skin.shownSkin else { return "lobby_bg_default" }
+    if skin == .penguin { return "lobby_bg_snow_hamster" }
+    let name = "lobby_bg_\(skin.rawValue.lowercased())"
+    return UIImage(named: name) != nil ? name : "lobby_bg_default"
+}
+
+/// 로비 그림 배경: 20초에 한 번 아주 살짝 다가왔다 멀어짐 (위아래는 글씨가 잘 보이게 살짝 밝게)
+struct LobbyArtView: View {
+    let art: String
+
+    var body: some View {
+        FxTimeline(fps: 30) { tl in
+            let t = tl.date.timeIntervalSinceReferenceDate
+            let z = 1.04 + 0.03 * sin(t * 2 * .pi / 20)
+            GeometryReader { geo in
+                Image(art)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: geo.size.width, height: geo.size.height)
+                    .scaleEffect(z)
+                    .clipped()
+            }
+        }
+        .overlay(
+            LinearGradient(colors: [.white.opacity(0.35), .clear, .clear, .white.opacity(0.3)], startPoint: .top, endPoint: .bottom)
+        )
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .transition(.opacity)
+    }
+}
+
+/// 둥실둥실 떠오르는 비눗방울 배경. [art]가 있으면 (로비) 그 그림을 깔고 방울을 띄움
 struct BubbleBackground<Content: View>: View {
+    var art: String? = nil
     @ViewBuilder var content: Content
 
     var body: some View {
         ZStack {
             LinearGradient(colors: [UiColor.bgTop, UiColor.bgBottom], startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea()
+            if let art {
+                LobbyArtView(art: art).id(art)
+            }
             TimelineView(.animation) { tl in
                 let time = tl.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 18) / 18
                 Canvas { ctx, size in

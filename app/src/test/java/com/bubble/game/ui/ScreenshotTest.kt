@@ -18,6 +18,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -289,6 +292,42 @@ class ScreenshotTest {
             rule.onNodeWithText(shopLabel(), useUnmergedTree = true).performTouchInput { swipeUp(startY = bottom + 900f, endY = bottom + 300f) }
             shot("shop_items_$i", 500)
         }
+    }
+
+    /** 🍼🥷🕶️ 새 고양이 흔적: 길냥이 발도장 · 닌자냥 수리검 · 스파이냥 발톱 (애니메이션 중간 두 순간) */
+    @Test
+    fun newCatMarks() {
+        rule.mainClock.autoAdvance = false
+        val cats = listOf(
+            com.bubble.game.game.Animal.STRAY_CAT, com.bubble.game.game.Animal.NINJA_CAT, com.bubble.game.game.Animal.SPY_CAT,
+        )
+        rule.setContent {
+            val d = androidx.compose.ui.platform.LocalDensity.current
+            val c = with(d) { androidx.compose.ui.geometry.Offset(90.dp.toPx(), 90.dp.toPx()) }
+            androidx.compose.foundation.layout.Column(
+                Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color(0xFFFFF1F6)).padding(top = 30.dp),
+                horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+            ) {
+                cats.forEachIndexed { i, a ->
+                    androidx.compose.material3.Text(a.label, fontSize = androidx.compose.ui.unit.TextUnit(18f, androidx.compose.ui.unit.TextUnitType.Sp))
+                    androidx.compose.foundation.layout.Row {
+                        for (j in 0..1) {
+                            androidx.compose.foundation.layout.Box(Modifier.size(180.dp)) {
+                                androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                                    drawCircle(androidx.compose.ui.graphics.Color(0xFFE7D6FF), 58.dp.toPx(), c)
+                                    drawCircle(androidx.compose.ui.graphics.Color.White, 58.dp.toPx(), c, style = androidx.compose.ui.graphics.drawscope.Stroke(5f))
+                                }
+                                // 두 칸은 시작 시각을 달리해서 서로 다른 순간을 찍음
+                                var on by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(j == 0) }
+                                androidx.compose.runtime.LaunchedEffect(Unit) { if (j == 1) { kotlinx.coroutines.delay(300); on = true } }
+                                if (on) HitMarkFx(HitMark(i * 10L + j, c, markKind(a, Side.CAT))) {}
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        shot("marks_new_cats", 750)
     }
 
     @Test

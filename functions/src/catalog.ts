@@ -205,6 +205,12 @@ export const COSMETIC_SKINS: Record<string, number> = {
   // 🏴‍☠️ 해적 햄스터: 랜덤 매칭을 이기면 약탈 💰 +5 (상대가 👑 왕관이면 +10), 하루 최대 40. 상대 💰는 안 줄어듦
   //    3연승마다 🗺️ 보물지도 💰 +20 (하루 2번)
   PIRATE: 2000,
+  // 🍼 길냥이: 랜덤 매칭·점수 걸린 친구 대전에서 지면 동냥 💰 +5 (하루 최대 20, 기권은 빼고)
+  STRAY_CAT: 1000,
+  // 🥷 닌자냥: 내 차례에 3초 안에 두면 번개 손 💰 +1 (하루 최대 20, AI 대전 빼고) · 상대 화면에 내 시간이 연막으로 가려짐 (마지막 5초는 보임)
+  NINJA_CAT: 2000,
+  // 🕶️ 스파이냥: 랜덤 매칭을 이기면 진 상대의 캐릭터 효과를 훔쳐 다음 한 판(랜덤 매칭·친구 대전) 같이 씀. 상대는 잃는 것 없음
+  SPY_CAT: 2000,
 };
 
 /**
@@ -300,6 +306,42 @@ export const PIRATE_MAP_DAILY = 2;
 /** 🗺️ [streak]연승이 됐을 때 받을 보물지도 💰 ([todayMaps]는 오늘 이미 찾은 지도 수) */
 export function pirateMapCoins(streak: number, todayMaps: number): number {
   return streak > 0 && streak % PIRATE_MAP_STREAK === 0 && todayMaps < PIRATE_MAP_DAILY ? PIRATE_MAP_COINS : 0;
+}
+
+/** 🍼 길냥이: 질 때 동냥 💰, 하루 최대 */
+export const STRAY_SKIN = "STRAY_CAT";
+export const STRAY_LOSS_COINS = 5;
+export const STRAY_DAILY_MAX = 20;
+
+/** 🍼 이번 패배로 받을 동냥 💰. [todayCoins]는 오늘 이미 받은 💰 */
+export function strayCoins(todayCoins: number): number {
+  return Math.max(0, Math.min(STRAY_LOSS_COINS, STRAY_DAILY_MAX - todayCoins));
+}
+
+/** 🥷 닌자냥: 차례가 온 뒤 이 시간 안에 두면 번개 손 (앱엔 "3초", 통신 지연 몫으로 0.5초 여유) */
+export const NINJA_SKIN = "NINJA_CAT";
+export const NINJA_QUICK_MS = 3500;
+export const NINJA_DAILY_MAX = 20;
+
+/** 🥷 이번 수로 받을 번개 손 💰. [elapsedMs]는 차례가 온 뒤 걸린 시간, [todayCoins]는 오늘 이미 받은 💰 */
+export function ninjaCoins(elapsedMs: number, todayCoins: number): number {
+  if (!(elapsedMs >= 0 && elapsedMs <= NINJA_QUICK_MS)) return 0;
+  return todayCoins < NINJA_DAILY_MAX ? 1 : 0;
+}
+
+/** 🕶️ 스파이냥: 훔칠 수 있는 효과 (대전 중이나 대전이 끝날 때 쓰이는 효과만. 출석·AI 전용·모습만인 캐릭터는 뺌) */
+export const SPY_SKIN = "SPY_CAT";
+export const SPY_STEALABLE = ["LUCKY_CAT", "DRAGON", "KNIGHT", "TREASURE", "SANTA", "CROWN", "SPACE", "PIRATE", "STRAY_CAT", "NINJA_CAT"];
+export const SPY_MAX_LOOT = 2;
+
+/** 🕶️ 진 상대의 효과 목록 [preyFx]에서 훔칠 효과 (최대 2개, 👯 쌍둥이면 그 둘) */
+export function spyLoot(preyFx: string[]): string[] {
+  return [...new Set(preyFx.filter((s) => SPY_STEALABLE.includes(s)))].slice(0, SPY_MAX_LOOT);
+}
+
+/** 🕶️ 저장해 둔 훔친 효과 (이상한 값은 버림) */
+export function cleanLoot(v: unknown): string[] {
+  return Array.isArray(v) ? spyLoot(v.filter((s): s is string => typeof s === "string")) : [];
 }
 
 /** 🧧 신년 햄스터: 세뱃돈 💰와 확률(%) — 20 (30%) · 30 (25%) · 40 (20%) · 50 (15%) · 100 (10%) */

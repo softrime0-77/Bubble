@@ -152,7 +152,8 @@ struct GameView<M: GameModel>: View {
 
                 turnBanner
                 if let d = game.deadline, !game.finished {
-                    TurnTimerView(deadline: d, totalSec: game.turnSec, mine: game.turn == me, skin: myLook)
+                    TurnTimerView(deadline: d, totalSec: game.turnSec, mine: game.turn == me, skin: myLook,
+                                  smoky: (game as? OnlineGame)?.opponentFx.contains(.ninjaCat) == true)
                         .padding(.top, 10)
                 }
                 GeometryReader { geo in

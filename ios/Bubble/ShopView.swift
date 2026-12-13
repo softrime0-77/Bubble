@@ -728,6 +728,12 @@ struct ShopView: View {
             return PremiumText.pirateDesc(Shop.pirateWinCoins, Shop.pirateBigCoins, Shop.pirateDailyMax,
                                           p.pirateDay == OnlineService.today() ? p.pirateCoins : 0,
                                           Shop.pirateMapStreak, Shop.pirateMapCoins, Shop.pirateMapDaily, p.pirateStreak)
+        case .strayCat:
+            return CatText.strayDesc(Shop.strayLossCoins, Shop.strayDailyMax, p.strayDay == OnlineService.today() ? p.strayCoins : 0)
+        case .ninjaCat:
+            return CatText.ninjaDesc(Shop.ninjaQuickSec, Shop.ninjaDailyMax, p.ninjaDay == OnlineService.today() ? p.ninjaCoins : 0, Shop.ninjaRevealSec)
+        case .spyCat:
+            return CatText.spyDesc(p.spyLoot.map { $0.label }.joined(separator: " + "))
         case .twin:
             let picks = Shop.twinFx(p.twinPick, owned: p.skins, score: p.score)
             return CharText.twinDesc(picks.isEmpty ? CharText.twinNone : picks.map { $0.label }.joined(separator: " + "))
@@ -738,7 +744,7 @@ struct ShopView: View {
 
     /// 스킨 카드 설명: 효과 설명 + 맞은 방울 흔적
     private func skinCardDesc(_ a: Animal, _ p: Profile) -> String {
-        let base: String = [.octopus, .penguin, .panda, .dragon, .rabbit, .knight, .morph, .treasure, .oracle, .twin, .santa, .newYear, .crown, .space, .pirate, .pinkCat, .blackCat, .snowHamster, .goldHamster, .traitorCat].contains(a) ? specialDesc(a, p) : a.lucky ? luckyDesc(p) : tr("✨ 영구 스킨 · 효과 없음", "✨ Permanent skin · no effect", zh: "✨ 永久皮肤 · 无效果", hi: "✨ हमेशा की स्किन · कोई असर नहीं", es: "✨ Aspecto permanente · sin efecto",
+        let base: String = [.octopus, .penguin, .panda, .dragon, .rabbit, .knight, .morph, .treasure, .oracle, .twin, .santa, .newYear, .crown, .space, .pirate, .strayCat, .ninjaCat, .spyCat, .pinkCat, .blackCat, .snowHamster, .goldHamster, .traitorCat].contains(a) ? specialDesc(a, p) : a.lucky ? luckyDesc(p) : tr("✨ 영구 스킨 · 효과 없음", "✨ Permanent skin · no effect", zh: "✨ 永久皮肤 · 无效果", hi: "✨ हमेशा की स्किन · कोई असर नहीं", es: "✨ Aspecto permanente · sin efecto",
                                  fr: "✨ Skin permanent · aucun effet", ar: "✨ مظهر دائم · بلا تأثير", de: "✨ Dauerhafter Skin · kein Effekt", pt: "✨ Skin permanente · sem efeito",
                                  ru: "✨ Навсегда · без эффекта", ja: "✨ 永久スキン · 効果なし", th: "✨ สกินถาวร · ไม่มีผล", vi: "✨ Skin vĩnh viễn · không có hiệu ứng", id: "✨ Skin permanen · tanpa efek", tw: "✨ 永久造型 · 無效果")
         return base + "\n" + markDesc(a)

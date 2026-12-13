@@ -4016,6 +4016,15 @@ private fun skinDesc(a: Animal, p: com.bubble.game.data.Profile): String = when 
         if (p.pirateDay == OnlineRepository.today()) p.pirateCoins else 0,
         Shop.PIRATE_MAP_STREAK, Shop.PIRATE_MAP_COINS, Shop.PIRATE_MAP_DAILY, p.pirateStreak,
     )
+    Animal.STRAY_CAT -> CatText.strayDesc(
+        Shop.STRAY_LOSS_COINS, Shop.STRAY_DAILY_MAX,
+        if (p.strayDay == OnlineRepository.today()) p.strayCoins else 0,
+    )
+    Animal.NINJA_CAT -> CatText.ninjaDesc(
+        Shop.NINJA_QUICK_SEC, Shop.NINJA_DAILY_MAX,
+        if (p.ninjaDay == OnlineRepository.today()) p.ninjaCoins else 0, Shop.NINJA_REVEAL_SEC,
+    )
+    Animal.SPY_CAT -> CatText.spyDesc(p.spyLoot.joinToString(" + ") { it.label })
     Animal.TWIN -> CharText.twinDesc(
         Shop.twinFx(p.twinPick, p.skins, p.score).joinToString(" + ") { it.label }.ifEmpty { CharText.twinNone },
     )
@@ -4034,6 +4043,9 @@ private fun markDesc(a: Animal): String = when (a) {
     Animal.CROWN -> PremiumText.markCrown
     Animal.SPACE -> PremiumText.markSpace
     Animal.PIRATE -> PremiumText.markPirate
+    Animal.STRAY_CAT -> CatText.markStray
+    Animal.NINJA_CAT -> CatText.markNinja
+    Animal.SPY_CAT -> CatText.markSpy
     Animal.SNOW_HAMSTER -> tr("❄️ 공격하면 맞은 방울이 꽁꽁 얼었다가 쨍그랑! (모습만)", "❄️ Hit bubbles freeze over, then shatter! (look only)", ja = "❄️ 攻撃した泡がカチコチに凍ってパリン！（見た目だけ）", zh = "❄️ 被打的泡泡结冰后啪地碎裂！（仅外观）", th = "❄️ ฟองที่โดนจะแข็งเป็นน้ำแข็งแล้วแตก! (แค่หน้าตา)", vi = "❄️ Bong bóng trúng đòn đóng băng rồi vỡ vụn! (chỉ ngoại hình)", id = "❄️ Gelembung yang kena membeku lalu pecah! (tampilan saja)", hi = "❄️ चोट खाए बबल जम जाते हैं, फिर चकनाचूर! (सिर्फ़ रूप)", ar = "❄️ الفقاعات المصابة تتجمد ثم تتحطم! (شكل فقط)", es = "❄️ ¡Las burbujas golpeadas se congelan y luego se rompen! (solo aspecto)", fr = "❄️ Les bulles touchées gèlent puis volent en éclats ! (look seulement)", de = "❄️ Getroffene Blasen frieren ein und zerspringen! (nur Optik)", pt = "❄️ As bolhas atingidas congelam e depois se estilhaçam! (só visual)", ru = "❄️ Пузыри после удара замерзают и разбиваются! (только вид)", tw = "❄️ 被打的泡泡結冰後啪地碎裂！（僅外觀）")
     Animal.GOLD_HAMSTER -> tr("✨ 공격하면 맞은 방울이 금빛으로 반짝 코팅 (모습만)", "✨ Hit bubbles get a shiny gold coat (look only)", ja = "✨ 攻撃した泡が金色にキラリ（見た目だけ）", zh = "✨ 被打的泡泡镀上金光（仅外观）", th = "✨ ฟองที่โดนจะเคลือบทองวาววับ (แค่หน้าตา)", vi = "✨ Bong bóng trúng đòn được phủ vàng óng (chỉ ngoại hình)", id = "✨ Gelembung yang kena dilapisi emas berkilau (tampilan saja)", hi = "✨ चोट खाए बबल पर चमकदार सुनहरी परत (सिर्फ़ रूप)", ar = "✨ الفقاعات المصابة تكتسي بطبقة ذهبية لامعة (شكل فقط)", es = "✨ Las burbujas golpeadas se cubren de oro brillante (solo aspecto)", fr = "✨ Les bulles touchées se couvrent d’or brillant (look seulement)", de = "✨ Getroffene Blasen bekommen einen glänzenden Goldüberzug (nur Optik)", pt = "✨ As bolhas atingidas ganham uma camada de ouro brilhante (só visual)", ru = "✨ Пузыри после удара покрываются блестящим золотом (только вид)", tw = "✨ 被打的泡泡鍍上金光（僅外觀）")
     Animal.PINK_CAT -> tr("💕 공격하면 맞은 방울에 하트 뿅뿅, 볼이 발그레 (모습만)", "💕 Hit bubbles blush and float hearts (look only)", ja = "💕 攻撃した泡にハートがポンポン（見た目だけ）", zh = "💕 被打的泡泡冒出爱心、脸红（仅外观）", th = "💕 ฟองที่โดนจะแก้มแดงและมีหัวใจลอย (แค่หน้าตา)", vi = "💕 Bong bóng trúng đòn ửng hồng và bay tim (chỉ ngoại hình)", id = "💕 Gelembung yang kena merona dan muncul hati (tampilan saja)", hi = "💕 चोट खाए बबल शरमाते हैं और दिल उड़ते हैं (सिर्फ़ रूप)", ar = "💕 الفقاعات المصابة تخجل وتطفو منها القلوب (شكل فقط)", es = "💕 Las burbujas golpeadas se sonrojan y sueltan corazones (solo aspecto)", fr = "💕 Les bulles touchées rougissent et font flotter des cœurs (look seulement)", de = "💕 Getroffene Blasen erröten und lassen Herzen schweben (nur Optik)", pt = "💕 As bolhas atingidas coram e soltam corações (só visual)", ru = "💕 Пузыри после удара краснеют, вокруг летают сердечки (только вид)", tw = "💕 被打的泡泡冒出愛心、臉紅（僅外觀）")
@@ -4810,6 +4822,8 @@ private fun TurnTimer(g: GameUi, now: Long) {
     // ❄️ 눈송이 · ✨ 황금 햄스터: 내 시간일 때 게이지 테마 (모습만, 시간은 그대로)
     val theme = if (mine) timerTheme(g.mySkin) else null
     val drift by t.animateFloat(0f, 1f, infiniteRepeatable(tween(2_400, easing = androidx.compose.animation.core.LinearEasing)), label = "drift")
+    // 🥷 닌자냥 연막: 상대가 닌자냥이면 상대 시간이 연기에 가려짐 (마지막 5초는 걷힘)
+    val smoke = !mine && Animal.NINJA_CAT in g.opponentFx && leftMs > Shop.NINJA_REVEAL_SEC * 1000L
 
     Column(
         Modifier.fillMaxWidth().padding(top = 10.dp, start = 24.dp, end = 24.dp),
@@ -4825,7 +4839,7 @@ private fun TurnTimer(g: GameUi, now: Long) {
             )
             Spacer(Modifier.width(8.dp))
             Text(
-                "${theme?.icon ?: "⏱"} $leftSec",
+                if (smoke) "🌫️ ?" else "${theme?.icon ?: "⏱"} $leftSec",
                 fontSize = if (urgent) 40.sp else 32.sp,
                 fontWeight = FontWeight.Black,
                 color = if (theme != null && !urgent) theme.colors[2] else color,
@@ -4839,7 +4853,16 @@ private fun TurnTimer(g: GameUi, now: Long) {
                 .clip(RoundedCornerShape(50))
                 .background(Color.White.copy(alpha = 0.7f)),
         ) {
-            Box(
+            if (smoke) {
+                // 🌫️ 연기가 게이지를 덮고 천천히 흘러감
+                androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                    drawRect(Color(0xFF9AA0AA))
+                    for (i in 0 until 6) {
+                        val x = size.width * (((i / 6f) + drift) % 1f)
+                        drawCircle(Color(0xFFD9DCE2).copy(alpha = 0.8f), size.height * 0.9f, androidx.compose.ui.geometry.Offset(x, size.height * (0.3f + 0.4f * (i % 2))))
+                    }
+                }
+            } else Box(
                 Modifier
                     .fillMaxWidth(fraction)
                     .fillMaxHeight()

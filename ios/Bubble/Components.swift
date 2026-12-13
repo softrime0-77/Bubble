@@ -293,6 +293,8 @@ struct TurnTimerView: View {
     let mine: Bool
     /// ❄️ 눈송이 · ✨ 황금 햄스터: 내 시간일 때 게이지 테마 (모습만)
     var skin: Animal? = nil
+    /// 🥷 상대가 닌자냥: 상대 시간이 연막으로 가려짐 (마지막 5초는 걷힘)
+    var smoky: Bool = false
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 0.1)) { tl in
@@ -305,12 +307,13 @@ struct TurnTimerView: View {
             let theme = mine ? TimerTheme.of(skin) : nil
             let drift = tl.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 2.4) / 2.4
             let leftSec = Int(left.rounded(.up))
+            let smoke = smoky && !mine && left > Double(Shop.ninjaRevealSec)
             VStack(spacing: 4) {
                 HStack(spacing: 8) {
                     Text(mine ? t("내 시간") : t("상대 시간"))
                         .font(.system(size: 14, weight: .bold))
                         .foregroundColor(UiColor.text.opacity(0.7))
-                    Text("\(theme?.icon ?? "⏱") \(Int(left.rounded(.up)))")
+                    Text(smoke ? "🌫️ ?" : "\(theme?.icon ?? "⏱") \(Int(left.rounded(.up)))")
                         .font(.system(size: urgent ? 40 : 32, weight: .black))
                         .foregroundColor(theme != nil && !urgent ? theme!.colors[2] : color)
                         .opacity(blink)
@@ -318,13 +321,21 @@ struct TurnTimerView: View {
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
                         Capsule().fill(.white.opacity(0.7))
-                        if let th = theme, !urgent {
+                        if smoke {
+                            // 🌫️ 연기가 게이지를 덮고 천천히 흘러감
+                            Capsule().fill(Color(hex: 0x9AA0AA))
+                            ForEach(0..<6, id: \.self) { i in
+                                Circle().fill(Color(hex: 0xD9DCE2).opacity(0.8)).frame(width: 20, height: 20)
+                                    .offset(x: geo.size.width * CGFloat((Double(i) / 6 + drift).truncatingRemainder(dividingBy: 1)) - 10, y: i % 2 == 0 ? -3 : 3)
+                            }
+                        } else if let th = theme, !urgent {
                             Capsule().fill(LinearGradient(colors: th.colors, startPoint: .leading, endPoint: .trailing))
                                 .frame(width: geo.size.width * fraction).opacity(blink)
                         } else {
                             Capsule().fill(color).frame(width: geo.size.width * fraction).opacity(blink)
                         }
                     }
+                    .clipShape(Capsule())
                 }
                 .frame(height: 12)
                 .overlay {

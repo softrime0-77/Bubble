@@ -270,7 +270,7 @@ object Music {
         Animal.CROWN -> R.raw.bgm_crown
         Animal.SPACE -> R.raw.bgm_space
         Animal.PIRATE -> R.raw.bgm_pirate
-        Animal.TRAITOR_CAT -> R.raw.bgm_cat
+        Animal.TRAITOR_CAT, Animal.STRAY_CAT, Animal.NINJA_CAT, Animal.SPY_CAT -> R.raw.bgm_cat
         Animal.HAMSTER -> R.raw.bgm_hamster
         else -> if (side == Side.CAT) R.raw.bgm_cat else R.raw.bgm_hamster
     }

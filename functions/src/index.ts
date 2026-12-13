@@ -19,7 +19,7 @@ import { GoogleAuth } from "google-auth-library";
 import { createHash } from "node:crypto";
 import { AiLevel, chooseMove, isAiLevel } from "./ai";
 import { nameCandidates, nameKey, withSuffix } from "./catalog";
-import { ANIMALS, BOOST_PRICE, cleanCountry, COSMETIC_SKINS, isCosmetic, isFreeSkin, lookSkin, DEFAULT_TURN_MS, POTION_PRICE, winPoints, rankBonus, revivesForGame, splitPayment, turnLimitAgainst, firstBuyBonus, LUCKY_SKIN, luckyRoll, isRankSkin, RANK_SKINS, PANDA_CHECKIN_BONUS, pandaEquipped, DRAGON_SKIN, dragonCoins, RABBIT_MAX_RIBBONS, RABBIT_SKIN, rabbitCoins, UNICORN_SKIN, unicornCoins, TUTORIAL_COINS, TUTORIAL_POTIONS, RANKED_MAX_REVIVES, BUNDLES, WRAP_PRICE, wrapsForGame, bundlePrice, RENAME_PRICE, cleanName, renameCost, adminValue, LAND_PRICE, landCheck, landHarvest, isBadName, knightShield, KNIGHT_SKIN, MORPH_SKIN, morphPick, TREASURE_SKIN, treasureRoll, ORACLE_SKIN, oracleWin, TWIN_SKIN, TWIN_COUNT, twinFx, twinPool, onSale, SANTA_SKIN, santaCoins, CROWN_SKIN, crownCoins, SPACE_SKIN, spaceStars, SPACE_STARS_RANDOM, SPACE_STARS_FRIEND, PIRATE_SKIN, pirateCoins, pirateMapCoins, NEW_YEAR_SKIN, newYearCoins, skinEquipped, clockOf, isClock } from "./catalog";
+import { ANIMALS, BOOST_PRICE, cleanCountry, COSMETIC_SKINS, isCosmetic, isFreeSkin, lookSkin, DEFAULT_TURN_MS, POTION_PRICE, winPoints, rankBonus, revivesForGame, splitPayment, turnLimitAgainst, firstBuyBonus, LUCKY_SKIN, luckyRoll, isRankSkin, RANK_SKINS, PANDA_CHECKIN_BONUS, pandaEquipped, DRAGON_SKIN, dragonCoins, RABBIT_MAX_RIBBONS, RABBIT_SKIN, rabbitCoins, UNICORN_SKIN, unicornCoins, TUTORIAL_COINS, TUTORIAL_POTIONS, RANKED_MAX_REVIVES, BUNDLES, WRAP_PRICE, wrapsForGame, bundlePrice, RENAME_PRICE, cleanName, renameCost, adminValue, LAND_PRICE, landCheck, landHarvest, isBadName, knightShield, KNIGHT_SKIN, MORPH_SKIN, morphPick, TREASURE_SKIN, treasureRoll, ORACLE_SKIN, oracleWin, TWIN_SKIN, TWIN_COUNT, twinFx, twinPool, onSale, SANTA_SKIN, santaCoins, CROWN_SKIN, crownCoins, SPACE_SKIN, spaceStars, SPACE_STARS_RANDOM, SPACE_STARS_FRIEND, PIRATE_SKIN, pirateCoins, pirateMapCoins, NEW_YEAR_SKIN, newYearCoins, STRAY_SKIN, strayCoins, NINJA_SKIN, ninjaCoins, SPY_SKIN, spyLoot, cleanLoot, skinEquipped, clockOf, isClock } from "./catalog";
 import { CHECKIN_COINS, CHECKIN_POTION_DAY, MISSIONS, completesAll, dailyMissions, MISSION_ALL_BONUS, missionProgress, nextStreak, POTION_ADS_PER_DAY, potionAdsToday, weekEndsAt, weekKey, weeklyReward } from "./rewards";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { getMessaging } from "firebase-admin/messaging";
@@ -400,6 +400,41 @@ function rewardFields(r: ReturnType<typeof winRewards>) {
 }
 
 /**
+ * 🍼 길냥이: 랜덤 매칭·점수 걸린 친구 대전에서 지면 동냥 💰 +5 (하루 최대 20).
+ * 기권한 판은 안 줌 (일부러 져서 받기 방지). 진 사람 문서에 넣을 필드를 돌려줌
+ */
+function strayLoss(loser: DocumentSnapshot, fx: string[], reason: string) {
+  if (!fx.includes(STRAY_SKIN) || reason === "forfeit") return { user: {}, coins: 0 };
+  const today = dayKey(Date.now());
+  const got = loser.get("strayDay") === today ? ((loser.get("strayCoins") as number | undefined) ?? 0) : 0;
+  const coins = strayCoins(got);
+  if (coins <= 0) return { user: {}, coins: 0 };
+  return { user: { strayDay: today, strayCoins: got + coins, coins: FieldValue.increment(coins) }, coins };
+}
+
+/** 🕶️ 스파이냥: 랜덤 매칭을 이기면 진 상대의 효과를 훔쳐 둠 (다음 판에 같이 씀). 훔칠 게 없으면 그대로 */
+function spyWin(fx: string[], preyFx: string[]) {
+  if (!fx.includes(SPY_SKIN)) return { user: {}, loot: [] as string[] };
+  const loot = spyLoot(preyFx);
+  if (loot.length === 0) return { user: {}, loot };
+  return { user: { spyLoot: loot }, loot };
+}
+
+/** 🕶️ 새 판(랜덤 매칭·친구 대전)에 같이 쓸 훔친 효과. 쓰고 나면 [spyClear]로 지움 */
+function lootOf(profile: DocumentSnapshot): string[] {
+  return cleanLoot(profile.get("spyLoot"));
+}
+
+function spyClear(tx: Transaction, profile: DocumentSnapshot) {
+  if (profile.get("spyLoot") !== undefined) tx.update(profile.ref, { spyLoot: FieldValue.delete() });
+}
+
+/** 효과 목록 두 개를 겹치지 않게 합침 */
+function mergeFx(a: string[], b: string[]): string[] {
+  return [...new Set([...a, ...b])];
+}
+
+/**
  * 📦 보물 햄스터: 랜덤 매칭을 이기면 20% 확률로 보물상자 (💰 5~30 또는 💖 1개, 하루 2번).
  * 이긴 사람 문서에 넣을 필드와 결과 화면용 값을 돌려줌
  */
@@ -480,10 +515,13 @@ function finishGame(
     const catDelta = catWon ? d.win : shield.delta;
     const hamDelta = catWon ? shield.delta : d.win;
     const rabbit = game.rated ? winRewards(catWon ? users.cat : users.ham, fxOf(game, win), false) : null;
+    // 🍼 길냥이 동냥 (점수 걸린 판에서 진 쪽만)
+    const stray = game.rated ? strayLoss(loserSnap, fxOf(game, catWon ? "HAMSTER" : "CAT"), reason) : { user: {}, coins: 0 };
     tx.update(gameRef, {
       ...extra, status: "finished", winner: win, reason, catDelta, hamDelta, catBonus: 0, hamBonus: 0,
       ...(rabbit ? rewardFields(rabbit) : { rabbitCoins: 0, rabbitStreak: 0, unicornCoins: 0, santaCoins: 0 }),
       catShield: !catWon && shield.used, hamShield: catWon && shield.used,
+      strayCoins: stray.coins,
     });
     recordRecent(tx, gameRef.id, game, win, users);
     if (game.rated) {
@@ -493,13 +531,13 @@ function finishGame(
         ...missionProgress(users.cat.data() ?? {}, today, { play: 1, win: catWon ? 1 : 0, random: 0 }),
         ...scoreInc(users.cat, catDelta), [catWon ? "wins" : "losses"]: FieldValue.increment(1),
         ...streakField(catWon, fxOf(game, "CAT")),
-        ...(catWon ? rabbit?.user : shield.user),
+        ...(catWon ? { ...rabbit?.user } : { ...shield.user, ...stray.user }),
       });
       tx.update(users.ham.ref, {
         ...missionProgress(users.ham.data() ?? {}, today, { play: 1, win: catWon ? 0 : 1, random: 0 }),
         ...scoreInc(users.ham, hamDelta), [catWon ? "losses" : "wins"]: FieldValue.increment(1),
         ...streakField(!catWon, fxOf(game, "HAMSTER")),
-        ...(catWon ? shield.user : rabbit?.user),
+        ...(catWon ? { ...shield.user, ...stray.user } : { ...rabbit?.user }),
       });
       weeklyPoints(tx, users.cat, catDelta, catWon);
       weeklyPoints(tx, users.ham, hamDelta, !catWon);
@@ -527,12 +565,18 @@ function finishGame(
   if (winCoins > 0) winUser.coins = FieldValue.increment(winCoins);
   const winPotions = rabbit.spacePotions + chest.potions;
   if (winPotions > 0) winUser.potions = FieldValue.increment(winPotions);
+  // 🕶️ 스파이냥: 진 상대의 효과를 훔쳐 둠 (다음 판에 같이 씀)
+  const spy = spyWin(fxOf(game, win), fxOf(game, catWon ? "HAMSTER" : "CAT"));
+  Object.assign(winUser, spy.user);
+  // 🍼 길냥이: 진 쪽 동냥
+  const stray = strayLoss(catWon ? users.ham : users.cat, fxOf(game, catWon ? "HAMSTER" : "CAT"), reason);
   recordRecent(tx, gameRef.id, game, win, users);
   tx.update(gameRef, {
     ...extra, status: "finished", winner: win, reason, catDelta, hamDelta, catBonus, hamBonus,
     ...rewardFields(rabbit),
     catShield: !catWon && shield.used, hamShield: catWon && shield.used,
     treasureCoins: chest.coins, treasurePotions: chest.potions,
+    strayCoins: stray.coins, spyLoot: spy.loot,
   });
   const today = dayKey(Date.now());
   tx.update(users.cat.ref, {
@@ -540,14 +584,14 @@ function finishGame(
     ...scoreInc(users.cat, catDelta),
     [catWon ? "wins" : "losses"]: FieldValue.increment(1),
     ...streakField(catWon, fxOf(game, "CAT")),
-    ...(catWon ? { ...winUser, ...boostSpend(users.cat, game.catBoost === true) } : { ...shield.user, ...pirateReset(users.cat) }),
+    ...(catWon ? { ...winUser, ...boostSpend(users.cat, game.catBoost === true) } : { ...shield.user, ...pirateReset(users.cat), ...stray.user }),
   });
   tx.update(users.ham.ref, {
     ...missionProgress(users.ham.data() ?? {}, today, { play: 1, win: catWon ? 0 : 1, random: 1 }),
     ...scoreInc(users.ham, hamDelta),
     [catWon ? "losses" : "wins"]: FieldValue.increment(1),
     ...streakField(!catWon, fxOf(game, "HAMSTER")),
-    ...(catWon ? { ...shield.user, ...pirateReset(users.ham) } : { ...winUser, ...boostSpend(users.ham, game.hamBoost === true) }),
+    ...(catWon ? { ...shield.user, ...pirateReset(users.ham), ...stray.user } : { ...winUser, ...boostSpend(users.ham, game.hamBoost === true) }),
   });
   weeklyPoints(tx, users.cat, catDelta, catWon);
   weeklyPoints(tx, users.ham, hamDelta, !catWon);
@@ -863,8 +907,9 @@ async function confirmMatch(uid: string, oppId: string, myCountry: string | null
       hamSkin: hamAnimal ?? hamClock,
       catClock,
       hamClock,
-      catFx: twinFxOf(cat, catAnimal),
-      hamFx: twinFxOf(ham, hamAnimal),
+      // 🕶️ 스파이냥이 훔쳐 둔 효과도 이번 판에 같이 (쓰고 나면 지움)
+      catFx: mergeFx(twinFxOf(cat, catAnimal), lootOf(cat)),
+      hamFx: mergeFx(twinFxOf(ham, hamAnimal), lootOf(ham)),
       catMorph: isMorph(cat),
       hamMorph: isMorph(ham),
       catMorphTo: morphTarget(cat),
@@ -890,6 +935,8 @@ async function confirmMatch(uid: string, oppId: string, myCountry: string | null
     const matched = { status: "matched", gameId: gameRef.id, heartbeat: now };
     tx.update(meRef, matched);
     tx.update(oppRef, matched);
+    spyClear(tx, cat);
+    spyClear(tx, ham);
     return gameRef.id;
   });
 }
@@ -933,7 +980,9 @@ export const submitMove = onCall(async (req) => {
     const r = applyMove(board, side, move);
     // 🐉 아기 용: 상대 방울을 터뜨리면 💰 +2 (하루 최대 10)
     const dragonPop = myFx.includes(DRAGON_SKIN) && r.exploded !== null && r.exploded.side !== side;
-    const mine = move.kind === "revive" || luckyAttack || dragonPop ? await tx.get(myRef) : null;
+    // 🥷 닌자냥: 차례가 온 뒤 3초 안에 두면 💰 +1 (하루 최대 20, AI 대전은 시간 제한이 없어서 뺌)
+    const ninjaQuick = myFx.includes(NINJA_SKIN) && !game.vsAi && ninjaCoins(Date.now() - game.turnStartedAt, 0) > 0;
+    const mine = move.kind === "revive" || luckyAttack || dragonPop || ninjaQuick ? await tx.get(myRef) : null;
     // 🫧 상대 뽁뽁이가 막았으면 상대가 가진 뽁뽁이 1개 소모 (읽기는 쓰기보다 먼저)
     const oppRef = db.collection("users").doc(side === "CAT" ? game.hamUid : game.catUid);
     const oppWrapSnap = r.blocked ? await tx.get(oppRef) : null;
@@ -946,6 +995,9 @@ export const submitMove = onCall(async (req) => {
     const lucky = luckyAttack && mine !== null && luckyRoll(luckyToday, Math.random());
     const dragonToday = mine && mine.get("dragonDay") === today ? ((mine.get("dragonCoins") as number | undefined) ?? 0) : 0;
     const dragonGot = dragonPop && mine !== null ? dragonCoins(dragonToday) : 0;
+    const ninjaToday = mine && mine.get("ninjaDay") === today ? ((mine.get("ninjaCoins") as number | undefined) ?? 0) : 0;
+    const ninjaGot = ninjaQuick && mine !== null ? ninjaCoins(Date.now() - game.turnStartedAt, ninjaToday) : 0;
+    const moveCoins = (lucky ? 1 : 0) + dragonGot + ninjaGot;
     const update = {
       cat: r.board.cat,
       ham: r.board.ham,
@@ -968,12 +1020,13 @@ export const submitMove = onCall(async (req) => {
       explodedSide: r.exploded?.side ?? null,
       explodedIndex: r.exploded?.index ?? -1,
       lastLucky: lucky,
-      /** 이번 수로 받은 💰 (복냥이 1 · 아기 용 2) */
-      lastCoins: (lucky ? 1 : 0) + dragonGot,
+      /** 이번 수로 받은 💰 (복냥이 1 · 아기 용 2 · 닌자냥 1) */
+      lastCoins: moveCoins,
+      lastNinja: ninjaGot > 0,
       moveNo: game.moveNo + 1,
       turnStartedAt: Date.now(),
       // 이번 판에 캐릭터로 받은 💰 합계 (결과 화면에 보여줌)
-      ...((lucky ? 1 : 0) + dragonGot > 0 ? { [side === "CAT" ? "catCoins" : "hamCoins"]: FieldValue.increment((lucky ? 1 : 0) + dragonGot) } : {}),
+      ...(moveCoins > 0 ? { [side === "CAT" ? "catCoins" : "hamCoins"]: FieldValue.increment(moveCoins) } : {}),
     };
     // 🎭 변신 햄스터: 내 첫 수를 두고 나면 펑! 미리 정한 캐릭터로 변신 (다음 수부터 그 캐릭터 효과)
     const morphTo = side === "CAT" ? game.catMorphTo : game.hamMorphTo;
@@ -988,6 +1041,7 @@ export const submitMove = onCall(async (req) => {
     if (oppWrapSnap) tx.update(oppRef, wrapSpend(oppWrapSnap));
     if (lucky) tx.update(myRef, { coins: FieldValue.increment(1), luckyDay: today, luckyCoins: luckyToday + 1 });
     if (dragonGot > 0) tx.update(myRef, { coins: FieldValue.increment(dragonGot), dragonDay: today, dragonCoins: dragonToday + dragonGot });
+    if (ninjaGot > 0) tx.update(myRef, { coins: FieldValue.increment(ninjaGot), ninjaDay: today, ninjaCoins: ninjaToday + ninjaGot });
     if (win && players) {
       finishGame(tx, ref, game, win, "normal", players, update);
     } else {
@@ -2364,8 +2418,8 @@ export const joinFriendRoom = onCall(async (req) => {
       // 친구 대전: 동물(효과)은 안 쓰고, 무료 캐릭터(햄스터 옷)는 모습만 보여줌
       catSkin: lookSkin(cat.get("equipped"), cat.get("skins"), (cat.get("score") as number | undefined) ?? START_SCORE),
       hamSkin: lookSkin(ham.get("equipped"), ham.get("skins"), (ham.get("score") as number | undefined) ?? START_SCORE),
-      catFx: twinFxOf(cat, lookSkin(cat.get("equipped"), cat.get("skins"), (cat.get("score") as number | undefined) ?? START_SCORE)),
-      hamFx: twinFxOf(ham, lookSkin(ham.get("equipped"), ham.get("skins"), (ham.get("score") as number | undefined) ?? START_SCORE)),
+      catFx: mergeFx(twinFxOf(cat, lookSkin(cat.get("equipped"), cat.get("skins"), (cat.get("score") as number | undefined) ?? START_SCORE)), lootOf(cat)),
+      hamFx: mergeFx(twinFxOf(ham, lookSkin(ham.get("equipped"), ham.get("skins"), (ham.get("score") as number | undefined) ?? START_SCORE)), lootOf(ham)),
       catMorph: isMorph(cat),
       hamMorph: isMorph(ham),
       catMorphTo: morphTarget(cat),
@@ -2393,6 +2447,8 @@ export const joinFriendRoom = onCall(async (req) => {
     if (rated) tx.set(pairRef, { rated: FieldValue.increment(1), at: now }, { merge: true });
     if (myCountry && myProfile.get("country") !== myCountry) tx.update(myProfile.ref, { country: myCountry });
     tx.update(roomRef, { status: "matched", gameId: gameRef.id, guest: uid });
+    spyClear(tx, cat);
+    spyClear(tx, ham);
     return { gameId: gameRef.id, rated };
   });
 });

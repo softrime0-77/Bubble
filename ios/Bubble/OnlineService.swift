@@ -73,6 +73,13 @@ struct Profile: Equatable {
     var pirateCoins = 0
     /// 🏴‍☠️ 해적으로 랜덤 매칭 연승 수 (🗺️ 보물지도용)
     var pirateStreak = 0
+    /// 🍼 길냥이 동냥 · 🥷 닌자냥 번개 손으로 오늘 받은 💰 (Day가 오늘일 때만 유효)
+    var strayDay: String? = nil
+    var strayCoins = 0
+    var ninjaDay: String? = nil
+    var ninjaCoins = 0
+    /// 🕶️ 스파이냥이 훔쳐 둔 효과 (다음 판에 같이 씀)
+    var spyLoot: [Animal] = []
     /// 👯 쌍둥이 햄스터가 같이 쓸 캐릭터 (nil이면 아직 안 고름 → 서버가 앞의 2개)
     var twinPick: [String]? = nil
     var winStreak = 0
@@ -241,6 +248,9 @@ struct OnlineGameDoc {
     var pirateCoins: Int = 0
     /// 🗺️ 이긴 쪽이 보물지도로 받은 💰
     var pirateMap: Int = 0
+    /// 🍼 진 쪽이 길냥이 동냥으로 받은 💰 · 🕶️ 이긴 쪽이 훔친 효과
+    var strayCoins: Int = 0
+    var spyLoot: [Animal] = []
 
     /// 이 판에서 [s]에게 적용되는 캐릭터 효과 (지금 캐릭터 + 👯 쌍둥이가 고른 것). 서버 fxOf와 같게
     func fx(_ s: Side) -> [Animal] { (skin(s).map { [$0] } ?? []) + (s == .cat ? catFx : hamFx) }
@@ -1239,6 +1249,11 @@ final class OnlineService: ObservableObject {
             pirateDay: d["pirateDay"] as? String,
             pirateCoins: int(d["pirateCoins"]) ?? 0,
             pirateStreak: int(d["pirateStreak"]) ?? 0,
+            strayDay: d["strayDay"] as? String,
+            strayCoins: int(d["strayCoins"]) ?? 0,
+            ninjaDay: d["ninjaDay"] as? String,
+            ninjaCoins: int(d["ninjaCoins"]) ?? 0,
+            spyLoot: ((d["spyLoot"] as? [Any]) ?? []).compactMap { ($0 as? String).flatMap(Animal.init(rawValue:)) },
             twinPick: (d["twinPick"] as? [Any])?.compactMap { $0 as? String },
             winStreak: int(d["winStreak"]) ?? 0,
             freeRenameUsed: d["freeRenameUsed"] as? Bool ?? false,
@@ -1337,7 +1352,9 @@ final class OnlineService: ObservableObject {
             spaceStars: int(d["spaceStars"]) ?? 0,
             spacePotions: int(d["spacePotions"]) ?? 0,
             pirateCoins: int(d["pirateCoins"]) ?? 0,
-            pirateMap: int(d["pirateMap"]) ?? 0
+            pirateMap: int(d["pirateMap"]) ?? 0,
+            strayCoins: int(d["strayCoins"]) ?? 0,
+            spyLoot: ((d["spyLoot"] as? [Any]) ?? []).compactMap { ($0 as? String).flatMap(Animal.init(rawValue:)) }
         )
     }
 

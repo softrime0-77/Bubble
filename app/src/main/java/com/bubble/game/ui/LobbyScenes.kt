@@ -91,6 +91,9 @@ private fun sceneArt(skin: Animal?): Int = when (skin) {
     Animal.CROWN -> R.drawable.lobby_bg_crown
     Animal.SPACE -> R.drawable.lobby_bg_space
     Animal.PIRATE -> R.drawable.lobby_bg_pirate
+    Animal.STRAY_CAT -> R.drawable.lobby_bg_stray_cat
+    Animal.NINJA_CAT -> R.drawable.lobby_bg_ninja_cat
+    Animal.SPY_CAT -> R.drawable.lobby_bg_spy_cat
     else -> R.drawable.lobby_bg_default
 }
 
@@ -114,6 +117,9 @@ private fun DrawScope.sceneParticles(skin: Animal?, sec: Float) {
         Animal.KNIGHT, Animal.CROWN -> goldDust(sec)
         Animal.SPACE -> pastelStars(sec)
         Animal.PIRATE -> bubbles(sec, rainbow = false)
+        Animal.STRAY_CAT -> fallingCoins(sec)       // 🍼 동냥 그릇에 동전이 짤랑
+        Animal.NINJA_CAT -> petals(sec)             // 🥷 기와지붕 위 벚꽃잎
+        Animal.SPY_CAT -> nightStars(sec, fireflies = true) // 🕶️ 밤 골목
         else -> butterflies(sec)
     }
 }
@@ -281,6 +287,9 @@ private fun fxFor(skin: Animal?): Fx = when (skin) {
     Animal.CROWN -> Fx(Color(0xFFFFD54F), Color(0xFFFFF8DC), false)
     Animal.SPACE -> Fx(Color(0xFFB79CFF), Color(0xFFE6F0FF), true)
     Animal.PIRATE -> Fx(Color(0xFF7FE0FF), Color.White, false)
+    Animal.STRAY_CAT -> Fx(Color(0xFFFFC2CF), Color(0xFFFFF6E0), false)
+    Animal.NINJA_CAT -> Fx(Color(0xFFFFB3D6), Color(0xFFE8FFF4), false)
+    Animal.SPY_CAT -> Fx(Color(0xFFFFD27F), Color(0xFFEDE6FF), true)
     else -> Fx(Color(0xFFFFB3D6), Color(0xFFFFFFF0), false)
 }
 

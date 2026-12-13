@@ -35,6 +35,9 @@ enum MarkKind: CaseIterable {
         case .space: return .galaxy     // 🌌 우주 햄스터: 은하수 별가루
         case .pirate: return .wave      // 🏴‍☠️ 해적 햄스터: 큰 파도가 촤악
         case .traitorCat: return .paw   // 🐱 배신냥: 고양이 발도장
+        case .strayCat: return .paw     // 🍼 길냥이: 고양이 발도장
+        case .ninjaCat: return .slash   // 🥷 닌자냥: 수리검이 쓱
+        case .spyCat: return .claw      // 🕶️ 스파이냥: 몰래 할퀴기
         case .hamster: return .seed
         default: return SideLook.of(side) == .cat ? .paw : .seed
         }
@@ -705,6 +708,9 @@ func markDesc(_ a: Animal) -> String {
     case .crown: return PremiumText.markCrown
     case .space: return PremiumText.markSpace
     case .pirate: return PremiumText.markPirate
+    case .strayCat: return CatText.markStray
+    case .ninjaCat: return CatText.markNinja
+    case .spyCat: return CatText.markSpy
     default: return ""
     }
 }

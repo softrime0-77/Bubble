@@ -95,6 +95,9 @@ struct Critter: View {
                 case .unicorn: drawUnicorn(&ctx, size, closed, happy)
                 case .knight, .morph, .treasure, .oracle, .twin, .santa, .newYear, .crown, .space, .pirate: drawHamster(&ctx, size, closed, happy)
                 case .traitorCat: drawCat(&ctx, size, closed, happy)
+                case .strayCat: drawCat(&ctx, size, closed, happy, fur: Color(hex: 0xF8C4CC), stripe: Color(hex: 0xE79AA8), muzzle: Color(hex: 0xFFEEF1))
+                case .ninjaCat: drawCat(&ctx, size, closed, happy, fur: Color(hex: 0xA8E6CF), stripe: Color(hex: 0x6CC3A0), muzzle: Color(hex: 0xEFFFF7))
+                case .spyCat: drawCat(&ctx, size, closed, happy, fur: Color(hex: 0xC9B8F0), stripe: Color(hex: 0x9F8BD6), muzzle: Color(hex: 0xF3EEFF))
                 case .luckyCat:
                     drawCat(&ctx, size, closed, happy, fur: Color(hex: 0xFFFBF2), stripe: Color(hex: 0xF2A33A), muzzle: .white)
                     drawLuckyCharm(&ctx, size)

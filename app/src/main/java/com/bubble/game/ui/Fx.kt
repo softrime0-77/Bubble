@@ -101,6 +101,9 @@ fun fxTheme(side: Side, skin: Animal?): FxTheme = when (skin ?: if (com.bubble.g
     Animal.TWIN -> FxTheme(listOf(Color(0xFFFF9EC7), Color(0xFFC6A8FF), Color(0xFFFFD7A8), Color.White), listOf(FxShape.HEART, FxShape.STAR), "💞")
     Animal.TRAITOR_CAT -> FxTheme(listOf(Color(0xFFFF8C96), Color(0xFFFFE482), Color(0xFF8CC3FF), Color(0xFFA0E1A0), Color.White), listOf(FxShape.PAW, FxShape.STAR), "🐱")
     Animal.LUCKY_CAT -> FxTheme(listOf(Color(0xFFFFC21A), Color(0xFFE5303F), Color.White, Color(0xFFFFE680)), listOf(FxShape.COIN, FxShape.STAR, FxShape.HEART), "💰")
+    Animal.STRAY_CAT -> FxTheme(listOf(Color(0xFFFFB3C6), Color(0xFFFFC21A), Color(0xFFB8E0FF), Color(0xFFC8F0B8), Color.White), listOf(FxShape.COIN, FxShape.PAW, FxShape.HEART), "🪙")
+    Animal.NINJA_CAT -> FxTheme(listOf(Color(0xFF6CC3A0), Color(0xFF3A3F4B), Color(0xFFFFB3D6), Color.White), listOf(FxShape.STAR, FxShape.LEAF, FxShape.CLOUD), "🥷")
+    Animal.SPY_CAT -> FxTheme(listOf(Color(0xFFB79CFF), Color(0xFFE8D3A2), Color(0xFF3A3F4B), Color(0xFFFFE680), Color.White), listOf(FxShape.STAR, FxShape.MOON, FxShape.PAW), "🕶️")
     Animal.SHEEP -> FxTheme(listOf(Color(0xFF9EC9FF), Color.White, Color(0xFFFFC2DE), Color(0xFFE8F1FF)), listOf(FxShape.CLOUD, FxShape.STAR), "☁️")
     Animal.DOG -> FxTheme(listOf(Color(0xFFC98A4B), Color(0xFF7FD3FF), Color.White, Color(0xFFFFE0B0)), listOf(FxShape.BONE, FxShape.PAW, FxShape.STAR), "🦴")
     Animal.GIRAFFE -> FxTheme(listOf(Color(0xFFFFC53D), Color(0xFF6CCB5F), Color(0xFFD9893A), Color.White), listOf(FxShape.LEAF, FxShape.STAR), "🍃")
@@ -1264,6 +1267,9 @@ fun winFx(side: Side, skin: Animal?): List<WinFx> = when (skin ?: if (com.bubble
     Animal.SPACE -> listOf(WinFx.NIGHT, WinFx.FIREWORKS)    // 🌌 밤하늘 별똥별 + 은하 폭죽
     Animal.PIRATE -> listOf(WinFx.FIREWORKS, WinFx.STORM)   // 🏴‍☠️ 금화 폭죽 + 파도 물보라
     Animal.TRAITOR_CAT -> listOf(WinFx.RAINBOW, WinFx.PAWS) // 🐱 무지개 + 고양이 발자국 (햄스터 편!)
+    Animal.STRAY_CAT -> listOf(WinFx.FIREWORKS, WinFx.PAWS)  // 🍼 동전 폭죽 + 길냥이 발자국
+    Animal.NINJA_CAT -> listOf(WinFx.STORM, WinFx.PAWS)      // 🥷 꽃잎 회오리 + 닌자 발자국
+    Animal.SPY_CAT -> listOf(WinFx.NIGHT, WinFx.FIREWORKS)   // 🕶️ 밤 골목 + 불꽃놀이
     Animal.SHEEP -> listOf(WinFx.CLOUDS)                    // ☁️ 구름이 둥실
     Animal.DOG -> listOf(WinFx.PAWS)                        // 🦴 발자국 + 뼈다귀
     Animal.GIRAFFE -> listOf(WinFx.STORM)                   // 🍃 잎사귀 회오리
@@ -1551,6 +1557,9 @@ fun timerTheme(skin: Animal?): TimerTheme? = when (skin) {
     Animal.CROWN -> TimerTheme("👑", listOf(Color(0xFFFFF4B0), Color(0xFFFFC21A), Color(0xFFE5303F)), FxShape.COIN)
     Animal.SPACE -> TimerTheme("🌌", listOf(Color(0xFFB3C7FF), Color(0xFF9B7BFF), Color(0xFF3B2A6B)), FxShape.STAR)
     Animal.PIRATE -> TimerTheme("⚓", listOf(Color(0xFFB3E5FC), Color(0xFF29B6F6), Color(0xFF0277BD)), FxShape.DROP)
+    Animal.STRAY_CAT -> TimerTheme("🪙", listOf(Color(0xFFFFE3EA), Color(0xFFFFB3C6), Color(0xFFE88AA0)), FxShape.COIN)
+    Animal.NINJA_CAT -> TimerTheme("🥷", listOf(Color(0xFFD6F5E8), Color(0xFF6CC3A0), Color(0xFF3A3F4B)), FxShape.LEAF)
+    Animal.SPY_CAT -> TimerTheme("🕶️", listOf(Color(0xFFEDE6FF), Color(0xFFB79CFF), Color(0xFF4B3D7A)), FxShape.MOON)
     Animal.BLACK_CAT -> TimerTheme("🌙", listOf(Color(0xFF9B8CFF), Color(0xFF6A4DE0), Color(0xFF3B2A6B)), FxShape.STAR)
     else -> null
 }

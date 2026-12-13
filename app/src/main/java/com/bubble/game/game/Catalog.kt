@@ -143,6 +143,12 @@ enum class Animal(
     SPACE("우주 햄스터", "Space Hamster", 3000, Shop.DEFAULT_TURN_SEC, cosmetic = true),
     /** 🏴‍☠️ 해적 햄스터: 랜덤 매칭을 이기면 약탈 💰 +5 (상대가 👑 왕관이면 +10), 하루 최대 40 */
     PIRATE("해적 햄스터", "Pirate Hamster", 2000, Shop.DEFAULT_TURN_SEC, cosmetic = true),
+    /** 🍼 길냥이: 랜덤 매칭·점수 걸린 친구 대전에서 지면 동냥 💰 +5 (하루 최대 20, 기권은 빼고) */
+    STRAY_CAT("길냥이", "Stray Cat", 1000, Shop.DEFAULT_TURN_SEC, cosmetic = true),
+    /** 🥷 닌자냥: 3초 안에 두면 번개 손 💰 +1 (하루 최대 20, AI 대전 빼고) · 상대 화면에 내 시간이 연막으로 가려짐 (마지막 5초는 보임) */
+    NINJA_CAT("닌자냥", "Ninja Cat", 2000, Shop.DEFAULT_TURN_SEC, cosmetic = true),
+    /** 🕶️ 스파이냥: 랜덤 매칭을 이기면 진 상대의 캐릭터 효과를 훔쳐 다음 한 판 같이 씀 */
+    SPY_CAT("스파이냥", "Spy Cat", 2000, Shop.DEFAULT_TURN_SEC, cosmetic = true),
     /** 🦄 유니콘: 팔지 않음. 다이아 계급 이상이면 장착 */
     UNICORN("유니콘 햄스터", "Unicorn Hamster", 0, Shop.DEFAULT_TURN_SEC),
     ;
@@ -177,7 +183,7 @@ enum class Animal(
     val lucky: Boolean get() = this == LUCKY_CAT
 
     /** 그릴 때 고양이 모양인지 (상점 미리보기용). 세계관상 내 캐릭터는 모두 햄스터 */
-    val looksLikeCat: Boolean get() = this == TRAITOR_CAT
+    val looksLikeCat: Boolean get() = this == TRAITOR_CAT || this == STRAY_CAT || this == NINJA_CAT || this == SPY_CAT
 
     /** 소모품 동물 (랜덤 매칭 1판에 1개, 상대 턴을 줄임) */
     val consumable: Boolean get() = !free && !cosmetic && !rankOnly
@@ -217,6 +223,9 @@ enum class Animal(
             CROWN -> listOf("王冠仓鼠", "क्राउन हैम्स्टर", "Hámster corona", "Hamster couronne", "هامستر التاج", "Kronenhamster", "Hamster coroa", "Хомяк в короне", "おうかんハムスター", "แฮมสเตอร์มงกุฎ", "Hamster vương miện", "Hamster mahkota", "王冠倉鼠")
             SPACE -> listOf("宇宙仓鼠", "अंतरिक्ष हैम्स्टर", "Hámster espacial", "Hamster de l’espace", "هامستر الفضاء", "Weltraumhamster", "Hamster espacial", "Космический хомяк", "うちゅうハムスター", "แฮมสเตอร์อวกาศ", "Hamster vũ trụ", "Hamster antariksa", "宇宙倉鼠")
             PIRATE -> listOf("海盗仓鼠", "समुद्री डाकू हैम्स्टर", "Hámster pirata", "Hamster pirate", "هامستر القرصان", "Piratenhamster", "Hamster pirata", "Хомяк-пират", "かいぞくハムスター", "แฮมสเตอร์โจรสลัด", "Hamster cướp biển", "Hamster bajak laut", "海盜倉鼠")
+            STRAY_CAT -> listOf("流浪猫", "आवारा बिल्ली", "Gato callejero", "Chat errant", "القط الشارد", "Streunerkatze", "Gato de rua", "Бродячий кот", "のらネコ", "แมวจร", "Mèo hoang", "Kucing jalanan", "流浪貓")
+            NINJA_CAT -> listOf("忍者猫", "निंजा बिल्ली", "Gato ninja", "Chat ninja", "القط النينجا", "Ninjakatze", "Gato ninja", "Кот-ниндзя", "にんじゃネコ", "แมวนินจา", "Mèo ninja", "Kucing ninja", "忍者貓")
+            SPY_CAT -> listOf("间谍猫", "जासूस बिल्ली", "Gato espía", "Chat espion", "القط الجاسوس", "Spionkatze", "Gato espião", "Кот-шпион", "スパイネコ", "แมวสายลับ", "Mèo điệp viên", "Kucing mata-mata", "間諜貓")
             UNICORN -> listOf("独角兽仓鼠", "यूनिकॉर्न हैम्स्टर", "Hámster unicornio", "Hamster licorne", "هامستر وحيد القرن", "Einhorn-Hamster", "Hamster unicórnio", "Хомяк-единорог", "ユニコーンハムスター", "แฮมสเตอร์ยูนิคอร์น", "Hamster kỳ lân", "Hamster Unicorn", "獨角獸倉鼠")
         }
 
@@ -302,6 +311,13 @@ object Shop {
     const val PIRATE_MAP_STREAK = 3
     const val PIRATE_MAP_COINS = 20
     const val PIRATE_MAP_DAILY = 2
+    /** 🍼 길냥이 동냥: 질 때 💰, 하루 최대 (functions/src/catalog.ts STRAY_*와 같게) */
+    const val STRAY_LOSS_COINS = 5
+    const val STRAY_DAILY_MAX = 20
+    /** 🥷 닌자냥 번개 손: 몇 초 안에 두면 💰 +1, 하루 최대 · 연막이 걷히는 마지막 초 (functions/src/catalog.ts NINJA_*와 같게) */
+    const val NINJA_QUICK_SEC = 3
+    const val NINJA_DAILY_MAX = 20
+    const val NINJA_REVEAL_SEC = 5
     /** 🧧 세뱃돈 범위와 대박(100)이 나올 확률(%) (functions/src/catalog.ts NEW_YEAR_TABLE과 같게) */
     const val NEW_YEAR_MIN = 20
     const val NEW_YEAR_MAX = 100

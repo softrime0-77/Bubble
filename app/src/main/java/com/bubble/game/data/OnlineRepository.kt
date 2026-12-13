@@ -109,6 +109,13 @@ data class Profile(
     val pirateCoins: Int = 0,
     /** 🏴‍☠️ 해적으로 랜덤 매칭 연승 수 (🗺️ 보물지도용) */
     val pirateStreak: Int = 0,
+    /** 🍼 길냥이 동냥 · 🥷 닌자냥 번개 손으로 오늘 받은 💰 (Day가 오늘일 때만 유효) */
+    val strayDay: String? = null,
+    val strayCoins: Int = 0,
+    val ninjaDay: String? = null,
+    val ninjaCoins: Int = 0,
+    /** 🕶️ 스파이냥이 훔쳐 둔 효과 (다음 판에 같이 씀) */
+    val spyLoot: List<Animal> = emptyList(),
     /** 👯 쌍둥이 햄스터가 같이 쓸 캐릭터 (null이면 아직 안 고름 → 서버가 앞의 2개) */
     val twinPick: List<String>? = null,
     /** 🐰 연승 (랜덤 매칭·점수 걸린 친구 대전) */
@@ -325,6 +332,10 @@ data class OnlineGame(
     val pirateCoins: Int = 0,
     /** 🗺️ 이긴 쪽이 보물지도로 받은 💰 */
     val pirateMap: Int = 0,
+    /** 🍼 진 쪽이 길냥이 동냥으로 받은 💰 */
+    val strayCoins: Int = 0,
+    /** 🕶️ 이긴 쪽이 스파이냥으로 훔친 효과 */
+    val spyLoot: List<Animal> = emptyList(),
 ) {
     /** 이 판에서 [side]에게 적용되는 캐릭터 효과 (지금 캐릭터 + 👯 쌍둥이가 고른 것). 서버 fxOf와 같게 */
     fun fxOf(side: Side): List<Animal> = listOfNotNull(skinOf(side)) + (if (side == Side.CAT) catFx else hamFx)
@@ -947,6 +958,11 @@ class OnlineRepository(context: Context) {
         pirateDay = getString("pirateDay"),
         pirateCoins = (getLong("pirateCoins") ?: 0).toInt(),
         pirateStreak = (getLong("pirateStreak") ?: 0).toInt(),
+        strayDay = getString("strayDay"),
+        strayCoins = (getLong("strayCoins") ?: 0).toInt(),
+        ninjaDay = getString("ninjaDay"),
+        ninjaCoins = (getLong("ninjaCoins") ?: 0).toInt(),
+        spyLoot = (get("spyLoot") as? List<*>).orEmpty().mapNotNull { Animal.of(it as? String) },
         twinPick = (get("twinPick") as? List<*>)?.mapNotNull { it as? String },
         winStreak = (getLong("winStreak") ?: 0).toInt(),
         freeRenameUsed = getBoolean("freeRenameUsed") ?: false,
@@ -1055,6 +1071,8 @@ class OnlineRepository(context: Context) {
             spacePotions = (getLong("spacePotions") ?: 0).toInt(),
             pirateCoins = (getLong("pirateCoins") ?: 0).toInt(),
             pirateMap = (getLong("pirateMap") ?: 0).toInt(),
+            strayCoins = (getLong("strayCoins") ?: 0).toInt(),
+            spyLoot = (get("spyLoot") as? List<*>).orEmpty().mapNotNull { Animal.of(it as? String) },
             treasurePotions = (getLong("treasurePotions") ?: 0).toInt(),
             turnStartedAt = getLong("turnStartedAt") ?: System.currentTimeMillis(),
             catDelta = getLong("catDelta")?.toInt(),

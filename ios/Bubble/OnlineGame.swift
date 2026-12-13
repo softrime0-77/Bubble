@@ -51,6 +51,9 @@ final class OnlineGame: GameModel {
     @Published private(set) var spacePotions = 0
     @Published private(set) var pirateCoins = 0
     @Published private(set) var pirateMap = 0
+    /// 🍼 진 판에 받은 길냥이 동냥 💰 · 🕶️ 이긴 판에 훔친 효과
+    @Published private(set) var strayCoins = 0
+    @Published private(set) var spyLoot: [Animal] = []
     @Published private(set) var deadline: Date? = nil
     @Published private(set) var turnSec = Shop.defaultTurnSec
     @Published private(set) var busy = true
@@ -232,6 +235,8 @@ final class OnlineGame: GameModel {
         spacePotions = g.winner == side ? g.spacePotions : 0
         pirateCoins = g.winner == side ? g.pirateCoins : 0
         pirateMap = g.winner == side ? g.pirateMap : 0
+        strayCoins = g.winner != nil && g.winner != side ? g.strayCoins : 0
+        spyLoot = g.winner == side ? g.spyLoot : []
         opponentSkin = g.skin(side.opponent)
         myCountry = g.country(side)
         opponentCountry = g.country(side.opponent)

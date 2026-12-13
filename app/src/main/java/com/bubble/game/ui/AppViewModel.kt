@@ -183,6 +183,9 @@ data class GameUi(
     val spacePotions: Int = 0,
     val pirateCoins: Int = 0,
     val pirateMap: Int = 0,
+    /** 🍼 진 판에 받은 길냥이 동냥 💰 · 🕶️ 이긴 판에 훔친 효과 */
+    val strayCoins: Int = 0,
+    val spyLoot: List<Animal> = emptyList(),
 ) {
     /** 🔮 예언을 쓸 수 있는 판 (점수가 걸린 AI 대전 + 예언 효과) */
     val canOracle: Boolean get() = scoredAi && !finished && Animal.ORACLE in myFx
@@ -1405,6 +1408,8 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
             spacePotions = if (og.winner == side) og.spacePotions else 0,
             pirateCoins = if (og.winner == side) og.pirateCoins else 0,
             pirateMap = if (og.winner == side) og.pirateMap else 0,
+            strayCoins = if (og.winner != null && og.winner != side) og.strayCoins else 0,
+            spyLoot = if (og.winner == side) og.spyLoot else emptyList(),
             myRibbons = og.ribbonsOf(side),
             opponentRibbons = og.ribbonsOf(side.opponent),
             myCountry = og.countryOf(side),

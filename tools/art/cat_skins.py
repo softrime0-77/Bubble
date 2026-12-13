@@ -8,11 +8,31 @@
 import os
 import sys
 
+import numpy as np
 from PIL import Image
+from scipy import ndimage
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from limited_skins import ROOT, save  # noqa: E402
+import premium_skins  # noqa: E402
 from premium_skins import pair  # noqa: E402
+
+HOLE_MIN = 250  # 이보다 큰 "안쪽 흰 구멍"은 배경 (수염·팔 사이로 보이는 흰 바탕). 작은 건 흰 털이라 그대로
+
+
+def matte_holes(rgb: np.ndarray) -> np.ndarray:
+    """가장자리와 이어진 흰 바탕 + 팔·수염에 갇힌 큰 흰 구멍까지 투명하게"""
+    alpha = _matte(rgb)
+    white = rgb.astype(np.int32).min(axis=2) > 240
+    lab, n = ndimage.label(white)
+    sizes = ndimage.sum(white, lab, range(1, n + 1))
+    holes = [i + 1 for i, sz in enumerate(sizes) if sz > HOLE_MIN]
+    alpha[np.isin(lab, holes)] = 0
+    return alpha
+
+
+_matte = premium_skins.matte
+premium_skins.matte = matte_holes
 
 NAMES = ["stray_cat", "ninja_cat", "spy_cat"]
 BG_W, BG_H = 756, 1344

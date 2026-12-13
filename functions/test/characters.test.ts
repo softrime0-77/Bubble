@@ -6,6 +6,7 @@ import {
   knightShield, morphPool, morphPick,
   treasureRoll, TREASURE_DAILY_MAX, oracleWin, twinPool, twinFx,
   onSale, LIMITED_SALES, santaCoins, SANTA_WIN_COINS, crownCoins, CROWN_DAILY_MAX, spaceStars, SPACE_DAILY_POTIONS, pirateCoins, PIRATE_DAILY_MAX, pirateMapCoins, newYearCoins, skinEquipped,
+  strayCoins, STRAY_DAILY_MAX, ninjaCoins, NINJA_DAILY_MAX, spyLoot, cleanLoot,
 } from "../src/catalog";
 
 test("new characters prices", () => {
@@ -214,4 +215,34 @@ test("pirate treasure map: every 3rd win in a row, 20, twice a day", () => {
   assert.equal(pirateMapCoins(6, 1), 20);
   assert.equal(pirateMapCoins(9, 2), 0);
   assert.equal(pirateMapCoins(4, 0), 0);
+});
+
+test("cats: prices", () => {
+  assert.deepEqual(["STRAY_CAT", "NINJA_CAT", "SPY_CAT"].map((k) => COSMETIC_SKINS[k]), [1000, 2000, 2000]);
+});
+
+test("stray cat: 5 a loss, max 20 a day", () => {
+  assert.equal(strayCoins(0), 5);
+  assert.equal(strayCoins(15), 5);
+  assert.equal(strayCoins(18), 2);
+  assert.equal(strayCoins(20), 0);
+  assert.equal(STRAY_DAILY_MAX, 20);
+});
+
+test("ninja cat: 1 for a move within 3s, max 20 a day", () => {
+  assert.equal(ninjaCoins(1200, 0), 1);
+  assert.equal(ninjaCoins(3400, 19), 1);
+  assert.equal(ninjaCoins(3600, 0), 0);
+  assert.equal(ninjaCoins(-5, 0), 0);
+  assert.equal(ninjaCoins(500, NINJA_DAILY_MAX), 0);
+});
+
+test("spy cat: steals up to 2 in-game effects", () => {
+  assert.deepEqual(spyLoot(["CROWN"]), ["CROWN"]);
+  assert.deepEqual(spyLoot(["TWIN", "LUCKY_CAT", "KNIGHT"]), ["LUCKY_CAT", "KNIGHT"]);
+  // 출석·AI 전용·모습만·스파이 자신은 못 훔침
+  assert.deepEqual(spyLoot(["PANDA", "ORACLE", "PINK_CAT", "SPY_CAT", "NEW_YEAR", "HAMSTER"]), []);
+  assert.deepEqual(spyLoot(["PIRATE", "PIRATE", "SPACE", "DRAGON"]), ["PIRATE", "SPACE"]);
+  assert.deepEqual(cleanLoot(["NINJA_CAT", 3, null]), ["NINJA_CAT"]);
+  assert.deepEqual(cleanLoot("CROWN"), []);
 });

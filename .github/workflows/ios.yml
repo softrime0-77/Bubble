@@ -109,6 +109,9 @@ jobs:
           shot prologue_ko -lang ko -demo prologue
           shot ending_ko -lang ko -demo ending
           shot independent_ko -lang ko -demo independent
+          shot lobby_stray_cat_ko -lang ko -demo lobby -skin STRAY_CAT
+          shot lobby_ninja_cat_ko -lang ko -demo lobby -skin NINJA_CAT
+          shot lobby_spy_cat_ko -lang ko -demo lobby -skin SPY_CAT
           shot lobby_ja -lang ja
           shot shop_en -lang en -demo shop
           shot game_ar -lang ar -demo game

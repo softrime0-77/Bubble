@@ -54,6 +54,8 @@ final class OnlineGame: GameModel {
     /// 🍼 진 판에 받은 길냥이 동냥 💰 · 🕶️ 이긴 판에 훔친 효과
     @Published private(set) var strayCoins = 0
     @Published private(set) var spyLoot: [Animal] = []
+    /// 🌙 이긴 판에 받은 밤냥이 💰
+    @Published private(set) var nightCoins = 0
     @Published private(set) var deadline: Date? = nil
     @Published private(set) var turnSec = Shop.defaultTurnSec
     @Published private(set) var busy = true
@@ -184,6 +186,14 @@ final class OnlineGame: GameModel {
         guard let side = g.side(of: myUid) else { return }
         let newMove = g.moveNo != lastMove && g.moveNo > 0
         if newMove && !g.lastText.isEmpty { log = Array(([g.lastText] + log).prefix(30)) }
+        // 🧶 털실냥 분할 💰 · 📦 상자냥이 뽁뽁이를 챙김 · 🐈‍⬛ 목숨으로 부활: 수 설명 위에 한 줄
+        if newMove {
+            var catLines: [String] = []
+            if case .split? = g.lastMove, g.lastCoins > 0, g.fx(g.lastBy ?? side).contains(.yarnCat) { catLines.append(NewCatText.yarnLine(g.lastCoins)) }
+            if g.lastBoxSave { catLines.append(NewCatText.boxLine) }
+            if g.lastNineLife { catLines.append(NewCatText.nineLine) }
+            if !catLines.isEmpty { log = Array((catLines + log).prefix(30)) }
+        }
         // 🎭 방금 변신했으면 맨 위에 "펑! ○○ 변신!" 한 줄
         let iMorphed = side == .cat ? g.catMorphed : g.hamMorphed
         let theyMorphed = side == .cat ? g.hamMorphed : g.catMorphed
@@ -237,6 +247,7 @@ final class OnlineGame: GameModel {
         pirateMap = g.winner == side ? g.pirateMap : 0
         strayCoins = g.winner != nil && g.winner != side ? g.strayCoins : 0
         spyLoot = g.winner == side ? g.spyLoot : []
+        nightCoins = g.winner == side ? g.nightCoins : 0
         opponentSkin = g.skin(side.opponent)
         myCountry = g.country(side)
         opponentCountry = g.country(side.opponent)

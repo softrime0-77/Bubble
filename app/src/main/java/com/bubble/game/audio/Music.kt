@@ -274,6 +274,10 @@ object Music {
         Animal.STRAY_CAT -> R.raw.bgm_stray_cat
         Animal.NINJA_CAT -> R.raw.bgm_ninja_cat
         Animal.SPY_CAT -> R.raw.bgm_spy_cat
+        Animal.YARN_CAT -> R.raw.bgm_yarn_cat
+        Animal.BOX_CAT -> R.raw.bgm_box_cat
+        Animal.NIGHT_CAT -> R.raw.bgm_night_cat
+        Animal.NINE_CAT -> R.raw.bgm_nine_cat
         Animal.HAMSTER -> R.raw.bgm_hamster
         else -> if (side == Side.CAT) R.raw.bgm_cat else R.raw.bgm_hamster
     }

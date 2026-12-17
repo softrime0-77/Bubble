@@ -110,6 +110,10 @@ fun Critter(
                 Animal.TRAITOR_CAT -> drawCat(eyesClosed, happy)
                 Animal.STRAY_CAT -> drawCat(eyesClosed, happy, fur = Color(0xFFF8C4CC), stripe = Color(0xFFE79AA8), muzzle = Color(0xFFFFEEF1))
                 Animal.NINJA_CAT -> drawCat(eyesClosed, happy, fur = Color(0xFFA8E6CF), stripe = Color(0xFF6CC3A0), muzzle = Color(0xFFEFFFF7))
+                Animal.YARN_CAT -> drawCat(eyesClosed, happy, fur = Color(0xFFFFD9B8), stripe = Color(0xFFE8A878), muzzle = Color(0xFFFFF6EE))
+                Animal.BOX_CAT -> drawCat(eyesClosed, happy, fur = Color(0xFFF7D49A), stripe = Color(0xFFD9A05B), muzzle = Color(0xFFFFF8EA))
+                Animal.NIGHT_CAT -> drawCat(eyesClosed, happy, fur = Color(0xFFD8D3EC), stripe = Color(0xFF8E86C2), muzzle = Color(0xFFF7F5FF))
+                Animal.NINE_CAT -> drawCat(eyesClosed, happy, fur = Color(0xFFE6DDF7), stripe = Color(0xFFB7A6E3), muzzle = Color(0xFFFFFFFF))
                 Animal.SPY_CAT -> drawCat(eyesClosed, happy, fur = Color(0xFFC9B8F0), stripe = Color(0xFF9F8BD6), muzzle = Color(0xFFF3EEFF))
                 Animal.LUCKY_CAT -> {
                     drawCat(eyesClosed, happy, fur = Color(0xFFFFFBF2), stripe = Color(0xFFF2A33A), muzzle = Color(0xFFFFFFFF))
@@ -150,6 +154,10 @@ private fun skinArt(skin: Animal, happy: Boolean): Int? = when (skin) {
     Animal.STRAY_CAT -> if (happy) R.drawable.skin_stray_cat_happy else R.drawable.skin_stray_cat_idle
     Animal.NINJA_CAT -> if (happy) R.drawable.skin_ninja_cat_happy else R.drawable.skin_ninja_cat_idle
     Animal.SPY_CAT -> if (happy) R.drawable.skin_spy_cat_happy else R.drawable.skin_spy_cat_idle
+    Animal.YARN_CAT -> if (happy) R.drawable.skin_yarn_cat_happy else R.drawable.skin_yarn_cat_idle
+    Animal.BOX_CAT -> if (happy) R.drawable.skin_box_cat_happy else R.drawable.skin_box_cat_idle
+    Animal.NIGHT_CAT -> if (happy) R.drawable.skin_night_cat_happy else R.drawable.skin_night_cat_idle
+    Animal.NINE_CAT -> if (happy) R.drawable.skin_nine_cat_happy else R.drawable.skin_nine_cat_idle
     else -> null // 🐧 펭귄은 아직 그림 없음
 }
 

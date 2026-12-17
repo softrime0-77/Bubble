@@ -905,6 +905,60 @@ class ScreenshotTest {
         shot("shot_pop", 200)
     }
 
+    /** 🧶📦🌙🐈‍⬛ 새 고양이 4종 대전 화면: 내 차례(타이머 테마 · 대전 기록 한 줄) → 공격 흔적 → 승리 효과 · 결과 문구 */
+    @Test
+    fun newCatGames() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        rule.setContent { BubbleApp(vm) }
+        vm.startAiGame(com.bubble.game.game.AiLevel.NORMAL)
+        rule.mainClock.advanceTimeBy(800)
+        val cats = listOf(
+            com.bubble.game.game.Animal.YARN_CAT to NewCatText.yarnLine(2),
+            com.bubble.game.game.Animal.BOX_CAT to NewCatText.boxLine,
+            com.bubble.game.game.Animal.NIGHT_CAT to null,
+            com.bubble.game.game.Animal.NINE_CAT to NewCatText.nineLine,
+        )
+        cats.forEachIndexed { k, (a, line) ->
+            val n = a.name.lowercase()
+            vm.debugSetGame {
+                it.copy(
+                    board = Board(cat = listOf(2, 3), ham = listOf(1, 2)), lastShot = null, explosion = null, finished = false, winner = null,
+                    mySide = Side.CAT, turn = Side.CAT, busy = false, showIntro = false, online = true, aiLevel = null, gameId = "g$k",
+                    myName = "말랑고양이42", opponentName = "SleepyHam77",
+                    mySkin = a, myFx = listOf(a), opponentSkin = com.bubble.game.game.Animal.HAMSTER,
+                    turnSec = 20, turnDeadline = System.currentTimeMillis() + 14_000,
+                    log = listOfNotNull(line, "고양이: 1번 세트(3)로 상대 2번 세트 공격 → 💥 펑!"),
+                )
+            }
+            shot("newcat_${n}_turn", 900)
+            // 공격 흔적: 상대가 이 고양이로 내 방울을 때림 (날아감 → 맞음 → 흔적)
+            vm.debugSetGame {
+                it.copy(board = Board(cat = listOf(2, 3), ham = listOf(4, 2)), turn = Side.HAMSTER, turnDeadline = null,
+                    mySkin = com.bubble.game.game.Animal.HAMSTER, opponentSkin = a, lastShot = null)
+            }
+            rule.mainClock.advanceTimeBy(1_500)
+            vm.debugSetGame {
+                it.copy(board = Board(cat = listOf(4, 3), ham = listOf(4, 2)), turn = Side.CAT,
+                    lastShot = Shot(Side.HAMSTER, 1, true, 0, 100 + k))
+            }
+            shot("newcat_${n}_hit1", 600)
+            shot("newcat_${n}_hit2", 400)
+            shot("newcat_${n}_hit3", 500)
+            rule.mainClock.advanceTimeBy(2_000)
+            vm.debugSetGame { it.copy(mySkin = a, opponentSkin = com.bubble.game.game.Animal.HAMSTER) }
+            // 이김: 승리 효과 + 결과 문구
+            vm.debugSetGame {
+                it.copy(board = Board(cat = listOf(2, 0), ham = listOf(0, 0)), finished = true, winner = Side.CAT, reason = "normal",
+                    lastShot = null, turnDeadline = null, scoreDelta = 31,
+                    nightCoins = if (a == com.bubble.game.game.Animal.NIGHT_CAT) 8 else 0)
+            }
+            shot("newcat_${n}_win1", 700)
+            shot("newcat_${n}_win2", 800)
+            rule.mainClock.advanceTimeBy(3_000)
+        }
+    }
+
     /** 👑 · 🌌 · 🏴‍☠️ 새 캐릭터가 공격할 때: 날아감 → 맞음(흔적) → 펑 */
     @Test
     fun premiumAttackFx() {

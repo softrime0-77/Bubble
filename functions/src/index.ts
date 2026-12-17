@@ -19,7 +19,7 @@ import { GoogleAuth } from "google-auth-library";
 import { createHash } from "node:crypto";
 import { AiLevel, chooseMove, isAiLevel } from "./ai";
 import { nameCandidates, nameKey, withSuffix } from "./catalog";
-import { ANIMALS, BOOST_PRICE, cleanCountry, COSMETIC_SKINS, isCosmetic, isFreeSkin, lookSkin, DEFAULT_TURN_MS, POTION_PRICE, winPoints, rankBonus, revivesForGame, splitPayment, turnLimitAgainst, firstBuyBonus, LUCKY_SKIN, luckyRoll, isRankSkin, RANK_SKINS, PANDA_CHECKIN_BONUS, pandaEquipped, DRAGON_SKIN, dragonCoins, RABBIT_MAX_RIBBONS, RABBIT_SKIN, rabbitCoins, UNICORN_SKIN, unicornCoins, TUTORIAL_COINS, TUTORIAL_POTIONS, RANKED_MAX_REVIVES, BUNDLES, WRAP_PRICE, wrapsForGame, bundlePrice, RENAME_PRICE, cleanName, renameCost, adminValue, LAND_PRICE, landCheck, landHarvest, isBadName, knightShield, KNIGHT_SKIN, MORPH_SKIN, morphPick, TREASURE_SKIN, treasureRoll, ORACLE_SKIN, oracleWin, TWIN_SKIN, TWIN_COUNT, twinFx, twinPool, onSale, SANTA_SKIN, santaCoins, CROWN_SKIN, crownCoins, SPACE_SKIN, spaceStars, SPACE_STARS_RANDOM, SPACE_STARS_FRIEND, PIRATE_SKIN, pirateCoins, pirateMapCoins, NEW_YEAR_SKIN, newYearCoins, STRAY_SKIN, strayCoins, NINJA_SKIN, ninjaCoins, SPY_SKIN, spyLoot, cleanLoot, skinEquipped, clockOf, isClock } from "./catalog";
+import { ANIMALS, BOOST_PRICE, cleanCountry, COSMETIC_SKINS, isCosmetic, isFreeSkin, lookSkin, DEFAULT_TURN_MS, POTION_PRICE, winPoints, rankBonus, revivesForGame, splitPayment, turnLimitAgainst, firstBuyBonus, LUCKY_SKIN, luckyRoll, isRankSkin, RANK_SKINS, PANDA_CHECKIN_BONUS, pandaEquipped, DRAGON_SKIN, dragonCoins, RABBIT_MAX_RIBBONS, RABBIT_SKIN, rabbitCoins, UNICORN_SKIN, unicornCoins, TUTORIAL_COINS, TUTORIAL_POTIONS, RANKED_MAX_REVIVES, BUNDLES, WRAP_PRICE, wrapsForGame, bundlePrice, RENAME_PRICE, cleanName, renameCost, adminValue, LAND_PRICE, landCheck, landHarvest, isBadName, knightShield, KNIGHT_SKIN, MORPH_SKIN, morphPick, TREASURE_SKIN, treasureRoll, ORACLE_SKIN, oracleWin, TWIN_SKIN, TWIN_COUNT, twinFx, twinPool, onSale, SANTA_SKIN, santaCoins, CROWN_SKIN, crownCoins, SPACE_SKIN, spaceStars, SPACE_STARS_RANDOM, SPACE_STARS_FRIEND, PIRATE_SKIN, pirateCoins, pirateMapCoins, NEW_YEAR_SKIN, newYearCoins, STRAY_SKIN, strayCoins, NINJA_SKIN, ninjaCoins, SPY_SKIN, spyLoot, cleanLoot, YARN_SKIN, yarnCoins, BOX_SKIN, boxSave, NIGHT_SKIN, nightCoins, cleanTz, NINE_SKIN, livesLeft, monthKey, skinEquipped, clockOf, isClock } from "./catalog";
 import { CHECKIN_COINS, CHECKIN_POTION_DAY, MISSIONS, completesAll, dailyMissions, MISSION_ALL_BONUS, missionProgress, nextStreak, POTION_ADS_PER_DAY, potionAdsToday, weekEndsAt, weekKey, weeklyReward } from "./rewards";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { getMessaging } from "firebase-admin/messaging";
@@ -376,13 +376,15 @@ function winRewards(winner: DocumentSnapshot, fx: string[], random: boolean, pre
   const cr = crownWin(winner, fx);
   const sp = spaceWin(winner, fx, random);
   const pi = random ? pirateWin(winner, fx, preyFx) : { user: {}, coins: 0, map: 0 };
-  const coins = r.coins + u.coins + sa.coins + cr.coins + pi.coins + pi.map;
-  const user: Record<string, unknown> = { ...r.user, ...u.user, ...sa.user, ...cr.user, ...sp.user, ...pi.user };
+  const ni = random ? nightWin(winner, fx) : { user: {}, coins: 0 };
+  const coins = r.coins + u.coins + sa.coins + cr.coins + pi.coins + pi.map + ni.coins;
+  const user: Record<string, unknown> = { ...r.user, ...u.user, ...sa.user, ...cr.user, ...sp.user, ...pi.user, ...ni.user };
   if (coins > 0) user.coins = FieldValue.increment(coins);
   if (sp.potions > 0) user.potions = FieldValue.increment(sp.potions);
   return {
     user, coins, rabbitCoins: r.coins, rabbitStreak: r.streak, unicornCoins: u.coins, santaCoins: sa.coins,
     crownCoins: cr.coins, spaceStars: sp.stars, spacePotions: sp.potions, pirateCoins: pi.coins, pirateMap: pi.map,
+    nightCoins: ni.coins,
   };
 }
 
@@ -396,6 +398,7 @@ function rewardFields(r: ReturnType<typeof winRewards>) {
   return {
     rabbitCoins: r.rabbitCoins, rabbitStreak: r.rabbitStreak, unicornCoins: r.unicornCoins, santaCoins: r.santaCoins,
     crownCoins: r.crownCoins, spaceStars: r.spaceStars, spacePotions: r.spacePotions, pirateCoins: r.pirateCoins, pirateMap: r.pirateMap,
+    nightCoins: r.nightCoins,
   };
 }
 
@@ -432,6 +435,28 @@ function spyClear(tx: Transaction, profile: DocumentSnapshot) {
 /** 효과 목록 두 개를 겹치지 않게 합침 */
 function mergeFx(a: string[], b: string[]): string[] {
   return [...new Set([...a, ...b])];
+}
+
+/** 🌙 밤냥이: 밤(현지 21시~새벽 3시)에 랜덤 매칭을 이기면 💰 +8 (하루 최대 40). 시간대는 매칭 때 앱이 보낸 값 */
+function nightWin(winner: DocumentSnapshot, fx: string[]) {
+  if (!fx.includes(NIGHT_SKIN)) return { user: {}, coins: 0 };
+  const today = dayKey(Date.now());
+  const got = winner.get("nightDay") === today ? ((winner.get("nightCoins") as number | undefined) ?? 0) : 0;
+  const coins = nightCoins(Date.now(), winner.get("tzMin"), got);
+  if (coins <= 0) return { user: {}, coins: 0 };
+  return { user: { nightDay: today, nightCoins: got + coins }, coins };
+}
+
+/** 🐈‍⬛ 아홉목숨냥: 이번 주에 남은 목숨 */
+function nineLeft(profile: DocumentSnapshot): number {
+  return livesLeft(profile.get("nineMonth"), profile.get("nineUsed"), monthKey(Date.now()));
+}
+
+/** 이번 판에 쓸 수 있는 부활 수: 💖 부활물약 + (🐈‍⬛ 아홉목숨냥이면) 남은 목숨 */
+function revivesOf(profile: DocumentSnapshot, fx: (string | null)[], max?: number): number {
+  const potions = (profile.get("potions") as number | undefined) ?? 0;
+  const lives = fx.includes(NINE_SKIN) ? nineLeft(profile) : 0;
+  return revivesForGame(Math.max(0, potions) + lives, max);
 }
 
 /**
@@ -659,6 +684,19 @@ function wrapSpend(owner: DocumentSnapshot): { wraps: number | FieldValue; wrapO
   return left - 1 > 0 ? { wraps: FieldValue.increment(-1) } : { wraps: 0, wrapOn: false };
 }
 
+/** 📦 상자냥이 막은 뽁뽁이를 다시 챙김: 뽁뽁이는 그대로, 오늘 챙긴 횟수만 +1 */
+function boxSpend(owner: DocumentSnapshot, today: string): { boxDay: string; boxSaves: number } {
+  const saves = owner.get("boxDay") === today ? ((owner.get("boxSaves") as number | undefined) ?? 0) : 0;
+  return { boxDay: today, boxSaves: saves + 1 };
+}
+
+/** 🐈‍⬛ 아홉목숨냥: 부활에 목숨 1개 씀 (주가 바뀌었으면 새 주로) */
+function nineSpend(owner: DocumentSnapshot): { nineMonth: string; nineUsed: number } {
+  const month = monthKey(Date.now());
+  const used = owner.get("nineMonth") === month ? ((owner.get("nineUsed") as number | undefined) ?? 0) : 0;
+  return { nineMonth: month, nineUsed: used + 1 };
+}
+
 /** 게임 문서 → 규칙 계산용 판 */
 function boardOf(game: Game): Board {
   return {
@@ -763,6 +801,8 @@ function recordRecent(tx: Transaction, gameId: string, game: Game, win: Side, us
 export const matchmake = onCall(async (req) => {
   const uid = requireUser(req);
   const myCountry = cleanCountry((req.data as { country?: unknown } | null)?.country);
+  // 🌙 밤냥이용: 폰의 UTC와의 시차(분)
+  const myTz = cleanTz((req.data as { tz?: unknown } | null)?.tz);
   const meRef = db.collection("queue").doc(uid);
 
   const [myProfile, mySocial] = await Promise.all([db.collection("users").doc(uid).get(), socialRef(uid).get()]);
@@ -770,6 +810,7 @@ export const matchmake = onCall(async (req) => {
   denyBanned(myProfile);
   // 랭킹에 국기를 보여주려고 나라를 프로필에도 저장
   if (myCountry && myProfile.get("country") !== myCountry) await myProfile.ref.update({ country: myCountry });
+  if (myTz !== null && myProfile.get("tzMin") !== myTz) await myProfile.ref.update({ tzMin: myTz });
   const myBlocked = cleanMap(mySocial.get("blocked"));
   const myScore = (myProfile.get("score") as number | undefined) ?? START_SCORE;
 
@@ -881,6 +922,8 @@ async function confirmMatch(uid: string, oppId: string, myCountry: string | null
     const hamBoost = useBoost(tx, ham);
     const catWraps = useWrap(tx, cat);
     const hamWraps = useWrap(tx, ham);
+    const catFx = mergeFx(twinFxOf(cat, catAnimal), lootOf(cat));
+    const hamFx = mergeFx(twinFxOf(ham, hamAnimal), lootOf(ham));
     tx.set(gameRef, {
       catUid: cat.id,
       hamUid: ham.id,
@@ -893,8 +936,9 @@ async function confirmMatch(uid: string, oppId: string, myCountry: string | null
       catSplits: MAX_SPLITS,
       hamSplits: MAX_SPLITS,
       // 랜덤 매칭은 부활 1번까지
-      catRevives: revivesForGame(cat.get("potions"), RANKED_MAX_REVIVES),
-      hamRevives: revivesForGame(ham.get("potions"), RANKED_MAX_REVIVES),
+      // 🐈‍⬛ 아홉목숨냥이면 남은 목숨도 부활에 셈
+      catRevives: revivesOf(cat, [catAnimal, ...catFx], RANKED_MAX_REVIVES),
+      hamRevives: revivesOf(ham, [hamAnimal, ...hamFx], RANKED_MAX_REVIVES),
       catWraps,
       hamWraps,
       catCountry: iAmCat ? myCountry : cleanCountry(opp.get("country")),
@@ -908,8 +952,8 @@ async function confirmMatch(uid: string, oppId: string, myCountry: string | null
       catClock,
       hamClock,
       // 🕶️ 스파이냥이 훔쳐 둔 효과도 이번 판에 같이 (쓰고 나면 지움)
-      catFx: mergeFx(twinFxOf(cat, catAnimal), lootOf(cat)),
-      hamFx: mergeFx(twinFxOf(ham, hamAnimal), lootOf(ham)),
+      catFx,
+      hamFx,
       catMorph: isMorph(cat),
       hamMorph: isMorph(ham),
       catMorphTo: morphTarget(cat),
@@ -982,11 +1026,15 @@ export const submitMove = onCall(async (req) => {
     const dragonPop = myFx.includes(DRAGON_SKIN) && r.exploded !== null && r.exploded.side !== side;
     // 🥷 닌자냥: 차례가 온 뒤 3초 안에 두면 💰 +1 (하루 최대 20, AI 대전은 시간 제한이 없어서 뺌)
     const ninjaQuick = myFx.includes(NINJA_SKIN) && !game.vsAi && ninjaCoins(Date.now() - game.turnStartedAt, 0) > 0;
-    const mine = move.kind === "revive" || luckyAttack || dragonPop || ninjaQuick ? await tx.get(myRef) : null;
+    // 🧶 털실냥: 분할하면 💰 +2 (하루 최대 20)
+    const yarnSplit = myFx.includes(YARN_SKIN) && move.kind === "split";
+    const mine = move.kind === "revive" || luckyAttack || dragonPop || ninjaQuick || yarnSplit ? await tx.get(myRef) : null;
     // 🫧 상대 뽁뽁이가 막았으면 상대가 가진 뽁뽁이 1개 소모 (읽기는 쓰기보다 먼저)
     const oppRef = db.collection("users").doc(side === "CAT" ? game.hamUid : game.catUid);
     const oppWrapSnap = r.blocked ? await tx.get(oppRef) : null;
-    if (move.kind === "revive" && (((mine?.get("potions") as number | undefined) ?? 0) < 1)) {
+    // 🐈‍⬛ 아홉목숨냥: 부활할 때 이번 주 목숨이 남았으면 물약 대신 목숨을 씀
+    const nineLife = move.kind === "revive" && mine !== null && myFx.includes(NINE_SKIN) && nineLeft(mine) > 0;
+    if (move.kind === "revive" && !nineLife && (((mine?.get("potions") as number | undefined) ?? 0) < 1)) {
       throw err("failed-precondition", "부활물약이 없어요", "You have no revive potions");
     }
     // 💰 복냥이: 공격하면 50% 확률로 상점 포인트 +1 (하루 최대 30, 판정은 서버에서만)
@@ -997,7 +1045,12 @@ export const submitMove = onCall(async (req) => {
     const dragonGot = dragonPop && mine !== null ? dragonCoins(dragonToday) : 0;
     const ninjaToday = mine && mine.get("ninjaDay") === today ? ((mine.get("ninjaCoins") as number | undefined) ?? 0) : 0;
     const ninjaGot = ninjaQuick && mine !== null ? ninjaCoins(Date.now() - game.turnStartedAt, ninjaToday) : 0;
-    const moveCoins = (lucky ? 1 : 0) + dragonGot + ninjaGot;
+    const yarnToday = mine && mine.get("yarnDay") === today ? ((mine.get("yarnCoins") as number | undefined) ?? 0) : 0;
+    const yarnGot = yarnSplit && mine !== null ? yarnCoins(yarnToday) : 0;
+    const moveCoins = (lucky ? 1 : 0) + dragonGot + ninjaGot + yarnGot;
+    // 📦 상자냥: 막은 쪽(상대)이 상자냥이면 50% 확률로 뽁뽁이를 다시 챙김 (하루 최대 3번)
+    const boxed = oppWrapSnap !== null && fxOf(game, opponent(side)).includes(BOX_SKIN) &&
+      boxSave(oppWrapSnap.get("boxDay") === today ? ((oppWrapSnap.get("boxSaves") as number | undefined) ?? 0) : 0, Math.random());
     const update = {
       cat: r.board.cat,
       ham: r.board.ham,
@@ -1020,9 +1073,12 @@ export const submitMove = onCall(async (req) => {
       explodedSide: r.exploded?.side ?? null,
       explodedIndex: r.exploded?.index ?? -1,
       lastLucky: lucky,
-      /** 이번 수로 받은 💰 (복냥이 1 · 아기 용 2 · 닌자냥 1) */
+      /** 이번 수로 받은 💰 (복냥이 1 · 아기 용 2 · 닌자냥 1 · 털실냥 2) */
       lastCoins: moveCoins,
       lastNinja: ninjaGot > 0,
+      /** 📦 막은 뽁뽁이를 상자냥이 다시 챙겼는지 · 🐈‍⬛ 이번 부활에 목숨을 썼는지 */
+      lastBoxSave: boxed,
+      lastNineLife: nineLife,
       moveNo: game.moveNo + 1,
       turnStartedAt: Date.now(),
       // 이번 판에 캐릭터로 받은 💰 합계 (결과 화면에 보여줌)
@@ -1037,11 +1093,13 @@ export const submitMove = onCall(async (req) => {
     }
     const win = winner(r.board);
     const players = win ? await readPlayers(tx, game) : null;
-    if (move.kind === "revive") tx.update(myRef, { potions: FieldValue.increment(-1) });
-    if (oppWrapSnap) tx.update(oppRef, wrapSpend(oppWrapSnap));
+    if (nineLife && mine) tx.update(myRef, nineSpend(mine));
+    else if (move.kind === "revive") tx.update(myRef, { potions: FieldValue.increment(-1) });
+    if (oppWrapSnap) tx.update(oppRef, boxed ? boxSpend(oppWrapSnap, today) : wrapSpend(oppWrapSnap));
     if (lucky) tx.update(myRef, { coins: FieldValue.increment(1), luckyDay: today, luckyCoins: luckyToday + 1 });
     if (dragonGot > 0) tx.update(myRef, { coins: FieldValue.increment(dragonGot), dragonDay: today, dragonCoins: dragonToday + dragonGot });
     if (ninjaGot > 0) tx.update(myRef, { coins: FieldValue.increment(ninjaGot), ninjaDay: today, ninjaCoins: ninjaToday + ninjaGot });
+    if (yarnGot > 0) tx.update(myRef, { coins: FieldValue.increment(yarnGot), yarnDay: today, yarnCoins: yarnToday + yarnGot });
     if (win && players) {
       finishGame(tx, ref, game, win, "normal", players, update);
     } else {
@@ -1073,6 +1131,9 @@ async function aiTurn(gameId: string) {
     // 🫧 사람의 뽁뽁이가 AI 공격을 막았으면 1개 소모 (읽기는 쓰기보다 먼저)
     const humanRef = db.collection("users").doc(aiSide === "CAT" ? game.hamUid : game.catUid);
     const humanWrapSnap = r.blocked ? await tx.get(humanRef) : null;
+    const today = dayKey(Date.now());
+    const boxed = humanWrapSnap !== null && fxOf(game, opponent(aiSide)).includes(BOX_SKIN) &&
+      boxSave(humanWrapSnap.get("boxDay") === today ? ((humanWrapSnap.get("boxSaves") as number | undefined) ?? 0) : 0, Math.random());
     const update = {
       cat: r.board.cat, ham: r.board.ham,
       catSplits: r.board.catSplits, hamSplits: r.board.hamSplits,
@@ -1092,10 +1153,12 @@ async function aiTurn(gameId: string) {
       explodedIndex: r.exploded?.index ?? -1,
       lastLucky: false,
       lastCoins: 0,
+      lastBoxSave: boxed,
+      lastNineLife: false,
       moveNo: game.moveNo + 1,
       turnStartedAt: Date.now(),
     };
-    if (humanWrapSnap) tx.update(humanRef, wrapSpend(humanWrapSnap));
+    if (humanWrapSnap) tx.update(humanRef, boxed ? boxSpend(humanWrapSnap, today) : wrapSpend(humanWrapSnap));
     const win = winner(r.board);
     if (win) {
       finishGame(tx, ref, game, win, "normal", await readPlayers(tx, game), update);
@@ -1137,10 +1200,10 @@ export const startAiGame = onCall(async (req) => {
   const aiName = `AI 친구 (${AI_LABEL[level]})`;
   const myName = me.get("name") ?? "나";
   const myScore = me.get("score") ?? START_SCORE;
-  const myRevives = revivesForGame(me.get("potions"));
   const myWraps = wrapsForGame(me.get("wrapOn"), me.get("wraps"));
   // AI 대전에서는 ⏱ 시계 햄스터를 쓰지 않음 (모습도 장착 캐릭터만)
   const aiSkin = lookOf(me);
+  const myRevives = revivesOf(me, [aiSkin, ...twinFxOf(me, aiSkin)]);
   await gameRef.set({
     vsAi: level,
     fromMatch,
@@ -2394,6 +2457,10 @@ export const joinFriendRoom = onCall(async (req) => {
     const gameRef = db.collection("games").doc();
     const iAmCat = Math.random() < 0.5;
     const [cat, ham] = iAmCat ? [myProfile, hostProfile] : [hostProfile, myProfile];
+    const catLook = lookSkin(cat.get("equipped"), cat.get("skins"), (cat.get("score") as number | undefined) ?? START_SCORE);
+    const hamLook = lookSkin(ham.get("equipped"), ham.get("skins"), (ham.get("score") as number | undefined) ?? START_SCORE);
+    const catFx = mergeFx(twinFxOf(cat, catLook), rated ? lootOf(cat) : []);
+    const hamFx = mergeFx(twinFxOf(ham, hamLook), rated ? lootOf(ham) : []);
     tx.set(gameRef, {
       vsFriend: true,
       rated,
@@ -2407,8 +2474,8 @@ export const joinFriendRoom = onCall(async (req) => {
       ham: [1, 1],
       catSplits: MAX_SPLITS,
       hamSplits: MAX_SPLITS,
-      catRevives: revivesForGame(cat.get("potions")),
-      hamRevives: revivesForGame(ham.get("potions")),
+      catRevives: revivesOf(cat, [catLook, ...catFx]),
+      hamRevives: revivesOf(ham, [hamLook, ...hamFx]),
       catWraps: useWrap(tx, cat),
       hamWraps: useWrap(tx, ham),
       catCountry: iAmCat ? myCountry : hostCountry,
@@ -2416,10 +2483,10 @@ export const joinFriendRoom = onCall(async (req) => {
       catLand: cat.get("land") === true,
       hamLand: ham.get("land") === true,
       // 친구 대전: 동물(효과)은 안 쓰고, 무료 캐릭터(햄스터 옷)는 모습만 보여줌
-      catSkin: lookSkin(cat.get("equipped"), cat.get("skins"), (cat.get("score") as number | undefined) ?? START_SCORE),
-      hamSkin: lookSkin(ham.get("equipped"), ham.get("skins"), (ham.get("score") as number | undefined) ?? START_SCORE),
-      catFx: mergeFx(twinFxOf(cat, lookSkin(cat.get("equipped"), cat.get("skins"), (cat.get("score") as number | undefined) ?? START_SCORE)), rated ? lootOf(cat) : []),
-      hamFx: mergeFx(twinFxOf(ham, lookSkin(ham.get("equipped"), ham.get("skins"), (ham.get("score") as number | undefined) ?? START_SCORE)), rated ? lootOf(ham) : []),
+      catSkin: catLook,
+      hamSkin: hamLook,
+      catFx,
+      hamFx,
       catMorph: isMorph(cat),
       hamMorph: isMorph(ham),
       catMorphTo: morphTarget(cat),

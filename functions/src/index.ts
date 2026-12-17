@@ -19,7 +19,7 @@ import { GoogleAuth } from "google-auth-library";
 import { createHash } from "node:crypto";
 import { AiLevel, chooseMove, isAiLevel } from "./ai";
 import { nameCandidates, nameKey, withSuffix } from "./catalog";
-import { ANIMALS, BOOST_PRICE, cleanCountry, COSMETIC_SKINS, isCosmetic, isFreeSkin, lookSkin, DEFAULT_TURN_MS, POTION_PRICE, winPoints, rankBonus, revivesForGame, splitPayment, turnLimitAgainst, firstBuyBonus, LUCKY_SKIN, luckyRoll, isRankSkin, RANK_SKINS, PANDA_CHECKIN_BONUS, pandaEquipped, DRAGON_SKIN, dragonCoins, RABBIT_MAX_RIBBONS, RABBIT_SKIN, rabbitCoins, UNICORN_SKIN, unicornCoins, TUTORIAL_COINS, TUTORIAL_POTIONS, RANKED_MAX_REVIVES, BUNDLES, WRAP_PRICE, wrapsForGame, bundlePrice, RENAME_PRICE, cleanName, renameCost, adminValue, LAND_PRICE, landCheck, landHarvest, isBadName, knightShield, KNIGHT_SKIN, MORPH_SKIN, morphPick, TREASURE_SKIN, treasureRoll, ORACLE_SKIN, oracleWin, TWIN_SKIN, TWIN_COUNT, twinFx, twinPool, onSale, SANTA_SKIN, santaCoins, CROWN_SKIN, crownCoins, SPACE_SKIN, spaceStars, SPACE_STARS_RANDOM, SPACE_STARS_FRIEND, PIRATE_SKIN, pirateCoins, pirateMapCoins, NEW_YEAR_SKIN, newYearCoins, STRAY_SKIN, strayCoins, NINJA_SKIN, ninjaCoins, SPY_SKIN, spyLoot, cleanLoot, YARN_SKIN, yarnCoins, BOX_SKIN, boxSave, NIGHT_SKIN, nightCoins, cleanTz, NINE_SKIN, livesLeft, skinEquipped, clockOf, isClock } from "./catalog";
+import { ANIMALS, BOOST_PRICE, cleanCountry, COSMETIC_SKINS, isCosmetic, isFreeSkin, lookSkin, DEFAULT_TURN_MS, POTION_PRICE, winPoints, rankBonus, revivesForGame, splitPayment, turnLimitAgainst, firstBuyBonus, LUCKY_SKIN, luckyRoll, isRankSkin, RANK_SKINS, PANDA_CHECKIN_BONUS, pandaEquipped, DRAGON_SKIN, dragonCoins, RABBIT_MAX_RIBBONS, RABBIT_SKIN, rabbitCoins, UNICORN_SKIN, unicornCoins, TUTORIAL_COINS, TUTORIAL_POTIONS, RANKED_MAX_REVIVES, BUNDLES, WRAP_PRICE, wrapsForGame, bundlePrice, RENAME_PRICE, cleanName, renameCost, adminValue, LAND_PRICE, landCheck, landHarvest, isBadName, knightShield, KNIGHT_SKIN, MORPH_SKIN, morphPick, TREASURE_SKIN, treasureRoll, ORACLE_SKIN, oracleWin, TWIN_SKIN, TWIN_COUNT, twinFx, twinPool, onSale, SANTA_SKIN, santaCoins, CROWN_SKIN, crownCoins, SPACE_SKIN, spaceStars, SPACE_STARS_RANDOM, SPACE_STARS_FRIEND, PIRATE_SKIN, pirateCoins, pirateMapCoins, NEW_YEAR_SKIN, newYearCoins, STRAY_SKIN, strayCoins, NINJA_SKIN, ninjaCoins, SPY_SKIN, spyLoot, cleanLoot, YARN_SKIN, yarnCoins, BOX_SKIN, boxSave, NIGHT_SKIN, nightCoins, cleanTz, NINE_SKIN, livesLeft, monthKey, skinEquipped, clockOf, isClock } from "./catalog";
 import { CHECKIN_COINS, CHECKIN_POTION_DAY, MISSIONS, completesAll, dailyMissions, MISSION_ALL_BONUS, missionProgress, nextStreak, POTION_ADS_PER_DAY, potionAdsToday, weekEndsAt, weekKey, weeklyReward } from "./rewards";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { getMessaging } from "firebase-admin/messaging";
@@ -449,7 +449,7 @@ function nightWin(winner: DocumentSnapshot, fx: string[]) {
 
 /** 🐈‍⬛ 아홉목숨냥: 이번 주에 남은 목숨 */
 function nineLeft(profile: DocumentSnapshot): number {
-  return livesLeft(profile.get("nineWeek"), profile.get("nineUsed"), weekKey(Date.now()));
+  return livesLeft(profile.get("nineMonth"), profile.get("nineUsed"), monthKey(Date.now()));
 }
 
 /** 이번 판에 쓸 수 있는 부활 수: 💖 부활물약 + (🐈‍⬛ 아홉목숨냥이면) 남은 목숨 */
@@ -691,10 +691,10 @@ function boxSpend(owner: DocumentSnapshot, today: string): { boxDay: string; box
 }
 
 /** 🐈‍⬛ 아홉목숨냥: 부활에 목숨 1개 씀 (주가 바뀌었으면 새 주로) */
-function nineSpend(owner: DocumentSnapshot): { nineWeek: string; nineUsed: number } {
-  const week = weekKey(Date.now());
-  const used = owner.get("nineWeek") === week ? ((owner.get("nineUsed") as number | undefined) ?? 0) : 0;
-  return { nineWeek: week, nineUsed: used + 1 };
+function nineSpend(owner: DocumentSnapshot): { nineMonth: string; nineUsed: number } {
+  const month = monthKey(Date.now());
+  const used = owner.get("nineMonth") === month ? ((owner.get("nineUsed") as number | undefined) ?? 0) : 0;
+  return { nineMonth: month, nineUsed: used + 1 };
 }
 
 /** 게임 문서 → 규칙 계산용 판 */

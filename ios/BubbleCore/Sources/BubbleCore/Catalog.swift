@@ -125,11 +125,11 @@ public enum Animal: String, CaseIterable, Sendable {
     case spyCat = "SPY_CAT"
     /// 🧶 털실냥: 분할(✂️)할 때마다 💰 +2 (하루 최대 20)
     case yarnCat = "YARN_CAT"
-    /// 📦 상자냥: 내 🫧 뽁뽁이가 막았을 때 50% 확률로 뽁뽁이를 다시 챙김 (하루 최대 3번)
+    /// 📦 상자냥: 내 🫧 뽁뽁이가 막았을 때 50% 확률로 뽁뽁이를 다시 챙김 (하루 최대 2번)
     case boxCat = "BOX_CAT"
     /// 🌙 밤냥이: 밤(폰 시간 21시~새벽 3시)에 랜덤 매칭을 이기면 💰 +8 (하루 최대 40)
     case nightCat = "NIGHT_CAT"
-    /// 🐈‍⬛ 아홉목숨냥: 매주 목숨 9개, 부활할 때 💖 부활물약 대신 목숨을 먼저 씀
+    /// 🐈‍⬛ 아홉목숨냥: 매달 1일 목숨 9개, 부활할 때 💖 부활물약 대신 목숨을 먼저 씀
     case nineCat = "NINE_CAT"
     /// 🦄 유니콘: 팔지 않음. 다이아 계급 이상이면 장착
     case unicorn = "UNICORN"
@@ -300,7 +300,7 @@ public enum Shop {
     public static let yarnSplitCoins = 2
     public static let yarnDailyMax = 20
     public static let boxSavePct = 50
-    public static let boxDailyMax = 3
+    public static let boxDailyMax = 2
     public static let nightWinCoins = 8
     public static let nightDailyMax = 40
     public static let nightFrom = 21

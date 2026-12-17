@@ -215,7 +215,7 @@ export const COSMETIC_SKINS: Record<string, number> = {
   SPY_CAT: 2000,
   // 🧶 털실냥: 분할(✂️)할 때마다 💰 +2 (하루 최대 20)
   YARN_CAT: 1000,
-  // 📦 상자냥: 내 🫧 뽁뽁이가 막았을 때 50% 확률로 뽁뽁이를 상자에 다시 챙김 (안 줄어듦, 하루 최대 3번)
+  // 📦 상자냥: 내 🫧 뽁뽁이가 막았을 때 50% 확률로 뽁뽁이를 상자에 다시 챙김 (안 줄어듦, 하루 최대 2번)
   BOX_CAT: 1500,
   // 🌙 밤냥이: 밤(현지 21시~새벽 3시)에 랜덤 매칭을 이기면 💰 +8 (하루 최대 40)
   NIGHT_CAT: 2000,
@@ -367,7 +367,7 @@ export function yarnCoins(todayCoins: number): number {
 /** 📦 상자냥: 뽁뽁이가 막았을 때 다시 챙길 확률(%)과 하루 최대 횟수 */
 export const BOX_SKIN = "BOX_CAT";
 export const BOX_SAVE_PCT = 50;
-export const BOX_DAILY_MAX = 3;
+export const BOX_DAILY_MAX = 2;
 
 /** 📦 이번에 막은 뽁뽁이를 다시 챙기는지. [todaySaves]는 오늘 이미 챙긴 횟수, [roll]은 0~1 난수 */
 export function boxSave(todaySaves: number, roll: number): boolean {
@@ -400,13 +400,19 @@ export function nightCoins(now: number, tzMin: unknown, todayCoins: number): num
   return Math.max(0, Math.min(NIGHT_WIN_COINS, NIGHT_DAILY_MAX - todayCoins));
 }
 
-/** 🐈‍⬛ 아홉목숨냥: 매주 목숨 수 (부활물약 대신 먼저 씀) */
+/** 🐈‍⬛ 아홉목숨냥: 매달 1일(한국 시간) 채워지는 목숨 수 (부활물약 대신 먼저 씀) */
 export const NINE_SKIN = "NINE_CAT";
 export const NINE_LIVES = 9;
 
-/** 🐈‍⬛ 이번 주에 남은 목숨. [week]·[used]는 프로필에 저장된 주와 그 주에 쓴 수 */
-export function livesLeft(week: unknown, used: unknown, thisWeek: string): number {
-  if (week !== thisWeek) return NINE_LIVES;
+/** 🐈‍⬛ 한국 시간 기준 이번 달 ("2026-12") */
+export function monthKey(now: number): string {
+  const d = new Date(now + 9 * 3_600_000);
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
+/** 🐈‍⬛ 이번 달에 남은 목숨. [month]·[used]는 프로필에 저장된 달과 그 달에 쓴 수 */
+export function livesLeft(month: unknown, used: unknown, thisMonth: string): number {
+  if (month !== thisMonth) return NINE_LIVES;
   const n = typeof used === "number" && used > 0 ? Math.floor(used) : 0;
   return Math.max(0, NINE_LIVES - n);
 }

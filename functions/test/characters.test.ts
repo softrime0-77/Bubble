@@ -7,7 +7,7 @@ import {
   treasureRoll, TREASURE_DAILY_MAX, oracleWin, twinPool, twinFx,
   onSale, LIMITED_SALES, santaCoins, SANTA_WIN_COINS, crownCoins, CROWN_DAILY_MAX, spaceStars, SPACE_DAILY_POTIONS, pirateCoins, PIRATE_DAILY_MAX, pirateMapCoins, newYearCoins, skinEquipped,
   strayCoins, STRAY_DAILY_MAX, ninjaCoins, NINJA_DAILY_MAX, spyLoot, cleanLoot,
-  yarnCoins, YARN_DAILY_MAX, boxSave, BOX_DAILY_MAX, isNight, nightCoins, NIGHT_DAILY_MAX, cleanTz, livesLeft, NINE_LIVES,
+  yarnCoins, YARN_DAILY_MAX, boxSave, BOX_DAILY_MAX, isNight, nightCoins, NIGHT_DAILY_MAX, cleanTz, livesLeft, monthKey, NINE_LIVES,
 } from "../src/catalog";
 
 test("new characters prices", () => {
@@ -259,10 +259,11 @@ test("yarn cat: 2 a split, max 20 a day", () => {
   assert.equal(yarnCoins(YARN_DAILY_MAX), 0);
 });
 
-test("box cat: keeps the wrap half the time, 3 times a day", () => {
+test("box cat: keeps the wrap half the time, 2 times a day", () => {
   assert.equal(boxSave(0, 0.49), true);
   assert.equal(boxSave(0, 0.5), false);
-  assert.equal(boxSave(2, 0.1), true);
+  assert.equal(BOX_DAILY_MAX, 2);
+  assert.equal(boxSave(1, 0.1), true);
   assert.equal(boxSave(BOX_DAILY_MAX, 0.1), false);
 });
 
@@ -289,10 +290,15 @@ test("night cat: 8 a win from 21:00 to 03:00 local, max 40 a day", () => {
 });
 
 test("nine-lives cat: 9 lives a week", () => {
-  assert.equal(livesLeft(undefined, undefined, "2026-W51"), NINE_LIVES);
-  assert.equal(livesLeft("2026-W51", 4, "2026-W51"), 5);
-  assert.equal(livesLeft("2026-W51", 12, "2026-W51"), 0);
-  assert.equal(livesLeft("2026-W50", 9, "2026-W51"), 9);
+  assert.equal(NINE_LIVES, 9);
+  assert.equal(livesLeft(undefined, undefined, "2026-12"), NINE_LIVES);
+  assert.equal(livesLeft("2026-12", 4, "2026-12"), 5);
+  assert.equal(livesLeft("2026-12", 12, "2026-12"), 0);
+  assert.equal(livesLeft("2026-11", 9, "2026-12"), 9);
+  // 매달 1일 0시(한국 시간)에 다시 채워짐
+  assert.equal(monthKey(Date.UTC(2026, 10, 30, 14, 59)), "2026-11"); // 11/30 23:59 KST
+  assert.equal(monthKey(Date.UTC(2026, 10, 30, 15, 0)), "2026-12"); // 12/1 00:00 KST
+  assert.equal(monthKey(Date.UTC(2026, 11, 31, 15, 0)), "2027-01"); // 2027/1/1 00:00 KST
 });
 
 test("spy cat: can steal the new in-game cat effects, not the nine lives", () => {

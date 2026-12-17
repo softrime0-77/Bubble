@@ -907,6 +907,11 @@ private fun LobbyScreen(vm: AppViewModel) {
                                 ),
                                 fontSize = 13.sp, color = Ui.text.copy(alpha = 0.7f),
                             )
+                            // 🐈‍⬛ 아홉목숨냥을 쓰는 중이면 이번 달 남은 목숨
+                            if (p.equipped == Animal.NINE_CAT) Text(
+                                NewCatText.nineLobby(com.bubble.game.data.OnlineRepository.livesLeft(p), Shop.NINE_LIVES),
+                                fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFFE8673A),
+                            )
                             // ⏱ 적용 중인 시계 햄스터 (누르면 캐릭터 창에서 바꾸기)
                             p.clock?.let { c ->
                                 Text(

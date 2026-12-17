@@ -123,8 +123,8 @@ data class Profile(
     val nightCoins: Int = 0,
     val boxDay: String? = null,
     val boxSaves: Int = 0,
-    /** 🐈‍⬛ 아홉목숨냥: 목숨을 쓴 주(서버 weekKey)와 그 주에 쓴 수 */
-    val nineWeek: String? = null,
+    /** 🐈‍⬛ 아홉목숨냥: 목숨을 쓴 달(서버 monthKey)과 그 달에 쓴 수 */
+    val nineMonth: String? = null,
     val nineUsed: Int = 0,
     /** 👯 쌍둥이 햄스터가 같이 쓸 캐릭터 (null이면 아직 안 고름 → 서버가 앞의 2개) */
     val twinPick: List<String>? = null,
@@ -986,7 +986,7 @@ class OnlineRepository(context: Context) {
         nightCoins = (getLong("nightCoins") ?: 0).toInt(),
         boxDay = getString("boxDay"),
         boxSaves = (getLong("boxSaves") ?: 0).toInt(),
-        nineWeek = getString("nineWeek"),
+        nineMonth = getString("nineMonth"),
         nineUsed = (getLong("nineUsed") ?: 0).toInt(),
         twinPick = (get("twinPick") as? List<*>)?.mapNotNull { it as? String },
         winStreak = (getLong("winStreak") ?: 0).toInt(),
@@ -1186,19 +1186,15 @@ class OnlineRepository(context: Context) {
             return MISSION_IDS.filterIndexed { i, _ -> i != skip }
         }
 
-        /** 한국 시간 기준 이번 주 (ISO 주, 서버 weekKey와 같게: "2026-W51") */
-        fun weekKey(now: Long = System.currentTimeMillis()): String {
-            val c = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("Asia/Seoul"), java.util.Locale.US).apply {
-                firstDayOfWeek = java.util.Calendar.MONDAY
-                minimalDaysInFirstWeek = 4
-                timeInMillis = now
-            }
-            return String.format(java.util.Locale.US, "%d-W%02d", c.weekYear, c.get(java.util.Calendar.WEEK_OF_YEAR))
+        /** 한국 시간 기준 이번 달 (서버 monthKey와 같게: "2026-12") */
+        fun monthKey(now: Long = System.currentTimeMillis()): String {
+            val c = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("Asia/Seoul"), java.util.Locale.US).apply { timeInMillis = now }
+            return String.format(java.util.Locale.US, "%d-%02d", c.get(java.util.Calendar.YEAR), c.get(java.util.Calendar.MONTH) + 1)
         }
 
-        /** 🐈‍⬛ 아홉목숨냥: 이번 주에 남은 목숨 (서버 livesLeft와 같게) */
+        /** 🐈‍⬛ 아홉목숨냥: 이번 달에 남은 목숨 (서버 livesLeft와 같게) */
         fun livesLeft(p: Profile, now: Long = System.currentTimeMillis()): Int =
-            if (p.nineWeek != weekKey(now)) com.bubble.game.game.Shop.NINE_LIVES
+            if (p.nineMonth != monthKey(now)) com.bubble.game.game.Shop.NINE_LIVES
             else (com.bubble.game.game.Shop.NINE_LIVES - p.nineUsed).coerceAtLeast(0)
 
         /** 한국 시간 오늘 (서버 dayKey와 같게) */

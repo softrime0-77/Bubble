@@ -87,8 +87,8 @@ struct Profile: Equatable {
     var nightCoins = 0
     var boxDay: String? = nil
     var boxSaves = 0
-    /// 🐈‍⬛ 아홉목숨냥: 목숨을 쓴 주(서버 weekKey)와 그 주에 쓴 수
-    var nineWeek: String? = nil
+    /// 🐈‍⬛ 아홉목숨냥: 목숨을 쓴 달(서버 monthKey)과 그 달에 쓴 수
+    var nineMonth: String? = nil
     var nineUsed = 0
     /// 👯 쌍둥이 햄스터가 같이 쓸 캐릭터 (nil이면 아직 안 고름 → 서버가 앞의 2개)
     var twinPick: [String]? = nil
@@ -826,17 +826,17 @@ final class OnlineService: ObservableObject {
     static let checkinCoins = [20, 20, 30, 30, 50, 50, 100]
     static let potionAdsPerDay = 3
 
-    /// 한국 시간 기준 이번 주 (ISO 주, 서버 weekKey와 같게: "2026-W51")
-    static func weekKey(_ date: Date = Date()) -> String {
-        var cal = Calendar(identifier: .iso8601)
+    /// 한국 시간 기준 이번 달 (서버 monthKey와 같게: "2026-12")
+    static func monthKey(_ date: Date = Date()) -> String {
+        var cal = Calendar(identifier: .gregorian)
         cal.timeZone = TimeZone(identifier: "Asia/Seoul")!
-        let c = cal.dateComponents([.yearForWeekOfYear, .weekOfYear], from: date)
-        return String(format: "%d-W%02d", c.yearForWeekOfYear ?? 0, c.weekOfYear ?? 0)
+        let c = cal.dateComponents([.year, .month], from: date)
+        return String(format: "%d-%02d", c.year ?? 0, c.month ?? 0)
     }
 
-    /// 🐈‍⬛ 아홉목숨냥: 이번 주에 남은 목숨 (서버 livesLeft와 같게)
+    /// 🐈‍⬛ 아홉목숨냥: 이번 달에 남은 목숨 (서버 livesLeft와 같게)
     static func livesLeft(_ p: Profile, _ date: Date = Date()) -> Int {
-        p.nineWeek == weekKey(date) ? max(0, Shop.nineLives - p.nineUsed) : Shop.nineLives
+        p.nineMonth == monthKey(date) ? max(0, Shop.nineLives - p.nineUsed) : Shop.nineLives
     }
 
     /// 한국 시간 날짜 (서버 dayKey와 같게)
@@ -1289,7 +1289,7 @@ final class OnlineService: ObservableObject {
             nightCoins: int(d["nightCoins"]) ?? 0,
             boxDay: d["boxDay"] as? String,
             boxSaves: int(d["boxSaves"]) ?? 0,
-            nineWeek: d["nineWeek"] as? String,
+            nineMonth: d["nineMonth"] as? String,
             nineUsed: int(d["nineUsed"]) ?? 0,
             twinPick: (d["twinPick"] as? [Any])?.compactMap { $0 as? String },
             winStreak: int(d["winStreak"]) ?? 0,

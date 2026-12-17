@@ -543,6 +543,12 @@ struct LobbyView: View {
                             zh: "\(p.wins)胜 \(p.losses)负 · 💖 \(p.potions) · 💰 \(p.coins)", hi: "\(p.wins)जीत \(p.losses)हार · 💖 \(p.potions) · 💰 \(p.coins)", es: "\(p.wins)V \(p.losses)D · 💖 \(p.potions) · 💰 \(p.coins)", fr: "\(p.wins)V \(p.losses)D · 💖 \(p.potions) · 💰 \(p.coins)", ar: "\(p.wins) فوز \(p.losses) خسارة · 💖 \(p.potions) · 💰 \(p.coins)", de: "\(p.wins)S \(p.losses)N · 💖 \(p.potions) · 💰 \(p.coins)", pt: "\(p.wins)V \(p.losses)D · 💖 \(p.potions) · 💰 \(p.coins)", ru: "\(p.wins)П \(p.losses)Пр · 💖 \(p.potions) · 💰 \(p.coins)", ja: "\(p.wins)勝 \(p.losses)敗 · 💖 \(p.potions) · 💰 \(p.coins)", th: "ชนะ \(p.wins) แพ้ \(p.losses) · 💖 \(p.potions) · 💰 \(p.coins)", vi: "\(p.wins)T \(p.losses)B · 💖 \(p.potions) · 💰 \(p.coins)", id: "\(p.wins)M \(p.losses)K · 💖 \(p.potions) · 💰 \(p.coins)", tw: "\(p.wins)勝 \(p.losses)負 · 💖 \(p.potions) · 💰 \(p.coins)"))
                         .font(.system(size: 13)).foregroundColor(UiColor.text.opacity(0.7))
                         .lineLimit(1).minimumScaleFactor(0.7)
+                    // 🐈‍⬛ 아홉목숨냥을 쓰는 중이면 이번 달 남은 목숨
+                    if p.equipped == .nineCat {
+                        Text(NewCatText.nineLobby(OnlineService.livesLeft(p), Shop.nineLives))
+                            .font(.system(size: 12, weight: .bold)).foregroundColor(Color(hex: 0xE8673A))
+                            .lineLimit(1).minimumScaleFactor(0.7)
+                    }
                     // ⏱ 적용 중인 시계 햄스터 (누르면 캐릭터 창에서 바꾸기)
                     if let c = p.clock {
                         Button { showCharacters = true } label: {

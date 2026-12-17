@@ -151,11 +151,11 @@ enum class Animal(
     SPY_CAT("스파이냥", "Spy Cat", 2000, Shop.DEFAULT_TURN_SEC, cosmetic = true),
     /** 🧶 털실냥: 분할(✂️)할 때마다 💰 +2 (하루 최대 20) */
     YARN_CAT("털실냥", "Yarn Cat", 1000, Shop.DEFAULT_TURN_SEC, cosmetic = true),
-    /** 📦 상자냥: 내 🫧 뽁뽁이가 막았을 때 50% 확률로 뽁뽁이를 다시 챙김 (하루 최대 3번) */
+    /** 📦 상자냥: 내 🫧 뽁뽁이가 막았을 때 50% 확률로 뽁뽁이를 다시 챙김 (하루 최대 2번) */
     BOX_CAT("상자냥", "Box Cat", 1500, Shop.DEFAULT_TURN_SEC, cosmetic = true),
     /** 🌙 밤냥이: 밤(폰 시간 21시~새벽 3시)에 랜덤 매칭을 이기면 💰 +8 (하루 최대 40) */
     NIGHT_CAT("밤냥이", "Night Cat", 2000, Shop.DEFAULT_TURN_SEC, cosmetic = true),
-    /** 🐈‍⬛ 아홉목숨냥: 매주 목숨 9개, 부활할 때 💖 부활물약 대신 목숨을 먼저 씀 */
+    /** 🐈‍⬛ 아홉목숨냥: 매달 1일 목숨 9개, 부활할 때 💖 부활물약 대신 목숨을 먼저 씀 */
     NINE_CAT("아홉목숨냥", "Nine-Lives Cat", 3000, Shop.DEFAULT_TURN_SEC, cosmetic = true),
     /** 🦄 유니콘: 팔지 않음. 다이아 계급 이상이면 장착 */
     UNICORN("유니콘 햄스터", "Unicorn Hamster", 0, Shop.DEFAULT_TURN_SEC),
@@ -337,7 +337,7 @@ object Shop {
     const val YARN_SPLIT_COINS = 2
     const val YARN_DAILY_MAX = 20
     const val BOX_SAVE_PCT = 50
-    const val BOX_DAILY_MAX = 3
+    const val BOX_DAILY_MAX = 2
     const val NIGHT_WIN_COINS = 8
     const val NIGHT_DAILY_MAX = 40
     const val NIGHT_FROM = 21

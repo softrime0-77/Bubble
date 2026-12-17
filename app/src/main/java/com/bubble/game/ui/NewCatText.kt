@@ -167,6 +167,60 @@ object NewCatText {
         tw = "🔥 九條命 ${left}/${lives} · 每月1日補滿",
     )
 
+    val nineFxTitle: String get() = tr(
+        "목숨으로 부활!",
+        "Revived with a life!",
+        zh = "用命复活！",
+        hi = "जान से वापसी!",
+        es = "¡Revive con una vida!",
+        fr = "Ranimé avec une vie !",
+        ar = "عادت بروح!",
+        de = "Mit einem Leben zurück!",
+        pt = "Reviveu com uma vida!",
+        ru = "Ожила за счёт жизни!",
+        ja = "いのちで復活！",
+        th = "ชุบด้วยชีวิต!",
+        vi = "Hồi sinh bằng mạng!",
+        id = "Hidup lagi pakai nyawa!",
+        tw = "用命復活！",
+    )
+
+    val nineFxLives: String get() = tr(
+        "고양이 목숨",
+        "Cat lives",
+        zh = "猫的命",
+        hi = "बिल्ली की जानें",
+        es = "Vidas",
+        fr = "Vies",
+        ar = "أرواح القطة",
+        de = "Katzenleben",
+        pt = "Vidas",
+        ru = "Жизни",
+        ja = "ネコのいのち",
+        th = "ชีวิตแมว",
+        vi = "Mạng mèo",
+        id = "Nyawa kucing",
+        tw = "貓的命",
+    )
+
+    val nineFxKept: String get() = tr(
+        "💖 부활물약은 그대로!",
+        "💖 Potions untouched!",
+        zh = "💖 复活药水没用掉！",
+        hi = "💖 दवा बची रही!",
+        es = "💖 ¡Pociones intactas!",
+        fr = "💖 Potions gardées !",
+        ar = "💖 الجرعات باقية!",
+        de = "💖 Tränke bleiben!",
+        pt = "💖 Poções intactas!",
+        ru = "💖 Зелья целы!",
+        ja = "💖 復活薬はそのまま！",
+        th = "💖 ยายังอยู่ครบ!",
+        vi = "💖 Thuốc vẫn còn nguyên!",
+        id = "💖 Ramuan tetap utuh!",
+        tw = "💖 復活藥水沒用掉！",
+    )
+
     val markYarn: String get() = tr(
         "💕 공격하면 맞은 방울에 털실 하트가 뿅뿅 (모습만)",
         "💕 Yarn hearts pop out of hit bubbles (look only)",

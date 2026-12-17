@@ -535,7 +535,7 @@ struct LobbyView: View {
                     }
                     Button { showRanks = true } label: {
                         HStack(spacing: 0) {
-                            RankBadge(score: p.score)
+                            RankBadge(score: p.score).padding(.trailing, 4)
                             Text(t("  계급표 ›")).font(.system(size: 12, weight: .bold)).foregroundColor(UiColor.accent).lineLimit(1).fixedSize()
                         }
                     }

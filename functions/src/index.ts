@@ -1032,7 +1032,7 @@ export const submitMove = onCall(async (req) => {
     // 🫧 상대 뽁뽁이가 막았으면 상대가 가진 뽁뽁이 1개 소모 (읽기는 쓰기보다 먼저)
     const oppRef = db.collection("users").doc(side === "CAT" ? game.hamUid : game.catUid);
     const oppWrapSnap = r.blocked ? await tx.get(oppRef) : null;
-    // 🐈‍⬛ 아홉목숨냥: 부활할 때 이번 주 목숨이 남았으면 물약 대신 목숨을 씀
+    // 🐈‍⬛ 아홉목숨냥: 부활할 때 이번 달 목숨이 남았으면 물약 대신 목숨을 씀
     const nineLife = move.kind === "revive" && mine !== null && myFx.includes(NINE_SKIN) && nineLeft(mine) > 0;
     if (move.kind === "revive" && !nineLife && (((mine?.get("potions") as number | undefined) ?? 0) < 1)) {
       throw err("failed-precondition", "부활물약이 없어요", "You have no revive potions");
@@ -1048,7 +1048,7 @@ export const submitMove = onCall(async (req) => {
     const yarnToday = mine && mine.get("yarnDay") === today ? ((mine.get("yarnCoins") as number | undefined) ?? 0) : 0;
     const yarnGot = yarnSplit && mine !== null ? yarnCoins(yarnToday) : 0;
     const moveCoins = (lucky ? 1 : 0) + dragonGot + ninjaGot + yarnGot;
-    // 📦 상자냥: 막은 쪽(상대)이 상자냥이면 50% 확률로 뽁뽁이를 다시 챙김 (하루 최대 3번)
+    // 📦 상자냥: 막은 쪽(상대)이 상자냥이면 50% 확률로 뽁뽁이를 다시 챙김 (하루 최대 2번)
     const boxed = oppWrapSnap !== null && fxOf(game, opponent(side)).includes(BOX_SKIN) &&
       boxSave(oppWrapSnap.get("boxDay") === today ? ((oppWrapSnap.get("boxSaves") as number | undefined) ?? 0) : 0, Math.random());
     const update = {
@@ -1079,6 +1079,8 @@ export const submitMove = onCall(async (req) => {
       /** 📦 막은 뽁뽁이를 상자냥이 다시 챙겼는지 · 🐈‍⬛ 이번 부활에 목숨을 썼는지 */
       lastBoxSave: boxed,
       lastNineLife: nineLife,
+      /** 🐈‍⬛ 목숨을 쓰고 이번 달에 남은 목숨 (목숨을 안 썼으면 -1) */
+      lastNineLeft: nineLife && mine ? nineLeft(mine) - 1 : -1,
       moveNo: game.moveNo + 1,
       turnStartedAt: Date.now(),
       // 이번 판에 캐릭터로 받은 💰 합계 (결과 화면에 보여줌)
@@ -1155,6 +1157,7 @@ async function aiTurn(gameId: string) {
       lastCoins: 0,
       lastBoxSave: boxed,
       lastNineLife: false,
+      lastNineLeft: -1,
       moveNo: game.moveNo + 1,
       turnStartedAt: Date.now(),
     };

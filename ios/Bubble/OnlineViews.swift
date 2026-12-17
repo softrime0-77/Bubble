@@ -19,7 +19,7 @@ struct RankBadge: View {
     }
 
     private var rank: Rank { Rank.of(score) }
-    /// 다이아·핑크다이아는 단계까지 ("💎💎 쌍다이아")
+    /// 다이아·핑크다이아는 단계까지 ("💎💎 더블다이아")
     private var tier: Tier { Tier.of(score) }
     private var pink: Bool { rank == .pinkDiamond }
 
@@ -138,8 +138,9 @@ struct RankBadge: View {
     private func pinkRing(_ time: Double, _ glow: Double) -> some View {
         Canvas { ctx, size in
             let grow: CGFloat = 1 + CGFloat(glow) * 0.12
-            let w: CGFloat = size.width * 1.08 * grow
-            let h: CGFloat = size.height * 1.55 * grow
+            // 고리는 배지보다 조금만 크게 (긴 이름에서도 옆 글자·아래 줄을 덮지 않게)
+            let w: CGFloat = size.width + (large ? 14 : 8) * grow
+            let h: CGFloat = size.height * 1.4 * grow
             let rect = CGRect(x: (size.width - w) / 2, y: (size.height - h) / 2, width: w, height: h)
             let ringColors = [Color(hex: 0xFF6FBF), Color(hex: 0xFFD1EC), Color(hex: 0xD9A3FF), Color(hex: 0xFF6FBF)]
             let shading = GraphicsContext.Shading.linearGradient(
@@ -150,8 +151,8 @@ struct RankBadge: View {
             let r: CGFloat = large ? 5.5 : 3.5
             for i in 0..<6 {
                 let ang: Double = (time / 1.3 + Double(i) / 6) * 2 * Double.pi
-                let pos = CGPoint(x: size.width / 2 + CGFloat(cos(ang)) * size.width * 0.6,
-                                  y: size.height / 2 + CGFloat(sin(ang)) * size.height * 1.05)
+                let pos = CGPoint(x: size.width / 2 + CGFloat(cos(ang)) * (size.width / 2 + 4),
+                                  y: size.height / 2 + CGFloat(sin(ang)) * size.height * 0.85)
                 let path = i % 2 == 0 ? sparklePath(pos, r) : heartPath(pos, r * 0.7)
                 ctx.fill(path, with: .color(orbitColors[i % 3]))
             }

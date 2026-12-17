@@ -1244,6 +1244,9 @@ struct CoinPopFx: View {
 struct ReviveBurst: Identifiable, Equatable {
     let id = UUID()
     let at: CGPoint
+    /// 🐈‍⬛ 물약 대신 아홉목숨냥 목숨으로 부활 · 쓰고 남은 목숨 (모르면 -1)
+    var nine = false
+    var nineLeft = -1
     let start = Date()
     static let sec = 1.8
     /// 물약이 떨어져 깨지기까지 (이때 살아난 방울이 보임)
@@ -1343,6 +1346,172 @@ struct ReviveFx: View {
             ZStack(alignment: .topLeading) {
                 Canvas { ctx, size in Self.draw(&ctx, size, burst.at, t) }
                 label(t)
+            }
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+
+// ======================= 🐈‍⬛ 아홉목숨냥 목숨 부활 =======================
+
+/// 🐈‍⬛ 아홉목숨냥 목숨 부활 (부활물약 대신 목숨을 씀):
+/// 방울 위에 목숨 불꽃 9개가 아치로 켜지고(이미 쓴 목숨은 꺼진 재), 불꽃 하나가 방울로 뛰어들어 펑!
+/// → 고양이 혼이 솟아오르고, 가운데 카드에 "🔥 목숨으로 부활!" · "고양이 목숨 3/9 → 2/9" · "💖 부활물약은 그대로!"
+struct NineLifeFx: View {
+    let burst: ReviveBurst
+    static let sec = 2.6
+
+    private static let orange = Color(hex: 0xFF8A3D)
+    private static let violet = Color(hex: 0x9B6BFF)
+    private static let theme = FxTheme(colors: [orange, violet, Color(hex: 0xFFC97A), .white, Color(hex: 0xFF5C8A)], shapes: [.flame, .star, .heart], emoji: "🔥")
+    private static let parts = fxParts(30, seed: 909)
+    private static let wisps = fxParts(14, seed: 919)
+
+    private var lives: Int { Shop.nineLives }
+    private var left: Int? { (0..<lives).contains(burst.nineLeft) ? burst.nineLeft : nil }
+    private var before: Int? { left.map { $0 + 1 } }
+
+    private static func slot(_ at: CGPoint, _ i: Int, _ lives: Int) -> CGPoint {
+        let ang: CGFloat = .pi * (1.1 + 0.8 * CGFloat(i) / CGFloat(lives - 1))
+        return CGPoint(x: at.x + fcos(ang) * 88, y: at.y + fsin(ang) * 88 * 0.7 - 38)
+    }
+
+    private static func catHead(_ ctx: inout GraphicsContext, _ c: CGPoint, _ r: CGFloat, _ alpha: CGFloat) {
+        if alpha <= 0.01 { return }
+        var p = Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r * 0.85, width: r * 2, height: r * 1.7))
+        p.move(to: CGPoint(x: c.x - r * 0.95, y: c.y - r * 0.25)); p.addLine(to: CGPoint(x: c.x - r * 0.8, y: c.y - r * 1.35)); p.addLine(to: CGPoint(x: c.x - r * 0.2, y: c.y - r * 0.75)); p.closeSubpath()
+        p.move(to: CGPoint(x: c.x + r * 0.95, y: c.y - r * 0.25)); p.addLine(to: CGPoint(x: c.x + r * 0.8, y: c.y - r * 1.35)); p.addLine(to: CGPoint(x: c.x + r * 0.2, y: c.y - r * 0.75)); p.closeSubpath()
+        let g = Gradient(colors: [Color(hex: 0xE9DDFF).opacity(Double(alpha)), violet.opacity(Double(alpha))])
+        ctx.fill(p, with: .linearGradient(g, startPoint: CGPoint(x: c.x, y: c.y - r), endPoint: CGPoint(x: c.x, y: c.y + r)))
+        for dx in [-0.35, 0.35] as [CGFloat] {
+            var e = Path()
+            e.addArc(center: CGPoint(x: c.x + dx * r, y: c.y + r * 0.05), radius: r * 0.2, startAngle: .degrees(200), endAngle: .degrees(340), clockwise: false)
+            ctx.stroke(e, with: .color(.white.opacity(Double(alpha))), style: StrokeStyle(lineWidth: r * 0.09, lineCap: .round))
+        }
+    }
+
+    private static func draw(_ ctx: inout GraphicsContext, _ at: CGPoint, _ t: CGFloat, used: Int, lit: Int, lives: Int) {
+        let hit: CGFloat = CGFloat(ReviveBurst.dropSec / sec)
+        let intro: CGFloat = clamp01(t / 0.07)
+        let dive: CGFloat = clamp01((t - 0.08) / (hit - 0.08))
+        let after: CGFloat = clamp01((t - hit) / (1 - hit))
+        let outA: CGFloat = t < 0.82 ? 1 : clamp01((1 - t) / 0.18)
+        let a: CGFloat = intro * outA
+        // 보랏빛 기운
+        let aura = Gradient(colors: [violet.opacity(Double(0.45 * a)), orange.opacity(Double(0.18 * a)), .clear])
+        ctx.fill(circle(at, 120), with: .radialGradient(aura, center: at, startRadius: 0, endRadius: 120))
+        // 목숨 불꽃 아치
+        for i in 0..<lives {
+            let c = slot(at, i, lives)
+            ctx.fill(circle(CGPoint(x: c.x, y: c.y + 11), 5), with: .color(Color(hex: 0x3A2E5C).opacity(Double(0.4 * a))))
+            if i == used {
+                if dive <= 0 {
+                    let pulse: CGFloat = 1 + 0.15 * fsin(t * 90)
+                    let g = Gradient(colors: [Color(hex: 0xFFE08A).opacity(Double(0.8 * a)), .clear])
+                    ctx.fill(circle(c, 22), with: .radialGradient(g, center: c, startRadius: 0, endRadius: 22))
+                    drawFx(&ctx, .flame, c, 14 * pulse, orange.opacity(Double(a)))
+                } else {
+                    let sm = after
+                    ctx.fill(circle(CGPoint(x: c.x, y: c.y - sm * 26), 5 + sm * 14), with: .color(Color(hex: 0x8C8497).opacity(Double(0.5 * (1 - sm) * a))))
+                    ctx.fill(circle(CGPoint(x: c.x + 6, y: c.y - 10 - sm * 36), 4 + sm * 10), with: .color(Color(hex: 0xB9B2C4).opacity(Double(0.35 * (1 - sm) * a))))
+                    drawFx(&ctx, .flame, c, 5, Color(hex: 0x6E667A).opacity(Double(0.6 * a)))
+                }
+            } else if i < lit {
+                let flick: CGFloat = 1 + 0.1 * fsin(t * 60 + CGFloat(i) * 1.7)
+                let g = Gradient(colors: [Color(hex: 0xFFC97A).opacity(Double(0.55 * a)), .clear])
+                ctx.fill(circle(c, 16), with: .radialGradient(g, center: c, startRadius: 0, endRadius: 16))
+                drawFx(&ctx, .flame, c, 12 * flick, (i % 2 == 0 ? orange : Color(hex: 0xFF6FA8)).opacity(Double(a)))
+            } else {
+                // 이미 쓴 목숨: 꺼진 재
+                drawFx(&ctx, .flame, c, 5, Color(hex: 0x6E667A).opacity(Double(0.5 * a)))
+            }
+        }
+        // 뛰어드는 불꽃 (꼬리를 끌며)
+        if dive > 0 && dive < 1 {
+            let from = slot(at, used, lives)
+            let ctrl = CGPoint(x: (from.x + at.x) / 2, y: from.y - 60)
+            func bez(_ u: CGFloat) -> CGPoint {
+                let a1: CGFloat = (1 - u) * (1 - u), b1: CGFloat = 2 * u * (1 - u), c1: CGFloat = u * u
+                return CGPoint(x: from.x * a1 + ctrl.x * b1 + at.x * c1, y: from.y * a1 + ctrl.y * b1 + at.y * c1)
+            }
+            let e: CGFloat = dive * dive
+            for k in stride(from: 6, through: 1, by: -1) {
+                let u: CGFloat = max(0, e - CGFloat(k) * 0.06)
+                drawFx(&ctx, .flame, bez(u), 12 - CGFloat(k), orange.opacity(Double(0.12 * CGFloat(7 - k))))
+            }
+            let c = bez(e)
+            let g = Gradient(colors: [Color(hex: 0xFFE08A).opacity(0.9), .clear])
+            ctx.fill(circle(c, 30), with: .radialGradient(g, center: c, startRadius: 0, endRadius: 30))
+            drawFx(&ctx, .flame, c, 12 + 8 * e, orange)
+        }
+        // 펑! 불꽃 폭발
+        if after > 0 && after < 0.6 { drawBurst(&ctx, at, 105, after / 0.6, theme, parts, rays: 18) }
+        // 고양이 혼
+        if after > 0 {
+            let ha: CGFloat = clamp01(after < 0.12 ? after / 0.12 : 1 - (after - 0.12) / 0.55) * 0.75
+            catHead(&ctx, CGPoint(x: at.x, y: at.y - after * 70), 26 + after * 10, ha)
+        }
+        // 둥실 솟는 작은 불꽃
+        for (i, q) in wisps.enumerated() {
+            let ht: CGFloat = clamp01((after - q.a * 0.35) / 0.6)
+            if ht <= 0 || ht >= 1 { continue }
+            let x: CGFloat = at.x + (q.s - 0.5) * 140 + fsin(ht * 8 + CGFloat(i)) * 12
+            let y: CGFloat = at.y - ht * (100 + q.s * 80)
+            let al: CGFloat = ht < 0.7 ? 1 : (1 - ht) / 0.3
+            drawFx(&ctx, .flame, CGPoint(x: x, y: y), 5 + q.s * 5, (i % 3 == 0 ? violet : orange).opacity(Double(al)))
+        }
+    }
+
+    private func card(_ t: CGFloat) -> some View {
+        let hit: CGFloat = CGFloat(ReviveBurst.dropSec / Self.sec)
+        let after: CGFloat = clamp01((t - hit) / (1 - hit))
+        let outA: Double = t < 0.82 ? 1 : Double(clamp01((1 - t) / 0.18))
+        let pop: CGFloat = after < 0.1 ? 0.4 + after / 0.1 * 0.75 : max(1, 1.15 - (after - 0.1) * 1.5)
+        let cross: CGFloat = clamp01((after - 0.18) / 0.1)
+        let newIn: CGFloat = clamp01((after - 0.24) / 0.1)
+        let newScale: CGFloat = newIn < 1 ? 0.3 + newIn * 1.1 : min(1.4, max(1, 1.4 - (after - 0.34) * 2))
+        let titleGrad = LinearGradient(colors: [Color(hex: 0xFF9A3D), Color(hex: 0xE8433A), Color(hex: 0xC2185B)], startPoint: .top, endPoint: .bottom)
+        let flameGrad = LinearGradient(colors: [Color(hex: 0xFFE08A), Self.orange, Color(hex: 0xE0115F)], startPoint: .top, endPoint: .bottom)
+        return VStack(spacing: 6) {
+            Text("🔥 " + NewCatText.nineFxTitle)
+                .font(.system(size: 24, weight: .black)).foregroundStyle(titleGrad).lineLimit(1).fixedSize()
+            if let before, let left {
+                HStack(spacing: 0) {
+                    Text("🐾 " + NewCatText.nineFxLives + "  ").font(.system(size: 14, weight: .bold)).foregroundColor(Color(hex: 0xE9DDFF))
+                    Text("\(before)/\(lives)").font(.system(size: 18, weight: .black))
+                        .foregroundColor(.white.opacity(Double(1 - 0.55 * cross)))
+                        .strikethrough(cross > 0.5, color: .white)
+                    Text("  →  ").font(.system(size: 15, weight: .black)).foregroundColor(Self.orange.opacity(Double(cross)))
+                    Text("\(left)/\(lives)").font(.system(size: 20, weight: .black)).foregroundStyle(flameGrad)
+                        .scaleEffect(newScale).opacity(Double(newIn))
+                }
+                .lineLimit(1).fixedSize()
+                .padding(.horizontal, 14).padding(.vertical, 5)
+                .background(Capsule().fill(Color(hex: 0x2E2350)))
+                .opacity(Double(clamp01((after - 0.06) / 0.08)))
+            }
+            Text(NewCatText.nineFxKept)
+                .font(.system(size: 14, weight: .bold)).foregroundColor(Color(hex: 0xE0115F)).lineLimit(1).fixedSize()
+                .opacity(Double(clamp01((after - 0.3) / 0.1)))
+        }
+        .padding(.horizontal, 18).padding(.vertical, 10)
+        .frame(minWidth: 320)
+        .background(RoundedRectangle(cornerRadius: 24).fill(Color.white.opacity(0.96)))
+        .overlay(RoundedRectangle(cornerRadius: 24).stroke(LinearGradient(colors: [Self.orange, Self.violet, Self.orange], startPoint: .leading, endPoint: .trailing), lineWidth: 2))
+        .scaleEffect(pop)
+        .opacity(after > 0 ? outA : 0)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    var body: some View {
+        TimelineView(.animation) { tl in
+            let t = clamp01(CGFloat(tl.date.timeIntervalSince(burst.start) / Self.sec))
+            let used = left ?? (lives - 1)
+            let lit = before ?? lives
+            ZStack(alignment: .topLeading) {
+                Canvas { ctx, _ in Self.draw(&ctx, burst.at, t, used: used, lit: lit, lives: lives) }
+                card(t)
             }
         }
         .allowsHitTesting(false)

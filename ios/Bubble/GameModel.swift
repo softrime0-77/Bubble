@@ -90,6 +90,9 @@ struct ShotInfo: Equatable {
     let to: Int
     let id: Int
     var kind: ShotKind = .add
+    /// 🐈‍⬛ 부활물약 대신 아홉목숨냥 목숨으로 부활했는지 · 쓰고 남은 목숨 (모르면 -1)
+    var nine = false
+    var nineLeft = -1
 
     /// 수 하나를 효과 표식으로 (분할은 빈 옆 방울로, 부활은 그 자리)
     static func of(_ side: Side, _ move: Move, id: Int) -> ShotInfo {
@@ -113,4 +116,6 @@ struct LuckyHit: Equatable {
     let to: Int
     let id: Int
     var coins: Int = 1
+    /// 동전이 튀어나올 방울: 공격이면 맞은 상대 방울, own이면 내 방울 (🧶 털실냥 분할)
+    var own: Bool = false
 }

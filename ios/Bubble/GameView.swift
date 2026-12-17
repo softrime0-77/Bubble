@@ -202,7 +202,7 @@ struct GameView<M: GameModel>: View {
                 OracleHintFx(move: h, me: me, centers: centers, radii: radii)
             }
             ForEach(coins) { CoinPopFx(pop: $0) }
-            ForEach(revives) { ReviveFx(burst: $0) }
+            ForEach(revives) { r in if r.nine { NineLifeFx(burst: r) } else { ReviveFx(burst: r) } }
             ForEach(wrapBlocks) { WrapBlockFx(block: $0) }
 
             // 🎓 튜토리얼 손가락 안내
@@ -255,7 +255,7 @@ struct GameView<M: GameModel>: View {
         }
         .onChange(of: game.lucky) { l in
             // 맞은 방울에서 금화가 튀어나옴 (판이 바뀌는 순간 = 방울이 부딪힌 순간)
-            guard let l, let at = centers["\(l.side.opponent)\(l.to)"] else { return }
+            guard let l, let at = centers["\(l.own ? l.side : l.side.opponent)\(l.to)"] else { return }
             let pop = CoinPop(at: at, amount: l.coins)
             coins.append(pop)
             Music.shared.sfx(Music.coinSfx(l.side == me ? myLook : oppLook))
@@ -267,7 +267,7 @@ struct GameView<M: GameModel>: View {
             switch s.kind {
             case .add: fire(side: s.side, from: s.from, toOpponent: s.toOpponent, to: s.to)
             case .split: fire(side: s.side, from: s.from, toOpponent: false, to: s.to, split: true)
-            case .revive: revive(side: s.side, index: s.to)
+            case .revive: revive(side: s.side, index: s.to, nine: s.nine, nineLeft: s.nineLeft)
             }
         }
         .alert(t("게임에서 나갈까요?"), isPresented: $confirmLeave) {
@@ -350,12 +350,13 @@ struct GameView<M: GameModel>: View {
     }
 
     /// 💖 부활: 빛기둥 · 물약 · 하트
-    private func revive(side: Side, index: Int) {
+    private func revive(side: Side, index: Int, nine: Bool = false, nineLeft: Int = -1) {
         guard let at = centers["\(side)\(index)"] else { return }
-        let b = ReviveBurst(at: at)
+        let b = ReviveBurst(at: at, nine: nine, nineLeft: nineLeft)
         revives.append(b)
-        Music.shared.sfx(.potion)
-        DispatchQueue.main.asyncAfter(deadline: .now() + ReviveBurst.sec + 0.05) { revives.removeAll { $0.id == b.id } }
+        // 🐈‍⬛ 목숨 부활은 불꽃 소리
+        Music.shared.sfx(nine ? .splitFire : .potion)
+        DispatchQueue.main.asyncAfter(deadline: .now() + (nine ? NineLifeFx.sec : ReviveBurst.sec) + 0.05) { revives.removeAll { $0.id == b.id } }
     }
 
     /// 내 분할·부활: 효과를 먼저 보여주고 (연습 게임은 효과가 끝난 뒤에) 수를 둠
@@ -364,7 +365,10 @@ struct GameView<M: GameModel>: View {
         var hold = FlyingShot.flySec
         switch move {
         case let .split(from): fire(side: me, from: from, toOpponent: false, to: 1 - from, split: true)
-        case let .revive(index): revive(side: me, index: index); hold = ReviveBurst.dropSec
+        case let .revive(index):
+            // 🐈‍⬛ 아홉목숨냥: 이번 달 목숨이 남았으면 물약 대신 목숨을 씀 (서버와 같은 판단)
+            let lives = (game as? OnlineGame)?.myFx.contains(.nineCat) == true ? OnlineService.shared.profile.map { OnlineService.livesLeft($0) } ?? 0 : 0
+            revive(side: me, index: index, nine: lives > 0, nineLeft: lives - 1); hold = ReviveBurst.dropSec
         case .add: break
         }
         inFlightUntil = Date().addingTimeInterval(hold)

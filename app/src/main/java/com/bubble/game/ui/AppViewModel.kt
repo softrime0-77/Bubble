@@ -62,7 +62,11 @@ sealed interface Screen {
 data class Explosion(val side: Side, val index: Int, val id: Int)
 
 /** 방울이 날아가 부딪히는 효과를 한 번만 틀기 위한 표식: [side]가 [from] 방울로 (상대 or 자기) [to] 방울을 침 */
-data class Shot(val side: Side, val from: Int, val toOpponent: Boolean, val to: Int, val id: Int, val kind: ShotKind = ShotKind.ADD)
+data class Shot(
+    val side: Side, val from: Int, val toOpponent: Boolean, val to: Int, val id: Int, val kind: ShotKind = ShotKind.ADD,
+    /** 🐈‍⬛ 부활물약 대신 아홉목숨냥 목숨으로 부활했는지 · 쓰고 남은 목숨 (모르면 -1) */
+    val nine: Boolean = false, val nineLeft: Int = -1,
+)
 
 /** 효과 종류: 더하기(날아가 치기) · 분할(가위로 잘라 옆으로 보내기) · 부활(물약) */
 enum class ShotKind { ADD, SPLIT, REVIVE }
@@ -75,7 +79,8 @@ fun shotOf(side: Side, move: Move, id: Int): Shot = when (move) {
 }
 
 /** 💰 복냥이 효과가 터짐: [side]가 상대 [to] 방울을 쳐서 💰 +1 */
-data class LuckyHit(val side: Side, val to: Int, val id: Int, val coins: Int = 1)
+/** 동전이 튀어나올 방울: 공격이면 맞은 상대 방울, [own]이면 내 방울 (🧶 털실냥 분할) */
+data class LuckyHit(val side: Side, val to: Int, val id: Int, val coins: Int = 1, val own: Boolean = false)
 
 /** 출석 보상 받은 결과 (축하 팝업용) */
 data class CheckinReward(val day: Int, val coins: Int, val potion: Boolean, val panda: Int = 0, val harvest: Int = 0, val sebae: Int = 0)
@@ -1377,10 +1382,17 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
         }
         val shot = og.lastMove?.takeIf { newMove && lastMove >= 0 && og.lastBy != null }
             ?.let { shotOf(og.lastBy!!, it, og.moveNo) }
+            ?.let { if (it.kind == ShotKind.REVIVE && og.lastNineLife) it.copy(nine = true, nineLeft = og.lastNineLeft) else it }
         // 💰 복냥이(+1) · 🐉 아기 용(+2): 맞은 방울에서 동전이 튀어나옴
         val gained = if (og.lastCoins > 0) og.lastCoins else if (og.lastLucky) 1 else 0
-        val luckyHit = (og.lastMove as? Move.Add)?.takeIf { newMove && gained > 0 && og.lastBy != null }
-            ?.let { LuckyHit(og.lastBy!!, it.to, og.moveNo, gained) }
+        // 🧶 털실냥: 분할한 내 방울에서 💰 +2
+        val luckyHit = og.lastBy?.takeIf { newMove && gained > 0 }?.let { by ->
+            when (val m = og.lastMove) {
+                is Move.Add -> LuckyHit(by, m.to, og.moveNo, gained)
+                is Move.Split -> LuckyHit(by, m.from, og.moveNo, gained, own = true)
+                else -> null
+            }
+        }
         return copy(
             lastShot = shot ?: lastShot,
             lucky = luckyHit ?: lucky,

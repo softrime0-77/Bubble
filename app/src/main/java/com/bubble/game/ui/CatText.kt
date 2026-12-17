@@ -43,21 +43,21 @@ object CatText {
     /** [loot]: 지금 훔쳐 둔 효과 이름들 (없으면 빈 문자열) */
     fun spyDesc(loot: String): String {
         val base = tr(
-            "🕶️ 능력 훔치기!\n· 랜덤 매칭을 이기면 진 상대의 캐릭터 효과를 훔쳐요 (최대 2개)\n· 훔친 효과는 다음 한 판(랜덤 매칭·친구 대전)에 같이 써요\n· 상대는 잃는 것 없어요 · 영구",
-            "🕶️ Ability heist!\n· Win a Random Match to steal the loser's character effects (up to 2)\n· Use them in your next game (Random or friend match)\n· The rival loses nothing · permanent",
-            zh = "🕶️ 偷取能力！\n· 赢得随机匹配就偷走对手的角色效果（最多 2 个）\n· 偷来的效果在下一局（随机匹配·好友对战）一起使用\n· 对手不会损失任何东西 · 永久",
-            hi = "🕶️ शक्ति की चोरी!\n· रैंडम मैच जीतें तो हारे हुए विरोधी के किरदार प्रभाव चुराएँ (अधिकतम 2)\n· अगले एक गेम (रैंडम या दोस्त मुकाबला) में साथ इस्तेमाल करें\n· विरोधी कुछ नहीं खोता · स्थायी",
-            es = "🕶️ ¡Robo de habilidades!\n· Gana una Partida aleatoria y roba los efectos del personaje del rival (hasta 2)\n· Úsalos en tu siguiente partida (aleatoria o con amigos)\n· El rival no pierde nada · permanente",
-            fr = "🕶️ Vol de pouvoirs !\n· Gagne un Match aléatoire pour voler les effets du perso adverse (jusqu’à 2)\n· Utilise-les à ta prochaine partie (aléatoire ou entre amis)\n· Le rival ne perd rien · permanent",
-            ar = "🕶️ سرقة القدرات!\n· اربح مباراة عشوائية واسرق تأثيرات شخصية الخصم (حتى 2)\n· استخدمها في مباراتك التالية (عشوائية أو مع صديق)\n· الخصم لا يخسر شيئًا · دائم",
-            de = "🕶️ Fähigkeitenraub!\n· Gewinne ein Zufallsmatch und stiehl die Charaktereffekte des Verlierers (bis zu 2)\n· Nutze sie im nächsten Spiel (Zufalls- oder Freundesduell)\n· Der Gegner verliert nichts · dauerhaft",
-            pt = "🕶️ Roubo de habilidades!\n· Vença uma Partida aleatória e roube os efeitos do personagem do rival (até 2)\n· Use-os na próxima partida (aleatória ou com amigo)\n· O rival não perde nada · permanente",
-            ru = "🕶️ Кража способностей!\n· Победи в случайном матче и укради эффекты персонажа соперника (до 2)\n· Используй их в следующей игре (случайный матч или бой с другом)\n· Соперник ничего не теряет · навсегда",
-            ja = "🕶️ のうりょくぬすみ！\n· ランダムマッチに勝つと負けた相手のキャラ効果をぬすむよ（最大2つ）\n· ぬすんだ効果は次の1回（ランダムマッチ・友だち対戦）でいっしょに使えるよ\n· 相手は何もなくならないよ · 永久",
-            th = "🕶️ ขโมยความสามารถ!\n· ชนะแมตช์สุ่มแล้วขโมยเอฟเฟกต์ตัวละครของคู่แข่ง (สูงสุด 2)\n· ใช้ร่วมกันในเกมถัดไป 1 เกม (แมตช์สุ่มหรือแข่งกับเพื่อน)\n· คู่แข่งไม่เสียอะไร · ถาวร",
-            vi = "🕶️ Trộm năng lực!\n· Thắng Trận ngẫu nhiên để trộm hiệu ứng nhân vật của đối thủ (tối đa 2)\n· Dùng chung ở trận kế tiếp (ngẫu nhiên hoặc với bạn bè)\n· Đối thủ không mất gì · vĩnh viễn",
-            id = "🕶️ Curi kemampuan!\n· Menang Laga acak untuk mencuri efek karakter lawan (maks 2)\n· Pakai bersama di laga berikutnya (acak atau dengan teman)\n· Lawan tidak kehilangan apa pun · permanen",
-            tw = "🕶️ 偷取能力！\n· 贏得隨機配對就偷走對手的角色效果（最多 2 個）\n· 偷來的效果在下一局（隨機配對·好友對戰）一起使用\n· 對手不會損失任何東西 · 永久",
+            "🕶️ 능력 훔치기!\n· 랜덤 매칭을 이기면 진 상대의 캐릭터 효과를 훔쳐요 (최대 2개)\n· 훔친 효과는 다음 한 판(랜덤 매칭·점수 걸린 친구 대전)에 같이 써요\n· 상대는 잃는 것 없어요 · 영구",
+            "🕶️ Ability heist!\n· Win a Random Match to steal the loser's character effects (up to 2)\n· Use them in your next game (Random or scored friend match)\n· The rival loses nothing · permanent",
+            zh = "🕶️ 偷取能力！\n· 赢得随机匹配就偷走对手的角色效果（最多 2 个）\n· 偷来的效果在下一局（随机匹配·计分好友对战）一起使用\n· 对手不会损失任何东西 · 永久",
+            hi = "🕶️ शक्ति की चोरी!\n· रैंडम मैच जीतें तो हारे हुए विरोधी के किरदार प्रभाव चुराएँ (अधिकतम 2)\n· अगले एक गेम (रैंडम या अंकों वाला दोस्त मुकाबला) में साथ इस्तेमाल करें\n· विरोधी कुछ नहीं खोता · स्थायी",
+            es = "🕶️ ¡Robo de habilidades!\n· Gana una Partida aleatoria y roba los efectos del personaje del rival (hasta 2)\n· Úsalos en tu siguiente partida (aleatoria o con amigos con puntos)\n· El rival no pierde nada · permanente",
+            fr = "🕶️ Vol de pouvoirs !\n· Gagne un Match aléatoire pour voler les effets du perso adverse (jusqu’à 2)\n· Utilise-les à ta prochaine partie (aléatoire ou entre amis classée)\n· Le rival ne perd rien · permanent",
+            ar = "🕶️ سرقة القدرات!\n· اربح مباراة عشوائية واسرق تأثيرات شخصية الخصم (حتى 2)\n· استخدمها في مباراتك التالية (عشوائية أو مع صديق بنقاط)\n· الخصم لا يخسر شيئًا · دائم",
+            de = "🕶️ Fähigkeitenraub!\n· Gewinne ein Zufallsmatch und stiehl die Charaktereffekte des Verlierers (bis zu 2)\n· Nutze sie im nächsten Spiel (Zufalls- oder gewertetes Freundesduell)\n· Der Gegner verliert nichts · dauerhaft",
+            pt = "🕶️ Roubo de habilidades!\n· Vença uma Partida aleatória e roube os efeitos do personagem do rival (até 2)\n· Use-os na próxima partida (aleatória ou com amigo valendo pontos)\n· O rival não perde nada · permanente",
+            ru = "🕶️ Кража способностей!\n· Победи в случайном матче и укради эффекты персонажа соперника (до 2)\n· Используй их в следующей игре (случайный матч или рейтинговый бой с другом)\n· Соперник ничего не теряет · навсегда",
+            ja = "🕶️ のうりょくぬすみ！\n· ランダムマッチに勝つと負けた相手のキャラ効果をぬすむよ（最大2つ）\n· ぬすんだ効果は次の1回（ランダムマッチ・点数ありの友だち対戦）でいっしょに使えるよ\n· 相手は何もなくならないよ · 永久",
+            th = "🕶️ ขโมยความสามารถ!\n· ชนะแมตช์สุ่มแล้วขโมยเอฟเฟกต์ตัวละครของคู่แข่ง (สูงสุด 2)\n· ใช้ร่วมกันในเกมถัดไป 1 เกม (แมตช์สุ่มหรือแข่งกับเพื่อนแบบนับแต้ม)\n· คู่แข่งไม่เสียอะไร · ถาวร",
+            vi = "🕶️ Trộm năng lực!\n· Thắng Trận ngẫu nhiên để trộm hiệu ứng nhân vật của đối thủ (tối đa 2)\n· Dùng chung ở trận kế tiếp (ngẫu nhiên hoặc với bạn bè tính điểm)\n· Đối thủ không mất gì · vĩnh viễn",
+            id = "🕶️ Curi kemampuan!\n· Menang Laga acak untuk mencuri efek karakter lawan (maks 2)\n· Pakai bersama di laga berikutnya (acak atau dengan teman berpoin)\n· Lawan tidak kehilangan apa pun · permanen",
+            tw = "🕶️ 偷取能力！\n· 贏得隨機配對就偷走對手的角色效果（最多 2 個）\n· 偷來的效果在下一局（隨機配對·計分好友對戰）一起使用\n· 對手不會損失任何東西 · 永久",
         )
         return if (loot.isEmpty()) base else base + "\n" + spyHolding(loot)
     }

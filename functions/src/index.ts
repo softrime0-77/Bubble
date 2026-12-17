@@ -2418,8 +2418,8 @@ export const joinFriendRoom = onCall(async (req) => {
       // 친구 대전: 동물(효과)은 안 쓰고, 무료 캐릭터(햄스터 옷)는 모습만 보여줌
       catSkin: lookSkin(cat.get("equipped"), cat.get("skins"), (cat.get("score") as number | undefined) ?? START_SCORE),
       hamSkin: lookSkin(ham.get("equipped"), ham.get("skins"), (ham.get("score") as number | undefined) ?? START_SCORE),
-      catFx: mergeFx(twinFxOf(cat, lookSkin(cat.get("equipped"), cat.get("skins"), (cat.get("score") as number | undefined) ?? START_SCORE)), lootOf(cat)),
-      hamFx: mergeFx(twinFxOf(ham, lookSkin(ham.get("equipped"), ham.get("skins"), (ham.get("score") as number | undefined) ?? START_SCORE)), lootOf(ham)),
+      catFx: mergeFx(twinFxOf(cat, lookSkin(cat.get("equipped"), cat.get("skins"), (cat.get("score") as number | undefined) ?? START_SCORE)), rated ? lootOf(cat) : []),
+      hamFx: mergeFx(twinFxOf(ham, lookSkin(ham.get("equipped"), ham.get("skins"), (ham.get("score") as number | undefined) ?? START_SCORE)), rated ? lootOf(ham) : []),
       catMorph: isMorph(cat),
       hamMorph: isMorph(ham),
       catMorphTo: morphTarget(cat),
@@ -2447,8 +2447,11 @@ export const joinFriendRoom = onCall(async (req) => {
     if (rated) tx.set(pairRef, { rated: FieldValue.increment(1), at: now }, { merge: true });
     if (myCountry && myProfile.get("country") !== myCountry) tx.update(myProfile.ref, { country: myCountry });
     tx.update(roomRef, { status: "matched", gameId: gameRef.id, guest: uid });
-    spyClear(tx, cat);
-    spyClear(tx, ham);
+    // 🕶️ 훔친 효과는 점수 걸린 친구 대전에서만 쓰고 지움 (점수 없는 친선전은 보상이 없어서 다음 판으로 남겨 둠)
+    if (rated) {
+      spyClear(tx, cat);
+      spyClear(tx, ham);
+    }
     return { gameId: gameRef.id, rated };
   });
 });

@@ -38,8 +38,8 @@ enum MarkKind: CaseIterable {
         case .strayCat: return .paw     // 🍼 길냥이: 고양이 발도장
         case .ninjaCat: return .shuriken // 🥷 닌자냥: 수리검이 휙 날아와 콱
         case .spyCat: return .claw      // 🕶️ 스파이냥: 몰래 할퀴기
-        case .yarnCat: return .paw      // 🧶 털실냥: 말랑 젤리 발도장
-        case .boxCat: return .stamp     // 📦 상자냥: 택배 도장 쾅
+        case .yarnCat: return .heart    // 🧶 털실냥: 털실 하트
+        case .boxCat: return .paw       // 📦 상자냥: 말랑 젤리 발도장
         case .nightCat: return .stardust // 🌙 밤냥이: 별빛 가루
         case .nineCat: return .fire     // 🐈‍⬛ 아홉목숨냥: 목숨 불꽃
         case .hamster: return .seed

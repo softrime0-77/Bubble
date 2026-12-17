@@ -60,21 +60,21 @@ object NewCatText {
     )
 
     fun nineDesc(lives: Int, left: Int): String = tr(
-        "🐈‍⬛ 아홉 개의 목숨!\n· 매주 월요일(한국 시간) 목숨 ${lives}개 충전 · 이번 주 남은 목숨 ${left}/${lives}\n· 💖 부활할 때 부활물약 대신 목숨을 먼저 써요 (물약이 없어도 부활!)\n· 꼬리에 목숨 불꽃이 아홉 개 · 영구",
-        "🐈‍⬛ Nine lives!\n· ${lives} lives every Monday (Korea time) · left this week ${left}/${lives}\n· 💖 Reviving uses a life before a Revive Potion (revive even with no potions!)\n· Nine little life flames on the tails · permanent",
-        zh = "🐈‍⬛ 九条命！\n· 每周一（韩国时间）补满 ${lives} 条命 · 本周剩余 ${left}/${lives}\n· 💖 复活时先用命，不用复活药水（没有药水也能复活！）\n· 尾巴上有九朵生命火焰 · 永久",
-        hi = "🐈‍⬛ नौ जानें!\n· हर सोमवार (कोरिया समय) ${lives} जानें · इस हफ़्ते बाकी ${left}/${lives}\n· 💖 वापस लाते समय पहले जान ख़र्च होती है, दवा नहीं (दवा न हो तब भी!)\n· पूँछों पर नौ छोटी जीवन-लपटें · स्थायी",
-        es = "🐈‍⬛ ¡Siete vidas… o nueve!\n· ${lives} vidas cada lunes (hora de Corea) · quedan esta semana ${left}/${lives}\n· 💖 Al revivir se usa una vida antes que una Poción (¡revive aunque no tengas pociones!)\n· Nueve llamitas de vida en las colas · permanente",
-        fr = "🐈‍⬛ Neuf vies !\n· ${lives} vies chaque lundi (heure de Corée) · restantes cette semaine ${left}/${lives}\n· 💖 Ranimer utilise une vie avant une Potion (même sans potion !)\n· Neuf petites flammes de vie sur les queues · permanent",
-        ar = "🐈‍⬛ تسع أرواح!\n· ${lives} أرواح كل اثنين (توقيت كوريا) · المتبقي هذا الأسبوع ${left}/${lives}\n· 💖 الإحياء يستخدم روحًا قبل جرعة الإحياء (حتى بلا جرعات!)\n· تسع شعلات حياة صغيرة على الذيول · دائم",
-        de = "🐈‍⬛ Neun Leben!\n· Jeden Montag (Korea-Zeit) ${lives} Leben · diese Woche übrig ${left}/${lives}\n· 💖 Wiederbeleben nutzt erst ein Leben statt eines Tranks (auch ohne Tränke!)\n· Neun kleine Lebensflammen an den Schwänzen · dauerhaft",
-        pt = "🐈‍⬛ Nove vidas!\n· ${lives} vidas toda segunda (horário da Coreia) · restam nesta semana ${left}/${lives}\n· 💖 Reviver usa uma vida antes da Poção (revive mesmo sem poções!)\n· Nove chaminhas de vida nas caudas · permanente",
-        ru = "🐈‍⬛ Девять жизней!\n· ${lives} жизней каждый понедельник (время Кореи) · осталось на неделе ${left}/${lives}\n· 💖 Оживление сначала тратит жизнь, а не зелье (даже без зелий!)\n· Девять огоньков жизни на хвостах · навсегда",
-        ja = "🐈‍⬛ 九つのいのち！\n· 毎週月曜（韓国時間）にいのち ${lives} 個 · 今週の残り ${left}/${lives}\n· 💖 復活するとき、復活薬より先にいのちを使うよ（薬がなくても復活！）\n· しっぽにいのちの炎が九つ · 永久",
-        th = "🐈‍⬛ เก้าชีวิต!\n· ได้ ${lives} ชีวิตทุกวันจันทร์ (เวลาเกาหลี) · สัปดาห์นี้เหลือ ${left}/${lives}\n· 💖 ชุบชีวิตจะใช้ชีวิตก่อนยาชุบชีวิต (ไม่มียาก็ชุบได้!)\n· เปลวไฟชีวิตเก้าดวงบนหาง · ถาวร",
-        vi = "🐈‍⬛ Chín mạng!\n· ${lives} mạng mỗi thứ Hai (giờ Hàn Quốc) · tuần này còn ${left}/${lives}\n· 💖 Hồi sinh dùng mạng trước thuốc hồi sinh (không có thuốc vẫn hồi sinh!)\n· Chín ngọn lửa sinh mệnh trên đuôi · vĩnh viễn",
-        id = "🐈‍⬛ Sembilan nyawa!\n· ${lives} nyawa tiap Senin (waktu Korea) · sisa minggu ini ${left}/${lives}\n· 💖 Menghidupkan memakai nyawa dulu, bukan ramuan (tanpa ramuan pun bisa!)\n· Sembilan api nyawa kecil di ekor · permanen",
-        tw = "🐈‍⬛ 九條命！\n· 每週一（韓國時間）補滿 ${lives} 條命 · 本週剩餘 ${left}/${lives}\n· 💖 復活時先用命，不用復活藥水（沒有藥水也能復活！）\n· 尾巴上有九朵生命火焰 · 永久",
+        "🔥 아홉 개의 목숨!\n· 매주 월요일(한국 시간) 목숨 ${lives}개 충전 · 이번 주 남은 목숨 ${left}/${lives}\n· 💖 부활할 때 부활물약 대신 목숨을 먼저 써요 (물약이 없어도 부활!)\n· 꼬리에 목숨 불꽃이 아홉 개 · 영구",
+        "🔥 Nine lives!\n· ${lives} lives every Monday (Korea time) · left this week ${left}/${lives}\n· 💖 Reviving uses a life before a Revive Potion (revive even with no potions!)\n· Nine little life flames on the tails · permanent",
+        zh = "🔥 九条命！\n· 每周一（韩国时间）补满 ${lives} 条命 · 本周剩余 ${left}/${lives}\n· 💖 复活时先用命，不用复活药水（没有药水也能复活！）\n· 尾巴上有九朵生命火焰 · 永久",
+        hi = "🔥 नौ जानें!\n· हर सोमवार (कोरिया समय) ${lives} जानें · इस हफ़्ते बाकी ${left}/${lives}\n· 💖 वापस लाते समय पहले जान ख़र्च होती है, दवा नहीं (दवा न हो तब भी!)\n· पूँछों पर नौ छोटी जीवन-लपटें · स्थायी",
+        es = "🔥 ¡Siete vidas… o nueve!\n· ${lives} vidas cada lunes (hora de Corea) · quedan esta semana ${left}/${lives}\n· 💖 Al revivir se usa una vida antes que una Poción (¡revive aunque no tengas pociones!)\n· Nueve llamitas de vida en las colas · permanente",
+        fr = "🔥 Neuf vies !\n· ${lives} vies chaque lundi (heure de Corée) · restantes cette semaine ${left}/${lives}\n· 💖 Ranimer utilise une vie avant une Potion (même sans potion !)\n· Neuf petites flammes de vie sur les queues · permanent",
+        ar = "🔥 تسع أرواح!\n· ${lives} أرواح كل اثنين (توقيت كوريا) · المتبقي هذا الأسبوع ${left}/${lives}\n· 💖 الإحياء يستخدم روحًا قبل جرعة الإحياء (حتى بلا جرعات!)\n· تسع شعلات حياة صغيرة على الذيول · دائم",
+        de = "🔥 Neun Leben!\n· Jeden Montag (Korea-Zeit) ${lives} Leben · diese Woche übrig ${left}/${lives}\n· 💖 Wiederbeleben nutzt erst ein Leben statt eines Tranks (auch ohne Tränke!)\n· Neun kleine Lebensflammen an den Schwänzen · dauerhaft",
+        pt = "🔥 Nove vidas!\n· ${lives} vidas toda segunda (horário da Coreia) · restam nesta semana ${left}/${lives}\n· 💖 Reviver usa uma vida antes da Poção (revive mesmo sem poções!)\n· Nove chaminhas de vida nas caudas · permanente",
+        ru = "🔥 Девять жизней!\n· ${lives} жизней каждый понедельник (время Кореи) · осталось на неделе ${left}/${lives}\n· 💖 Оживление сначала тратит жизнь, а не зелье (даже без зелий!)\n· Девять огоньков жизни на хвостах · навсегда",
+        ja = "🔥 九つのいのち！\n· 毎週月曜（韓国時間）にいのち ${lives} 個 · 今週の残り ${left}/${lives}\n· 💖 復活するとき、復活薬より先にいのちを使うよ（薬がなくても復活！）\n· しっぽにいのちの炎が九つ · 永久",
+        th = "🔥 เก้าชีวิต!\n· ได้ ${lives} ชีวิตทุกวันจันทร์ (เวลาเกาหลี) · สัปดาห์นี้เหลือ ${left}/${lives}\n· 💖 ชุบชีวิตจะใช้ชีวิตก่อนยาชุบชีวิต (ไม่มียาก็ชุบได้!)\n· เปลวไฟชีวิตเก้าดวงบนหาง · ถาวร",
+        vi = "🔥 Chín mạng!\n· ${lives} mạng mỗi thứ Hai (giờ Hàn Quốc) · tuần này còn ${left}/${lives}\n· 💖 Hồi sinh dùng mạng trước thuốc hồi sinh (không có thuốc vẫn hồi sinh!)\n· Chín ngọn lửa sinh mệnh trên đuôi · vĩnh viễn",
+        id = "🔥 Sembilan nyawa!\n· ${lives} nyawa tiap Senin (waktu Korea) · sisa minggu ini ${left}/${lives}\n· 💖 Menghidupkan memakai nyawa dulu, bukan ramuan (tanpa ramuan pun bisa!)\n· Sembilan api nyawa kecil di ekor · permanen",
+        tw = "🔥 九條命！\n· 每週一（韓國時間）補滿 ${lives} 條命 · 本週剩餘 ${left}/${lives}\n· 💖 復活時先用命，不用復活藥水（沒有藥水也能復活！）\n· 尾巴上有九朵生命火焰 · 永久",
     )
 
     fun nightGot(n: Int): String = tr(
@@ -132,24 +132,42 @@ object NewCatText {
     )
 
     val nineLine: String get() = tr(
-        "🐈‍⬛ 목숨 하나로 부활! (부활물약은 그대로)",
-        "🐈‍⬛ Revived with a life! (potions kept)",
-        zh = "🐈‍⬛ 用一条命复活！（药水没用掉）",
-        hi = "🐈‍⬛ एक जान से वापसी! (दवा बची रही)",
-        es = "🐈‍⬛ ¡Revivió con una vida! (pociones intactas)",
-        fr = "🐈‍⬛ Ranimé avec une vie ! (potions gardées)",
-        ar = "🐈‍⬛ عادت بروح! (الجرعات باقية)",
-        de = "🐈‍⬛ Mit einem Leben wiederbelebt! (Tränke bleiben)",
-        pt = "🐈‍⬛ Reviveu com uma vida! (poções mantidas)",
-        ru = "🐈‍⬛ Ожила за счёт жизни! (зелья целы)",
-        ja = "🐈‍⬛ いのちひとつで復活！（復活薬はそのまま）",
-        th = "🐈‍⬛ ชุบชีวิตด้วยหนึ่งชีวิต! (ยายังอยู่)",
-        vi = "🐈‍⬛ Hồi sinh bằng một mạng! (thuốc vẫn còn)",
-        id = "🐈‍⬛ Hidup lagi dengan satu nyawa! (ramuan utuh)",
-        tw = "🐈‍⬛ 用一條命復活！（藥水沒用掉）",
+        "🔥 목숨 하나로 부활! (부활물약은 그대로)",
+        "🔥 Revived with a life! (potions kept)",
+        zh = "🔥 用一条命复活！（药水没用掉）",
+        hi = "🔥 एक जान से वापसी! (दवा बची रही)",
+        es = "🔥 ¡Revivió con una vida! (pociones intactas)",
+        fr = "🔥 Ranimé avec une vie ! (potions gardées)",
+        ar = "🔥 عادت بروح! (الجرعات باقية)",
+        de = "🔥 Mit einem Leben wiederbelebt! (Tränke bleiben)",
+        pt = "🔥 Reviveu com uma vida! (poções mantidas)",
+        ru = "🔥 Ожила за счёт жизни! (зелья целы)",
+        ja = "🔥 いのちひとつで復活！（復活薬はそのまま）",
+        th = "🔥 ชุบชีวิตด้วยหนึ่งชีวิต! (ยายังอยู่)",
+        vi = "🔥 Hồi sinh bằng một mạng! (thuốc vẫn còn)",
+        id = "🔥 Hidup lagi dengan satu nyawa! (ramuan utuh)",
+        tw = "🔥 用一條命復活！（藥水沒用掉）",
     )
 
     val markYarn: String get() = tr(
+        "💕 공격하면 맞은 방울에 털실 하트가 뿅뿅 (모습만)",
+        "💕 Yarn hearts pop out of hit bubbles (look only)",
+        zh = "💕 被攻击的泡泡冒出毛线爱心（仅外观）",
+        hi = "💕 मारे गए बुलबुलों से ऊन के दिल निकलते हैं (सिर्फ़ रूप)",
+        es = "💕 De las burbujas golpeadas salen corazones de lana (solo aspecto)",
+        fr = "💕 Des cœurs en laine jaillissent des bulles touchées (apparence)",
+        ar = "💕 قلوب من الصوف تخرج من الفقاعات المصابة (مظهر فقط)",
+        de = "💕 Aus getroffenen Blasen hüpfen Wollherzen (nur Optik)",
+        pt = "💕 Corações de lã saltam das bolhas atingidas (só visual)",
+        ru = "💕 Из задетых пузырей выпрыгивают вязаные сердечки (только вид)",
+        ja = "💕 攻撃した泡から毛糸のハートがポンポン（見た目だけ）",
+        th = "💕 หัวใจไหมพรมเด้งออกจากฟองที่โดนโจมตี (แค่หน้าตา)",
+        vi = "💕 Trái tim len bật ra từ bong bóng bị đánh (chỉ ngoại hình)",
+        id = "💕 Hati benang muncul dari gelembung yang kena (hanya tampilan)",
+        tw = "💕 被攻擊的泡泡冒出毛線愛心（僅外觀）",
+    )
+
+    val markBox: String get() = tr(
         "🐾 공격하면 맞은 방울에 말랑 젤리 발도장 콩! (모습만)",
         "🐾 Hit bubbles get a squishy paw print! (look only)",
         zh = "🐾 被攻击的泡泡留下软软的肉垫印！（仅外观）",
@@ -165,24 +183,6 @@ object NewCatText {
         vi = "🐾 Bong bóng bị đánh có dấu chân mềm mại! (chỉ ngoại hình)",
         id = "🐾 Gelembung yang kena dapat cap kaki empuk! (hanya tampilan)",
         tw = "🐾 被攻擊的泡泡留下軟軟的肉墊印！（僅外觀）",
-    )
-
-    val markBox: String get() = tr(
-        "📦 공격하면 맞은 방울에 택배 도장 쾅! (모습만)",
-        "📦 Hit bubbles get a parcel stamp! (look only)",
-        zh = "📦 被攻击的泡泡盖上快递章！（仅外观）",
-        hi = "📦 मारे गए बुलबुलों पर पार्सल की मुहर! (सिर्फ़ रूप)",
-        es = "📦 ¡Las burbujas golpeadas reciben un sello de paquete! (solo aspecto)",
-        fr = "📦 Les bulles touchées reçoivent un tampon de colis ! (apparence)",
-        ar = "📦 ختم طرد على الفقاعات المصابة! (مظهر فقط)",
-        de = "📦 Getroffene Blasen bekommen einen Paketstempel! (nur Optik)",
-        pt = "📦 As bolhas atingidas ganham um carimbo de encomenda! (só visual)",
-        ru = "📦 На задетых пузырях — почтовый штамп! (только вид)",
-        ja = "📦 攻撃した泡に宅配スタンプをポン！（見た目だけ）",
-        th = "📦 ฟองที่โดนโจมตีโดนประทับตราพัสดุ! (แค่หน้าตา)",
-        vi = "📦 Bong bóng bị đánh bị đóng dấu bưu kiện! (chỉ ngoại hình)",
-        id = "📦 Gelembung yang kena dapat cap paket! (hanya tampilan)",
-        tw = "📦 被攻擊的泡泡蓋上快遞章！（僅外觀）",
     )
 
     val markNight: String get() = tr(

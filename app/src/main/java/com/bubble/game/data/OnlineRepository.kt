@@ -299,6 +299,10 @@ data class OnlineGame(
     /** 📦 막은 뽁뽁이를 상자냥이 다시 챙겼는지 · 🐈‍⬛ 방금 부활에 목숨을 썼는지 */
     val lastBoxSave: Boolean = false,
     val lastNineLife: Boolean = false,
+    /** 📦 상자냥이 챙겼을 때 막은 쪽이 가진 뽁뽁이 (그대로인 개수, 모르면 -1) */
+    val lastBoxWraps: Int = -1,
+    /** 🐈‍⬛ 목숨을 쓰고 이번 달에 남은 목숨 (모르면 -1) */
+    val lastNineLeft: Int = -1,
     /** 🐰 시작할 때의 연승 리본 수 */
     val catStreak: Int = 0,
     val hamStreak: Int = 0,
@@ -1074,6 +1078,8 @@ class OnlineRepository(context: Context) {
             lastCoins = (getLong("lastCoins") ?: 0).toInt(),
             lastBoxSave = getBoolean("lastBoxSave") ?: false,
             lastNineLife = getBoolean("lastNineLife") ?: false,
+            lastNineLeft = getLong("lastNineLeft")?.toInt() ?: -1,
+            lastBoxWraps = getLong("lastBoxWraps")?.toInt() ?: -1,
             catStreak = (getLong("catStreak") ?: 0).toInt(),
             hamStreak = (getLong("hamStreak") ?: 0).toInt(),
             rabbitStreak = (getLong("rabbitStreak") ?: 0).toInt(),

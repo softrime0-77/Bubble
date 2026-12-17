@@ -483,6 +483,27 @@ class ScreenshotTest {
         shot("lobby_en", 900)
     }
 
+    /** 영어 긴 계급 이름 (Triple Pink Diamond): 로비 프로필 · 계급표 · 랭킹에서 안 깨지는지 */
+    @Test
+    fun lobbyEnglishTriplePink() {
+        com.bubble.game.i18n.Lang.setForTest(com.bubble.game.i18n.Lang.Code.EN)
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        vm.debugSetLobby {
+            it.copy(
+                onlineAvailable = true, loading = false, profile = richProfile(120_500).copy(tutorialSeen = true), weeklyTab = false,
+                leaderboard = listOf(120_500, 80_000, 40_000, 22_000).mapIndexed { i, sc ->
+                    com.bubble.game.data.Profile("u$i", listOf("PinkQueen", "DoublePink", "TripleDia", "DoubleDia")[i], sc, 0, 0)
+                },
+            )
+        }
+        rule.setContent { BubbleApp(vm) }
+        shot("lobby_en_triple_pink", 900)
+        rule.onNodeWithText("  Ranks ›").performClick()
+        repeat(5) { rule.mainClock.advanceTimeBy(200); org.robolectric.shadows.ShadowLooper.idleMainLooper() }
+        shot("ranks_en_triple_pink", 300)
+    }
+
     @Test
     fun lobbyLang_ru() {
         com.bubble.game.i18n.Lang.setForTest(com.bubble.game.i18n.Lang.Code.RU)
@@ -956,6 +977,107 @@ class ScreenshotTest {
             shot("newcat_${n}_win1", 700)
             shot("newcat_${n}_win2", 800)
             rule.mainClock.advanceTimeBy(3_000)
+        }
+    }
+
+    /** 📦 상자냥: 상대 공격을 뽁뽁이가 막음 → 상자가 나와 뽁뽁이를 쏙 → "보유 뽁뽁이 -1 → 3개 그대로" */
+    @Test
+    fun boxCatSave() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        rule.setContent { BubbleApp(vm) }
+        vm.startAiGame(com.bubble.game.game.AiLevel.NORMAL)
+        rule.mainClock.advanceTimeBy(800)
+        val box = com.bubble.game.game.Animal.BOX_CAT
+        vm.debugSetGame {
+            it.copy(
+                board = Board(cat = listOf(3, 2), ham = listOf(2, 3), catWraps = 1), lastShot = null, explosion = null,
+                mySide = Side.CAT, turn = Side.HAMSTER, busy = false, showIntro = false, online = true, aiLevel = null, gameId = "b1",
+                myName = "말랑고양이42", opponentName = "SleepyHam77", finished = false, winner = null,
+                mySkin = box, myFx = listOf(box), opponentSkin = com.bubble.game.game.Animal.HAMSTER, turnDeadline = null, log = emptyList(),
+            )
+        }
+        rule.mainClock.advanceTimeBy(1_000)
+        vm.debugSetGame {
+            it.copy(
+                board = Board(cat = listOf(3, 2), ham = listOf(2, 3), catWraps = 0), turn = Side.CAT,
+                lastShot = Shot(Side.HAMSTER, 1, true, 0, 400), boxSave = BoxSave(Side.CAT, 0, 400, 3),
+                log = listOf(NewCatText.boxLine, "햄스터: 2번 세트(3)로 상대 1번 세트 공격 → 🫧 막힘!"),
+            )
+        }
+        shot("box_save_1", 700)
+        shot("box_save_2", 500)
+        shot("box_save_3", 400)
+        shot("box_save_4", 500)
+        shot("box_save_5", 700)
+    }
+
+    /** 🧶 털실냥 분할: 가위로 싹둑 → 분할한 내 방울에서 💰 +2 */
+    @Test
+    fun yarnSplitCoins() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        rule.setContent { BubbleApp(vm) }
+        vm.startAiGame(com.bubble.game.game.AiLevel.NORMAL)
+        rule.mainClock.advanceTimeBy(800)
+        val yarn = com.bubble.game.game.Animal.YARN_CAT
+        vm.debugSetGame {
+            it.copy(
+                board = Board(cat = listOf(4, 0), ham = listOf(2, 3)), lastShot = null, explosion = null,
+                mySide = Side.CAT, turn = Side.CAT, busy = false, showIntro = false, online = true, aiLevel = null, gameId = "y1",
+                myName = "말랑고양이42", opponentName = "SleepyHam77", finished = false, winner = null,
+                mySkin = yarn, myFx = listOf(yarn), opponentSkin = com.bubble.game.game.Animal.HAMSTER, turnDeadline = null, log = emptyList(),
+            )
+        }
+        rule.mainClock.advanceTimeBy(1_000)
+        vm.debugSetGame {
+            it.copy(
+                board = Board(cat = listOf(2, 2), ham = listOf(2, 3), catSplits = 2), turn = Side.HAMSTER,
+                lastShot = Shot(Side.CAT, 0, false, 1, 300, ShotKind.SPLIT), lucky = LuckyHit(Side.CAT, 0, 300, 2, own = true),
+                log = listOf(NewCatText.yarnLine(2), "고양이: 1번 세트 분할"),
+            )
+        }
+        shot("yarn_split_1", 400)
+        shot("yarn_split_2", 400)
+        shot("yarn_split_3", 400)
+    }
+
+    /** 🐈‍⬛ 아홉목숨냥 목숨 부활: 불꽃 아치 → 하나가 뛰어듦 → 펑 → "고양이 목숨 3/9 → 2/9" */
+    @Test
+    fun nineLifeRevive() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        rule.setContent { BubbleApp(vm) }
+        vm.startAiGame(com.bubble.game.game.AiLevel.NORMAL)
+        rule.mainClock.advanceTimeBy(800)
+        val nine = com.bubble.game.game.Animal.NINE_CAT
+        listOf(Side.CAT, Side.HAMSTER).forEachIndexed { k, who ->
+            vm.debugSetGame {
+                it.copy(
+                    board = Board(cat = listOf(0, 3), ham = listOf(2, 0), catRevives = 1, hamRevives = 1), lastShot = null, explosion = null,
+                    mySide = Side.CAT, turn = who, busy = false, showIntro = false, online = true, aiLevel = null, gameId = "n$k",
+                    myName = "말랑고양이42", opponentName = "SleepyHam77", finished = false, winner = null,
+                    mySkin = if (who == Side.CAT) nine else null, myFx = if (who == Side.CAT) listOf(nine) else emptyList(),
+                    opponentSkin = if (who == Side.HAMSTER) nine else com.bubble.game.game.Animal.HAMSTER,
+                    turnSec = 20, turnDeadline = null, log = emptyList(),
+                )
+            }
+            rule.mainClock.advanceTimeBy(1_000)
+            val idx = if (who == Side.CAT) 0 else 1
+            vm.debugSetGame {
+                it.copy(
+                    board = if (who == Side.CAT) Board(cat = listOf(1, 3), ham = listOf(2, 0)) else Board(cat = listOf(0, 3), ham = listOf(2, 1)),
+                    turn = who.opponent, log = listOf(NewCatText.nineLine, "부활!"),
+                    lastShot = Shot(who, idx, false, idx, 200 + k, ShotKind.REVIVE, nine = true, nineLeft = if (who == Side.CAT) 2 else 5),
+                )
+            }
+            val n = if (who == Side.CAT) "me" else "opp"
+            shot("nine_${n}_1", 300)
+            shot("nine_${n}_2", 400)
+            shot("nine_${n}_3", 500)
+            shot("nine_${n}_4", 500)
+            shot("nine_${n}_5", 700)
+            rule.mainClock.advanceTimeBy(1_500)
         }
     }
 

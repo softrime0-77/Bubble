@@ -30,6 +30,7 @@ struct GameView<M: GameModel>: View {
     /// 💖 부활 효과
     @State private var revives: [ReviveBurst] = []
     @State private var wrapBlocks: [WrapBlock] = []
+    @State private var boxes: [BoxSaveBurst] = []
 
     /// 승리 공유 카드 내용 (추천 코드 링크 포함 → 친구가 들어오면 둘 다 +30점)
     private var winShare: WinShare {
@@ -202,8 +203,9 @@ struct GameView<M: GameModel>: View {
                 OracleHintFx(move: h, me: me, centers: centers, radii: radii)
             }
             ForEach(coins) { CoinPopFx(pop: $0) }
-            ForEach(revives) { ReviveFx(burst: $0) }
+            ForEach(revives) { r in if r.nine { NineLifeFx(burst: r) } else { ReviveFx(burst: r) } }
             ForEach(wrapBlocks) { WrapBlockFx(block: $0) }
+            ForEach(boxes) { BoxSaveFx(burst: $0) }
 
             // 🎓 튜토리얼 손가락 안내
             if let step = game.tutorial, !game.finished, Date() >= inFlightUntil {
@@ -255,11 +257,23 @@ struct GameView<M: GameModel>: View {
         }
         .onChange(of: game.lucky) { l in
             // 맞은 방울에서 금화가 튀어나옴 (판이 바뀌는 순간 = 방울이 부딪힌 순간)
-            guard let l, let at = centers["\(l.side.opponent)\(l.to)"] else { return }
+            guard let l, let at = centers["\(l.own ? l.side : l.side.opponent)\(l.to)"] else { return }
             let pop = CoinPop(at: at, amount: l.coins)
             coins.append(pop)
             Music.shared.sfx(Music.coinSfx(l.side == me ? myLook : oppLook))
             DispatchQueue.main.asyncAfter(deadline: .now() + CoinPop.sec + 0.05) { coins.removeAll { $0.id == pop.id } }
+        }
+        .onChange(of: game.boxSave) { bx in
+            // 📦 막은 뒤(뽁뽁이 효과가 조금 지나고) 상자가 나와 뽁뽁이를 챙김
+            guard let bx else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+                let key = "\(bx.side)\(bx.index)"
+                guard let at = centers[key] else { return }
+                let b = BoxSaveBurst(at: at, radius: radii[key] ?? 0, wraps: bx.wraps)
+                boxes.append(b)
+                Music.shared.sfx(.splitBoing)
+                DispatchQueue.main.asyncAfter(deadline: .now() + BoxSaveBurst.sec + 0.05) { boxes.removeAll { $0.id == b.id } }
+            }
         }
         .onChange(of: game.lastShot) { s in
             // 상대가 둔 수: 효과를 보여줌 (판은 효과가 끝난 뒤에 바뀜). 내 수는 누를 때 이미 보여줌
@@ -267,7 +281,7 @@ struct GameView<M: GameModel>: View {
             switch s.kind {
             case .add: fire(side: s.side, from: s.from, toOpponent: s.toOpponent, to: s.to)
             case .split: fire(side: s.side, from: s.from, toOpponent: false, to: s.to, split: true)
-            case .revive: revive(side: s.side, index: s.to)
+            case .revive: revive(side: s.side, index: s.to, nine: s.nine, nineLeft: s.nineLeft)
             }
         }
         .alert(t("게임에서 나갈까요?"), isPresented: $confirmLeave) {
@@ -350,12 +364,13 @@ struct GameView<M: GameModel>: View {
     }
 
     /// 💖 부활: 빛기둥 · 물약 · 하트
-    private func revive(side: Side, index: Int) {
+    private func revive(side: Side, index: Int, nine: Bool = false, nineLeft: Int = -1) {
         guard let at = centers["\(side)\(index)"] else { return }
-        let b = ReviveBurst(at: at)
+        let b = ReviveBurst(at: at, nine: nine, nineLeft: nineLeft)
         revives.append(b)
-        Music.shared.sfx(.potion)
-        DispatchQueue.main.asyncAfter(deadline: .now() + ReviveBurst.sec + 0.05) { revives.removeAll { $0.id == b.id } }
+        // 🐈‍⬛ 목숨 부활은 불꽃 소리
+        Music.shared.sfx(nine ? .splitFire : .potion)
+        DispatchQueue.main.asyncAfter(deadline: .now() + (nine ? NineLifeFx.sec : ReviveBurst.sec) + 0.05) { revives.removeAll { $0.id == b.id } }
     }
 
     /// 내 분할·부활: 효과를 먼저 보여주고 (연습 게임은 효과가 끝난 뒤에) 수를 둠
@@ -364,7 +379,10 @@ struct GameView<M: GameModel>: View {
         var hold = FlyingShot.flySec
         switch move {
         case let .split(from): fire(side: me, from: from, toOpponent: false, to: 1 - from, split: true)
-        case let .revive(index): revive(side: me, index: index); hold = ReviveBurst.dropSec
+        case let .revive(index):
+            // 🐈‍⬛ 아홉목숨냥: 이번 달 목숨이 남았으면 물약 대신 목숨을 씀 (서버와 같은 판단)
+            let lives = (game as? OnlineGame)?.myFx.contains(.nineCat) == true ? OnlineService.shared.profile.map { OnlineService.livesLeft($0) } ?? 0 : 0
+            revive(side: me, index: index, nine: lives > 0, nineLeft: lives - 1); hold = ReviveBurst.dropSec
         case .add: break
         }
         inFlightUntil = Date().addingTimeInterval(hold)

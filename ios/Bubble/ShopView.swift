@@ -272,22 +272,20 @@ struct ShopView: View {
         }
         return Button { detail = a } label: {
             VStack(spacing: 2) {
+                // ⏳ 기간 한정 띠는 그림 위에 따로 (캐릭터를 가리지 않게), 칸 높이가 같도록 그림을 조금 줄임
+                if hot {
+                    Text(LimitedText.badge)
+                        .font(.system(size: 11, weight: .black)).foregroundColor(.white)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                        .padding(.horizontal, 8).padding(.vertical, 1)
+                        .background(Capsule().fill(Color(hex: 0xFF7A1A)))
+                        .fixedSize()
+                }
                 ZStack(alignment: .topTrailing) {
                     Critter(side: a.looksLikeCat ? .cat : .hamster, skin: a, happy: on,
                             ribbons: a == .rabbit ? (p.skins.contains(a) ? min(p.winStreak, Shop.rabbitMaxRibbons) : 3) : 0)
-                        .frame(width: 78, height: 78)
+                        .frame(width: hot ? 62 : 78, height: hot ? 62 : 78)
                         .opacity(a.rankOnly && !have ? 0.55 : 1)
-                        // 칸 높이가 다른 칸과 같도록 그림 아래쪽에 겹쳐 띠를 올린다
-                        .overlay(alignment: .bottom) {
-                            if hot {
-                                Text(LimitedText.badge)
-                                    .font(.system(size: 11, weight: .black)).foregroundColor(.white)
-                                    .lineLimit(1).minimumScaleFactor(0.6)
-                                    .padding(.horizontal, 8).padding(.vertical, 2)
-                                    .background(Capsule().fill(Color(hex: 0xFF7A1A)))
-                                    .fixedSize()
-                            }
-                        }
                     if a.limited && !hot {
                         Text("⏳").font(.system(size: 13)).padding(3).background(Circle().fill(Color(hex: 0xFFF3C4)))
                     }

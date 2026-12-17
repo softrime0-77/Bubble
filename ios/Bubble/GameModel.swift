@@ -16,6 +16,8 @@ protocol GameModel: ObservableObject {
     var lastShot: ShotInfo? { get }
     /// 마지막 💰 복냥이 효과 (맞은 방울에서 동전이 튀어나옴). 서버 대전만
     var lucky: LuckyHit? { get }
+    /// 📦 마지막으로 상자냥이 뽁뽁이를 챙긴 일 (가운데 카드). 서버 대전만
+    var boxSave: BoxSave? { get }
     /// 🐰 연승 토끼 리본 수
     var myRibbons: Int { get }
     var opponentRibbons: Int { get }
@@ -90,6 +92,9 @@ struct ShotInfo: Equatable {
     let to: Int
     let id: Int
     var kind: ShotKind = .add
+    /// 🐈‍⬛ 부활물약 대신 아홉목숨냥 목숨으로 부활했는지 · 쓰고 남은 목숨 (모르면 -1)
+    var nine = false
+    var nineLeft = -1
 
     /// 수 하나를 효과 표식으로 (분할은 빈 옆 방울로, 부활은 그 자리)
     static func of(_ side: Side, _ move: Move, id: Int) -> ShotInfo {
@@ -108,9 +113,19 @@ struct ShotInfo: Equatable {
 enum ShotKind { case add, split, revive }
 
 /// 💰 복냥이 효과가 터짐: [side]가 상대 [to] 방울을 쳐서 💰 +1
+/// 📦 상자냥이 막은 뽁뽁이를 챙김: [side] 막은 쪽, [index] 막은 방울, [wraps] 그대로인 보유 뽁뽁이 (모르면 -1)
+struct BoxSave: Equatable {
+    let side: Side
+    let index: Int
+    let id: Int
+    var wraps: Int = -1
+}
+
 struct LuckyHit: Equatable {
     let side: Side
     let to: Int
     let id: Int
     var coins: Int = 1
+    /// 동전이 튀어나올 방울: 공격이면 맞은 상대 방울, own이면 내 방울 (🧶 털실냥 분할)
+    var own: Bool = false
 }

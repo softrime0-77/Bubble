@@ -340,7 +340,7 @@ fun RankBadge(score: Int, modifier: Modifier = Modifier, large: Boolean = false,
     val glow by t.animateFloat(0.4f, 1f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "glow")
 
     val padH = if (large) 14.dp else 8.dp
-    // 다이아·핑크다이아는 단계까지 ("💎💎 쌍다이아")
+    // 다이아·핑크다이아는 단계까지 ("💎💎 더블다이아")
     val tier = com.bubble.game.game.Tier.of(score)
     val fullLabel = "${tier.emoji} ${tier.label}"
     // [fitWidth]가 있으면 계급 이름이 긴 언어(Kim cương hồng · Berlian Pink…)에서 글자를 줄여 배지 안에 다 보이게.
@@ -377,7 +377,9 @@ fun RankBadge(score: Int, modifier: Modifier = Modifier, large: Boolean = false,
     Box(modifier, contentAlignment = Alignment.Center) {
         // 금 이상은 뒤에서 은은하게 빛남 (높을수록 크고 진하게)
         if (level >= 3) {
-            Canvas(Modifier.matchParentSize().scale(1.15f + (level - 3) * 0.08f)) {
+            // 빛은 위아래·양옆으로 같은 만큼만 번짐 (긴 이름 배지에서 옆으로 너무 퍼지지 않게)
+            val glowScale = 1.15f + (level - 3) * 0.08f
+            Canvas(Modifier.matchParentSize().graphicsLayer { scaleY = glowScale; scaleX = 1f + (glowScale - 1f) * size.height / size.width.coerceAtLeast(1f) }) {
                 drawRoundRect(
                     Brush.radialGradient(
                         listOf(rankColors(rank, hue)[1].copy(alpha = (0.4f + (level - 3) * 0.1f) * glow), Color.Transparent),
@@ -452,8 +454,9 @@ fun RankBadge(score: Int, modifier: Modifier = Modifier, large: Boolean = false,
         if (pink) {
             Canvas(Modifier.matchParentSize()) {
                 val grow = 1f + glow * 0.12f
-                val w = size.width * 1.08f * grow
-                val h = size.height * 1.55f * grow
+                // 고리는 배지보다 조금만 크게 (긴 이름에서도 옆 글자·아래 줄을 덮지 않게)
+                val w = size.width + (if (large) 14f else 8f) * density * grow
+                val h = size.height * 1.4f * grow
                 drawRoundRect(
                     Brush.linearGradient(listOf(Color(0xFFFF6FBF), Color(0xFFFFD1EC), Color(0xFFD9A3FF), Color(0xFFFF6FBF))),
                     topLeft = Offset((size.width - w) / 2, (size.height - h) / 2),
@@ -464,7 +467,7 @@ fun RankBadge(score: Int, modifier: Modifier = Modifier, large: Boolean = false,
                 )
                 repeat(6) { i ->
                     val ang = ((twinkle + i / 6f) * 2 * PI).toFloat()
-                    val pos = center + Offset(cos(ang) * size.width * 0.6f, sin(ang) * size.height * 1.05f)
+                    val pos = center + Offset(cos(ang) * (size.width / 2 + 4f * density), sin(ang) * size.height * 0.85f)
                     val c = listOf(Color.White, Color(0xFFFF8FCF), Color(0xFFE6B8FF))[i % 3]
                     val r = (if (large) 5.5f else 3.5f) * density
                     if (i % 2 == 0) sparkle(pos, r, c) else heart(pos, r * 0.7f, c)

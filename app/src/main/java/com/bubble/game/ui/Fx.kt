@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -1032,7 +1033,11 @@ fun CoinPopFx(c: CoinPop, onDone: (CoinPop) -> Unit) {
 const val REVIVE_DROP_MS = 540L
 
 /** 부활 효과 하나 (좌표는 [ShotLayer]와 같은 기준) */
-data class ReviveBurst(val key: Long, val at: Offset, val side: Side, val skin: Animal?)
+data class ReviveBurst(
+    val key: Long, val at: Offset, val side: Side, val skin: Animal?,
+    /** 🐈‍⬛ 물약 대신 목숨으로 부활 · 쓰고 남은 목숨 (모르면 -1) · 내 부활인지 */
+    val nine: Boolean = false, val nineLeft: Int = -1, val mine: Boolean = true,
+)
 
 /**
  * 💖 부활물약: 하늘에서 빛기둥이 내려오고, 물약이 떨어져 톡 깨지며
@@ -1127,6 +1132,350 @@ fun ReviveFx(r: ReviveBurst, onDone: (ReviveBurst) -> Unit) {
                 .scale(if (after < 0.12f) 0.3f + after / 0.12f * 1.1f else 1.4f - (after - 0.12f) * 0.4f)
                 .alpha(if (after < 0.75f) 1f else ((1f - after) / 0.25f).coerceIn(0f, 1f)),
         )
+    }
+}
+
+// ======================= 🐈‍⬛ 아홉목숨냥 목숨 부활 =======================
+
+/** 목숨 부활 효과 길이 (방울은 [REVIVE_DROP_MS]에 살아남) */
+const val NINE_FX_MS = 2_600L
+
+/** 고양이 머리 모양 (귀 두 개 + 둥근 얼굴) */
+private fun DrawScope.catHead(c: Offset, r: Float, brush: Brush, alpha: Float) {
+    if (alpha <= 0.01f) return
+    val p = Path().apply {
+        addOval(androidx.compose.ui.geometry.Rect(c.x - r, c.y - r * 0.85f, c.x + r, c.y + r * 0.85f))
+    }
+    val ears = Path().apply {
+        moveTo(c.x - r * 0.95f, c.y - r * 0.25f); lineTo(c.x - r * 0.8f, c.y - r * 1.35f); lineTo(c.x - r * 0.2f, c.y - r * 0.75f); close()
+        moveTo(c.x + r * 0.95f, c.y - r * 0.25f); lineTo(c.x + r * 0.8f, c.y - r * 1.35f); lineTo(c.x + r * 0.2f, c.y - r * 0.75f); close()
+    }
+    drawPath(ears, brush, alpha = alpha)
+    drawPath(p, brush, alpha = alpha)
+    // 감은 눈 (웃는 눈)
+    val eye = Color.White.copy(alpha = alpha)
+    drawArc(eye, 200f, 140f, false, Offset(c.x - r * 0.55f, c.y - r * 0.15f), Size(r * 0.4f, r * 0.3f), style = Stroke(r * 0.09f, cap = StrokeCap.Round))
+    drawArc(eye, 200f, 140f, false, Offset(c.x + r * 0.15f, c.y - r * 0.15f), Size(r * 0.4f, r * 0.3f), style = Stroke(r * 0.09f, cap = StrokeCap.Round))
+}
+
+/**
+ * 🐈‍⬛ 아홉목숨냥 목숨 부활 (부활물약 대신 목숨을 씀):
+ * 방울 위에 목숨 불꽃 9개가 아치로 켜지고(이미 쓴 목숨은 꺼진 재),
+ * 마지막 불꽃 하나가 방울로 뛰어들어 펑! → 고양이 혼이 빙글 솟아오르고
+ * "🔥 목숨으로 부활!" · "고양이 목숨 3/9 → 2/9" · "💖 부활물약은 그대로!"
+ */
+@Composable
+fun NineLifeFx(r: ReviveBurst, onDone: (ReviveBurst) -> Unit) {
+    val p = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        p.animateTo(1f, tween(NINE_FX_MS.toInt(), easing = LinearEasing))
+        onDone(r)
+    }
+    val lives = com.bubble.game.game.Shop.NINE_LIVES
+    val left = r.nineLeft.takeIf { it in 0 until lives }
+    val before = left?.plus(1)
+    // 뛰어드는 불꽃 (켜진 것 중 마지막) · 켜진 불꽃 수 (모르면 다 켬)
+    val used = left ?: (lives - 1)
+    val lit = before ?: lives
+    val orange = Color(0xFFFF8A3D)
+    val violet = Color(0xFF9B6BFF)
+    val theme = remember { FxTheme(listOf(orange, violet, Color(0xFFFFC97A), Color.White, Color(0xFFFF5C8A)), listOf(FxShape.FLAME, FxShape.STAR, FxShape.HEART), "🔥") }
+    val ps = remember { parts(30) }
+    val wisps = remember { parts(14) }
+    val unit = with(LocalDensity.current) { 1.dp.toPx() }
+    val t = p.value
+    // 0 → hit: 불꽃 아치가 켜지고 하나가 뛰어듦 · hit: 펑! (방울이 살아남)
+    val hit = REVIVE_DROP_MS / NINE_FX_MS.toFloat()
+    val intro = (t / 0.07f).coerceIn(0f, 1f)
+    val dive = ((t - 0.08f) / (hit - 0.08f)).coerceIn(0f, 1f)
+    val after = ((t - hit) / (1f - hit)).coerceIn(0f, 1f)
+    val outA = if (t < 0.82f) 1f else ((1f - t) / 0.18f).coerceIn(0f, 1f)
+    val arcR = 88f * unit
+    fun slot(i: Int): Offset {
+        val ang = PI.toFloat() * (1.1f + 0.8f * i / (lives - 1))
+        return r.at + Offset(cos(ang) * arcR, sin(ang) * arcR * 0.7f - 38f * unit)
+    }
+    val flameGrad = Brush.verticalGradient(listOf(Color(0xFFFFE08A), orange, Color(0xFFE0115F)))
+    val titleGrad = Brush.verticalGradient(listOf(Color(0xFFFF9A3D), Color(0xFFE8433A), Color(0xFFC2185B)))
+
+    Canvas(Modifier.fillMaxSize()) {
+        // 보랏빛 기운
+        drawCircle(
+            Brush.radialGradient(listOf(violet.copy(alpha = 0.45f * intro * outA), orange.copy(alpha = 0.18f * intro * outA), Color.Transparent), r.at, 120f * unit),
+            120f * unit, r.at,
+        )
+        // 목숨 불꽃 아치
+        for (i in 0 until lives) {
+            val c = slot(i)
+            val a = intro * outA
+            // 받침 (작은 등잔)
+            drawCircle(Color(0xFF3A2E5C).copy(alpha = 0.4f * a), 5f * unit, c + Offset(0f, 11f * unit))
+            when {
+                i == used -> {
+                    if (dive <= 0f) {
+                        val pulse = 1f + 0.15f * sin(t * 90f)
+                        drawCircle(Brush.radialGradient(listOf(Color(0xFFFFE08A).copy(alpha = 0.8f * a), Color.Transparent), c, 22f * unit), 22f * unit, c)
+                        fxShape(FxShape.FLAME, c, 14f * unit * pulse, orange.copy(alpha = a))
+                    } else {
+                        // 빈 자리: 연기 한 줄기
+                        val sm = after
+                        drawCircle(Color(0xFF8C8497).copy(alpha = 0.5f * (1f - sm) * a), (5f + sm * 14f) * unit, c - Offset(0f, sm * 26f * unit))
+                        drawCircle(Color(0xFFB9B2C4).copy(alpha = 0.35f * (1f - sm) * a), (4f + sm * 10f) * unit, c - Offset(-6f * unit, 10f * unit + sm * 36f * unit))
+                        fxShape(FxShape.FLAME, c, 5f * unit, Color(0xFF6E667A).copy(alpha = 0.6f * a))
+                    }
+                }
+                i < lit -> {
+                    val flick = 1f + 0.1f * sin(t * 60f + i * 1.7f)
+                    drawCircle(Brush.radialGradient(listOf(Color(0xFFFFC97A).copy(alpha = 0.55f * a), Color.Transparent), c, 16f * unit), 16f * unit, c)
+                    fxShape(FxShape.FLAME, c, 12f * unit * flick, (if (i % 2 == 0) orange else Color(0xFFFF6FA8)).copy(alpha = a))
+                }
+                // 이미 쓴 목숨: 꺼진 재
+                else -> fxShape(FxShape.FLAME, c, 5f * unit, Color(0xFF6E667A).copy(alpha = 0.5f * a))
+            }
+        }
+        // 뛰어드는 불꽃 (꼬리를 끌며)
+        if (dive > 0f && dive < 1f) {
+            val from = slot(used)
+            val ctrl = Offset((from.x + r.at.x) / 2f, from.y - 60f * unit)
+            fun bez(u: Float) = from * ((1 - u) * (1 - u)) + ctrl * (2 * u * (1 - u)) + r.at * (u * u)
+            val e = dive * dive
+            for (k in 6 downTo 1) {
+                val u = (e - k * 0.06f).coerceAtLeast(0f)
+                fxShape(FxShape.FLAME, bez(u), (12f - k) * unit, orange.copy(alpha = 0.12f * (7 - k)))
+            }
+            val c = bez(e)
+            drawCircle(Brush.radialGradient(listOf(Color(0xFFFFE08A).copy(alpha = 0.9f), Color.Transparent), c, 30f * unit), 30f * unit, c)
+            fxShape(FxShape.FLAME, c, (12f + 8f * e) * unit, orange)
+        }
+        // 펑! 불꽃 폭발
+        if (after > 0f && after < 0.6f) burst(r.at, 105f * unit, after / 0.6f, theme, ps, rays = 18)
+        // 고양이 혼: 방울에서 빙글 솟아올라 사라짐
+        if (after > 0f) {
+            val ha = (if (after < 0.12f) after / 0.12f else 1f - ((after - 0.12f) / 0.55f)).coerceIn(0f, 1f) * 0.75f
+            val hc = r.at - Offset(0f, after * 70f * unit)
+            catHead(hc, (26f + after * 10f) * unit, Brush.verticalGradient(listOf(Color(0xFFE9DDFF), violet), hc.y - 30f * unit, hc.y + 30f * unit), ha)
+        }
+        // 둥실 솟는 작은 불꽃
+        wisps.forEachIndexed { i, q ->
+            val ht = ((after - q.a * 0.35f) / 0.6f).coerceIn(0f, 1f)
+            if (ht <= 0f || ht >= 1f) return@forEachIndexed
+            val x = r.at.x + (q.s - 0.5f) * 140f * unit + sin(ht * 8f + i) * 12f * unit
+            val y = r.at.y - ht * (100f + q.s * 80f) * unit
+            val a = if (ht < 0.7f) 1f else (1f - ht) / 0.3f
+            fxShape(FxShape.FLAME, Offset(x, y), (5f + q.s * 5f) * unit, (if (i % 3 == 0) violet else orange).copy(alpha = a))
+        }
+    }
+    // 글자 카드 (화면 가운데, 차례 안내 위를 덮음): "🔥 목숨으로 부활!" · "고양이 목숨 3/9 → 2/9" · "💖 부활물약은 그대로!"
+    if (after > 0f) {
+        val pop = if (after < 0.1f) 0.4f + after / 0.1f * 0.75f else (1.15f - (after - 0.1f) * 1.5f).coerceAtLeast(1f)
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .scale(pop)
+                    .alpha(outA)
+                    .widthIn(min = 320.dp)
+                    .background(Color.White.copy(alpha = 0.96f), RoundedCornerShape(24.dp))
+                    .border(2.dp, Brush.horizontalGradient(listOf(orange, violet, orange)), RoundedCornerShape(24.dp))
+                    .padding(horizontal = 18.dp, vertical = 10.dp),
+            ) {
+                Text(
+                    "🔥 " + NewCatText.nineFxTitle,
+                    fontSize = 24.sp, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false,
+                    style = TextStyle(brush = titleGrad),
+                )
+                if (before != null && left != null) {
+                    val cross = ((after - 0.18f) / 0.1f).coerceIn(0f, 1f)
+                    val newIn = ((after - 0.24f) / 0.1f).coerceIn(0f, 1f)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .padding(top = 6.dp)
+                            .alpha(((after - 0.06f) / 0.08f).coerceIn(0f, 1f))
+                            .background(Color(0xFF2E2350), RoundedCornerShape(50))
+                            .padding(horizontal = 14.dp, vertical = 5.dp),
+                    ) {
+                        Text("🐾 " + NewCatText.nineFxLives + "  ", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFFE9DDFF), maxLines = 1, softWrap = false)
+                        Text(
+                            "$before/$lives", fontSize = 18.sp, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false,
+                            color = Color.White.copy(alpha = 1f - 0.55f * cross),
+                            textDecoration = if (cross > 0.5f) androidx.compose.ui.text.style.TextDecoration.LineThrough else null,
+                        )
+                        Text("  →  ", fontSize = 15.sp, fontWeight = FontWeight.Black, color = orange.copy(alpha = cross), maxLines = 1, softWrap = false)
+                        Text(
+                            "$left/$lives", fontSize = 20.sp, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false,
+                            style = TextStyle(brush = flameGrad),
+                            modifier = Modifier
+                                .alpha(newIn)
+                                .scale(if (newIn < 1f) 0.3f + newIn * 1.1f else (1.4f - (after - 0.34f) * 2f).coerceIn(1f, 1.4f)),
+                        )
+                    }
+                }
+                Text(
+                    NewCatText.nineFxKept,
+                    fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFFE0115F), maxLines = 1, softWrap = false,
+                    modifier = Modifier
+                        .padding(top = 6.dp)
+                        .alpha(((after - 0.3f) / 0.1f).coerceIn(0f, 1f)),
+                )
+            }
+        }
+    }
+}
+
+// ======================= 📦 상자냥 뽁뽁이 챙기기 =======================
+
+/** 상자냥 효과 길이 */
+const val BOX_FX_MS = 2_400L
+
+/** 📦 상자냥이 막은 뽁뽁이를 챙긴 효과 하나: [at] 막은 방울 가운데, [radius] 방울 반지름, [wraps] 그대로인 보유 뽁뽁이 (모르면 -1) */
+data class BoxSaveBurst(val key: Long, val at: Offset, val radius: Float, val wraps: Int)
+
+/** 상자 그리기: [c] 상자 몸통 가운데, [open] 0(닫힘) ~ 1(활짝) */
+private fun DrawScope.cardboardBox(c: Offset, w: Float, h: Float, open: Float, alpha: Float) {
+    if (alpha <= 0.01f) return
+    val body = Color(0xFFD9A066).copy(alpha = alpha)
+    val edge = Color(0xFFA8713A).copy(alpha = alpha)
+    val left = c.x - w / 2
+    val top = c.y - h / 2
+    // 뒤쪽 그림자 · 안쪽 (열려 있을 때)
+    drawOval(Color.Black.copy(alpha = 0.12f * alpha), Offset(left - w * 0.05f, c.y + h / 2 - h * 0.08f), Size(w * 1.1f, h * 0.22f))
+    if (open > 0.05f) drawRect(Color(0xFF8A5A2B).copy(alpha = alpha), Offset(left + w * 0.04f, top - h * 0.06f), Size(w * 0.92f, h * 0.14f))
+    // 양쪽 날개 (윗모서리에 붙어서 바깥으로 열림)
+    val flapW = w / 2
+    val flapH = h * 0.42f
+    for (sgn in listOf(-1f, 1f)) {
+        val pivot = Offset(c.x + sgn * w / 2, top)
+        rotate(sgn * 130f * open, pivot) {
+            val x0 = if (sgn < 0) left else c.x
+            drawRect(Color(0xFFE7B57A).copy(alpha = alpha), Offset(x0, top - flapH * 0.02f), Size(flapW, flapH * (1f - 0.98f * (1f - open))).let { if (open < 0.05f) Size(flapW, 3f) else it })
+            drawRect(edge, Offset(x0, top - flapH * 0.02f), Size(flapW, if (open < 0.05f) 3f else flapH * (1f - 0.98f * (1f - open))), style = Stroke(1.5f))
+        }
+    }
+    // 몸통
+    drawRoundRect(body, Offset(left, top), Size(w, h), androidx.compose.ui.geometry.CornerRadius(4f))
+    drawRoundRect(edge, Offset(left, top), Size(w, h), androidx.compose.ui.geometry.CornerRadius(4f), style = Stroke(2f))
+    // 테이프 · 발바닥 도장
+    drawRect(Color(0xFFF2D3A0).copy(alpha = alpha), Offset(c.x - w * 0.09f, top), Size(w * 0.18f, h * 0.5f))
+    fxShape(FxShape.PAW, Offset(c.x + w * 0.27f, c.y + h * 0.12f), h * 0.16f, Color(0xFFB07A4F).copy(alpha = 0.8f * alpha))
+}
+
+/** 작은 뽁뽁이 한 장 (하늘색 판에 동글동글 알갱이) */
+private fun DrawScope.wrapSheet(c: Offset, s: Float, alpha: Float, rot: Float) {
+    if (alpha <= 0.01f || s <= 0.5f) return
+    rotate(rot, c) {
+        drawRoundRect(Color(0xFFBFE6FF).copy(alpha = 0.95f * alpha), c - Offset(s, s * 0.8f), Size(s * 2, s * 1.6f), androidx.compose.ui.geometry.CornerRadius(s * 0.3f))
+        drawRoundRect(Color(0xFF6EC6FF).copy(alpha = alpha), c - Offset(s, s * 0.8f), Size(s * 2, s * 1.6f), androidx.compose.ui.geometry.CornerRadius(s * 0.3f), style = Stroke(s * 0.12f))
+        for (ix in -1..1) for (iy in 0..1) {
+            val d = c + Offset(ix * s * 0.62f, (iy - 0.5f) * s * 0.75f)
+            drawCircle(Color.White.copy(alpha = 0.95f * alpha), s * 0.22f, d)
+            drawCircle(Color(0xFF6EC6FF).copy(alpha = 0.7f * alpha), s * 0.22f, d, style = Stroke(s * 0.06f))
+        }
+    }
+}
+
+/**
+ * 📦 상자냥: 뽁뽁이가 막은 뒤, 방울 아래에 상자가 툭 나와 날개를 열고
+ * 뽁뽁이 한 장이 쏙 들어가 날개가 닫힘(통통) → 가운데 카드에
+ * "📦 상자에 쏙! 뽁뽁이 챙김" · "🫧 보유 뽁뽁이 -1(지워짐) → 3개 그대로" · "🍀 50% 확률 성공!"
+ */
+@Composable
+fun BoxSaveFx(b: BoxSaveBurst, onDone: (BoxSaveBurst) -> Unit) {
+    val p = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        p.animateTo(1f, tween(BOX_FX_MS.toInt(), easing = LinearEasing))
+        onDone(b)
+    }
+    val brown = Color(0xFFB0753A)
+    val theme = remember { FxTheme(listOf(Color(0xFFE2B77A), Color(0xFF8FD3FF), Color(0xFFFFE680), Color.White, Color(0xFFFFB3C6)), listOf(FxShape.STAR, FxShape.HEART, FxShape.PAW), "📦") }
+    val ps = remember { parts(20) }
+    val unit = with(LocalDensity.current) { 1.dp.toPx() }
+    val t = p.value
+    val outA = if (t < 0.82f) 1f else ((1f - t) / 0.18f).coerceIn(0f, 1f)
+    // 0 ~ 0.15 상자 등장 · 0.15 ~ 0.42 뽁뽁이가 날아 들어감 · 0.42 쏙! 닫힘
+    val rise = (t / 0.15f).coerceIn(0f, 1f)
+    val fly = ((t - 0.15f) / 0.27f).coerceIn(0f, 1f)
+    val shut = ((t - 0.42f) / 0.08f).coerceIn(0f, 1f)
+    val after = ((t - 0.42f) / 0.58f).coerceIn(0f, 1f)
+    val r = if (b.radius > 0f) b.radius else 60f * unit
+    val boxW = 64f * unit
+    val boxH = 44f * unit
+    val bounce = if (shut > 0f) sin(after * 18f) * (1f - after).coerceAtLeast(0f) * 6f * unit else 0f
+    val boxC = b.at + Offset(0f, r * 0.75f + (1f - rise * rise) * 40f * unit - bounce)
+
+    Canvas(Modifier.fillMaxSize()) {
+        // 상자 뒤로 따뜻한 빛
+        drawCircle(
+            Brush.radialGradient(listOf(Color(0xFFFFE6B8).copy(alpha = 0.7f * rise * outA), Color.Transparent), boxC, 90f * unit),
+            90f * unit, boxC,
+        )
+        val open = if (shut <= 0f) rise else 1f - shut
+        cardboardBox(boxC, boxW, boxH, open, rise * outA)
+        // 뽁뽁이 한 장: 방울에서 위로 살짝 떴다가 상자로 쏙
+        if (fly > 0f && fly < 1f) {
+            val from = b.at + Offset(0f, -r * 0.2f)
+            val ctrl = Offset(b.at.x + 30f * unit, b.at.y - r * 0.9f)
+            val to = boxC + Offset(0f, -boxH * 0.4f)
+            val e = fly * fly * (3 - 2 * fly)
+            val pos = from * ((1 - e) * (1 - e)) + ctrl * (2 * e * (1 - e)) + to * (e * e)
+            wrapSheet(pos, (20f - 10f * e) * unit, 1f, -20f + 380f * e)
+        }
+        // 쏙! 반짝
+        if (after > 0f && after < 0.55f) burst(boxC - Offset(0f, boxH * 0.4f), 70f * unit, after / 0.55f, theme, ps, rays = 10)
+    }
+    // 가운데 카드
+    if (after > 0f) {
+        val pop = if (after < 0.1f) 0.4f + after / 0.1f * 0.75f else (1.15f - (after - 0.1f) * 1.5f).coerceAtLeast(1f)
+        val cross = ((after - 0.15f) / 0.1f).coerceIn(0f, 1f)
+        val keepIn = ((after - 0.22f) / 0.1f).coerceIn(0f, 1f)
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .scale(pop)
+                    .alpha(outA)
+                    .widthIn(min = 320.dp)
+                    .background(Color(0xFFFFFBF2), RoundedCornerShape(24.dp))
+                    .border(2.dp, Brush.horizontalGradient(listOf(brown, Color(0xFF6EC6FF), brown)), RoundedCornerShape(24.dp))
+                    .padding(horizontal = 18.dp, vertical = 10.dp),
+            ) {
+                Text(
+                    "📦 " + NewCatText.boxFxTitle,
+                    fontSize = 23.sp, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false,
+                    style = TextStyle(brush = Brush.verticalGradient(listOf(Color(0xFFC98A3D), Color(0xFF8A5A2B)))),
+                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .padding(top = 6.dp)
+                        .alpha(((after - 0.05f) / 0.08f).coerceIn(0f, 1f))
+                        .background(Color(0xFF1F5E8C), RoundedCornerShape(50))
+                        .padding(horizontal = 14.dp, vertical = 5.dp),
+                ) {
+                    Text("🫧 " + NewCatText.boxFxWraps + "  ", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFFD8F0FF), maxLines = 1, softWrap = false)
+                    Text(
+                        "-1", fontSize = 18.sp, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false,
+                        color = Color(0xFFFF8A8A).copy(alpha = 1f - 0.6f * cross),
+                        textDecoration = if (cross > 0.5f) androidx.compose.ui.text.style.TextDecoration.LineThrough else null,
+                    )
+                    Text("  →  ", fontSize = 15.sp, fontWeight = FontWeight.Black, color = Color(0xFFFFE07A).copy(alpha = cross), maxLines = 1, softWrap = false)
+                    Text(
+                        if (b.wraps >= 0) NewCatText.boxFxSame(b.wraps) else NewCatText.boxFxKept,
+                        fontSize = 18.sp, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false, color = Color(0xFFFFE07A),
+                        modifier = Modifier
+                            .alpha(keepIn)
+                            .scale(if (keepIn < 1f) 0.3f + keepIn * 1.1f else (1.4f - (after - 0.32f) * 2f).coerceIn(1f, 1.4f)),
+                    )
+                }
+                Text(
+                    NewCatText.boxFxLuck(com.bubble.game.game.Shop.BOX_SAVE_PCT),
+                    fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFF2E9E5B), maxLines = 1, softWrap = false,
+                    modifier = Modifier
+                        .padding(top = 6.dp)
+                        .alpha(((after - 0.3f) / 0.1f).coerceIn(0f, 1f)),
+                )
+            }
+        }
     }
 }
 

@@ -17,6 +17,7 @@ final class LocalGame: GameModel {
     @Published private(set) var explosion: (Explosion, Int)? = nil
     @Published private(set) var lastShot: ShotInfo? = nil
     var lucky: LuckyHit? { nil }
+    var boxSave: BoxSave? { nil }
     var myRibbons: Int { 0 }
     var myLand: Bool { false }
     var opponentLand: Bool { false }

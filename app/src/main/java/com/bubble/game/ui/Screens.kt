@@ -888,6 +888,7 @@ private fun LobbyScreen(vm: AppViewModel) {
                                 modifier = Modifier.clickable { showRanks = true },
                             ) {
                                 RankBadge(p.score)
+                                Spacer(Modifier.width(4.dp))
                                 Text(tr("  계급표 ›", "  Ranks ›", zh = "  等级表 ›", hi = "  रैंक ›", es = "  Rangos ›", fr = "  Rangs ›", ar = "  الرتب ›", de = "  Ränge ›", pt = "  Ranks ›", ru = "  Ранги ›", ja = "  ランク表 ›", th = "  ระดับ ›", vi = "  Các hạng ›", id = "  Pangkat ›", tw = "  等級表 ›"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Ui.accent, maxLines = 1, softWrap = false)
                             }
                             Spacer(Modifier.height(4.dp))
@@ -1886,6 +1887,9 @@ private fun GameScreenBody(vm: AppViewModel) {
     var firedRevive by remember { mutableStateOf(live.lastShot?.takeIf { it.kind == ShotKind.REVIVE }?.id) }
     // 🫧 뽁뽁이 막기 효과
     val wrapBlocks = remember { mutableStateListOf<WrapBlock>() }
+    // 📦 상자냥이 뽁뽁이를 챙김
+    val boxes = remember { mutableStateListOf<BoxSaveBurst>() }
+    var firedBox by remember { mutableStateOf(live.boxSave?.id) }
 
     /** [side]의 [from] 방울이 [to] 방울로 날아가는 효과 */
     fun fire(side: Side, from: Int, toOpp: Boolean, to: Int, pre: GameUi, split: Boolean = false) {
@@ -1928,8 +1932,9 @@ private fun GameScreenBody(vm: AppViewModel) {
                 ShotKind.REVIVE -> if (s.id != firedRevive) {
                     firedRevive = s.id
                     centers["${s.side}${s.to}"]?.let { at ->
-                        revives += ReviveBurst(System.nanoTime(), at - layerOrigin, s.side, if (s.side == g.mySide) g.mySkin else g.opponentSkin)
-                        com.bubble.game.audio.Music.sfx(com.bubble.game.audio.Music.Sfx.POTION)
+                        revives += ReviveBurst(System.nanoTime(), at - layerOrigin, s.side, if (s.side == g.mySide) g.mySkin else g.opponentSkin, nine = s.nine, nineLeft = s.nineLeft, mine = s.side == g.mySide)
+                        // 🐈‍⬛ 목숨 부활은 불꽃 소리
+                        com.bubble.game.audio.Music.sfx(if (s.nine) com.bubble.game.audio.Music.Sfx.SPLIT_FIRE else com.bubble.game.audio.Music.Sfx.POTION)
                         landAt = System.currentTimeMillis() + REVIVE_DROP_MS
                     }
                 }
@@ -1945,9 +1950,20 @@ private fun GameScreenBody(vm: AppViewModel) {
         val l = g.lucky ?: return@LaunchedEffect
         if (l.id == firedLucky) return@LaunchedEffect
         firedLucky = l.id
-        val at = centers["${l.side.opponent}${l.to}"] ?: return@LaunchedEffect
+        val at = centers["${if (l.own) l.side else l.side.opponent}${l.to}"] ?: return@LaunchedEffect
         coins += CoinPop(System.nanoTime(), at - layerOrigin, mine = l.side == g.mySide, amount = l.coins)
         com.bubble.game.audio.Music.sfx(com.bubble.game.audio.Music.coinSfx(if (l.side == g.mySide) g.mySkin else g.opponentSkin))
+    }
+
+    // 📦 막은 뒤(뽁뽁이 효과가 조금 지나고) 상자가 나와 뽁뽁이를 챙김
+    LaunchedEffect(g.boxSave) {
+        val bx = g.boxSave ?: return@LaunchedEffect
+        if (bx.id == firedBox) return@LaunchedEffect
+        firedBox = bx.id
+        delay(450)
+        val at = centers["${bx.side}${bx.index}"] ?: return@LaunchedEffect
+        boxes += BoxSaveBurst(System.nanoTime(), at - layerOrigin, radii["${bx.side}${bx.index}"] ?: 0f, bx.wraps)
+        com.bubble.game.audio.Music.sfx(com.bubble.game.audio.Music.Sfx.SPLIT_BOING)
     }
 
     var selected by remember { mutableStateOf<Int?>(null) }
@@ -2243,8 +2259,9 @@ zh = "💖 复活${GameLogic.setName(reviveTarget ?: 0)} · 剩 ${g.board.revive
         // 🎓 튜토리얼 손가락 안내
         g.tutorial?.let { step -> if (!g.finished && !inFlight) TutorialGuide(step, g.mySide, g.myTurn, selected, centers, layerOrigin, onSkip = { vm.finishTutorial(false) }, greet = g.tutorialGreet, radii = radii) }
         coins.forEach { c -> androidx.compose.runtime.key(c.key) { CoinPopFx(c) { coins.remove(it) } } }
-        revives.forEach { r -> androidx.compose.runtime.key(r.key) { ReviveFx(r) { revives.remove(it) } } }
+        revives.forEach { r -> androidx.compose.runtime.key(r.key) { if (r.nine) NineLifeFx(r) { revives.remove(it) } else ReviveFx(r) { revives.remove(it) } } }
         wrapBlocks.forEach { w -> androidx.compose.runtime.key(w.key) { WrapBlockFx(w) { wrapBlocks.remove(it) } } }
+        boxes.forEach { bx -> androidx.compose.runtime.key(bx.key) { BoxSaveFx(bx) { boxes.remove(it) } } }
 
         // 매칭되면 3초 동안 VS 소개 (나라·계급)
         var showVs by remember { mutableStateOf(false) }
@@ -3481,21 +3498,20 @@ private fun SkinTile(a: Animal, p: com.bubble.game.data.Profile, now: Long, modi
             .padding(vertical = 8.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        // ⏳ 기간 한정 띠는 그림 위에 따로 (캐릭터를 가리지 않게), 칸 높이가 같도록 그림을 조금 줄임
+        if (hot) Text(
+            LimitedText.badge, fontSize = 11.sp, fontWeight = FontWeight.Black, color = Color.White,
+            maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, lineHeight = 13.sp,
+            modifier = Modifier.background(Color(0xFFFF7A1A), RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 1.dp),
+        )
         Box(contentAlignment = Alignment.TopStart) {
             Critter(
-                side, Modifier.size(78.dp).alpha(if (a.rankOnly && !have) 0.55f else 1f), skin = a, happy = on,
+                side, Modifier.size(if (hot) 62.dp else 78.dp).alpha(if (a.rankOnly && !have) 0.55f else 1f), skin = a, happy = on,
                 ribbons = if (a == Animal.RABBIT) p.winStreak.coerceIn(0, Shop.RABBIT_MAX_RIBBONS).coerceAtLeast(if (a in p.skins) 0 else 3) else 0,
             )
             if (a.limited && !hot) Text(
                 "⏳", fontSize = 13.sp,
                 modifier = Modifier.background(Color(0xFFFFF3C4), CircleShape).padding(3.dp),
-            )
-            // 칸 높이가 다른 칸과 같도록 그림 아래쪽에 겹쳐 띠를 올린다
-            if (hot) Text(
-                LimitedText.badge, fontSize = 11.sp, fontWeight = FontWeight.Black, color = Color.White,
-                maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
-                modifier = Modifier.align(Alignment.BottomCenter)
-                    .background(Color(0xFFFF7A1A), RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 2.dp),
             )
         }
         Text(

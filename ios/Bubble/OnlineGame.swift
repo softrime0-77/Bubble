@@ -19,6 +19,7 @@ final class OnlineGame: GameModel {
     @Published private(set) var explosion: (Explosion, Int)? = nil
     @Published private(set) var lastShot: ShotInfo? = nil
     @Published private(set) var lucky: LuckyHit? = nil
+    @Published private(set) var boxSave: BoxSave? = nil
     @Published private(set) var myRibbons = 0
     @Published private(set) var opponentRibbons = 0
     @Published private(set) var myLand = false
@@ -143,7 +144,8 @@ final class OnlineGame: GameModel {
         guard let side = g.side(of: myUid) else { return }
         // 상대가 둔 수: 효과(날아가기 · 분할 · 부활)를 먼저 보여주고, 끝난 뒤에 판을 바꿈
         if g.moveNo != lastMove, lastMove >= 0, let by = g.lastBy, by != side, let mv = g.lastMove {
-            let shot = ShotInfo.of(by, mv, id: g.moveNo)
+            var shot = ShotInfo.of(by, mv, id: g.moveNo)
+            if shot.kind == .revive && g.lastNineLife { shot.nine = true; shot.nineLeft = g.lastNineLeft }
             lastShot = shot
             holding = true
             heldDoc = g
@@ -206,6 +208,14 @@ final class OnlineGame: GameModel {
         let gained = g.lastCoins > 0 ? g.lastCoins : (g.lastLucky ? 1 : 0)
         if newMove, gained > 0, let by = g.lastBy, case let .add(_, _, to)? = g.lastMove {
             lucky = LuckyHit(side: by, to: to, id: g.moveNo, coins: gained)
+        }
+        // 📦 상자냥: 막은 방울에서 상자에 쏙 + 가운데 카드
+        if newMove, g.lastBoxSave, let by = g.lastBy, case let .add(_, _, to)? = g.lastMove {
+            boxSave = BoxSave(side: by.opponent, index: to, id: g.moveNo, wraps: g.lastBoxWraps)
+        }
+        // 🧶 털실냥: 분할한 내 방울에서 💰 +2
+        if newMove, gained > 0, let by = g.lastBy, case let .split(from)? = g.lastMove {
+            lucky = LuckyHit(side: by, to: from, id: g.moveNo, coins: gained, own: true)
         }
         if newMove { notice = nil }
         if newMove || g.finished { hint = nil }

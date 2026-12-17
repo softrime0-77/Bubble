@@ -186,6 +186,8 @@ data class GameUi(
     /** 🍼 진 판에 받은 길냥이 동냥 💰 · 🕶️ 이긴 판에 훔친 효과 */
     val strayCoins: Int = 0,
     val spyLoot: List<Animal> = emptyList(),
+    /** 🌙 이긴 판에 받은 밤냥이 💰 */
+    val nightCoins: Int = 0,
 ) {
     /** 🔮 예언을 쓸 수 있는 판 (점수가 걸린 AI 대전 + 예언 효과) */
     val canOracle: Boolean get() = scoredAi && !finished && Animal.ORACLE in myFx
@@ -1353,7 +1355,13 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
 
     private fun GameUi.merge(og: OnlineGame, side: Side, lastMove: Int): GameUi {
         val newMove = og.moveNo != lastMove && og.moveNo > 0
-        val moveLog = if (newMove && og.lastDesc.isNotBlank()) (listOf(og.lastDesc) + log).take(30) else log
+        // 🧶 털실냥 분할 💰 · 📦 상자냥이 뽁뽁이를 챙김 · 🐈‍⬛ 목숨으로 부활: 수 설명 위에 한 줄
+        val catLines = if (!newMove) emptyList() else listOfNotNull(
+            if (og.lastMove is Move.Split && og.lastCoins > 0 && Animal.YARN_CAT in og.fxOf(og.lastBy ?: side)) NewCatText.yarnLine(og.lastCoins) else null,
+            if (og.lastBoxSave) NewCatText.boxLine else null,
+            if (og.lastNineLife) NewCatText.nineLine else null,
+        )
+        val moveLog = if (newMove && og.lastDesc.isNotBlank()) (catLines + listOf(og.lastDesc) + log).take(30) else log
         // 🎭 방금 변신했으면 맨 위에 "펑! ○○ 변신!" 한 줄
         val iMorphed = if (side == Side.CAT) og.catMorphed else og.hamMorphed
         val theyMorphed = if (side == Side.CAT) og.hamMorphed else og.catMorphed
@@ -1410,6 +1418,7 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
             pirateMap = if (og.winner == side) og.pirateMap else 0,
             strayCoins = if (og.winner != null && og.winner != side) og.strayCoins else 0,
             spyLoot = if (og.winner == side) og.spyLoot else emptyList(),
+            nightCoins = if (og.winner == side) og.nightCoins else 0,
             myRibbons = og.ribbonsOf(side),
             opponentRibbons = og.ribbonsOf(side.opponent),
             myCountry = og.countryOf(side),

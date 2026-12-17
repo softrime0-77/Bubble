@@ -7,6 +7,7 @@ import {
   treasureRoll, TREASURE_DAILY_MAX, oracleWin, twinPool, twinFx,
   onSale, LIMITED_SALES, santaCoins, SANTA_WIN_COINS, crownCoins, CROWN_DAILY_MAX, spaceStars, SPACE_DAILY_POTIONS, pirateCoins, PIRATE_DAILY_MAX, pirateMapCoins, newYearCoins, skinEquipped,
   strayCoins, STRAY_DAILY_MAX, ninjaCoins, NINJA_DAILY_MAX, spyLoot, cleanLoot,
+  yarnCoins, YARN_DAILY_MAX, boxSave, BOX_DAILY_MAX, isNight, nightCoins, NIGHT_DAILY_MAX, cleanTz, livesLeft, monthKey, NINE_LIVES,
 } from "../src/catalog";
 
 test("new characters prices", () => {
@@ -245,4 +246,62 @@ test("spy cat: steals up to 2 in-game effects", () => {
   assert.deepEqual(spyLoot(["PIRATE", "PIRATE", "SPACE", "DRAGON"]), ["PIRATE", "SPACE"]);
   assert.deepEqual(cleanLoot(["NINJA_CAT", 3, null]), ["NINJA_CAT"]);
   assert.deepEqual(cleanLoot("CROWN"), []);
+});
+
+test("new cats: prices", () => {
+  assert.deepEqual(["YARN_CAT", "BOX_CAT", "NIGHT_CAT", "NINE_CAT"].map((k) => COSMETIC_SKINS[k]), [1000, 1500, 2000, 3000]);
+});
+
+test("yarn cat: 2 a split, max 20 a day", () => {
+  assert.equal(yarnCoins(0), 2);
+  assert.equal(yarnCoins(18), 2);
+  assert.equal(yarnCoins(19), 1);
+  assert.equal(yarnCoins(YARN_DAILY_MAX), 0);
+});
+
+test("box cat: keeps the wrap half the time, 2 times a day", () => {
+  assert.equal(boxSave(0, 0.49), true);
+  assert.equal(boxSave(0, 0.5), false);
+  assert.equal(BOX_DAILY_MAX, 2);
+  assert.equal(boxSave(1, 0.1), true);
+  assert.equal(boxSave(BOX_DAILY_MAX, 0.1), false);
+});
+
+test("night cat: 8 a win from 21:00 to 03:00 local, max 40 a day", () => {
+  const at = (h: number) => Date.UTC(2026, 11, 17, h, 30);
+  // 한국(UTC+9): UTC 12시 = 21시 반 (밤), UTC 18시 = 새벽 3시 반 (아님)
+  assert.equal(isNight(at(12), 540), true);
+  assert.equal(isNight(at(17), 540), true);
+  assert.equal(isNight(at(18), 540), false);
+  assert.equal(isNight(at(11), 540), false);
+  // 시간대가 없거나 이상하면 한국 시간
+  assert.equal(isNight(at(12), undefined), true);
+  assert.equal(isNight(at(12), 9999), true);
+  // 뉴욕(UTC−5): UTC 2시 = 21시 반
+  assert.equal(isNight(at(2), -300), true);
+  assert.equal(isNight(at(12), -300), false);
+  assert.equal(nightCoins(at(13), 540, 0), 8);
+  assert.equal(nightCoins(at(13), 540, 36), 4);
+  assert.equal(nightCoins(at(13), 540, NIGHT_DAILY_MAX), 0);
+  assert.equal(nightCoins(at(5), 540, 0), 0);
+  assert.equal(cleanTz(330), 330);
+  assert.equal(cleanTz(1.5), null);
+  assert.equal(cleanTz("540"), null);
+});
+
+test("nine-lives cat: 9 lives a week", () => {
+  assert.equal(NINE_LIVES, 9);
+  assert.equal(livesLeft(undefined, undefined, "2026-12"), NINE_LIVES);
+  assert.equal(livesLeft("2026-12", 4, "2026-12"), 5);
+  assert.equal(livesLeft("2026-12", 12, "2026-12"), 0);
+  assert.equal(livesLeft("2026-11", 9, "2026-12"), 9);
+  // 매달 1일 0시(한국 시간)에 다시 채워짐
+  assert.equal(monthKey(Date.UTC(2026, 10, 30, 14, 59)), "2026-11"); // 11/30 23:59 KST
+  assert.equal(monthKey(Date.UTC(2026, 10, 30, 15, 0)), "2026-12"); // 12/1 00:00 KST
+  assert.equal(monthKey(Date.UTC(2026, 11, 31, 15, 0)), "2027-01"); // 2027/1/1 00:00 KST
+});
+
+test("spy cat: can steal the new in-game cat effects, not the nine lives", () => {
+  assert.deepEqual(spyLoot(["NINE_CAT", "BOX_CAT", "YARN_CAT"]), ["BOX_CAT", "YARN_CAT"]);
+  assert.deepEqual(spyLoot(["NIGHT_CAT"]), ["NIGHT_CAT"]);
 });

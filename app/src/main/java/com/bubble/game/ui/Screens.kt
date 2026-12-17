@@ -907,6 +907,11 @@ private fun LobbyScreen(vm: AppViewModel) {
                                 ),
                                 fontSize = 13.sp, color = Ui.text.copy(alpha = 0.7f),
                             )
+                            // 🐈‍⬛ 아홉목숨냥을 쓰는 중이면 이번 달 남은 목숨
+                            if (p.equipped == Animal.NINE_CAT) Text(
+                                NewCatText.nineLobby(com.bubble.game.data.OnlineRepository.livesLeft(p), Shop.NINE_LIVES),
+                                fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFFE8673A),
+                            )
                             // ⏱ 적용 중인 시계 햄스터 (누르면 캐릭터 창에서 바꾸기)
                             p.clock?.let { c ->
                                 Text(
@@ -4110,6 +4115,17 @@ private fun skinDesc(a: Animal, p: com.bubble.game.data.Profile): String = when 
         if (p.ninjaDay == OnlineRepository.today()) p.ninjaCoins else 0, Shop.NINJA_REVEAL_SEC,
     )
     Animal.SPY_CAT -> CatText.spyDesc(p.spyLoot.joinToString(" + ") { it.label })
+    Animal.YARN_CAT -> NewCatText.yarnDesc(
+        Shop.YARN_SPLIT_COINS, Shop.YARN_DAILY_MAX, if (p.yarnDay == OnlineRepository.today()) p.yarnCoins else 0,
+    )
+    Animal.BOX_CAT -> NewCatText.boxDesc(
+        Shop.BOX_SAVE_PCT, Shop.BOX_DAILY_MAX, if (p.boxDay == OnlineRepository.today()) p.boxSaves else 0,
+    )
+    Animal.NIGHT_CAT -> NewCatText.nightDesc(
+        Shop.NIGHT_WIN_COINS, Shop.NIGHT_DAILY_MAX, if (p.nightDay == OnlineRepository.today()) p.nightCoins else 0,
+        Shop.NIGHT_FROM, Shop.NIGHT_UNTIL,
+    )
+    Animal.NINE_CAT -> NewCatText.nineDesc(Shop.NINE_LIVES, OnlineRepository.livesLeft(p))
     Animal.TWIN -> CharText.twinDesc(
         Shop.twinFx(p.twinPick, p.skins, p.score).joinToString(" + ") { it.label }.ifEmpty { CharText.twinNone },
     )
@@ -4131,6 +4147,10 @@ private fun markDesc(a: Animal): String = when (a) {
     Animal.STRAY_CAT -> CatText.markStray
     Animal.NINJA_CAT -> CatText.markNinja
     Animal.SPY_CAT -> CatText.markSpy
+    Animal.YARN_CAT -> NewCatText.markYarn
+    Animal.BOX_CAT -> NewCatText.markBox
+    Animal.NIGHT_CAT -> NewCatText.markNight
+    Animal.NINE_CAT -> NewCatText.markNine
     Animal.SNOW_HAMSTER -> tr("❄️ 공격하면 맞은 방울이 꽁꽁 얼었다가 쨍그랑! (모습만)", "❄️ Hit bubbles freeze over, then shatter! (look only)", ja = "❄️ 攻撃した泡がカチコチに凍ってパリン！（見た目だけ）", zh = "❄️ 被打的泡泡结冰后啪地碎裂！（仅外观）", th = "❄️ ฟองที่โดนจะแข็งเป็นน้ำแข็งแล้วแตก! (แค่หน้าตา)", vi = "❄️ Bong bóng trúng đòn đóng băng rồi vỡ vụn! (chỉ ngoại hình)", id = "❄️ Gelembung yang kena membeku lalu pecah! (tampilan saja)", hi = "❄️ चोट खाए बबल जम जाते हैं, फिर चकनाचूर! (सिर्फ़ रूप)", ar = "❄️ الفقاعات المصابة تتجمد ثم تتحطم! (شكل فقط)", es = "❄️ ¡Las burbujas golpeadas se congelan y luego se rompen! (solo aspecto)", fr = "❄️ Les bulles touchées gèlent puis volent en éclats ! (look seulement)", de = "❄️ Getroffene Blasen frieren ein und zerspringen! (nur Optik)", pt = "❄️ As bolhas atingidas congelam e depois se estilhaçam! (só visual)", ru = "❄️ Пузыри после удара замерзают и разбиваются! (только вид)", tw = "❄️ 被打的泡泡結冰後啪地碎裂！（僅外觀）")
     Animal.GOLD_HAMSTER -> tr("✨ 공격하면 맞은 방울이 금빛으로 반짝 코팅 (모습만)", "✨ Hit bubbles get a shiny gold coat (look only)", ja = "✨ 攻撃した泡が金色にキラリ（見た目だけ）", zh = "✨ 被打的泡泡镀上金光（仅外观）", th = "✨ ฟองที่โดนจะเคลือบทองวาววับ (แค่หน้าตา)", vi = "✨ Bong bóng trúng đòn được phủ vàng óng (chỉ ngoại hình)", id = "✨ Gelembung yang kena dilapisi emas berkilau (tampilan saja)", hi = "✨ चोट खाए बबल पर चमकदार सुनहरी परत (सिर्फ़ रूप)", ar = "✨ الفقاعات المصابة تكتسي بطبقة ذهبية لامعة (شكل فقط)", es = "✨ Las burbujas golpeadas se cubren de oro brillante (solo aspecto)", fr = "✨ Les bulles touchées se couvrent d’or brillant (look seulement)", de = "✨ Getroffene Blasen bekommen einen glänzenden Goldüberzug (nur Optik)", pt = "✨ As bolhas atingidas ganham uma camada de ouro brilhante (só visual)", ru = "✨ Пузыри после удара покрываются блестящим золотом (только вид)", tw = "✨ 被打的泡泡鍍上金光（僅外觀）")
     Animal.PINK_CAT -> tr("💕 공격하면 맞은 방울에 하트 뿅뿅, 볼이 발그레 (모습만)", "💕 Hit bubbles blush and float hearts (look only)", ja = "💕 攻撃した泡にハートがポンポン（見た目だけ）", zh = "💕 被打的泡泡冒出爱心、脸红（仅外观）", th = "💕 ฟองที่โดนจะแก้มแดงและมีหัวใจลอย (แค่หน้าตา)", vi = "💕 Bong bóng trúng đòn ửng hồng và bay tim (chỉ ngoại hình)", id = "💕 Gelembung yang kena merona dan muncul hati (tampilan saja)", hi = "💕 चोट खाए बबल शरमाते हैं और दिल उड़ते हैं (सिर्फ़ रूप)", ar = "💕 الفقاعات المصابة تخجل وتطفو منها القلوب (شكل فقط)", es = "💕 Las burbujas golpeadas se sonrojan y sueltan corazones (solo aspecto)", fr = "💕 Les bulles touchées rougissent et font flotter des cœurs (look seulement)", de = "💕 Getroffene Blasen erröten und lassen Herzen schweben (nur Optik)", pt = "💕 As bolhas atingidas coram e soltam corações (só visual)", ru = "💕 Пузыри после удара краснеют, вокруг летают сердечки (только вид)", tw = "💕 被打的泡泡冒出愛心、臉紅（僅外觀）")

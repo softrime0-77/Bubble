@@ -149,6 +149,14 @@ enum class Animal(
     NINJA_CAT("닌자냥", "Ninja Cat", 2000, Shop.DEFAULT_TURN_SEC, cosmetic = true),
     /** 🕶️ 스파이냥: 랜덤 매칭을 이기면 진 상대의 캐릭터 효과를 훔쳐 다음 한 판 같이 씀 */
     SPY_CAT("스파이냥", "Spy Cat", 2000, Shop.DEFAULT_TURN_SEC, cosmetic = true),
+    /** 🧶 털실냥: 분할(✂️)할 때마다 💰 +2 (하루 최대 20) */
+    YARN_CAT("털실냥", "Yarn Cat", 1000, Shop.DEFAULT_TURN_SEC, cosmetic = true),
+    /** 📦 상자냥: 내 🫧 뽁뽁이가 막았을 때 50% 확률로 뽁뽁이를 다시 챙김 (하루 최대 2번) */
+    BOX_CAT("상자냥", "Box Cat", 1500, Shop.DEFAULT_TURN_SEC, cosmetic = true),
+    /** 🌙 밤냥이: 밤(폰 시간 21시~새벽 3시)에 랜덤 매칭을 이기면 💰 +8 (하루 최대 40) */
+    NIGHT_CAT("밤냥이", "Night Cat", 2000, Shop.DEFAULT_TURN_SEC, cosmetic = true),
+    /** 🐈‍⬛ 아홉목숨냥: 매달 1일 목숨 9개, 부활할 때 💖 부활물약 대신 목숨을 먼저 씀 */
+    NINE_CAT("아홉목숨냥", "Nine-Lives Cat", 3000, Shop.DEFAULT_TURN_SEC, cosmetic = true),
     /** 🦄 유니콘: 팔지 않음. 다이아 계급 이상이면 장착 */
     UNICORN("유니콘 햄스터", "Unicorn Hamster", 0, Shop.DEFAULT_TURN_SEC),
     ;
@@ -183,7 +191,8 @@ enum class Animal(
     val lucky: Boolean get() = this == LUCKY_CAT
 
     /** 그릴 때 고양이 모양인지 (상점 미리보기용). 세계관상 내 캐릭터는 모두 햄스터 */
-    val looksLikeCat: Boolean get() = this == TRAITOR_CAT || this == STRAY_CAT || this == NINJA_CAT || this == SPY_CAT
+    val looksLikeCat: Boolean get() = this == TRAITOR_CAT || this == STRAY_CAT || this == NINJA_CAT || this == SPY_CAT ||
+        this == YARN_CAT || this == BOX_CAT || this == NIGHT_CAT || this == NINE_CAT
 
     /** 소모품 동물 (랜덤 매칭 1판에 1개, 상대 턴을 줄임) */
     val consumable: Boolean get() = !free && !cosmetic && !rankOnly
@@ -226,6 +235,10 @@ enum class Animal(
             STRAY_CAT -> listOf("流浪猫", "आवारा बिल्ली", "Gato callejero", "Chat errant", "القط الشارد", "Streunerkatze", "Gato de rua", "Бродячий кот", "のらネコ", "แมวจร", "Mèo hoang", "Kucing jalanan", "流浪貓")
             NINJA_CAT -> listOf("忍者猫", "निंजा बिल्ली", "Gato ninja", "Chat ninja", "القط النينجا", "Ninjakatze", "Gato ninja", "Кот-ниндзя", "にんじゃネコ", "แมวนินจา", "Mèo ninja", "Kucing ninja", "忍者貓")
             SPY_CAT -> listOf("间谍猫", "जासूस बिल्ली", "Gato espía", "Chat espion", "القط الجاسوس", "Spionkatze", "Gato espião", "Кот-шпион", "スパイネコ", "แมวสายลับ", "Mèo điệp viên", "Kucing mata-mata", "間諜貓")
+            YARN_CAT -> listOf("毛线猫", "ऊन बिल्ली", "Gata ovillo", "Chat pelote", "قطة الصوف", "Wollkatze", "Gato novelo", "Кошка-клубок", "けいとネコ", "แมวไหมพรม", "Mèo len", "Kucing benang", "毛線貓")
+            BOX_CAT -> listOf("箱子猫", "डिब्बा बिल्ली", "Gata caja", "Chat carton", "قطة الصندوق", "Kistenkatze", "Gato da caixa", "Коробочная кошка", "はこネコ", "แมวกล่อง", "Mèo hộp", "Kucing kardus", "箱子貓")
+            NIGHT_CAT -> listOf("夜猫子", "रात की बिल्ली", "Gata nocturna", "Chat de nuit", "قطة الليل", "Nachtkatze", "Gato noturno", "Ночная кошка", "よるネコ", "แมวราตรี", "Mèo đêm", "Kucing malam", "夜貓子")
+            NINE_CAT -> listOf("九命猫", "नौ जानों वाली बिल्ली", "Gata de nueve vidas", "Chat aux neuf vies", "قطة الأرواح التسع", "Neun-Leben-Katze", "Gato de nove vidas", "Кошка девяти жизней", "ここのついのちネコ", "แมวเก้าชีวิต", "Mèo chín mạng", "Kucing sembilan nyawa", "九命貓")
             UNICORN -> listOf("独角兽仓鼠", "यूनिकॉर्न हैम्स्टर", "Hámster unicornio", "Hamster licorne", "هامستر وحيد القرن", "Einhorn-Hamster", "Hamster unicórnio", "Хомяк-единорог", "ユニコーンハムスター", "แฮมสเตอร์ยูนิคอร์น", "Hamster kỳ lân", "Hamster Unicorn", "獨角獸倉鼠")
         }
 
@@ -320,6 +333,16 @@ object Shop {
     const val NINJA_QUICK_SEC = 3
     const val NINJA_DAILY_MAX = 20
     const val NINJA_REVEAL_SEC = 5
+    /** 🧶 털실냥 · 📦 상자냥 · 🌙 밤냥이 · 🐈‍⬛ 아홉목숨냥 (functions/src/catalog.ts YARN_* · BOX_* · NIGHT_* · NINE_*와 같게) */
+    const val YARN_SPLIT_COINS = 2
+    const val YARN_DAILY_MAX = 20
+    const val BOX_SAVE_PCT = 50
+    const val BOX_DAILY_MAX = 2
+    const val NIGHT_WIN_COINS = 8
+    const val NIGHT_DAILY_MAX = 40
+    const val NIGHT_FROM = 21
+    const val NIGHT_UNTIL = 3
+    const val NINE_LIVES = 9
     /** 🧧 세뱃돈 범위와 대박(100)이 나올 확률(%) (functions/src/catalog.ts NEW_YEAR_TABLE과 같게) */
     const val NEW_YEAR_MIN = 20
     const val NEW_YEAR_MAX = 100

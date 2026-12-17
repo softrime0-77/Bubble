@@ -745,6 +745,15 @@ struct ShopView: View {
             return CatText.ninjaDesc(Shop.ninjaQuickSec, Shop.ninjaDailyMax, p.ninjaDay == OnlineService.today() ? p.ninjaCoins : 0, Shop.ninjaRevealSec)
         case .spyCat:
             return CatText.spyDesc(p.spyLoot.map { $0.label }.joined(separator: " + "))
+        case .yarnCat:
+            return NewCatText.yarnDesc(Shop.yarnSplitCoins, Shop.yarnDailyMax, p.yarnDay == OnlineService.today() ? p.yarnCoins : 0)
+        case .boxCat:
+            return NewCatText.boxDesc(Shop.boxSavePct, Shop.boxDailyMax, p.boxDay == OnlineService.today() ? p.boxSaves : 0)
+        case .nightCat:
+            return NewCatText.nightDesc(Shop.nightWinCoins, Shop.nightDailyMax, p.nightDay == OnlineService.today() ? p.nightCoins : 0,
+                                        Shop.nightFrom, Shop.nightUntil)
+        case .nineCat:
+            return NewCatText.nineDesc(Shop.nineLives, OnlineService.livesLeft(p))
         case .twin:
             let picks = Shop.twinFx(p.twinPick, owned: p.skins, score: p.score)
             return CharText.twinDesc(picks.isEmpty ? CharText.twinNone : picks.map { $0.label }.joined(separator: " + "))
@@ -755,7 +764,7 @@ struct ShopView: View {
 
     /// 스킨 카드 설명: 효과 설명 + 맞은 방울 흔적
     static func skinCardDesc(_ a: Animal, _ p: Profile) -> String {
-        let base: String = [.octopus, .penguin, .panda, .dragon, .rabbit, .knight, .morph, .treasure, .oracle, .twin, .santa, .newYear, .crown, .space, .pirate, .strayCat, .ninjaCat, .spyCat, .pinkCat, .blackCat, .snowHamster, .goldHamster, .traitorCat].contains(a) ? Self.specialDesc(a, p) : a.lucky ? Self.luckyDesc(p) : tr("✨ 영구 스킨 · 효과 없음", "✨ Permanent skin · no effect", zh: "✨ 永久皮肤 · 无效果", hi: "✨ हमेशा की स्किन · कोई असर नहीं", es: "✨ Aspecto permanente · sin efecto",
+        let base: String = [.octopus, .penguin, .panda, .dragon, .rabbit, .knight, .morph, .treasure, .oracle, .twin, .santa, .newYear, .crown, .space, .pirate, .strayCat, .ninjaCat, .spyCat, .yarnCat, .boxCat, .nightCat, .nineCat, .pinkCat, .blackCat, .snowHamster, .goldHamster, .traitorCat].contains(a) ? Self.specialDesc(a, p) : a.lucky ? Self.luckyDesc(p) : tr("✨ 영구 스킨 · 효과 없음", "✨ Permanent skin · no effect", zh: "✨ 永久皮肤 · 无效果", hi: "✨ हमेशा की स्किन · कोई असर नहीं", es: "✨ Aspecto permanente · sin efecto",
                                  fr: "✨ Skin permanent · aucun effet", ar: "✨ مظهر دائم · بلا تأثير", de: "✨ Dauerhafter Skin · kein Effekt", pt: "✨ Skin permanente · sem efeito",
                                  ru: "✨ Навсегда · без эффекта", ja: "✨ 永久スキン · 効果なし", th: "✨ สกินถาวร · ไม่มีผล", vi: "✨ Skin vĩnh viễn · không có hiệu ứng", id: "✨ Skin permanen · tanpa efek", tw: "✨ 永久造型 · 無效果")
         return base + "\n" + markDesc(a)

@@ -174,6 +174,7 @@ func newCharResultLines(_ g: OnlineGame) -> [String] {
     if g.pirateMap > 0 { out.append(PremiumText.pirateMap(g.pirateMap)) }
     if g.strayCoins > 0 { out.append(CatText.strayGot(g.strayCoins)) }
     if !g.spyLoot.isEmpty { out.append(CatText.spyStole(g.spyLoot.map { $0.label }.joined(separator: " + "))) }
+    if g.nightCoins > 0 { out.append(NewCatText.nightGot(g.nightCoins)) }
     if g.treasureCoins > 0 { out.append(CharText.treasureCoins(g.treasureCoins)) }
     if g.treasurePotions > 0 { out.append(CharText.treasurePotion) }
     if g.hintUsed && g.isAi && g.winner == g.mySide { out.append(CharText.oracleHalf) }

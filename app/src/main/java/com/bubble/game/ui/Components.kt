@@ -340,8 +340,9 @@ fun RankBadge(score: Int, modifier: Modifier = Modifier, large: Boolean = false,
     val glow by t.animateFloat(0.4f, 1f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "glow")
 
     val padH = if (large) 14.dp else 8.dp
-    // 다이아·핑크다이아는 단계까지 ("💎 다이아 II")
-    val fullLabel = com.bubble.game.game.Tier.of(score).let { "${it.emoji} ${it.label}" }
+    // 다이아·핑크다이아는 단계까지 ("💎💎 쌍다이아")
+    val tier = com.bubble.game.game.Tier.of(score)
+    val fullLabel = "${tier.emoji} ${tier.label}"
     // [fitWidth]가 있으면 계급 이름이 긴 언어(Kim cương hồng · Berlian Pink…)에서 글자를 줄여 배지 안에 다 보이게.
     // 가장 작은 글자로도 안 들어가면 이름은 빼고 아이콘만 (단어 중간에서 잘리지 않게)
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
@@ -354,7 +355,7 @@ fun RankBadge(score: Int, modifier: Modifier = Modifier, large: Boolean = false,
             val avail = with(localDensity) { (fitWidth - padH * 2).toPx() }
             fun width(t: String, size: Float) = measurer.measure(t, androidx.compose.ui.text.TextStyle(fontSize = size.sp, fontWeight = FontWeight.Black)).size.width
             while (sz > 11f && width(text, sz) > avail) sz -= 1f
-            if (width(text, sz) > avail) { text = rank.emoji; sz = baseSize }
+            if (width(text, sz) > avail) { text = tier.emoji; sz = baseSize }
         }
         text to sz.sp
     }

@@ -48,9 +48,11 @@ struct RanksSheet: View {
         let next = mine.next
         sheetFrame(title: t("🏅 계급표"), onClose: onClose) {
             ForEach(Tier.all.reversed(), id: \.self) { r in
-                HStack(spacing: 10) {
-                    RankBadge(score: r.rank == .dirt ? 1000 : r.minScore, large: true, fitWidth: 136)
-                        .frame(width: 140, alignment: .leading)
+                // 배지를 한 줄 전체 폭에 두고 점수·보너스는 그 아래에 (옆에 두면 긴 이름이 잘림).
+                // 반짝이·빛 고리가 배지 밖으로 퍼지므로 둘레에 여백
+                VStack(alignment: .leading, spacing: 4) {
+                    RankBadge(score: r.rank == .dirt ? 1000 : r.minScore, large: true, fitWidth: 240)
+                        .padding(.horizontal, 18).padding(.vertical, 12)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(range(r)).font(.system(size: 15, weight: .bold)).foregroundColor(UiColor.text)
                         Text(r.bonusPercent > 0 ? tf("🎁 얻는 점수 +{0}% 추가", r.bonusPercent) : t("보너스 없음"))
@@ -60,8 +62,9 @@ struct RanksSheet: View {
                             Text(t("👈 지금 내 계급")).font(.system(size: 12, weight: .black)).foregroundColor(UiColor.accent)
                         }
                     }
-                    Spacer(minLength: 0)
+                    .padding(.leading, 4)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 8).padding(.vertical, 5)
                 .background(RoundedRectangle(cornerRadius: 14).fill(r == mine ? UiColor.primary.opacity(0.15) : .clear))
             }

@@ -144,8 +144,16 @@ extension Rank {
 }
 
 extension Tier {
-    /// "다이아 II"처럼 (단계 없는 계급은 이름만)
-    var label: String { step == 0 ? rank.label : "\(rank.label) \(roman)" }
+    /// 다이아 · 쌍다이아 · 트리플다이아 / 핑크다이아 · 쌍핑크다이아 · 트리플핑크다이아 (단계 없는 계급은 이름만)
+    var label: String {
+        switch (rank, step) {
+        case (.diamond, 2): return pick(["쌍다이아", "Double Diamond", "双钻", "डबल डायमंड", "Diamante doble", "Double diamant", "ماس مزدوج", "Doppeldiamant", "Diamante duplo", "Двойной алмаз", "ダブルダイヤ", "เพชรคู่", "Kim cương đôi", "Berlian Ganda", "雙鑽"])
+        case (.diamond, 3): return pick(["트리플다이아", "Triple Diamond", "三钻", "ट्रिपल डायमंड", "Diamante triple", "Triple diamant", "ماس ثلاثي", "Dreifachdiamant", "Diamante triplo", "Тройной алмаз", "トリプルダイヤ", "เพชรสามดวง", "Kim cương ba", "Berlian Tripel", "三鑽"])
+        case (.pinkDiamond, 2): return pick(["쌍핑크다이아", "Double Pink Diamond", "双粉钻", "डबल पिंक डायमंड", "Diamante rosa doble", "Double diamant rose", "ماس وردي مزدوج", "Pinker Doppeldiamant", "Diamante rosa duplo", "Двойной розовый алмаз", "ダブルピンクダイヤ", "เพชรชมพูคู่", "Kim cương hồng đôi", "Berlian Pink Ganda", "雙粉鑽"])
+        case (.pinkDiamond, 3): return pick(["트리플핑크다이아", "Triple Pink Diamond", "三粉钻", "ट्रिपल पिंक डायमंड", "Diamante rosa triple", "Triple diamant rose", "ماس وردي ثلاثي", "Pinker Dreifachdiamant", "Diamante rosa triplo", "Тройной розовый алмаз", "トリプルピンクダイヤ", "เพชรชมพูสามดวง", "Kim cương hồng ba", "Berlian Pink Tripel", "三粉鑽"])
+        default: return rank.label
+        }
+    }
 }
 
 extension Animal {

@@ -62,7 +62,8 @@ public struct Tier: Equatable, Hashable, Sendable {
     /// 낮은 계급부터 0, 1, 2… (승급·강등 비교용)
     public var index: Int { Tier.all.firstIndex(of: self) ?? 0 }
     public var next: Tier? { index + 1 < Tier.all.count ? Tier.all[index + 1] : nil }
-    public var emoji: String { rank.emoji }
+    /// 단계만큼 아이콘을 늘어놓음: 💎 · 💎💎 · 💎💎💎
+    public var emoji: String { String(repeating: rank.emoji, count: max(step, 1)) }
     public var sparkle: Int { rank.sparkle }
     /// 단계 표시 ("II"), 단계 없는 계급은 빈 문자열
     public var roman: String { ["", "I", "II", "III"][step] }

@@ -19,7 +19,7 @@ struct RankBadge: View {
     }
 
     private var rank: Rank { Rank.of(score) }
-    /// 다이아·핑크다이아는 단계까지 ("💎 다이아 II")
+    /// 다이아·핑크다이아는 단계까지 ("💎💎 쌍다이아")
     private var tier: Tier { Tier.of(score) }
     private var pink: Bool { rank == .pinkDiamond }
 

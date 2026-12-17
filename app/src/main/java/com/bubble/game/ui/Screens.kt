@@ -3612,7 +3612,7 @@ private fun RanksDialog(myScore: Int, onDismiss: () -> Unit) {
 zh = "${r.minScore} – ${Tier.ALL[r.index + 1].minScore - 1} 分", hi = "${r.minScore} – ${Tier.ALL[r.index + 1].minScore - 1} अंक", es = "${r.minScore} – ${Tier.ALL[r.index + 1].minScore - 1} pts", fr = "${r.minScore} – ${Tier.ALL[r.index + 1].minScore - 1} pts", ar = "${r.minScore} – ${Tier.ALL[r.index + 1].minScore - 1} نقطة", de = "${r.minScore} – ${Tier.ALL[r.index + 1].minScore - 1} Pkt", pt = "${r.minScore} – ${Tier.ALL[r.index + 1].minScore - 1} pts", ru = "${r.minScore} – ${Tier.ALL[r.index + 1].minScore - 1} очк.", ja = "${r.minScore}〜${Tier.ALL[r.index + 1].minScore - 1}点", th = "${r.minScore} – ${Tier.ALL[r.index + 1].minScore - 1} แต้ม", vi = "${r.minScore} – ${Tier.ALL[r.index + 1].minScore - 1} điểm", id = "${r.minScore} – ${Tier.ALL[r.index + 1].minScore - 1} poin", tw = "${r.minScore} – ${Tier.ALL[r.index + 1].minScore - 1} 分",
 )
                     }
-                    Row(
+                    Column(
                         Modifier
                             .fillMaxWidth()
                             .padding(vertical = 2.dp)
@@ -3621,13 +3621,17 @@ zh = "${r.minScore} – ${Tier.ALL[r.index + 1].minScore - 1} 分", hi = "${r.mi
                                 RoundedCornerShape(14.dp),
                             )
                             .padding(horizontal = 8.dp, vertical = 5.dp),
-                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        // 배지 폭을 맞춰 표처럼 보이게
-                        Box(Modifier.width(140.dp), contentAlignment = Alignment.CenterStart) {
-                            RankBadge(if (r.rank == Rank.DIRT) 1000 else r.minScore, large = true, fitWidth = 136.dp)
+                        // 배지를 한 줄 전체 폭에 두고 점수·보너스는 그 아래에:
+                        // 옆에 나란히 두면 긴 이름(Kim cương hồng · Diamante rosa…)이 잘리거나 아이콘만 남음.
+                        // 반짝이·빛 고리가 배지 밖으로 퍼지므로 둘레에 여백
+                        BoxWithConstraints(
+                            Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp),
+                            contentAlignment = Alignment.CenterStart,
+                        ) {
+                            RankBadge(if (r.rank == Rank.DIRT) 1000 else r.minScore, large = true, fitWidth = maxWidth * 0.85f)
                         }
-                        Column(Modifier.weight(1f)) {
+                        Column(Modifier.fillMaxWidth().padding(start = 4.dp)) {
                             Text(range, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Ui.text)
                             Text(
                                 if (r.bonusPercent > 0) tr(

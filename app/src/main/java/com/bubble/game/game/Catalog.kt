@@ -55,10 +55,11 @@ enum class Rank(
  * 값은 functions/src/catalog.ts의 RANKS와 같아야 합니다.
  */
 data class Tier(val rank: Rank, val step: Int, val minScore: Int, val bonusPercent: Int) {
-    val emoji: String get() = rank.emoji
+    /** 단계만큼 아이콘을 늘어놓음: 💎 · 💎💎 · 💎💎💎 */
+    val emoji: String get() = rank.emoji.repeat(maxOf(step, 1))
     val sparkle: Int get() = rank.sparkle
-    /** "다이아 II"처럼 (단계 없는 계급은 이름만) */
-    val label: String get() = if (step == 0) rank.label else "${rank.label} ${ROMAN[step]}"
+    /** 다이아 · 쌍다이아 · 트리플다이아 / 핑크다이아 · 쌍핑크다이아 · 트리플핑크다이아 (단계 없는 계급은 이름만) */
+    val label: String get() = if (step <= 1) rank.label else Lang.pick(NAMES.getValue(rank to step))
     /** 낮은 계급부터 0, 1, 2… (승급·강등 비교용) */
     val index: Int get() = ALL.indexOf(this)
 
@@ -66,7 +67,13 @@ data class Tier(val rank: Rank, val step: Int, val minScore: Int, val bonusPerce
     fun bonusFor(base: Int): Int = if (base > 0) Math.round(base * bonusPercent / 100.0).toInt() else 0
 
     companion object {
-        private val ROMAN = listOf("", "I", "II", "III")
+        /** 순서: ko, en, zh, hi, es, fr, ar, de, pt, ru, ja, th, vi, id, tw */
+        private val NAMES: Map<Pair<Rank, Int>, List<String>> = mapOf(
+            (Rank.DIAMOND to 2) to listOf("쌍다이아", "Double Diamond", "双钻", "डबल डायमंड", "Diamante doble", "Double diamant", "ماس مزدوج", "Doppeldiamant", "Diamante duplo", "Двойной алмаз", "ダブルダイヤ", "เพชรคู่", "Kim cương đôi", "Berlian Ganda", "雙鑽"),
+            (Rank.DIAMOND to 3) to listOf("트리플다이아", "Triple Diamond", "三钻", "ट्रिपल डायमंड", "Diamante triple", "Triple diamant", "ماس ثلاثي", "Dreifachdiamant", "Diamante triplo", "Тройной алмаз", "トリプルダイヤ", "เพชรสามดวง", "Kim cương ba", "Berlian Tripel", "三鑽"),
+            (Rank.PINK_DIAMOND to 2) to listOf("쌍핑크다이아", "Double Pink Diamond", "双粉钻", "डबल पिंक डायमंड", "Diamante rosa doble", "Double diamant rose", "ماس وردي مزدوج", "Pinker Doppeldiamant", "Diamante rosa duplo", "Двойной розовый алмаз", "ダブルピンクダイヤ", "เพชรชมพูคู่", "Kim cương hồng đôi", "Berlian Pink Ganda", "雙粉鑽"),
+            (Rank.PINK_DIAMOND to 3) to listOf("트리플핑크다이아", "Triple Pink Diamond", "三粉钻", "ट्रिपल पिंक डायमंड", "Diamante rosa triple", "Triple diamant rose", "ماس وردي ثلاثي", "Pinker Dreifachdiamant", "Diamante rosa triplo", "Тройной розовый алмаз", "トリプルピンクダイヤ", "เพชรชมพูสามดวง", "Kim cương hồng ba", "Berlian Pink Tripel", "三粉鑽"),
+        )
         val ALL: List<Tier> = listOf(
             Tier(Rank.DIRT, 0, Rank.DIRT.minScore, 0),
             Tier(Rank.COPPER, 0, 1001, 5),

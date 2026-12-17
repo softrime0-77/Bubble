@@ -326,7 +326,14 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.heart(c: Offset, r:
  * 반짝이 수·빛 줄기·무지개 효과가 늘어나 더 화려해집니다.
  */
 @Composable
-fun RankBadge(score: Int, modifier: Modifier = Modifier, large: Boolean = false, fitWidth: androidx.compose.ui.unit.Dp? = null) {
+fun RankBadge(
+    score: Int,
+    modifier: Modifier = Modifier,
+    large: Boolean = false,
+    fitWidth: androidx.compose.ui.unit.Dp? = null,
+    // 계급표처럼 여러 배지를 나란히 보여줄 땐 모두 같은 글자 크기로 (이름은 절대 빼지 않고, 그래도 길면 두 줄)
+    fixedSize: androidx.compose.ui.unit.TextUnit? = null,
+) {
     val rank = com.bubble.game.game.Rank.of(score)
     val level = rank.sparkle
     val t = rememberInfiniteTransition(label = "rank")
@@ -348,9 +355,10 @@ fun RankBadge(score: Int, modifier: Modifier = Modifier, large: Boolean = false,
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     val localDensity = androidx.compose.ui.platform.LocalDensity.current
     val baseSize = if (large) 18f else 12f
-    val (label, fontSize) = remember(fullLabel, fitWidth, baseSize) {
+    val (label, fontSize) = remember(fullLabel, fitWidth, baseSize, fixedSize) {
         var sz = baseSize
         var text = fullLabel
+        if (fixedSize != null) return@remember fullLabel to fixedSize
         if (fitWidth != null) {
             val avail = with(localDensity) { (fitWidth - padH * 2).toPx() }
             fun width(t: String, size: Float) = measurer.measure(t, androidx.compose.ui.text.TextStyle(fontSize = size.sp, fontWeight = FontWeight.Black)).size.width
@@ -391,8 +399,9 @@ fun RankBadge(score: Int, modifier: Modifier = Modifier, large: Boolean = false,
         Text(
             label,
             fontSize = fontSize,
-            maxLines = 1,
-            softWrap = false,
+            maxLines = if (fixedSize != null) 2 else 1,
+            softWrap = fixedSize != null,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             fontWeight = FontWeight.Black,
             color = textColor,
             modifier = Modifier
@@ -432,10 +441,13 @@ fun RankBadge(score: Int, modifier: Modifier = Modifier, large: Boolean = false,
                 seeds.forEachIndexed { i, (sx, sy, phase) ->
                     val p = (twinkle + phase) % 1f
                     val a = sin(p * PI).toFloat()
-                    val pos = Offset(
-                        (sx * 1.3f - 0.15f) * size.width,
-                        (sy * 1.8f - 0.4f) * size.height,
-                    )
+                    // 반짝이는 배지 테두리 바깥(위·아래·양 끝)에만: 글자를 덮지 않게
+                    val edge = (if (large) 9f else 6f) * density
+                    val pos = when (i % 3) {
+                        0 -> Offset(if (sx < 0.5f) -edge * (0.6f + sy * 0.6f) else size.width + edge * (0.6f + sy * 0.6f), size.height * (0.2f + phase * 0.6f))
+                        1 -> Offset((sx * 1.1f - 0.05f) * size.width, -edge * (0.5f + sy * 0.7f))
+                        else -> Offset((sx * 1.1f - 0.05f) * size.width, size.height + edge * (0.5f + sy * 0.7f))
+                    }
                     val color = when (rank) {
                         com.bubble.game.game.Rank.PINK_DIAMOND -> listOf(Color(0xFFFF5FB4), Color.White, Color(0xFFFFB8E2), Color(0xFFE6A8FF))[i % 4]
                         com.bubble.game.game.Rank.DIAMOND -> Color.hsv((hue * 360f + i * 47f) % 360f, 0.5f, 1f)
@@ -467,7 +479,7 @@ fun RankBadge(score: Int, modifier: Modifier = Modifier, large: Boolean = false,
                 )
                 repeat(6) { i ->
                     val ang = ((twinkle + i / 6f) * 2 * PI).toFloat()
-                    val pos = center + Offset(cos(ang) * (size.width / 2 + 4f * density), sin(ang) * size.height * 0.85f)
+                    val pos = center + Offset(cos(ang) * (size.width / 2 + 6f * density), sin(ang) * (size.height / 2 + 7f * density))
                     val c = listOf(Color.White, Color(0xFFFF8FCF), Color(0xFFE6B8FF))[i % 3]
                     val r = (if (large) 5.5f else 3.5f) * density
                     if (i % 2 == 0) sparkle(pos, r, c) else heart(pos, r * 0.7f, c)

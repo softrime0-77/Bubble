@@ -7,8 +7,24 @@ struct RankBadge: View {
     var large = false
     /// 있으면 계급 이름이 긴 언어(Kim cương hồng · Berlian Pink…)에서 글자를 줄여 이 폭 안에 다 보이게
     var fitWidth: CGFloat? = nil
+    /// 계급표처럼 여러 배지를 나란히 보여줄 땐 모두 같은 글자 크기로 (이름은 빼지 않고, 그래도 길면 두 줄)
+    var fixedSize: CGFloat? = nil
+
+    /// 모든 계급 이름이 [width] 안에 한 줄로 들어가는 가장 큰 글자 크기 (최소 12)
+    static func chartFontSize(width: CGFloat) -> CGFloat {
+        let avail = width - 28 - 12
+        var size: CGFloat = 18
+        func fits(_ s: CGFloat) -> Bool {
+            Tier.all.allSatisfy { t in
+                ("\(t.emoji) \(t.label)" as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: s, weight: .black)]).width <= avail
+            }
+        }
+        while size > 12, !fits(size) { size -= 1 }
+        return size
+    }
 
     private var fontSize: CGFloat {
+        if let fixed = fixedSize { return fixed }
         let base: CGFloat = large ? 18 : 12
         guard let fit = fitWidth else { return base }
         let label = "\(tier.emoji) \(tier.label)" as NSString
@@ -81,8 +97,9 @@ struct RankBadge: View {
         return Text("\(tier.emoji) \(tier.label)")
             .font(.system(size: fontSize, weight: .black))
             .foregroundColor(textColor)
-            .lineLimit(1)
-            .fixedSize()
+            .lineLimit(fixedSize == nil ? 1 : 2)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: fixedSize == nil, vertical: true)
             .padding(.horizontal, large ? 14 : 8).padding(.vertical, large ? 6 : 2)
             .background(Capsule().fill(LinearGradient(colors: cs, startPoint: .topLeading, endPoint: .bottomTrailing)))
             .overlay { if pink { shineBands(time) } }
@@ -124,7 +141,14 @@ struct RankBadge: View {
                 let sx = g.next(), sy = g.next(), ph = g.next()
                 let p: Double = (time / 1.3 + Double(ph)).truncatingRemainder(dividingBy: 1)
                 let a: Double = sin(p * Double.pi)
-                let pos = CGPoint(x: (sx * 1.3 - 0.15) * size.width, y: (sy * 1.8 - 0.4) * size.height)
+                // 반짝이는 배지 테두리 바깥(위·아래·양 끝)에만: 글자를 덮지 않게
+                let edge: CGFloat = large ? 9 : 6
+                let pos: CGPoint
+                switch i % 3 {
+                case 0: pos = CGPoint(x: sx < 0.5 ? -edge * (0.6 + sy * 0.6) : size.width + edge * (0.6 + sy * 0.6), y: size.height * (0.2 + ph * 0.6))
+                case 1: pos = CGPoint(x: (sx * 1.1 - 0.05) * size.width, y: -edge * (0.5 + sy * 0.7))
+                default: pos = CGPoint(x: (sx * 1.1 - 0.05) * size.width, y: size.height + edge * (0.5 + sy * 0.7))
+                }
                 let r: CGFloat = (large ? 7 : 4.5) * CGFloat(0.4 + a * 0.8)
                 // 핑크다이아는 셋 중 하나가 하트
                 let path = pink && i % 3 == 0 ? heartPath(pos, r * 0.75) : sparklePath(pos, r)
@@ -151,8 +175,8 @@ struct RankBadge: View {
             let r: CGFloat = large ? 5.5 : 3.5
             for i in 0..<6 {
                 let ang: Double = (time / 1.3 + Double(i) / 6) * 2 * Double.pi
-                let pos = CGPoint(x: size.width / 2 + CGFloat(cos(ang)) * (size.width / 2 + 4),
-                                  y: size.height / 2 + CGFloat(sin(ang)) * size.height * 0.85)
+                let pos = CGPoint(x: size.width / 2 + CGFloat(cos(ang)) * (size.width / 2 + 6),
+                                  y: size.height / 2 + CGFloat(sin(ang)) * (size.height / 2 + 7))
                 let path = i % 2 == 0 ? sparklePath(pos, r) : heartPath(pos, r * 0.7)
                 ctx.fill(path, with: .color(orbitColors[i % 3]))
             }

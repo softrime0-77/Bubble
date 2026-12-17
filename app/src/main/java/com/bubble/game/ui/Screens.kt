@@ -3622,6 +3622,9 @@ private fun RanksDialog(myScore: Int, onDismiss: () -> Unit) {
         text = {
             // 계급이 12줄이라 작은 화면에선 길어짐 → 스크롤
             Column(Modifier.verticalScroll(rememberScrollState())) {
+                // 모든 배지를 같은 글자 크기로: 가장 긴 이름(트리플 핑크다이아…)이 한 줄에 들어가는 크기 (최소 12sp, 그래도 길면 두 줄)
+                val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+                val dens = androidx.compose.ui.platform.LocalDensity.current
                 Tier.ALL.reversed().forEach { r ->
                     val isMine = r == mine
                     val range = when {
@@ -3650,7 +3653,16 @@ zh = "${r.minScore} – ${Tier.ALL[r.index + 1].minScore - 1} 分", hi = "${r.mi
                             Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp),
                             contentAlignment = Alignment.CenterStart,
                         ) {
-                            RankBadge(if (r.rank == Rank.DIRT) 1000 else r.minScore, large = true, fitWidth = maxWidth * 0.85f)
+                            val avail = with(dens) { (maxWidth - 28.dp - 12.dp).toPx() }
+                            val sz = remember(avail) {
+                                var size = 18f
+                                fun fits(sp: Float) = Tier.ALL.all { t ->
+                                    measurer.measure("${t.emoji} ${t.label}", androidx.compose.ui.text.TextStyle(fontSize = sp.sp, fontWeight = FontWeight.Black)).size.width <= avail
+                                }
+                                while (size > 12f && !fits(size)) size -= 1f
+                                size
+                            }
+                            RankBadge(if (r.rank == Rank.DIRT) 1000 else r.minScore, large = true, fixedSize = sz.sp)
                         }
                         Column(Modifier.fillMaxWidth().padding(start = 4.dp)) {
                             Text(range, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Ui.text)

@@ -505,6 +505,19 @@ class ScreenshotTest {
     }
 
     @Test
+    fun ranksSpanish() {
+        com.bubble.game.i18n.Lang.setForTest(com.bubble.game.i18n.Lang.Code.ES)
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        vm.debugSetLobby { it.copy(onlineAvailable = true, loading = false, profile = richProfile(120_500).copy(tutorialSeen = true), weeklyTab = false) }
+        rule.setContent { BubbleApp(vm) }
+        rule.mainClock.advanceTimeBy(900)
+        rule.onNodeWithText("Rangos", substring = true).performClick()
+        repeat(5) { rule.mainClock.advanceTimeBy(200); org.robolectric.shadows.ShadowLooper.idleMainLooper() }
+        shot("ranks_es", 300)
+    }
+
+    @Test
     fun lobbyLang_ru() {
         com.bubble.game.i18n.Lang.setForTest(com.bubble.game.i18n.Lang.Code.RU)
         rule.mainClock.autoAdvance = false

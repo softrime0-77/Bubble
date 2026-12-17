@@ -46,12 +46,15 @@ struct RanksSheet: View {
         // 다이아·핑크다이아는 I·II·III 단계까지 한 줄씩
         let mine = Tier.of(myScore)
         let next = mine.next
+        // 모든 배지를 같은 글자 크기로: 가장 긴 이름(트리플 핑크다이아…)이 한 줄에 들어가는 크기
+        // (화면 폭 - 시트 바깥 여백 32 - 안쪽 여백 32 - 줄 여백 16 - 배지 둘레 여백 36)
+        let chartSize = RankBadge.chartFontSize(width: UIScreen.main.bounds.width - 116)
         sheetFrame(title: t("🏅 계급표"), onClose: onClose) {
             ForEach(Tier.all.reversed(), id: \.self) { r in
                 // 배지를 한 줄 전체 폭에 두고 점수·보너스는 그 아래에 (옆에 두면 긴 이름이 잘림).
                 // 반짝이·빛 고리가 배지 밖으로 퍼지므로 둘레에 여백
                 VStack(alignment: .leading, spacing: 4) {
-                    RankBadge(score: r.rank == .dirt ? 1000 : r.minScore, large: true, fitWidth: 240)
+                    RankBadge(score: r.rank == .dirt ? 1000 : r.minScore, large: true, fixedSize: chartSize)
                         .padding(.horizontal, 18).padding(.vertical, 12)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(range(r)).font(.system(size: 15, weight: .bold)).foregroundColor(UiColor.text)

@@ -423,9 +423,8 @@ struct VsIntro: View {
                       pt: "🌈 Bênção arco-íris: vitória = 💰+\(c)", ru: "🌈 Благословение: победа = 💰+\(c)", ja: "🌈 にじの祝福：勝つと 💰+\(c)", th: "🌈 พรสายรุ้ง: ชนะ = 💰+\(c)", vi: "🌈 Phước lành cầu vồng: thắng = 💰+\(c)", id: "🌈 Berkah pelangi: menang = 💰+\(c)", tw: "🌈 彩虹祝福：贏了 💰+\(c)"), UiColor.primary)
         }
         if game.opponentSkin == .rabbit && game.opponentRibbons >= Shop.rabbitMaxRibbons {
-            notice(tr("🔥 상대가 연승 토끼로 5연승 이상 중!", "🔥 Your rival's Streak Bunny is on a 5+ win streak!",
-                      zh: "🔥 对手的连胜兔已经 5 连胜以上！", hi: "🔥 विरोधी का जीत खरगोश लगातार 5+ जीत पर है!", es: "🔥 ¡El conejo de tu rival lleva 5+ victorias seguidas!", fr: "🔥 Le lapin adverse est sur 5+ victoires d’affilée !",
-                      ar: "🔥 أرنب الانتصارات لدى خصمك في سلسلة 5+ انتصارات!", de: "🔥 Der Siegeshase deines Gegners hat 5+ Siege in Folge!", pt: "🔥 O coelho do rival está com 5+ vitórias seguidas!", ru: "🔥 Зайка соперника — серия 5+ побед!", ja: "🔥 相手の連勝ウサギが5連勝以上中！", th: "🔥 กระต่ายชนะรวดของคู่แข่งชนะติดกัน 5+ ครั้ง!", vi: "🔥 Thỏ chuỗi thắng của đối thủ đang thắng 5+ trận liền!", id: "🔥 Kelinci Beruntun lawan sedang 5+ menang beruntun!", tw: "🔥 對手的連勝兔已經 5 連勝以上！"),
+            notice(tr("🔥 상대가 연승 햄스터로 5연승 이상 중!", "🔥 Your rival's Streak Hamster is on a 5+ win streak!",
+                        zh: "🔥 对手的连胜仓鼠已经 5 连胜以上！", hi: "🔥 विरोधी का जीत हैम्स्टर लगातार 5+ जीत पर है!", es: "🔥 ¡El Hámster racha de tu rival lleva 5+ victorias seguidas!", fr: "🔥 Le Hamster série adverse est sur 5+ victoires d’affilée !", ar: "🔥 هامستر الانتصارات لدى خصمك في سلسلة 5+ انتصارات!", de: "🔥 Der Siegeshamster deines Gegners hat 5+ Siege in Folge!", pt: "🔥 O Hamster da sequência do rival está com 5+ vitórias seguidas!", ru: "🔥 Хомяк-серия соперника — серия 5+ побед!", ja: "🔥 相手のれんしょうハムスターが5連勝以上中！", th: "🔥 แฮมสเตอร์ชนะรวดของคู่แข่งชนะติดกัน 5+ ครั้ง!", vi: "🔥 Hamster chuỗi thắng của đối thủ đang thắng 5+ trận liền!", id: "🔥 Hamster Beruntun lawan sedang 5+ menang beruntun!", tw: "🔥 對手的連勝倉鼠已經 5 連勝以上！"),
                    Color(hex: 0xFF8A3D))
         }
         if game.mySkin == .rabbit && game.myRibbons > 0 {
@@ -436,9 +435,8 @@ struct VsIntro: View {
     private func myRabbitText(_ n: Int) -> String {
         if n >= Shop.rabbitMaxRibbons {
             let c = Shop.rabbitMoreCoins
-            return tr("🔥 내 연승 토끼 5연승 이상! 이기면 💰+\(c)", "🔥 Your bunny is on 5+ wins! Win = 💰+\(c)",
-                      zh: "🔥 我的连胜兔 5 连胜以上！赢了 💰+\(c)", hi: "🔥 आपका खरगोश लगातार 5+ जीत पर है! जीत = 💰+\(c)", es: "🔥 ¡Tu conejo lleva 5+! Gana = 💰+\(c)", fr: "🔥 Ton lapin est à 5+ ! Victoire = 💰+\(c)",
-                      ar: "🔥 أرنبك في 5+ انتصارات! الفوز = 💰+\(c)", de: "🔥 Dein Hase hat 5+ Siege! Sieg = 💰+\(c)", pt: "🔥 Seu coelho está com 5+! Vitória = 💰+\(c)", ru: "🔥 Ваш зайка: 5+ побед! Победа = 💰+\(c)", ja: "🔥 自分のウサギが5連勝以上！勝つと 💰+\(c)", th: "🔥 กระต่ายของคุณชนะ 5+ ครั้งแล้ว! ชนะ = 💰+\(c)", vi: "🔥 Thỏ của bạn đã thắng 5+ trận! Thắng = 💰+\(c)", id: "🔥 Kelincimu sudah 5+ menang! Menang = 💰+\(c)", tw: "🔥 我的連勝兔 5 連勝以上！贏了 💰+\(c)")
+            return tr("🔥 내 연승 햄스터 5연승 이상! 이기면 💰+\(c)", "🔥 Your Streak Hamster is on 5+ wins! Win = 💰+\(c)",
+                            zh: "🔥 我的连胜仓鼠 5 连胜以上！赢了 💰+\(c)", hi: "🔥 आपका जीत हैम्स्टर लगातार 5+ जीत पर है! जीत = 💰+\(c)", es: "🔥 ¡Tu Hámster racha lleva 5+! Gana = 💰+\(c)", fr: "🔥 Ton Hamster série est à 5+ ! Victoire = 💰+\(c)", ar: "🔥 هامستر الانتصارات لديك في 5+ انتصارات! الفوز = 💰+\(c)", de: "🔥 Dein Siegeshamster hat 5+ Siege! Sieg = 💰+\(c)", pt: "🔥 Seu Hamster da sequência está com 5+! Vitória = 💰+\(c)", ru: "🔥 Ваш Хомяк-серия: 5+ побед! Победа = 💰+\(c)", ja: "🔥 自分のれんしょうハムスターが5連勝以上！勝つと 💰+\(c)", th: "🔥 แฮมสเตอร์ชนะรวดของคุณชนะ 5+ ครั้งแล้ว! ชนะ = 💰+\(c)", vi: "🔥 Hamster chuỗi thắng của bạn đã thắng 5+ trận! Thắng = 💰+\(c)", id: "🔥 Hamster Beruntun-mu sudah 5+ menang! Menang = 💰+\(c)", tw: "🔥 我的連勝倉鼠 5 連勝以上！贏了 💰+\(c)")
         }
         let next = n < 2 ? 3 : 5
         let c = next == 3 ? Shop.rabbit3Coins : Shop.rabbit5Coins

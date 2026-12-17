@@ -4180,7 +4180,10 @@ private fun knightDesc(p: com.bubble.game.data.Profile): String {
         de = "🛡️ Ritterschild!\n· Deine erste Niederlage am Tag kostet keine Punkte (1×/Tag)\n· Zufalls- und gewertete Freundesspiele · " + (if (used) "heute schon benutzt" else "heute bereit") + "\n· Dauerhaft",
         pt = "🛡️ Escudo do cavaleiro!\n· Sua primeira derrota do dia não tira pontos (1 por dia)\n· Partidas aleatórias e com amigos valendo pontos · " + (if (used) "já usado hoje" else "pronto hoje") + "\n· Permanente",
         ru = "🛡️ Щит рыцаря!\n· Первое поражение за день без потери очков (1 раз в день)\n· Случайные и рейтинговые матчи с друзьями · " + (if (used) "сегодня уже использован" else "сегодня готов") + "\n· Навсегда",
-        ja = "🛡️ 騎士の盾！\n· その日最初の負けは点数が減らない（1日1回）\n· ランダムマッチ・点数ありのフレンド戦 · " + (if (used) "今日はもう使用済み" else "今日の盾は準備OK") + "\n· 勝敗には影響なし · 永久")
+        ja = "🛡️ 騎士の盾！\n· その日最初の負けは点数が減らない（1日1回）\n· ランダムマッチ・点数ありのフレンド戦 · " + (if (used) "今日はもう使用済み" else "今日の盾は準備OK") + "\n· 勝敗には影響なし · 永久",
+        th = "🛡️ โล่อัศวิน!\n· แพ้ครั้งแรกของวันไม่เสียแต้ม (วันละครั้ง)\n· จับคู่สุ่มและแข่งเพื่อนแบบนับแต้ม · " + (if (used) "วันนี้ใช้ไปแล้ว (พรุ่งนี้ชาร์จใหม่)" else "โล่พร้อมใช้วันนี้") + "\n· ไม่มีผลต่อการชนะ · ถาวร",
+        vi = "🛡️ Khiên hiệp sĩ!\n· Thua lần đầu trong ngày không mất điểm (mỗi ngày một lần)\n· Trận ngẫu nhiên & đấu bạn bè tính điểm · " + (if (used) "hôm nay đã dùng (mai nạp lại)" else "khiên sẵn sàng hôm nay") + "\n· Không ảnh hưởng thắng thua · vĩnh viễn",
+        id = "🛡️ Perisai ksatria!\n· Kalah pertama tiap hari tanpa kehilangan poin (sekali sehari)\n· Laga acak & tanding teman berpoin · " + (if (used) "sudah dipakai hari ini (terisi lagi besok)" else "perisai siap hari ini") + "\n· Tidak memengaruhi menang · permanen")
 }
 
 /** 🎭 변신 햄스터 상점 설명 */
@@ -4696,8 +4699,7 @@ private fun VsIntro(g: GameUi, onClose: () -> Unit) {
                 Spacer(Modifier.height(10.dp))
                 VsNotice(
                     tr("🔥 상대가 연승 햄스터로 5연승 이상 중!", "🔥 Your rival's Streak Hamster is on a 5+ win streak!",
-                        zh = "🔥 对手的连胜兔已经 5 连胜以上！", es = "🔥 ¡El conejo de tu rival lleva 5+ victorias seguidas!", fr = "🔥 Le lapin adverse est sur 5+ victoires d’affilée !",
-                        de = "🔥 Der Siegeshase deines Gegners hat 5+ Siege in Folge!", pt = "🔥 O coelho do rival está com 5+ vitórias seguidas!", ru = "🔥 Зайка соперника — серия 5+ побед!", ja = "🔥 相手の連勝ウサギが5連勝以上中！", th = "🔥 แฮมสเตอร์ชนะรวดของคู่แข่งชนะติดกัน 5+ ครั้ง!", vi = "🔥 Hamster chuỗi thắng của đối thủ đang thắng 5+ trận liền!", id = "🔥 Hamster Beruntun lawan sedang 5+ menang beruntun!", hi = "🔥 विरोधी का जीत हैम्स्टर लगातार 5+ जीत पर है!", ar = "🔥 هامستر الانتصارات لدى خصمك في سلسلة 5+ انتصارات!", tw = "🔥 對手的連勝兔已經 5 連勝以上！"),
+                        zh = "🔥 对手的连胜仓鼠已经 5 连胜以上！", hi = "🔥 विरोधी का जीत हैम्स्टर लगातार 5+ जीत पर है!", es = "🔥 ¡El Hámster racha de tu rival lleva 5+ victorias seguidas!", fr = "🔥 Le Hamster série adverse est sur 5+ victoires d’affilée !", ar = "🔥 هامستر الانتصارات لدى خصمك في سلسلة 5+ انتصارات!", de = "🔥 Der Siegeshamster deines Gegners hat 5+ Siege in Folge!", pt = "🔥 O Hamster da sequência do rival está com 5+ vitórias seguidas!", ru = "🔥 Хомяк-серия соперника — серия 5+ побед!", ja = "🔥 相手のれんしょうハムスターが5連勝以上中！", th = "🔥 แฮมสเตอร์ชนะรวดของคู่แข่งชนะติดกัน 5+ ครั้ง!", vi = "🔥 Hamster chuỗi thắng của đối thủ đang thắng 5+ trận liền!", id = "🔥 Hamster Beruntun lawan sedang 5+ menang beruntun!", tw = "🔥 對手的連勝倉鼠已經 5 連勝以上！"),
                     Color(0xFFFF8A3D),
                 )
             }
@@ -4707,8 +4709,7 @@ private fun VsIntro(g: GameUi, onClose: () -> Unit) {
                 VsNotice(
                     if (n >= Shop.RABBIT_MAX_RIBBONS) {
                         tr("🔥 내 연승 햄스터 5연승 이상! 이기면 💰+${Shop.RABBIT_MORE_COINS}", "🔥 Your Streak Hamster is on 5+ wins! Win = 💰+${Shop.RABBIT_MORE_COINS}",
-                            zh = "🔥 我的连胜兔 5 连胜以上！赢了 💰+${Shop.RABBIT_MORE_COINS}", es = "🔥 ¡Tu conejo lleva 5+! Gana = 💰+${Shop.RABBIT_MORE_COINS}", fr = "🔥 Ton lapin est à 5+ ! Victoire = 💰+${Shop.RABBIT_MORE_COINS}",
-                            de = "🔥 Dein Hase hat 5+ Siege! Sieg = 💰+${Shop.RABBIT_MORE_COINS}", pt = "🔥 Seu coelho está com 5+! Vitória = 💰+${Shop.RABBIT_MORE_COINS}", ru = "🔥 Ваш зайка: 5+ побед! Победа = 💰+${Shop.RABBIT_MORE_COINS}", ja = "🔥 自分のウサギが5連勝以上！勝つと 💰+${Shop.RABBIT_MORE_COINS}", th = "🔥 แฮมสเตอร์ชนะรวดของคุณชนะ 5+ ครั้งแล้ว! ชนะ = 💰+${Shop.RABBIT_MORE_COINS}", vi = "🔥 Hamster chuỗi thắng của bạn đã thắng 5+ trận! Thắng = 💰+${Shop.RABBIT_MORE_COINS}", id = "🔥 Hamster Beruntun-mu sudah 5+ menang! Menang = 💰+${Shop.RABBIT_MORE_COINS}", hi = "🔥 आपका जीत हैम्स्टर लगातार 5+ जीत पर है! जीत = 💰+${Shop.RABBIT_MORE_COINS}", ar = "🔥 هامستر الانتصارات لديك في 5+ انتصارات! الفوز = 💰+${Shop.RABBIT_MORE_COINS}", tw = "🔥 我的連勝兔 5 連勝以上！贏了 💰+${Shop.RABBIT_MORE_COINS}")
+                            zh = "🔥 我的连胜仓鼠 5 连胜以上！赢了 💰+${Shop.RABBIT_MORE_COINS}", hi = "🔥 आपका जीत हैम्स्टर लगातार 5+ जीत पर है! जीत = 💰+${Shop.RABBIT_MORE_COINS}", es = "🔥 ¡Tu Hámster racha lleva 5+! Gana = 💰+${Shop.RABBIT_MORE_COINS}", fr = "🔥 Ton Hamster série est à 5+ ! Victoire = 💰+${Shop.RABBIT_MORE_COINS}", ar = "🔥 هامستر الانتصارات لديك في 5+ انتصارات! الفوز = 💰+${Shop.RABBIT_MORE_COINS}", de = "🔥 Dein Siegeshamster hat 5+ Siege! Sieg = 💰+${Shop.RABBIT_MORE_COINS}", pt = "🔥 Seu Hamster da sequência está com 5+! Vitória = 💰+${Shop.RABBIT_MORE_COINS}", ru = "🔥 Ваш Хомяк-серия: 5+ побед! Победа = 💰+${Shop.RABBIT_MORE_COINS}", ja = "🔥 自分のれんしょうハムスターが5連勝以上！勝つと 💰+${Shop.RABBIT_MORE_COINS}", th = "🔥 แฮมสเตอร์ชนะรวดของคุณชนะ 5+ ครั้งแล้ว! ชนะ = 💰+${Shop.RABBIT_MORE_COINS}", vi = "🔥 Hamster chuỗi thắng của bạn đã thắng 5+ trận! Thắng = 💰+${Shop.RABBIT_MORE_COINS}", id = "🔥 Hamster Beruntun-mu sudah 5+ menang! Menang = 💰+${Shop.RABBIT_MORE_COINS}", tw = "🔥 我的連勝倉鼠 5 連勝以上！贏了 💰+${Shop.RABBIT_MORE_COINS}")
                     } else {
                         val next = if (n < 2) 3 else 5
                         val coins = if (next == 3) Shop.RABBIT_3_COINS else Shop.RABBIT_5_COINS

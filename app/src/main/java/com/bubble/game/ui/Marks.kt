@@ -62,6 +62,10 @@ fun markKind(skin: Animal?, side: Side): MarkKind = when (skin) {
     Animal.STRAY_CAT -> MarkKind.PAW    // 🍼 길냥이: 고양이 발도장
     Animal.NINJA_CAT -> MarkKind.SHURIKEN // 🥷 닌자냥: 수리검이 휙 날아와 콱
     Animal.SPY_CAT -> MarkKind.CLAW     // 🕶️ 스파이냥: 몰래 할퀴기
+    Animal.YARN_CAT -> MarkKind.PAW     // 🧶 털실냥: 말랑 젤리 발도장
+    Animal.BOX_CAT -> MarkKind.STAMP    // 📦 상자냥: 택배 도장 쾅
+    Animal.NIGHT_CAT -> MarkKind.STARDUST // 🌙 밤냥이: 별빛 가루
+    Animal.NINE_CAT -> MarkKind.FIRE    // 🐈‍⬛ 아홉목숨냥: 목숨 불꽃
     Animal.HAMSTER -> MarkKind.SEED
     else -> if (com.bubble.game.game.SideLook.of(side) == Side.CAT) MarkKind.PAW else MarkKind.SEED
 }

@@ -123,6 +123,14 @@ public enum Animal: String, CaseIterable, Sendable {
     case ninjaCat = "NINJA_CAT"
     /// 🕶️ 스파이냥: 랜덤 매칭을 이기면 진 상대의 캐릭터 효과를 훔쳐 다음 한 판 같이 씀
     case spyCat = "SPY_CAT"
+    /// 🧶 털실냥: 분할(✂️)할 때마다 💰 +2 (하루 최대 20)
+    case yarnCat = "YARN_CAT"
+    /// 📦 상자냥: 내 🫧 뽁뽁이가 막았을 때 50% 확률로 뽁뽁이를 다시 챙김 (하루 최대 3번)
+    case boxCat = "BOX_CAT"
+    /// 🌙 밤냥이: 밤(폰 시간 21시~새벽 3시)에 랜덤 매칭을 이기면 💰 +8 (하루 최대 40)
+    case nightCat = "NIGHT_CAT"
+    /// 🐈‍⬛ 아홉목숨냥: 매주 목숨 9개, 부활할 때 💖 부활물약 대신 목숨을 먼저 씀
+    case nineCat = "NINE_CAT"
     /// 🦄 유니콘: 팔지 않음. 다이아 계급 이상이면 장착
     case unicorn = "UNICORN"
 
@@ -149,6 +157,10 @@ public enum Animal: String, CaseIterable, Sendable {
         case .pirate: return 2000
         case .strayCat: return 1000
         case .ninjaCat, .spyCat: return 2000
+        case .yarnCat: return 1000
+        case .boxCat: return 1500
+        case .nightCat: return 2000
+        case .nineCat: return 3000
         case .unicorn: return 0
         }
     }
@@ -157,11 +169,11 @@ public enum Animal: String, CaseIterable, Sendable {
         case .sheep: return 12
         case .dog: return 15
         case .giraffe: return 8
-        case .hamster, .pinkCat, .blackCat, .snowHamster, .goldHamster, .traitorCat, .luckyCat, .octopus, .penguin, .panda, .dragon, .rabbit, .knight, .morph, .treasure, .oracle, .twin, .santa, .newYear, .crown, .space, .pirate, .strayCat, .ninjaCat, .spyCat, .unicorn: return Shop.defaultTurnSec
+        case .hamster, .pinkCat, .blackCat, .snowHamster, .goldHamster, .traitorCat, .luckyCat, .octopus, .penguin, .panda, .dragon, .rabbit, .knight, .morph, .treasure, .oracle, .twin, .santa, .newYear, .crown, .space, .pirate, .strayCat, .ninjaCat, .spyCat, .yarnCat, .boxCat, .nightCat, .nineCat, .unicorn: return Shop.defaultTurnSec
         }
     }
     /// 유료 스킨 (한 번 사면 계속, 모습만)
-    public var cosmetic: Bool { [.pinkCat, .blackCat, .snowHamster, .goldHamster, .traitorCat, .luckyCat, .octopus, .penguin, .panda, .dragon, .rabbit, .knight, .morph, .treasure, .oracle, .twin, .santa, .newYear, .crown, .space, .pirate, .strayCat, .ninjaCat, .spyCat].contains(self) }
+    public var cosmetic: Bool { [.pinkCat, .blackCat, .snowHamster, .goldHamster, .traitorCat, .luckyCat, .octopus, .penguin, .panda, .dragon, .rabbit, .knight, .morph, .treasure, .oracle, .twin, .santa, .newYear, .crown, .space, .pirate, .strayCat, .ninjaCat, .spyCat, .yarnCat, .boxCat, .nightCat, .nineCat].contains(self) }
     /// 계급 캐릭터 (팔지 않음): 🦄 유니콘은 다이아(10001점) 이상이면 무료로 장착
     public var rankOnly: Bool { self == .unicorn }
     public var rankMin: Int { self == .unicorn ? 10_001 : 0 }
@@ -170,7 +182,7 @@ public enum Animal: String, CaseIterable, Sendable {
     /// 소모품 동물 (랜덤 매칭 1판에 1개)
     public var consumable: Bool { !free && !cosmetic && !rankOnly }
     /// 그릴 때 고양이 모양인지 (상점 미리보기용). 세계관상 내 캐릭터는 모두 햄스터
-    public var looksLikeCat: Bool { [.traitorCat, .strayCat, .ninjaCat, .spyCat].contains(self) }
+    public var looksLikeCat: Bool { [.traitorCat, .strayCat, .ninjaCat, .spyCat, .yarnCat, .boxCat, .nightCat, .nineCat].contains(self) }
     /// 🐧 판매 중단 (상점·캐릭터 목록에서 숨김, 서버도 안 팖)
     public var retired: Bool { self == .penguin }
     /// 무료 캐릭터 (사지 않고 바로 장착, 효과 없음)
@@ -284,6 +296,16 @@ public enum Shop {
     public static let ninjaQuickSec = 3
     public static let ninjaDailyMax = 20
     public static let ninjaRevealSec = 5
+    /// 🧶 털실냥 · 📦 상자냥 · 🌙 밤냥이 · 🐈‍⬛ 아홉목숨냥 (functions/src/catalog.ts YARN_* · BOX_* · NIGHT_* · NINE_*와 같게)
+    public static let yarnSplitCoins = 2
+    public static let yarnDailyMax = 20
+    public static let boxSavePct = 50
+    public static let boxDailyMax = 3
+    public static let nightWinCoins = 8
+    public static let nightDailyMax = 40
+    public static let nightFrom = 21
+    public static let nightUntil = 3
+    public static let nineLives = 9
     /// 🧧 세뱃돈 범위와 대박(100) 확률(%) (functions/src/catalog.ts NEW_YEAR_TABLE과 같게)
     public static let newYearMin = 20
     public static let newYearMax = 100

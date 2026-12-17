@@ -65,6 +65,10 @@ private func sceneArt(_ skin: Animal?) -> String {
     case .strayCat: return "lobby_bg_stray_cat"
     case .ninjaCat: return "lobby_bg_ninja_cat"
     case .spyCat: return "lobby_bg_spy_cat"
+    case .yarnCat: return "lobby_bg_yarn_cat"
+    case .boxCat: return "lobby_bg_box_cat"
+    case .nightCat: return "lobby_bg_night_cat"
+    case .nineCat: return "lobby_bg_nine_cat"
     default: return "lobby_bg_default"
     }
 }
@@ -104,6 +108,10 @@ private func fxFor(_ skin: Animal?) -> SceneFx {
     case .strayCat: return fx(0xFFC2CF, 0xFFF6E0, false)
     case .ninjaCat: return fx(0xFFB3D6, 0xE8FFF4, false)
     case .spyCat: return fx(0xFFD27F, 0xEDE6FF, true)
+    case .yarnCat: return fx(0xFF9EC7, 0xFFF0F6, false)
+    case .boxCat: return fx(0xFFD27F, 0xFFF6E0, false)
+    case .nightCat: return fx(0xFFE07A, 0xE6E2FF, true)
+    case .nineCat: return fx(0xC9A8FF, 0xF1EAFF, true)
     default: return fx(0xFFB3D6, 0xFFFFF0, false)
     }
 }
@@ -305,6 +313,10 @@ private struct SceneDraw {
         case .strayCat: fallingCoins(sec)          // 🍼 동냥 그릇에 동전이 짤랑
         case .ninjaCat: petals(sec)                // 🥷 기와지붕 위 벚꽃잎
         case .spyCat: nightStars(sec, fireflies: true) // 🕶️ 밤 골목
+        case .yarnCat: confettiRain(sec)           // 🧶 알록달록 털실 조각
+        case .boxCat: butterflies(sec)             // 📦 햇살 드는 상자 방
+        case .nightCat: nightStars(sec, fireflies: true) // 🌙 별빛 테라스 · 반딧불
+        case .nineCat: pastelStars(sec)            // 🐈‍⬛ 마법의 숲 별빛
         default: butterflies(sec)
         }
     }

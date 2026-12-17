@@ -116,6 +116,16 @@ data class Profile(
     val ninjaCoins: Int = 0,
     /** 🕶️ 스파이냥이 훔쳐 둔 효과 (다음 판에 같이 씀) */
     val spyLoot: List<Animal> = emptyList(),
+    /** 🧶 털실냥 · 🌙 밤냥이로 오늘 받은 💰, 📦 상자냥이 오늘 챙긴 뽁뽁이 수 (Day가 오늘일 때만 유효) */
+    val yarnDay: String? = null,
+    val yarnCoins: Int = 0,
+    val nightDay: String? = null,
+    val nightCoins: Int = 0,
+    val boxDay: String? = null,
+    val boxSaves: Int = 0,
+    /** 🐈‍⬛ 아홉목숨냥: 목숨을 쓴 주(서버 weekKey)와 그 주에 쓴 수 */
+    val nineWeek: String? = null,
+    val nineUsed: Int = 0,
     /** 👯 쌍둥이 햄스터가 같이 쓸 캐릭터 (null이면 아직 안 고름 → 서버가 앞의 2개) */
     val twinPick: List<String>? = null,
     /** 🐰 연승 (랜덤 매칭·점수 걸린 친구 대전) */
@@ -284,8 +294,11 @@ data class OnlineGame(
     val lastBy: Side? = null,
     /** 마지막 공격에서 💰 복냥이 효과가 터졌는지 */
     val lastLucky: Boolean = false,
-    /** 이번 수로 받은 💰 (복냥이 1 · 아기 용 2) */
+    /** 이번 수로 받은 💰 (복냥이 1 · 아기 용 2 · 닌자냥 1 · 털실냥 2) */
     val lastCoins: Int = 0,
+    /** 📦 막은 뽁뽁이를 상자냥이 다시 챙겼는지 · 🐈‍⬛ 방금 부활에 목숨을 썼는지 */
+    val lastBoxSave: Boolean = false,
+    val lastNineLife: Boolean = false,
     /** 🐰 시작할 때의 연승 리본 수 */
     val catStreak: Int = 0,
     val hamStreak: Int = 0,
@@ -336,6 +349,8 @@ data class OnlineGame(
     val strayCoins: Int = 0,
     /** 🕶️ 이긴 쪽이 스파이냥으로 훔친 효과 */
     val spyLoot: List<Animal> = emptyList(),
+    /** 🌙 이긴 쪽이 밤냥이로 받은 💰 */
+    val nightCoins: Int = 0,
 ) {
     /** 이 판에서 [side]에게 적용되는 캐릭터 효과 (지금 캐릭터 + 👯 쌍둥이가 고른 것). 서버 fxOf와 같게 */
     fun fxOf(side: Side): List<Animal> = listOfNotNull(skinOf(side)) + (if (side == Side.CAT) catFx else hamFx)
@@ -718,7 +733,9 @@ class OnlineRepository(context: Context) {
         leaveOnTimeout: Boolean = true,
     ): String? {
         val deadline = System.currentTimeMillis() + timeoutMs
-        val data = mapOf("country" to country)
+        // 🌙 밤냥이: 서버가 내 밤 시간을 알 수 있게 폰의 UTC와의 시차(분)도 보냄
+        val tz = java.util.TimeZone.getDefault().getOffset(System.currentTimeMillis()) / 60_000
+        val data = mapOf("country" to country, "tz" to tz)
         val matched = CompletableDeferred<String>()
         var reg: ListenerRegistration? = null
         try {
@@ -963,6 +980,14 @@ class OnlineRepository(context: Context) {
         ninjaDay = getString("ninjaDay"),
         ninjaCoins = (getLong("ninjaCoins") ?: 0).toInt(),
         spyLoot = (get("spyLoot") as? List<*>).orEmpty().mapNotNull { Animal.of(it as? String) },
+        yarnDay = getString("yarnDay"),
+        yarnCoins = (getLong("yarnCoins") ?: 0).toInt(),
+        nightDay = getString("nightDay"),
+        nightCoins = (getLong("nightCoins") ?: 0).toInt(),
+        boxDay = getString("boxDay"),
+        boxSaves = (getLong("boxSaves") ?: 0).toInt(),
+        nineWeek = getString("nineWeek"),
+        nineUsed = (getLong("nineUsed") ?: 0).toInt(),
         twinPick = (get("twinPick") as? List<*>)?.mapNotNull { it as? String },
         winStreak = (getLong("winStreak") ?: 0).toInt(),
         freeRenameUsed = getBoolean("freeRenameUsed") ?: false,
@@ -1047,6 +1072,8 @@ class OnlineRepository(context: Context) {
             lastBy = getString("lastBy")?.let { runCatching { Side.valueOf(it) }.getOrNull() },
             lastLucky = getBoolean("lastLucky") ?: false,
             lastCoins = (getLong("lastCoins") ?: 0).toInt(),
+            lastBoxSave = getBoolean("lastBoxSave") ?: false,
+            lastNineLife = getBoolean("lastNineLife") ?: false,
             catStreak = (getLong("catStreak") ?: 0).toInt(),
             hamStreak = (getLong("hamStreak") ?: 0).toInt(),
             rabbitStreak = (getLong("rabbitStreak") ?: 0).toInt(),
@@ -1073,6 +1100,7 @@ class OnlineRepository(context: Context) {
             pirateMap = (getLong("pirateMap") ?: 0).toInt(),
             strayCoins = (getLong("strayCoins") ?: 0).toInt(),
             spyLoot = (get("spyLoot") as? List<*>).orEmpty().mapNotNull { Animal.of(it as? String) },
+            nightCoins = (getLong("nightCoins") ?: 0).toInt(),
             treasurePotions = (getLong("treasurePotions") ?: 0).toInt(),
             turnStartedAt = getLong("turnStartedAt") ?: System.currentTimeMillis(),
             catDelta = getLong("catDelta")?.toInt(),
@@ -1157,6 +1185,21 @@ class OnlineRepository(context: Context) {
             val skip = (uid + day).sumOf { it.code } % MISSION_IDS.size
             return MISSION_IDS.filterIndexed { i, _ -> i != skip }
         }
+
+        /** 한국 시간 기준 이번 주 (ISO 주, 서버 weekKey와 같게: "2026-W51") */
+        fun weekKey(now: Long = System.currentTimeMillis()): String {
+            val c = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("Asia/Seoul"), java.util.Locale.US).apply {
+                firstDayOfWeek = java.util.Calendar.MONDAY
+                minimalDaysInFirstWeek = 4
+                timeInMillis = now
+            }
+            return String.format(java.util.Locale.US, "%d-W%02d", c.weekYear, c.get(java.util.Calendar.WEEK_OF_YEAR))
+        }
+
+        /** 🐈‍⬛ 아홉목숨냥: 이번 주에 남은 목숨 (서버 livesLeft와 같게) */
+        fun livesLeft(p: Profile, now: Long = System.currentTimeMillis()): Int =
+            if (p.nineWeek != weekKey(now)) com.bubble.game.game.Shop.NINE_LIVES
+            else (com.bubble.game.game.Shop.NINE_LIVES - p.nineUsed).coerceAtLeast(0)
 
         /** 한국 시간 오늘 (서버 dayKey와 같게) */
         fun today(now: Long = System.currentTimeMillis()): String =

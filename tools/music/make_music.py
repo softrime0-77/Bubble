@@ -419,6 +419,22 @@ THEMES = {
     "spy_cat": dict(bpm=124, key=4, scale=MINOR, prog=[0, 5, 6, 4], seed=261, lead="saw", lead_cut=2400, lead2="square",
                     lead_gain=0.13, rhythm=R_BOUNCY, bass=BASS_WALK, bass_wave="saw", stabs=[(1.5, 0.25), (3.5, 0.25)],
                     swing=0.25, echo=0.35, snares=(1, 3), kicks=(0, 2), snare_tone=180, hat16=True),
+    # 🧶 털실냥: 털실 공이 데굴데굴 (통통 튀는 뜯는 소리 + 실로폰 같은 아르페지오 + 셰이커)
+    "yarn_cat": dict(bpm=122, key=5, scale=MAJOR, prog=POP2, seed=271, lead="pluck", lead2="bell", lead_gain=0.15,
+                     rhythm=R_BOUNCY, bass=BASS_BOUNCE, bass_wave="sine", stabs=[], arp=True, arp_wave="pluck", arp_gain=0.07,
+                     shaker=0.06, kicks=(0, 2), swing=0.15),
+    # 📦 상자냥: 상자 속에 쏙! 아늑한 방 (목탁 같은 똑똑 + 부드러운 삼각파 + 느긋한 템포)
+    "box_cat": dict(bpm=112, key=0, scale=MAJOR, prog=[0, 3, 4, 0], seed=281, lead="tri", lead2="square", duty=0.25, lead_gain=0.14,
+                    rhythm=R_CALM, bass=BASS_4, bass_wave="tri", stabs=[(1.5, 0.25), (3.5, 0.25)], chord_wave="tri",
+                    wood=950, kicks=(0, 2), snare_tone=160, shaker=0.04),
+    # 🌙 밤냥이: 별빛 테라스 자장가 (리디안 + 종소리 + 긴 메아리, 북은 살짝)
+    "night_cat": dict(bpm=96, key=3, scale=LYDIAN, prog=LYDIAN_PROG, seed=291, lead="sine", lead2="bell", lead_gain=0.15, vib=0.01,
+                      rhythm=R_CALM, bass=BASS_4, bass_wave="sine", arp=True, arp_wave="bell", arp_gain=0.06, stabs=[], pad=0.07,
+                      echo=0.45, hats=False, kicks=(0,), snares=(2,)),
+    # 🐈‍⬛ 아홉목숨냥: 마법의 숲 신비로운 춤 (도리안 + 종소리 아르페지오 + 패드)
+    "nine_cat": dict(bpm=114, key=9, scale=DORIAN, prog=[0, 3, 6, 4], seed=301, lead="tri", lead2="bell", lead_gain=0.14, vib=0.008,
+                     rhythm=R_BOUNCY, bass=BASS_4, bass_wave="sine", arp=True, arp_wave="bell", arp_gain=0.06, stabs=[], pad=0.06,
+                     echo=0.35, shaker=0.04, kicks=(0, 2)),
     # 🌈 독립 엔딩: 느리고 따뜻한 승리의 노래 (종소리 + 넓은 화음)
     "ending": dict(bpm=92, key=7, scale=MAJOR, prog=[0, 4, 5, 3], seed=131, lead="bell", lead2="sine", lead_gain=0.14,
                    rhythm=R_CALM, bass=BASS_4, bass_wave="sine", arp=True, arp_wave="bell", arp_gain=0.06, stabs=[], pad=0.06,

@@ -82,6 +82,14 @@ struct FxTheme {
             return FxTheme(colors: [Color(hex: 0x6CC3A0), Color(hex: 0x3A3F4B), Color(hex: 0xFFB3D6), .white], shapes: [.star, .leaf, .cloud], emoji: "🥷")
         case .spyCat:
             return FxTheme(colors: [Color(hex: 0xB79CFF), Color(hex: 0xE8D3A2), Color(hex: 0x3A3F4B), Color(hex: 0xFFE680), .white], shapes: [.star, .moon, .paw], emoji: "🕶️")
+        case .yarnCat:
+            return FxTheme(colors: [Color(hex: 0xFF9EC7), Color(hex: 0x9ED8FF), Color(hex: 0xFFE07A), Color(hex: 0xB8E6B0), Color(hex: 0xC9A8FF)], shapes: [.heart, .paw, .star], emoji: "🧶")
+        case .boxCat:
+            return FxTheme(colors: [Color(hex: 0xE2B77A), Color(hex: 0xFFE6B8), Color(hex: 0xFFB3C6), Color(hex: 0xFFE680), .white], shapes: [.stamp, .star, .heart], emoji: "📦")
+        case .nightCat:
+            return FxTheme(colors: [Color(hex: 0x7D6BD1), Color(hex: 0xFFE07A), Color(hex: 0xB8B0F0), .white], shapes: [.moon, .star], emoji: "🌙")
+        case .nineCat:
+            return FxTheme(colors: [Color(hex: 0xFF9EC7), Color(hex: 0x8FD3FF), Color(hex: 0xC9A8FF), Color(hex: 0xFFC97A), .white], shapes: [.flame, .star, .heart], emoji: "🔥")
         case .traitorCat:
             return FxTheme(colors: [Color(hex: 0xFF8C96), Color(hex: 0xFFE482), Color(hex: 0x8CC3FF), Color(hex: 0xA0E1A0), .white], shapes: [.paw, .star], emoji: "🐱")
         case .luckyCat:
@@ -1499,6 +1507,10 @@ struct TimerTheme {
         case .strayCat: return TimerTheme(icon: "🪙", colors: [Color(hex: 0xFFE3EA), Color(hex: 0xFFB3C6), Color(hex: 0xE88AA0)], flake: .coin)
         case .ninjaCat: return TimerTheme(icon: "🥷", colors: [Color(hex: 0xD6F5E8), Color(hex: 0x6CC3A0), Color(hex: 0x3A3F4B)], flake: .leaf)
         case .spyCat: return TimerTheme(icon: "🕶️", colors: [Color(hex: 0xEDE6FF), Color(hex: 0xB79CFF), Color(hex: 0x4B3D7A)], flake: .moon)
+        case .yarnCat: return TimerTheme(icon: "🧶", colors: [Color(hex: 0xFFE3F0), Color(hex: 0xFF9EC7), Color(hex: 0xE0609A)], flake: .heart)
+        case .boxCat: return TimerTheme(icon: "📦", colors: [Color(hex: 0xFFF1D6), Color(hex: 0xE2B77A), Color(hex: 0xA8743A)], flake: .stamp)
+        case .nightCat: return TimerTheme(icon: "🌙", colors: [Color(hex: 0xE6E2FF), Color(hex: 0x9D8FE6), Color(hex: 0x4B3D8F)], flake: .moon)
+        case .nineCat: return TimerTheme(icon: "🔥", colors: [Color(hex: 0xF1EAFF), Color(hex: 0xC9A8FF), Color(hex: 0x7A5BC9)], flake: .flame)
         case .blackCat: return TimerTheme(icon: "🌙", colors: [Color(hex: 0x9B8CFF), Color(hex: 0x6A4DE0), Color(hex: 0x3B2A6B)], flake: .star)
         default: return nil
         }
@@ -1558,6 +1570,10 @@ func winFx(_ side: Side, _ skin: Animal?) -> [WinFx] {
     case .strayCat: return [.fireworks, .paws]     // 🍼 동전 폭죽 + 길냥이 발자국
     case .ninjaCat: return [.storm, .paws]         // 🥷 수리검 회오리 + 닌자 발자국
     case .spyCat: return [.night, .fireworks]      // 🕶️ 밤 골목 + 불꽃놀이
+    case .yarnCat: return [.rainbow, .paws]        // 🧶 알록달록 털실 무지개 + 발자국
+    case .boxCat: return [.fireworks, .paws]       // 📦 상자에서 폭죽 + 발자국
+    case .nightCat: return [.night]                // 🌙 달과 별이 쏟아짐
+    case .nineCat: return [.flames, .rainbow]      // 🔥 목숨 불꽃 + 무지개
     case .sheep: return [.clouds]                  // ☁️ 구름이 둥실
     case .dog: return [.paws]                      // 🦴 발자국
     case .giraffe: return [.storm]                 // 🍃 잎사귀 회오리

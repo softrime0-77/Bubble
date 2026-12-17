@@ -97,6 +97,10 @@ struct Critter: View {
                 case .traitorCat: drawCat(&ctx, size, closed, happy)
                 case .strayCat: drawCat(&ctx, size, closed, happy, fur: Color(hex: 0xF8C4CC), stripe: Color(hex: 0xE79AA8), muzzle: Color(hex: 0xFFEEF1))
                 case .ninjaCat: drawCat(&ctx, size, closed, happy, fur: Color(hex: 0xA8E6CF), stripe: Color(hex: 0x6CC3A0), muzzle: Color(hex: 0xEFFFF7))
+                case .yarnCat: drawCat(&ctx, size, closed, happy, fur: Color(hex: 0xFFD9B8), stripe: Color(hex: 0xE8A878), muzzle: Color(hex: 0xFFF6EE))
+                case .boxCat: drawCat(&ctx, size, closed, happy, fur: Color(hex: 0xF7D49A), stripe: Color(hex: 0xD9A05B), muzzle: Color(hex: 0xFFF8EA))
+                case .nightCat: drawCat(&ctx, size, closed, happy, fur: Color(hex: 0xD8D3EC), stripe: Color(hex: 0x8E86C2), muzzle: Color(hex: 0xF7F5FF))
+                case .nineCat: drawCat(&ctx, size, closed, happy, fur: Color(hex: 0xE6DDF7), stripe: Color(hex: 0xB7A6E3), muzzle: .white)
                 case .spyCat: drawCat(&ctx, size, closed, happy, fur: Color(hex: 0xC9B8F0), stripe: Color(hex: 0x9F8BD6), muzzle: Color(hex: 0xF3EEFF))
                 case .luckyCat:
                     drawCat(&ctx, size, closed, happy, fur: Color(hex: 0xFFFBF2), stripe: Color(hex: 0xF2A33A), muzzle: .white)

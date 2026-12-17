@@ -213,6 +213,14 @@ export const COSMETIC_SKINS: Record<string, number> = {
   NINJA_CAT: 2000,
   // 🕶️ 스파이냥: 랜덤 매칭을 이기면 진 상대의 캐릭터 효과를 훔쳐 다음 한 판(랜덤 매칭·점수 걸린 친구 대전) 같이 씀. 상대는 잃는 것 없음
   SPY_CAT: 2000,
+  // 🧶 털실냥: 분할(✂️)할 때마다 💰 +2 (하루 최대 20)
+  YARN_CAT: 1000,
+  // 📦 상자냥: 내 🫧 뽁뽁이가 막았을 때 50% 확률로 뽁뽁이를 상자에 다시 챙김 (안 줄어듦, 하루 최대 3번)
+  BOX_CAT: 1500,
+  // 🌙 밤냥이: 밤(현지 21시~새벽 3시)에 랜덤 매칭을 이기면 💰 +8 (하루 최대 40)
+  NIGHT_CAT: 2000,
+  // 🐈‍⬛ 아홉목숨냥: 매주(한국 시간 월요일) 목숨 9개, 부활할 때 💖 부활물약 대신 목숨을 먼저 씀
+  NINE_CAT: 3000,
 };
 
 /**
@@ -333,7 +341,7 @@ export function ninjaCoins(elapsedMs: number, todayCoins: number): number {
 
 /** 🕶️ 스파이냥: 훔칠 수 있는 효과 (대전 중이나 대전이 끝날 때 쓰이는 효과만. 출석·AI 전용·모습만인 캐릭터는 뺌) */
 export const SPY_SKIN = "SPY_CAT";
-export const SPY_STEALABLE = ["LUCKY_CAT", "DRAGON", "KNIGHT", "TREASURE", "SANTA", "CROWN", "SPACE", "PIRATE", "STRAY_CAT", "NINJA_CAT"];
+export const SPY_STEALABLE = ["LUCKY_CAT", "DRAGON", "KNIGHT", "TREASURE", "SANTA", "CROWN", "SPACE", "PIRATE", "STRAY_CAT", "NINJA_CAT", "YARN_CAT", "BOX_CAT", "NIGHT_CAT"];
 export const SPY_MAX_LOOT = 2;
 
 /** 🕶️ 진 상대의 효과 목록 [preyFx]에서 훔칠 효과 (최대 2개, 👯 쌍둥이면 그 둘) */
@@ -344,6 +352,63 @@ export function spyLoot(preyFx: string[]): string[] {
 /** 🕶️ 저장해 둔 훔친 효과 (이상한 값은 버림) */
 export function cleanLoot(v: unknown): string[] {
   return Array.isArray(v) ? spyLoot(v.filter((s): s is string => typeof s === "string")) : [];
+}
+
+/** 🧶 털실냥: 분할할 때마다 💰, 하루 최대 */
+export const YARN_SKIN = "YARN_CAT";
+export const YARN_SPLIT_COINS = 2;
+export const YARN_DAILY_MAX = 20;
+
+/** 🧶 이번 분할로 받을 💰. [todayCoins]는 오늘 이미 받은 💰 */
+export function yarnCoins(todayCoins: number): number {
+  return Math.max(0, Math.min(YARN_SPLIT_COINS, YARN_DAILY_MAX - todayCoins));
+}
+
+/** 📦 상자냥: 뽁뽁이가 막았을 때 다시 챙길 확률(%)과 하루 최대 횟수 */
+export const BOX_SKIN = "BOX_CAT";
+export const BOX_SAVE_PCT = 50;
+export const BOX_DAILY_MAX = 3;
+
+/** 📦 이번에 막은 뽁뽁이를 다시 챙기는지. [todaySaves]는 오늘 이미 챙긴 횟수, [roll]은 0~1 난수 */
+export function boxSave(todaySaves: number, roll: number): boolean {
+  return todaySaves < BOX_DAILY_MAX && roll < BOX_SAVE_PCT / 100;
+}
+
+/** 🌙 밤냥이: 밤 시간(현지 [NIGHT_FROM]시 ~ 다음 날 [NIGHT_UNTIL]시) 랜덤 매칭 승리 💰, 하루 최대 */
+export const NIGHT_SKIN = "NIGHT_CAT";
+export const NIGHT_FROM = 21;
+export const NIGHT_UNTIL = 3;
+export const NIGHT_WIN_COINS = 8;
+export const NIGHT_DAILY_MAX = 40;
+/** 앱이 시간대를 안 보냈으면 한국 시간으로 봄 */
+export const DEFAULT_TZ_MIN = 540;
+
+/** 앱이 보낸 UTC와의 시차(분, UTC−12 ~ UTC+14). 이상한 값이면 null */
+export function cleanTz(v: unknown): number | null {
+  return typeof v === "number" && Number.isInteger(v) && v >= -720 && v <= 840 ? v : null;
+}
+
+/** [now]가 시차 [tzMin]인 곳에서 밤인지 (21시 ~ 새벽 3시 전) */
+export function isNight(now: number, tzMin: unknown): boolean {
+  const h = new Date(now + (cleanTz(tzMin) ?? DEFAULT_TZ_MIN) * 60_000).getUTCHours();
+  return h >= NIGHT_FROM || h < NIGHT_UNTIL;
+}
+
+/** 🌙 이번 승리로 받을 💰 (밤이 아니면 0). [todayCoins]는 오늘 이미 받은 💰 */
+export function nightCoins(now: number, tzMin: unknown, todayCoins: number): number {
+  if (!isNight(now, tzMin)) return 0;
+  return Math.max(0, Math.min(NIGHT_WIN_COINS, NIGHT_DAILY_MAX - todayCoins));
+}
+
+/** 🐈‍⬛ 아홉목숨냥: 매주 목숨 수 (부활물약 대신 먼저 씀) */
+export const NINE_SKIN = "NINE_CAT";
+export const NINE_LIVES = 9;
+
+/** 🐈‍⬛ 이번 주에 남은 목숨. [week]·[used]는 프로필에 저장된 주와 그 주에 쓴 수 */
+export function livesLeft(week: unknown, used: unknown, thisWeek: string): number {
+  if (week !== thisWeek) return NINE_LIVES;
+  const n = typeof used === "number" && used > 0 ? Math.floor(used) : 0;
+  return Math.max(0, NINE_LIVES - n);
 }
 
 /** 🧧 신년 햄스터: 세뱃돈 💰와 확률(%) — 20 (30%) · 30 (25%) · 40 (20%) · 50 (15%) · 100 (10%) */

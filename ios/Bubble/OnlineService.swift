@@ -80,6 +80,16 @@ struct Profile: Equatable {
     var ninjaCoins = 0
     /// 🕶️ 스파이냥이 훔쳐 둔 효과 (다음 판에 같이 씀)
     var spyLoot: [Animal] = []
+    /// 🧶 털실냥 · 🌙 밤냥이로 오늘 받은 💰, 📦 상자냥이 오늘 챙긴 뽁뽁이 수 (Day가 오늘일 때만 유효)
+    var yarnDay: String? = nil
+    var yarnCoins = 0
+    var nightDay: String? = nil
+    var nightCoins = 0
+    var boxDay: String? = nil
+    var boxSaves = 0
+    /// 🐈‍⬛ 아홉목숨냥: 목숨을 쓴 주(서버 weekKey)와 그 주에 쓴 수
+    var nineWeek: String? = nil
+    var nineUsed = 0
     /// 👯 쌍둥이 햄스터가 같이 쓸 캐릭터 (nil이면 아직 안 고름 → 서버가 앞의 2개)
     var twinPick: [String]? = nil
     var winStreak = 0
@@ -213,6 +223,9 @@ struct OnlineGameDoc {
     var lastLucky: Bool = false
     /// 이번 수로 받은 💰 (복냥이 1 · 아기 용 2), 🐰 시작할 때 연승 리본 수
     var lastCoins: Int = 0
+    /// 📦 막은 뽁뽁이를 상자냥이 다시 챙겼는지 · 🐈‍⬛ 방금 부활에 목숨을 썼는지
+    var lastBoxSave: Bool = false
+    var lastNineLife: Bool = false
     var catStreak: Int = 0
     var hamStreak: Int = 0
     /// 🐰 이긴 쪽이 이 판으로 된 연승과 받은 💰 (연승 토끼일 때만)
@@ -251,6 +264,8 @@ struct OnlineGameDoc {
     /// 🍼 진 쪽이 길냥이 동냥으로 받은 💰 · 🕶️ 이긴 쪽이 훔친 효과
     var strayCoins: Int = 0
     var spyLoot: [Animal] = []
+    /// 🌙 이긴 쪽이 밤냥이로 받은 💰
+    var nightCoins: Int = 0
 
     /// 이 판에서 [s]에게 적용되는 캐릭터 효과 (지금 캐릭터 + 👯 쌍둥이가 고른 것). 서버 fxOf와 같게
     func fx(_ s: Side) -> [Animal] { (skin(s).map { [$0] } ?? []) + (s == .cat ? catFx : hamFx) }
@@ -811,6 +826,19 @@ final class OnlineService: ObservableObject {
     static let checkinCoins = [20, 20, 30, 30, 50, 50, 100]
     static let potionAdsPerDay = 3
 
+    /// 한국 시간 기준 이번 주 (ISO 주, 서버 weekKey와 같게: "2026-W51")
+    static func weekKey(_ date: Date = Date()) -> String {
+        var cal = Calendar(identifier: .iso8601)
+        cal.timeZone = TimeZone(identifier: "Asia/Seoul")!
+        let c = cal.dateComponents([.yearForWeekOfYear, .weekOfYear], from: date)
+        return String(format: "%d-W%02d", c.yearForWeekOfYear ?? 0, c.weekOfYear ?? 0)
+    }
+
+    /// 🐈‍⬛ 아홉목숨냥: 이번 주에 남은 목숨 (서버 livesLeft와 같게)
+    static func livesLeft(_ p: Profile, _ date: Date = Date()) -> Int {
+        p.nineWeek == weekKey(date) ? max(0, Shop.nineLives - p.nineUsed) : Shop.nineLives
+    }
+
     /// 한국 시간 날짜 (서버 dayKey와 같게)
     static func today(_ date: Date = Date()) -> String {
         let f = DateFormatter()
@@ -1126,7 +1154,8 @@ final class OnlineService: ObservableObject {
     /// timeout 안에 없으면 nil. leaveOnTimeout이 false면 대기열에 남겨 둠 (→ AI 대전 중에도 poll 간격으로 계속 찾음)
     func findMatch(timeout: TimeInterval = OnlineService.matchTimeout, poll: TimeInterval = OnlineService.matchPollInterval,
                    leaveOnTimeout: Bool = true) async throws -> String? {
-        let data: [String: Any] = ["country": Self.deviceCountry]
+        // 🌙 밤냥이: 서버가 내 밤 시간을 알 수 있게 폰의 UTC와의 시차(분)도 보냄
+        let data: [String: Any] = ["country": Self.deviceCountry, "tz": TimeZone.current.secondsFromGMT() / 60]
         let deadline = Date().addingTimeInterval(max(0, timeout))
         matchedGameId = nil
         var reg: ListenerRegistration?
@@ -1254,6 +1283,14 @@ final class OnlineService: ObservableObject {
             ninjaDay: d["ninjaDay"] as? String,
             ninjaCoins: int(d["ninjaCoins"]) ?? 0,
             spyLoot: ((d["spyLoot"] as? [Any]) ?? []).compactMap { ($0 as? String).flatMap(Animal.init(rawValue:)) },
+            yarnDay: d["yarnDay"] as? String,
+            yarnCoins: int(d["yarnCoins"]) ?? 0,
+            nightDay: d["nightDay"] as? String,
+            nightCoins: int(d["nightCoins"]) ?? 0,
+            boxDay: d["boxDay"] as? String,
+            boxSaves: int(d["boxSaves"]) ?? 0,
+            nineWeek: d["nineWeek"] as? String,
+            nineUsed: int(d["nineUsed"]) ?? 0,
             twinPick: (d["twinPick"] as? [Any])?.compactMap { $0 as? String },
             winStreak: int(d["winStreak"]) ?? 0,
             freeRenameUsed: d["freeRenameUsed"] as? Bool ?? false,
@@ -1329,6 +1366,8 @@ final class OnlineService: ObservableObject {
             lastBy: side("lastBy"),
             lastLucky: d["lastLucky"] as? Bool ?? false,
             lastCoins: int(d["lastCoins"]) ?? 0,
+            lastBoxSave: d["lastBoxSave"] as? Bool ?? false,
+            lastNineLife: d["lastNineLife"] as? Bool ?? false,
             catStreak: int(d["catStreak"]) ?? 0,
             hamStreak: int(d["hamStreak"]) ?? 0,
             rabbitStreak: int(d["rabbitStreak"]) ?? 0,
@@ -1354,7 +1393,8 @@ final class OnlineService: ObservableObject {
             pirateCoins: int(d["pirateCoins"]) ?? 0,
             pirateMap: int(d["pirateMap"]) ?? 0,
             strayCoins: int(d["strayCoins"]) ?? 0,
-            spyLoot: ((d["spyLoot"] as? [Any]) ?? []).compactMap { ($0 as? String).flatMap(Animal.init(rawValue:)) }
+            spyLoot: ((d["spyLoot"] as? [Any]) ?? []).compactMap { ($0 as? String).flatMap(Animal.init(rawValue:)) },
+            nightCoins: int(d["nightCoins"]) ?? 0
         )
     }
 

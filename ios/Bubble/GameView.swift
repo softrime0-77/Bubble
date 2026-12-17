@@ -30,6 +30,7 @@ struct GameView<M: GameModel>: View {
     /// 💖 부활 효과
     @State private var revives: [ReviveBurst] = []
     @State private var wrapBlocks: [WrapBlock] = []
+    @State private var boxes: [BoxSaveBurst] = []
 
     /// 승리 공유 카드 내용 (추천 코드 링크 포함 → 친구가 들어오면 둘 다 +30점)
     private var winShare: WinShare {
@@ -204,6 +205,7 @@ struct GameView<M: GameModel>: View {
             ForEach(coins) { CoinPopFx(pop: $0) }
             ForEach(revives) { r in if r.nine { NineLifeFx(burst: r) } else { ReviveFx(burst: r) } }
             ForEach(wrapBlocks) { WrapBlockFx(block: $0) }
+            ForEach(boxes) { BoxSaveFx(burst: $0) }
 
             // 🎓 튜토리얼 손가락 안내
             if let step = game.tutorial, !game.finished, Date() >= inFlightUntil {
@@ -260,6 +262,18 @@ struct GameView<M: GameModel>: View {
             coins.append(pop)
             Music.shared.sfx(Music.coinSfx(l.side == me ? myLook : oppLook))
             DispatchQueue.main.asyncAfter(deadline: .now() + CoinPop.sec + 0.05) { coins.removeAll { $0.id == pop.id } }
+        }
+        .onChange(of: game.boxSave) { bx in
+            // 📦 막은 뒤(뽁뽁이 효과가 조금 지나고) 상자가 나와 뽁뽁이를 챙김
+            guard let bx else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+                let key = "\(bx.side)\(bx.index)"
+                guard let at = centers[key] else { return }
+                let b = BoxSaveBurst(at: at, radius: radii[key] ?? 0, wraps: bx.wraps)
+                boxes.append(b)
+                Music.shared.sfx(.splitBoing)
+                DispatchQueue.main.asyncAfter(deadline: .now() + BoxSaveBurst.sec + 0.05) { boxes.removeAll { $0.id == b.id } }
+            }
         }
         .onChange(of: game.lastShot) { s in
             // 상대가 둔 수: 효과를 보여줌 (판은 효과가 끝난 뒤에 바뀜). 내 수는 누를 때 이미 보여줌

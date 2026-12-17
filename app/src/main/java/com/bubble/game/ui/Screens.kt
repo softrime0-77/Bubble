@@ -1887,6 +1887,9 @@ private fun GameScreenBody(vm: AppViewModel) {
     var firedRevive by remember { mutableStateOf(live.lastShot?.takeIf { it.kind == ShotKind.REVIVE }?.id) }
     // 🫧 뽁뽁이 막기 효과
     val wrapBlocks = remember { mutableStateListOf<WrapBlock>() }
+    // 📦 상자냥이 뽁뽁이를 챙김
+    val boxes = remember { mutableStateListOf<BoxSaveBurst>() }
+    var firedBox by remember { mutableStateOf(live.boxSave?.id) }
 
     /** [side]의 [from] 방울이 [to] 방울로 날아가는 효과 */
     fun fire(side: Side, from: Int, toOpp: Boolean, to: Int, pre: GameUi, split: Boolean = false) {
@@ -1950,6 +1953,17 @@ private fun GameScreenBody(vm: AppViewModel) {
         val at = centers["${if (l.own) l.side else l.side.opponent}${l.to}"] ?: return@LaunchedEffect
         coins += CoinPop(System.nanoTime(), at - layerOrigin, mine = l.side == g.mySide, amount = l.coins)
         com.bubble.game.audio.Music.sfx(com.bubble.game.audio.Music.coinSfx(if (l.side == g.mySide) g.mySkin else g.opponentSkin))
+    }
+
+    // 📦 막은 뒤(뽁뽁이 효과가 조금 지나고) 상자가 나와 뽁뽁이를 챙김
+    LaunchedEffect(g.boxSave) {
+        val bx = g.boxSave ?: return@LaunchedEffect
+        if (bx.id == firedBox) return@LaunchedEffect
+        firedBox = bx.id
+        delay(450)
+        val at = centers["${bx.side}${bx.index}"] ?: return@LaunchedEffect
+        boxes += BoxSaveBurst(System.nanoTime(), at - layerOrigin, radii["${bx.side}${bx.index}"] ?: 0f, bx.wraps)
+        com.bubble.game.audio.Music.sfx(com.bubble.game.audio.Music.Sfx.SPLIT_BOING)
     }
 
     var selected by remember { mutableStateOf<Int?>(null) }
@@ -2247,6 +2261,7 @@ zh = "💖 复活${GameLogic.setName(reviveTarget ?: 0)} · 剩 ${g.board.revive
         coins.forEach { c -> androidx.compose.runtime.key(c.key) { CoinPopFx(c) { coins.remove(it) } } }
         revives.forEach { r -> androidx.compose.runtime.key(r.key) { if (r.nine) NineLifeFx(r) { revives.remove(it) } else ReviveFx(r) { revives.remove(it) } } }
         wrapBlocks.forEach { w -> androidx.compose.runtime.key(w.key) { WrapBlockFx(w) { wrapBlocks.remove(it) } } }
+        boxes.forEach { bx -> androidx.compose.runtime.key(bx.key) { BoxSaveFx(bx) { boxes.remove(it) } } }
 
         // 매칭되면 3초 동안 VS 소개 (나라·계급)
         var showVs by remember { mutableStateOf(false) }

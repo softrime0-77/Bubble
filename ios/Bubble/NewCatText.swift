@@ -218,6 +218,96 @@ enum NewCatText {
         tw: "💖 復活藥水沒用掉！"
     ) }
 
+    static var boxFxTitle: String { tr(
+        "상자에 쏙! 뽁뽁이 챙김",
+        "Tucked in the box!",
+        zh: "收进箱子啦！",
+        hi: "डिब्बे में रख लिया!",
+        es: "¡Guardado en la caja!",
+        fr: "Rangé dans la boîte !",
+        ar: "دخل الصندوق!",
+        de: "Ab in die Kiste!",
+        pt: "Guardado na caixa!",
+        ru: "Спрятано в коробку!",
+        ja: "はこにしまったよ！",
+        th: "เก็บเข้ากล่องแล้ว!",
+        vi: "Cất vào hộp rồi!",
+        id: "Masuk kardus!",
+        tw: "收進箱子啦！"
+    ) }
+
+    static var boxFxWraps: String { tr(
+        "보유 뽁뽁이",
+        "Bubble Wrap",
+        zh: "泡泡纸",
+        hi: "बबल रैप",
+        es: "Plástico de burbujas",
+        fr: "Papier bulle",
+        ar: "غلاف الفقاعات",
+        de: "Luftpolsterfolie",
+        pt: "Plástico bolha",
+        ru: "Пупырка",
+        ja: "プチプチ",
+        th: "บับเบิ้ลแรป",
+        vi: "Giấy bóng khí",
+        id: "Bubble Wrap",
+        tw: "泡泡紙"
+    ) }
+
+    static func boxFxSame(_ n: Int) -> String { tr(
+        "\(n)개 그대로",
+        "still \(n)",
+        zh: "还是 \(n) 个",
+        hi: "अब भी \(n)",
+        es: "siguen \(n)",
+        fr: "toujours \(n)",
+        ar: "ما زالت \(n)",
+        de: "weiter \(n)",
+        pt: "ainda \(n)",
+        ru: "всё ещё \(n)",
+        ja: "\(n)個のまま",
+        th: "ยังมี \(n)",
+        vi: "vẫn còn \(n)",
+        id: "tetap \(n)",
+        tw: "還是 \(n) 個"
+    ) }
+
+    static var boxFxKept: String { tr(
+        "차감 없음!",
+        "not used up!",
+        zh: "没有消耗！",
+        hi: "ख़र्च नहीं हुआ!",
+        es: "¡no se gastó!",
+        fr: "pas utilisé !",
+        ar: "لم يُستهلك!",
+        de: "nicht verbraucht!",
+        pt: "não gastou!",
+        ru: "не потрачена!",
+        ja: "減らないよ！",
+        th: "ไม่เสีย!",
+        vi: "không bị trừ!",
+        id: "tidak terpakai!",
+        tw: "沒有消耗！"
+    ) }
+
+    static func boxFxLuck(_ pct: Int) -> String { tr(
+        "🍀 \(pct)% 확률 성공!",
+        "🍀 \(pct)% chance hit!",
+        zh: "🍀 \(pct)% 几率成功！",
+        hi: "🍀 \(pct)% मौका लगा!",
+        es: "🍀 ¡\(pct)% de suerte!",
+        fr: "🍀 \(pct)% de chance !",
+        ar: "🍀 نجحت فرصة \(pct)%!",
+        de: "🍀 \(pct)%-Glück!",
+        pt: "🍀 Sorte de \(pct)%!",
+        ru: "🍀 Шанс \(pct)% сработал!",
+        ja: "🍀 \(pct)%の確率で成功！",
+        th: "🍀 โชค \(pct)% สำเร็จ!",
+        vi: "🍀 Trúng \(pct)%!",
+        id: "🍀 Peluang \(pct)% berhasil!",
+        tw: "🍀 \(pct)% 機率成功！"
+    ) }
+
     static var markYarn: String { tr(
         "💕 공격하면 맞은 방울에 털실 하트가 뿅뿅 (모습만)",
         "💕 Yarn hearts pop out of hit bubbles (look only)",

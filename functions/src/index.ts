@@ -1078,6 +1078,8 @@ export const submitMove = onCall(async (req) => {
       lastNinja: ninjaGot > 0,
       /** 📦 막은 뽁뽁이를 상자냥이 다시 챙겼는지 · 🐈‍⬛ 이번 부활에 목숨을 썼는지 */
       lastBoxSave: boxed,
+      /** 📦 상자냥이 챙겼을 때 막은 쪽이 가진 뽁뽁이 (그대로인 개수, 아니면 -1) */
+      lastBoxWraps: boxed && oppWrapSnap ? ((oppWrapSnap.get("wraps") as number | undefined) ?? 0) : -1,
       lastNineLife: nineLife,
       /** 🐈‍⬛ 목숨을 쓰고 이번 달에 남은 목숨 (목숨을 안 썼으면 -1) */
       lastNineLeft: nineLife && mine ? nineLeft(mine) - 1 : -1,
@@ -1156,6 +1158,7 @@ async function aiTurn(gameId: string) {
       lastLucky: false,
       lastCoins: 0,
       lastBoxSave: boxed,
+      lastBoxWraps: boxed && humanWrapSnap ? ((humanWrapSnap.get("wraps") as number | undefined) ?? 0) : -1,
       lastNineLife: false,
       lastNineLeft: -1,
       moveNo: game.moveNo + 1,

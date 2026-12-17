@@ -19,6 +19,7 @@ final class OnlineGame: GameModel {
     @Published private(set) var explosion: (Explosion, Int)? = nil
     @Published private(set) var lastShot: ShotInfo? = nil
     @Published private(set) var lucky: LuckyHit? = nil
+    @Published private(set) var boxSave: BoxSave? = nil
     @Published private(set) var myRibbons = 0
     @Published private(set) var opponentRibbons = 0
     @Published private(set) var myLand = false
@@ -207,6 +208,10 @@ final class OnlineGame: GameModel {
         let gained = g.lastCoins > 0 ? g.lastCoins : (g.lastLucky ? 1 : 0)
         if newMove, gained > 0, let by = g.lastBy, case let .add(_, _, to)? = g.lastMove {
             lucky = LuckyHit(side: by, to: to, id: g.moveNo, coins: gained)
+        }
+        // 📦 상자냥: 막은 방울에서 상자에 쏙 + 가운데 카드
+        if newMove, g.lastBoxSave, let by = g.lastBy, case let .add(_, _, to)? = g.lastMove {
+            boxSave = BoxSave(side: by.opponent, index: to, id: g.moveNo, wraps: g.lastBoxWraps)
         }
         // 🧶 털실냥: 분할한 내 방울에서 💰 +2
         if newMove, gained > 0, let by = g.lastBy, case let .split(from)? = g.lastMove {

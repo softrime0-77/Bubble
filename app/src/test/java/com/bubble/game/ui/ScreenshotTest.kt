@@ -980,6 +980,38 @@ class ScreenshotTest {
         }
     }
 
+    /** 📦 상자냥: 상대 공격을 뽁뽁이가 막음 → 상자가 나와 뽁뽁이를 쏙 → "보유 뽁뽁이 -1 → 3개 그대로" */
+    @Test
+    fun boxCatSave() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        rule.setContent { BubbleApp(vm) }
+        vm.startAiGame(com.bubble.game.game.AiLevel.NORMAL)
+        rule.mainClock.advanceTimeBy(800)
+        val box = com.bubble.game.game.Animal.BOX_CAT
+        vm.debugSetGame {
+            it.copy(
+                board = Board(cat = listOf(3, 2), ham = listOf(2, 3), catWraps = 1), lastShot = null, explosion = null,
+                mySide = Side.CAT, turn = Side.HAMSTER, busy = false, showIntro = false, online = true, aiLevel = null, gameId = "b1",
+                myName = "말랑고양이42", opponentName = "SleepyHam77", finished = false, winner = null,
+                mySkin = box, myFx = listOf(box), opponentSkin = com.bubble.game.game.Animal.HAMSTER, turnDeadline = null, log = emptyList(),
+            )
+        }
+        rule.mainClock.advanceTimeBy(1_000)
+        vm.debugSetGame {
+            it.copy(
+                board = Board(cat = listOf(3, 2), ham = listOf(2, 3), catWraps = 0), turn = Side.CAT,
+                lastShot = Shot(Side.HAMSTER, 1, true, 0, 400), boxSave = BoxSave(Side.CAT, 0, 400, 3),
+                log = listOf(NewCatText.boxLine, "햄스터: 2번 세트(3)로 상대 1번 세트 공격 → 🫧 막힘!"),
+            )
+        }
+        shot("box_save_1", 700)
+        shot("box_save_2", 500)
+        shot("box_save_3", 400)
+        shot("box_save_4", 500)
+        shot("box_save_5", 700)
+    }
+
     /** 🧶 털실냥 분할: 가위로 싹둑 → 분할한 내 방울에서 💰 +2 */
     @Test
     fun yarnSplitCoins() {

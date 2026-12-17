@@ -228,6 +228,8 @@ struct OnlineGameDoc {
     var lastNineLife: Bool = false
     /// 🐈‍⬛ 목숨을 쓰고 이번 달에 남은 목숨 (모르면 -1)
     var lastNineLeft: Int = -1
+    /// 📦 상자냥이 챙겼을 때 막은 쪽이 가진 뽁뽁이 (그대로인 개수, 모르면 -1)
+    var lastBoxWraps: Int = -1
     var catStreak: Int = 0
     var hamStreak: Int = 0
     /// 🐰 이긴 쪽이 이 판으로 된 연승과 받은 💰 (연승 토끼일 때만)
@@ -1371,6 +1373,7 @@ final class OnlineService: ObservableObject {
             lastBoxSave: d["lastBoxSave"] as? Bool ?? false,
             lastNineLife: d["lastNineLife"] as? Bool ?? false,
             lastNineLeft: int(d["lastNineLeft"]) ?? -1,
+            lastBoxWraps: int(d["lastBoxWraps"]) ?? -1,
             catStreak: int(d["catStreak"]) ?? 0,
             hamStreak: int(d["hamStreak"]) ?? 0,
             rabbitStreak: int(d["rabbitStreak"]) ?? 0,

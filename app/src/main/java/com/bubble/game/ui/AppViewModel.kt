@@ -80,6 +80,9 @@ fun shotOf(side: Side, move: Move, id: Int): Shot = when (move) {
 
 /** 💰 복냥이 효과가 터짐: [side]가 상대 [to] 방울을 쳐서 💰 +1 */
 /** 동전이 튀어나올 방울: 공격이면 맞은 상대 방울, [own]이면 내 방울 (🧶 털실냥 분할) */
+/** 📦 상자냥이 막은 뽁뽁이를 챙김: [side] 막은 쪽, [index] 막은 방울, [wraps] 그대로인 보유 뽁뽁이 (모르면 -1) */
+data class BoxSave(val side: Side, val index: Int, val id: Int, val wraps: Int = -1)
+
 data class LuckyHit(val side: Side, val to: Int, val id: Int, val coins: Int = 1, val own: Boolean = false)
 
 /** 출석 보상 받은 결과 (축하 팝업용) */
@@ -105,6 +108,8 @@ data class GameUi(
     val lastShot: Shot? = null,
     /** 마지막 💰 복냥이 효과 (동전이 튀어나오는 효과) */
     val lucky: LuckyHit? = null,
+    /** 📦 마지막으로 상자냥이 뽁뽁이를 챙긴 일 (가운데 카드로 보여줌) */
+    val boxSave: BoxSave? = null,
     val turnDeadline: Long? = null,
     val scoreDelta: Int? = null,
     /** scoreDelta 중 계급 보너스 */
@@ -1385,6 +1390,9 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
             ?.let { if (it.kind == ShotKind.REVIVE && og.lastNineLife) it.copy(nine = true, nineLeft = og.lastNineLeft) else it }
         // 💰 복냥이(+1) · 🐉 아기 용(+2): 맞은 방울에서 동전이 튀어나옴
         val gained = if (og.lastCoins > 0) og.lastCoins else if (og.lastLucky) 1 else 0
+        // 📦 상자냥: 막은 방울에서 상자에 쏙 + 가운데 카드
+        val boxHit = (og.lastMove as? Move.Add)?.takeIf { newMove && og.lastBoxSave && og.lastBy != null }
+            ?.let { BoxSave(og.lastBy!!.opponent, it.to, og.moveNo, og.lastBoxWraps) }
         // 🧶 털실냥: 분할한 내 방울에서 💰 +2
         val luckyHit = og.lastBy?.takeIf { newMove && gained > 0 }?.let { by ->
             when (val m = og.lastMove) {
@@ -1396,6 +1404,7 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
         return copy(
             lastShot = shot ?: lastShot,
             lucky = luckyHit ?: lucky,
+            boxSave = boxHit ?: boxSave,
             board = og.board,
             mySide = side,
             turn = og.turn,

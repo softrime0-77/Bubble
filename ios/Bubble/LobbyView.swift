@@ -364,12 +364,13 @@ struct LobbyView: View {
         .sheet(isPresented: $showAdmin) { AdminSheet { showAdmin = false } }
         .sheet(isPresented: $showMusic) { MusicPickerSheet { showMusic = false } }
         .onAppear {
-            // CI 스크린샷: "-open info" 캐릭터 설명 창, "-open picker" 캐릭터 바꾸기 창
+            // CI 스크린샷: "-open info" 캐릭터 설명 창, "-open picker" 캐릭터 바꾸기 창, "-open ranks" 계급표
             let args = ProcessInfo.processInfo.arguments
             if let i = args.firstIndex(of: "-open"), i + 1 < args.count, online.profile != nil {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
                     if args[i + 1] == "info" { showHeroInfo = true }
                     if args[i + 1] == "picker" { showCharacters = true }
+                    if args[i + 1] == "ranks" { showRanks = true }
                 }
             }
         }

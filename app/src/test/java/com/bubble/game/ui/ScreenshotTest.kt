@@ -2,6 +2,7 @@ package com.bubble.game.ui
 
 import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onNodeWithTag
@@ -785,6 +786,34 @@ class ScreenshotTest {
         repeat(4) { rule.mainClock.advanceTimeBy(200); org.robolectric.shadows.ShadowLooper.idleMainLooper() }
         shot("shop_skin_detail", 300)
     }
+
+    /** 계급표를 열면 바로 내 계급 줄이 보이는지 (맨 위 · 중간 · 맨 아래 계급) */
+    private fun ranksOpenAtMine(score: Int) {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        vm.debugSetLobby { it.copy(onlineAvailable = true, loading = false, profile = richProfile(score)) }
+        rule.setContent { BubbleApp(vm) }
+        rule.mainClock.advanceTimeBy(600)
+        rule.onNodeWithText("  계급표 ›").performClick()
+        repeat(5) {
+            rule.mainClock.advanceTimeBy(200)
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        }
+        shot("ranks_mine_$score", 300)
+        rule.onNodeWithText("👈 지금 내 계급").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w360dp-h640dp-xxhdpi")
+    fun ranksOpenAtMineDirt() = ranksOpenAtMine(900)
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w360dp-h640dp-xxhdpi")
+    fun ranksOpenAtMineSilver() = ranksOpenAtMine(1500)
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w360dp-h640dp-xxhdpi")
+    fun ranksOpenAtMineTop() = ranksOpenAtMine(120_500)
 
     /** 작은 폰(360×640dp)에서 계급표가 잘리지 않는지 (스크롤로 끝까지 보임) */
     @Test

@@ -49,7 +49,8 @@ struct RanksSheet: View {
         // 모든 배지를 같은 글자 크기로: 가장 긴 이름(트리플 핑크다이아…)이 한 줄에 들어가는 크기
         // (화면 폭 - 시트 바깥 여백 32 - 안쪽 여백 32 - 줄 여백 16 - 배지 둘레 여백 36)
         let chartSize = RankBadge.chartFontSize(width: UIScreen.main.bounds.width - 116)
-        sheetFrame(title: t("🏅 계급표"), onClose: onClose) {
+        // 열리면 내 계급 줄이 화면 가운데 오도록 스크롤
+        sheetFrame(title: t("🏅 계급표"), scrollTo: mine, onClose: onClose) {
             ForEach(Tier.all.reversed(), id: \.self) { r in
                 // 배지를 한 줄 전체 폭에 두고 점수·보너스는 그 아래에 (옆에 두면 긴 이름이 잘림).
                 // 반짝이·빛 고리가 배지 밖으로 퍼지므로 둘레에 여백
@@ -70,6 +71,7 @@ struct RanksSheet: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 8).padding(.vertical, 5)
                 .background(RoundedRectangle(cornerRadius: 14).fill(r == mine ? UiColor.primary.opacity(0.15) : .clear))
+                .id(AnyHashable(r))
             }
             Text(next.map { tf("내 점수 {0}점 · {1}까지 {2}점 남았어요!", myScore, $0.label, $0.minScore - myScore) }
                  ?? tf("내 점수 {0}점 · 최고 계급이에요! 💎", myScore))
@@ -92,17 +94,26 @@ struct RanksSheet: View {
     }
 }
 
-/// 시트 공통 틀: 제목, 스크롤 내용, 닫기
-func sheetFrame<C: View>(title: String, onClose: @escaping () -> Void, @ViewBuilder content: () -> C) -> some View {
-    ZStack {
+/// 시트 공통 틀: 제목, 스크롤 내용, 닫기. [scrollTo]가 있으면 열릴 때 그 id의 줄을 가운데로
+func sheetFrame<C: View>(title: String, scrollTo: AnyHashable? = nil, onClose: @escaping () -> Void, @ViewBuilder content: () -> C) -> some View {
+    // ScrollViewReader의 클로저는 escaping이라 content를 직접 못 부름 → 먼저 만들어 둠
+    let rows = content()
+    return ZStack {
         LinearGradient(colors: [UiColor.bgTop, UiColor.bgBottom], startPoint: .top, endPoint: .bottom).ignoresSafeArea()
         VStack(spacing: 10) {
             Text(title).font(.system(size: 24, weight: .black)).foregroundColor(UiColor.primaryDark).padding(.top, 20)
-            ScrollView {
-                VStack(spacing: 6) { content() }
-                    .padding(16)
-                    .background(RoundedRectangle(cornerRadius: 24).fill(.white.opacity(0.9)))
-                    .padding(.horizontal, 16)
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(spacing: 6) { rows }
+                        .padding(16)
+                        .background(RoundedRectangle(cornerRadius: 24).fill(.white.opacity(0.9)))
+                        .padding(.horizontal, 16)
+                }
+                .onAppear {
+                    guard let scrollTo else { return }
+                    // 첫 배치가 끝난 다음에 스크롤해야 위치가 맞음
+                    DispatchQueue.main.async { proxy.scrollTo(scrollTo, anchor: .center) }
+                }
             }
             Button(t("닫기"), action: onClose)
                 .font(.system(size: 17, weight: .bold)).foregroundColor(.white)

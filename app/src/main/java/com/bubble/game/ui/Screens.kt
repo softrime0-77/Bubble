@@ -94,6 +94,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -3615,13 +3616,19 @@ private fun RanksDialog(myScore: Int, onDismiss: () -> Unit) {
     // 다이아·핑크다이아는 I·II·III 단계까지 한 줄씩
     val mine = Tier.of(myScore)
     val next = Tier.ALL.getOrNull(mine.index + 1)
+    // 열리면 내 계급 줄이 화면 가운데 오도록 한 번만 스크롤 (그다음엔 자유롭게 넘겨 봄)
+    val scroll = rememberScrollState()
+    var myRowCenter by remember { mutableStateOf<Float?>(null) }
+    LaunchedEffect(myRowCenter != null) {
+        myRowCenter?.let { scroll.scrollTo((it - scroll.viewportSize / 2f).toInt().coerceAtLeast(0)) }
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = { TextButton(onClick = onDismiss) { Text(tr("닫기", "Close", zh = "关闭", hi = "बंद करें", es = "Cerrar", fr = "Fermer", ar = "إغلاق", de = "Schließen", pt = "Fechar", ru = "Закрыть", ja = "閉じる", th = "ปิด", vi = "Đóng", id = "Tutup", tw = "關閉"), fontWeight = FontWeight.Bold) } },
         title = { Text(tr("🏅 계급표", "🏅 Ranks", zh = "🏅 等级表", hi = "🏅 रैंक", es = "🏅 Rangos", fr = "🏅 Rangs", ar = "🏅 الرتب", de = "🏅 Ränge", pt = "🏅 Ranks", ru = "🏅 Ранги", ja = "🏅 ランク表", th = "🏅 ระดับ", vi = "🏅 Các hạng", id = "🏅 Pangkat", tw = "🏅 等級表"), fontWeight = FontWeight.Black, fontSize = 24.sp) },
         text = {
             // 계급이 12줄이라 작은 화면에선 길어짐 → 스크롤
-            Column(Modifier.verticalScroll(rememberScrollState())) {
+            Column(Modifier.verticalScroll(scroll)) {
                 // 모든 배지를 같은 글자 크기로: 가장 긴 이름(트리플 핑크다이아…)이 한 줄에 들어가는 크기 (최소 12sp, 그래도 길면 두 줄)
                 val measurer = androidx.compose.ui.text.rememberTextMeasurer()
                 val dens = androidx.compose.ui.platform.LocalDensity.current
@@ -3638,6 +3645,12 @@ zh = "${r.minScore} – ${Tier.ALL[r.index + 1].minScore - 1} 分", hi = "${r.mi
                     }
                     Column(
                         Modifier
+                            .then(
+                                // 스크롤하기 전(맨 위)의 위치만 기억
+                                if (isMine) Modifier.onGloballyPositioned {
+                                    if (myRowCenter == null) myRowCenter = it.positionInParent().y + it.size.height / 2f
+                                } else Modifier,
+                            )
                             .fillMaxWidth()
                             .padding(vertical = 2.dp)
                             .background(

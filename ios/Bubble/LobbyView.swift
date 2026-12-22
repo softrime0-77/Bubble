@@ -74,7 +74,62 @@ struct LobbyView: View {
             showRanking || showFriends || showDaily || showStarter || showAi || showSettings || renaming || confirmDelete
     }
 
-    var body: some View {
+    /// CI 스크린샷: "-open info" 캐릭터 설명 창, "-open picker" 캐릭터 바꾸기 창, "-open ranks" 계급표
+    private func openForScreenshot() {
+        let args = ProcessInfo.processInfo.arguments
+        if let i = args.firstIndex(of: "-open"), i + 1 < args.count, online.profile != nil {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                if args[i + 1] == "info" { showHeroInfo = true }
+                if args[i + 1] == "picker" { showCharacters = true }
+                if args[i + 1] == "ranks" { showRanks = true }
+            }
+        }
+    }
+
+    /// 🏆 랭킹 팝업
+    private var rankingSheet: some View {
+            sheetFrame(title: "🏆 " + LobbyText.ranking, onClose: { showRanking = false }) {
+                if let me = online.profile {
+                    VStack(spacing: 8) {
+                        RankTabsView(weekly: online.weeklyTab) { online.selectRankTab(weekly: $0) }
+                        if online.weeklyTab {
+                            WeeklyRankingView(w: online.weekly, myUid: me.uid, autoAskPush: me.tutorialSeen && online.welcome == nil) { cardOf = $0 }
+                        } else {
+                        Text(tr("🏆 처음부터 모은 점수(계급 점수) 순위예요", "🏆 Ranked by total score (your rank points)",
+                                zh: "🏆 按累计总分（段位分）排名", hi: "🏆 कुल स्कोर के हिसाब से रैंकिंग (आपके रैंक अंक)", es: "🏆 Clasificación por puntuación total", fr: "🏆 Classement au score total",
+                                ar: "🏆 الترتيب حسب مجموع النقاط (نقاط رتبتك)", de: "🏆 Rangliste nach Gesamtpunkten", pt: "🏆 Ranking pela pontuação total", ru: "🏆 Рейтинг по общему счёту", ja: "🏆 累計スコア（ランク点）の順位", th: "🏆 จัดอันดับตามคะแนนรวม (แต้มระดับของคุณ)", vi: "🏆 Xếp theo tổng điểm (điểm hạng của bạn)", id: "🏆 Diurutkan berdasarkan skor total (poin pangkatmu)", tw: "🏆 按累計總分（段位分）排名"))
+                            .font(.system(size: 11)).foregroundColor(UiColor.text.opacity(0.7))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Text(tr("🔄 1분마다 갱신 · 이름을 누르면 프로필 카드", "🔄 Updates every minute · tap a name for their card",
+                                zh: "🔄 每分钟更新 · 点名字查看名片", hi: "🔄 हर मिनट अपडेट · कार्ड देखने के लिए नाम दबाएँ", es: "🔄 Se actualiza cada minuto · toca un nombre", fr: "🔄 Mis à jour chaque minute · touche un nom",
+                                ar: "🔄 يتحدّث كل دقيقة · اضغط على اسم لرؤية بطاقته", de: "🔄 Jede Minute aktualisiert · Namen antippen", pt: "🔄 Atualiza a cada minuto · toque num nome",
+                                ru: "🔄 Обновляется каждую минуту · нажмите на имя", ja: "🔄 1分ごとに更新 · 名前をタップでカード", th: "🔄 อัปเดตทุกนาที · แตะชื่อเพื่อดูการ์ด", vi: "🔄 Cập nhật mỗi phút · chạm tên để xem thẻ", id: "🔄 Diperbarui tiap menit · ketuk nama untuk lihat kartunya", tw: "🔄 每分鐘更新 · 點名字查看名片"))
+                            .font(.system(size: 11)).foregroundColor(UiColor.text.opacity(0.55))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        ForEach(Array(online.leaderboard.enumerated()), id: \.element.uid) { i, p in
+                            let r = p.ranked(i + 1)
+                            RankingRowView(p: r, me: p.uid == me.uid) { cardOf = r }
+                        }
+                        // TOP 100 밖이면 내 순위와 위아래 2명
+                        if let r = online.myRank, !online.aroundMe.isEmpty {
+                            Text(tr("📍 내 순위: \(r)위", "📍 My rank: #\(r)", zh: "📍 我的排名：第 \(r) 名", hi: "📍 मेरी रैंक: #\(r)", es: "📍 Mi puesto: #\(r)",
+                                    fr: "📍 Mon rang : #\(r)", ar: "📍 ترتيبي: #\(r)", de: "📍 Mein Platz: #\(r)", pt: "📍 Minha posição: #\(r)", ru: "📍 Моё место: #\(r)",
+                                    ja: "📍 自分の順位：\(r)位", th: "📍 อันดับของฉัน: #\(r)", vi: "📍 Hạng của tôi: #\(r)", id: "📍 Peringkatku: #\(r)", tw: "📍 我的排名：第 \(r) 名"))
+                                .font(.system(size: 15, weight: .bold)).foregroundColor(UiColor.text)
+                                .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 10)
+                            ForEach(online.aroundMe) { row in
+                                RankingRowView(p: row.ranked, me: row.uid == me.uid) { cardOf = row.ranked }
+                            }
+                        }
+                        }
+                    }
+                }
+
+            }
+    }
+
+    /// 로비 화면 본체 (팝업 제외). body가 너무 커지면 컴파일러가 타입 검사 시간 초과로 실패해서 나눔
+    private var lobbyMain: some View {
         ZStack {
             // 🎨 장착한 캐릭터마다 다른 움직이는 배경
             CharacterScene(skin: online.profile?.equipped.shownSkin, paused: popupOn)
@@ -213,46 +268,13 @@ struct LobbyView: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
         }
+    }
+
+    var body: some View {
+        lobbyMain
         // 🧭 로비 메뉴 팝업들
         .sheet(isPresented: $showRanking) {
-            sheetFrame(title: "🏆 " + LobbyText.ranking, onClose: { showRanking = false }) {
-                if let me = online.profile {
-                    VStack(spacing: 8) {
-                        RankTabsView(weekly: online.weeklyTab) { online.selectRankTab(weekly: $0) }
-                        if online.weeklyTab {
-                            WeeklyRankingView(w: online.weekly, myUid: me.uid, autoAskPush: me.tutorialSeen && online.welcome == nil) { cardOf = $0 }
-                        } else {
-                        Text(tr("🏆 처음부터 모은 점수(계급 점수) 순위예요", "🏆 Ranked by total score (your rank points)",
-                                zh: "🏆 按累计总分（段位分）排名", hi: "🏆 कुल स्कोर के हिसाब से रैंकिंग (आपके रैंक अंक)", es: "🏆 Clasificación por puntuación total", fr: "🏆 Classement au score total",
-                                ar: "🏆 الترتيب حسب مجموع النقاط (نقاط رتبتك)", de: "🏆 Rangliste nach Gesamtpunkten", pt: "🏆 Ranking pela pontuação total", ru: "🏆 Рейтинг по общему счёту", ja: "🏆 累計スコア（ランク点）の順位", th: "🏆 จัดอันดับตามคะแนนรวม (แต้มระดับของคุณ)", vi: "🏆 Xếp theo tổng điểm (điểm hạng của bạn)", id: "🏆 Diurutkan berdasarkan skor total (poin pangkatmu)", tw: "🏆 按累計總分（段位分）排名"))
-                            .font(.system(size: 11)).foregroundColor(UiColor.text.opacity(0.7))
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        Text(tr("🔄 1분마다 갱신 · 이름을 누르면 프로필 카드", "🔄 Updates every minute · tap a name for their card",
-                                zh: "🔄 每分钟更新 · 点名字查看名片", hi: "🔄 हर मिनट अपडेट · कार्ड देखने के लिए नाम दबाएँ", es: "🔄 Se actualiza cada minuto · toca un nombre", fr: "🔄 Mis à jour chaque minute · touche un nom",
-                                ar: "🔄 يتحدّث كل دقيقة · اضغط على اسم لرؤية بطاقته", de: "🔄 Jede Minute aktualisiert · Namen antippen", pt: "🔄 Atualiza a cada minuto · toque num nome",
-                                ru: "🔄 Обновляется каждую минуту · нажмите на имя", ja: "🔄 1分ごとに更新 · 名前をタップでカード", th: "🔄 อัปเดตทุกนาที · แตะชื่อเพื่อดูการ์ด", vi: "🔄 Cập nhật mỗi phút · chạm tên để xem thẻ", id: "🔄 Diperbarui tiap menit · ketuk nama untuk lihat kartunya", tw: "🔄 每分鐘更新 · 點名字查看名片"))
-                            .font(.system(size: 11)).foregroundColor(UiColor.text.opacity(0.55))
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        ForEach(Array(online.leaderboard.enumerated()), id: \.element.uid) { i, p in
-                            let r = p.ranked(i + 1)
-                            RankingRowView(p: r, me: p.uid == me.uid) { cardOf = r }
-                        }
-                        // TOP 100 밖이면 내 순위와 위아래 2명
-                        if let r = online.myRank, !online.aroundMe.isEmpty {
-                            Text(tr("📍 내 순위: \(r)위", "📍 My rank: #\(r)", zh: "📍 我的排名：第 \(r) 名", hi: "📍 मेरी रैंक: #\(r)", es: "📍 Mi puesto: #\(r)",
-                                    fr: "📍 Mon rang : #\(r)", ar: "📍 ترتيبي: #\(r)", de: "📍 Mein Platz: #\(r)", pt: "📍 Minha posição: #\(r)", ru: "📍 Моё место: #\(r)",
-                                    ja: "📍 自分の順位：\(r)位", th: "📍 อันดับของฉัน: #\(r)", vi: "📍 Hạng của tôi: #\(r)", id: "📍 Peringkatku: #\(r)", tw: "📍 我的排名：第 \(r) 名"))
-                                .font(.system(size: 15, weight: .bold)).foregroundColor(UiColor.text)
-                                .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 10)
-                            ForEach(online.aroundMe) { row in
-                                RankingRowView(p: row.ranked, me: row.uid == me.uid) { cardOf = row.ranked }
-                            }
-                        }
-                        }
-                    }
-                }
-
-            }
+            rankingSheet
             // 이름을 누르면 프로필 카드 (팝업 위에 띄움)
             .overlay {
                 if let c = cardOf {
@@ -363,17 +385,7 @@ struct LobbyView: View {
         }
         .sheet(isPresented: $showAdmin) { AdminSheet { showAdmin = false } }
         .sheet(isPresented: $showMusic) { MusicPickerSheet { showMusic = false } }
-        .onAppear {
-            // CI 스크린샷: "-open info" 캐릭터 설명 창, "-open picker" 캐릭터 바꾸기 창, "-open ranks" 계급표
-            let args = ProcessInfo.processInfo.arguments
-            if let i = args.firstIndex(of: "-open"), i + 1 < args.count, online.profile != nil {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-                    if args[i + 1] == "info" { showHeroInfo = true }
-                    if args[i + 1] == "picker" { showCharacters = true }
-                    if args[i + 1] == "ranks" { showRanks = true }
-                }
-            }
-        }
+        .onAppear { openForScreenshot() }
         .sheet(isPresented: $showCharacters) {
             CharacterPickerSheet(onShop: { showCharacters = false; onShop() }) { showCharacters = false }
         }

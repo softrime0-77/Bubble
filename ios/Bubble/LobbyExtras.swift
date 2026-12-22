@@ -96,13 +96,15 @@ struct RanksSheet: View {
 
 /// 시트 공통 틀: 제목, 스크롤 내용, 닫기. [scrollTo]가 있으면 열릴 때 그 id의 줄을 가운데로
 func sheetFrame<C: View>(title: String, scrollTo: AnyHashable? = nil, onClose: @escaping () -> Void, @ViewBuilder content: () -> C) -> some View {
-    ZStack {
+    // ScrollViewReader의 클로저는 escaping이라 content를 직접 못 부름 → 먼저 만들어 둠
+    let rows = content()
+    return ZStack {
         LinearGradient(colors: [UiColor.bgTop, UiColor.bgBottom], startPoint: .top, endPoint: .bottom).ignoresSafeArea()
         VStack(spacing: 10) {
             Text(title).font(.system(size: 24, weight: .black)).foregroundColor(UiColor.primaryDark).padding(.top, 20)
             ScrollViewReader { proxy in
                 ScrollView {
-                    VStack(spacing: 6) { content() }
+                    VStack(spacing: 6) { rows }
                         .padding(16)
                         .background(RoundedRectangle(cornerRadius: 24).fill(.white.opacity(0.9)))
                         .padding(.horizontal, 16)

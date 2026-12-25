@@ -67,8 +67,8 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="bubble" android:host="invite" />
             </intent-filter>
-            <!-- 친구 초대 웹 링크 (앱이 설치돼 있으면 "앱으로 열기" 선택 가능) -->
-            <intent-filter>
+            <!-- 친구 초대 웹 링크 (autoVerify: 도메인의 /.well-known/assetlinks.json이 확인되면 브라우저를 거치지 않고 앱이 바로 열림) -->
+            <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />

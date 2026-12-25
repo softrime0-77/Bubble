@@ -38,6 +38,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -213,6 +214,8 @@ data class LobbyUi(
     val shopTour: Boolean = false,
     val onlineAvailable: Boolean = false,
     val needsLogin: Boolean = false,
+    /** 🎓 로그인 전에 튜토리얼을 이미 했음 → 로그인 뒤 튜토리얼을 또 권하지 않음 */
+    val guestTutorialUsed: Boolean = false,
     val error: String? = null,
     /** 잠깐 보여줄 안내 (예: 광고 보상 처리 중). */
     val info: String? = null,
@@ -263,6 +266,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private companion object {
         /** 로비에 있을 때 랭킹 새로고침 간격 */
         const val LEADERBOARD_REFRESH_MS = 60_000L
+
+        /** 로그인 전 튜토리얼 상태 (prefs "guestTutorial"): 시작함 · 건너뜀 · 끝까지 함 · 계정에 반영함 */
+        const val GUEST_STARTED = "started"
+        const val GUEST_SKIPPED = "skipped"
+        const val GUEST_DONE = "done"
+        const val GUEST_USED = "used"
     }
 
     private val repo = OnlineRepository(app)
@@ -325,8 +334,46 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun finishPrologue() {
+        val firstRun = !prefs.getBoolean("prologueSeen", false)
         _prologue.value = false
         prefs.edit().putBoolean("prologueSeen", true).apply()
+        // 🎓 처음 켰고 아직 로그인 전이면 로그인보다 튜토리얼 먼저 (친구 대전 링크로 들어왔으면 로그인부터)
+        if (firstRun && uid == null && guestTutorial == null && pendingBattle == null) {
+            setGuestTutorial(GUEST_STARTED)
+            startTutorial()
+        }
+    }
+
+    // ---------- 🎓 로그인 전에 한 튜토리얼 (폰에 기억해 두었다가 로그인하면 서버에 알리고 보상) ----------
+
+    private val guestTutorial: String? get() = prefs.getString("guestTutorial", null)
+
+    private val _guestReward = MutableStateFlow(guestTutorial == GUEST_DONE)
+    /** 로그인하면 받을 튜토리얼 보상이 있는지 (로그인 카드에 안내) */
+    val guestReward: StateFlow<Boolean> = _guestReward.asStateFlow()
+
+    private fun setGuestTutorial(v: String) {
+        prefs.edit().putString("guestTutorial", v).apply()
+        _guestReward.value = v == GUEST_DONE
+    }
+
+    /** 로그인 뒤: 로그인 전에 끝낸(또는 건너뛴) 튜토리얼을 이 계정에 반영. 보상은 서버가 계정당 한 번만 줌 */
+    private suspend fun claimGuestTutorial() {
+        val state = guestTutorial
+        if (state != GUEST_DONE && state != GUEST_SKIPPED) return
+        // 실패하면 기록을 남겨 두고 다음에 접속할 때 다시
+        val got = try {
+            repo.finishTutorial(state == GUEST_DONE)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            return
+        }
+        setGuestTutorial(GUEST_USED)
+        if (!got) return
+        // 환영 팝업에 가리지 않게 닫힌 뒤에 보상 축하
+        _lobby.first { it.welcome == null }
+        showTutorialReward()
     }
 
     fun dismissRankUp() = _lobby.update { it.copy(rankUpScore = null) }
@@ -755,8 +802,14 @@ zh = "你的账号已删除。感谢游玩 🐾", hi = "आपका खात�
                         Track.signUp("google")
                         _lobby.update { it.copy(welcome = w) }
                         // 새로 가입한 계정이면 이 폰에서 전에 봤어도 📜 프롤로그부터 (프롤로그 → 환영 → 튜토리얼)
-                        _prologue.value = true
+                        // 단, 방금 로그인 전에 프롤로그·튜토리얼을 본 사람에게는 또 보여 주지 않음
+                        if (guestTutorial == null || guestTutorial == GUEST_USED) _prologue.value = true
                     }
+                // 🎓 로그인 전에 튜토리얼을 했으면 권하는 팝업은 띄우지 않고 결과만 반영
+                if (guestTutorial == GUEST_DONE || guestTutorial == GUEST_SKIPPED) {
+                    _lobby.update { it.copy(guestTutorialUsed = true) }
+                    launch { claimGuestTutorial() }
+                }
                 // 🔥 출석·미션·선물 받기 서버를 미리 깨워 둠 (버튼을 누를 때 바로 받게)
                 launch { repo.warmUp() }
                 // 🔔 이 기기의 알림 토큰(또는 꺼짐)을 서버에 알려줌
@@ -1720,6 +1773,8 @@ zh = "📺 正在确认广告奖励… 分数马上返还", hi = "📺 विज
             board = TutorialScript.board,
             myName = _lobby.value.profile?.name ?: tr("나", "Me", ja = "自分", zh = "我", th = "ฉัน", vi = "Tôi", id = "Aku", hi = "मैं", ar = "أنا", es = "Yo", fr = "Moi", de = "Ich", pt = "Eu", ru = "Я", tw = "我"),
             opponentName = tr("연습 친구", "Practice buddy", ja = "れんしゅう相手", zh = "练习伙伴", th = "เพื่อนซ้อม", vi = "Bạn tập", id = "Teman latihan", hi = "अभ्यास साथी", ar = "رفيق التدريب", es = "Compañero de práctica", fr = "Partenaire d’entraînement", de = "Trainingspartner", pt = "Parceiro de treino", ru = "Напарник по тренировке", tw = "練習夥伴"),
+            // 🦄 튜토리얼에서는 내 캐릭터를 유니콘 햄스터로 (맛보기, 모습만)
+            mySkin = Animal.UNICORN,
             tutorial = 0,
             tutorialGreet = true,
         )
@@ -1766,15 +1821,21 @@ zh = "📺 正在确认广告奖励… 分数马上返还", hi = "📺 विज
             _lobby.update { it.copy(shopTour = true) }
             _screen.value = Screen.Shop
         }
-        if (uid == null || _lobby.value.profile == null) return
+        if (uid == null) {
+            // 로그인 전: 폰에 기억해 두었다가 로그인하면 반영 (끝까지 한 기록은 건너뛰기로 덮어쓰지 않음)
+            if (completed) setGuestTutorial(GUEST_DONE)
+            else if (guestTutorial != GUEST_DONE) setGuestTutorial(GUEST_SKIPPED)
+            return
+        }
+        if (_lobby.value.profile == null) return
         viewModelScope.launch {
             val got = runCatching { repo.finishTutorial(completed) }.getOrDefault(false)
-            if (got) {
-                _lobby.update {
-                    it.copy(mission = MissionReward(tr("🎓 튜토리얼 완료! 💖 부활물약 +1도 받았어요", "🎓 Tutorial done! You also got a 💖 revive potion", ja = "🎓 チュートリアル完了！💖 復活薬も1つ", zh = "🎓 教程完成！还获得 💖 复活药水 1 个", th = "🎓 จบบทสอนแล้ว! ได้ 💖 ยาชุบชีวิตด้วย", vi = "🎓 Xong hướng dẫn! Bạn còn nhận 💖 thuốc hồi sinh", id = "🎓 Tutorial selesai! Kamu juga dapat 💖 ramuan hidup", hi = "🎓 ट्यूटोरियल पूरा! साथ में 💖 रिवाइव पोशन भी मिला", ar = "🎓 انتهى الدرس التعليمي! وحصلت أيضًا على 💖 جرعة إحياء", es = "🎓 ¡Tutorial completado! También recibiste una 💖 poción de revivir", fr = "🎓 Tutoriel terminé ! Tu reçois aussi une 💖 potion de résurrection", de = "🎓 Tutorial geschafft! Dazu gibt’s einen 💖 Wiederbelebungstrank", pt = "🎓 Tutorial concluído! Você também ganhou uma 💖 poção de reviver", ru = "🎓 Обучение пройдено! А ещё вы получили 💖 зелье оживления", tw = "🎓 教學完成！還獲得 💖 復活藥水 1 個"), TutorialScript.COINS))
-                }
-            }
+            if (got) showTutorialReward()
         }
+    }
+
+    private fun showTutorialReward() = _lobby.update {
+        it.copy(mission = MissionReward(tr("🎓 튜토리얼 완료! 💖 부활물약 +1도 받았어요", "🎓 Tutorial done! You also got a 💖 revive potion", ja = "🎓 チュートリアル完了！💖 復活薬も1つ", zh = "🎓 教程完成！还获得 💖 复活药水 1 个", th = "🎓 จบบทสอนแล้ว! ได้ 💖 ยาชุบชีวิตด้วย", vi = "🎓 Xong hướng dẫn! Bạn còn nhận 💖 thuốc hồi sinh", id = "🎓 Tutorial selesai! Kamu juga dapat 💖 ramuan hidup", hi = "🎓 ट्यूटोरियल पूरा! साथ में 💖 रिवाइव पोशन भी मिला", ar = "🎓 انتهى الدرس التعليمي! وحصلت أيضًا على 💖 جرعة إحياء", es = "🎓 ¡Tutorial completado! También recibiste una 💖 poción de revivir", fr = "🎓 Tutoriel terminé ! Tu reçois aussi une 💖 potion de résurrection", de = "🎓 Tutorial geschafft! Dazu gibt’s einen 💖 Wiederbelebungstrank", pt = "🎓 Tutorial concluído! Você também ganhou uma 💖 poção de reviver", ru = "🎓 Обучение пройдено! А ещё вы получили 💖 зелье оживления", tw = "🎓 教學完成！還獲得 💖 復活藥水 1 個"), TutorialScript.COINS))
     }
 
     /** 🛒 상점 캐릭터 안내 닫기 */
@@ -1858,7 +1919,7 @@ zh = "📺 正在确认广告奖励… 分数马上返还", hi = "📺 विज
     fun leaveGame() {
         val g = _game.value
         // 튜토리얼 중에 나가면 건너뛴 것으로 (다시 안 띄움)
-        if (g.tutorial != null) { finishTutorial(false); return }
+        if (g.tutorial != null) { finishTutorial(completed = g.finished); return }
         val id = onlineGameId
         if (g.online && !g.finished && id != null) {
             viewModelScope.launch { repo.forfeit(id) }

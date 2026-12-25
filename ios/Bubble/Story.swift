@@ -44,9 +44,13 @@ final class StoryState: ObservableObject {
     private static let key = "prologueSeen"
     @Published var showPrologue = !UserDefaults.standard.bool(forKey: StoryState.key)
 
-    func finish() {
+    /// 프롤로그를 닫음. 이 폰에서 처음 본 것이면 true
+    @discardableResult
+    func finish() -> Bool {
+        let first = !UserDefaults.standard.bool(forKey: Self.key)
         showPrologue = false
         UserDefaults.standard.set(true, forKey: Self.key)
+        return first
     }
 }
 

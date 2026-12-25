@@ -838,6 +838,11 @@ private fun LobbyScreen(vm: AppViewModel) {
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     modifier = Modifier.fillMaxWidth(),
                                 ) {
+                                    // 🎓 로그인 전에 튜토리얼을 끝냈으면 받을 보상 안내
+                                    if (vm.guestReward.collectAsState().value) {
+                                        Text(GuestText.waiting, color = Color(0xFFC88A00), fontWeight = FontWeight.Black, fontSize = 14.sp, textAlign = TextAlign.Center)
+                                        Spacer(Modifier.height(6.dp))
+                                    }
                                     Text(tr(
                 "구글 계정으로 로그인하면\n점수와 전적이 계정에 저장돼요",
                 "Sign in with Google to save\nyour score and record",
@@ -862,6 +867,8 @@ private fun LobbyScreen(vm: AppViewModel) {
                                         Spacer(Modifier.width(10.dp))
                                         Text(tr("Google로 시작하기", "Continue with Google", zh = "使用 Google 继续", hi = "Google के साथ जारी रखें", es = "Continuar con Google", fr = "Continuer avec Google", ar = "المتابعة باستخدام Google", de = "Mit Google fortfahren", pt = "Continuar com o Google", ru = "Продолжить с Google", ja = "Google で続ける", th = "ดำเนินการต่อด้วย Google", vi = "Tiếp tục với Google", id = "Lanjut dengan Google", tw = "使用 Google 繼續"), fontWeight = FontWeight.Bold, fontSize = 16.sp)
                                     }
+                                    Spacer(Modifier.height(8.dp))
+                                    Text(GuestText.noLogin, fontSize = 12.sp, color = Ui.text.copy(alpha = 0.75f), textAlign = TextAlign.Center)
                                     if (ui.error != null) {
                                         Spacer(Modifier.height(8.dp))
                                         Text(ui.error!!, color = Ui.danger, fontSize = 12.sp, textAlign = TextAlign.Center)
@@ -1059,7 +1066,7 @@ private fun LobbyScreen(vm: AppViewModel) {
     if (showRules) RulesDialog(onTutorial = { showRules = false; vm.startTutorial() }) { showRules = false }
     // 🎓 처음 한 번: 튜토리얼 권하기 (가입 환영 팝업이 닫힌 뒤)
     val prof = ui.profile
-    if (prof != null && !prof.tutorialDone && !prof.tutorialSeen && ui.welcome == null && !tutorialAsked && !prologueShowing && !ui.landEnding) {
+    if (prof != null && !prof.tutorialDone && !prof.tutorialSeen && !ui.guestTutorialUsed && ui.welcome == null && !tutorialAsked && !prologueShowing && !ui.landEnding) {
         TutorialPrompt(
             onStart = { tutorialAsked = true; vm.startTutorial() },
             onLater = { tutorialAsked = true; vm.finishTutorial(false) },
@@ -2309,7 +2316,16 @@ zh = "💖 复活${GameLogic.setName(reviveTarget ?: 0)} · 剩 ${g.board.revive
             LaunchedEffect(Unit) { delay(1_200); showDone = true }
             val rewarded = vm.lobby.collectAsState().value.profile?.tutorialDone == true
             val canShop = vm.lobby.collectAsState().value.profile != null
-            if (showDone) TutorialDone(alreadyRewarded = rewarded, canShop = canShop, onClaim = { toShop -> vm.finishTutorial(true, toShop) })
+            // 로그인 전이면 "로그인하고 보상 받기" · "로그인 없이 AI와 연습"
+            val guest = vm.lobby.collectAsState().value.needsLogin
+            val activity = LocalContext.current
+            if (showDone) TutorialDone(
+                alreadyRewarded = rewarded,
+                canShop = canShop,
+                onLogin = if (guest) ({ vm.finishTutorial(true); vm.signInWithGoogle(activity) }) else null,
+                onPractice = if (guest) ({ vm.finishTutorial(true); vm.startAiGame(AiLevel.EASY) }) else null,
+                onClaim = { toShop -> vm.finishTutorial(true, toShop) },
+            )
         } else if (g.finished && g.reason == "abort") {
             // 친구가 끝내 안 들어와 승패 없이 취소된 판
             AbortOverlay(onLobby = { vm.leaveGame() })

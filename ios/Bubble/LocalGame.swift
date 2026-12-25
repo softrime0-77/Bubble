@@ -37,7 +37,7 @@ final class LocalGame: GameModel {
     var myTurn: Bool { !finished && !busy && turn == mySide }
     var turnSec: Int { level.turnSec }
     var myName: String { t("나") }
-    /// 로컬 연습은 캐릭터를 쓰지 않음 (CI 데모 스크린샷에서만 넣음)
+    /// 로컬 연습은 캐릭터를 쓰지 않음 (🎓 튜토리얼의 유니콘과 CI 데모 스크린샷에서만 넣음)
     @Published var mySkin: Animal? = nil
     @Published var opponentSkin: Animal? = nil
     /// ⏱ 로컬 연습은 시계 햄스터를 쓰지 않음 (CI 데모 스크린샷에서만 넣음)
@@ -88,6 +88,8 @@ final class LocalGame: GameModel {
         self.board = TutorialScript.board
         self.tutorial = 0
         self.tutorialGreet = true
+        // 🦄 튜토리얼에서는 내 캐릭터를 유니콘 햄스터로 (맛보기, 모습만)
+        self.mySkin = .unicorn
         self.turn = .cat
         Track.tutorialBegin()
     }

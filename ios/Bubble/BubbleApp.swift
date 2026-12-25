@@ -87,7 +87,8 @@ struct RootView: View {
                              game.stop()
                              // 🎓 튜토리얼을 끝내지 않고 나가면 건너뛴 것으로 (다시 안 띄움)
                              if game.tutorial != nil {
-                                 if !finished { Task { await online.finishTutorial(completed: false) } }
+                                 // (로그인 전에는 끝까지 한 것도 여기서 기억해 둠: 완료 화면이 뜨기 전에 나갔을 때)
+                                 if !finished || online.uid == nil { Task { await online.finishTutorial(completed: finished) } }
                                  screen = .lobby
                                  return
                              }
@@ -99,6 +100,11 @@ struct RootView: View {
                              game.stop()
                              online.shopTour = true
                              screen = .shop
+                         },
+                         onTutorialPractice: game.tutorial == nil ? nil : {
+                             // 🎓 로그인 전에 튜토리얼 끝 → 로그인 없이 AI(쉬움)와 연습
+                             game.stop()
+                             screen = .local(LocalGame(level: .easy))
                          })
                     .overlay { TimeHamsterAlerts(mine: game.myClock, theirs: game.opponentClock, delay: 0.3) }
                     .transition(.opacity)
@@ -172,7 +178,7 @@ struct RootView: View {
             if online.landEnding, screen.key == "lobby" || screen.key == "shop" {
                 LandEnding(name: online.profile?.name, wins: online.profile?.wins, landAt: online.profile?.landAt) { online.landEnding = false }.transition(.opacity)
             } else if story.showPrologue, screen.key == "lobby" {
-                PrologueView { story.finish() }.transition(.opacity)
+                PrologueView { finishPrologue() }.transition(.opacity)
             }
         }
         .animation(.easeInOut(duration: 0.3), value: story.showPrologue)
@@ -414,6 +420,14 @@ struct RootView: View {
     private func cancelFriendBattle() {
         friendTask?.cancel()
         screen = .lobby
+    }
+
+    /// 📜 프롤로그 끝: 처음 켰고 아직 로그인 전이면 로그인보다 🎓 튜토리얼 먼저 (친구 대전 링크로 들어왔으면 로그인부터)
+    private func finishPrologue() {
+        let first = story.finish()
+        guard first, online.uid == nil, online.guestTutorial == nil, online.pendingBattle == nil else { return }
+        online.guestTutorial = .started
+        screen = .local(LocalGame(tutorial: true))
     }
 
     private func joinPendingBattle() {

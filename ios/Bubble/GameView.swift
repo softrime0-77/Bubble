@@ -10,6 +10,8 @@ struct GameView<M: GameModel>: View {
     var rewardOffer: Int? = nil
     /// 🎓 튜토리얼 끝에 "상점 들어가 보기" (nil이면 로비로만)
     var onTutorialShop: (() -> Void)? = nil
+    /// 🎓 로그인 전에 튜토리얼을 끝내고 "로그인 없이 AI와 연습"을 누름
+    var onTutorialPractice: (() -> Void)? = nil
     /// 🔁 AI와 두는 동안에도 뒤에서 사람 상대를 찾는 중이면 그 마감 시각 (위쪽 줄에 작게 표시)
     var searchingUntil: Date? = nil
     var onStopSearching: (() -> Void)? = nil
@@ -92,10 +94,10 @@ struct GameView<M: GameModel>: View {
     private var oppRabbit: Bool { (game as? OnlineGame)?.opponentFx.contains(.rabbit) ?? (oppLook == .rabbit) }
 
     /// 🎓 튜토리얼 끝: 끝까지 했으면 보상(계정당 한 번), 아니면 건너뛰기. 그다음 로비로
-    private func finishTutorial(_ completed: Bool, toShop: Bool = false) {
+    private func finishTutorial(_ completed: Bool, toShop: Bool = false, then next: (() -> Void)? = nil) {
         if completed { Track.tutorialComplete() }
         Task { await OnlineService.shared.finishTutorial(completed: completed) }
-        if toShop, let go = onTutorialShop { go() } else { onLeave() }
+        if let next { next() } else if toShop, let go = onTutorialShop { go() } else { onLeave() }
     }
     private var opp: Side { game.mySide.opponent }
 
@@ -214,7 +216,10 @@ struct GameView<M: GameModel>: View {
             if game.finished, game.tutorial != nil {
                 if showTutorialDone {
                     TutorialDone(alreadyRewarded: OnlineService.shared.profile?.tutorialDone == true,
-                                 canShop: onTutorialShop != nil && OnlineService.shared.profile != nil) { toShop in finishTutorial(true, toShop: toShop) }
+                                 canShop: onTutorialShop != nil && OnlineService.shared.profile != nil,
+                                 // 로그인 전이면 로비(로그인 버튼)로 가거나 바로 AI와 연습
+                                 onLogin: OnlineService.shared.needsLogin ? { finishTutorial(true) } : nil,
+                                 onPractice: OnlineService.shared.needsLogin ? { finishTutorial(true, then: onTutorialPractice) } : nil) { toShop in finishTutorial(true, toShop: toShop) }
                         .transition(.opacity)
                 }
             } else if game.finished, game.reason == "abort" {

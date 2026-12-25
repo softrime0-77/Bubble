@@ -494,7 +494,7 @@ struct LobbyView: View {
     }
 
     private var needsTutorial: Bool {
-        guard let p = online.profile, !tutorialAsked, online.welcome == nil, !story.showPrologue, !online.landEnding else { return false }
+        guard let p = online.profile, !tutorialAsked, !online.guestTutorialUsed, online.welcome == nil, !story.showPrologue, !online.landEnding else { return false }
         return !p.tutorialDone && !p.tutorialSeen
     }
 
@@ -592,6 +592,12 @@ struct LobbyView: View {
             }
         } else {
             VStack(spacing: 8) {
+                // 🎓 로그인 전에 튜토리얼을 끝냈으면 받을 보상 안내
+                if online.guestTutorial == .done {
+                    Text(GuestText.waiting)
+                        .font(.system(size: 14, weight: .black)).foregroundColor(Color(hex: 0xC88A00)).multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 Text(tr("로그인하면\n점수와 전적이 계정에 저장돼요", "Sign in to save\nyour score and record",
                         zh: "登录后，\n分数和战绩会保存到账号", hi: "अपना स्कोर और रिकॉर्ड\nसहेजने के लिए साइन इन करें", es: "Inicia sesión para guardar\ntu puntuación y récord",
                         fr: "Connecte-toi pour sauvegarder\nton score et ton palmarès", ar: "سجّل الدخول لحفظ\nنقاطك وسجلّك", de: "Melde dich an, um\nPunkte und Bilanz zu speichern",
@@ -625,6 +631,9 @@ struct LobbyView: View {
                     .background(Capsule().fill(.white))
                     .overlay(Capsule().stroke(Color(hex: 0xDADCE0)))
                 }
+                Text(GuestText.noLogin)
+                    .font(.system(size: 12)).foregroundColor(UiColor.text.opacity(0.75)).multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                 if let e = online.error {
                     Text(e).font(.system(size: 12)).foregroundColor(UiColor.danger).multilineTextAlignment(.center)
                 }

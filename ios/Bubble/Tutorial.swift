@@ -313,6 +313,9 @@ struct TutorialDone: View {
     /// 이미 보상을 받은 계정이면 보상 버튼은 비활성
     var alreadyRewarded = false
     var canShop = true
+    /// 로그인 전이면: 로그인하고 보상 받기 / 로그인 없이 AI와 연습 (둘 다 있을 때만 로비 버튼 대신 나옴)
+    var onLogin: (() -> Void)? = nil
+    var onPractice: (() -> Void)? = nil
     let onClaim: (_ toShop: Bool) -> Void
     @State private var page = 0
 
@@ -380,6 +383,9 @@ struct TutorialDone: View {
                                 zh: "🎁 奖励：💰 +\(TutorialScript.coins) · 💖 +1", hi: "🎁 इनाम: 💰 +\(TutorialScript.coins) · 💖 +1", es: "🎁 Recompensa: 💰 +\(TutorialScript.coins) · 💖 +1", fr: "🎁 Récompense : 💰 +\(TutorialScript.coins) · 💖 +1", ar: "🎁 المكافأة: 💰 +\(TutorialScript.coins) · 💖 +1", de: "🎁 Belohnung: 💰 +\(TutorialScript.coins) · 💖 +1", pt: "🎁 Recompensa: 💰 +\(TutorialScript.coins) · 💖 +1", ru: "🎁 Награда: 💰 +\(TutorialScript.coins) · 💖 +1", ja: "🎁 報酬：💰 +\(TutorialScript.coins) · 💖 +1", th: "🎁 รางวัล: 💰 +\(TutorialScript.coins) · 💖 +1", vi: "🎁 Thưởng: 💰 +\(TutorialScript.coins) · 💖 +1", id: "🎁 Hadiah: 💰 +\(TutorialScript.coins) · 💖 +1", tw: "🎁 獎勵：💰 +\(TutorialScript.coins) · 💖 +1"))
                             .font(.system(size: 16, weight: .black)).foregroundColor(Color(hex: 0xC88A00))
                     }
+                    if let onLogin, let onPractice {
+                        guestButtons(onLogin, onPractice)
+                    } else {
                     if canShop {
                         Button { onClaim(true) } label: {
                             Text("🛒 " + claim + tr("상점 들어가 보기", "visit the shop", zh: "逛逛商店", hi: "दुकान देखें", es: "ir a la tienda", fr: "aller à la boutique", ar: "زُر المتجر", de: "zum Shop", pt: "ir à loja", ru: "в магазин", ja: "ショップをのぞく", th: "ไปดูร้านค้า", vi: "ghé cửa hàng", id: "kunjungi toko", tw: "逛逛商店"))
@@ -398,12 +404,52 @@ struct TutorialDone: View {
                                 : AnyShapeStyle(LinearGradient(colors: [UiColor.primary, UiColor.accent], startPoint: .leading, endPoint: .trailing))))
                     }
                     .buttonStyle(.plain)
+                    }
                 }
             }
             .padding(20)
             .background(RoundedRectangle(cornerRadius: 28).fill(LinearGradient(colors: [.white, Color(hex: 0xF6EEFF)], startPoint: .top, endPoint: .bottom)))
             .padding(20)
         }
+    }
+
+    /// 로그인 전에 끝낸 튜토리얼의 마지막 버튼 두 개
+    @ViewBuilder
+    private func guestButtons(_ onLogin: @escaping () -> Void, _ onPractice: @escaping () -> Void) -> some View {
+        Button(action: onLogin) {
+            Text(GuestText.login)
+                .font(.system(size: 16, weight: .black)).foregroundColor(.white).multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity).padding(.horizontal, 12).padding(.vertical, 13)
+                .background(Capsule().fill(LinearGradient(colors: [Color(hex: 0xFFB300), UiColor.primary, UiColor.accent], startPoint: .leading, endPoint: .trailing)))
+        }
+        .buttonStyle(.plain)
+        Button(action: onPractice) {
+            Text(GuestText.practice)
+                .font(.system(size: 15, weight: .black)).foregroundColor(UiColor.text).multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity).padding(.horizontal, 12).padding(.vertical, 12)
+                .background(Capsule().fill(Color.black.opacity(0.08)))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// 로그인 전 안내 문구
+enum GuestText {
+    static var login: String {
+        tr("🎁 로그인하고 보상 받기", "🎁 Sign in & claim reward",
+        zh: "🎁 登录领取奖励", hi: "🎁 साइन इन करें और इनाम लें", es: "🎁 Inicia sesión y recibe el premio", fr: "🎁 Se connecter et récupérer", ar: "🎁 سجّل الدخول واستلم المكافأة", de: "🎁 Anmelden & Belohnung holen", pt: "🎁 Entrar e resgatar prêmio", ru: "🎁 Войти и забрать награду", ja: "🎁 ログインして報酬を受け取る", th: "🎁 เข้าสู่ระบบรับรางวัล", vi: "🎁 Đăng nhập nhận thưởng", id: "🎁 Masuk & ambil hadiah", tw: "🎁 登入領取獎勵")
+    }
+    static var practice: String {
+        tr("🤖 로그인 없이 AI와 연습", "🤖 Practice vs AI, no sign-in",
+        zh: "🤖 不登录，先和 AI 练习", hi: "🤖 बिना साइन इन AI से अभ्यास", es: "🤖 Practicar con la IA sin cuenta", fr: "🤖 S’entraîner contre l’IA sans compte", ar: "🤖 تدرّب ضد الذكاء الاصطناعي دون تسجيل", de: "🤖 Ohne Anmeldung gegen KI üben", pt: "🤖 Treinar com a IA sem entrar", ru: "🤖 Тренировка с ИИ без входа", ja: "🤖 ログインせずAIと練習", th: "🤖 ฝึกกับ AI โดยไม่ต้องเข้าสู่ระบบ", vi: "🤖 Luyện với AI, không cần đăng nhập", id: "🤖 Latihan lawan AI tanpa masuk", tw: "🤖 不登入，先和 AI 練習")
+    }
+    static var waiting: String {
+        tr("🎁 로그인하면 튜토리얼 보상을 받아요!\n💰 +\(TutorialScript.coins) · 💖 +1", "🎁 Sign in to get your tutorial reward!\n💰 +\(TutorialScript.coins) · 💖 +1",
+        zh: "🎁 登录即可领取教程奖励！\n💰 +\(TutorialScript.coins) · 💖 +1", hi: "🎁 ट्यूटोरियल का इनाम पाने के लिए साइन इन करें!\n💰 +\(TutorialScript.coins) · 💖 +1", es: "🎁 ¡Inicia sesión y recibe el premio del tutorial!\n💰 +\(TutorialScript.coins) · 💖 +1", fr: "🎁 Connecte-toi pour recevoir la récompense du tutoriel !\n💰 +\(TutorialScript.coins) · 💖 +1", ar: "🎁 سجّل الدخول لاستلام مكافأة الدرس!\n💰 +\(TutorialScript.coins) · 💖 +1", de: "🎁 Melde dich an und hol dir die Tutorial-Belohnung!\n💰 +\(TutorialScript.coins) · 💖 +1", pt: "🎁 Entre para receber o prêmio do tutorial!\n💰 +\(TutorialScript.coins) · 💖 +1", ru: "🎁 Войдите, чтобы получить награду за обучение!\n💰 +\(TutorialScript.coins) · 💖 +1", ja: "🎁 ログインするとチュートリアル報酬がもらえるよ！\n💰 +\(TutorialScript.coins) · 💖 +1", th: "🎁 เข้าสู่ระบบเพื่อรับรางวัลบทสอน!\n💰 +\(TutorialScript.coins) · 💖 +1", vi: "🎁 Đăng nhập để nhận thưởng hướng dẫn!\n💰 +\(TutorialScript.coins) · 💖 +1", id: "🎁 Masuk untuk ambil hadiah tutorial!\n💰 +\(TutorialScript.coins) · 💖 +1", tw: "🎁 登入即可領取教學獎勵！\n💰 +\(TutorialScript.coins) · 💖 +1")
+    }
+    static var noLogin: String {
+        tr("로그인 없이도 🤖 AI 대전으로 연습할 수 있어요", "No sign-in needed to practice in 🤖 AI Battle",
+        zh: "不登录也能在 🤖 AI 对战中练习", hi: "बिना साइन इन भी 🤖 AI मुकाबला में अभ्यास कर सकते हैं", es: "Puedes practicar en 🤖 Batalla contra IA sin iniciar sesión", fr: "Tu peux t’entraîner en 🤖 Combat contre l’IA sans te connecter", ar: "يمكنك التدرّب في 🤖 معركة ضد الذكاء الاصطناعي دون تسجيل الدخول", de: "Im 🤖 KI-Duell kannst du auch ohne Anmeldung üben", pt: "Dá para treinar na 🤖 Batalha contra IA sem entrar", ru: "В 🤖 бою с ИИ можно тренироваться без входа", ja: "ログインしなくても 🤖 AI対戦で練習できるよ", th: "ฝึกใน 🤖 แข่งกับ AI ได้โดยไม่ต้องเข้าสู่ระบบ", vi: "Không cần đăng nhập vẫn luyện được ở 🤖 Đấu với AI", id: "Bisa latihan di 🤖 Laga AI tanpa masuk", tw: "不登入也能在 🤖 AI 對戰中練習")
     }
 }
 

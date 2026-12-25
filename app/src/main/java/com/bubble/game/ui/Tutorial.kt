@@ -363,7 +363,14 @@ private fun tutorialPages(): List<TutorialPage> = listOf(
  * [canShop]이면 마지막 장에서 상점으로 바로 들어가 볼 수 있어요 ([onClaim]의 인자 true).
  */
 @Composable
-fun TutorialDone(alreadyRewarded: Boolean = false, canShop: Boolean = true, onClaim: (toShop: Boolean) -> Unit) {
+fun TutorialDone(
+    alreadyRewarded: Boolean = false,
+    canShop: Boolean = true,
+    /** 로그인 전이면: 로그인하고 보상 받기 / 로그인 없이 AI와 연습 (둘 다 있을 때만 로비 버튼 대신 나옴) */
+    onLogin: (() -> Unit)? = null,
+    onPractice: (() -> Unit)? = null,
+    onClaim: (toShop: Boolean) -> Unit,
+) {
     val t = rememberInfiniteTransition(label = "tutDone")
     val glow by t.animateFloat(0.85f, 1.05f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "glow")
     val pages = remember { tutorialPages() }
@@ -388,7 +395,8 @@ fun TutorialDone(alreadyRewarded: Boolean = false, canShop: Boolean = true, onCl
             Text(p.title, fontSize = 24.sp, fontWeight = FontWeight.Black, color = Ui.primaryDark, textAlign = TextAlign.Center)
             Spacer(Modifier.height(10.dp))
             p.art?.let { it(); Spacer(Modifier.height(6.dp)) }
-            Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
+            // 글이 길면 글만 스크롤 (아래 버튼은 늘 다 보이게)
+            Column(Modifier.weight(1f, fill = false).heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
                 p.lines.forEach { line ->
                     Text(line, fontSize = 14.sp, color = Ui.text, lineHeight = 19.sp, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp))
                 }
@@ -435,6 +443,11 @@ fun TutorialDone(alreadyRewarded: Boolean = false, canShop: Boolean = true, onCl
                         tr("🎁 보상: 💰 +${TutorialScript.COINS} · 💖 +1", "🎁 Reward: 💰 +${TutorialScript.COINS} · 💖 +1", ja = "🎁 報酬：💰 +${TutorialScript.COINS} · 💖 +1", zh = "🎁 奖励：💰 +${TutorialScript.COINS} · 💖 +1", th = "🎁 รางวัล: 💰 +${TutorialScript.COINS} · 💖 +1", vi = "🎁 Thưởng: 💰 +${TutorialScript.COINS} · 💖 +1", id = "🎁 Hadiah: 💰 +${TutorialScript.COINS} · 💖 +1", hi = "🎁 इनाम: 💰 +${TutorialScript.COINS} · 💖 +1", ar = "🎁 المكافأة: 💰 +${TutorialScript.COINS} · 💖 +1", es = "🎁 Recompensa: 💰 +${TutorialScript.COINS} · 💖 +1", fr = "🎁 Récompense : 💰 +${TutorialScript.COINS} · 💖 +1", de = "🎁 Belohnung: 💰 +${TutorialScript.COINS} · 💖 +1", pt = "🎁 Recompensa: 💰 +${TutorialScript.COINS} · 💖 +1", ru = "🎁 Награда: 💰 +${TutorialScript.COINS} · 💖 +1", tw = "🎁 獎勵：💰 +${TutorialScript.COINS} · 💖 +1"),
                         fontSize = (16 * glow).sp, fontWeight = FontWeight.Black, color = Color(0xFFC88A00),
                     )
+                }
+                if (onLogin != null && onPractice != null) {
+                    Spacer(Modifier.height(8.dp))
+                    GuestDoneButtons(onLogin, onPractice)
+                    return@Column
                 }
                 Spacer(Modifier.height(8.dp))
                 val claim = if (alreadyRewarded) "" else tr("보상 받고 ", "Claim & ", ja = "報酬を受け取って", zh = "领取奖励并", th = "รับรางวัลแล้ว ", vi = "Nhận thưởng & ", id = "Ambil & ", hi = "लें और ", ar = "استلم و", es = "Recibir e ", fr = "Récupérer et ", de = "Abholen & ", pt = "Resgatar e ", ru = "Забрать и ", tw = "領取獎勵並")
@@ -510,6 +523,40 @@ fun ShopTourCard(onDismiss: () -> Unit) {
                 .padding(vertical = 10.dp),
         )
     }
+}
+
+/** 로그인 전에 끝낸 튜토리얼의 마지막 버튼 두 개 */
+@Composable
+private fun GuestDoneButtons(onLogin: () -> Unit, onPractice: () -> Unit) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .background(Brush.horizontalGradient(listOf(Color(0xFFFFB300), Ui.primary, Ui.accent)), RoundedCornerShape(50))
+            .clickable(onClick = onLogin)
+            .padding(horizontal = 12.dp, vertical = 13.dp),
+        contentAlignment = Alignment.Center,
+    ) { Text(GuestText.login, color = Color.White, fontWeight = FontWeight.Black, fontSize = 16.sp, textAlign = TextAlign.Center) }
+    Spacer(Modifier.height(8.dp))
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .background(Color(0x14000000), RoundedCornerShape(50))
+            .clickable(onClick = onPractice)
+            .padding(horizontal = 12.dp, vertical = 12.dp),
+        contentAlignment = Alignment.Center,
+    ) { Text(GuestText.practice, color = Ui.text, fontWeight = FontWeight.Black, fontSize = 15.sp, textAlign = TextAlign.Center) }
+}
+
+/** 로그인 전 안내 문구 */
+internal object GuestText {
+    val login: String get() = tr("🎁 로그인하고 보상 받기", "🎁 Sign in & claim reward",
+        zh = "🎁 登录领取奖励", hi = "🎁 साइन इन करें और इनाम लें", es = "🎁 Inicia sesión y recibe el premio", fr = "🎁 Se connecter et récupérer", ar = "🎁 سجّل الدخول واستلم المكافأة", de = "🎁 Anmelden & Belohnung holen", pt = "🎁 Entrar e resgatar prêmio", ru = "🎁 Войти и забрать награду", ja = "🎁 ログインして報酬を受け取る", th = "🎁 เข้าสู่ระบบรับรางวัล", vi = "🎁 Đăng nhập nhận thưởng", id = "🎁 Masuk & ambil hadiah", tw = "🎁 登入領取獎勵")
+    val practice: String get() = tr("🤖 로그인 없이 AI와 연습", "🤖 Practice vs AI, no sign-in",
+        zh = "🤖 不登录，先和 AI 练习", hi = "🤖 बिना साइन इन AI से अभ्यास", es = "🤖 Practicar con la IA sin cuenta", fr = "🤖 S’entraîner contre l’IA sans compte", ar = "🤖 تدرّب ضد الذكاء الاصطناعي دون تسجيل", de = "🤖 Ohne Anmeldung gegen KI üben", pt = "🤖 Treinar com a IA sem entrar", ru = "🤖 Тренировка с ИИ без входа", ja = "🤖 ログインせずAIと練習", th = "🤖 ฝึกกับ AI โดยไม่ต้องเข้าสู่ระบบ", vi = "🤖 Luyện với AI, không cần đăng nhập", id = "🤖 Latihan lawan AI tanpa masuk", tw = "🤖 不登入，先和 AI 練習")
+    val waiting: String get() = tr("🎁 로그인하면 튜토리얼 보상을 받아요!\n💰 +${TutorialScript.COINS} · 💖 +1", "🎁 Sign in to get your tutorial reward!\n💰 +${TutorialScript.COINS} · 💖 +1",
+        zh = "🎁 登录即可领取教程奖励！\n💰 +${TutorialScript.COINS} · 💖 +1", hi = "🎁 ट्यूटोरियल का इनाम पाने के लिए साइन इन करें!\n💰 +${TutorialScript.COINS} · 💖 +1", es = "🎁 ¡Inicia sesión y recibe el premio del tutorial!\n💰 +${TutorialScript.COINS} · 💖 +1", fr = "🎁 Connecte-toi pour recevoir la récompense du tutoriel !\n💰 +${TutorialScript.COINS} · 💖 +1", ar = "🎁 سجّل الدخول لاستلام مكافأة الدرس!\n💰 +${TutorialScript.COINS} · 💖 +1", de = "🎁 Melde dich an und hol dir die Tutorial-Belohnung!\n💰 +${TutorialScript.COINS} · 💖 +1", pt = "🎁 Entre para receber o prêmio do tutorial!\n💰 +${TutorialScript.COINS} · 💖 +1", ru = "🎁 Войдите, чтобы получить награду за обучение!\n💰 +${TutorialScript.COINS} · 💖 +1", ja = "🎁 ログインするとチュートリアル報酬がもらえるよ！\n💰 +${TutorialScript.COINS} · 💖 +1", th = "🎁 เข้าสู่ระบบเพื่อรับรางวัลบทสอน!\n💰 +${TutorialScript.COINS} · 💖 +1", vi = "🎁 Đăng nhập để nhận thưởng hướng dẫn!\n💰 +${TutorialScript.COINS} · 💖 +1", id = "🎁 Masuk untuk ambil hadiah tutorial!\n💰 +${TutorialScript.COINS} · 💖 +1", tw = "🎁 登入即可領取教學獎勵！\n💰 +${TutorialScript.COINS} · 💖 +1")
+    val noLogin: String get() = tr("로그인 없이도 🤖 AI 대전으로 연습할 수 있어요", "No sign-in needed to practice in 🤖 AI Battle",
+        zh = "不登录也能在 🤖 AI 对战中练习", hi = "बिना साइन इन भी 🤖 AI मुकाबला में अभ्यास कर सकते हैं", es = "Puedes practicar en 🤖 Batalla contra IA sin iniciar sesión", fr = "Tu peux t’entraîner en 🤖 Combat contre l’IA sans te connecter", ar = "يمكنك التدرّب في 🤖 معركة ضد الذكاء الاصطناعي دون تسجيل الدخول", de = "Im 🤖 KI-Duell kannst du auch ohne Anmeldung üben", pt = "Dá para treinar na 🤖 Batalha contra IA sem entrar", ru = "В 🤖 бою с ИИ можно тренироваться без входа", ja = "ログインしなくても 🤖 AI対戦で練習できるよ", th = "ฝึกใน 🤖 แข่งกับ AI ได้โดยไม่ต้องเข้าสู่ระบบ", vi = "Không cần đăng nhập vẫn luyện được ở 🤖 Đấu với AI", id = "Bisa latihan di 🤖 Laga AI tanpa masuk", tw = "不登入也能在 🤖 AI 對戰中練習")
 }
 
 /** 로비: 처음 한 번 튜토리얼 권하기 */

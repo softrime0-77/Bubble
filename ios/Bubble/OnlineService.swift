@@ -381,6 +381,14 @@ final class OnlineService: ObservableObject {
 
     var needsLogin: Bool { available && uid == nil && !loading }
 
+    /// 🎓 로그인 전에 한 튜토리얼: 폰에 기억해 두었다가 로그인하면 서버에 알리고 보상
+    enum GuestTutorial: String { case started, skipped, done, used }
+    @Published var guestTutorial = UserDefaults.standard.string(forKey: "guest_tutorial").flatMap(GuestTutorial.init(rawValue:)) {
+        didSet { UserDefaults.standard.set(guestTutorial?.rawValue, forKey: "guest_tutorial") }
+    }
+    /// 이번 로그인에서는 튜토리얼 권하기를 띄우지 않음
+    private(set) var guestTutorialUsed = false
+
     private init() {
         if Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil {
             FirebaseApp.configure()
@@ -895,13 +903,33 @@ final class OnlineService: ObservableObject {
     /// 미션 보상 받기 → 축하 팝업 ([label]은 팝업에 보여줄 미션 이름)
     /// 🎓 튜토리얼 끝(또는 건너뛰기). 처음 끝까지 했으면 💰 +20 · 💖 +1 (서버가 계정당 한 번)
     func finishTutorial(completed: Bool) async {
-        guard uid != nil, profile != nil else { return }
-        guard let r = try? await call("finishTutorial", ["completed": completed]) else { return }
+        if uid == nil {
+            // 로그인 전: 폰에 기억해 두었다가 로그인하면 반영 (끝까지 한 기록은 건너뛰기로 덮어쓰지 않음)
+            if completed { guestTutorial = .done } else if guestTutorial != .done { guestTutorial = .skipped }
+            return
+        }
+        guard profile != nil else { return }
+        _ = await sendTutorial(completed: completed)
+    }
+
+    /// 로그인 뒤: 로그인 전에 끝낸(또는 건너뛴) 튜토리얼을 이 계정에 반영. 보상은 서버가 계정당 한 번만 줌
+    private func claimGuestTutorial() async {
+        guard guestTutorial == .done || guestTutorial == .skipped else { return }
+        // 실패하면 기록을 남겨 두고 다음에 접속할 때 다시
+        if await sendTutorial(completed: guestTutorial == .done) { guestTutorial = .used }
+    }
+
+    /// 서버에 튜토리얼 결과를 알리고, 보상을 받았으면 축하 화면. 서버에 닿았으면 true
+    private func sendTutorial(completed: Bool) async -> Bool {
+        guard let r = try? await call("finishTutorial", ["completed": completed]) else { return false }
         if r["reward"] as? Bool == true {
+            // 환영 안내에 가리지 않게 닫힌 뒤에 보상 축하
+            while welcome != nil, !Task.isCancelled { try? await Task.sleep(nanoseconds: 300_000_000) }
             mission = MissionReward(label: tr("🎓 튜토리얼 완료! 💖 부활물약 +1도 받았어요", "🎓 Tutorial done! You also got a 💖 revive potion",
                                               zh: "🎓 教程完成！还获得 💖 复活药水 1 个", hi: "🎓 ट्यूटोरियल पूरा! साथ में 💖 रिवाइव पोशन भी मिला", es: "🎓 ¡Tutorial completado! También recibiste una 💖 poción de revivir", fr: "🎓 Tutoriel terminé ! Tu reçois aussi une 💖 potion de résurrection", ar: "🎓 انتهى الدرس التعليمي! وحصلت أيضًا على 💖 جرعة إحياء", de: "🎓 Tutorial geschafft! Dazu gibt’s einen 💖 Wiederbelebungstrank", pt: "🎓 Tutorial concluído! Você também ganhou uma 💖 poção de reviver", ru: "🎓 Обучение пройдено! А ещё вы получили 💖 зелье оживления", ja: "🎓 チュートリアル完了！💖 復活薬も1つ", th: "🎓 จบบทสอนแล้ว! ได้ 💖 ยาชุบชีวิตด้วย", vi: "🎓 Xong hướng dẫn! Bạn còn nhận 💖 thuốc hồi sinh", id: "🎓 Tutorial selesai! Kamu juga dapat 💖 ramuan hidup", tw: "🎓 教學完成！還獲得 💖 復活藥水 1 個"),
                                     coins: TutorialScript.coins)
         }
+        return true
     }
 
     func claimMission(_ id: String, label: String) async {
@@ -1018,6 +1046,8 @@ final class OnlineService: ObservableObject {
         stopSession()
         uid = id
         loading = true
+        // 🎓 로그인 전에 튜토리얼을 했으면 로그인 뒤 또 권하지 않음
+        guestTutorialUsed = guestTutorial == .done || guestTutorial == .skipped
         sessionTasks.append(Task {
             do {
                 let r = try await call("ensureProfile", ["name": Self.randomNickname(), "country": Self.deviceCountry])
@@ -1025,8 +1055,11 @@ final class OnlineService: ObservableObject {
                     welcome = (kind, (r["score"] as? Int) ?? Self.startScore)
                     Track.signUp(method: signedInWithApple ? "apple" : "google")
                     // 새로 가입한 계정이면 이 폰에서 전에 봤어도 📜 프롤로그부터 (프롤로그 → 환영 → 튜토리얼)
-                    StoryState.shared.showPrologue = true
+                    // 단, 방금 로그인 전에 프롤로그·튜토리얼을 본 사람에게는 또 보여 주지 않음
+                    if guestTutorial == nil || guestTutorial == .used { StoryState.shared.showPrologue = true }
                 }
+                // 🎓 로그인 전에 튜토리얼을 했으면 그 결과를 반영 (보상)
+                Task { [weak self] in await self?.claimGuestTutorial() }
                 // 🔥 출석·미션·선물 받기 서버를 미리 깨워 둠 (버튼을 누를 때 바로 받게). 실패해도 무시
                 Task { [weak self] in
                     for name in ["claimDaily", "claimMission", "claimGifts"] { _ = try? await self?.call(name, ["warm": true]) }

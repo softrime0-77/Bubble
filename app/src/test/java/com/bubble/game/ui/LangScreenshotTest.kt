@@ -448,6 +448,32 @@ class LangScreenshotTest(private val lang: Lang.Code) {
         shot("tutorial_ways", 600)
     }
 
+    /** 🎓 로그인 전에 튜토리얼을 끝냈을 때의 마지막 쪽 */
+    @Test
+    fun tutorialDoneGuest() {
+        rule.mainClock.autoAdvance = false
+        rule.setContent { TutorialDone(canShop = false, onLogin = {}, onPractice = {}) {} }
+        rule.mainClock.advanceTimeBy(500)
+        while (rule.onAllNodesWithText(GuestText.login).fetchSemanticsNodes().isEmpty()) {
+            val n = rule.onAllNodesWithText("›", substring = true).fetchSemanticsNodes().size
+            rule.onAllNodesWithText("›", substring = true)[n - 1].performClick()
+            rule.mainClock.advanceTimeBy(300)
+        }
+        shot("tutorial_done_guest", 600)
+    }
+
+    /** 로그인 카드: 튜토리얼 보상 안내 + "로그인 없이도 연습" */
+    @Test
+    fun loginWithReward() {
+        rule.mainClock.autoAdvance = false
+        ApplicationProvider.getApplicationContext<android.content.Context>()
+            .getSharedPreferences("bubble_prefs", android.content.Context.MODE_PRIVATE).edit().putString("guestTutorial", "done").commit()
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        vm.debugSetLobby { it.copy(onlineAvailable = true, loading = false, needsLogin = true) }
+        rule.setContent { BubbleApp(vm) }
+        shot("login_reward")
+    }
+
     @Test
     fun shopTour() {
         rule.mainClock.autoAdvance = false

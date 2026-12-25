@@ -125,7 +125,8 @@ internal fun LobbyTour(bounds: Map<TourSpot, Rect>, onDone: (play: Boolean) -> U
         val below = target.center.y < size.height * 0.55f
         // 📍 절대 좌표라서 아랍어(오른쪽→왼쪽)에서도 뒤집히지 않게 LTR로 배치
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-            Text(
+            // 바깥 Box가 오른쪽부터 놓지 않게 LTR 상자로 한 번 더 감쌈
+            Box(Modifier.fillMaxSize()) { Text(
                 if (below) "👆" else "👇", fontSize = 40.sp,
                 modifier = Modifier.offset {
                     IntOffset(
@@ -133,7 +134,7 @@ internal fun LobbyTour(bounds: Map<TourSpot, Rect>, onDone: (play: Boolean) -> U
                         (if (below) hole.bottom + (2 + 8 * bob).dp.toPx() else hole.top - (54 + 8 * bob).dp.toPx()).toInt(),
                     )
                 },
-            )
+            ) }
         }
         val gap = 68.dp
         Column(Modifier.fillMaxSize().padding(horizontal = 24.dp)) {

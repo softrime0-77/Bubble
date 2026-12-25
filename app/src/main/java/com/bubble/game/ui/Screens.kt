@@ -93,6 +93,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.layout.positionInRoot
@@ -756,6 +757,9 @@ private fun LobbyScreen(vm: AppViewModel) {
     val popupOn = showRanking || showFriends || showDaily || showStarter || showAi || showSettings || showCharacters || showHeroInfo ||
         showRules || showRanks || showAdmin || showMusic || cardOf != null
     CharacterScene(p?.equipped.shownSkin(), Modifier.fillMaxSize(), paused = popupOn)
+    // 🧭 로비 안내가 짚을 곳의 자리 (화면 절대 좌표)
+    val tourBounds = remember { mutableStateMapOf<TourSpot, androidx.compose.ui.geometry.Rect>() }
+    fun Modifier.tourSpot(s: TourSpot) = onGloballyPositioned { tourBounds[s] = it.boundsInRoot() }
     Column(
         Modifier
             .fillMaxSize()
@@ -893,7 +897,7 @@ private fun LobbyScreen(vm: AppViewModel) {
                             Spacer(Modifier.height(4.dp))
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.clickable { showRanks = true },
+                                modifier = Modifier.tourSpot(TourSpot.RANKS).clickable { showRanks = true },
                             ) {
                                 RankBadge(p.score)
                                 Spacer(Modifier.width(4.dp))
@@ -961,7 +965,7 @@ private fun LobbyScreen(vm: AppViewModel) {
         Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp * sideScale), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (p != null) {
-                    LobbyIconButton("🛒", tr("상점", "Shop", zh = "商店", hi = "दुकान", es = "Tienda", fr = "Boutique", ar = "المتجر", de = "Shop", pt = "Loja", ru = "Магазин", ja = "ショップ", th = "ร้านค้า", vi = "Cửa hàng", id = "Toko", tw = "商店"), bg = Ui.gold, bob = true, scale = sideScale, onClick = vm::openShop)
+                    LobbyIconButton("🛒", tr("상점", "Shop", zh = "商店", hi = "दुकान", es = "Tienda", fr = "Boutique", ar = "المتجر", de = "Shop", pt = "Loja", ru = "Магазин", ja = "ショップ", th = "ร้านค้า", vi = "Cửa hàng", id = "Toko", tw = "商店"), bg = Ui.gold, bob = true, scale = sideScale, modifier = Modifier.tourSpot(TourSpot.SHOP), onClick = vm::openShop)
                     LobbyIconButton("🏆", tr("랭킹", "Ranking", zh = "排行榜", hi = "रैंकिंग", es = "Ranking", fr = "Classement", ar = "الترتيب", de = "Rangliste", pt = "Ranking", ru = "Рейтинг", ja = "ランキング", th = "อันดับ", vi = "Xếp hạng", id = "Peringkat", tw = "排行榜"), scale = sideScale, onClick = { showRanking = true })
                     if (ui.onlineAvailable) {
                         val social = ui.social
@@ -970,7 +974,7 @@ private fun LobbyScreen(vm: AppViewModel) {
                         LobbyIconButton(
                             "👥", tr("친구", "Friends", zh = "好友", hi = "दोस्त", es = "Amigos", fr = "Amis", ar = "الأصدقاء", de = "Freunde", pt = "Amigos", ru = "Друзья", ja = "友だち", th = "เพื่อน", vi = "Bạn bè", id = "Teman", tw = "好友") + if (online > 0) " 🟢$online" else "",
                             badge = if (waiting > 0) "$waiting" else null,
-                            scale = sideScale, onClick = { showFriends = true; vm.refreshSocial() },
+                            scale = sideScale, modifier = Modifier.tourSpot(TourSpot.FRIENDS), onClick = { showFriends = true; vm.refreshSocial() },
                         )
                     }
                 }
@@ -986,7 +990,7 @@ private fun LobbyScreen(vm: AppViewModel) {
                         "", tr("출석", "Check-in", zh = "签到", hi = "हाज़िरी", es = "Asistencia", fr = "Présence", ar = "الحضور", de = "Check-in", pt = "Presença", ru = "Отметка", ja = "出席", th = "เช็กอิน", vi = "Điểm danh", id = "Absen", tw = "簽到"),
                         badge = if (p.checkinDay != OnlineRepository.today()) "!" else null,
                         icon = { BlankCalendarIcon() },
-                        scale = sideScale, onClick = { showDaily = true },
+                        scale = sideScale, modifier = Modifier.tourSpot(TourSpot.CHECKIN), onClick = { showDaily = true },
                     )
                     if (!p.starterPack) LobbyIconButton("🎁", tr("선물", "Gift", zh = "礼包", hi = "उपहार", es = "Regalo", fr = "Cadeau", ar = "هدية", de = "Geschenk", pt = "Presente", ru = "Подарок", ja = "プレゼント", th = "ของขวัญ", vi = "Quà", id = "Hadiah", tw = "禮包"), badge = "!", wiggle = true, scale = sideScale, onClick = { showStarter = true })
                 }
@@ -1017,6 +1021,7 @@ private fun LobbyScreen(vm: AppViewModel) {
         zh = "10 秒内没有对手将与 🤖 AI（普通）对战 · 输了也不扣分", hi = "10 सेकंड में विरोधी नहीं तो 🤖 AI (सामान्य) · हारने पर अंक नहीं कटेंगे", es = "¿Sin rival en 10 s? Juegas contra 🤖 IA (Normal) · Si pierdes, no pierdes puntos", fr = "Pas d’adversaire en 10 s ? 🤖 IA (Normal) · Aucune perte de points", ar = "لا خصم خلال 10 ث؟ ستواجه 🤖 الذكاء الاصطناعي (عادي) · بلا خسارة نقاط", de = "Kein Gegner in 10 s? 🤖 KI (Normal) · Kein Punktverlust bei Niederlage", pt = "Sem rival em 10 s? Enfrente 🤖 IA (Normal) · Sem perder pontos", ru = "Нет соперника за 10 с? 🤖 ИИ (Нормально) · Очки не снимут", ja = "10秒以内に相手がいなければ 🤖 AI（ふつう）と対戦 · 負けても減点なし", th = "ไม่มีคู่แข่งใน 10 วิ? เจอ 🤖 AI (ปกติ) · แพ้ก็ไม่เสียแต้ม", vi = "Không có đối thủ trong 10s? Đấu 🤖 AI (Thường) · Thua không bị trừ điểm", id = "Tak ada lawan dalam 10 dtk? Lawan 🤖 AI (Normal) · Kalah tak kurangi poin", tw = "10 秒內沒有對手將與 🤖 AI（普通）對戰 · 輸了也不扣分",
         ),
                     enabled = canPlayOnline,
+                    modifier = Modifier.tourSpot(TourSpot.MATCH),
                     onClick = vm::startMatching,
                 )
         Spacer(Modifier.height(10.dp))
@@ -1031,6 +1036,19 @@ private fun LobbyScreen(vm: AppViewModel) {
                 Text(tr("🤖  AI 대전", "🤖  AI Battle", zh = "🤖  AI 对战", hi = "🤖  AI मुकाबला", es = "🤖  Batalla contra IA", fr = "🤖  Combat contre l’IA", ar = "🤖  معركة ضد الذكاء الاصطناعي", de = "🤖  KI-Duell", pt = "🤖  Batalha contra IA", ru = "🤖  Бой с ИИ", ja = "🤖  AI対戦", th = "🤖  แข่งกับ AI", vi = "🤖  Đấu với AI", id = "🤖  Laga AI", tw = "🤖  AI 對戰"), fontSize = 18.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
                 Text(AiLevel.entries.joinToString(" · ") { it.label }, fontSize = 12.sp, textAlign = TextAlign.Center)
             }
+        }
+    }
+    val calm = ui.isCalm() && !prologueOn && !popupOn && !renaming && !confirmDelete && canPlayOnline
+    // 🧭 새로 온 사람에게 처음 한 번: 메뉴를 하나씩 짚어 주는 로비 안내
+    val tourOn = calm && ui.isNewcomer() && vm.lobbyTour.collectAsState().value
+    if (tourOn) LobbyTour(tourBounds, onDone = vm::finishLobbyTour)
+    // 📅 오늘 출석을 안 했으면 하루 한 번 출석 팝업 (로비 안내가 끝난 뒤, 사람 상대를 찾는 중이 아닐 때)
+    val askCheckin = calm && !tourOn && ui.bgMatchUntil == null && vm.checkinPopupDue()
+    LaunchedEffect(askCheckin) {
+        if (askCheckin) {
+            delay(700)
+            vm.checkinPopupShown()
+            showDaily = true
         }
     }
     }
@@ -1223,13 +1241,14 @@ private fun LobbyIconButton(
     icon: (@Composable () -> Unit)? = null,
     /** 자리가 모자랄 때 동그라미·글자를 이 비율로 줄임 (1 = 원래 크기) */
     scale: Float = 1f,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     val t = rememberInfiniteTransition(label = "lobbyIcon")
     val y by t.animateFloat(-3f, 3f, infiniteRepeatable(tween(800), RepeatMode.Reverse), label = "y")
     val r by t.animateFloat(-8f, 8f, infiniteRepeatable(tween(600), RepeatMode.Reverse), label = "r")
     Column(
-        Modifier
+        modifier
             .width(72.dp)
             .clip(RoundedCornerShape(18.dp))
             .clickable(onClick = onClick)
@@ -1569,7 +1588,7 @@ private fun SoftCard(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun BigButton(text: String, sub: String, enabled: Boolean, onClick: () -> Unit) {
+private fun BigButton(text: String, sub: String, enabled: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val t = rememberInfiniteTransition(label = "big")
     val s by t.animateFloat(1f, 1.04f, infiniteRepeatable(tween(800), RepeatMode.Reverse), label = "s")
     Button(
@@ -1579,7 +1598,7 @@ private fun BigButton(text: String, sub: String, enabled: Boolean, onClick: () -
         colors = ButtonDefaults.buttonColors(containerColor = Ui.primary),
         // 언어마다 설명 길이가 달라서 높이는 내용에 맞춰 늘어남 (최소 76dp)
         contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
-        modifier = Modifier.fillMaxWidth().heightIn(min = 76.dp).scale(if (enabled) s else 1f),
+        modifier = modifier.fillMaxWidth().heightIn(min = 76.dp).scale(if (enabled) s else 1f),
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(text, fontSize = 22.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center, lineHeight = 26.sp)

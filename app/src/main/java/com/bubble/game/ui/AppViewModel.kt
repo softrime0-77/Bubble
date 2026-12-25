@@ -216,6 +216,8 @@ data class LobbyUi(
     val needsLogin: Boolean = false,
     /** 🎓 로그인 전에 튜토리얼을 이미 했음 → 로그인 뒤 튜토리얼을 또 권하지 않음 */
     val guestTutorialUsed: Boolean = false,
+    /** 🎓 튜토리얼 결과를 서버에 알리는 중 (보상 축하가 곧 뜰 수 있어 로비 안내는 기다림) */
+    val tutorialSaving: Boolean = false,
     val error: String? = null,
     /** 잠깐 보여줄 안내 (예: 광고 보상 처리 중). */
     val info: String? = null,
@@ -375,6 +377,30 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _lobby.first { it.welcome == null }
         showTutorialReward()
     }
+
+    // ---------- 🧭 로비 안내 (처음 한 번) · 📅 출석 팝업 (하루 한 번) ----------
+
+    private val _lobbyTour = MutableStateFlow(!prefs.getBoolean("lobbyTourSeen", false))
+    /** 로비 안내를 아직 안 봤는지 */
+    val lobbyTour: StateFlow<Boolean> = _lobbyTour.asStateFlow()
+
+    /** 로비 안내 끝 (또는 건너뛰기). [play]면 바로 랜덤 매칭 */
+    fun finishLobbyTour(play: Boolean) {
+        if (!_lobbyTour.value) return
+        _lobbyTour.value = false
+        prefs.edit().putBoolean("lobbyTourSeen", true).apply()
+        Track.lobbyTour(if (play) "play" else "skip")
+        if (play) startMatching()
+    }
+
+    /** 오늘 출석을 아직 안 했고, 이 폰에서 오늘 출석 팝업을 띄운 적도 없으면 true */
+    fun checkinPopupDue(): Boolean {
+        val p = _lobby.value.profile ?: return false
+        val today = OnlineRepository.today()
+        return p.checkinDay != today && prefs.getString("checkinPopupDay", null) != today
+    }
+
+    fun checkinPopupShown() = prefs.edit().putString("checkinPopupDay", OnlineRepository.today()).apply()
 
     fun dismissRankUp() = _lobby.update { it.copy(rankUpScore = null) }
     fun dismissRankDown() = _lobby.update { it.copy(rankDown = null) }
@@ -807,8 +833,10 @@ zh = "你的账号已删除。感谢游玩 🐾", hi = "आपका खात�
                     }
                 // 🎓 로그인 전에 튜토리얼을 했으면 권하는 팝업은 띄우지 않고 결과만 반영
                 if (guestTutorial == GUEST_DONE || guestTutorial == GUEST_SKIPPED) {
-                    _lobby.update { it.copy(guestTutorialUsed = true) }
-                    launch { claimGuestTutorial() }
+                    _lobby.update { it.copy(guestTutorialUsed = true, tutorialSaving = true) }
+                    launch {
+                        try { claimGuestTutorial() } finally { _lobby.update { it.copy(tutorialSaving = false) } }
+                    }
                 }
                 // 🔥 출석·미션·선물 받기 서버를 미리 깨워 둠 (버튼을 누를 때 바로 받게)
                 launch { repo.warmUp() }
@@ -1828,9 +1856,11 @@ zh = "📺 正在确认广告奖励… 分数马上返还", hi = "📺 विज
             return
         }
         if (_lobby.value.profile == null) return
+        _lobby.update { it.copy(tutorialSaving = true) }
         viewModelScope.launch {
             val got = runCatching { repo.finishTutorial(completed) }.getOrDefault(false)
             if (got) showTutorialReward()
+            _lobby.update { it.copy(tutorialSaving = false) }
         }
     }
 

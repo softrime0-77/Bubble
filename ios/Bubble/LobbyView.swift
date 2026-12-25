@@ -194,13 +194,14 @@ struct LobbyView: View {
                 HStack(alignment: .center, spacing: 0) {
                     VStack(spacing: 6) {
                         if online.profile != nil {
-                            LobbyIconButton(emoji: "🛒", label: LobbyText.shop, bg: UiColor.gold, bob: true, paused: popupOn, action: onShop)
+                            LobbyIconButton(emoji: "🛒", label: LobbyText.shop, bg: UiColor.gold, bob: true, paused: popupOn, action: onShop).tourSpot(.shop)
                             LobbyIconButton(emoji: "🏆", label: LobbyText.ranking, paused: popupOn) { showRanking = true }
                             if online.available {
                                 LobbyIconButton(emoji: "👥", label: LobbyText.friends, badge: friendBadge, paused: popupOn) {
                                     showFriends = true
                                     Task { await online.refreshSocial() }
                                 }
+                                .tourSpot(.friends)
                             }
                         }
                     }
@@ -212,6 +213,7 @@ struct LobbyView: View {
                         if let p = online.profile {
                             LobbyIconButton(emoji: "", label: LobbyText.checkin, badge: p.checkinDay != OnlineService.today() ? "!" : nil,
                                             icon: AnyView(BlankCalendarIcon()), paused: popupOn) { showDaily = true }
+                                .tourSpot(.checkin)
                             if !p.starterPack {
                                 LobbyIconButton(emoji: "🎁", label: LobbyText.gift, badge: "!", wiggle: true, paused: popupOn) { showStarter = true }
                             }
@@ -253,6 +255,7 @@ struct LobbyView: View {
                     .background(RoundedRectangle(cornerRadius: 28).fill(UiColor.primary.opacity(online.profile == nil ? 0.4 : 1)))
                 }
                 .disabled(online.profile == nil)
+                .tourSpot(.match)
                 Button { showAi = true } label: {
                     VStack(spacing: 2) {
                         Text(t("🤖 AI 대전")).font(.system(size: 19, weight: .black))
@@ -270,8 +273,38 @@ struct LobbyView: View {
         }
     }
 
+    /// 다른 팝업·축하 화면이 없는 조용한 로비인지 (🧭 로비 안내와 📅 출석 팝업은 이때만 띄움)
+    private var calm: Bool { online.lobbyCalm && !popupOn && !story.showPrologue }
+
+    /// 🧭 새로 온 사람(아직 한 판도 안 둠)에게 처음 한 번
+    private var tourOn: Bool {
+        guard calm, !online.lobbyTourSeen, let p = online.profile else { return false }
+        return p.wins + p.losses == 0
+    }
+
+    /// 📅 오늘 출석을 안 했으면 하루 한 번 (로비 안내가 끝난 뒤, 사람 상대를 찾는 중이 아닐 때)
+    private var askCheckin: Bool { calm && !tourOn && searchingUntil == nil && online.checkinPopupDue }
+
     var body: some View {
         lobbyMain
+        .overlayPreferenceValue(TourSpotKey.self) { spots in
+            GeometryReader { geo in
+                if tourOn {
+                    LobbyTour(rects: spots.mapValues { geo[$0] }, height: geo.size.height) { play in
+                        online.finishLobbyTour(play: play)
+                        if play { onRandomMatch() }
+                    }
+                    .transition(.opacity)
+                }
+            }
+        }
+        .task(id: askCheckin) {
+            guard askCheckin else { return }
+            try? await Task.sleep(nanoseconds: 700_000_000)
+            guard !Task.isCancelled else { return }
+            online.checkinPopupShown()
+            showDaily = true
+        }
         // 🧭 로비 메뉴 팝업들
         .sheet(isPresented: $showRanking) {
             rankingSheet
@@ -552,6 +585,7 @@ struct LobbyView: View {
                             Text(t("  계급표 ›")).font(.system(size: 12, weight: .bold)).foregroundColor(UiColor.accent).lineLimit(1).fixedSize()
                         }
                     }
+                    .tourSpot(.ranks)
                     Text(tr("\(p.wins)승 \(p.losses)패 · 💖 \(p.potions) · 💰 \(p.coins)", "\(p.wins)W \(p.losses)L · 💖 \(p.potions) · 💰 \(p.coins)",
                             zh: "\(p.wins)胜 \(p.losses)负 · 💖 \(p.potions) · 💰 \(p.coins)", hi: "\(p.wins)जीत \(p.losses)हार · 💖 \(p.potions) · 💰 \(p.coins)", es: "\(p.wins)V \(p.losses)D · 💖 \(p.potions) · 💰 \(p.coins)", fr: "\(p.wins)V \(p.losses)D · 💖 \(p.potions) · 💰 \(p.coins)", ar: "\(p.wins) فوز \(p.losses) خسارة · 💖 \(p.potions) · 💰 \(p.coins)", de: "\(p.wins)S \(p.losses)N · 💖 \(p.potions) · 💰 \(p.coins)", pt: "\(p.wins)V \(p.losses)D · 💖 \(p.potions) · 💰 \(p.coins)", ru: "\(p.wins)П \(p.losses)Пр · 💖 \(p.potions) · 💰 \(p.coins)", ja: "\(p.wins)勝 \(p.losses)敗 · 💖 \(p.potions) · 💰 \(p.coins)", th: "ชนะ \(p.wins) แพ้ \(p.losses) · 💖 \(p.potions) · 💰 \(p.coins)", vi: "\(p.wins)T \(p.losses)B · 💖 \(p.potions) · 💰 \(p.coins)", id: "\(p.wins)M \(p.losses)K · 💖 \(p.potions) · 💰 \(p.coins)", tw: "\(p.wins)勝 \(p.losses)負 · 💖 \(p.potions) · 💰 \(p.coins)"))
                         .font(.system(size: 13)).foregroundColor(UiColor.text.opacity(0.7))

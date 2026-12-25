@@ -31,6 +31,9 @@ object Track {
     fun tutorialBegin() = log(FirebaseAnalytics.Event.TUTORIAL_BEGIN)
     fun tutorialComplete() = log(FirebaseAnalytics.Event.TUTORIAL_COMPLETE)
 
+    /** 🧭 로비 안내가 끝남. result: play(끝에서 바로 대전) · skip(건너뜀) */
+    fun lobbyTour(result: String) = log("lobby_tour", "result" to result)
+
     /**
      * 대전 한 판이 끝남.
      * mode: random(랜덤 매칭) · friend(친구 대전) · ai_rated(점수 걸린 AI 대전) · ai_practice(오프라인 연습)

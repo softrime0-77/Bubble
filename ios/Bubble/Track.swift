@@ -21,6 +21,9 @@ enum Track {
     static func tutorialBegin() { log(AnalyticsEventTutorialBegin) }
     static func tutorialComplete() { log(AnalyticsEventTutorialComplete) }
 
+    /// 🧭 로비 안내가 끝남. result: play(끝에서 바로 대전) · skip(건너뜀)
+    static func lobbyTour(_ result: String) { log("lobby_tour", ["result": result]) }
+
     /// 대전 한 판이 끝남. mode: random · friend · ai_rated · ai_practice / result: win · lose · none
     static func battleEnd(mode: String, result: String, reason: String) {
         log("battle_end", ["mode": mode, "result": result, "reason": reason.isEmpty ? "normal" : reason])

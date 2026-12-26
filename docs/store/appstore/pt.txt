@@ -20,7 +20,7 @@ dedos,palitinhos,chopsticks,amigos,multiplayer,online,estratégia,raciocínio,bo
 • Corrigidas telas que mostravam texto em outro idioma
 • Pequenas melhorias
 
-==== 설명 Description (최대 4000자 · 지금 2697자) ====
+==== 설명 Description (최대 4000자 · 지금 2864자) ====
 Lembra do jogo de dedos do recreio? Somar os dedos e, quando chega a 5, aquela mão está fora.
 Ele voltou como uma batalha 1x1 online rápida, com gatos, hamsters e bolhas que fazem POP quando chegam a 5!
 
@@ -65,8 +65,9 @@ JUSTO E SEGURO
 - Cada pontuação e resultado é verificado no nosso servidor, então não tem trapaça
 - Disponível em 15 idiomas, incluindo português
 
-POR QUE CRIAMOS ESTE JOGO
-Quando éramos crianças, jogávamos um jogo de dedos bem simples: somar os dedos e, ao chegar a 5, aquela mão saía. Era curtinho, mas cada jogada fazia pensar, e perder sempre significava "mais uma!"
-Recriamos esse jogo com hamsters e bolhas para você jogar de novo com os amigos, ou com alguém do outro lado do mundo.
+POR QUE CRIEI ESTE JOGO
+Quando criança, eu jogava um jogo de dedos bem simples: somar os dedos e, ao chegar a 5, aquela mão saía. Era curtinho, mas cada jogada fazia pensar, e perder sempre significava "mais uma!"
+Este jogo é feito por uma pessoa só, de forma independente. Recriei a brincadeira com hamsters e bolhas para você jogar de novo com os amigos, ou com alguém do outro lado do mundo.
+Se você gostar, uma avaliação curtinha ajuda muito. Ideias e avisos de erros também são bem-vindos: eu leio todas!
 
 Bora para a revanche?

@@ -20,7 +20,7 @@ Trò chơi ngón tay tuổi thơ giờ là trận đấu 1:1 online siêu dễ t
 • Sửa một số màn hình hiện chữ ngôn ngữ khác
 • Cải thiện nhỏ
 
-==== 설명 Description (최대 4000자 · 지금 2514자) ====
+==== 설명 Description (최대 4000자 · 지금 2673자) ====
 Bạn còn nhớ trò chơi ngón tay hồi nhỏ không? Cộng số ngón tay, đủ 5 là bàn tay đó bị loại.
 Giờ đây nó trở lại thành trận đấu online 1:1 siêu nhanh, với mèo, hamster và những quả bong bóng nổ BỤP khi đủ 5!
 
@@ -65,8 +65,9 @@ CÔNG BẰNG VÀ AN TOÀN
 - Mọi điểm số và kết quả đều được kiểm tra trên máy chủ, không thể gian lận
 - Hỗ trợ 15 ngôn ngữ, có tiếng Việt
 
-VÌ SAO CHÚNG TÔI LÀM GAME NÀY
-Hồi nhỏ, chúng tôi hay chơi một trò ngón tay đơn giản: cộng ngón tay, đủ 5 là bàn tay đó bị loại. Trận đấu ngắn thôi nhưng nước nào cũng phải suy nghĩ, và thua là lại đòi "thêm ván nữa!"
-Chúng tôi làm lại trò chơi ấy với hamster và bong bóng để bạn có thể chơi lại cùng bạn bè, hoặc với ai đó ở bên kia thế giới.
+VÌ SAO MÌNH LÀM GAME NÀY
+Hồi nhỏ, mình hay chơi một trò ngón tay đơn giản: cộng ngón tay, đủ 5 là bàn tay đó bị loại. Trận đấu ngắn thôi nhưng nước nào cũng phải suy nghĩ, và thua là lại đòi "thêm ván nữa!"
+Mình là nhà phát triển độc lập, một mình làm lại trò chơi ấy với hamster và bong bóng để bạn có thể chơi lại cùng bạn bè, hoặc với ai đó ở bên kia thế giới.
+Nếu bạn thích game, một đánh giá ngắn sẽ là động lực rất lớn cho mình. Góp ý hay báo lỗi cũng rất hoan nghênh, mình đọc hết mọi đánh giá!
 
 Sẵn sàng phục thù chưa?

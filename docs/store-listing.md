@@ -56,6 +56,10 @@ Bubble 냥햄대전: 젓가락 손가락 게임
 • 구글 계정으로 간편 로그인, 상대에게는 닉네임만 보여요
 • 점수와 승패는 서버에서 검증해서 조작할 수 없어요
 
+💌 만든 사람 이야기
+Bubble 냥햄대전은 1인 개발자가 혼자 만들고 있는 게임이에요.
+재미있게 즐기셨다면 리뷰 한 줄이 정말 큰 힘이 돼요. 불편한 점이나 바라는 점도 편하게 남겨 주세요. 꼼꼼히 읽고 고쳐 나갈게요! 🐹
+
 **🍎 App Store 부제** (최대 30자)
 친구와 1:1 방울 터뜨리기 대결
 
@@ -136,9 +140,10 @@ Win battles, save up 100,000 points and buy 🌈 Land to unlock the secret indep
 • Every score and result is checked on our server, so no cheating
 • Available in 15 languages
 
-💌 WHY WE MADE THIS
-As kids we played a simple finger game: add fingers, hit 5, and that hand is out. It was short, but every move made you think, and losing always meant "one more round!"
-We rebuilt it with hamsters and bubbles so you can play it again with friends, or with someone on the other side of the world.
+💌 WHY I MADE THIS
+As a kid I played a simple finger game: add fingers, hit 5, and that hand is out. It was short, but every move made you think, and losing always meant "one more round!"
+I'm a solo indie developer, and I rebuilt it with hamsters and bubbles so you can play it again with friends, or with someone on the other side of the world.
+If you enjoy it, a short review means a lot. Ideas and bug reports are welcome too, and I read every one!
 
 Ready for a rematch? 🫧
 
@@ -223,7 +228,8 @@ finger,hand,sticks,split,math,strategy,friends,multiplayer,pvp,online,bubble,cut
 
 💌 つくった理由
 子どものころ、友だちと指で遊んだ「わりばし」。短いのに毎回考えさせられて、負けると「もう一回！」と言いたくなる遊びでした。
-その遊びを、ハムスターとバブルで作りなおしました。友だちと、または地球の反対側のだれかと、気軽に一局どうぞ。
+その遊びを、個人開発者がひとりで、ハムスターとバブルで作りなおしました。友だちと、または地球の反対側のだれかと、気軽に一局どうぞ。
+楽しんでいただけたら、ひとことレビューがとても励みになります。ご意見や不具合の報告も、すべて大切に読んでいます！
 
 さあ、もう一回？🫧
 
@@ -289,9 +295,10 @@ Bubble 碰手指：貓咪大戰倉鼠
 ・所有分數和結果都在伺服器上驗證，無法作弊
 ・支援包括繁體中文在內的15種語言
 
-【我們為什麼做這個遊戲】
-小時候我們常玩一個簡單的手指遊戲：把手指數加起來，到5就出局。一局很短，卻每一步都要動腦，輸了總想說「再來一局！」
-我們用倉鼠和泡泡把它重新做了出來，讓你能再次和朋友一起玩，或是和地球另一端的某個人來一局。
+【我為什麼做這個遊戲】
+小時候常玩一個簡單的手指遊戲：把手指數加起來，到5就出局。一局很短，卻每一步都要動腦，輸了總想說「再來一局！」
+我是一名獨立開發者，一個人用倉鼠和泡泡把它重新做了出來，讓你能再次和朋友一起玩，或是和地球另一端的某個人來一局。
+如果你喜歡這個遊戲，一句評論就是對我最大的鼓勵。有任何建議或問題也歡迎留言，每一則我都會認真看！
 
 準備好再戰一局了嗎？
 

@@ -20,7 +20,7 @@ jari,sumpit,chopsticks,teman,multiplayer,strategi,otak,gelembung,lucu,pvp,berhit
 • Perbaikan beberapa layar yang menampilkan teks bahasa lain
 • Peningkatan kecil
 
-==== 설명 Description (최대 4000자 · 지금 2701자) ====
+==== 설명 Description (최대 4000자 · 지금 2868자) ====
 Ingat permainan jari waktu kecil? Jumlahkan jari, kalau sampai 5, tangan itu keluar.
 Sekarang hadir kembali sebagai duel online 1 lawan 1 yang seru, dengan kucing, hamster, dan gelembung yang meletus POP saat mencapai 5!
 
@@ -65,8 +65,9 @@ ADIL DAN AMAN
 - Setiap skor dan hasil diperiksa di server kami, jadi tidak bisa curang
 - Tersedia dalam 15 bahasa, termasuk Bahasa Indonesia
 
-KENAPA KAMI MEMBUAT GAME INI
-Waktu kecil kami suka main permainan jari sederhana: jumlahkan jari, kalau sampai 5 tangan itu keluar. Permainannya singkat, tapi setiap langkah bikin mikir, dan kalau kalah pasti bilang "sekali lagi!"
-Kami membuatnya ulang dengan hamster dan gelembung supaya kamu bisa memainkannya lagi bersama teman, atau dengan seseorang di belahan dunia lain.
+KENAPA AKU MEMBUAT GAME INI
+Waktu kecil aku suka main permainan jari sederhana: jumlahkan jari, kalau sampai 5 tangan itu keluar. Permainannya singkat, tapi setiap langkah bikin mikir, dan kalau kalah pasti bilang "sekali lagi!"
+Game ini dibuat sendirian oleh satu developer indie. Aku membuatnya ulang dengan hamster dan gelembung supaya kamu bisa memainkannya lagi bersama teman, atau dengan seseorang di belahan dunia lain.
+Kalau kamu suka, ulasan singkat darimu sangat berarti. Ide dan laporan bug juga boleh banget, semua ulasan aku baca!
 
 Siap balas dendam?

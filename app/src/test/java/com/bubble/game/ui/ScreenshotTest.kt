@@ -62,7 +62,9 @@ class ScreenshotTest {
         com.bubble.game.i18n.Lang.setForTest(LANG)
         // 다른 화면 스크린샷이 📜 프롤로그에 가려지지 않게 (프롤로그 테스트는 직접 띄움)
         ApplicationProvider.getApplicationContext<android.content.Context>()
-            .getSharedPreferences("bubble_prefs", android.content.Context.MODE_PRIVATE).edit().putBoolean("prologueSeen", true).commit()
+            .getSharedPreferences("bubble_prefs", android.content.Context.MODE_PRIVATE).edit().putBoolean("prologueSeen", true)
+            // 하루 한 번 저절로 뜨는 출석 팝업이 다른 화면을 가리지 않게
+            .putString("checkinPopupDay", com.bubble.game.data.OnlineRepository.today()).commit()
     }
 
     @Test

@@ -388,6 +388,42 @@ final class OnlineService: ObservableObject {
     }
     /// 이번 로그인에서는 튜토리얼 권하기를 띄우지 않음
     private(set) var guestTutorialUsed = false
+    /// 🎓 튜토리얼 결과를 서버에 알리는 중 (보상 축하가 곧 뜰 수 있어 로비 안내는 기다림)
+    @Published private(set) var tutorialSaving = false
+
+    // MARK: 🧭 로비 안내 (처음 한 번) · 📅 출석 팝업 (하루 한 번)
+
+    @Published private(set) var lobbyTourSeen = UserDefaults.standard.bool(forKey: "lobby_tour_seen")
+    @Published private var checkinPopupDay = UserDefaults.standard.string(forKey: "checkin_popup_day")
+    /// CI 스크린샷에서는 저절로 뜨는 팝업을 끔
+    var quiet = false
+
+    /// 다른 팝업·축하 화면이 없는 조용한 로비인지
+    var lobbyCalm: Bool {
+        guard let p = profile, available || quiet, !loading, !tutorialSaving, welcome == nil, !landEnding else { return false }
+        guard mission == nil, checkin == nil, rankUpScore == nil, rankDown == nil else { return false }
+        guard p.weeklyReward.map({ $0.seen }) ?? true, p.tutorialDone || p.tutorialSeen || guestTutorialUsed else { return false }
+        if challenges.contains(where: { $0.expiresAt > Date() }) { return false }
+        return !giftPopupOn || giftPopupClosed || (social?.pendingGifts.isEmpty ?? true)
+    }
+
+    func finishLobbyTour(play: Bool) {
+        lobbyTourSeen = true
+        UserDefaults.standard.set(true, forKey: "lobby_tour_seen")
+        Track.lobbyTour(play ? "play" : "skip")
+    }
+
+    /// 오늘 출석을 아직 안 했고, 이 폰에서 오늘 출석 팝업을 띄운 적도 없음
+    var checkinPopupDue: Bool {
+        guard !quiet, let p = profile else { return false }
+        let today = Self.today()
+        return p.checkinDay != today && checkinPopupDay != today
+    }
+
+    func checkinPopupShown() {
+        checkinPopupDay = Self.today()
+        UserDefaults.standard.set(checkinPopupDay, forKey: "checkin_popup_day")
+    }
 
     private init() {
         if Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil {
@@ -909,14 +945,18 @@ final class OnlineService: ObservableObject {
             return
         }
         guard profile != nil else { return }
+        tutorialSaving = true
         _ = await sendTutorial(completed: completed)
+        tutorialSaving = false
     }
 
     /// 로그인 뒤: 로그인 전에 끝낸(또는 건너뛴) 튜토리얼을 이 계정에 반영. 보상은 서버가 계정당 한 번만 줌
     private func claimGuestTutorial() async {
         guard guestTutorial == .done || guestTutorial == .skipped else { return }
         // 실패하면 기록을 남겨 두고 다음에 접속할 때 다시
+        tutorialSaving = true
         if await sendTutorial(completed: guestTutorial == .done) { guestTutorial = .used }
+        tutorialSaving = false
     }
 
     /// 서버에 튜토리얼 결과를 알리고, 보상을 받았으면 축하 화면. 서버에 닿았으면 true
@@ -1048,6 +1088,7 @@ final class OnlineService: ObservableObject {
         loading = true
         // 🎓 로그인 전에 튜토리얼을 했으면 로그인 뒤 또 권하지 않음
         guestTutorialUsed = guestTutorial == .done || guestTutorial == .skipped
+        tutorialSaving = false
         sessionTasks.append(Task {
             do {
                 let r = try await call("ensureProfile", ["name": Self.randomNickname(), "country": Self.deviceCountry])
@@ -1059,6 +1100,7 @@ final class OnlineService: ObservableObject {
                     if guestTutorial == nil || guestTutorial == .used { StoryState.shared.showPrologue = true }
                 }
                 // 🎓 로그인 전에 튜토리얼을 했으면 그 결과를 반영 (보상)
+                if guestTutorialUsed { tutorialSaving = true }
                 Task { [weak self] in await self?.claimGuestTutorial() }
                 // 🔥 출석·미션·선물 받기 서버를 미리 깨워 둠 (버튼을 누를 때 바로 받게). 실패해도 무시
                 Task { [weak self] in

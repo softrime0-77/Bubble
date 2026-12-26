@@ -503,6 +503,7 @@ struct RootView: View {
         // CI 스크린샷은 프롤로그에 가리지 않게 (프롤로그 스크린샷만 띄움)
         if args.contains("-lang") || demoArg != nil { story.showPrologue = demoArg == "prologue" }
         guard let demo = demoArg else { return }
+        online.quiet = true
         var profile = Profile(uid: "demo", name: t("고양이") + "77", score: 1980, wins: 42, losses: 17, potions: 2, coins: 500,
                               boosts: 1, boostOn: true, animals: [.dog: 2], clock: .dog, refCode: "ABC234", referrals: 3)
         // "-skin SPY_CAT": 그 캐릭터를 장착한 모습으로 (로비 배경·캐릭터 스크린샷용)
@@ -532,6 +533,14 @@ struct RootView: View {
                 p.skins = [.pinkCat]
                 p.equipped = .pinkCat
             }
+            online.setDemoProfile(p)
+        case "tour":
+            // 🧭 새로 온 사람의 로비 안내 ("-step 4"면 그 단계부터)
+            var p = profile
+            p.tutorialDone = true
+            p.tutorialSeen = true
+            p.wins = 0
+            p.losses = 0
             online.setDemoProfile(p)
         case "independent":
             // 🌈 땅을 산 독립 햄스터 로비 (칭호 배지)

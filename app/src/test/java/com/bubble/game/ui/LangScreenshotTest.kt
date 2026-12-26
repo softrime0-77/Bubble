@@ -51,7 +51,9 @@ class LangScreenshotTest(private val lang: Lang.Code) {
     fun setUp() {
         Lang.setForTest(lang)
         ApplicationProvider.getApplicationContext<android.content.Context>()
-            .getSharedPreferences("bubble_prefs", android.content.Context.MODE_PRIVATE).edit().putBoolean("prologueSeen", true).commit()
+            .getSharedPreferences("bubble_prefs", android.content.Context.MODE_PRIVATE).edit().putBoolean("prologueSeen", true)
+            // 하루 한 번 저절로 뜨는 출석 팝업이 다른 화면을 가리지 않게
+            .putString("checkinPopupDay", com.bubble.game.data.OnlineRepository.today()).commit()
     }
 
     private val tag get() = lang.tag
@@ -446,6 +448,27 @@ class LangScreenshotTest(private val lang: Lang.Code) {
             rule.onAllNodesWithText("›", substring = true)[it.size - 1].performClick()
         }
         shot("tutorial_ways", 600)
+    }
+
+    /** 🧭 새로 온 사람의 로비 안내 5단계: 아무 데나 누르면 다음, 마지막은 "대전 시작" */
+    @Test
+    fun lobbyTour() {
+        rule.mainClock.autoAdvance = false
+        val vm = lobbyVm { it.copy(profile = profile().copy(wins = 0, losses = 0)) }
+        rule.setContent { BubbleApp(vm) }
+        rule.mainClock.advanceTimeBy(600)
+        TourSpot.entries.forEachIndexed { i, s ->
+            rule.onNodeWithText(TourText.of(s)).assertExists()
+            shot("tour_${i + 1}", 600)
+            if (i < TourSpot.entries.lastIndex) {
+                rule.onNodeWithText(TourText.next).performClick()
+                rule.mainClock.advanceTimeBy(500)
+            }
+        }
+        rule.onNodeWithText(TourText.skip).performClick()
+        rule.mainClock.advanceTimeBy(300)
+        rule.onNodeWithText(TourText.start).assertDoesNotExist()
+        org.junit.Assert.assertFalse(vm.lobbyTour.value)
     }
 
     /** 🎓 로그인 전에 튜토리얼을 끝냈을 때의 마지막 쪽 */

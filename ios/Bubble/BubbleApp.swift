@@ -86,7 +86,8 @@ struct RootView: View {
                              let finished = game.finished
                              game.stop()
                              // 🎓 튜토리얼을 끝내지 않고 나가면 건너뛴 것으로 (다시 안 띄움)
-                             if game.tutorial != nil {
+                             if let step = game.tutorial {
+                                 if !finished { Track.tutorialSkip(TutorialScript.number(step, greet: game.tutorialGreet)) }
                                  // (로그인 전에는 끝까지 한 것도 여기서 기억해 둠: 완료 화면이 뜨기 전에 나갔을 때)
                                  if !finished || online.uid == nil { Task { await online.finishTutorial(completed: finished) } }
                                  screen = .lobby

@@ -92,6 +92,7 @@ final class LocalGame: GameModel {
         self.mySkin = .unicorn
         self.turn = .cat
         Track.tutorialBegin()
+        Track.tutorialStep(1)
     }
 
     /// 👋 튜토리얼: 첫 인사면 연습 친구가 👋로 답하고 방울 안내로 넘어감
@@ -105,6 +106,7 @@ final class LocalGame: GameModel {
             guard let self, self.tutorial != nil else { return }
             self.opponentEmote = EmoteShow(emote: .hi)
             self.tutorialGreet = false
+            Track.tutorialStep(2)
             Music.shared.sfx(.select)
         }
     }
@@ -137,6 +139,7 @@ final class LocalGame: GameModel {
             apply(mySide, move)
             selected = nil
             tutorial = step + 1
+            if finished { Track.tutorialWin() } else { Track.tutorialStep(TutorialScript.number(step + 1, greet: false)) }
             guard !finished, step < TutorialScript.replies.count, let reply = TutorialScript.replies[step] else {
                 turn = mySide
                 return

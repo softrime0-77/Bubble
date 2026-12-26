@@ -21,6 +21,23 @@ enum Track {
     static func tutorialBegin() { log(AnalyticsEventTutorialBegin) }
     static func tutorialComplete() { log(AnalyticsEventTutorialComplete) }
 
+    // 📍 단계별 기록: 어디서 나가는지 보려고 단계를 이벤트 이름에 넣음 (애널리틱스 이벤트 표에 설정 없이 바로 보임)
+
+    /// 📜 처음 켰을 때 프롤로그 [page]번째 컷을 봄 (1~4)
+    static func prologuePage(_ page: Int) { log("prologue_\(page)") }
+    /// 📜 처음 켰을 때 프롤로그를 [page]번째 컷에서 건너뜀
+    static func prologueSkip(_ page: Int) { log("prologue_skip", ["step": "\(page)"]) }
+    /// 🎓 튜토리얼 [step]단계에 옴 (화면의 "튜토리얼 n/6"과 같은 번호, 1 = 인사)
+    static func tutorialStep(_ step: Int) { log("tutorial_step_\(step)") }
+    /// 🎓 마지막 수까지 둬서 이김 (이다음이 설명 쪽)
+    static func tutorialWin() { log("tutorial_win") }
+    /// 🎓 이긴 뒤 설명 [page]번째 장을 봄 (1~4)
+    static func tutorialInfo(_ page: Int) { log("tutorial_info_\(page)") }
+    /// 🎓 [step]단계에서 건너뛰거나 나감
+    static func tutorialSkip(_ step: Int) { log("tutorial_skip", ["step": "\(step)"]) }
+    /// 🎓 로그인 전 마지막 장에서 누른 버튼: login(로그인하고 보상) · practice(로그인 없이 AI 연습)
+    static func tutorialChoice(_ choice: String) { log("tutorial_end_\(choice)") }
+
     /// 🧭 로비 안내가 끝남. result: play(끝에서 바로 대전) · skip(건너뜀)
     static func lobbyTour(_ result: String) { log("lobby_tour", ["result": result]) }
 

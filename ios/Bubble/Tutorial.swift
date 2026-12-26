@@ -59,6 +59,9 @@ enum TutorialScript {
     /// 인사 단계까지 센 전체 단계 수
     static var totalSteps: Int { moves.count + 1 }
 
+    /// 화면에 보이는 단계 번호: 인사 단계가 1번, 방울 단계는 2번부터
+    static func number(_ step: Int, greet: Bool) -> Int { greet ? 1 : step + 2 }
+
     /// 상대 차례에 보여 줄 말
     static var opponentText: String {
         tr("🤔 이번엔 상대 차례! 상대도 나를 공격해요…", "🤔 Their turn now! They attack you too…", zh: "🤔 轮到对手了！对手也会攻击你…", hi: "🤔 अब उनकी बारी! वे भी आप पर हमला करते हैं…", es: "🤔 ¡Ahora es su turno! Ellos también te atacan…", fr: "🤔 À son tour ! Il t’attaque aussi…", ar: "🤔 الآن دورهم! سيهاجمونك أيضًا…", de: "🤔 Jetzt sind sie dran! Sie greifen dich auch an …", pt: "🤔 Agora é a vez dele! Ele também ataca você…", ru: "🤔 Теперь его ход! Он тоже атакует…", ja: "🤔 今度は相手の番！相手も攻撃してくるよ…", th: "🤔 ตาเขาแล้ว! เขาก็โจมตีคุณเหมือนกัน…", vi: "🤔 Đến lượt họ! Họ cũng tấn công bạn…", id: "🤔 Giliran lawan! Dia juga menyerangmu…", tw: "🤔 輪到對手了！對手也會攻擊你…")
@@ -104,8 +107,7 @@ struct TutorialGuide: View {
         let key = targetKey
         let isButton = key == "split" || key == "revive" || key == "emote"
         let total = TutorialScript.totalSteps
-        // 인사 단계가 1번, 방울 단계는 2번부터
-        let n = greet ? 1 : step + 2
+        let n = TutorialScript.number(step, greet: greet)
         return AnyView(ZStack(alignment: .topTrailing) {
             // 🔦 화면 밖에서 빠르게 줄어들며 눌러야 할 곳에 동그라미 (다른 곳을 누르면 다시)
             if let key, let c = centers[key] {
@@ -326,6 +328,8 @@ struct TutorialDone: View {
         let claim = alreadyRewarded ? "" : tr("보상 받고 ", "Claim & ", zh: "领取奖励并", hi: "लें और ", es: "Recibir e ", fr: "Récupérer et ", ar: "استلم و", de: "Abholen & ", pt: "Resgatar e ", ru: "Забрать и ", ja: "報酬を受け取って", th: "รับรางวัลแล้ว ", vi: "Nhận thưởng & ", id: "Ambil & ", tw: "領取獎勵並")
         ZStack {
             Color(hex: 0x302040, alpha: 0.8).ignoresSafeArea()
+                .onAppear { Track.tutorialInfo(page + 1) }
+                .onChange(of: page) { Track.tutorialInfo($0 + 1) }
             VStack(spacing: 8) {
                 Text(p.emoji).font(.system(size: 44))
                 Text(p.title)

@@ -44,10 +44,13 @@ final class StoryState: ObservableObject {
     private static let key = "prologueSeen"
     @Published var showPrologue = !UserDefaults.standard.bool(forKey: StoryState.key)
 
+    /// 이 폰에서 아직 프롤로그를 끝까지 본 적이 없는지 (📊 기록은 이때만)
+    var firstTime: Bool { !UserDefaults.standard.bool(forKey: Self.key) }
+
     /// 프롤로그를 닫음. 이 폰에서 처음 본 것이면 true
     @discardableResult
     func finish() -> Bool {
-        let first = !UserDefaults.standard.bool(forKey: Self.key)
+        let first = firstTime
         showPrologue = false
         UserDefaults.standard.set(true, forKey: Self.key)
         return first
@@ -138,6 +141,15 @@ struct PrologueView: View {
         if page < prologuePages - 1 { withAnimation(.easeInOut(duration: 0.4)) { page += 1 } } else { onDone() }
     }
 
+    private func skip() {
+        if StoryState.shared.firstTime { Track.prologueSkip(page + 1) }
+        onDone()
+    }
+
+    private func track() {
+        if StoryState.shared.firstTime { Track.prologuePage(page + 1) }
+    }
+
     var body: some View {
         DreamSky {
             VStack(spacing: 16) {
@@ -148,7 +160,7 @@ struct PrologueView: View {
                         }
                     }
                     Spacer()
-                    Button(tr("건너뛰기 ▶▶", "Skip ▶▶", zh: "跳过 ▶▶", hi: "छोड़ें ▶▶", es: "Saltar ▶▶", fr: "Passer ▶▶", ar: "تخطَّ ▶▶", de: "Überspringen ▶▶", pt: "Pular ▶▶", ru: "Пропустить ▶▶", ja: "スキップ ▶▶", th: "ข้าม ▶▶", vi: "Bỏ qua ▶▶", id: "Lewati ▶▶", tw: "跳過 ▶▶"), action: onDone)
+                    Button(tr("건너뛰기 ▶▶", "Skip ▶▶", zh: "跳过 ▶▶", hi: "छोड़ें ▶▶", es: "Saltar ▶▶", fr: "Passer ▶▶", ar: "تخطَّ ▶▶", de: "Überspringen ▶▶", pt: "Pular ▶▶", ru: "Пропустить ▶▶", ja: "スキップ ▶▶", th: "ข้าม ▶▶", vi: "Bỏ qua ▶▶", id: "Lewati ▶▶", tw: "跳過 ▶▶"), action: skip)
                         .foregroundColor(.white).font(.system(size: 15, weight: .bold))
                 }
                 Spacer(minLength: 0)
@@ -183,6 +195,8 @@ struct PrologueView: View {
             .padding(.bottom, 34)
             .contentShape(Rectangle())
             .onTapGesture(perform: next)
+            .onAppear(perform: track)
+            .onChange(of: page) { _ in track() }
         }
     }
 }

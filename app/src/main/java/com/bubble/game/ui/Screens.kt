@@ -1,6 +1,7 @@
 package com.bubble.game.ui
 
 import androidx.compose.ui.platform.testTag
+import com.bubble.game.analytics.Track
 import com.bubble.game.i18n.tr
 import com.bubble.game.data.WeeklyRanking
 import com.bubble.game.data.Invite
@@ -459,7 +460,7 @@ fun BubbleApp(vm: AppViewModel) {
             LandEnding(lobby.profile?.name, onDismiss = vm::dismissLandEnding, wins = lobby.profile?.wins, landAt = lobby.profile?.landAt)
         }
         val prologue by vm.prologue.collectAsState()
-        if (prologue && screen == Screen.Lobby) PrologueScreen(onDone = vm::finishPrologue)
+        if (prologue && screen == Screen.Lobby) PrologueScreen(onDone = vm::finishPrologue, onSkip = vm::skipPrologue, onPage = vm::onProloguePage)
     }
     }
 }
@@ -2341,8 +2342,8 @@ zh = "💖 复活${GameLogic.setName(reviveTarget ?: 0)} · 剩 ${g.board.revive
             if (showDone) TutorialDone(
                 alreadyRewarded = rewarded,
                 canShop = canShop,
-                onLogin = if (guest) ({ vm.finishTutorial(true); vm.signInWithGoogle(activity) }) else null,
-                onPractice = if (guest) ({ vm.finishTutorial(true); vm.startAiGame(AiLevel.EASY) }) else null,
+                onLogin = if (guest) ({ Track.tutorialChoice("login"); vm.finishTutorial(true); vm.signInWithGoogle(activity) }) else null,
+                onPractice = if (guest) ({ Track.tutorialChoice("practice"); vm.finishTutorial(true); vm.startAiGame(AiLevel.EASY) }) else null,
                 onClaim = { toShop -> vm.finishTutorial(true, toShop) },
             )
         } else if (g.finished && g.reason == "abort") {

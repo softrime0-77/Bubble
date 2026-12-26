@@ -39,15 +39,15 @@ class StepTrackTest {
 
     @After fun tearDown() { Track.onLog = null }
 
-    private fun wait(ms: Long) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
+    private fun pass(ms: Long) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
 
     @Test
     fun wholeTutorialIsLoggedStepByStep() {
         val vm = AppViewModel(app)
         vm.finishPrologue()
         vm.sendEmote(Emote.HI)
-        wait(1_500)
-        TutorialScript.moves.forEach { vm.play(it); wait(3_000) }
+        pass(1_500)
+        TutorialScript.moves.forEach { vm.play(it); pass(3_000) }
         assertTrue(vm.game.value.finished)
         vm.finishTutorial(true)
         assertEquals(
@@ -62,9 +62,9 @@ class StepTrackTest {
         vm.finishPrologue()
         vm.play(TutorialScript.moves[3])
         vm.sendEmote(Emote.HI)
-        wait(1_500)
+        pass(1_500)
         vm.play(TutorialScript.moves[0])
-        wait(3_000)
+        pass(3_000)
         vm.finishTutorial(false)
         assertEquals(listOf("tutorial_begin", "tutorial_step_1", "tutorial_step_2", "tutorial_step_3", "tutorial_skip:3"), events)
     }

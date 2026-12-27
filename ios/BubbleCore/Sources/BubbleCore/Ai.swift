@@ -15,11 +15,13 @@ public enum AiLevel: String, CaseIterable, Sendable {
     }
     public var mistakeRate: Double {
         switch self {
-        case .easy: return 0.45
+        case .easy: return 0.7
         case .normal: return 0.12
         case .hard: return 0
         }
     }
+    /// 이 확률로 상대(사람)의 방울을 터뜨리지 않는 수만 둠 (봐주기). 서버 ai.ts와 같게
+    public var mercyRate: Double { self == .easy ? 0.6 : 0 }
     public var winPoints: Int {
         switch self {
         case .easy: return 1
@@ -54,6 +56,14 @@ public struct Ai {
     public func choose<G: RandomNumberGenerator>(_ board: Board, _ side: Side, using rng: inout G) -> Move {
         let moves = GameLogic.legalMoves(board, side)
         precondition(!moves.isEmpty, "no legal moves")
+        if level.mercyRate > 0, Double.random(in: 0..<1, using: &rng) < level.mercyRate {
+            let alive = board.sets(side.opponent).filter { $0 > 0 }.count
+            let kind = moves.filter { m in
+                guard let r = try? GameLogic.apply(board, side, m) else { return false }
+                return r.board.sets(side.opponent).filter { $0 > 0 }.count >= alive
+            }
+            if let m = kind.randomElement(using: &rng) { return m }
+        }
         if Double.random(in: 0..<1, using: &rng) < level.mistakeRate {
             return moves.randomElement(using: &rng)!
         }

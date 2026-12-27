@@ -186,7 +186,7 @@ struct RankBadge: View {
     }
 }
 
-/// 매칭 기다리는 화면: 경과 시간 + "N초 안에 상대가 없으면 AI(보통)"
+/// 매칭 기다리는 화면: 경과 시간 + "N초 안에 상대가 없으면 AI"
 struct MatchingView: View {
     let startedAt: Date
     let onCancel: () -> Void
@@ -206,11 +206,11 @@ struct MatchingView: View {
                 Text(t("상대를 찾고 있어요") + String(repeating: ".", count: sec % 4))
                     .font(.system(size: 22, weight: .bold)).foregroundColor(UiColor.text)
                 Text(String(format: "%d:%02d", sec / 60, sec % 60)).foregroundColor(UiColor.text.opacity(0.7))
-                Text(tr("\(left)초 안에 상대가 없으면 🤖 AI(보통)와 대결해요", "No opponent in \(left)s? You'll face 🤖 AI (Normal)",
-                        zh: "\(left) 秒内没有对手，将与 🤖 AI（普通）对战", hi: "\(left) सेकंड में विरोधी नहीं मिला तो 🤖 AI (सामान्य) से मुकाबला", es: "¿Sin rival en \(left) s? Jugarás contra 🤖 IA (Normal)",
-                        fr: "Pas d’adversaire dans \(left) s ? Tu affronteras 🤖 l’IA (Normal)", ar: "إذا لم يوجد خصم خلال \(left) ث ستواجه 🤖 الذكاء الاصطناعي (عادي)", de: "Kein Gegner in \(left) s? Dann spielst du gegen 🤖 KI (Normal)",
-                        pt: "Sem rival em \(left) s? Você enfrentará 🤖 IA (Normal)", ru: "Нет соперника за \(left) с? Сыграете с 🤖 ИИ (Нормально)",
-                        ja: "\(left)秒以内に相手がいなければ 🤖 AI（ふつう）と対戦します", th: "ไม่มีคู่แข่งใน \(left) วิ? จะเจอ 🤖 AI (ปกติ)", vi: "Không có đối thủ trong \(left)s? Bạn sẽ đấu 🤖 AI (Thường)", id: "Tak ada lawan dalam \(left) dtk? Kamu akan lawan 🤖 AI (Normal)", tw: "\(left) 秒內沒有對手，將與 🤖 AI（普通）對戰"))
+                Text(tr("\(left)초 안에 상대가 없으면 🤖 AI와 대결해요", "No opponent in \(left)s? You'll face 🤖 AI",
+                        zh: "\(left) 秒内没有对手，将与 🤖 AI 对战", hi: "\(left) सेकंड में विरोधी नहीं मिला तो 🤖 AI से मुकाबला", es: "¿Sin rival en \(left) s? Jugarás contra 🤖 IA",
+                        fr: "Pas d’adversaire dans \(left) s ? Tu affronteras 🤖 l’IA", ar: "إذا لم يوجد خصم خلال \(left) ث ستواجه 🤖 الذكاء الاصطناعي", de: "Kein Gegner in \(left) s? Dann spielst du gegen 🤖 KI",
+                        pt: "Sem rival em \(left) s? Você enfrentará 🤖 IA", ru: "Нет соперника за \(left) с? Сыграете с 🤖 ИИ",
+                        ja: "\(left)秒以内に相手がいなければ 🤖 AIと対戦します", th: "ไม่มีคู่แข่งใน \(left) วิ? จะเจอ 🤖 AI", vi: "Không có đối thủ trong \(left)s? Bạn sẽ đấu 🤖 AI", id: "Tak ada lawan dalam \(left) dtk? Kamu akan lawan 🤖 AI", tw: "\(left) 秒內沒有對手，將與 🤖 AI 對戰"))
                     .font(.system(size: 14, weight: .bold)).foregroundColor(UiColor.accent).multilineTextAlignment(.center)
                 Text(tr("🔁 AI와 두는 동안에도 10분까지 사람 상대를 계속 찾아요", "🔁 We'll keep looking for a real opponent for up to 10 min while you play the AI",
                         zh: "🔁 和 AI 对战时，也会继续寻找真人对手，最长 10 分钟", hi: "🔁 AI से खेलते समय भी 10 मिनट तक असली विरोधी खोजते रहेंगे", es: "🔁 Mientras juegas con la IA, seguimos buscando un rival real hasta 10 min",
@@ -340,11 +340,11 @@ struct VsIntro: View {
             Color(hex: 0x201530, alpha: 0.94).ignoresSafeArea()
             VStack(spacing: 20) {
                 Text(game.fallbackAi
-                     ? tr("상대를 찾지 못해 🤖 AI(보통)와 대결해요", "No opponent found, so you'll face 🤖 AI (Normal)",
-                          zh: "没有找到对手，将与 🤖 AI（普通）对战", hi: "विरोधी नहीं मिला, इसलिए 🤖 AI (सामान्य) से मुकाबला", es: "No hubo rival, así que juegas contra 🤖 IA (Normal)",
-                          fr: "Aucun adversaire trouvé : tu affrontes 🤖 l’IA (Normal)", ar: "لم يُعثر على خصم، لذا ستواجه 🤖 الذكاء الاصطناعي (عادي)", de: "Kein Gegner gefunden, du spielst gegen 🤖 KI (Normal)",
-                          pt: "Nenhum rival encontrado, você vai enfrentar 🤖 IA (Normal)", ru: "Соперник не найден — играете с 🤖 ИИ (Нормально)",
-                          ja: "相手が見つからなかったので 🤖 AI（ふつう）と対戦します", th: "ไม่เจอคู่แข่ง จะได้เจอ 🤖 AI (ปกติ)", vi: "Không tìm thấy đối thủ nên bạn sẽ đấu 🤖 AI (Thường)", id: "Lawan tak ditemukan, jadi kamu lawan 🤖 AI (Normal)", tw: "沒有找到對手，將與 🤖 AI（普通）對戰")
+                     ? tr("상대를 찾지 못해 🤖 AI와 대결해요", "No opponent found, so you'll face 🤖 AI",
+                          zh: "没有找到对手，将与 🤖 AI 对战", hi: "विरोधी नहीं मिला, इसलिए 🤖 AI से मुकाबला", es: "No hubo rival, así que juegas contra 🤖 IA",
+                          fr: "Aucun adversaire trouvé : tu affrontes 🤖 l’IA", ar: "لم يُعثر على خصم، لذا ستواجه 🤖 الذكاء الاصطناعي", de: "Kein Gegner gefunden, du spielst gegen 🤖 KI",
+                          pt: "Nenhum rival encontrado, você vai enfrentar 🤖 IA", ru: "Соперник не найден — играете с 🤖 ИИ",
+                          ja: "相手が見つからなかったので 🤖 AIと対戦します", th: "ไม่เจอคู่แข่ง จะได้เจอ 🤖 AI", vi: "Không tìm thấy đối thủ nên bạn sẽ đấu 🤖 AI", id: "Lawan tak ditemukan, jadi kamu lawan 🤖 AI", tw: "沒有找到對手，將與 🤖 AI 對戰")
                      : game.isFriend
                      ? tr("👫 친구와 대전!", "👫 Friend battle!", zh: "👫 好友对战！", hi: "👫 दोस्त से मुकाबला!", es: "👫 ¡Duelo entre amigos!", fr: "👫 Duel entre amis !",
                           ar: "👫 مباراة صديق!", de: "👫 Freundesduell!", pt: "👫 Duelo entre amigos!", ru: "👫 Бой с другом!", ja: "👫 友だちと対戦！", th: "👫 แข่งกับเพื่อน!", vi: "👫 Đấu bạn bè!", id: "👫 Tanding teman!", tw: "👫 好友對戰！")

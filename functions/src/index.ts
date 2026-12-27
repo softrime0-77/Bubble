@@ -14,7 +14,7 @@ import { appleNotificationAction, ONESTORE_RECHECK_MS, PLAY_VOIDED_WINDOW_MS, pl
 import { ONESTORE_HOST, ONESTORE_MARKET, ONESTORE_SANDBOX_HOST, OneStorePurchase, oneStorePaid, oneStorePurchaseUrl, oneStoreTokenBody, oneStoreTokenUrl, validOneStoreToken } from "./onestore";
 import { defineBoolean, defineString } from "firebase-functions/params";
 import { normalizeCode, randomCode } from "./referral";
-import { MATCH_TRIES, NEAR_LIMIT, OLDEST_LIMIT, canSwitchFromAi, isMatchFallback, rankOpponents } from "./matching";
+import { MATCH_TRIES, NEAR_LIMIT, OLDEST_LIMIT, canSwitchFromAi, isMatchFallback, matchAiOf, nextMatchAi, rankOpponents } from "./matching";
 import { GoogleAuth } from "google-auth-library";
 import { createHash } from "node:crypto";
 import { AiLevel, chooseMove, isAiLevel } from "./ai";
@@ -503,7 +503,8 @@ function finishGame(
     // AI 대전: 사람 쪽 점수만 난이도표대로 (0점 밑으로는 안 내려감)
     const human: Side = game.catUid === AI_UID ? "HAMSTER" : "CAT";
     const humanSnap = human === "CAT" ? users.cat : users.ham;
-    const pts = AI_POINTS[game.vsAi];
+    // 🎲 랜덤 매칭에서 넘어온 판은 서버가 난이도를 고르므로(쉬움일 수도 있음) 이기면 늘 보통 점수
+    const pts = AI_POINTS[game.fromMatch ? "NORMAL" : game.vsAi];
     const bonus = win === human ? rankBonus(pts.win, score(humanSnap)) : 0;
     const boosted = (human === "CAT" ? game.catBoost : game.hamBoost) === true;
     // 🎲 랜덤 매칭에서 넘어온 AI 대전은 져도 감점 없음 (내가 고른 AI 대전이 아니니까)
@@ -525,6 +526,9 @@ function finishGame(
       ...streakField(humanWon, fxOf(game, human)),
       ...rabbit.user,
       ...(rabbit.coins > 0 ? { coins: FieldValue.increment(rabbit.coins) } : {}),
+      ...(game.fromMatch
+        ? { matchAi: nextMatchAi(matchAiOf(humanSnap.get("matchAi"), humanSnap.get("wins"), humanSnap.get("losses")), humanWon) }
+        : {}),
     });
     weeklyPoints(tx, humanSnap, delta, null);
     return;
@@ -1180,9 +1184,9 @@ async function aiTurn(gameId: string) {
  */
 export const startAiGame = onCall(async (req) => {
   const uid = requireUser(req);
-  const level = (req.data as { level?: unknown } | null)?.level;
+  const asked = (req.data as { level?: unknown } | null)?.level;
   const country = cleanCountry((req.data as { country?: unknown } | null)?.country);
-  if (!isAiLevel(level)) throw err("invalid-argument", "난이도를 골라 주세요", "Please choose a difficulty");
+  if (!isAiLevel(asked)) throw err("invalid-argument", "난이도를 골라 주세요", "Please choose a difficulty");
   // 🎲 랜덤 매칭에서 넘어왔다고 하면 대기열에 실제로 있는지 서버가 확인 (leaveQueue면 확인 뒤 대기열에서 뺌)
   const askedFallback = (req.data as { fromMatch?: unknown } | null)?.fromMatch === true;
   const leave = (req.data as { leaveQueue?: unknown } | null)?.leaveQueue === true;
@@ -1200,6 +1204,8 @@ export const startAiGame = onCall(async (req) => {
   const me = await db.collection("users").doc(uid).get();
   if (!me.exists) throw err("failed-precondition", "프로필이 없어요", "Profile not found");
   if (country && me.get("country") !== country) await me.ref.update({ country });
+  // 🎲 랜덤 매칭에서 넘어온 판은 난이도를 서버가 고름: 처음 온 사람은 쉬움부터, 연승·연패에 따라 오르내림
+  const level: AiLevel = fromMatch ? matchAiOf(me.get("matchAi"), me.get("wins"), me.get("losses")).lv : asked;
   const humanIsCat = Math.random() < 0.5;
   const now = Date.now();
   const gameRef = db.collection("games").doc();

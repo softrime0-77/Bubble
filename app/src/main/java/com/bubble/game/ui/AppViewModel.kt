@@ -1637,7 +1637,8 @@ zh = "无法连接服务器，本局为不计分练习", hi = "सर्वर �
         val g = _game.value
         if (g.online || g.finished || g.turn == g.mySide) return
         _game.update { it.copy(busy = true) }
-        delay(Random.nextLong(700, 1_400)) // 생각하는 척
+        // 생각하는 척. 쉬움은 처음 하는 사람이 판을 볼 수 있게 1초쯤 더 천천히
+        delay(Random.nextLong(700, 1_400) + if (g.aiLevel == AiLevel.EASY) 1_000 else 0)
         val move = ai?.choose(g.board, g.turn) ?: return
         applyLocal(g.turn, move)
     }
@@ -1837,7 +1838,7 @@ zh = "📺 正在确认广告奖励… 分数马上返还", hi = "📺 विज
         // 이번엔 상대 차례: 내 방울이 부딪힌 걸 보여 준 뒤 정해진 수로 반격
         _game.update { it.copy(tutorial = step + 1, notice = null, busy = true) }
         gameJob = viewModelScope.launch {
-            delay(1_700)
+            delay(2_400)
             if (_game.value.tutorial == null) return@launch
             applyLocal(g.mySide.opponent, reply)
         }

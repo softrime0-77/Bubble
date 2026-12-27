@@ -386,7 +386,12 @@ data class OnlineGame(
 }
 
 /** 서버가 거절한 요청. [message]는 사용자에게 그대로 보여줘도 되는 한국어 문장입니다. */
-class ServerException(message: String, /** 통신 끊김·서버 순간 오류처럼 다시 하면 될 수 있는 오류 */ val temporary: Boolean = false) : Exception(message)
+class ServerException(
+    message: String,
+    /** 통신 끊김·서버 순간 오류처럼 다시 하면 될 수 있는 오류 */
+    val temporary: Boolean = false,
+    cause: Throwable? = null,
+) : Exception(message, cause)
 
 /**
  * Firebase(구글 로그인 + Firestore + Cloud Functions)로 매칭, 대전, 점수를 처리합니다.
@@ -945,8 +950,8 @@ class OnlineRepository(context: Context) {
             val msg = if (temporary) unstableText() else if (Lang.isKo || en == null) e.message else en
             throw ServerException(msg ?: tr("서버 오류 (${e.code})", "Server error (${e.code})", zh = "服务器错误（${e.code}）", hi = "सर्वर त्रुटि (${e.code})", es = "Error del servidor (${e.code})", fr = "Erreur serveur (${e.code})", ar = "خطأ في الخادم (${e.code})", de = "Serverfehler (${e.code})", pt = "Erro do servidor (${e.code})", ru = "Ошибка сервера (${e.code})", ja = "サーバーエラー（${e.code}）", th = "เซิร์ฟเวอร์ผิดพลาด (${e.code})", vi = "Lỗi máy chủ (${e.code})", id = "Kesalahan server (${e.code})", tw = "伺服器錯誤（${e.code}）"), temporary)
         } catch (e: FirebaseNetworkException) {
-            // 로그인 토큰을 새로 받다가 통신이 끊긴 경우
-            throw ServerException(unstableText(), temporary = true)
+            // 로그인 토큰을 새로 받다가 통신이 끊긴 경우 (로그인 화면이 원인을 보고 인터넷 안내를 하므로 cause도 넘김)
+            throw ServerException(unstableText(), temporary = true, cause = e)
         }
     }
 

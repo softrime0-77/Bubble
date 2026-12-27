@@ -17,6 +17,7 @@ import com.bubble.game.data.OnlineGame
 import com.bubble.game.data.OnlineRepository
 import com.bubble.game.data.Profile
 import com.bubble.game.data.RankRow
+import com.bubble.game.data.ServerException
 import com.bubble.game.data.WeeklyRanking
 import com.bubble.game.data.IncomingChallenge
 import com.bubble.game.data.Social

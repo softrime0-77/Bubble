@@ -20,7 +20,7 @@ Stäbchen,Chopsticks,Freunde,Mehrspieler,online,Strategie,Denkspiel,Blasen,süß
 • Einige Bildschirme zeigten Text in einer anderen Sprache – behoben
 • Kleine Verbesserungen
 
-==== 설명 Description (최대 4000자 · 지금 2823자) ====
+==== 설명 Description (최대 4000자 · 지금 3006자) ====
 Erinnerst du dich an das Fingerspiel vom Schulhof? Finger zusammenzählen, bei 5 ist die Hand raus.
 Jetzt ist es zurück als schnelles 1:1-Online-Duell, mit Katzen, Hamstern und Blasen, die bei 5 PLOPP machen!
 
@@ -65,8 +65,9 @@ FAIR UND SICHER
 - Jeder Punktestand und jedes Ergebnis wird auf unserem Server geprüft, Schummeln ist unmöglich
 - Verfügbar in 15 Sprachen, auch auf Deutsch
 
-WARUM WIR DAS GEMACHT HABEN
-Als Kinder haben wir ein einfaches Fingerspiel gespielt: Finger addieren, bei 5 ist die Hand raus. Es war kurz, aber jeder Zug brachte einen zum Nachdenken, und nach jeder Niederlage hieß es: "Noch eine Runde!"
-Wir haben es mit Hamstern und Blasen neu gebaut, damit du es wieder mit Freunden spielen kannst, oder mit jemandem auf der anderen Seite der Welt.
+WARUM ICH DAS GEMACHT HABE
+Als Kind habe ich ein einfaches Fingerspiel gespielt: Finger addieren, bei 5 ist die Hand raus. Es war kurz, aber jeder Zug brachte einen zum Nachdenken, und nach jeder Niederlage hieß es: "Noch eine Runde!"
+Dieses Spiel entwickle ich ganz allein als Indie-Projekt. Ich habe es mit Hamstern und Blasen neu gebaut, damit du es wieder mit Freunden spielen kannst, oder mit jemandem auf der anderen Seite der Welt.
+Wenn es dir gefällt, hilft mir eine kurze Bewertung sehr. Auch Ideen und Fehlermeldungen sind willkommen, ich lese jede einzelne!
 
 Bereit für die Revanche?

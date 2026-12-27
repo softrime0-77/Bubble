@@ -20,7 +20,7 @@ finger,hand,sticks,split,math,strategy,friends,multiplayer,pvp,online,bubble,cut
 • Fixed some screens that showed text in the wrong language
 • Small improvements
 
-==== 설명 Description (최대 4000자 · 지금 2414자) ====
+==== 설명 Description (최대 4000자 · 지금 2550자) ====
 Remember Chopsticks, the finger game everyone played at recess? 🖐️✌️
 It's back as a fast 1:1 online battle, now with cats, hamsters and bubbles that go 💥 POP!
 
@@ -65,8 +65,9 @@ Win battles, save up 100,000 points and buy 🌈 Land to unlock the secret indep
 • Every score and result is checked on our server, so no cheating
 • Available in 15 languages
 
-💌 WHY WE MADE THIS
-As kids we played a simple finger game: add fingers, hit 5, and that hand is out. It was short, but every move made you think, and losing always meant "one more round!"
-We rebuilt it with hamsters and bubbles so you can play it again with friends, or with someone on the other side of the world.
+💌 WHY I MADE THIS
+As a kid I played a simple finger game: add fingers, hit 5, and that hand is out. It was short, but every move made you think, and losing always meant "one more round!"
+I'm a solo indie developer, and I rebuilt it with hamsters and bubbles so you can play it again with friends, or with someone on the other side of the world.
+If you enjoy it, a short review means a lot. Ideas and bug reports are welcome too, and I read every one!
 
 Ready for a rematch? 🫧

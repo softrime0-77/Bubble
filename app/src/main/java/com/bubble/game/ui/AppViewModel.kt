@@ -335,6 +335,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _prologue.value = true
     }
 
+    /** 📊 처음 켰을 때만 기록 (설정의 "📜 이야기"로 다시 보는 건 빼고) */
+    fun onProloguePage(page: Int) { if (!prefs.getBoolean("prologueSeen", false)) Track.prologuePage(page) }
+
+    fun skipPrologue(page: Int) {
+        if (!prefs.getBoolean("prologueSeen", false)) Track.prologueSkip(page)
+        finishPrologue()
+    }
+
     fun finishPrologue() {
         val firstRun = !prefs.getBoolean("prologueSeen", false)
         _prologue.value = false
@@ -1808,6 +1816,7 @@ zh = "📺 正在确认广告奖励… 分数马上返还", hi = "📺 विज
         )
         _screen.value = Screen.Game
         Track.tutorialBegin()
+        Track.tutorialStep(1)
     }
 
     private fun playTutorial(move: Move) {
@@ -1819,6 +1828,7 @@ zh = "📺 正在确认广告奖励… 分数马上返还", hi = "📺 विज
             return
         }
         applyLocal(g.mySide, move)
+        if (_game.value.finished) Track.tutorialWin() else Track.tutorialStep(TutorialScript.number(step + 1, greet = false))
         val reply = TutorialScript.replies.getOrNull(step)
         if (reply == null || _game.value.finished) {
             _game.update { it.copy(turn = it.mySide, tutorial = step + 1, notice = null) }
@@ -1840,6 +1850,7 @@ zh = "📺 正在确认广告奖励… 分数马上返还", hi = "📺 विज
     fun finishTutorial(completed: Boolean, toShop: Boolean = false) {
         val wasTutorial = _game.value.tutorial != null
         if (wasTutorial && completed) Track.tutorialComplete()
+        else if (wasTutorial) _game.value.let { Track.tutorialSkip(TutorialScript.number(it.tutorial ?: 0, it.tutorialGreet)) }
         if (wasTutorial) {
             gameJob?.cancel()
             _game.update { it.copy(tutorial = null) }
@@ -1926,6 +1937,7 @@ zh = "📺 正在确认广告奖励… 分数马上返还", hi = "📺 विज
                     delay(1_200)
                     if (_game.value.tutorial == null) return@launch
                     _game.update { it.copy(opponentEmote = EmoteShow(Emote.HI, System.nanoTime()), tutorialGreet = false) }
+                    Track.tutorialStep(2)
                     com.bubble.game.audio.Music.sfx(com.bubble.game.audio.Music.Sfx.SELECT)
                 }
             }

@@ -218,8 +218,8 @@ struct GameView<M: GameModel>: View {
                     TutorialDone(alreadyRewarded: OnlineService.shared.profile?.tutorialDone == true,
                                  canShop: onTutorialShop != nil && OnlineService.shared.profile != nil,
                                  // 로그인 전이면 로비(로그인 버튼)로 가거나 바로 AI와 연습
-                                 onLogin: OnlineService.shared.needsLogin ? { finishTutorial(true) } : nil,
-                                 onPractice: OnlineService.shared.needsLogin ? { finishTutorial(true, then: onTutorialPractice) } : nil) { toShop in finishTutorial(true, toShop: toShop) }
+                                 onLogin: OnlineService.shared.needsLogin ? { Track.tutorialChoice("login"); finishTutorial(true) } : nil,
+                                 onPractice: OnlineService.shared.needsLogin ? { Track.tutorialChoice("practice"); finishTutorial(true, then: onTutorialPractice) } : nil) { toShop in finishTutorial(true, toShop: toShop) }
                         .transition(.opacity)
                 }
             } else if game.finished, game.reason == "abort" {

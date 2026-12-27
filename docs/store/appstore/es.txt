@@ -20,7 +20,7 @@ dedos,palillos,chopsticks,amigos,multijugador,online,estrategia,mente,burbujas,l
 • Corregidas algunas pantallas que mostraban texto en otro idioma
 • Pequeñas mejoras
 
-==== 설명 Description (최대 4000자 · 지금 2715자) ====
+==== 설명 Description (최대 4000자 · 지금 2912자) ====
 ¿Recuerdas el juego de dedos del recreo? Sumas dedos y, al llegar a 5, esa mano queda fuera.
 Ahora vuelve como un duelo online 1 vs 1 rapidísimo, con gatos, hámsteres y burbujas que hacen PUM al llegar a 5.
 
@@ -65,8 +65,9 @@ JUSTO Y SEGURO
 - Cada puntuación y resultado se verifica en nuestro servidor, así que no hay trampas
 - Disponible en 15 idiomas, incluido el español
 
-POR QUÉ LO HICIMOS
-De niños jugábamos un juego de dedos muy sencillo: sumar dedos y, al llegar a 5, esa mano quedaba fuera. Era cortito, pero cada jugada te hacía pensar, y perder siempre significaba "¡otra más!"
-Lo recreamos con hámsteres y burbujas para que vuelvas a jugarlo con tus amigos, o con alguien al otro lado del mundo.
+POR QUÉ HICE ESTE JUEGO
+De peque jugaba a un juego de dedos muy sencillo: sumar dedos y, al llegar a 5, esa mano quedaba fuera. Era cortito, pero cada jugada te hacía pensar, y perder siempre significaba "¡otra más!"
+Este juego lo hace una sola persona, de forma independiente. Lo recreé con hámsteres y burbujas para que vuelvas a jugarlo con tus amigos, o con alguien al otro lado del mundo.
+Si te gusta, una breve reseña ayuda muchísimo. También puedes contarme tus ideas o los errores que encuentres: ¡leo todas las reseñas!
 
 ¿Listo para la revancha?

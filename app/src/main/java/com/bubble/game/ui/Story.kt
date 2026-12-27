@@ -145,9 +145,16 @@ private const val PROLOGUE_PAGES = 4
 
 /** 📜 프롤로그 4컷. 화면을 누르면 다음, 건너뛰기 가능. */
 @Composable
-fun PrologueScreen(onDone: () -> Unit) {
+fun PrologueScreen(
+    onDone: () -> Unit,
+    /** 건너뛰기·뒤로 버튼 (몇 번째 컷이었는지, 1부터) */
+    onSkip: (page: Int) -> Unit = { onDone() },
+    /** 컷이 바뀔 때마다 (1부터) */
+    onPage: (page: Int) -> Unit = {},
+) {
     var page by remember { mutableIntStateOf(0) }
-    BackHandler(onBack = onDone)
+    androidx.compose.runtime.LaunchedEffect(page) { onPage(page + 1) }
+    BackHandler { onSkip(page + 1) }
     DreamSky {
         Column(
             Modifier
@@ -172,7 +179,7 @@ fun PrologueScreen(onDone: () -> Unit) {
                     }
                 }
                 Spacer(Modifier.weight(1f))
-                TextButton(onClick = onDone) {
+                TextButton(onClick = { onSkip(page + 1) }) {
                     Text(tr("건너뛰기 ▶▶", "Skip ▶▶", zh = "跳过 ▶▶", ja = "スキップ ▶▶", th = "ข้าม ▶▶", vi = "Bỏ qua ▶▶", id = "Lewati ▶▶", hi = "छोड़ें ▶▶", ar = "تخطَّ ▶▶", es = "Saltar ▶▶", fr = "Passer ▶▶", de = "Überspringen ▶▶", pt = "Pular ▶▶", ru = "Пропустить ▶▶", tw = "跳過 ▶▶"), color = Color.White, fontWeight = FontWeight.Bold)
                 }
             }

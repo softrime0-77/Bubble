@@ -57,6 +57,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.bubble.game.analytics.Track
 import com.bubble.game.game.Animal
 import com.bubble.game.game.Board
 import com.bubble.game.game.Move
@@ -111,6 +112,9 @@ object TutorialScript {
 
     /** 인사 단계까지 센 전체 단계 수 */
     val totalSteps: Int get() = moves.size + 1
+
+    /** 화면에 보이는 단계 번호: 인사 단계가 1번, 방울 단계는 2번부터 */
+    fun number(step: Int, greet: Boolean): Int = if (greet) 1 else step + 2
 
     /** 상대 차례에 보여 줄 말 */
     fun opponentText(): String = tr("🤔 이번엔 상대 차례! 상대도 나를 공격해요…", "🤔 Their turn now! They attack you too…", ja = "🤔 今度は相手の番！相手も攻撃してくるよ…", zh = "🤔 轮到对手了！对手也会攻击你…", th = "🤔 ตาเขาแล้ว! เขาก็โจมตีคุณเหมือนกัน…", vi = "🤔 Đến lượt họ! Họ cũng tấn công bạn…", id = "🤔 Giliran lawan! Dia juga menyerangmu…", hi = "🤔 अब उनकी बारी! वे भी आप पर हमला करते हैं…", ar = "🤔 الآن دورهم! سيهاجمونك أيضًا…", es = "🤔 ¡Ahora es su turno! Ellos también te atacan…", fr = "🤔 À son tour ! Il t’attaque aussi…", de = "🤔 Jetzt sind sie dran! Sie greifen dich auch an …", pt = "🤔 Agora é a vez dele! Ele também ataca você…", ru = "🤔 Теперь его ход! Он тоже атакует…", tw = "🤔 輪到對手了！對手也會攻擊你…")
@@ -175,8 +179,7 @@ fun TutorialGuide(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                // 인사 단계가 1번, 방울 단계는 2번부터
-                (if (greet) 1 else step + 2).let { n -> val total = TutorialScript.totalSteps
+                TutorialScript.number(step, greet).let { n -> val total = TutorialScript.totalSteps
                 tr("🎓 튜토리얼 $n/$total", "🎓 Tutorial $n/$total", ja = "🎓 チュートリアル $n/$total", zh = "🎓 教程 $n/$total", th = "🎓 บทสอน $n/$total", vi = "🎓 Hướng dẫn $n/$total", id = "🎓 Tutorial $n/$total", hi = "🎓 ट्यूटोरियल ${n}/${total}", ar = "🎓 الدرس التعليمي ${n}/${total}", es = "🎓 Tutorial ${n}/${total}", fr = "🎓 Tutoriel ${n}/${total}", de = "🎓 Tutorial ${n}/${total}", pt = "🎓 Tutorial ${n}/${total}", ru = "🎓 Обучение ${n}/${total}", tw = "🎓 教學 ${n}/${total}") },
                 fontSize = 13.sp, fontWeight = FontWeight.Black, color = Color.White,
                 modifier = Modifier.background(Ui.accent, RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 4.dp),
@@ -376,6 +379,7 @@ fun TutorialDone(
     val pages = remember { tutorialPages() }
     var page by remember { mutableIntStateOf(0) }
     val last = page == pages.lastIndex
+    LaunchedEffect(page) { Track.tutorialInfo(page + 1) }
     Box(
         Modifier
             .fillMaxSize()

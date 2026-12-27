@@ -20,7 +20,7 @@ doigts,baguettes,chopsticks,amis,multijoueur,enligne,stratégie,cerveau,bulles,m
 • Correction de quelques écrans qui affichaient une autre langue
 • Petites améliorations
 
-==== 설명 Description (최대 4000자 · 지금 2890자) ====
+==== 설명 Description (최대 4000자 · 지금 3079자) ====
 Tu te souviens du jeu de doigts de la récré ? On additionne les doigts et, à 5, la main est éliminée.
 Le voilà de retour en duel en ligne 1 contre 1 ultra rapide, avec des chats, des hamsters et des bulles qui font POP à 5 !
 
@@ -65,8 +65,9 @@ JUSTE ET SÛR
 - Chaque score et chaque résultat est vérifié sur notre serveur : impossible de tricher
 - Disponible en 15 langues, dont le français
 
-POURQUOI NOUS L'AVONS CRÉÉ
-Enfants, on jouait à un jeu de doigts tout simple : additionner les doigts et, à 5, la main était éliminée. C'était court, mais chaque coup faisait réfléchir, et perdre voulait toujours dire « encore une ! »
-Nous l'avons recréé avec des hamsters et des bulles pour que tu puisses y rejouer avec tes amis, ou avec quelqu'un à l'autre bout du monde.
+POURQUOI J'AI CRÉÉ CE JEU
+Enfant, je jouais à un jeu de doigts tout simple : additionner les doigts et, à 5, la main était éliminée. C'était court, mais chaque coup faisait réfléchir, et perdre voulait toujours dire « encore une ! »
+Ce jeu est développé par une seule personne, en indépendant. Je l'ai recréé avec des hamsters et des bulles pour que tu puisses y rejouer avec tes amis, ou avec quelqu'un à l'autre bout du monde.
+S'il te plaît, un petit avis m'aide énormément. Tes idées et les bugs que tu trouves sont aussi les bienvenus : je lis tous les avis !
 
 Prêt pour la revanche ?

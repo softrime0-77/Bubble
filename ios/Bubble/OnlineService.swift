@@ -289,6 +289,8 @@ struct OnlineGameDoc {
 
 struct ServerError: LocalizedError {
     let message: String
+    /// 통신 끊김·서버 순간 오류처럼 다시 하면 될 수 있는 오류
+    var temporary = false
     var errorDescription: String? { message }
 }
 
@@ -304,6 +306,9 @@ final class OnlineService: ObservableObject {
     /// 랜덤 매칭 중 서버 호출 간격 ("아직 기다리는 중" 신호 + 상대 찾기).
     /// 잡히는 건 대기열 문서 실시간 구독으로 바로 알기 때문에 길어도 됨 (서버의 QUEUE_STALE_MS 15초보다 충분히 짧게)
     static let matchPollInterval: TimeInterval = 3
+    /// 매칭 호출이 일시적 오류로 실패했을 때 이어서 다시 해 보는 횟수와 간격 (0.7초, 1.4초 뒤)
+    static let matchRetries = 2
+    static let matchRetryNs: UInt64 = 700_000_000
     /// 🔁 AI 대전으로 넘어간 뒤에도 사람 상대를 찾는 시간 (매칭 버튼을 누른 때부터)
     static let matchBackground: TimeInterval = 10 * 60
     /// 그동안 서버에 "아직 기다려요"를 보내는 간격 (서버는 15초 소식이 없으면 대기열에서 뺌)
@@ -1222,8 +1227,42 @@ final class OnlineService: ObservableObject {
             let ns = error as NSError
             let details = ns.userInfo[FunctionsErrorDetailsKey] as? [String: Any]
             let en = details?["en"] as? String
+            // 서버에서 예상 못 한 오류가 나거나 통신이 끊긴 경우 (서버가 직접 쓴 안내에는 en이 있음)
+            if en == nil, Self.isTemporary(ns) { throw ServerError(message: Self.unstableText, temporary: true) }
             let msg = LangStore.shared.code == .ko || en == nil ? ns.localizedDescription : en!
             throw ServerError(message: msg)
+        }
+    }
+
+    /// 다시 하면 될 수 있는 오류인지 (Functions 4 = 시간 초과 · 13 = INTERNAL · 14 = 연결 안 됨, FIRAuthErrorDomain 17020 = 통신 오류)
+    nonisolated static func isTemporary(_ e: NSError) -> Bool {
+        switch e.domain {
+        case "com.firebase.functions": return [4, 13, 14].contains(e.code)
+        case NSURLErrorDomain: return e.code != NSURLErrorCancelled
+        case "FIRAuthErrorDomain": return e.code == 17020
+        default: return false
+        }
+    }
+
+    static var unstableText: String {
+        tr("연결이 불안정해요. 잠시 후 다시 눌러 주세요", "The connection is unstable. Please try again in a moment",
+           zh: "网络不稳定，请稍后再点一次", hi: "कनेक्शन अस्थिर है। थोड़ी देर बाद फिर दबाएँ", es: "La conexión es inestable. Inténtalo de nuevo en un momento", fr: "Connexion instable. Réessaie dans un instant", ar: "الاتصال غير مستقر. حاول مرة أخرى بعد قليل", de: "Die Verbindung ist instabil. Versuch es gleich noch einmal", pt: "A conexão está instável. Tente de novo daqui a pouco", ru: "Соединение нестабильно. Попробуйте ещё раз чуть позже", ja: "接続が不安定です。少ししてからもう一度押してください", th: "การเชื่อมต่อไม่เสถียร ลองกดอีกครั้งในอีกสักครู่", vi: "Kết nối không ổn định. Hãy thử lại sau giây lát", id: "Koneksi tidak stabil. Coba lagi sebentar lagi", tw: "網路不穩定，請稍後再按一次")
+    }
+
+    /// 매칭 호출. 통신이 잠깐 끊겨도 매칭이 끝나지 않게 몇 번 더 해 봄 (이미 잡혔으면 서버가 같은 게임을 돌려주므로 다시 불러도 됨)
+    private func matchmake(_ data: [String: Any]) async throws -> String? {
+        var tries = 0
+        while true {
+            let at = Date()
+            do {
+                return try await call("matchmake", data)["gameId"] as? String
+            } catch let e as ServerError {
+                // 한참 기다리다 난 시간 초과는 다시 하지 않음 (매칭 화면에 너무 오래 머물지 않게)
+                guard e.temporary, tries < Self.matchRetries, Date().timeIntervalSince(at) <= Self.matchTimeout else { throw e }
+                tries += 1
+                try await Task.sleep(nanoseconds: UInt64(tries) * Self.matchRetryNs)
+                if let id = matchedGameId { return id }
+            }
         }
     }
 
@@ -1241,7 +1280,7 @@ final class OnlineService: ObservableObject {
         defer { reg?.remove() }
         do {
             while Date() < deadline {
-                if let id = try await call("matchmake", data)["gameId"] as? String { return id }
+                if let id = try await matchmake(data) { return id }
                 // 첫 호출로 서버가 내 문서를 "waiting"으로 바꾼 뒤에 구독 (예전 판의 "matched"를 잘못 보지 않게).
                 // 캐시에 남은 옛 문서도 무시하고 서버에서 온 것만 봄. 규칙상 못 읽어도 위의 주기 호출로 매칭됨
                 if reg == nil, let me = uid {
@@ -1257,7 +1296,7 @@ final class OnlineService: ObservableObject {
                     try await Task.sleep(nanoseconds: 200_000_000)
                 }
             }
-            if let id = try await call("matchmake", data)["gameId"] as? String { return id }
+            if let id = try await matchmake(data) { return id }
             if leaveOnTimeout { _ = try? await call("leaveQueue") }
             return nil
         } catch is CancellationError {

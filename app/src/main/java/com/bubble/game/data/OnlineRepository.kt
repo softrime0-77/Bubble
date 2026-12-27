@@ -16,6 +16,7 @@ import com.bubble.game.game.Rank
 import com.bubble.game.game.Tier
 import com.bubble.game.game.Side
 import com.google.firebase.FirebaseApp
+import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.firestore.DocumentSnapshot
@@ -385,7 +386,7 @@ data class OnlineGame(
 }
 
 /** 서버가 거절한 요청. [message]는 사용자에게 그대로 보여줘도 되는 한국어 문장입니다. */
-class ServerException(message: String) : Exception(message)
+class ServerException(message: String, /** 통신 끊김·서버 순간 오류처럼 다시 하면 될 수 있는 오류 */ val temporary: Boolean = false) : Exception(message)
 
 /**
  * Firebase(구글 로그인 + Firestore + Cloud Functions)로 매칭, 대전, 점수를 처리합니다.
@@ -742,9 +743,24 @@ class OnlineRepository(context: Context) {
         val data = mapOf("country" to country, "tz" to tz)
         val matched = CompletableDeferred<String>()
         var reg: ListenerRegistration? = null
+        // 통신이 잠깐 끊겨도 매칭이 끝나지 않게 몇 번 더 해 봄 (이미 잡혔으면 서버가 같은 게임을 돌려주므로 다시 불러도 됨)
+        suspend fun matchmake(): String? {
+            var tries = 0
+            while (true) {
+                val at = System.currentTimeMillis()
+                try {
+                    return call("matchmake", data)["gameId"] as? String
+                } catch (e: ServerException) {
+                    // 한참 기다리다 난 시간 초과는 다시 하지 않음 (매칭 화면에 너무 오래 머물지 않게)
+                    if (!e.temporary || tries >= MATCH_RETRIES || System.currentTimeMillis() - at > MATCH_TIMEOUT_MS) throw e
+                    tries++
+                    withTimeoutOrNull(MATCH_RETRY_MS * tries) { matched.await() }?.let { return it }
+                }
+            }
+        }
         try {
             while (System.currentTimeMillis() < deadline) {
-                val gameId = call("matchmake", data)["gameId"] as? String
+                val gameId = matchmake()
                 if (gameId != null) return gameId
                 // 첫 호출로 서버가 내 문서를 "waiting"으로 바꾼 뒤에 구독 (예전 판의 "matched"를 잘못 보지 않게).
                 // 캐시에 남은 옛 문서도 무시하고 서버에서 온 것만 봄. 규칙상 못 읽어도 위의 주기 호출로 매칭됨
@@ -760,7 +776,7 @@ class OnlineRepository(context: Context) {
                 withTimeoutOrNull(wait) { matched.await() }?.let { return it }
             }
             // 시간이 다 됐으면 마지막으로 한 번 더 확인 (그사이 누가 나를 잡았을 수 있음)
-            (call("matchmake", data)["gameId"] as? String)?.let { return it }
+            matchmake()?.let { return it }
             if (leaveOnTimeout) call("leaveQueue")
             return null
         } catch (e: CancellationException) {
@@ -924,10 +940,18 @@ class OnlineRepository(context: Context) {
         } catch (e: FirebaseFunctionsException) {
             // 서버는 오류 문구를 한국어(message)와 영어(details.en)로 함께 보냄
             val en = (e.details as? Map<*, *>)?.get("en") as? String
-            val msg = if (Lang.isKo || en == null) e.message else en
-            throw ServerException(msg ?: tr("서버 오류 (${e.code})", "Server error (${e.code})", zh = "服务器错误（${e.code}）", hi = "सर्वर त्रुटि (${e.code})", es = "Error del servidor (${e.code})", fr = "Erreur serveur (${e.code})", ar = "خطأ في الخادم (${e.code})", de = "Serverfehler (${e.code})", pt = "Erro do servidor (${e.code})", ru = "Ошибка сервера (${e.code})", ja = "サーバーエラー（${e.code}）", th = "เซิร์ฟเวอร์ผิดพลาด (${e.code})", vi = "Lỗi máy chủ (${e.code})", id = "Kesalahan server (${e.code})", tw = "伺服器錯誤（${e.code}）"))
+            // 통신이 끊겨도, 서버에서 예상 못 한 오류가 나도 앱에는 똑같이 INTERNAL로 옴 (서버가 직접 쓴 안내에는 en이 있음)
+            val temporary = en == null && e.code in TEMPORARY_CODES
+            val msg = if (temporary) unstableText() else if (Lang.isKo || en == null) e.message else en
+            throw ServerException(msg ?: tr("서버 오류 (${e.code})", "Server error (${e.code})", zh = "服务器错误（${e.code}）", hi = "सर्वर त्रुटि (${e.code})", es = "Error del servidor (${e.code})", fr = "Erreur serveur (${e.code})", ar = "خطأ في الخادم (${e.code})", de = "Serverfehler (${e.code})", pt = "Erro do servidor (${e.code})", ru = "Ошибка сервера (${e.code})", ja = "サーバーエラー（${e.code}）", th = "เซิร์ฟเวอร์ผิดพลาด (${e.code})", vi = "Lỗi máy chủ (${e.code})", id = "Kesalahan server (${e.code})", tw = "伺服器錯誤（${e.code}）"), temporary)
+        } catch (e: FirebaseNetworkException) {
+            // 로그인 토큰을 새로 받다가 통신이 끊긴 경우
+            throw ServerException(unstableText(), temporary = true)
         }
     }
+
+    private fun unstableText() = tr("연결이 불안정해요. 잠시 후 다시 눌러 주세요", "The connection is unstable. Please try again in a moment",
+        zh = "网络不稳定，请稍后再点一次", hi = "कनेक्शन अस्थिर है। थोड़ी देर बाद फिर दबाएँ", es = "La conexión es inestable. Inténtalo de nuevo en un momento", fr = "Connexion instable. Réessaie dans un instant", ar = "الاتصال غير مستقر. حاول مرة أخرى بعد قليل", de = "Die Verbindung ist instabil. Versuch es gleich noch einmal", pt = "A conexão está instável. Tente de novo daqui a pouco", ru = "Соединение нестабильно. Попробуйте ещё раз чуть позже", ja = "接続が不安定です。少ししてからもう一度押してください", th = "การเชื่อมต่อไม่เสถียร ลองกดอีกครั้งในอีกสักครู่", vi = "Kết nối không ổn định. Hãy thử lại sau giây lát", id = "Koneksi tidak stabil. Coba lagi sebentar lagi", tw = "網路不穩定，請稍後再按一次")
 
     private fun DocumentSnapshot.toProfile() = Profile(
         uid = id,
@@ -1149,6 +1173,14 @@ class OnlineRepository(context: Context) {
          * 잡히는 건 대기열 문서 실시간 구독으로 바로 알기 때문에 길어도 됨 (서버의 QUEUE_STALE_MS 15초보다 충분히 짧게)
          */
         private const val MATCH_POLL_MS = 3_000L
+        /** 매칭 호출이 일시적 오류로 실패했을 때 이어서 다시 해 보는 횟수와 간격 (0.7초, 1.4초 뒤) */
+        private const val MATCH_RETRIES = 2
+        private const val MATCH_RETRY_MS = 700L
+        private val TEMPORARY_CODES = setOf(
+            FirebaseFunctionsException.Code.INTERNAL,
+            FirebaseFunctionsException.Code.UNAVAILABLE,
+            FirebaseFunctionsException.Code.DEADLINE_EXCEEDED,
+        )
         /** 이 시간 안에 사람 상대가 없으면 AI와 대결 */
         const val MATCH_TIMEOUT_MS = 10_000L
         /** 🔁 AI 대전으로 넘어간 뒤에도 사람 상대를 찾는 시간 (매칭 버튼을 누른 때부터) */

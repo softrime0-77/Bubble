@@ -140,6 +140,45 @@ private fun PersonRow(
     }
 }
 
+@Composable
+internal fun AdminOnlineList(now: List<SocialPlayer>, recent: List<SocialPlayer>) {
+    Column {
+        Text("지금 접속 중 ${now.size}명", fontWeight = FontWeight.Black, color = Ui.text)
+        now.forEach { p -> PersonRow(p) {} }
+        Spacer(Modifier.height(10.dp))
+        Text("최근 24시간 안에 다녀감 ${recent.size}명", fontWeight = FontWeight.Black, color = Ui.text)
+        recent.forEach { p -> PersonRow(p, showSeen = true) {} }
+    }
+}
+
+/** 🟢 관리자: 접속자 수를 누르면 지금 접속 중인 사람 + 최근 24시간 안에 다녀간 사람 */
+@Composable
+internal fun AdminOnlineDialog(vm: AppViewModel, onClose: () -> Unit) {
+    var list by remember { mutableStateOf<Pair<List<SocialPlayer>, List<SocialPlayer>>?>(null) }
+    var loading by remember { mutableStateOf(true) }
+    val load = { loading = true; vm.adminOnline { r -> list = r; loading = false } }
+    LaunchedEffect(Unit) { load() }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("🟢 접속자", fontWeight = FontWeight.Black) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                val l = list
+                if (l == null) {
+                    Text(if (loading) "불러오는 중…" else "목록을 불러오지 못했어요. 새로고침을 눌러 주세요", fontSize = 13.sp, color = Ui.text)
+                } else {
+                    AdminOnlineList(l.first, l.second)
+                }
+                Spacer(Modifier.height(8.dp))
+                Text("로그인하고 앱을 화면에 켜 둔 사람만 접속 중으로 세요. 로그인 전에 튜토리얼만 하는 사람은 안 나와요. (최근 100명 정도까지)",
+                    fontSize = 11.sp, lineHeight = 15.sp, color = Ui.text.copy(alpha = 0.6f))
+            }
+        },
+        confirmButton = { TextButton(onClick = onClose) { Text("닫기") } },
+        dismissButton = { TextButton(onClick = { load() }, enabled = !loading) { Text("새로고침") } },
+    )
+}
+
 private fun battleLabel() = tr("⚔️ 대전", "⚔️ Battle", zh = "⚔️ 对战", es = "⚔️ Retar", ja = "⚔️ 対戦", th = "⚔️ แข่ง", vi = "⚔️ Đấu", id = "⚔️ Tanding", hi = "⚔️ मुकाबला", ar = "⚔️ مباراة", fr = "⚔️ Combat", de = "⚔️ Duell", pt = "⚔️ Batalha", ru = "⚔️ Бой", tw = "⚔️ 對戰")
 
 /** 👥 친구 창 안: 최근 대전 5판 (친구 신청 · 온라인 상대에게 대전 신청) */

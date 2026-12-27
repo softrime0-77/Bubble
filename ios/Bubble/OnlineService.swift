@@ -568,6 +568,13 @@ final class OnlineService: ObservableObject {
         }
     }
 
+    /// 🟢 관리자: 접속자 목록 (지금 접속 중 · 최근 24시간). 실패하면 nil
+    func adminOnline() async -> (online: [SocialPlayer], recent: [SocialPlayer])? {
+        guard let r = try? await call("adminOnline") else { return nil }
+        func players(_ key: String) -> [SocialPlayer] { (r[key] as? [[String: Any]] ?? []).compactMap { SocialPlayer($0) } }
+        return (players("online"), players("recent"))
+    }
+
     /// 🛠 관리자: 🔔 주간 랭킹 알림을 지금 나에게만 보내 보기
     func adminTestPush() async {
         await shopAction("🔔 테스트 알림을 보냈어요. 몇 초 안에 와요") {

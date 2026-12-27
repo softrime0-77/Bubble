@@ -408,6 +408,32 @@ class ScreenshotTest {
         shot("lobby_admin_tool", 300)
     }
 
+    /** 🟢 접속자 수를 누르면 목록 창이 뜸 (테스트에는 서버가 없어서 실패 안내) */
+    @Test
+    fun lobbyAdminOnline() {
+        rule.mainClock.autoAdvance = false
+        val vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        vm.debugSetLobby { it.copy(onlineAvailable = true, loading = false, profile = richProfile(28510).copy(admin = true, tutorialSeen = true), onlineCount = 1) }
+        rule.setContent { BubbleApp(vm) }
+        shot("lobby_admin_online_before", 900)
+        rule.onNodeWithText("🟢 1", substring = true).performClick()
+        repeat(4) { rule.mainClock.advanceTimeBy(200); org.robolectric.shadows.ShadowLooper.idleMainLooper() }
+        rule.onNodeWithText("🟢 접속자").assertExists()
+        shot("lobby_admin_online", 300)
+    }
+
+    @Test
+    fun adminOnlineList() {
+        fun p(n: Int, name: String, on: Boolean) = com.bubble.game.data.SocialPlayer(
+            "u$n", name, 1000 + n * 120, if (n % 2 == 0) "TH" else "KR", null, on, seen = System.currentTimeMillis() - n * 1_800_000L)
+        rule.setContent {
+            androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.background(androidx.compose.ui.graphics.Color.White)) {
+                AdminOnlineList(listOf(p(0, "말랑고양이42", true)), listOf(p(1, "졸린햄스터7", false), p(2, "SleepyHamster42", false)))
+            }
+        }
+        shot("admin_online_list", 300)
+    }
+
     @Test
     fun lobbyWithRanks() {
         rule.mainClock.autoAdvance = false

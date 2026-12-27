@@ -54,6 +54,7 @@ struct LobbyView: View {
     @State private var newName = ""
     @State private var confirmDelete = false
     @State private var showAdmin = false
+    @State private var showOnline = false
     // 🧭 로비 메뉴 팝업들
     @State private var showRanking = false
     @State private var showFriends = false
@@ -70,7 +71,7 @@ struct LobbyView: View {
 
     /// 팝업(시트)이 떠 있으면 배경·가운데 캐릭터 움직임을 멈춤 (가려져 있으니 폰이 팝업을 그리는 데 힘을 쓰게)
     private var popupOn: Bool {
-        showRules || showMusic || showCharacters || showHeroInfo || showRanks || showAdmin || cardOf != nil ||
+        showRules || showMusic || showCharacters || showHeroInfo || showRanks || showAdmin || showOnline || cardOf != nil ||
             showRanking || showFriends || showDaily || showStarter || showAi || showSettings || renaming || confirmDelete
     }
 
@@ -181,6 +182,7 @@ struct LobbyView: View {
                                 .font(.system(size: 13, weight: .black)).foregroundColor(Color(hex: 0x2E7D32))
                                 .padding(.horizontal, 10).padding(.vertical, 6)
                                 .background(Capsule().fill(.white.opacity(0.75)))
+                                .onTapGesture { showOnline = true }
                         }
                         Spacer()
                     }
@@ -417,6 +419,7 @@ struct LobbyView: View {
                     hi: "बबल बैटल में नए हैं? साथ खेलकर सीखें!\nपूरा करें और पाएँ 💰 +\(TutorialScript.coins) और 💖 रिवाइव पोशन!", es: "¿Nuevo en las batallas de burbujas? ¡Aprende jugando!\n¡Termínalo y gana 💰 +\(TutorialScript.coins) y una 💖 poción de revivir!", fr: "Nouveau dans les combats de bulles ? Apprends en jouant !\nTermine-le pour 💰 +\(TutorialScript.coins) et une 💖 potion de résurrection !", ar: "جديد على معارك الفقاعات؟ تعلّم وأنت تلعب!\nأنهِه لتحصل على 💰 +\(TutorialScript.coins) و💖 جرعة إحياء!", de: "Neu bei Blasenkämpfen? Lern es beim Spielen!\nSchaff es für 💰 +\(TutorialScript.coins) und einen 💖 Wiederbelebungstrank!", pt: "Novo nas batalhas de bolhas? Aprenda jogando!\nTermine e ganhe 💰 +\(TutorialScript.coins) e uma 💖 poção de reviver!", ru: "Впервые в пузырьковых битвах? Учитесь, играя!\nПройдите и получите 💰 +\(TutorialScript.coins) и 💖 зелье оживления!", ja: "バブル対戦は初めて？やりながらすぐ覚えられるよ！\n最後までやると 💰 +\(TutorialScript.coins) と 💖 復活薬をプレゼント！", th: "เพิ่งเคยเล่นศึกฟองสบู่? เรียนรู้ด้วยการเล่นตาม!\nเล่นจบรับ 💰 +\(TutorialScript.coins) และ 💖 ยาชุบชีวิต!", vi: "Mới chơi đại chiến bong bóng? Vừa chơi vừa học nhé!\nHoàn thành để nhận 💰 +\(TutorialScript.coins) và 💖 thuốc hồi sinh!", id: "Baru main duel gelembung? Belajar sambil main!\nSelesaikan untuk dapat 💰 +\(TutorialScript.coins) dan 💖 ramuan hidup!", tw: "第一次玩泡泡對戰？跟著做馬上就會！\n完成可得 💰 +\(TutorialScript.coins) 和 💖 復活藥水！"))
         }
         .sheet(isPresented: $showAdmin) { AdminSheet { showAdmin = false } }
+        .sheet(isPresented: $showOnline) { AdminOnlineSheet { showOnline = false } }
         .sheet(isPresented: $showMusic) { MusicPickerSheet { showMusic = false } }
         .onAppear { openForScreenshot() }
         .sheet(isPresented: $showCharacters) {

@@ -27,7 +27,7 @@ import { cleanLang, pushMessage, pushPlan } from "./push";
 import { BANNED_DETAILS, cleanResolution, groupReports, placeholderName, ReportDoc } from "./moderation";
 import { dayKey, friendDeltas, isRated, notEntered, pairKey, roomJoinable, roomTtl, shouldAbort, someoneMissing, FRIEND_ROOM_TTL_MS } from "./friend";
 import { daysBack, PaidStat, PERIODS, PurchaseRow, saleDelta, sumPaid, sumSales } from "./sales";
-import { cleanDays, cleanPendingGifts, pendingTotal, giftTargets, GIFT_POINTS, canChallenge, CHALLENGE_TTL_MS, cleanMap, cleanRecent, incomingOverflow, isOnline, isUid, MAX_FRIENDS, ONLINE_WINDOW_MS, pushRecent, lastSeen, SEEN_EVERY_MS, blockedEither, blockedOverflow, cleanReason } from "./social";
+import { cleanDays, cleanPendingGifts, pendingTotal, giftTargets, GIFT_POINTS, canChallenge, CHALLENGE_TTL_MS, cleanMap, cleanRecent, incomingOverflow, isOnline, isOnlineBySavedAt, isUid, MAX_FRIENDS, ONLINE_WINDOW_MS, pushRecent, lastSeen, SEEN_EVERY_MS, blockedEither, blockedOverflow, cleanReason } from "./social";
 import { AD_REWARD_KEEP_MS, FRIEND_ROOM_KEEP_MS, GAME_KEEP_MS, oldWeeks, ssvFresh } from "./cleanup";
 import { applyMove, Board, decodeMove, encodeMove, isLegal, MAX_SPLITS, opponent, Side, winner } from "./game";
 
@@ -2253,6 +2253,38 @@ export const onlineCount = onCall(async (req) => {
   const since = Date.now() - ONLINE_WINDOW_MS;
   const agg = await db.collection("presence").where("at", ">", since).count().get();
   return { online: agg.data().count };
+});
+
+/** 접속자 목록에서 각각 최대 이만큼 */
+const ADMIN_ONLINE_LIMIT = 100;
+
+/**
+ * 🟢 관리자: 지금 접속 중인 사람(online) + 최근 24시간 안에 다녀간 사람(recent, 최근 순).
+ * 로그인한 사람만 나옴 (로그인 전 튜토리얼만 하는 사람은 서버가 모름).
+ */
+export const adminOnline = onCall(async (req) => {
+  requireUser(req);
+  if (!isAdmin(req)) throw err("permission-denied", "관리자만 볼 수 있어요", "Admins only");
+  const now = Date.now();
+  const [signals, seen] = await Promise.all([
+    db.collection("presence").where("at", ">", now - ONLINE_WINDOW_MS).orderBy("at", "desc").limit(ADMIN_ONLINE_LIMIT).get(),
+    db.collection("users").where("seenAt", ">", now - 24 * 3600_000).orderBy("seenAt", "desc").limit(ADMIN_ONLINE_LIMIT).get(),
+  ]);
+  const ids = [...new Set([...signals.docs.map((d) => d.id), ...seen.docs.map((d) => d.id)])];
+  if (ids.length === 0) return { online: [], recent: [] };
+  const [us, ps] = await Promise.all([
+    db.getAll(...ids.map((id) => db.collection("users").doc(id))),
+    db.getAll(...ids.map((id) => db.collection("presence").doc(id))),
+  ]);
+  const cards = us.flatMap((u, i) => {
+    if (!u.exists) return [];
+    const at = ps[i].get("at");
+    const savedAt = ps[i].updateTime?.toMillis();
+    const online = isOnlineBySavedAt(at, savedAt, now);
+    // 앱을 내려놓은 순간(at=0 저장)도 savedAt에 남으므로 그대로 마지막 접속 시각이 됨
+    return [{ ...playerCard(u, at, now), online, seen: lastSeen(u.get("seenAt"), savedAt) }];
+  }).sort((a, b) => (b.seen ?? 0) - (a.seen ?? 0));
+  return { online: cards.filter((c) => c.online), recent: cards.filter((c) => !c.online) };
 });
 
 /**

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cleanDays, cleanPendingGifts, pendingTotal, giftTargets, canChallenge, cleanRecent, incomingOverflow, isOnline, isUid, lastSeen, MAX_INCOMING, ONLINE_WINDOW_MS, pushRecent, RECENT_SIZE } from "../src/social";
+import { cleanDays, cleanPendingGifts, pendingTotal, giftTargets, canChallenge, cleanRecent, incomingOverflow, isOnline, isOnlineBySavedAt, isUid, lastSeen, MAX_INCOMING, ONLINE_WINDOW_MS, pushRecent, RECENT_SIZE } from "../src/social";
 
 const e = (n: number) => ({ gameId: `g${n}`, uid: `u${n}`, name: `P${n}`, won: n % 2 === 0, at: n });
 
@@ -105,4 +105,15 @@ test("마지막 접속: seenAt과 접속 신호 중 늦은 쪽, 둘 다 없으�
   assert.equal(lastSeen(undefined, 500), 500);
   assert.equal(lastSeen(undefined, 0), null);
   assert.equal(lastSeen("x", null), null);
+});
+
+test("admin online list: uses the server save time, not the phone clock", () => {
+  const now = 1_800_000_000_000;
+  // 휴대폰 시계가 하루 느려도 방금 저장됐으면 접속 중
+  assert.equal(isOnlineBySavedAt(now - 86_400_000, now - 1000, now), true);
+  // 시계가 빨라도 신호가 끊긴 지 오래면 아님
+  assert.equal(isOnlineBySavedAt(now + 86_400_000, now - ONLINE_WINDOW_MS, now), false);
+  // 앱을 내려놓음(0) · 신호 없음
+  assert.equal(isOnlineBySavedAt(0, now - 1000, now), false);
+  assert.equal(isOnlineBySavedAt(undefined, undefined, now), false);
 });

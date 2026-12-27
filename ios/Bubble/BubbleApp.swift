@@ -257,6 +257,8 @@ struct RootView: View {
         let old = matchTask
         bgMatchUntil = nil
         let started = Date()
+        // 지난번 매칭 오류 문구가 남아 있지 않게
+        online.error = nil
         screen = .matching(started)
         matchTask = Task {
             if let old { old.cancel(); _ = await old.value }

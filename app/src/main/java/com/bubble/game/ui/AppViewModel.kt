@@ -17,6 +17,7 @@ import com.bubble.game.data.OnlineGame
 import com.bubble.game.data.OnlineRepository
 import com.bubble.game.data.Profile
 import com.bubble.game.data.RankRow
+import com.bubble.game.data.ServerException
 import com.bubble.game.data.WeeklyRanking
 import com.bubble.game.data.IncomingChallenge
 import com.bubble.game.data.Social
@@ -1326,6 +1327,8 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
         val old = matchJob?.takeIf { it.isActive }
         if (old != null && _lobby.value.bgMatchUntil == null) return
         val started = System.currentTimeMillis()
+        // 지난번 매칭 오류 문구가 남아 있지 않게
+        _lobby.update { it.copy(error = null) }
         _screen.value = Screen.Matching(started)
         matchJob = viewModelScope.launch {
             old?.cancelAndJoin()
@@ -1361,7 +1364,9 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
                     return@launch
                 }
                 withContext(NonCancellable) { runCatching { repo.leaveQueue() } }
-                _lobby.update { it.copy(error = tr("매칭 중 문제가 생겼어요: ${e.message}", "Matching failed: ${e.message}", zh = "匹配失败：${e.message}", hi = "मैचिंग विफल: ${e.message}", es = "Error al emparejar: ${e.message}", fr = "Échec du matchmaking : ${e.message}", ar = "فشلت المطابقة: ${e.message}", de = "Matchmaking fehlgeschlagen: ${e.message}", pt = "Falha no pareamento: ${e.message}", ru = "Ошибка подбора: ${e.message}", ja = "マッチングに失敗しました：${e.message}", th = "จับคู่ไม่สำเร็จ: ${e.message}", vi = "Ghép trận thất bại: ${e.message}", id = "Gagal mencari lawan: ${e.message}", tw = "配對失敗：${e.message}")) }
+                // 일시적 오류는 안내 문장 그대로 (앞에 "매칭 중 문제가…"를 붙이지 않음)
+                val temporary = (e as? ServerException)?.temporary == true
+                _lobby.update { it.copy(error = if (temporary) e.message else tr("매칭 중 문제가 생겼어요: ${e.message}", "Matching failed: ${e.message}", zh = "匹配失败：${e.message}", hi = "मैचिंग विफल: ${e.message}", es = "Error al emparejar: ${e.message}", fr = "Échec du matchmaking : ${e.message}", ar = "فشلت المطابقة: ${e.message}", de = "Matchmaking fehlgeschlagen: ${e.message}", pt = "Falha no pareamento: ${e.message}", ru = "Ошибка подбора: ${e.message}", ja = "マッチングに失敗しました：${e.message}", th = "จับคู่ไม่สำเร็จ: ${e.message}", vi = "Ghép trận thất bại: ${e.message}", id = "Gagal mencari lawan: ${e.message}", tw = "配對失敗：${e.message}")) }
                 _screen.value = Screen.Lobby
             }
         }

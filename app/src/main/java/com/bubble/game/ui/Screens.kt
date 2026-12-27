@@ -1017,9 +1017,9 @@ private fun LobbyScreen(vm: AppViewModel) {
         "1:1 vs an anonymous player · Win +${OnlineRepository.WIN_POINTS} · Lose -${OnlineRepository.LOSE_POINTS}",
         zh = "与匿名玩家 1:1 对战 · 胜 +${OnlineRepository.WIN_POINTS} · 负 -${OnlineRepository.LOSE_POINTS}", hi = "गुमनाम खिलाड़ी से 1:1 · जीत +${OnlineRepository.WIN_POINTS} · हार -${OnlineRepository.LOSE_POINTS}", es = "1:1 contra un jugador anónimo · Gana +${OnlineRepository.WIN_POINTS} · Pierde -${OnlineRepository.LOSE_POINTS}", fr = "1:1 contre un joueur anonyme · Victoire +${OnlineRepository.WIN_POINTS} · Défaite -${OnlineRepository.LOSE_POINTS}", ar = "1:1 ضد لاعب مجهول · الفوز +${OnlineRepository.WIN_POINTS} · الخسارة -${OnlineRepository.LOSE_POINTS}", de = "1:1 gegen anonyme Gegner · Sieg +${OnlineRepository.WIN_POINTS} · Niederlage -${OnlineRepository.LOSE_POINTS}", pt = "1:1 contra um jogador anônimo · Vitória +${OnlineRepository.WIN_POINTS} · Derrota -${OnlineRepository.LOSE_POINTS}", ru = "1:1 с анонимным игроком · Победа +${OnlineRepository.WIN_POINTS} · Поражение -${OnlineRepository.LOSE_POINTS}", ja = "匿名の相手と1対1 · 勝ち +${OnlineRepository.WIN_POINTS} · 負け -${OnlineRepository.LOSE_POINTS}", th = "1:1 กับผู้เล่นนิรนาม · ชนะ +${OnlineRepository.WIN_POINTS} · แพ้ -${OnlineRepository.LOSE_POINTS}", vi = "1:1 với người lạ · Thắng +${OnlineRepository.WIN_POINTS} · Thua -${OnlineRepository.LOSE_POINTS}", id = "1:1 lawan pemain anonim · Menang +${OnlineRepository.WIN_POINTS} · Kalah -${OnlineRepository.LOSE_POINTS}", tw = "與匿名玩家 1:1 對戰 · 勝 +${OnlineRepository.WIN_POINTS} · 負 -${OnlineRepository.LOSE_POINTS}",
         ) + "\n" + tr(
-        "10초 안에 상대가 없으면 🤖 AI(보통)와 대결 · 이 판은 져도 감점 없어요",
-        "No opponent in 10s? Face 🤖 AI (Normal) · No points lost if you lose",
-        zh = "10 秒内没有对手将与 🤖 AI（普通）对战 · 输了也不扣分", hi = "10 सेकंड में विरोधी नहीं तो 🤖 AI (सामान्य) · हारने पर अंक नहीं कटेंगे", es = "¿Sin rival en 10 s? Juegas contra 🤖 IA (Normal) · Si pierdes, no pierdes puntos", fr = "Pas d’adversaire en 10 s ? 🤖 IA (Normal) · Aucune perte de points", ar = "لا خصم خلال 10 ث؟ ستواجه 🤖 الذكاء الاصطناعي (عادي) · بلا خسارة نقاط", de = "Kein Gegner in 10 s? 🤖 KI (Normal) · Kein Punktverlust bei Niederlage", pt = "Sem rival em 10 s? Enfrente 🤖 IA (Normal) · Sem perder pontos", ru = "Нет соперника за 10 с? 🤖 ИИ (Нормально) · Очки не снимут", ja = "10秒以内に相手がいなければ 🤖 AI（ふつう）と対戦 · 負けても減点なし", th = "ไม่มีคู่แข่งใน 10 วิ? เจอ 🤖 AI (ปกติ) · แพ้ก็ไม่เสียแต้ม", vi = "Không có đối thủ trong 10s? Đấu 🤖 AI (Thường) · Thua không bị trừ điểm", id = "Tak ada lawan dalam 10 dtk? Lawan 🤖 AI (Normal) · Kalah tak kurangi poin", tw = "10 秒內沒有對手將與 🤖 AI（普通）對戰 · 輸了也不扣分",
+        "10초 안에 상대가 없으면 🤖 AI와 대결 · 이 판은 져도 감점 없어요",
+        "No opponent in 10s? Face 🤖 AI · No points lost if you lose",
+        zh = "10 秒内没有对手将与 🤖 AI 对战 · 输了也不扣分", hi = "10 सेकंड में विरोधी नहीं तो 🤖 AI · हारने पर अंक नहीं कटेंगे", es = "¿Sin rival en 10 s? Juegas contra 🤖 IA · Si pierdes, no pierdes puntos", fr = "Pas d’adversaire en 10 s ? 🤖 IA · Aucune perte de points", ar = "لا خصم خلال 10 ث؟ ستواجه 🤖 الذكاء الاصطناعي · بلا خسارة نقاط", de = "Kein Gegner in 10 s? 🤖 KI · Kein Punktverlust bei Niederlage", pt = "Sem rival em 10 s? Enfrente 🤖 IA · Sem perder pontos", ru = "Нет соперника за 10 с? 🤖 ИИ · Очки не снимут", ja = "10秒以内に相手がいなければ 🤖 AIと対戦 · 負けても減点なし", th = "ไม่มีคู่แข่งใน 10 วิ? เจอ 🤖 AI · แพ้ก็ไม่เสียแต้ม", vi = "Không có đối thủ trong 10s? Đấu 🤖 AI · Thua không bị trừ điểm", id = "Tak ada lawan dalam 10 dtk? Lawan 🤖 AI · Kalah tak kurangi poin", tw = "10 秒內沒有對手將與 🤖 AI 對戰 · 輸了也不扣分",
         ),
                     enabled = canPlayOnline,
                     modifier = Modifier.tourSpot(TourSpot.MATCH),
@@ -1842,12 +1842,12 @@ private fun MatchingScreen(startedAt: Long, onCancel: () -> Unit) {
         val left = ((OnlineRepository.MATCH_TIMEOUT_MS / 1000) - sec).coerceAtLeast(0)
         Spacer(Modifier.height(10.dp))
         Text(
-            tr("${left}초 안에 상대가 없으면 🤖 AI(보통)와 대결해요", "No opponent in ${left}s? You'll face 🤖 AI (Normal)",
-                zh = "${left} 秒内没有对手，将与 🤖 AI（普通）对战", hi = "${left} सेकंड में विरोधी नहीं मिला तो 🤖 AI (सामान्य) से मुकाबला",
-                es = "¿Sin rival en ${left} s? Jugarás contra 🤖 IA (Normal)", fr = "Pas d’adversaire dans ${left} s ? Tu affronteras 🤖 l’IA (Normal)",
-                ar = "إذا لم يوجد خصم خلال ${left} ث ستواجه 🤖 الذكاء الاصطناعي (عادي)", de = "Kein Gegner in ${left} s? Dann spielst du gegen 🤖 KI (Normal)",
-                pt = "Sem rival em ${left} s? Você enfrentará 🤖 IA (Normal)", ru = "Нет соперника за ${left} с? Сыграете с 🤖 ИИ (Нормально)",
-                ja = "${left}秒以内に相手がいなければ 🤖 AI（ふつう）と対戦します", th = "ไม่มีคู่แข่งใน ${left} วิ? จะเจอ 🤖 AI (ปกติ)", vi = "Không có đối thủ trong ${left}s? Bạn sẽ đấu 🤖 AI (Thường)", id = "Tak ada lawan dalam ${left} dtk? Kamu akan lawan 🤖 AI (Normal)", tw = "${left} 秒內沒有對手，將與 🤖 AI（普通）對戰"),
+            tr("${left}초 안에 상대가 없으면 🤖 AI와 대결해요", "No opponent in ${left}s? You'll face 🤖 AI",
+                zh = "${left} 秒内没有对手，将与 🤖 AI 对战", hi = "${left} सेकंड में विरोधी नहीं मिला तो 🤖 AI से मुकाबला",
+                es = "¿Sin rival en ${left} s? Jugarás contra 🤖 IA", fr = "Pas d’adversaire dans ${left} s ? Tu affronteras 🤖 l’IA",
+                ar = "إذا لم يوجد خصم خلال ${left} ث ستواجه 🤖 الذكاء الاصطناعي", de = "Kein Gegner in ${left} s? Dann spielst du gegen 🤖 KI",
+                pt = "Sem rival em ${left} s? Você enfrentará 🤖 IA", ru = "Нет соперника за ${left} с? Сыграете с 🤖 ИИ",
+                ja = "${left}秒以内に相手がいなければ 🤖 AIと対戦します", th = "ไม่มีคู่แข่งใน ${left} วิ? จะเจอ 🤖 AI", vi = "Không có đối thủ trong ${left}s? Bạn sẽ đấu 🤖 AI", id = "Tak ada lawan dalam ${left} dtk? Kamu akan lawan 🤖 AI", tw = "${left} 秒內沒有對手，將與 🤖 AI 對戰"),
             fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Ui.accent, textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(4.dp))
@@ -4659,12 +4659,12 @@ private fun VsIntro(g: GameUi, onClose: () -> Unit) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(20.dp)) {
             Text(
                 if (g.fallbackAi) {
-                    tr("상대를 찾지 못해 🤖 AI(보통)와 대결해요", "No opponent found, so you'll face 🤖 AI (Normal)",
-                        zh = "没有找到对手，将与 🤖 AI（普通）对战", hi = "विरोधी नहीं मिला, इसलिए 🤖 AI (सामान्य) से मुकाबला",
-                        es = "No hubo rival, así que juegas contra 🤖 IA (Normal)", fr = "Aucun adversaire trouvé : tu affrontes 🤖 l’IA (Normal)",
-                        ar = "لم يُعثر على خصم، لذا ستواجه 🤖 الذكاء الاصطناعي (عادي)", de = "Kein Gegner gefunden, du spielst gegen 🤖 KI (Normal)",
-                        pt = "Nenhum rival encontrado, você vai enfrentar 🤖 IA (Normal)", ru = "Соперник не найден — играете с 🤖 ИИ (Нормально)",
-                        ja = "相手が見つからなかったので 🤖 AI（ふつう）と対戦します", th = "ไม่เจอคู่แข่ง จะได้เจอ 🤖 AI (ปกติ)", vi = "Không tìm thấy đối thủ nên bạn sẽ đấu 🤖 AI (Thường)", id = "Lawan tak ditemukan, jadi kamu lawan 🤖 AI (Normal)", tw = "沒有找到對手，將與 🤖 AI（普通）對戰")
+                    tr("상대를 찾지 못해 🤖 AI와 대결해요", "No opponent found, so you'll face 🤖 AI",
+                        zh = "没有找到对手，将与 🤖 AI 对战", hi = "विरोधी नहीं मिला, इसलिए 🤖 AI से मुकाबला",
+                        es = "No hubo rival, así que juegas contra 🤖 IA", fr = "Aucun adversaire trouvé : tu affrontes 🤖 l’IA",
+                        ar = "لم يُعثر على خصم، لذا ستواجه 🤖 الذكاء الاصطناعي", de = "Kein Gegner gefunden, du spielst gegen 🤖 KI",
+                        pt = "Nenhum rival encontrado, você vai enfrentar 🤖 IA", ru = "Соперник не найден — играете с 🤖 ИИ",
+                        ja = "相手が見つからなかったので 🤖 AIと対戦します", th = "ไม่เจอคู่แข่ง จะได้เจอ 🤖 AI", vi = "Không tìm thấy đối thủ nên bạn sẽ đấu 🤖 AI", id = "Lawan tak ditemukan, jadi kamu lawan 🤖 AI", tw = "沒有找到對手，將與 🤖 AI 對戰")
                 } else if (g.friend) {
                     tr("👫 친구와 대전!", "👫 Friend battle!", zh = "👫 好友对战！", es = "👫 ¡Duelo entre amigos!", fr = "👫 Duel entre amis !", de = "👫 Freundesduell!", pt = "👫 Duelo entre amigos!", ru = "👫 Бой с другом!", ja = "👫 友だちと対戦！", th = "👫 แข่งกับเพื่อน!", vi = "👫 Đấu bạn bè!", id = "👫 Tanding teman!", hi = "👫 दोस्त से मुकाबला!", ar = "👫 مباراة صديق!", tw = "👫 好友對戰！")
                 } else {

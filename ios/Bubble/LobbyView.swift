@@ -240,11 +240,11 @@ struct LobbyView: View {
                                 pt: "1:1 contra um jogador anônimo · Vitória +\(Shop.winPoints) · Derrota -\(Shop.losePoints)", ru: "1:1 с анонимным игроком · Победа +\(Shop.winPoints) · Поражение -\(Shop.losePoints)",
                                 ja: "匿名の相手と1対1 · 勝ち +\(Shop.winPoints) · 負け -\(Shop.losePoints)", th: "1:1 กับผู้เล่นนิรนาม · ชนะ +\(Shop.winPoints) · แพ้ -\(Shop.losePoints)", vi: "1:1 với người lạ · Thắng +\(Shop.winPoints) · Thua -\(Shop.losePoints)", id: "1:1 lawan pemain anonim · Menang +\(Shop.winPoints) · Kalah -\(Shop.losePoints)", tw: "與匿名玩家 1:1 對戰 · 勝 +\(Shop.winPoints) · 負 -\(Shop.losePoints)"))
                             .font(.system(size: 12))
-                        Text(tr("10초 안에 상대가 없으면 🤖 AI(보통)와 대결 · 이 판은 져도 감점 없어요", "No opponent in 10s? Face 🤖 AI (Normal) · No points lost if you lose",
-                                zh: "10 秒内没有对手将与 🤖 AI（普通）对战 · 输了也不扣分", hi: "10 सेकंड में विरोधी नहीं तो 🤖 AI (सामान्य) · हारने पर अंक नहीं कटेंगे", es: "¿Sin rival en 10 s? Juegas contra 🤖 IA (Normal) · Si pierdes, no pierdes puntos",
-                                fr: "Pas d’adversaire en 10 s ? 🤖 IA (Normal) · Aucune perte de points", ar: "لا خصم خلال 10 ث؟ ستواجه 🤖 الذكاء الاصطناعي (عادي) · بلا خسارة نقاط", de: "Kein Gegner in 10 s? 🤖 KI (Normal) · Kein Punktverlust bei Niederlage",
-                                pt: "Sem rival em 10 s? Enfrente 🤖 IA (Normal) · Sem perder pontos", ru: "Нет соперника за 10 с? 🤖 ИИ (Нормально) · Очки не снимут",
-                                ja: "10秒以内に相手がいなければ 🤖 AI（ふつう）と対戦 · 負けても減点なし", th: "ไม่มีคู่แข่งใน 10 วิ? เจอ 🤖 AI (ปกติ) · แพ้ก็ไม่เสียแต้ม", vi: "Không có đối thủ trong 10s? Đấu 🤖 AI (Thường) · Thua không bị trừ điểm", id: "Tak ada lawan dalam 10 dtk? Lawan 🤖 AI (Normal) · Kalah tak kurangi poin", tw: "10 秒內沒有對手將與 🤖 AI（普通）對戰 · 輸了也不扣分"))
+                        Text(tr("10초 안에 상대가 없으면 🤖 AI와 대결 · 이 판은 져도 감점 없어요", "No opponent in 10s? Face 🤖 AI · No points lost if you lose",
+                                zh: "10 秒内没有对手将与 🤖 AI 对战 · 输了也不扣分", hi: "10 सेकंड में विरोधी नहीं तो 🤖 AI · हारने पर अंक नहीं कटेंगे", es: "¿Sin rival en 10 s? Juegas contra 🤖 IA · Si pierdes, no pierdes puntos",
+                                fr: "Pas d’adversaire en 10 s ? 🤖 IA · Aucune perte de points", ar: "لا خصم خلال 10 ث؟ ستواجه 🤖 الذكاء الاصطناعي · بلا خسارة نقاط", de: "Kein Gegner in 10 s? 🤖 KI · Kein Punktverlust bei Niederlage",
+                                pt: "Sem rival em 10 s? Enfrente 🤖 IA · Sem perder pontos", ru: "Нет соперника за 10 с? 🤖 ИИ · Очки не снимут",
+                                ja: "10秒以内に相手がいなければ 🤖 AIと対戦 · 負けても減点なし", th: "ไม่มีคู่แข่งใน 10 วิ? เจอ 🤖 AI · แพ้ก็ไม่เสียแต้ม", vi: "Không có đối thủ trong 10s? Đấu 🤖 AI · Thua không bị trừ điểm", id: "Tak ada lawan dalam 10 dtk? Lawan 🤖 AI · Kalah tak kurangi poin", tw: "10 秒內沒有對手將與 🤖 AI 對戰 · 輸了也不扣分"))
                             .font(.system(size: 12))
                     }
                     .multilineTextAlignment(.center)

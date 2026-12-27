@@ -4,10 +4,11 @@ import { applyMove, Board, isLegal, Move, opponent, Side, sets, winner } from ".
 
 export type AiLevel = "EASY" | "NORMAL" | "HARD";
 
-const LEVELS: Record<AiLevel, { depth: number; mistakeRate: number }> = {
-  EASY: { depth: 1, mistakeRate: 0.45 },
-  NORMAL: { depth: 4, mistakeRate: 0.12 },
-  HARD: { depth: 9, mistakeRate: 0 },
+/** mercyRate: 이 확률로 상대(사람)의 방울을 터뜨리지 않는 수만 둠. 앱(Ai.kt · Ai.swift)과 같게 */
+const LEVELS: Record<AiLevel, { depth: number; mistakeRate: number; mercyRate: number }> = {
+  EASY: { depth: 1, mistakeRate: 0.7, mercyRate: 0.6 },
+  NORMAL: { depth: 4, mistakeRate: 0.12, mercyRate: 0 },
+  HARD: { depth: 9, mistakeRate: 0, mercyRate: 0 },
 };
 
 export const isAiLevel = (x: unknown): x is AiLevel => x === "EASY" || x === "NORMAL" || x === "HARD";
@@ -47,10 +48,20 @@ function search(b: Board, toMove: Side, depth: number, alphaIn: number, beta: nu
   return best;
 }
 
+/** 이 수로 상대 방울이 터지는지 */
+function popsOpponent(b: Board, side: Side, m: Move): boolean {
+  const alive = (x: Board) => sets(x, opponent(side)).filter((n) => n > 0).length;
+  return alive(applyMove(b, side, m).board) < alive(b);
+}
+
 export function chooseMove(b: Board, side: Side, level: AiLevel, rand: () => number = Math.random): Move {
   const moves = legalMoves(b, side);
   if (moves.length === 0) throw new Error("no legal moves");
-  const { depth, mistakeRate } = LEVELS[level];
+  const { depth, mistakeRate, mercyRate } = LEVELS[level];
+  if (mercyRate > 0 && rand() < mercyRate) {
+    const kind = moves.filter((m) => !popsOpponent(b, side, m));
+    if (kind.length > 0) return kind[Math.floor(rand() * kind.length)];
+  }
   if (rand() < mistakeRate) return moves[Math.floor(rand() * moves.length)];
   let best = -Infinity;
   let bestMoves: Move[] = [];

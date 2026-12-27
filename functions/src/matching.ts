@@ -82,3 +82,29 @@ export function isMatchFallback(queue: { status?: unknown; heartbeat?: unknown }
   const hb = typeof queue.heartbeat === "number" ? queue.heartbeat : 0;
   return now - hb < staleMs;
 }
+
+// ---------- 🎲 랜덤 매칭에서 상대가 없을 때 만나는 AI의 난이도 ----------
+
+/** users 문서의 matchAi: 지금 난이도 · 끝낸 판 수 · 연속 기록(+이긴 수, -진 수) */
+export interface MatchAi { lv: "EASY" | "NORMAL"; n: number; run: number }
+
+/** 처음 온 사람이 쉬움으로 두는 최소 판 수 */
+export const MATCH_AI_WARMUP = 3;
+/** 기록이 없을 때 이보다 많이 둔 계정은 하던 사람으로 보고 예전처럼 보통부터 */
+const MATCH_AI_NEWCOMER_GAMES = 5;
+
+export function matchAiOf(saved: unknown, wins: unknown, losses: unknown): MatchAi {
+  const s = saved as Partial<MatchAi> | null | undefined;
+  if (s && (s.lv === "EASY" || s.lv === "NORMAL")) return { lv: s.lv, n: Number(s.n) || 0, run: Number(s.run) || 0 };
+  const played = (Number(wins) || 0) + (Number(losses) || 0);
+  return { lv: played < MATCH_AI_NEWCOMER_GAMES ? "EASY" : "NORMAL", n: 0, run: 0 };
+}
+
+/** 한 판 끝난 뒤: 쉬움에서 3판 넘게 두고 2번 이어 이기면 보통, 보통에서 2번 이어 지면 쉬움 */
+export function nextMatchAi(prev: MatchAi, won: boolean): MatchAi {
+  const n = prev.n + 1;
+  const run = won ? Math.max(0, prev.run) + 1 : Math.min(0, prev.run) - 1;
+  if (prev.lv === "EASY" && n >= MATCH_AI_WARMUP && run >= 2) return { lv: "NORMAL", n, run: 0 };
+  if (prev.lv === "NORMAL" && run <= -2) return { lv: "EASY", n, run: 0 };
+  return { lv: prev.lv, n, run };
+}

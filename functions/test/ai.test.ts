@@ -22,3 +22,13 @@ test("AI always returns a legal move through full games", () => {
     }
   }
 });
+
+test("easy AI usually goes easy: rarely pops a bubble it could pop", () => {
+  let popped = 0;
+  for (let i = 0; i < 2000; i++) {
+    const m = chooseMove(board([4, 2], [3, 3]), "CAT", "EASY");
+    if (applyMove(board([4, 2], [3, 3]), "CAT", m).board.ham.includes(0)) popped++;
+  }
+  // 봐주지 않으면 대부분 터뜨리는 판 (봐주기 60%)
+  assert.ok(popped > 200 && popped < 900, `popped ${popped}`);
+});

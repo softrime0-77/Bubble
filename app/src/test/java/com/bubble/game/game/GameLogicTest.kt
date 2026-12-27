@@ -164,4 +164,36 @@ class GameLogicTest {
             if (board.winner() != null) assertNotNull(board.winner())
         }
     }
+
+    /** 쉬움은 초보(반은 아무 데나 둠)가 넉넉히 이기고, 보통은 훨씬 어려움 */
+    @Test
+    fun easyAiLetsBeginnersWin() {
+        val rnd = kotlin.random.Random(7)
+        fun beginner(b: Board, side: Side): Move {
+            val moves = GameLogic.legalMoves(b, side)
+            if (rnd.nextBoolean()) return moves.random(rnd)
+            val alive = { m: Move -> GameLogic.apply(b, side, m).board.let { n -> n.sets(side).count { it > 0 } - n.sets(side.opponent).count { it > 0 } } }
+            val best = moves.maxOf(alive)
+            return moves.filter { alive(it) == best }.random(rnd)
+        }
+        fun winRate(level: AiLevel): Double {
+            val ai = Ai(level, rnd)
+            var wins = 0
+            repeat(400) { i ->
+                val me = if (i % 2 == 0) Side.CAT else Side.HAMSTER
+                var b = Board()
+                var turn = Side.CAT
+                while (b.winner() == null) {
+                    b = GameLogic.apply(b, turn, if (turn == me) beginner(b, turn) else ai.choose(b, turn)).board
+                    turn = turn.opponent
+                }
+                if (b.winner() == me) wins++
+            }
+            return wins / 400.0
+        }
+        val easy = winRate(AiLevel.EASY)
+        val normal = winRate(AiLevel.NORMAL)
+        assertTrue("easy $easy", easy > 0.62)
+        assertTrue("normal $normal", normal < 0.35)
+    }
 }

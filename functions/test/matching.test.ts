@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { canSwitchFromAi, isMatchFallback, pickOpponent, rankOpponents, scoreWindow } from "../src/matching";
+import { matchAiOf, nextMatchAi, canSwitchFromAi, isMatchFallback, pickOpponent, rankOpponents, scoreWindow } from "../src/matching";
 
 const now = 1_000_000;
 const w = (id: string, score: number, waitedMs: number) => ({ id, score, createdAt: now - waitedMs });
@@ -69,4 +69,25 @@ test("AI game counts as a match fallback only while really waiting in the queue"
   assert.equal(isMatchFallback({ status: "matched", heartbeat: 999 }, 1000, 15), false);
   assert.equal(isMatchFallback({ status: "waiting" }, 1000, 15), false);
   assert.equal(isMatchFallback(null, 1000, 15), false);
+});
+
+test("random-match AI: newcomers start on easy, existing players on normal", () => {
+  assert.equal(matchAiOf(undefined, 0, 0).lv, "EASY");
+  assert.equal(matchAiOf(undefined, undefined, undefined).lv, "EASY");
+  assert.equal(matchAiOf(undefined, 3, 2).lv, "NORMAL");
+  assert.deepEqual(matchAiOf({ lv: "NORMAL", n: 4, run: -1 }, 0, 0), { lv: "NORMAL", n: 4, run: -1 });
+});
+
+test("random-match AI: goes up after 2 straight wins (from the 3rd game), down after 2 straight losses", () => {
+  const play = (from: ReturnType<typeof matchAiOf>, r: string) => [...r].reduce((s, c) => nextMatchAi(s, c === "W"), from);
+  const start = matchAiOf(undefined, 0, 0);
+  assert.equal(play(start, "WW").lv, "EASY");
+  assert.equal(play(start, "WWW").lv, "NORMAL");
+  assert.equal(play(start, "LWW").lv, "NORMAL");
+  assert.equal(play(start, "LLLLWLW").lv, "EASY");
+  const normal = play(start, "WWW");
+  assert.equal(play(normal, "L").lv, "NORMAL");
+  assert.equal(play(normal, "LWL").lv, "NORMAL");
+  assert.equal(play(normal, "LL").lv, "EASY");
+  assert.equal(play(normal, "LLWW").lv, "NORMAL");
 });

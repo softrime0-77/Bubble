@@ -64,6 +64,14 @@ export function isOnline(at: unknown, now: number): boolean {
   return typeof at === "number" && at > 0 && now - at < ONLINE_WINDOW_MS;
 }
 
+/**
+ * 🟢 관리자 접속자 목록용: 신호가 서버에 저장된 시각(문서 updateTime)으로 온라인인지.
+ * at은 휴대폰 시계라서 시계가 틀린 폰은 접속 중인데 빠지거나, 껐는데도 남음. at이 0이면 앱을 내려놓은 것.
+ */
+export function isOnlineBySavedAt(at: unknown, savedAt: number | undefined, now: number): boolean {
+  return typeof at === "number" && at > 0 && savedAt !== undefined && now - savedAt < ONLINE_WINDOW_MS;
+}
+
 /** 👥 마지막 접속 시각(users.seenAt)은 이만큼 지났을 때만 다시 씀 (getSocial이 20초마다 불려서 쓰기를 줄임) */
 export const SEEN_EVERY_MS = 10 * 60_000;
 

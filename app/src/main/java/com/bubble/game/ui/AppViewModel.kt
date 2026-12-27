@@ -428,6 +428,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** 🟢 관리자: 접속자 목록 (지금 접속 중 to 최근 24시간). 실패하면 null */
+    fun adminOnline(onResult: (Pair<List<com.bubble.game.data.SocialPlayer>, List<com.bubble.game.data.SocialPlayer>>?) -> Unit) {
+        viewModelScope.launch {
+            try {
+                onResult(repo.adminOnline())
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                onResult(null)
+            }
+        }
+    }
+
     /** 관리자: 점수 · 💰 · 💖 수정 */
     fun adminSet(u: com.bubble.game.data.AdminUser, score: Int, coins: Int, potions: Int) =
         shopAction(tr("🛠 ${u.name} 수정 완료 (점수 $score · 💰 $coins · 💖 $potions)", "🛠 Updated ${u.name} (score $score · 💰 $coins · 💖 $potions)", th = "🛠 อัปเดต ${u.name} แล้ว (คะแนน ${score} · 💰 ${coins} · 💖 ${potions})", vi = "🛠 Đã cập nhật ${u.name} (điểm ${score} · 💰 ${coins} · 💖 ${potions})", id = "🛠 ${u.name} diperbarui (skor ${score} · 💰 ${coins} · 💖 ${potions})", hi = "🛠 ${u.name} अपडेट हुआ (स्कोर ${score} · 💰 ${coins} · 💖 ${potions})", ar = "🛠 تم تحديث ${u.name} (النقاط ${score} · 💰 ${coins} · 💖 ${potions})", zh = "🛠 已更新 ${u.name}（分数 ${score} · 💰 ${coins} · 💖 ${potions}）", es = "🛠 ${u.name} actualizado (puntos ${score} · 💰 ${coins} · 💖 ${potions})", fr = "🛠 ${u.name} mis à jour (score ${score} · 💰 ${coins} · 💖 ${potions})", de = "🛠 ${u.name} aktualisiert (Punkte ${score} · 💰 ${coins} · 💖 ${potions})", pt = "🛠 ${u.name} atualizado (pontos ${score} · 💰 ${coins} · 💖 ${potions})", ru = "🛠 ${u.name} обновлён (очки ${score} · 💰 ${coins} · 💖 ${potions})", ja = "🛠 ${u.name} を更新しました（スコア ${score} · 💰 ${coins} · 💖 ${potions}）", tw = "🛠 已更新 ${u.name}（分數 ${score} · 💰 ${coins} · 💖 ${potions}）")) {

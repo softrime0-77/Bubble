@@ -510,6 +510,7 @@ private fun LobbyScreen(vm: AppViewModel) {
     var showRanks by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     var showAdmin by remember { mutableStateOf(false) }
+    var showOnline by remember { mutableStateOf(false) }
     var showMusic by remember { mutableStateOf(false) }
     if (showMusic) MusicPicker(ui.profile) { showMusic = false }
     var showCharacters by remember { mutableStateOf(false) }
@@ -756,7 +757,7 @@ private fun LobbyScreen(vm: AppViewModel) {
     Box(Modifier.fillMaxSize()) {
     // 🎨 장착한 캐릭터마다 다른 움직이는 배경
     val popupOn = showRanking || showFriends || showDaily || showStarter || showAi || showSettings || showCharacters || showHeroInfo ||
-        showRules || showRanks || showAdmin || showMusic || cardOf != null
+        showRules || showRanks || showAdmin || showOnline || showMusic || cardOf != null
     CharacterScene(p?.equipped.shownSkin(), Modifier.fillMaxSize(), paused = popupOn)
     // 🧭 로비 안내가 짚을 곳의 자리 (화면 절대 좌표)
     val tourBounds = remember { mutableStateMapOf<TourSpot, androidx.compose.ui.geometry.Rect>() }
@@ -815,6 +816,7 @@ private fun LobbyScreen(vm: AppViewModel) {
                         fontSize = 13.sp, fontWeight = FontWeight.Black, color = Color(0xFF2E7D32),
                         modifier = Modifier
                             .background(Color.White.copy(alpha = 0.75f), RoundedCornerShape(50))
+                            .clickable { showOnline = true }
                             .padding(horizontal = 10.dp, vertical = 6.dp),
                     )
                 }
@@ -1125,6 +1127,7 @@ private fun LobbyScreen(vm: AppViewModel) {
         )
     }
     if (showAdmin) AdminDialog(vm, onClose = { showAdmin = false })
+    if (showOnline) AdminOnlineDialog(vm, onClose = { showOnline = false })
     if (renaming) {
         var name by remember { mutableStateOf(ui.profile?.name ?: "") }
         AlertDialog(

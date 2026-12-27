@@ -689,3 +689,42 @@ struct ChallengeWaitView: View {
         }
     }
 }
+
+/// 🟢 관리자: 접속자 수를 누르면 지금 접속 중인 사람 + 최근 24시간 안에 다녀간 사람
+struct AdminOnlineSheet: View {
+    let onClose: () -> Void
+    @State private var now: [SocialPlayer] = []
+    @State private var recent: [SocialPlayer] = []
+    @State private var loading = true
+    @State private var failed = false
+
+    private func load() async {
+        loading = true
+        let r = await OnlineService.shared.adminOnline()
+        failed = r == nil
+        if let r { now = r.online; recent = r.recent }
+        loading = false
+    }
+
+    var body: some View {
+        NavigationView {
+            Form {
+                if failed { Text("목록을 불러오지 못했어요. 새로고침을 눌러 주세요").foregroundColor(UiColor.danger) }
+                Section(header: Text(loading ? "불러오는 중…" : "지금 접속 중 \(now.count)명")) {
+                    ForEach(now) { p in PersonRow(p: p) { EmptyView() } }
+                }
+                Section(header: Text("최근 24시간 안에 다녀감 \(recent.count)명"),
+                        footer: Text("로그인하고 앱을 화면에 켜 둔 사람만 접속 중으로 세요. 로그인 전에 튜토리얼만 하는 사람은 안 나와요. (최근 100명 정도까지)")) {
+                    ForEach(recent) { p in PersonRow(p: p, showSeen: true) { EmptyView() } }
+                }
+            }
+            .navigationTitle("🟢 접속자")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("닫기") { onClose() } }
+                ToolbarItem(placement: .primaryAction) { Button("새로고침") { Task { await load() } }.disabled(loading) }
+            }
+        }
+        .task { await load() }
+    }
+}

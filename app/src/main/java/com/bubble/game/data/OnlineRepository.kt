@@ -439,6 +439,12 @@ class OnlineRepository(context: Context) {
     suspend fun onlineCount(): Int =
         (call("onlineCount")["online"] as? Number)?.toInt() ?: 0
 
+    /** 🟢 관리자: 지금 접속 중인 사람 to 최근 24시간 안에 다녀간 사람 */
+    suspend fun adminOnline(): Pair<List<SocialPlayer>, List<SocialPlayer>> {
+        val r = call("adminOnline")
+        return (r["online"] as? List<*>).players() to (r["recent"] as? List<*>).players()
+    }
+
     /** 🛠 관리자: 닉네임(정확히)이나 uid로 찾기. 빈 칸이면 나 */
     suspend fun adminFind(query: String): List<AdminUser> {
         val list = call("adminFindUser", mapOf("query" to query.trim()))["users"] as? List<*> ?: return emptyList()

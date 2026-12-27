@@ -147,7 +147,7 @@ final class LocalGame: GameModel {
             // 이번엔 상대 차례: 잠깐 뒤 정해진 수로 반격 (방울이 날아가 부딪힌 뒤 판이 바뀜)
             busy = true
             Task { [weak self] in
-                try? await Task.sleep(nanoseconds: 900_000_000)
+                try? await Task.sleep(nanoseconds: 1_600_000_000)
                 guard let self, self.tutorial != nil, !self.finished else { return }
                 let shot = ShotInfo.of(self.mySide.opponent, reply, id: (self.lastShot?.id ?? 0) + 1)
                 self.lastShot = shot
@@ -192,8 +192,10 @@ final class LocalGame: GameModel {
         } else {
             deadline = nil
             busy = true
+            // 쉬움은 처음 하는 사람이 판을 볼 수 있게 1초쯤 더 천천히
+            let extra: UInt64 = level == .easy ? 1_000_000_000 : 0
             Task { [weak self] in
-                try? await Task.sleep(nanoseconds: UInt64.random(in: 700_000_000...1_400_000_000))
+                try? await Task.sleep(nanoseconds: UInt64.random(in: 700_000_000...1_400_000_000) + extra)
                 guard let self, !self.finished else { return }
                 let m = self.ai.choose(self.board, self.turn)
                 // 방울이 날아가 부딪힌 뒤(분할·부활도 효과가 끝난 뒤)에 판을 바꿈

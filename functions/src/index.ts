@@ -128,7 +128,8 @@ const AI_UID = "AI";
 /** AI 대전에서 사람 쪽 턴 시간 (난이도별) */
 const AI_TURN_MS: Record<AiLevel, number> = { EASY: 20_000, NORMAL: 15_000, HARD: 8_000 };
 const AI_LABEL: Record<AiLevel, string> = { EASY: "쉬움", NORMAL: "보통", HARD: "어려움" };
-const AI_THINK_MS = 900;
+/** AI가 두기 전에 뜸 들이는 시간. 쉬움(처음 온 사람이 만남)은 무슨 일이 있었는지 볼 수 있게 천천히 */
+const AI_THINK_MS: Record<AiLevel, number> = { EASY: 1_900, NORMAL: 900, HARD: 900 };
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
@@ -1113,10 +1114,10 @@ export const submitMove = onCall(async (req) => {
     } else {
       tx.update(ref, update);
     }
-    return game.vsAi && !win;
+    return !win && game.vsAi ? game.vsAi : null;
   }).then(async (aiNext) => {
     if (aiNext) {
-      await sleep(AI_THINK_MS);
+      await sleep(AI_THINK_MS[aiNext]);
       await aiTurn(gameId);
     }
   });
@@ -1263,7 +1264,7 @@ export const startAiGame = onCall(async (req) => {
   });
   if (!humanIsCat) {
     // AI가 고양이면 먼저 둠 (앱이 화면을 띄울 시간을 조금 줌)
-    await sleep(AI_THINK_MS + 300);
+    await sleep(AI_THINK_MS[level] + 300);
     await aiTurn(gameRef.id);
   }
   return { gameId: gameRef.id };

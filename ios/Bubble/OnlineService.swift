@@ -1107,9 +1107,6 @@ final class OnlineService: ObservableObject {
                 if let kind = r["kind"] as? String {
                     welcome = (kind, (r["score"] as? Int) ?? Self.startScore)
                     Track.signUp(method: signedInWithApple ? "apple" : "google")
-                    // 새로 가입한 계정이면 이 폰에서 전에 봤어도 📜 프롤로그부터 (프롤로그 → 환영 → 튜토리얼)
-                    // 단, 방금 로그인 전에 프롤로그·튜토리얼을 본 사람에게는 또 보여 주지 않음
-                    if guestTutorial == nil || guestTutorial == .used { StoryState.shared.showPrologue = true }
                 }
                 // 🎓 로그인 전에 튜토리얼을 했으면 그 결과를 반영 (보상)
                 if guestTutorialUsed { tutorialSaving = true }

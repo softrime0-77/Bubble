@@ -38,22 +38,19 @@ extension Optional where Wrapped == Animal {
 
 // MARK: - 📜 프롤로그
 
-/// 프롤로그를 띄울지 (처음 실행할 때 한 번, 로비 "📜 이야기"로 다시)
+/// 프롤로그를 띄울지 (⚙️ 설정의 "📜 이야기"에서 보기)
 final class StoryState: ObservableObject {
     static let shared = StoryState()
     private static let key = "prologueSeen"
-    @Published var showPrologue = !UserDefaults.standard.bool(forKey: StoryState.key)
+    @Published var showPrologue = false
 
     /// 이 폰에서 아직 프롤로그를 끝까지 본 적이 없는지 (📊 기록은 이때만)
     var firstTime: Bool { !UserDefaults.standard.bool(forKey: Self.key) }
 
-    /// 프롤로그를 닫음. 이 폰에서 처음 본 것이면 true
-    @discardableResult
-    func finish() -> Bool {
-        let first = firstTime
+    /// 프롤로그를 닫음
+    func finish() {
         showPrologue = false
         UserDefaults.standard.set(true, forKey: Self.key)
-        return first
     }
 }
 

@@ -23,9 +23,9 @@ enum Track {
 
     // 📍 단계별 기록: 어디서 나가는지 보려고 단계를 이벤트 이름에 넣음 (애널리틱스 이벤트 표에 설정 없이 바로 보임)
 
-    /// 📜 처음 켰을 때 프롤로그 [page]번째 컷을 봄 (1~4)
+    /// 📜 프롤로그를 처음 볼 때 [page]번째 컷 (1~4)
     static func prologuePage(_ page: Int) { log("prologue_\(page)") }
-    /// 📜 처음 켰을 때 프롤로그를 [page]번째 컷에서 건너뜀
+    /// 📜 프롤로그를 처음 볼 때 [page]번째 컷에서 건너뜀
     static func prologueSkip(_ page: Int) { log("prologue_skip", ["step": "\(page)"]) }
     /// 🎓 튜토리얼 [step]단계에 옴 (화면의 "튜토리얼 n/6"과 같은 번호, 1 = 인사)
     static func tutorialStep(_ step: Int) { log("tutorial_step_\(step)") }

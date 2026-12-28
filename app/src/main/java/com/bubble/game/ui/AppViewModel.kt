@@ -176,8 +176,6 @@ data class GameUi(
     val opponentEmote: EmoteShow? = null,
     /** 🔇 상대 이모지 끄기 (이번 판만) */
     val emotesMuted: Boolean = false,
-    /** 🎓 튜토리얼 첫 단계: 💬로 상대에게 👋 인사하기 (보내면 연습 친구가 답하고 방울 안내로 넘어감) */
-    val tutorialGreet: Boolean = false,
     /** 이 판에서 내게 적용되는 캐릭터 효과 (지금 캐릭터 + 👯 쌍둥이가 고른 것) */
     val myFx: List<Animal> = emptyList(),
     val opponentFx: List<Animal> = emptyList(),
@@ -304,7 +302,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private var sessionJob: Job? = null
     private var lastRank: Tier? = null
 
-    // ---------- 📜 프롤로그 (처음 실행할 때 한 번, 로비에서 다시 보기) ----------
+    // ---------- 📜 프롤로그 (⚙️ 설정의 "📜 이야기"에서 보기) ----------
 
     private val prefs = app.getSharedPreferences("bubble_prefs", android.content.Context.MODE_PRIVATE)
     init {
@@ -329,14 +327,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private val _prologue = MutableStateFlow(!prefs.getBoolean("prologueSeen", false))
+    private val _prologue = MutableStateFlow(false)
     val prologue: StateFlow<Boolean> = _prologue.asStateFlow()
 
     fun showPrologue() {
         _prologue.value = true
     }
 
-    /** 📊 처음 켰을 때만 기록 (설정의 "📜 이야기"로 다시 보는 건 빼고) */
+    /** 📊 이 폰에서 처음 볼 때만 기록 (다시 보는 건 빼고) */
     fun onProloguePage(page: Int) { if (!prefs.getBoolean("prologueSeen", false)) Track.prologuePage(page) }
 
     fun skipPrologue(page: Int) {
@@ -345,14 +343,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun finishPrologue() {
-        val firstRun = !prefs.getBoolean("prologueSeen", false)
         _prologue.value = false
         prefs.edit().putBoolean("prologueSeen", true).apply()
-        // 🎓 처음 켰고 아직 로그인 전이면 로그인보다 튜토리얼 먼저 (친구 대전 링크로 들어왔으면 로그인부터)
-        if (firstRun && uid == null && guestTutorial == null && pendingBattle == null) {
-            setGuestTutorial(GUEST_STARTED)
-            startTutorial()
-        }
+    }
+
+    /**
+     * 🎓 앱을 켰을 때: 처음 켰고 아직 로그인 전이면 프롤로그·로그인 없이 바로 튜토리얼.
+     * 친구 대전 링크로 들어왔으면 로그인부터 (그래서 링크를 읽은 뒤에 불러야 함).
+     * prologueSeen: 프롤로그가 먼저 나오던 예전 버전(1.62까지)에서 이미 시작한 사람은 빼려고 봄
+     */
+    fun startFirstRun() {
+        if (prefs.getBoolean("prologueSeen", false) || uid != null || guestTutorial != null || pendingBattle != null) return
+        setGuestTutorial(GUEST_STARTED)
+        startTutorial()
     }
 
     // ---------- 🎓 로그인 전에 한 튜토리얼 (폰에 기억해 두었다가 로그인하면 서버에 알리고 보상) ----------
@@ -849,9 +852,6 @@ zh = "你的账号已删除。感谢游玩 🐾", hi = "आपका खात�
                     ?.let { w ->
                         Track.signUp("google")
                         _lobby.update { it.copy(welcome = w) }
-                        // 새로 가입한 계정이면 이 폰에서 전에 봤어도 📜 프롤로그부터 (프롤로그 → 환영 → 튜토리얼)
-                        // 단, 방금 로그인 전에 프롤로그·튜토리얼을 본 사람에게는 또 보여 주지 않음
-                        if (guestTutorial == null || guestTutorial == GUEST_USED) _prologue.value = true
                     }
                 // 🎓 로그인 전에 튜토리얼을 했으면 권하는 팝업은 띄우지 않고 결과만 반영
                 if (guestTutorial == GUEST_DONE || guestTutorial == GUEST_SKIPPED) {
@@ -1831,23 +1831,22 @@ zh = "📺 正在确认广告奖励… 分数马上返还", hi = "📺 विज
             // 🦄 튜토리얼에서는 내 캐릭터를 유니콘 햄스터로 (맛보기, 모습만)
             mySkin = Animal.UNICORN,
             tutorial = 0,
-            tutorialGreet = true,
         )
         _screen.value = Screen.Game
         Track.tutorialBegin()
-        Track.tutorialStep(1)
+        Track.tutorialStep(TutorialScript.trackNumber(0))
     }
 
     private fun playTutorial(move: Move) {
         val g = _game.value
         val step = g.tutorial ?: return
         if (step !in TutorialScript.moves.indices || !g.myTurn) return
-        if (g.tutorialGreet || move != TutorialScript.moves[step]) {
+        if (move != TutorialScript.moves[step]) {
             _game.update { it.copy(notice = tr("👆 손가락이 가리키는 곳을 눌러 주세요", "👆 Tap where the finger points", ja = "👆 指がさしているところをタップしてね", zh = "👆 请点手指指着的地方", th = "👆 แตะตรงที่นิ้วชี้", vi = "👆 Chạm vào chỗ ngón tay chỉ", id = "👆 Ketuk yang ditunjuk jari", hi = "👆 जहाँ उंगली दिखा रही है वहाँ दबाएँ", ar = "👆 اضغط حيث يشير الإصبع", es = "👆 Toca donde señala el dedo", fr = "👆 Touche là où le doigt montre", de = "👆 Tippe dort, wo der Finger zeigt", pt = "👆 Toque onde o dedo aponta", ru = "👆 Нажмите туда, куда показывает палец", tw = "👆 請點手指指著的地方")) }
             return
         }
         applyLocal(g.mySide, move)
-        if (_game.value.finished) Track.tutorialWin() else Track.tutorialStep(TutorialScript.number(step + 1, greet = false))
+        if (_game.value.finished) Track.tutorialWin() else Track.tutorialStep(TutorialScript.trackNumber(step + 1))
         val reply = TutorialScript.replies.getOrNull(step)
         if (reply == null || _game.value.finished) {
             _game.update { it.copy(turn = it.mySide, tutorial = step + 1, notice = null) }
@@ -1869,7 +1868,7 @@ zh = "📺 正在确认广告奖励… 分数马上返还", hi = "📺 विज
     fun finishTutorial(completed: Boolean, toShop: Boolean = false) {
         val wasTutorial = _game.value.tutorial != null
         if (wasTutorial && completed) Track.tutorialComplete()
-        else if (wasTutorial) _game.value.let { Track.tutorialSkip(TutorialScript.number(it.tutorial ?: 0, it.tutorialGreet)) }
+        else if (wasTutorial) _game.value.let { Track.tutorialSkip(TutorialScript.trackNumber(it.tutorial ?: 0)) }
         if (wasTutorial) {
             gameJob?.cancel()
             _game.update { it.copy(tutorial = null) }
@@ -1946,20 +1945,11 @@ zh = "📺 正在确认广告奖励… 分数马上返还", hi = "📺 विज
     /** 👋 이모지 보내기: 내 말풍선은 바로 띄우고, 서버에는 조용히 보냄 */
     fun sendEmote(e: Emote) {
         val g = _game.value
-        // 🎓 튜토리얼: 서버 없이 화면에만. 첫 인사면 연습 친구가 👋로 답하고 방울 안내로 넘어감
+        // 🎓 튜토리얼: 서버 없이 화면에만
         if (g.tutorial != null) {
             if (System.currentTimeMillis() - lastEmoteSentAt < Emote.COOLDOWN_MS) return
             lastEmoteSentAt = System.currentTimeMillis()
             _game.update { it.copy(myEmote = EmoteShow(e, System.nanoTime())) }
-            if (g.tutorialGreet) {
-                viewModelScope.launch {
-                    delay(1_200)
-                    if (_game.value.tutorial == null) return@launch
-                    _game.update { it.copy(opponentEmote = EmoteShow(Emote.HI, System.nanoTime()), tutorialGreet = false) }
-                    Track.tutorialStep(2)
-                    com.bubble.game.audio.Music.sfx(com.bubble.game.audio.Music.Sfx.SELECT)
-                }
-            }
             return
         }
         val id = onlineGameId ?: return

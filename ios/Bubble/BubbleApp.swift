@@ -54,6 +54,8 @@ struct RootView: View {
     @State private var matchTask: Task<Void, Never>? = nil
     @State private var friendTask: Task<Void, Never>? = nil
     @State private var showVs = false
+    /// 🎓 처음 켜서 저절로 시작한 튜토리얼인지
+    @State private var firstRunTutorial = false
     /// 📸 "-demo marks": 캐릭터 흔적 스크린샷 화면
     @State private var demoMarks = false
     /// 🔁 AI 대전·로비·상점에 있는 동안에도 사람 상대를 찾는 중이면 그 마감 시각
@@ -87,7 +89,7 @@ struct RootView: View {
                              game.stop()
                              // 🎓 튜토리얼을 끝내지 않고 나가면 건너뛴 것으로 (다시 안 띄움)
                              if let step = game.tutorial {
-                                 if !finished { Track.tutorialSkip(TutorialScript.number(step, greet: game.tutorialGreet)) }
+                                 if !finished { Track.tutorialSkip(TutorialScript.trackNumber(step)) }
                                  // (로그인 전에는 끝까지 한 것도 여기서 기억해 둠: 완료 화면이 뜨기 전에 나갔을 때)
                                  if !finished || online.uid == nil { Task { await online.finishTutorial(completed: finished) } }
                                  screen = .lobby
@@ -179,7 +181,7 @@ struct RootView: View {
             if online.landEnding, screen.key == "lobby" || screen.key == "shop" {
                 LandEnding(name: online.profile?.name, wins: online.profile?.wins, landAt: online.profile?.landAt) { online.landEnding = false }.transition(.opacity)
             } else if story.showPrologue, screen.key == "lobby" {
-                PrologueView { finishPrologue() }.transition(.opacity)
+                PrologueView { story.finish() }.transition(.opacity)
             }
         }
         .animation(.easeInOut(duration: 0.3), value: story.showPrologue)
@@ -193,6 +195,7 @@ struct RootView: View {
             Music.shared.playLobby()
             online.start()
             applyDemoArguments()
+            startFirstRun()
             Ads.shared.start()
             if online.uid != nil { PointStore.shared.start() }
         }
@@ -205,7 +208,7 @@ struct RootView: View {
         // 🔔 알림 문구도 바꾼 언어로 오게
         .onChange(of: lang.code) { _ in PushService.shared.sync() }
         // 친구 대전 링크: 로그인돼 있고 로비에 있으면 바로 대전방에 들어감
-        .onChange(of: online.pendingBattle) { _ in joinPendingBattle() }
+        .onChange(of: online.pendingBattle) { _ in yieldFirstRunToBattle(); joinPendingBattle() }
         .onChange(of: online.profile?.uid) { _ in joinPendingBattle() }
         // 🎵 로비 음악으로 고른 캐릭터를 산 게 확인되면 (로그인 직후 등) 그 곡으로
         .onChange(of: online.profile?.skins) { _ in
@@ -425,12 +428,24 @@ struct RootView: View {
         screen = .lobby
     }
 
-    /// 📜 프롤로그 끝: 처음 켰고 아직 로그인 전이면 로그인보다 🎓 튜토리얼 먼저 (친구 대전 링크로 들어왔으면 로그인부터)
-    private func finishPrologue() {
-        let first = story.finish()
-        guard first, online.uid == nil, online.guestTutorial == nil, online.pendingBattle == nil else { return }
+    /// 🎓 앱을 켰을 때: 처음 켰고 아직 로그인 전이면 프롤로그·로그인 없이 바로 튜토리얼 (친구 대전 링크로 들어왔으면 로그인부터).
+    /// story.firstTime: 프롤로그가 먼저 나오던 예전 버전(1.24까지)에서 이미 시작한 사람은 빼려고 봄
+    private func startFirstRun() {
+        let args = ProcessInfo.processInfo.arguments
+        guard !args.contains("-lang"), !args.contains("-demo") else { return }   // CI 스크린샷
+        guard story.firstTime, online.uid == nil, online.guestTutorial == nil, online.pendingBattle == nil else { return }
         online.guestTutorial = .started
+        firstRunTutorial = true
         screen = .local(LocalGame(tutorial: true))
+    }
+
+    /// iOS는 앱을 연 링크가 첫 화면이 뜬 뒤에 들어옴: 방금 저절로 시작한 튜토리얼이면 접고 로그인부터
+    private func yieldFirstRunToBattle() {
+        guard firstRunTutorial, online.pendingBattle != nil, online.uid == nil, online.guestTutorial == .started,
+              case .local = screen else { return }
+        firstRunTutorial = false
+        online.guestTutorial = nil
+        screen = .lobby
     }
 
     private func joinPendingBattle() {

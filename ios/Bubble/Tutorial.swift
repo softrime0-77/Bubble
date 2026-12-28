@@ -51,16 +51,14 @@ enum TutorialScript {
         }
     }
 
-    /// 첫 단계: 💬로 👋 인사하기
-    static var greetText: String {
-        tr("👋 대전 시작! 먼저 상대에게 인사해 볼까요?\n👆 오른쪽 위 💬 버튼을 누르고 👋 안녕!을 골라요", "👋 The battle begins! Say hi to your opponent first.\n👆 Tap 💬 at the top right and pick 👋 Hi!", zh: "👋 对战开始！先和对手打个招呼吧\n👆 点右上角的 💬，选 👋 你好！", hi: "👋 मुकाबला शुरू! पहले विरोधी को नमस्ते कहें।\n👆 ऊपर दाईं ओर 💬 दबाएँ और 👋 नमस्ते चुनें!", es: "👋 ¡Empieza la batalla! Primero saluda a tu rival.\n👆 Toca 💬 arriba a la derecha y elige 👋 ¡Hola!", fr: "👋 Le combat commence ! Dis d’abord bonjour à ton adversaire.\n👆 Touche 💬 en haut à droite et choisis 👋 Salut !", ar: "👋 بدأت المباراة! قل مرحبًا لخصمك أولًا.\n👆 اضغط 💬 أعلى اليسار واختر 👋 مرحبًا!", de: "👋 Das Duell beginnt! Sag deinem Gegner zuerst Hallo.\n👆 Tippe oben rechts auf 💬 und wähle 👋 Hallo!", pt: "👋 A batalha começou! Primeiro diga oi ao rival.\n👆 Toque em 💬 no canto superior direito e escolha 👋 Oi!", ru: "👋 Бой начинается! Сначала поздоровайтесь с соперником.\n👆 Нажмите 💬 вверху справа и выберите 👋 Привет!", ja: "👋 対戦スタート！まず相手にあいさつしよう\n👆 右上の💬をタップして👋やあ！を選んでね", th: "👋 เริ่มแข่งแล้ว! ทักทายคู่แข่งก่อนกัน\n👆 แตะ 💬 มุมขวาบน แล้วเลือก 👋 หวัดดี!", vi: "👋 Trận đấu bắt đầu! Hãy chào đối thủ trước nhé\n👆 Nhấn 💬 góc trên bên phải rồi chọn 👋 Xin chào!", id: "👋 Laga dimulai! Sapa lawanmu dulu, yuk\n👆 Ketuk 💬 di kanan atas lalu pilih 👋 Hai!", tw: "👋 對戰開始！先和對手打個招呼吧\n👆 點右上角的 💬，選 👋 你好！")
-    }
+    /// 전체 단계 수
+    static var totalSteps: Int { moves.count }
 
-    /// 인사 단계까지 센 전체 단계 수
-    static var totalSteps: Int { moves.count + 1 }
+    /// 화면에 보이는 단계 번호 (1부터)
+    static func number(_ step: Int) -> Int { step + 1 }
 
-    /// 화면에 보이는 단계 번호: 인사 단계가 1번, 방울 단계는 2번부터
-    static func number(_ step: Int, greet: Bool) -> Int { greet ? 1 : step + 2 }
+    /// 📊 기록용 단계 번호: 예전 버전의 1번(👋 인사)이 없어졌어도 숫자를 이어서 비교할 수 있게 공격이 2번
+    static func trackNumber(_ step: Int) -> Int { step + 2 }
 
     /// 상대 차례에 보여 줄 말
     static var opponentText: String {
@@ -79,8 +77,6 @@ struct TutorialGuide: View {
     /// 강조할 자리의 반지름 (방울 원 · 버튼 크기)
     var radii: [String: CGFloat] = [:]
     let onSkip: () -> Void
-    /// 첫 단계: 💬 버튼을 가리키며 👋 인사 안내
-    var greet = false
     /// 다른 곳을 누를 때마다 늘어나서 동그라미가 다시 조여 옴
     @State private var misses = 0
 
@@ -93,7 +89,6 @@ struct TutorialGuide: View {
     }
 
     private var targetKey: String? {
-        if greet { return "emote" }
         guard myTurn else { return nil }
         switch TutorialScript.moves[step] {
         case let .add(from, toOpp, to): return picked ? "\(toOpp ? mySide.opponent : mySide)\(to)" : "\(mySide)\(from)"
@@ -105,9 +100,9 @@ struct TutorialGuide: View {
     var body: some View {
         guard step < TutorialScript.moves.count else { return AnyView(EmptyView()) }
         let key = targetKey
-        let isButton = key == "split" || key == "revive" || key == "emote"
+        let isButton = key == "split" || key == "revive"
         let total = TutorialScript.totalSteps
-        let n = TutorialScript.number(step, greet: greet)
+        let n = TutorialScript.number(step)
         return AnyView(ZStack(alignment: .topTrailing) {
             // 🔦 화면 밖에서 빠르게 줄어들며 눌러야 할 곳에 동그라미 (다른 곳을 누르면 다시)
             if let key, let c = centers[key] {
@@ -128,7 +123,7 @@ struct TutorialGuide: View {
                     .font(.system(size: 13, weight: .black)).foregroundColor(.white)
                     .padding(.horizontal, 12).padding(.vertical, 4)
                     .background(Capsule().fill(UiColor.accent))
-                Text(greet ? TutorialScript.greetText : myTurn ? TutorialScript.text(step, selected: picked) : TutorialScript.opponentText)
+                Text(myTurn ? TutorialScript.text(step, selected: picked) : TutorialScript.opponentText)
                     .font(.system(size: 17, weight: .black)).foregroundColor(UiColor.text).multilineTextAlignment(.center)
                     .padding(.horizontal, 16).padding(.vertical, 10)
                     .background(RoundedRectangle(cornerRadius: 18).fill(.white))

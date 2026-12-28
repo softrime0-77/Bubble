@@ -75,6 +75,8 @@ class MainActivity : ComponentActivity() {
         Invite.checkInstallReferrer(this) { code -> runOnUiThread { vm.receiveInvite(code) } }
         com.bubble.game.push.Push.ensureChannel(this)
         openFromPush(intent)
+        // 🎓 처음 켠 사람은 바로 튜토리얼 (위에서 친구 대전 링크를 먼저 읽은 뒤에)
+        vm.startFirstRun()
         setContent {
             MaterialTheme(colorScheme = lightColorScheme(primary = Ui.primary, secondary = Ui.accent)) {
                 BubbleApp(vm)

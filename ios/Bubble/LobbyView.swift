@@ -164,6 +164,7 @@ struct LobbyView: View {
                             .background(Capsule().fill(.white.opacity(0.75)))
                     }
                     .buttonStyle(.plain)
+                    .tourSpot(.story)
                 }
                 // 관리자만: 🛠 포인트 수정 · 🟢 동시 접속자 수 (윗줄이 좁아지지 않게 아랫줄에)
                 if online.profile?.admin == true || online.onlineCount != nil {

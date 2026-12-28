@@ -44,14 +44,12 @@ class StepTrackTest {
     @Test
     fun wholeTutorialIsLoggedStepByStep() {
         val vm = AppViewModel(app)
-        vm.finishPrologue()
-        vm.sendEmote(Emote.HI)
-        pass(1_500)
+        vm.startFirstRun()
         TutorialScript.moves.forEach { vm.play(it); pass(3_000) }
         assertTrue(vm.game.value.finished)
         vm.finishTutorial(true)
         assertEquals(
-            listOf("tutorial_begin") + (1..6).map { "tutorial_step_$it" } + listOf("tutorial_win", "tutorial_complete"),
+            listOf("tutorial_begin") + (2..6).map { "tutorial_step_$it" } + listOf("tutorial_win", "tutorial_complete"),
             events,
         )
     }
@@ -59,18 +57,16 @@ class StepTrackTest {
     @Test
     fun wrongTapIsNotAStepAndSkipRemembersWhere() {
         val vm = AppViewModel(app)
-        vm.finishPrologue()
+        vm.startFirstRun()
         vm.play(TutorialScript.moves[3])
-        vm.sendEmote(Emote.HI)
-        pass(1_500)
         vm.play(TutorialScript.moves[0])
         pass(3_000)
         vm.finishTutorial(false)
-        assertEquals(listOf("tutorial_begin", "tutorial_step_1", "tutorial_step_2", "tutorial_step_3", "tutorial_skip:3"), events)
+        assertEquals(listOf("tutorial_begin", "tutorial_step_2", "tutorial_step_3", "tutorial_skip:3"), events)
     }
 
     @Test
-    fun prologuePagesAreLoggedOnFirstRunOnly() {
+    fun prologuePagesAreLoggedOnFirstViewOnly() {
         val vm = AppViewModel(app)
         rule.mainClock.autoAdvance = false
         rule.setContent { PrologueScreen(onDone = vm::finishPrologue, onSkip = vm::skipPrologue, onPage = vm::onProloguePage) }
@@ -80,9 +76,9 @@ class StepTrackTest {
         }
         rule.mainClock.advanceTimeBy(600)
         rule.onNodeWithText("건너뛰기 ▶▶").performClick()
-        assertEquals(listOf("prologue_1", "prologue_2", "prologue_3", "prologue_skip:3", "tutorial_begin", "tutorial_step_1"), events)
+        assertEquals(listOf("prologue_1", "prologue_2", "prologue_3", "prologue_skip:3"), events)
         events.clear()
-        // 설정에서 다시 보는 이야기는 기록하지 않음
+        // 두 번째부터는 기록하지 않음
         vm.onProloguePage(1)
         vm.skipPrologue(1)
         assertTrue(events.isEmpty())

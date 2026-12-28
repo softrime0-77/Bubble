@@ -60,7 +60,7 @@ import androidx.compose.ui.unit.sp
 import com.bubble.game.i18n.tr
 
 /** 🧭 로비 안내에서 짚는 곳, 순서대로 (iOS LobbyTour.swift와 같음) */
-internal enum class TourSpot { CHECKIN, SHOP, RANKS, FRIENDS, MATCH }
+internal enum class TourSpot { CHECKIN, SHOP, RANKS, FRIENDS, STORY, MATCH }
 
 /** 다른 팝업·축하 화면이 없는 조용한 로비인지 (🧭 로비 안내와 📅 출석 팝업은 이때만 띄움) */
 internal fun LobbyUi.isCalm(now: Long = System.currentTimeMillis()): Boolean {
@@ -183,6 +183,8 @@ internal object TourText {
         zh = "🎖 赢得分数，提升段位", hi = "🎖 जीतकर अंक पाएँ और रैंक बढ़ाएँ", es = "🎖 Gana puntos y sube de rango", fr = "🎖 Gagne des points et monte en rang", ar = "🎖 اربح النقاط وارتقِ في الرتب", de = "🎖 Gewinne Punkte und steige im Rang auf", pt = "🎖 Ganhe pontos e suba de rank", ru = "🎖 Побеждайте и повышайте ранг", ja = "🎖 勝ってスコアを上げるとランクもアップ", th = "🎖 ชนะเพื่อเก็บแต้มและเลื่อนแรงก์", vi = "🎖 Thắng để tăng điểm và lên hạng", id = "🎖 Menang, kumpulkan poin, naik pangkat", tw = "🎖 贏得分數，提升段位")
         TourSpot.FRIENDS -> tr("👥 친구와 대전하고 선물도 주고받아요", "👥 Battle friends and trade gifts",
         zh = "👥 和好友对战，互送礼物", hi = "👥 दोस्तों से खेलें और तोहफ़े दें-लें", es = "👥 Juega con amigos e intercambien regalos", fr = "👥 Affronte tes amis et échangez des cadeaux", ar = "👥 العب مع أصدقائك وتبادلوا الهدايا", de = "👥 Spiele mit Freunden und tauscht Geschenke", pt = "👥 Jogue com amigos e troquem presentes", ru = "👥 Играйте с друзьями и обменивайтесь подарками", ja = "👥 友だちと対戦してプレゼントも贈り合おう", th = "👥 สู้กับเพื่อนและแลกของขวัญกัน", vi = "👥 Đấu với bạn bè và tặng quà cho nhau", id = "👥 Main bareng teman dan saling kirim hadiah", tw = "👥 和好友對戰，互送禮物")
+        TourSpot.STORY -> tr("📜 햄스터와 고양이의 이야기는\n여기 ⚙️ 설정에서 볼 수 있어요", "📜 Watch the hamster and cat story here, in ⚙️ Settings",
+        zh = "📜 仓鼠和猫咪的故事，可以在 ⚙️ 设置里观看", hi = "📜 हैम्स्टर और बिल्लियों की कहानी यहाँ ⚙️ सेटिंग्स में देखें", es = "📜 Mira la historia de hámsters y gatos aquí, en ⚙️ Ajustes", fr = "📜 L’histoire des hamsters et des chats est ici, dans ⚙️ Réglages", ar = "📜 شاهد قصة الهامستر والقطط هنا في ⚙️ الإعدادات", de = "📜 Die Geschichte der Hamster und Katzen findest du hier in den ⚙️ Einstellungen", pt = "📜 Veja a história dos hamsters e gatos aqui, em ⚙️ Ajustes", ru = "📜 Историю хомячков и котов можно посмотреть здесь, в ⚙️ Настройках", ja = "📜 ハムスターとネコのストーリーは\nここ、⚙️ 設定で見られるよ", th = "📜 ดูเรื่องราวของแฮมสเตอร์กับแมวได้ที่นี่ ใน ⚙️ ตั้งค่า", vi = "📜 Xem câu chuyện hamster và mèo tại đây, trong ⚙️ Cài đặt", id = "📜 Lihat cerita hamster dan kucing di sini, di ⚙️ Pengaturan", tw = "📜 倉鼠和貓咪的故事，可以在 ⚙️ 設定裡觀看")
         TourSpot.MATCH -> tr("🎲 이제 진짜 상대와 한 판 해 볼까요?", "🎲 Ready for a real opponent?",
         zh = "🎲 现在来和真正的对手打一局吧？", hi = "🎲 अब असली विरोधी से खेलें?", es = "🎲 ¿Listo para un rival de verdad?", fr = "🎲 Prêt pour un vrai adversaire ?", ar = "🎲 هل أنت مستعد لخصم حقيقي؟", de = "🎲 Bereit für einen echten Gegner?", pt = "🎲 Pronto para um rival de verdade?", ru = "🎲 Готовы к настоящему сопернику?", ja = "🎲 今度は本当の相手と勝負してみる？", th = "🎲 พร้อมสู้กับคู่แข่งจริงหรือยัง?", vi = "🎲 Sẵn sàng gặp đối thủ thật chưa?", id = "🎲 Siap lawan pemain sungguhan?", tw = "🎲 現在來和真正的對手打一局吧？")
     }

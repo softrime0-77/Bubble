@@ -1,0 +1,158 @@
+{
+"limited": "⏳ Tiempo limitado",
+"DOG": [
+"Hámster del tiempo pequeño",
+"⏱ Turno del rival 20s → 15s · al ganar: huellas",
+""
+],
+"SHEEP": [
+"Hámster del tiempo mediano",
+"⏱ Turno del rival 20s → 12s · al ganar: nubes flotantes",
+""
+],
+"GIRAFFE": [
+"Hámster del tiempo grande",
+"⏱ Turno del rival 20s → 8s · al ganar: remolino de hojas",
+""
+],
+"PINK_CAT": [
+"Hámster rosa",
+"✨ Aspecto permanente · 💗 Temporizador de corazones y lluvia de corazones al ganar (no afecta al resultado)",
+"💕 Las burbujas golpeadas se sonrojan y sueltan corazones (solo aspecto)"
+],
+"BLACK_CAT": [
+"Hámster negro",
+"✨ Aspecto permanente · 🌙 Temporizador de cielo nocturno y lluvia de lunas y estrellas al ganar (no afecta al resultado)",
+"🐾 Las burbujas golpeadas reciben arañazos (solo aspecto)"
+],
+"SNOW_HAMSTER": [
+"Hámster nieve",
+"✨ Aspecto permanente · ❄️ Temporizador de hielo y nieve al ganar",
+"❄️ ¡Las burbujas golpeadas se congelan y luego se rompen! (solo aspecto)"
+],
+"GOLD_HAMSTER": [
+"Hámster dorado",
+"✨ Aspecto permanente · 🏆 Temporizador dorado y fuegos de oro al ganar",
+"✨ Las burbujas golpeadas se cubren de oro brillante (solo aspecto)"
+],
+"TRAITOR_CAT": [
+"Gato traidor",
+"✨ Aspecto permanente · 🐱 ¡Un gato que traicionó al Reino Gatuno para ayudar a los hámsteres! (no afecta al resultado)",
+"🐾 ¡Las burbujas golpeadas reciben una huella de gato! (solo aspecto)"
+],
+"LUCKY_CAT": [
+"Hámster de la suerte",
+"💰 Cada ataque tiene un 50% de dar +1 punto de tienda\n(máx. 30 al día) · fuegos de monedas de oro al ganar · permanente",
+"🧧 ¡Las burbujas golpeadas reciben un sello rojo 福! (solo aspecto)"
+],
+"OCTOPUS": [
+"Hámster de agua",
+"💧 Salpicadura de agua al dividir · fuegos de gotas al ganar · no afecta al resultado",
+"💧 Las burbujas golpeadas reciben una salpicadura de agua (solo aspecto)"
+],
+"PANDA": [
+"Hámster asistente",
+"📜 Equipado: 💰 +10 extra al registrarte (1 al día) · fuegos de sellos de asistencia al ganar · permanente",
+"💮 Las burbujas golpeadas reciben un sello rojo de asistencia (solo aspecto)"
+],
+"DRAGON": [
+"Hámster de fuego",
+"🔥 💰 +2 cada vez que revientas una burbuja rival\n(máx. 10 al día) · llamas ardientes al ganar · permanente",
+"🔥 Las burbujas golpeadas arden y echan humo (solo aspecto)"
+],
+"RABBIT": [
+"Hámster racha",
+"🚩 ¡Las rachas dan 💰!\n· 3 seguidas +5 · 5 seguidas +15 · desde 6, +2 por victoria\n· Perder reinicia la racha\n· Máx. 30 al día\n· Un lazo por victoria, dorados a las 5",
+"🚩 Se clava una bandera de \"Victoria\" en las burbujas golpeadas (solo aspecto)"
+],
+"KNIGHT": [
+"Hámster caballero",
+"🛡️ ¡Escudo de caballero!\n· Tu primera derrota del día no resta puntos (1 al día)\n· Partidas aleatorias y con amigos puntuadas\n· Permanente",
+"⚔️ Las burbujas golpeadas reciben un rápido tajo de espada y chispas (solo aspecto)"
+],
+"MORPH": [
+"Hámster cambiaformas",
+"🎭 ¡Transformación aleatoria en cada partida!\n· Al empezar, ¡puf! se convierte en uno de tus personajes\n· El efecto de ese personaje también funciona\n· 📜 El bonus de asistencia y 🧧 el dinero de Año Nuevo requieren el Hámster asistente o el Hámster de Año Nuevo\n· Permanente",
+"🍃 Las hojas revolotean sobre las burbujas golpeadas y ¡puf! (solo aspecto)"
+],
+"TREASURE": [
+"Hámster del tesoro",
+"📦 ¡Caza del tesoro!\n· Gana una partida aleatoria y tendrás un 20% de probabilidad de abrir un cofre\n· 💰 5–30 o 💖 1 poción de revivir (máx. 2 al día)\n· No afecta al resultado · permanente",
+"✨ Las burbujas golpeadas brillan doradas como un tesoro (solo aspecto)"
+],
+"ORACLE": [
+"Hámster oráculo",
+"🔮 ¡Profecía de la bola de cristal!\n· Contra la IA, toca 🔮 en tu turno para ver la mejor jugada (1 vez por partida)\n· La jugada la haces tú · si la usas, ganar da la mitad de puntos\n· No disponible en partidas aleatorias ni con amigos · permanente",
+"🌟 Polvo de estrellas brilla en las burbujas golpeadas (solo aspecto)"
+],
+"TWIN": [
+"Hámsteres gemelos",
+"👯 ¡Mejor juntos!\n· Elige 2 personajes que tengas y usa sus dos efectos\n(ej.: 💰 Suerte + 🛡️ Caballero)\n· No se puede elegir el cambiaformas · permanente",
+"💕 Salen corazones de las burbujas golpeadas (solo aspecto)"
+],
+"SANTA": [
+"Hámster Santa",
+"🎅 ¡El regalo de Santa!\n· Gana una partida aleatoria o con amigos con puntos y recibe 💰\n· Primera victoria del día +40 · cada victoria después +5\n· Máx. 80 al día · fuegos de regalos y nieve al ganar\n· No afecta al resultado · permanente",
+"☃️ La nieve se acumula en las burbujas golpeadas y luego se sacude (solo aspecto)"
+],
+"NEW_YEAR": [
+"Hámster de Año Nuevo",
+"🧧 ¡Aguinaldo de Año Nuevo!\n· Regístrate con él equipado y recibe 💰 20–100 (1 al día)\n· ¡10% de probabilidad de premio gordo de 💰 100!\n· Fuegos de monedas de la bolsa de la suerte al ganar · no afecta al resultado · permanente",
+"🧧 ¡Las burbujas golpeadas reciben un sello rojo 福! (solo aspecto)"
+],
+"CROWN": [
+"Hámster corona",
+"👑 ¡Recompensa real!\n· Gana una Partida aleatoria o un duelo con puntos para 💰\n· Primera victoria del día +30 · cada victoria después +3\n(máx. 60 al día)e\n· 👑 en tu nombre de batalla · entrada con alfombra roja · permanente",
+"👑 Las burbujas golpeadas brillan en oro real (solo aspecto)"
+],
+"SPACE": [
+"Hámster espacial",
+"🌌 ¡Junta trozos de estrella!\n· Gana para conseguir ⭐ (Partida aleatoria 2 · duelo con puntos 1)\n· Cada 10 ⭐ se vuelven 💖 1 poción de revivir (máx. 3 al día)\n· permanente",
+"🌌 Las burbujas golpeadas brillan con polvo de estrellas (solo aspecto)"
+],
+"PIRATE": [
+"Hámster pirata",
+"🏴‍☠️ ¡Botín!\n· Gana una Partida aleatoria: 💰 +5\n· ¡Si el rival es un hámster 👑 Corona, gran presa! 💰 +10\n(máx. 40 al día · el rival no pierde 💰)\n· 🗺️ Mapa del tesoro cada 3 victorias seguidas 💰 +20 (2 al día) · permanente",
+"🌊 Una ola salpica las burbujas golpeadas (solo aspecto)"
+],
+"STRAY_CAT": [
+"Gato callejero",
+"🍼 ¡Cuenco de limosna!\n· Pierde una Partida aleatoria o amistosa puntuada: 💰 +5\n(máx. 20 al día · no al rendirte)\n· Una gata callejera expulsada del Reino Gato que vive en el pueblo hámster · permanente",
+"🐾 ¡Las burbujas golpeadas reciben una huella de gata callejera! (solo aspecto)"
+],
+"NINJA_CAT": [
+"Gato ninja",
+"🥷 ¡Zarpa relámpago · bomba de humo!\n· Mueve en menos de 3 s en tu turno: 💰 +1 (máx. 20 al día · no contra la IA)\n· 🌫️ Tu tiempo restante queda oculto tras humo en la pantalla del rival (se ve en los últimos 5 s) · permanente",
+"🥷 ¡Un shuriken llega girando y se clava en las burbujas golpeadas! (solo aspecto)"
+],
+"SPY_CAT": [
+"Gato espía",
+"🕶️ ¡Robo de habilidades!\n· Gana una Partida aleatoria y roba los efectos del personaje del rival (hasta 2)\n· Úsalos en tu siguiente partida (aleatoria o con amigos con puntos)\n· El rival no pierde nada · permanente",
+"🕶️ Las burbujas golpeadas reciben un arañazo sigiloso (solo aspecto)"
+],
+"YARN_CAT": [
+"Gata ovillo",
+"🧶 ¡Ovillo rodante!\n· Cada ✂️ división: 💰 +2\n(máx. 20 al día)\n· Una gata que parte burbujas por la mitad rodando un ovillo · permanente",
+"💕 De las burbujas golpeadas salen corazones de lana (solo aspecto)"
+],
+"BOX_CAT": [
+"Gata caja",
+"📦 ¡Alijo en la caja!\n· Cuando tu 🫧 Plástico de burbujas bloquea un golpe, 50% de probabilidad de guardarlo otra vez en la caja (no se gasta)\n(máx. 2 veces al día)\n· Una gata que se mete en cada caja que ve · permanente",
+"🐾 ¡Las burbujas golpeadas reciben una huellita blandita! (solo aspecto)"
+],
+"NIGHT_CAT": [
+"Gata nocturna",
+"🌙 ¡Noctámbula!\n· Gana una Partida aleatoria entre las 21:00 y las 3:00 (hora de tu móvil): 💰 +8\n(máx. 40 al día)\n· Una gata cuyos ojos brillan al caer la noche · permanente",
+"🌙 Las burbujas golpeadas brillan con polvo de estrellas (solo aspecto)"
+],
+"NINE_CAT": [
+"Gata de nueve vidas",
+"🔥 ¡Siete vidas… o nueve!\n· 9 vidas el día 1 de cada mes (hora de Corea)\n· 💖 Al revivir se usa una vida antes que una Poción (¡revive aunque no tengas pociones!)\n· Nueve llamitas de vida en las colas · permanente",
+"🔥 Llamitas de vida titilan en las burbujas golpeadas (solo aspecto)"
+],
+"UNICORN": [
+"Hámster unicornio",
+"🌈 ¡Bendición arcoíris!\n· 💰 +3 por victoria (máx. 30 al día)\n· Tu rival verá el aviso del unicornio\n· Nombre arcoíris en la clasificación\n· No se vende: gratis desde 💎 Diamante (10001 pts)",
+"🌈 Anillos arcoíris y polvo de estrellas giran en las burbujas golpeadas (solo aspecto)"
+]
+}

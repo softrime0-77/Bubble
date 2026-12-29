@@ -1,0 +1,158 @@
+{
+"limited": "⏳ Waktu terbatas",
+"DOG": [
+"Hamster Waktu Kecil",
+"⏱ Giliran lawan 20 dtk → 15 dtk · menang: jejak kaki",
+""
+],
+"SHEEP": [
+"Hamster Waktu Sedang",
+"⏱ Giliran lawan 20 dtk → 12 dtk · menang: awan melayang",
+""
+],
+"GIRAFFE": [
+"Hamster Waktu Besar",
+"⏱ Giliran lawan 20 dtk → 8 dtk · menang: pusaran daun",
+""
+],
+"PINK_CAT": [
+"Hamster Pink",
+"✨ Skin permanen · 💗 Timer hati, hujan hati saat menang (tak memengaruhi menang)",
+"💕 Gelembung yang kena merona dan muncul hati (tampilan saja)"
+],
+"BLACK_CAT": [
+"Hamster Hitam",
+"✨ Skin permanen · 🌙 Timer langit malam, hujan bulan dan bintang saat menang (tak memengaruhi menang)",
+"🐾 Gelembung yang kena dapat bekas cakaran (tampilan saja)"
+],
+"SNOW_HAMSTER": [
+"Hamster Salju",
+"✨ Skin permanen · ❄️ Timer es, hujan salju saat menang (tak memengaruhi menang)",
+"❄️ Gelembung yang kena membeku lalu pecah! (tampilan saja)"
+],
+"GOLD_HAMSTER": [
+"Hamster Emas",
+"✨ Skin permanen · 🏆 Timer emas, kembang api emas saat menang (tak memengaruhi menang)",
+"✨ Gelembung yang kena dilapisi emas berkilau (tampilan saja)"
+],
+"TRAITOR_CAT": [
+"Kucing pembelot",
+"✨ Skin permanen · 🐱 Kucing yang mengkhianati Kerajaan Kucing demi membantu hamster merdeka! Syal pelangi dan lencana hamster (tidak memengaruhi kemenangan)",
+"🐾 Gelembung yang kena dapat cap kaki kucing! (hanya tampilan)"
+],
+"LUCKY_CAT": [
+"Hamster Hoki",
+"💰 Tiap serangan berpeluang 50% memberi +1 poin toko\n(maks 30 sehari) · kembang api koin emas saat menang · permanen",
+"🧧 Gelembung yang kena dapat cap 福 merah! (tampilan saja)"
+],
+"OCTOPUS": [
+"Hamster Air",
+"💧 Cipratan air saat belah · kembang api tetes air saat menang · tak memengaruhi menang",
+"💧 Gelembung yang kena terciprat air (tampilan saja)"
+],
+"PANDA": [
+"Hamster Absen",
+"📜 Absen saat dipakai dapat 💰 +10 lagi (sekali sehari) · kembang api stempel absen saat menang · permanen",
+"💮 Gelembung yang kena dapat cap absen merah (tampilan saja)"
+],
+"DRAGON": [
+"Hamster Api",
+"🔥 💰 +2 tiap memecahkan gelembung lawan\n(maks 10 sehari) · api berkobar saat menang · permanen",
+"🔥 Gelembung yang kena terbakar dan berasap (tampilan saja)"
+],
+"RABBIT": [
+"Hamster Beruntun",
+"🚩 Menang beruntun dapat 💰!\n· 3 menang +5 · 5 menang +15 · mulai 6, +2 per menang\n· Kalah mengulang beruntun (3 lagi = +5 lagi)\n· Maks 30 sehari\n· Pita per menang dengan Hamster Beruntun, emas di 5\n· Laga acak, teman berpoin & AI",
+"🚩 Bendera \"Menang\" ditancap di gelembung yang kena (tampilan saja)"
+],
+"KNIGHT": [
+"Hamster Ksatria",
+"🛡️ Perisai ksatria!\n· Kalah pertama tiap hari tanpa kehilangan poin (sekali sehari)\n· Laga acak & tanding teman berpoin\n· Tidak memengaruhi menang · permanen",
+"⚔️ Gelembung yang kena ditebas pedang dan berpercik (tampilan saja)"
+],
+"MORPH": [
+"Hamster Berubah",
+"🎭 Berubah acak tiap laga!\n· Saat mulai, puf! jadi salah satu karakter milikmu (atau tetap seperti semula)\n· Efek laga karakter itu ikut berlaku (Hoki 💰 · Api 💰 · pita beruntun · perisai ksatria · 💎 Unicorn)\n· 📜 Bonus absen dan 🧧 angpau tetap perlu memakai Hamster Absen atau Hamster Tahun Baru\n· Makin banyak karakter, makin seru · permanen",
+"🍃 Daun beterbangan menempel di gelembung yang kena, lalu puf! (tampilan saja)"
+],
+"TREASURE": [
+"Hamster Harta",
+"📦 Berburu harta!\n· Menang Match Acak: peluang 20% membuka peti harta\n· 💰 5–30 atau 💖 1 ramuan hidup (maks. 2 sehari)\n· Tidak memengaruhi kemenangan · permanen",
+"✨ Gelembung yang kena berkilau emas seperti harta (tampilan saja)"
+],
+"ORACLE": [
+"Hamster Peramal",
+"🔮 Ramalan bola kristal!\n· Di Laga AI, ketuk 🔮 saat giliranmu untuk melihat langkah terbaik (1× per game)\n· Langkahnya tetap kamu yang jalankan · kalau dipakai, menang hanya dapat setengah poin\n· Tidak bisa di Match Acak atau Tanding Teman · permanen",
+"🌟 Debu bintang berkilau di gelembung yang kena (tampilan saja)"
+],
+"TWIN": [
+"Hamster Kembar",
+"👯 Berdua lebih seru!\n· Pilih 2 karakter milikmu dan pakai kedua efeknya\n(mis. 💰 Hoki + 🛡️ Ksatria)\n· Hamster Berubah tidak bisa dipilih · permanen",
+"💕 Hati bermunculan dari gelembung yang kena (tampilan saja)"
+],
+"SANTA": [
+"Hamster Sinterklas",
+"🎅 Hadiah Sinterklas!\n· Menangkan Match Acak atau duel teman berpoin untuk 💰\n· Kemenangan pertama hari ini +40 · tiap kemenangan berikutnya +5\n· Maks. 80 sehari · kembang api hadiah dan salju saat menang\n· Tidak memengaruhi kemenangan · permanen",
+"☃️ Salju menumpuk di gelembung yang kena lalu rontok (tampilan saja)"
+],
+"NEW_YEAR": [
+"Hamster Tahun Baru",
+"🧧 Angpao Tahun Baru!\n· Absen sambil memakainya untuk 💰 20–100 (sekali sehari)\n· Peluang 10% dapat jackpot 💰 100!\n· Kembang api koin kantong hoki saat menang · tidak memengaruhi kemenangan · permanen",
+"🧧 Gelembung yang kena dapat cap 福 merah! (tampilan saja)"
+],
+"CROWN": [
+"Hamster mahkota",
+"👑 Hadiah kerajaan!\n· Menangkan Laga acak atau tanding teman berpoin untuk 💰\n· Menang pertama hari ini +30 · tiap menang berikutnya +3\n(maks 60 sehari)\n· 👑 di papan nama laga · masuk lewat karpet merah · permanen",
+"👑 Gelembung yang kena berkilau emas kerajaan (hanya tampilan)"
+],
+"SPACE": [
+"Hamster antariksa",
+"🌌 Kumpulkan pecahan bintang!\n· Menang dapat ⭐ (Laga acak 2 · tanding teman berpoin 1)\n· Tiap 10 ⭐ jadi 💖 1 ramuan hidup (maks 3 sehari)\n· permanen",
+"🌌 Gelembung yang kena berkilau debu bintang (hanya tampilan)"
+],
+"PIRATE": [
+"Hamster bajak laut",
+"🏴‍☠️ Jarahan!\n· Menang Laga acak: 💰 +5\n· Lawan 👑 Hamster mahkota itu tangkapan besar! 💰 +10\n(maks 40 sehari · 💰 lawan tidak berkurang)\n· 🗺️ Peta harta tiap 3 kemenangan beruntun 💰 +20 (2× sehari) · permanen",
+"🌊 Ombak memercik gelembung yang kena (hanya tampilan)"
+],
+"STRAY_CAT": [
+"Kucing jalanan",
+"🍼 Mangkuk minta-minta!\n· Kalah di Laga acak atau laga teman berpoin: 💰 +5\n(maks 20 sehari · tidak untuk menyerah)\n· Kucing jalanan yang diusir dari Kerajaan Kucing, kini tinggal di desa hamster · permanen",
+"🐾 Gelembung yang kena dapat cap kaki kucing jalanan! (hanya tampilan)"
+],
+"NINJA_CAT": [
+"Kucing ninja",
+"🥷 Cakar kilat · bom asap!\n· Jalan dalam 3 dtk di giliranmu: 💰 +1 (maks 20 sehari · bukan lawan AI)\n· 🌫️ Sisa waktumu tertutup asap di layar lawan (terlihat di 5 dtk terakhir) · permanen",
+"🥷 Shuriken berputar datang dan menancap di gelembung yang kena! (hanya tampilan)"
+],
+"SPY_CAT": [
+"Kucing mata-mata",
+"🕶️ Curi kemampuan!\n· Menang Laga acak untuk mencuri efek karakter lawan (maks 2)\n· Pakai bersama di laga berikutnya (acak atau dengan teman berpoin)\n· Lawan tidak kehilangan apa pun · permanen",
+"🕶️ Gelembung yang kena dapat cakaran diam-diam (hanya tampilan)"
+],
+"YARN_CAT": [
+"Kucing benang",
+"🧶 Gulungan benang!\n· Setiap ✂️ membagi: 💰 +2\n(maks 20 sehari)\n· Kucing yang membagi gelembung jadi dua sambil menggulung benang · permanen",
+"💕 Hati benang muncul dari gelembung yang kena (hanya tampilan)"
+],
+"BOX_CAT": [
+"Kucing kardus",
+"📦 Simpanan di kardus!\n· Saat 🫧 Bubble Wrap-mu menahan serangan, 50% peluang disimpan lagi di kardus (tidak berkurang)\n(maks 2 kali sehari)\n· Kucing yang masuk ke setiap kardus · permanen",
+"🐾 Gelembung yang kena dapat cap kaki empuk! (hanya tampilan)"
+],
+"NIGHT_CAT": [
+"Kucing malam",
+"🌙 Burung hantu malam!\n· Menang Laga acak pukul 21.00–3.00 (waktu HP-mu): 💰 +8\n(maks 40 sehari)\n· Kucing yang matanya berkilau saat malam tiba · permanen",
+"🌙 Gelembung yang kena berkilau debu bintang (hanya tampilan)"
+],
+"NINE_CAT": [
+"Kucing sembilan nyawa",
+"🔥 Sembilan nyawa!\n· 9 nyawa tiap tanggal 1 (waktu Korea)\n· 💖 Menghidupkan memakai nyawa dulu, bukan ramuan (tanpa ramuan pun bisa!)\n· Sembilan api nyawa kecil di ekor · permanen",
+"🔥 Api nyawa kecil menyala di gelembung yang kena (hanya tampilan)"
+],
+"UNICORN": [
+"Hamster Unicorn",
+"🌈 Berkah pelangi!\n· 💰 +3 per menang (maks 30 sehari)\n· Lawan melihat \"Unicorn khusus Berlian muncul!\"\n· Nama pelangi di papan peringkat · kembang api pelangi & bintang saat menang\n· Tidak dijual: gratis mulai 💎 Berlian (10001 poin)\n· Laga acak & tanding teman berpoin",
+"🌈 Cincin pelangi dan debu bintang berputar di gelembung yang kena (tampilan saja)"
+]
+}

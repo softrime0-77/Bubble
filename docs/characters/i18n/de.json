@@ -1,0 +1,158 @@
+{
+"limited": "⏳ Nur kurze Zeit",
+"DOG": [
+"Kleiner Zeithamster",
+"⏱ Gegnerzug 20s → 15s · Sieg: Pfotenabdrücke",
+""
+],
+"SHEEP": [
+"Mittlerer Zeithamster",
+"⏱ Gegnerzug 20s → 12s · Sieg: schwebende Wolken",
+""
+],
+"GIRAFFE": [
+"Großer Zeithamster",
+"⏱ Gegnerzug 20s → 8s · Sieg: Blätterwirbel",
+""
+],
+"PINK_CAT": [
+"Pinker Hamster",
+"✨ Dauerhafter Skin · 💗 Herz-Timer, Herzregen beim Sieg (kein Einfluss aufs Gewinnen)",
+"💕 Getroffene Blasen erröten und lassen Herzen schweben (nur Optik)"
+],
+"BLACK_CAT": [
+"Schwarzer Hamster",
+"✨ Dauerhafter Skin · 🌙 Nachthimmel-Timer, Monde und Sterne beim Sieg (kein Einfluss aufs Gewinnen)",
+"🐾 Getroffene Blasen bekommen Kratzspuren (nur Optik)"
+],
+"SNOW_HAMSTER": [
+"Schneehamster",
+"✨ Dauerhafter Skin · ❄️ Eis-Timer, Schnee beim Sieg",
+"❄️ Getroffene Blasen frieren ein und zerspringen! (nur Optik)"
+],
+"GOLD_HAMSTER": [
+"Goldhamster",
+"✨ Dauerhafter Skin · 🏆 Gold-Timer, Goldfeuerwerk beim Sieg",
+"✨ Getroffene Blasen bekommen einen glänzenden Goldüberzug (nur Optik)"
+],
+"TRAITOR_CAT": [
+"Verräterkatze",
+"✨ Dauerhafter Skin · 🐱 Eine Katze, die das Katzenreich verraten hat, um den Hamstern zu helfen! (kein Effekt)",
+"🐾 Getroffene Blasen bekommen einen Katzenpfotenabdruck! (nur Optik)"
+],
+"LUCKY_CAT": [
+"Glückshamster",
+"💰 Jeder Angriff: 50% Chance auf +1 Shop-Punkt\n(max. 30 pro Tag) · Goldmünzen-Feuerwerk beim Sieg · dauerhaft",
+"🧧 Getroffene Blasen bekommen einen roten 福-Stempel! (nur Optik)"
+],
+"OCTOPUS": [
+"Wasserhamster",
+"💧 Wasserspritzer beim Teilen · Wassertropfen-Feuerwerk beim Sieg · kein Einfluss auf den Sieg",
+"💧 Getroffene Blasen bekommen einen Wasserspritzer (nur Optik)"
+],
+"PANDA": [
+"Check-in-Hamster",
+"📜 Ausgerüstet: 💰 +10 beim Check-in (1×/Tag) · Stempel-Feuerwerk beim Sieg · dauerhaft",
+"💮 Getroffene Blasen bekommen einen roten Check-in-Stempel (nur Optik)"
+],
+"DRAGON": [
+"Feuerhamster",
+"🔥 💰 +2 für jede geplatzte Gegnerblase\n(max. 10 pro Tag) · Flammen lodern beim Sieg · dauerhaft",
+"🔥 Getroffene Blasen fangen Feuer und qualmen (nur Optik)"
+],
+"RABBIT": [
+"Siegeshamster",
+"🚩 Siegesserien bringen 💰!\n· 3 Siege +5 · 5 Siege +15 · ab 6 +2 pro Sieg\n· Eine Niederlage setzt die Serie zurück\n· Max. 30 pro Tag\n· Eine Schleife pro Sieg, golden ab 5",
+"🚩 Auf getroffenen Blasen wird eine „Sieg“-Flagge gehisst (nur Optik)"
+],
+"KNIGHT": [
+"Ritterhamster",
+"🛡️ Ritterschild!\n· Deine erste Niederlage am Tag kostet keine Punkte (1×/Tag)\n· Zufalls- und gewertete Freundesspiele\n· Dauerhaft",
+"⚔️ Getroffene Blasen bekommen einen schnellen Schwerthieb und Funken (nur Optik)"
+],
+"MORPH": [
+"Verwandlungshamster",
+"🎭 Zufällige Verwandlung in jedem Spiel!\n· Zu Beginn: puff! wird er zu einem deiner Charaktere\n· Dessen Spieleffekt gilt auch\n· 📜 Check-in-Bonus und 🧧 Neujahrsgeld brauchen den Check-in-Hamster bzw. Neujahrshamster\n· Dauerhaft",
+"🍃 Blätter flattern auf getroffene Blasen, dann puff! (nur Optik)"
+],
+"TREASURE": [
+"Schatzhamster",
+"📦 Schatzsuche!\n· Gewinne ein Zufallsmatch: 20 % Chance auf eine Schatztruhe\n· 💰 5–30 oder 💖 1 Wiederbelebungstrank (max. 2 pro Tag)\n· Kein Einfluss auf den Sieg · dauerhaft",
+"✨ Getroffene Blasen glänzen golden wie ein Schatz (nur Optik)"
+],
+"ORACLE": [
+"Orakelhamster",
+"🔮 Kristallkugel-Prophezeiung!\n· Tippe im KI-Duell in deinem Zug auf 🔮, um den besten Zug zu sehen (1× pro Spiel)\n· Ziehen musst du selbst · nutzt du sie, bringt ein Sieg nur die halben Punkte\n· Nicht in Zufallsmatches oder Freundesduellen · dauerhaft",
+"🌟 Sternenstaub funkelt auf getroffenen Blasen (nur Optik)"
+],
+"TWIN": [
+"Zwillingshamster",
+"👯 Zusammen stark!\n· Wähle 2 deiner Figuren und nutze beide Effekte\n(z. B. 💰 Glück + 🛡️ Ritter)\n· Der Verwandlungshamster ist nicht wählbar · dauerhaft",
+"💕 Herzchen ploppen aus getroffenen Blasen (nur Optik)"
+],
+"SANTA": [
+"Weihnachtshamster",
+"🎅 Santas Geschenk!\n· Gewinne ein Zufallsmatch oder ein gewertetes Freundesduell für 💰\n· Erster Sieg des Tages +40 · jeder weitere Sieg +5\n· Max. 80 pro Tag · Geschenk-Feuerwerk und Schnee beim Sieg\n· Kein Einfluss auf den Sieg · dauerhaft",
+"☃️ Auf getroffenen Blasen türmt sich Schnee und fällt dann ab (nur Optik)"
+],
+"NEW_YEAR": [
+"Neujahrshamster",
+"🧧 Neujahrsgeld!\n· Check-in mit ihm ausgerüstet: 💰 20–100 (1×/Tag)\n· 10 % Chance auf den 💰-100-Jackpot!\n· Glücksbeutel-Münzfeuerwerk beim Sieg · kein Einfluss auf den Sieg · dauerhaft",
+"🧧 Getroffene Blasen bekommen einen roten 福-Stempel! (nur Optik)"
+],
+"CROWN": [
+"Kronenhamster",
+"👑 Königliche Belohnung!\n· Gewinne ein Zufallsmatch oder gewertetes Freundesduell für 💰\n· Erster Sieg des Tages +30 · danach jeder Sieg +3\n(max. 60 pro Tag)\n· 👑 an deinem Namensschild · Auftritt mit rotem Teppich · dauerhaft",
+"👑 Getroffene Blasen glänzen königlich golden (nur Optik)"
+],
+"SPACE": [
+"Weltraumhamster",
+"🌌 Sammle Sternensplitter!\n· Siege bringen ⭐ (Zufallsmatch 2 · gewertetes Freundesduell 1)\n· 10 ⭐ werden zu 💖 1 Wiederbelebungstrank (max. 3 pro Tag)\n· dauerhaft",
+"🌌 Getroffene Blasen funkeln vor Sternenstaub (nur Optik)"
+],
+"PIRATE": [
+"Piratenhamster",
+"🏴‍☠️ Beute!\n· Gewinne ein Zufallsmatch: 💰 +5\n· Gegen einen 👑 Kronenhamster ein dicker Fang! 💰 +10\n(max. 40 pro Tag · der Gegner verliert keine 💰)\n· 🗺️ Schatzkarte alle 3 Siege in Folge 💰 +20 (2× am Tag) · dauerhaft",
+"🌊 Eine Welle spritzt über getroffene Blasen (nur Optik)"
+],
+"STRAY_CAT": [
+"Streunerkatze",
+"🍼 Bettelschale!\n· Verlierst du ein Zufallsmatch oder ein gewertetes Freundesduell: 💰 +5\n(max. 20 pro Tag · nicht bei Aufgabe)\n· Eine aus dem Katzenreich verjagte Streunerin, jetzt im Hamsterdorf · dauerhaft",
+"🐾 Getroffene Blasen bekommen einen Pfotenabdruck der Streunerin! (nur Optik)"
+],
+"NINJA_CAT": [
+"Ninjakatze",
+"🥷 Blitzpfote · Rauchbombe!\n· Ziehe in deinem Zug innerhalb von 3 s: 💰 +1 (max. 20 pro Tag · nicht gegen KI)\n· 🌫️ Deine Restzeit ist beim Gegner hinter Rauch versteckt (die letzten 5 s sichtbar) · dauerhaft",
+"🥷 Ein Shuriken wirbelt heran und steckt in getroffenen Blasen! (nur Optik)"
+],
+"SPY_CAT": [
+"Spionkatze",
+"🕶️ Fähigkeitenraub!\n· Gewinne ein Zufallsmatch und stiehl die Charaktereffekte des Verlierers (bis zu 2)\n· Nutze sie im nächsten Spiel (Zufalls- oder gewertetes Freundesduell)\n· Der Gegner verliert nichts · dauerhaft",
+"🕶️ Getroffene Blasen bekommen heimlich Kratzspuren (nur Optik)"
+],
+"YARN_CAT": [
+"Wollkatze",
+"🧶 Wollknäuel!\n· Bei jedem ✂️ Teilen: 💰 +2\n(max. 20 pro Tag)\n· Eine Katze, die Blasen mit einem Wollknäuel halbiert · dauerhaft",
+"💕 Aus getroffenen Blasen hüpfen Wollherzen (nur Optik)"
+],
+"BOX_CAT": [
+"Kistenkatze",
+"📦 Kisten-Versteck!\n· Blockt deine 🫧 Luftpolsterfolie einen Treffer, kommt sie mit 50% Chance zurück in die Kiste (nicht verbraucht)\n(max. 2-mal pro Tag)\n· Eine Katze, die in jede Kiste springt · dauerhaft",
+"🐾 Getroffene Blasen bekommen einen weichen Pfotenabdruck! (nur Optik)"
+],
+"NIGHT_CAT": [
+"Nachtkatze",
+"🌙 Nachteule!\n· Gewinne ein Zufallsmatch zwischen 21:00 und 3:00 Uhr (Zeit deines Handys): 💰 +8\n(max. 40 pro Tag)\n· Eine Katze, deren Augen nachts funkeln · dauerhaft",
+"🌙 Getroffene Blasen funkeln vor Sternenstaub (nur Optik)"
+],
+"NINE_CAT": [
+"Neun-Leben-Katze",
+"🔥 Neun Leben!\n· Am 1. jedes Monats (Korea-Zeit) 9 Leben\n· 💖 Wiederbeleben nutzt erst ein Leben statt eines Tranks (auch ohne Tränke!)\n· Neun kleine Lebensflammen an den Schwänzen · dauerhaft",
+"🔥 Kleine Lebensflammen flackern auf getroffenen Blasen (nur Optik)"
+],
+"UNICORN": [
+"Einhorn-Hamster",
+"🌈 Regenbogensegen!\n· 💰 +3 pro Sieg (max. 30 pro Tag)\n· Gegner sehen: Diamant-Einhorn erscheint\n· Regenbogenname in der Bestenliste\n· Nicht käuflich: gratis ab 💎 Diamant (10001 Pkt)",
+"🌈 Regenbogenringe und Sternenstaub wirbeln um getroffene Blasen (nur Optik)"
+]
+}

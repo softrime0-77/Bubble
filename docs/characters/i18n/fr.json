@@ -1,0 +1,158 @@
+{
+"limited": "⏳ Édition limitée",
+"DOG": [
+"Petit hamster du temps",
+"⏱ Tour adverse 20s → 15s · victoire : empreintes de pattes",
+""
+],
+"SHEEP": [
+"Hamster du temps moyen",
+"⏱ Tour adverse 20s → 12s · victoire : nuages flottants",
+""
+],
+"GIRAFFE": [
+"Grand hamster du temps",
+"⏱ Tour adverse 20s → 8s · victoire : tourbillon de feuilles",
+""
+],
+"PINK_CAT": [
+"Hamster rose",
+"✨ Skin permanent · 💗 Minuteur en cœurs, pluie de cœurs à la victoire (sans effet sur la victoire)",
+"💕 Les bulles touchées rougissent et font flotter des cœurs (look seulement)"
+],
+"BLACK_CAT": [
+"Hamster noir",
+"✨ Skin permanent · 🌙 Minuteur ciel nocturne, pluie de lunes et d’étoiles à la victoire (sans effet sur la victoire)",
+"🐾 Les bulles touchées reçoivent des griffures (look seulement)"
+],
+"SNOW_HAMSTER": [
+"Hamster neige",
+"✨ Skin permanent · ❄️ Minuteur de glace, neige à la victoire",
+"❄️ Les bulles touchées gèlent puis volent en éclats ! (look seulement)"
+],
+"GOLD_HAMSTER": [
+"Hamster doré",
+"✨ Skin permanent · 🏆 Minuteur doré, feux d’or à la victoire",
+"✨ Les bulles touchées se couvrent d’or brillant (look seulement)"
+],
+"TRAITOR_CAT": [
+"Chat traître",
+"✨ Skin permanent · 🐱 Un chat qui a trahi le Royaume des chats pour aider les hamsters ! (sans effet)",
+"🐾 Les bulles touchées reçoivent une empreinte de patte de chat ! (look seulement)"
+],
+"LUCKY_CAT": [
+"Hamster porte-bonheur",
+"💰 Chaque attaque a 50% de chances de donner +1 point boutique\n(max 30 par jour) · feux de pièces d’or à la victoire · permanent",
+"🧧 Les bulles touchées reçoivent un tampon rouge 福 ! (look seulement)"
+],
+"OCTOPUS": [
+"Hamster d’eau",
+"💧 Éclaboussure d’eau en divisant · feu d’artifice de gouttes en gagnant · sans effet sur la victoire",
+"💧 Les bulles touchées reçoivent une éclaboussure d’eau (look seulement)"
+],
+"PANDA": [
+"Hamster de présence",
+"📜 Équipé : 💰 +10 en plus à la présence (1/jour) · feux de tampons de présence à la victoire · permanent",
+"💮 Les bulles touchées reçoivent un tampon rouge de présence (look seulement)"
+],
+"DRAGON": [
+"Hamster de feu",
+"🔥 💰 +2 à chaque bulle adverse éclatée\n(max 10 par jour) · des flammes jaillissent à la victoire · permanent",
+"🔥 Les bulles touchées prennent feu et fument (look seulement)"
+],
+"RABBIT": [
+"Hamster série",
+"🚩 Les séries rapportent 💰 !\n· 3 victoires +5 · 5 victoires +15 · dès 6, +2 par victoire\n· Une défaite remet la série à zéro\n· Max 30 par jour\n· Un ruban par victoire, dorés à 5",
+"🚩 Un drapeau « Victoire » est planté sur les bulles touchées (look seulement)"
+],
+"KNIGHT": [
+"Hamster chevalier",
+"🛡️ Bouclier du chevalier !\n· Ta première défaite du jour ne coûte aucun point (1/jour)\n· Parties aléatoires et entre amis classées\n· Permanent",
+"⚔️ Les bulles touchées reçoivent un coup d’épée rapide et des étincelles (look seulement)"
+],
+"MORPH": [
+"Hamster métamorphe",
+"🎭 Transformation aléatoire à chaque partie !\n· Au début, pouf ! il devient un de tes personnages\n· L’effet de ce personnage s’applique aussi\n· 📜 Le bonus de présence et 🧧 l’argent du Nouvel An demandent le Hamster de présence ou le Hamster du Nouvel An\n· Permanent",
+"🍃 Des feuilles voltigent sur les bulles touchées, puis pouf ! (look seulement)"
+],
+"TREASURE": [
+"Hamster au trésor",
+"📦 Chasse au trésor !\n· Gagne un match aléatoire : 20 % de chance d’ouvrir un coffre\n· 💰 5–30 ou 💖 1 potion de résurrection (max 2 par jour)\n· Sans effet sur la victoire · permanent",
+"✨ Les bulles touchées brillent d’or comme un trésor (look seulement)"
+],
+"ORACLE": [
+"Hamster oracle",
+"🔮 Prophétie de la boule de cristal !\n· Contre l’IA, touche 🔮 pendant ton tour pour voir le meilleur coup (1 fois par partie)\n· C’est toi qui joues · si tu l’utilises, une victoire rapporte moitié moins de points\n· Indisponible en match aléatoire ou entre amis · permanent",
+"🌟 De la poussière d’étoiles scintille sur les bulles touchées (look seulement)"
+],
+"TWIN": [
+"Hamsters jumeaux",
+"👯 Mieux à deux !\n· Choisis 2 personnages que tu possèdes et cumule leurs effets\n(ex. : 💰 Porte-bonheur + 🛡️ Chevalier)\n· Le métamorphe ne peut pas être choisi · permanent",
+"💕 Des cœurs jaillissent des bulles touchées (look seulement)"
+],
+"SANTA": [
+"Hamster Père Noël",
+"🎅 Le cadeau du Père Noël !\n· Gagne un match aléatoire ou entre amis classé pour des 💰\n· 1re victoire du jour +40 · chaque victoire suivante +5\n· Max 80 par jour · feux de cadeaux et neige à la victoire\n· Sans effet sur la victoire · permanent",
+"☃️ La neige s’entasse sur les bulles touchées puis tombe (look seulement)"
+],
+"NEW_YEAR": [
+"Hamster du Nouvel An",
+"🧧 Étrennes du Nouvel An !\n· Fais ta présence équipé pour 💰 20–100 (1/jour)\n· 10 % de chance de jackpot à 💰 100 !\n· Feux de pièces du sac porte-bonheur à la victoire · sans effet sur la victoire · permanent",
+"🧧 Les bulles touchées reçoivent un tampon rouge 福 ! (look seulement)"
+],
+"CROWN": [
+"Hamster couronne",
+"👑 Récompense royale !\n· Gagne un Match aléatoire ou un duel noté pour des 💰\n· 1re victoire du jour +30 · chaque victoire ensuite +3\n(max 60 par jour)\n· 👑 sur ton nom en combat · entrée sur tapis rouge · permanent",
+"👑 Les bulles touchées brillent d’or royal (apparence)"
+],
+"SPACE": [
+"Hamster de l’espace",
+"🌌 Collectionne des éclats d’étoile !\n· Gagne pour des ⭐ (Match aléatoire 2 · duel noté 1)\n· 10 ⭐ deviennent 💖 1 potion de résurrection (max 3 par jour)\n· permanent",
+"🌌 Les bulles touchées scintillent de poussière d’étoiles (apparence)"
+],
+"PIRATE": [
+"Hamster pirate",
+"🏴‍☠️ Pillage !\n· Gagne un Match aléatoire : 💰 +5\n· Contre un hamster 👑 couronne, gros butin ! 💰 +10\n(max 40 par jour · le rival ne perd pas de 💰)\n· 🗺️ Carte au trésor toutes les 3 victoires d’affilée 💰 +20 (2×/jour) · permanent",
+"🌊 Une vague éclabousse les bulles touchées (apparence)"
+],
+"STRAY_CAT": [
+"Chat errant",
+"🍼 Bol de mendiant !\n· Perds un Match aléatoire ou un match amical noté : 💰 +5\n(max 20 par jour · pas en cas d’abandon)\n· Un chat errant chassé du Royaume des chats, réfugié au village des hamsters · permanent",
+"🐾 Les bulles touchées reçoivent une empreinte de chat errant ! (apparence)"
+],
+"NINJA_CAT": [
+"Chat ninja",
+"🥷 Patte éclair · bombe fumigène !\n· Joue en moins de 3 s à ton tour : 💰 +1 (max 20 par jour · pas contre l’IA)\n· 🌫️ Ton temps restant est caché par la fumée chez le rival (visible les 5 dernières s) · permanent",
+"🥷 Un shuriken arrive en tournoyant et se plante dans les bulles touchées ! (apparence)"
+],
+"SPY_CAT": [
+"Chat espion",
+"🕶️ Vol de pouvoirs !\n· Gagne un Match aléatoire pour voler les effets du perso adverse (jusqu’à 2)\n· Utilise-les à ta prochaine partie (aléatoire ou entre amis classée)\n· Le rival ne perd rien · permanent",
+"🕶️ Les bulles touchées reçoivent un coup de griffe discret (apparence)"
+],
+"YARN_CAT": [
+"Chat pelote",
+"🧶 Pelote roulante !\n· Chaque ✂️ division : 💰 +2\n(max 20 par jour)\n· Un chat qui coupe les bulles en deux en roulant une pelote · permanent",
+"💕 Des cœurs en laine jaillissent des bulles touchées (apparence)"
+],
+"BOX_CAT": [
+"Chat carton",
+"📦 Planque dans la boîte !\n· Quand ton 🫧 Papier bulle bloque un coup, 50% de chances de le ranger dans la boîte (pas consommé)\n(max 2 fois par jour)\n· Un chat qui saute dans chaque boîte · permanent",
+"🐾 Les bulles touchées reçoivent une douce empreinte de patte ! (apparence)"
+],
+"NIGHT_CAT": [
+"Chat de nuit",
+"🌙 Oiseau de nuit !\n· Gagne un Match aléatoire entre 21 h et 3 h (heure de ton téléphone) : 💰 +8\n(max 40 par jour)\n· Un chat dont les yeux brillent à la tombée de la nuit · permanent",
+"🌙 Les bulles touchées scintillent de poussière d’étoiles (apparence)"
+],
+"NINE_CAT": [
+"Chat aux neuf vies",
+"🔥 Neuf vies !\n· 9 vies le 1er de chaque mois (heure de Corée)\n· 💖 Ranimer utilise une vie avant une Potion (même sans potion !)\n· Neuf petites flammes de vie sur les queues · permanent",
+"🔥 De petites flammes de vie dansent sur les bulles touchées (apparence)"
+],
+"UNICORN": [
+"Hamster licorne",
+"🌈 Bénédiction arc-en-ciel !\n· 💰 +3 par victoire (max 30 par jour)\n· L’adversaire voit l’arrivée de la licorne\n· Pseudo arc-en-ciel au classement\n· Pas à vendre : gratuit dès 💎 Diamant (10001 pts)",
+"🌈 Anneaux arc-en-ciel et poussière d’étoiles tourbillonnent sur les bulles touchées (look seulement)"
+]
+}

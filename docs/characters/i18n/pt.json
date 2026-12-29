@@ -1,0 +1,158 @@
+{
+"limited": "⏳ Tempo limitado",
+"DOG": [
+"Hamster do tempo pequeno",
+"⏱ Turno do rival 20s → 15s · vitória: pegadas",
+""
+],
+"SHEEP": [
+"Hamster do tempo médio",
+"⏱ Turno do rival 20s → 12s · vitória: nuvens flutuantes",
+""
+],
+"GIRAFFE": [
+"Hamster do tempo grande",
+"⏱ Turno do rival 20s → 8s · vitória: redemoinho de folhas",
+""
+],
+"PINK_CAT": [
+"Hamster rosa",
+"✨ Skin permanente · 💗 Timer de corações e chuva de corações ao vencer (não afeta a vitória)",
+"💕 As bolhas atingidas coram e soltam corações (só visual)"
+],
+"BLACK_CAT": [
+"Hamster preto",
+"✨ Skin permanente · 🌙 Timer de céu noturno e chuva de luas e estrelas ao vencer (não afeta a vitória)",
+"🐾 As bolhas atingidas ganham arranhões (só visual)"
+],
+"SNOW_HAMSTER": [
+"Hamster neve",
+"✨ Skin permanente · ❄️ Timer de gelo e neve ao vencer",
+"❄️ As bolhas atingidas congelam e depois se estilhaçam! (só visual)"
+],
+"GOLD_HAMSTER": [
+"Hamster dourado",
+"✨ Skin permanente · 🏆 Timer dourado e fogos de ouro ao vencer",
+"✨ As bolhas atingidas ganham uma camada de ouro brilhante (só visual)"
+],
+"TRAITOR_CAT": [
+"Gato traidor",
+"✨ Skin permanente · 🐱 Um gato que traiu o Reino dos Gatos para ajudar os hamsters! (sem efeito)",
+"🐾 As bolhas atingidas ganham uma marca de pata de gato! (só visual)"
+],
+"LUCKY_CAT": [
+"Hamster da sorte",
+"💰 Cada ataque tem 50% de chance de dar +1 ponto da loja\n(máx. 30 por dia) · fogos de moedas de ouro ao vencer · permanente",
+"🧧 As bolhas atingidas ganham um carimbo vermelho 福! (só visual)"
+],
+"OCTOPUS": [
+"Hamster d’água",
+"💧 Respingo de água ao dividir · fogos de gotas ao vencer · não afeta a vitória",
+"💧 As bolhas atingidas levam um respingo de água (só visual)"
+],
+"PANDA": [
+"Hamster da presença",
+"📜 Equipado: 💰 +10 na presença (1 por dia) · fogos de carimbos de presença ao vencer · permanente",
+"💮 As bolhas atingidas ganham um carimbo vermelho de presença (só visual)"
+],
+"DRAGON": [
+"Hamster de fogo",
+"🔥 💰 +2 a cada bolha rival estourada\n(máx. 10 por dia) · chamas ardentes ao vencer · permanente",
+"🔥 As bolhas atingidas pegam fogo e soltam fumaça (só visual)"
+],
+"RABBIT": [
+"Hamster da sequência",
+"🚩 Sequências dão 💰!\n· 3 vitórias +5 · 5 vitórias +15 · a partir de 6, +2 por vitória\n· Perder zera a sequência\n· Máx. 30 por dia\n· Um laço por vitória, dourados aos 5",
+"🚩 Uma bandeira de \"Vitória\" é fincada nas bolhas atingidas (só visual)"
+],
+"KNIGHT": [
+"Hamster cavaleiro",
+"🛡️ Escudo do cavaleiro!\n· Sua primeira derrota do dia não tira pontos (1 por dia)\n· Partidas aleatórias e com amigos valendo pontos\n· Permanente",
+"⚔️ As bolhas atingidas levam um golpe rápido de espada e faíscas (só visual)"
+],
+"MORPH": [
+"Hamster transformista",
+"🎭 Transformação aleatória a cada partida!\n· No início, puf! vira um dos seus personagens\n· O efeito desse personagem também vale\n· 📜 O bônus de presença e 🧧 o dinheiro de Ano Novo exigem o Hamster da presença ou o Hamster de Ano Novo\n· Permanente",
+"🍃 Folhas caem nas bolhas atingidas e depois puf! (só visual)"
+],
+"TREASURE": [
+"Hamster do tesouro",
+"📦 Caça ao tesouro!\n· Vença uma partida aleatória e tenha 20% de chance de abrir um baú\n· 💰 5–30 ou 💖 1 poção de reviver (máx. 2 por dia)\n· Não afeta a vitória · permanente",
+"✨ As bolhas atingidas brilham douradas como tesouro (só visual)"
+],
+"ORACLE": [
+"Hamster oráculo",
+"🔮 Profecia da bola de cristal!\n· Contra a IA, toque 🔮 na sua vez para ver a melhor jogada (1 vez por partida)\n· Você faz a jogada · se usar, vencer dá metade dos pontos\n· Não vale em partidas aleatórias nem com amigos · permanente",
+"🌟 Pó de estrelas brilha nas bolhas atingidas (só visual)"
+],
+"TWIN": [
+"Hamsters gêmeos",
+"👯 Melhor juntos!\n· Escolha 2 personagens seus e use os dois efeitos\n(ex.: 💰 Sorte + 🛡️ Cavaleiro)\n· O transformista não pode ser escolhido · permanente",
+"💕 Corações saltam das bolhas atingidas (só visual)"
+],
+"SANTA": [
+"Hamster Papai Noel",
+"🎅 O presente do Papai Noel!\n· Vença uma partida aleatória ou com amigos valendo pontos e ganhe 💰\n· 1ª vitória do dia +40 · cada vitória depois +5\n· Máx. 80 por dia · fogos de presentes e neve ao vencer\n· Não afeta a vitória · permanente",
+"☃️ A neve se acumula nas bolhas atingidas e depois cai (só visual)"
+],
+"NEW_YEAR": [
+"Hamster de Ano Novo",
+"🧧 Dinheirinho de Ano Novo!\n· Marque presença com ele equipado e ganhe 💰 20–100 (1 por dia)\n· 10% de chance de prêmio de 💰 100!\n· Fogos de moedas da bolsa da sorte ao vencer · não afeta a vitória · permanente",
+"🧧 As bolhas atingidas ganham um carimbo vermelho 福! (só visual)"
+],
+"CROWN": [
+"Hamster coroa",
+"👑 Recompensa real!\n· Vença uma Partida aleatória ou duelo valendo pontos para ganhar 💰\n· 1ª vitória do dia +30 · cada vitória depois +3\n(máx. 60 por dia)e\n· 👑 no seu nome na batalha · entrada com tapete vermelho · permanente",
+"👑 Bolhas atingidas brilham em ouro real (só visual)"
+],
+"SPACE": [
+"Hamster espacial",
+"🌌 Junte pedaços de estrela!\n· Vença para ganhar ⭐ (Partida aleatória 2 · duelo valendo pontos 1)\n· Cada 10 ⭐ viram 💖 1 poção de reviver (máx. 3 por dia)\n· permanente",
+"🌌 Bolhas atingidas brilham com poeira estelar (só visual)"
+],
+"PIRATE": [
+"Hamster pirata",
+"🏴‍☠️ Saque!\n· Vença uma Partida aleatória: 💰 +5\n· Contra um hamster 👑 coroa, peixe grande! 💰 +10\n(máx. 40 por dia · o rival não perde 💰)\n· 🗺️ Mapa do tesouro a cada 3 vitórias seguidas 💰 +20 (2× por dia) · permanente",
+"🌊 Uma onda respinga nas bolhas atingidas (só visual)"
+],
+"STRAY_CAT": [
+"Gato de rua",
+"🍼 Tigela de esmola!\n· Perdeu uma Partida aleatória ou amistosa valendo pontos: 💰 +5\n(máx. 20 por dia · desistência não conta)\n· Um gato de rua expulso do Reino dos Gatos, agora na vila dos hamsters · permanente",
+"🐾 As bolhas atingidas ganham uma pegada de gato de rua! (só visual)"
+],
+"NINJA_CAT": [
+"Gato ninja",
+"🥷 Pata relâmpago · bomba de fumaça!\n· Jogue em até 3 s no seu turno: 💰 +1 (máx. 20 por dia · não contra IA)\n· 🌫️ Seu tempo restante fica escondido na fumaça na tela do rival (aparece nos últimos 5 s) · permanente",
+"🥷 Uma shuriken chega girando e crava nas bolhas atingidas! (só visual)"
+],
+"SPY_CAT": [
+"Gato espião",
+"🕶️ Roubo de habilidades!\n· Vença uma Partida aleatória e roube os efeitos do personagem do rival (até 2)\n· Use-os na próxima partida (aleatória ou com amigo valendo pontos)\n· O rival não perde nada · permanente",
+"🕶️ As bolhas atingidas ganham um arranhão sorrateiro (só visual)"
+],
+"YARN_CAT": [
+"Gato novelo",
+"🧶 Novelo rolando!\n· A cada ✂️ divisão: 💰 +2\n(máx. 20 por dia)\n· Um gato que divide bolhas ao meio rolando um novelo · permanente",
+"💕 Corações de lã saltam das bolhas atingidas (só visual)"
+],
+"BOX_CAT": [
+"Gato da caixa",
+"📦 Esconderijo na caixa!\n· Quando seu 🫧 Plástico bolha bloqueia um golpe, 50% de chance de guardá-lo de volta na caixa (não gasta)\n(máx. 2 vezes por dia)\n· Um gato que pula em toda caixa que vê · permanente",
+"🐾 As bolhas atingidas ganham uma patinha fofa! (só visual)"
+],
+"NIGHT_CAT": [
+"Gato noturno",
+"🌙 Coruja da noite!\n· Vença uma Partida aleatória entre 21h e 3h (hora do seu celular): 💰 +8\n(máx. 40 por dia)\n· Um gato cujos olhos brilham quando anoitece · permanente",
+"🌙 As bolhas atingidas brilham com poeira estelar (só visual)"
+],
+"NINE_CAT": [
+"Gato de nove vidas",
+"🔥 Nove vidas!\n· 9 vidas todo dia 1 do mês (horário da Coreia)\n· 💖 Reviver usa uma vida antes da Poção (revive mesmo sem poções!)\n· Nove chaminhas de vida nas caudas · permanente",
+"🔥 Chaminhas de vida tremulam nas bolhas atingidas (só visual)"
+],
+"UNICORN": [
+"Hamster unicórnio",
+"🌈 Bênção arco-íris!\n· 💰 +3 por vitória (máx. 30 por dia)\n· O rival vê o aviso do unicórnio\n· Nome arco-íris no ranking\n· Não vende: grátis a partir de 💎 Diamante (10001 pts)",
+"🌈 Anéis de arco-íris e poeira de estrelas giram nas bolhas atingidas (só visual)"
+]
+}

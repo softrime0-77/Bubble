@@ -1,0 +1,158 @@
+{
+"limited": "⏳ Giới hạn thời gian",
+"DOG": [
+"Hamster đồng hồ nhỏ",
+"⏱ Lượt đối thủ 20s → 15s · thắng: dấu chân lon ton",
+""
+],
+"SHEEP": [
+"Hamster đồng hồ vừa",
+"⏱ Lượt đối thủ 20s → 12s · thắng: mây bồng bềnh",
+""
+],
+"GIRAFFE": [
+"Hamster đồng hồ lớn",
+"⏱ Lượt đối thủ 20s → 8s · thắng: lốc lá xoáy",
+""
+],
+"PINK_CAT": [
+"Hamster hồng",
+"✨ Skin vĩnh viễn · 💗 Đồng hồ trái tim, mưa tim khi thắng (không ảnh hưởng thắng thua)",
+"💕 Bong bóng trúng đòn ửng hồng và bay tim (chỉ ngoại hình)"
+],
+"BLACK_CAT": [
+"Hamster đen",
+"✨ Skin vĩnh viễn · 🌙 Đồng hồ trời đêm, mưa trăng sao khi thắng (không ảnh hưởng thắng thua)",
+"🐾 Bong bóng trúng đòn có vết cào (chỉ ngoại hình)"
+],
+"SNOW_HAMSTER": [
+"Hamster tuyết",
+"✨ Skin vĩnh viễn · ❄️ Đồng hồ băng, mưa tuyết khi thắng (không ảnh hưởng thắng thua)",
+"❄️ Bong bóng trúng đòn đóng băng rồi vỡ vụn! (chỉ ngoại hình)"
+],
+"GOLD_HAMSTER": [
+"Hamster vàng",
+"✨ Skin vĩnh viễn · 🏆 Đồng hồ vàng, pháo hoa vàng khi thắng (không ảnh hưởng thắng thua)",
+"✨ Bong bóng trúng đòn được phủ vàng óng (chỉ ngoại hình)"
+],
+"TRAITOR_CAT": [
+"Mèo phản bội",
+"✨ Skin vĩnh viễn · 🐱 Chú mèo phản bội Vương quốc Mèo để giúp hamster giành độc lập! Khăn cầu vồng và huy hiệu hamster (không ảnh hưởng thắng thua)",
+"🐾 Bong bóng bị đánh sẽ có dấu chân mèo! (chỉ là hình)"
+],
+"LUCKY_CAT": [
+"Hamster may mắn",
+"💰 Mỗi đòn tấn công có 50% cơ hội được +1 điểm cửa hàng\n(tối đa 30 mỗi ngày) · pháo hoa đồng vàng khi thắng · vĩnh viễn",
+"🧧 Bong bóng trúng đòn được đóng dấu 福 đỏ! (chỉ ngoại hình)"
+],
+"OCTOPUS": [
+"Hamster nước",
+"💧 Té nước khi chia · pháo hoa giọt nước khi thắng · không ảnh hưởng thắng thua",
+"💧 Bong bóng trúng đòn bị té nước (chỉ ngoại hình)"
+],
+"PANDA": [
+"Hamster điểm danh",
+"📜 Điểm danh khi đang trang bị được thêm 💰 +10 (mỗi ngày một lần) · pháo hoa con dấu điểm danh khi thắng · vĩnh viễn",
+"💮 Bong bóng trúng đòn được đóng dấu điểm danh đỏ (chỉ ngoại hình)"
+],
+"DRAGON": [
+"Hamster lửa",
+"🔥 💰 +2 mỗi lần làm vỡ bong bóng đối thủ\n(tối đa 10 mỗi ngày) · lửa bùng cháy khi thắng · vĩnh viễn",
+"🔥 Bong bóng trúng đòn bốc cháy và bốc khói (chỉ ngoại hình)"
+],
+"RABBIT": [
+"Hamster chuỗi thắng",
+"🚩 Thắng liên tiếp có 💰!\n· 3 trận +5 · 5 trận +15 · từ 6, +2 mỗi trận\n· Thua là chuỗi về 0 (đủ 3 lại = +5 lại)\n· Tối đa 30 mỗi ngày\n· Mỗi trận thắng với Hamster chuỗi thắng được 1 ruy băng, vàng ở trận 5\n· Trận ngẫu nhiên, bạn bè tính điểm & AI",
+"🚩 Cắm cờ \"Thắng\" lên bong bóng trúng đòn (chỉ ngoại hình)"
+],
+"KNIGHT": [
+"Hamster hiệp sĩ",
+"🛡️ Khiên hiệp sĩ!\n· Thua lần đầu trong ngày không mất điểm (mỗi ngày một lần)\n· Trận ngẫu nhiên & đấu bạn bè tính điểm\n· Không ảnh hưởng thắng thua · vĩnh viễn",
+"⚔️ Bong bóng trúng đòn bị chém một nhát và tóe lửa (chỉ ngoại hình)"
+],
+"MORPH": [
+"Hamster biến hình",
+"🎭 Biến hình ngẫu nhiên mỗi trận!\n· Đầu trận, bùm! thành một nhân vật bạn có (hoặc giữ nguyên)\n· Hiệu ứng trận của nhân vật đó cũng có (May mắn 💰 · Lửa 💰 · ruy băng chuỗi thắng · khiên hiệp sĩ · 💎 Kỳ lân)\n· 📜 Thưởng điểm danh và 🧧 lì xì vẫn cần trang bị Hamster điểm danh hoặc Hamster năm mới\n· Càng nhiều nhân vật càng vui · vĩnh viễn",
+"🍃 Lá bay dính lên bong bóng trúng đòn rồi bùm! (chỉ ngoại hình)"
+],
+"TREASURE": [
+"Hamster kho báu",
+"📦 Săn kho báu!\n· Thắng trận ngẫu nhiên có 20% cơ hội mở rương báu\n· 💰 5–30 hoặc 💖 1 thuốc hồi sinh (tối đa 2 lần/ngày)\n· Không ảnh hưởng thắng thua · vĩnh viễn",
+"✨ Bong bóng trúng đòn lấp lánh vàng như kho báu (chỉ ngoại hình)"
+],
+"ORACLE": [
+"Hamster tiên tri",
+"🔮 Lời tiên tri quả cầu pha lê!\n· Khi đấu AI, chạm 🔮 trong lượt của bạn để xem nước đi tốt nhất (1 lần mỗi ván)\n· Bạn tự đi · nếu dùng, thắng chỉ được nửa điểm\n· Không dùng trong trận ngẫu nhiên hay đấu bạn bè · vĩnh viễn",
+"🌟 Bụi sao lấp lánh trên bong bóng trúng đòn (chỉ ngoại hình)"
+],
+"TWIN": [
+"Hamster sinh đôi",
+"👯 Có đôi vui hơn!\n· Chọn 2 nhân vật bạn có và dùng cả hai hiệu ứng\n(vd: 💰 May mắn + 🛡️ Hiệp sĩ)\n· Không chọn được Hamster biến hình · vĩnh viễn",
+"💕 Tim bay ra từ bong bóng trúng đòn (chỉ ngoại hình)"
+],
+"SANTA": [
+"Hamster ông già Noel",
+"🎅 Quà của ông già Noel!\n· Thắng trận ngẫu nhiên hoặc đấu bạn tính điểm để nhận 💰\n· Trận thắng đầu tiên trong ngày +40 · mỗi trận thắng sau +5\n· Tối đa 80/ngày · thắng có pháo quà và tuyết\n· Không ảnh hưởng thắng thua · vĩnh viễn",
+"☃️ Tuyết phủ lên bong bóng trúng đòn rồi rũ xuống (chỉ ngoại hình)"
+],
+"NEW_YEAR": [
+"Hamster năm mới",
+"🧧 Lì xì năm mới!\n· Điểm danh khi đang dùng để nhận 💰 20–100 (1 lần/ngày)\n· 10% cơ hội trúng lớn 💰 100!\n· Thắng có pháo đồng xu túi may mắn · không ảnh hưởng thắng thua · vĩnh viễn",
+"🧧 Bong bóng trúng đòn được đóng dấu 福 đỏ! (chỉ ngoại hình)"
+],
+"CROWN": [
+"Hamster vương miện",
+"👑 Phần thưởng hoàng gia!\n· Thắng Trận ngẫu nhiên hoặc đấu bạn bè tính điểm để nhận 💰\n· Trận thắng đầu tiên trong ngày +30 · mỗi trận thắng sau +3\n(tối đa 60 mỗi ngày)\n· 👑 trên bảng tên khi đấu · bước vào trên thảm đỏ · vĩnh viễn",
+"👑 Bong bóng bị đánh sáng vàng hoàng gia (chỉ ngoại hình)"
+],
+"SPACE": [
+"Hamster vũ trụ",
+"🌌 Thu thập mảnh sao!\n· Thắng để nhận ⭐ (Trận ngẫu nhiên 2 · đấu bạn bè tính điểm 1)\n· Mỗi 10 ⭐ thành 💖 1 thuốc hồi sinh (tối đa 3 mỗi ngày)\n· vĩnh viễn",
+"🌌 Bong bóng bị đánh lấp lánh bụi sao (chỉ ngoại hình)"
+],
+"PIRATE": [
+"Hamster cướp biển",
+"🏴‍☠️ Cướp kho báu!\n· Thắng Trận ngẫu nhiên: 💰 +5\n· Gặp 👑 Hamster vương miện là cá lớn! 💰 +10\n(tối đa 40 mỗi ngày · đối thủ không mất 💰)\n· 🗺️ Mỗi 3 trận thắng liên tiếp được bản đồ kho báu 💰 +20 (2 lần/ngày) · vĩnh viễn",
+"🌊 Sóng biển tạt vào bong bóng bị đánh (chỉ ngoại hình)"
+],
+"STRAY_CAT": [
+"Mèo hoang",
+"🍼 Bát xin ăn!\n· Thua Trận ngẫu nhiên hoặc trận bạn bè tính điểm: 💰 +5\n(tối đa 20 mỗi ngày · bỏ cuộc không tính)\n· Chú mèo hoang bị đuổi khỏi Vương quốc Mèo, nay sống ở làng hamster · vĩnh viễn",
+"🐾 Bong bóng bị đánh có dấu chân mèo hoang! (chỉ ngoại hình)"
+],
+"NINJA_CAT": [
+"Mèo ninja",
+"🥷 Tay chớp · bom khói!\n· Đi trong 3 giây ở lượt của bạn: 💰 +1 (tối đa 20 mỗi ngày · trừ đấu AI)\n· 🌫️ Thời gian còn lại của bạn bị khói che trên màn hình đối thủ (hiện ra ở 5 giây cuối) · vĩnh viễn",
+"🥷 Phi tiêu xoay tít bay tới cắm vào bong bóng bị đánh! (chỉ ngoại hình)"
+],
+"SPY_CAT": [
+"Mèo điệp viên",
+"🕶️ Trộm năng lực!\n· Thắng Trận ngẫu nhiên để trộm hiệu ứng nhân vật của đối thủ (tối đa 2)\n· Dùng chung ở trận kế tiếp (ngẫu nhiên hoặc với bạn bè tính điểm)\n· Đối thủ không mất gì · vĩnh viễn",
+"🕶️ Bong bóng bị đánh có vết cào lén lút (chỉ ngoại hình)"
+],
+"YARN_CAT": [
+"Mèo len",
+"🧶 Lăn cuộn len!\n· Mỗi lần ✂️ chia: 💰 +2\n(tối đa 20 mỗi ngày)\n· Chú mèo lăn cuộn len chia đôi bong bóng · vĩnh viễn",
+"💕 Trái tim len bật ra từ bong bóng bị đánh (chỉ ngoại hình)"
+],
+"BOX_CAT": [
+"Mèo hộp",
+"📦 Kho trong hộp!\n· Khi 🫧 Giấy bóng khí của bạn chặn đòn, 50% cơ hội cất lại vào hộp (không bị mất)\n(tối đa 2 lần mỗi ngày)\n· Chú mèo thấy hộp là chui vào · vĩnh viễn",
+"🐾 Bong bóng bị đánh có dấu chân mềm mại! (chỉ ngoại hình)"
+],
+"NIGHT_CAT": [
+"Mèo đêm",
+"🌙 Cú đêm!\n· Thắng Trận ngẫu nhiên từ 21:00 đến 3:00 (giờ điện thoại): 💰 +8\n(tối đa 40 mỗi ngày)\n· Chú mèo có đôi mắt lấp lánh khi đêm xuống · vĩnh viễn",
+"🌙 Bong bóng bị đánh lấp lánh bụi sao (chỉ ngoại hình)"
+],
+"NINE_CAT": [
+"Mèo chín mạng",
+"🔥 Chín mạng!\n· 9 mạng vào ngày 1 mỗi tháng (giờ Hàn Quốc)\n· 💖 Hồi sinh dùng mạng trước thuốc hồi sinh (không có thuốc vẫn hồi sinh!)\n· Chín ngọn lửa sinh mệnh trên đuôi · vĩnh viễn",
+"🔥 Ngọn lửa sinh mệnh nhỏ bùng lên trên bong bóng bị đánh (chỉ ngoại hình)"
+],
+"UNICORN": [
+"Hamster kỳ lân",
+"🌈 Phước lành cầu vồng!\n· 💰 +3 mỗi trận thắng (tối đa 30 mỗi ngày)\n· Đối thủ thấy \"Kỳ lân chỉ dành cho Kim cương xuất hiện!\"\n· Tên cầu vồng trên bảng xếp hạng · pháo hoa cầu vồng & sao khi thắng\n· Không bán: miễn phí từ 💎 Kim cương (10001 điểm)\n· Trận ngẫu nhiên & đấu bạn bè tính điểm",
+"🌈 Vòng cầu vồng và bụi sao xoáy trên bong bóng trúng đòn (chỉ ngoại hình)"
+]
+}

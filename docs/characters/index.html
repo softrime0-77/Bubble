@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>버블 캐릭터 도감</title>
+<meta name="description" content="고양이 대 햄스터 방울 게임의 캐릭터 도감. 상점에서 파는 모든 캐릭터의 그림, 가격, 효과, 하루 한도를 카드로 모아 보여주고, 새 고양이·기간 한정·효과·스킨·계급·시계 분류와 이름 검색으로 찾을 수 있어요. 카드를 누르면 기뻐하는 표정으로 바뀌는 파스텔 그림책 같은 도감 페이지예요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff4f8,#1e1424);--card:light-dark(#ffffff,#2b1e33);--ink:light-dark(#3a2440,#f6e9f5);--soft:light-dark(#7a6080,#c9b3cc);
+--pink:light-dark(#ff6fa8,#ff8dbb);--plum:#4b2457;--mint:light-dark(#2fae8f,#6fdcbf);--gold:light-dark(#c07a00,#ffc54d);--line:light-dark(#f3d5e3,#463350)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.price,.chip,.big{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400}
+img{max-width:100%;display:block}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+
+/* 첫 화면: 새 고양이 4종 */
+header{background:radial-gradient(120% 90% at 80% 10%,#8a3f86 0,#4b2457 55%,#2c1336 100%);color:#fff5fb;position:relative;overflow:hidden}
+header::before{content:"";position:absolute;inset:0;background:
+ radial-gradient(circle at 12% 30%,#ffffff22 0 26px,transparent 27px),
+ radial-gradient(circle at 22% 78%,#ffd6ec33 0 14px,transparent 15px),
+ radial-gradient(circle at 92% 70%,#ffffff1c 0 40px,transparent 41px),
+ radial-gradient(circle at 62% 16%,#bff3ff26 0 10px,transparent 11px);pointer-events:none}
+header .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(16px,3vw,40px);align-items:center}
+h1{font-size:clamp(36px,5.4vw,52px);line-height:1.05;margin:0 0 12px}
+header p{margin:0 0 8px;max-width:34em;color:#f3dcef}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.stats div{background:#ffffff1a;border:1px solid #ffffff2e;border-radius:16px;padding:8px 14px}
+.stats b{font-family:Jua,sans-serif;font-weight:400;font-size:26px;display:block;line-height:1.1;color:#ffd1e8}
+.stats span{font-size:13px;color:#f0d8ec}
+.newcats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.newcats button{all:unset;cursor:pointer;text-align:center;border-radius:22px;padding:10px 6px 12px;background:linear-gradient(180deg,#ffffff24,#ffffff0a);border:1px solid #ffffff30}
+.newcats button:focus-visible{outline:3px solid #ffd1e8}
+.newcats img{width:100%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 8px 10px #0005)}
+.newcats b{font-family:Jua,sans-serif;font-weight:400;font-size:18px;display:block}
+.newcats small{font-size:13px;color:#ffd1e8}
+@media(max-width:760px){header .wrap{grid-template-columns:minmax(0,1fr)}.newcats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:420px){.newcats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* 업데이트 요약 */
+.upd{background:var(--card);border-bottom:1px solid var(--line)}
+.upd h2{font-size:clamp(24px,3vw,32px);margin:0 0 14px}
+.upd ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px 24px}
+.upd li{padding-left:16px;position:relative}
+.upd li::before{content:"";position:absolute;left:0;top:.6em;width:8px;height:8px;border-radius:50%;background:var(--pink)}
+.upd .ver{color:var(--soft);font-size:14px;margin:-6px 0 14px}
+
+/* 필터 */
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding-block:10px}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:16px;min-height:44px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
+.chip:focus-visible,#q:focus-visible{outline:3px solid var(--plum);outline-offset:2px}
+#q{flex:1 1 180px;min-height:44px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:16px "Gowun Dodum",sans-serif;padding:0 16px}
+#count{color:var(--soft);font-size:14px;width:100%}
+
+/* 카드 */
+section.grp h2{font-size:clamp(24px,3vw,30px);margin:0 0 4px}
+section.grp>.wrap>p{margin:0 0 16px;color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:start;cursor:pointer}
+.card:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.pic{width:96px;height:96px;border-radius:18px;background:radial-gradient(circle at 50% 60%,light-dark(#ffe6f1,#3c2846) 0 58%,transparent 59%);position:relative}
+.pic img{width:96px;height:96px;object-fit:contain;transition:transform .2s}
+.card:hover .pic img{transform:translateY(-3px) rotate(-3deg)}
+.tag{position:absolute;top:-6px;left:-6px;font:13px Jua,sans-serif;color:#fff;background:var(--pink);border-radius:999px;padding:1px 8px}
+.tag.lim{background:#e0533b}.tag.rank{background:#5d7bff}
+.card h3{font-size:20px;margin:0;line-height:1.2}
+.price{display:inline-block;margin:4px 0 6px;font-size:15px;color:var(--gold)}
+.fx{margin:0;font-size:15px}
+.lim-line{margin:6px 0 0;font-size:13px;color:var(--soft)}
+.mark{margin:6px 0 0;font-size:13px;color:var(--mint)}
+.hide{display:none!important}
+.empty{color:var(--soft);padding:24px 0}
+footer{color:var(--soft);font-size:14px;border-top:1px solid var(--line)}
+@media(prefers-reduced-motion:reduce){.pic img{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="band">
+ <div class="wrap">
+  <div>
+   <h1>버블 캐릭터 도감</h1>
+   <p>상점에서 만날 수 있는 모든 캐릭터의 가격과 효과를 한눈에. 카드를 누르면 기뻐하는 얼굴로 바뀌어요.</p>
+   <div class="stats" id="stats"></div>
+  </div>
+  <div class="newcats" id="newcats"></div>
+ </div>
+</header>
+
+<section class="upd band">
+ <div class="wrap">
+  <h2>최근 달라진 점</h2>
+  <p class="ver">가격·효과는 Android 1.62.3 · iOS 1.24.3 기준 (2026년 12월)</p>
+  <ul>
+   <li><b>새 고양이 4종</b>: 털실냥, 상자냥, 밤냥이, 아홉목숨냥. 전용 배경·음악·승리 효과까지 있어요.</li>
+   <li><b>아홉목숨냥</b>: 목숨은 매달 1일에 9개. 물약 대신 목숨으로 부활하면 '고양이 목숨 3/9 → 2/9' 카드가 떠요. 로비에서 남은 목숨을 볼 수 있어요.</li>
+   <li><b>상자냥</b>: 하루 2번까지. 뽁뽁이를 챙기면 상자에 쏙 들어가는 효과와 '보유 뽁뽁이 -1 → 그대로' 카드가 떠요.</li>
+   <li><b>털실냥</b>: 분할할 때 받는 💰 +2가 화면에 보여요.</li>
+   <li><b>상점</b>: 기간 한정 표시가 캐릭터를 가리지 않아요.</li>
+   <li><b>계급표</b>: 더블·트리플 (핑크)다이아 이름이 모든 언어에서 잘리지 않고, 글자 크기가 통일됐어요.</li>
+  </ul>
+ </div>
+</section>
+
+<div class="bar band" style="padding-block:10px">
+ <div class="wrap">
+  <div id="chips" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+  <input id="q" type="search" placeholder="이름이나 효과로 찾기 (예: 물약, 코인)" aria-label="캐릭터 찾기">
+  <div id="count" aria-live="polite"></div>
+ </div>
+</div>
+
+<main id="list"></main>
+
+<footer class="band">
+ <div class="wrap">
+  가격은 상점 포인트(💰) 기준이에요. 효과 캐릭터는 한 번 사면 계속 쓸 수 있고, 하루 한도는 매일 0시에 다시 채워져요 (밤냥이의 밤 시간은 폰 시간 기준).
+  기간 한정 캐릭터는 판매 기간이 끝나도 이미 산 사람은 계속 쓸 수 있어요. 🐧 펭귄은 판매가 끝나서 도감에서 뺐어요.
+ </div>
+</footer>
+
+<script>
+{
+const C = [
+ // 새 고양이 4종
+ {k:'yarn_cat',g:'new',e:'🧶',n:'털실냥',p:1000,fx:'✂️ 분할할 때마다 💰 +2, 화면에 +2가 톡 떠요',lim:'하루 최대 💰 20',mk:'💕 맞은 방울에 하트 뿅뽕 (모습만)'},
+ {k:'box_cat',g:'new',e:'📦',n:'상자냥',p:1500,fx:'🫧 내 뽁뽁이가 공격을 막으면 50% 확률로 뽁뽁이를 상자에 다시 챙겨요. 성공하면 상자에 쏙 들어가는 효과와 "보유 뽁뽁이 -1 → 그대로" 카드',lim:'하루 최대 2번 · 그 판의 뽁뽁이(판당 1개)는 그대로 쓰여요',mk:'🐾 맞은 방울에 말랑 젤리 발도장 (모습만)'},
+ {k:'night_cat',g:'new',e:'🌙',n:'밤냥이',p:2000,fx:'🌃 밤 9시~새벽 3시에 랜덤 매칭을 이기면 💰 +8',lim:'하루 최대 💰 40 · 폰 시간 기준'},
+ {k:'nine_cat',g:'new',e:'🐈‍⬛',n:'아홉목숨냥',p:3000,fx:'🔥 매달 목숨 9개. 부활할 때 💖 부활물약 대신 목숨을 먼저 써요. 목숨으로 부활하면 9개 불꽃 중 하나가 꺼지며 "고양이 목숨 3/9 → 2/9 · 부활물약은 그대로!" 카드',lim:'매달 1일(한국 시간) 9개로 다시 채워짐 · 로비에서 남은 목숨 확인'},
+ // 기간 한정
+ {k:'santa',g:'lim',e:'🎅',n:'산타 햄스터',p:1500,fx:'🎁 이기면 산타의 선물: 하루 첫 승리 💰 +40, 그다음 +5',lim:'하루 최대 💰 80 · 12월 31일까지 판매'},
+ {k:'new_year',g:'lim',e:'🧧',n:'신년 햄스터',p:1500,fx:'🧧 장착하고 출석하면 세뱃돈 💰 20~100 (가끔 대박)',lim:'1월 1일 ~ 2월 28일 판매'},
+ // 효과 캐릭터
+ {k:'crown',g:'fx',e:'👑',n:'왕관 햄스터',p:3000,fx:'👑 랜덤 매칭·점수 걸린 친구 대전을 이기면 왕의 하사금: 하루 첫 승리 💰 +30, 그다음 +3',lim:'하루 최대 💰 60'},
+ {k:'space',g:'fx',e:'🌌',n:'우주 햄스터',p:3000,fx:'⭐ 이기면 별 조각 (랜덤 매칭 2개 · 점수 걸린 친구 대전 1개), 10개 모으면 💖 부활물약 1개',lim:'물약은 하루 최대 3개'},
+ {k:'pirate',g:'fx',e:'🏴‍☠️',n:'해적 햄스터',p:2000,fx:'🏴‍☠️ 랜덤 매칭을 이기면 약탈 💰 +5 (상대가 👑 왕관이면 +10). 3연승마다 🗺️ 보물지도 보너스',lim:'하루 최대 💰 40'},
+ {k:'ninja_cat',g:'fx',e:'🥷',n:'닌자냥',p:2000,fx:'⚡ 3초 안에 두면 💰 +1. 상대 화면에선 내 남은 시간이 연막으로 가려져요 (마지막 5초는 보임)',lim:'하루 최대 💰 20 · AI 대전 제외'},
+ {k:'spy_cat',g:'fx',e:'🕶️',n:'스파이냥',p:2000,fx:'🕵️ 랜덤 매칭을 이기면 진 상대의 캐릭터 효과를 훔쳐 다음 한 판 같이 써요',lim:'훔친 효과는 점수가 걸린 판에서만'},
+ {k:'morph',g:'fx',e:'🎭',n:'변신 햄스터',p:2000,fx:'🎭 판마다 가진 캐릭터 중 하나로 랜덤 변신, 그 캐릭터의 효과도 그대로',mk:'🍃 맞은 방울에 나뭇잎이 팔랑 (모습만)'},
+ {k:'oracle',g:'fx',e:'🔮',n:'예언 햄스터',p:2000,fx:'🔮 AI 대전에서 한 판에 한 번 추천 수 힌트',lim:'힌트를 쓴 판은 이겨도 점수 절반'},
+ {k:'twin',g:'fx',e:'👯',n:'쌍둥이 햄스터',p:2000,fx:'👯 가진 캐릭터 2개를 골라 두 효과를 같이 써요'},
+ {k:'stray_cat',g:'fx',e:'🍼',n:'길냥이',p:1000,fx:'🍼 랜덤 매칭·점수 걸린 친구 대전에서 지면 동냥 💰 +5',lim:'하루 최대 💰 20 · 기권은 제외'},
+ {k:'knight',g:'fx',e:'🛡️',n:'기사 햄스터',p:1000,fx:'🛡️ 하루 첫 패배는 점수가 안 깎여요 (랜덤 매칭·점수 걸린 친구 대전)',mk:'⚔️ 맞은 방울을 칼로 쓱! (모습만)'},
+ {k:'treasure',g:'fx',e:'📦',n:'보물 햄스터',p:1000,fx:'🎁 랜덤 매칭에서 이기면 20% 확률로 보물상자 (💰 5~30 또는 💖 1개)',lim:'하루 최대 2번'},
+ {k:'lucky_cat',g:'fx',e:'💰',n:'복햄이',p:1000,fx:'🍀 공격할 때마다 50% 확률로 💰 +1',lim:'하루 최대 💰 30',mk:'🧧 맞은 방울에 빨간 福 도장 (모습만)'},
+ {k:'dragon',g:'fx',e:'🔥',n:'불꽃 햄스터',p:700,fx:'🔥 상대 방울을 터뜨리면 💰 +2, 이기면 불꽃이 활활',lim:'하루 최대 💰 10',mk:'🔥 맞은 방울에 불꽃 화르륵 (모습만)'},
+ {k:'rabbit',g:'fx',e:'🚩',n:'연승 햄스터',p:600,fx:'🚩 연승하면 💰 보상: 3연승 +5, 5연승 +15, 6연승부터 이길 때마다 +2. 연승할수록 Win 깃발이 늘어나요 (최대 5개)',lim:'하루 최대 💰 30',mk:'🚩 맞은 방울에 Win 깃발 콕 (모습만)'},
+ {k:'panda',g:'fx',e:'💮',n:'출석 햄스터',p:500,fx:'💮 장착하고 출석하면 💰 +10 더',mk:'💮 맞은 방울에 출석 도장 쾅 (모습만)'},
+ // 모습만 (스킨)
+ {k:'octopus',g:'skin',e:'💧',n:'물햄스터',p:400,fx:'💧 분할할 때 물보라가 촤악',mk:'💧 맞은 방울에 물보라 (모습만)'},
+ {k:'gold_hamster',g:'skin',e:'🏆',n:'황금 햄스터',p:500,fx:'🏆 황금 타이머, 이기면 금가루 폭죽',mk:'✨ 맞은 방울이 금빛 코팅 (모습만)'},
+ {k:'snow_hamster',g:'skin',e:'❄️',n:'눈송이 햄스터',p:300,fx:'❄️ 얼음 게이지 타이머, 이기면 눈송이 비',mk:'❄️ 맞은 방울이 꽁꽁 얼었다 쨍그랑 (모습만)'},
+ {k:'pink_cat',g:'skin',e:'🌸',n:'핑크 햄스터',p:300,fx:'💗 하트 타이머, 이기면 하트 비',mk:'💕 맞은 방울이 발그레 (모습만)'},
+ {k:'black_cat',g:'skin',e:'🖤',n:'까망 햄스터',p:300,fx:'🌙 밤하늘 타이머, 이기면 달과 별이 쏟아져요',mk:'🐾 맞은 방울에 발톱 자국 (모습만)'},
+ {k:'traitor_cat',g:'skin',e:'🐱',n:'배신냥',p:200,fx:'🐱 고양이 왕국을 배신하고 햄스터 독립을 돕는 고양이. 무지개 스카프와 햄스터 배지',mk:'🐾 맞은 방울에 고양이 발도장 (모습만)'},
+ // 계급 전용
+ {k:'unicorn',g:'rank',e:'🦄',n:'유니콘 햄스터',p:null,price:'💎 다이아 계급(10001점) 이상 무료',fx:'🌈 이길 때마다 💰 +3, 무지개 질주. 랭킹에서 닉네임이 무지개색',lim:'하루 최대 💰 30 · 랜덤 매칭·점수 걸린 친구 대전',mk:'🌈 맞은 방울에 무지개 고리와 별가루 (모습만)'},
+ // 시계 (소모품)
+ {k:'dog',g:'clock',e:'⏱',n:'작은 시계 햄스터',p:20,unit:' (1판)',fx:'⏱ 랜덤 매칭 1판 동안 상대 턴 시간을 15초로'},
+ {k:'sheep',g:'clock',e:'⏱',n:'중간 시계 햄스터',p:40,unit:' (1판)',fx:'⏱ 랜덤 매칭 1판 동안 상대 턴 시간을 12초로'},
+ {k:'giraffe',g:'clock',e:'⏱',n:'큰 시계 햄스터',p:70,unit:' (1판)',fx:'⏱ 랜덤 매칭 1판 동안 상대 턴 시간을 8초로'},
+ // 기본
+ {k:'ham',g:'base',e:'🐹',n:'햄스터',p:0,price:'무료',fx:'처음부터 함께하는 기본 햄스터. 효과 없음',art:'art_ham'},
+];
+const G = [
+ ['new','새 고양이 4종','이번 업데이트에 들어온 고양이들이에요.'],
+ ['lim','기간 한정','판매 기간에만 살 수 있어요.'],
+ ['fx','효과 캐릭터','한 번 사면 계속, 대전이나 출석에서 보상을 받아요.'],
+ ['skin','모습만 바뀌는 스킨','타이머와 승리 연출이 바뀌어요. 승패에는 영향 없어요.'],
+ ['rank','계급 전용','팔지 않아요. 계급이 오르면 무료로 장착해요.'],
+ ['clock','시계 햄스터 (소모품)','장착하고 랜덤 매칭이 잡히면 1개를 써요.'],
+ ['base','기본',''],
+];
+const tags = {new:['NEW',''],lim:['한정','lim'],rank:['계급','rank']};
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const art = c => 'art/' + (c.art || 'skin_' + c.k);
+const priceOf = c => c.price || ('💰 ' + c.p.toLocaleString('ko-KR') + (c.unit || ''));
+const hasHappy = c => c.g !== 'clock';
+
+const card = c => {
+ const t = tags[c.g];
+ return `<article class="card" tabindex="0" data-k="${c.k}" data-g="${c.g}" data-s="${esc((c.n+' '+c.fx+' '+(c.lim||'')).toLowerCase())}" aria-label="${esc(c.n)}">
+  <div class="pic">${t?`<span class="tag ${t[1]}">${t[0]}</span>`:''}<img src="${art(c)}_idle.webp" alt="${esc(c.n)}" loading="lazy" width="96" height="96"></div>
+  <div><h3>${c.e} ${esc(c.n)}</h3><span class="price">${esc(priceOf(c))}</span>
+  <p class="fx">${esc(c.fx)}</p>${c.lim?`<p class="lim-line">${esc(c.lim)}</p>`:''}${c.mk?`<p class="mark">${esc(c.mk)}</p>`:''}</div></article>`;
+};
+
+document.getElementById('list').innerHTML = G.map(([g,t,d]) =>
+ `<section class="grp band" data-grp="${g}" id="g-${g}"><div class="wrap"><h2>${t}</h2>${d?`<p>${d}</p>`:''}<div class="grid">${C.filter(c=>c.g===g).map(card).join('')}</div></div></section>`
+).join('') + '<div class="wrap band empty hide" id="none">찾는 캐릭터가 없어요.</div>';
+
+const news = C.filter(c=>c.g==='new');
+document.getElementById('newcats').innerHTML = news.map(c =>
+ `<button type="button" data-jump="${c.k}"><img src="${art(c)}_happy.webp" alt="${esc(c.n)}" width="160" height="160"><b>${c.e} ${esc(c.n)}</b><small>💰 ${c.p.toLocaleString('ko-KR')}</small></button>`).join('');
+
+const paid = C.filter(c=>c.p>0 && c.g!=='clock').length;
+document.getElementById('stats').innerHTML = [
+ [C.length,'캐릭터'],[news.length,'새 고양이'],[C.filter(c=>c.g==='fx'||c.g==='new'||c.g==='lim').length,'효과 캐릭터'],['💰 3,000','가장 비싼 캐릭터'],
+].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+
+const F = [['all','전체'],...G.map(([g,t])=>[g,t.replace(/ \(.*\)/,'')])];
+let cur = 'all';
+try { const s = localStorage.getItem('dogam-filter'); if (s && F.some(f=>f[0]===s)) cur = s; } catch(e) {}
+const chips = document.getElementById('chips');
+chips.innerHTML = F.map(([g,t])=>`<button class="chip" type="button" id="f-${g}" data-f="${g}" aria-pressed="${g===cur}">${t}</button>`).join('');
+const q = document.getElementById('q');
+
+const apply = () => {
+ const s = q.value.trim().toLowerCase();
+ let n = 0;
+ document.querySelectorAll('section.grp').forEach(sec => {
+  let vis = 0;
+  sec.querySelectorAll('.card').forEach(el => {
+   const ok = (cur==='all'||el.dataset.g===cur) && (!s || el.dataset.s.includes(s));
+   el.classList.toggle('hide', !ok); if (ok) vis++;
+  });
+  sec.classList.toggle('hide', vis===0); n += vis;
+ });
+ document.getElementById('none').classList.toggle('hide', n>0);
+ document.getElementById('count').textContent = `${n}종 보는 중`;
+};
+
+chips.addEventListener('click', e => {
+ const b = e.target.closest('[data-f]'); if (!b) return;
+ cur = b.dataset.f;
+ chips.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed', x===b));
+ try { localStorage.setItem('dogam-filter', cur); } catch(e) {}
+ apply();
+});
+q.addEventListener('input', apply);
+
+const flip = el => {
+ const c = C.find(x=>x.k===el.dataset.k); if (!c || !hasHappy(c)) return;
+ const img = el.querySelector('img');
+ const happy = img.src.includes('_happy');
+ img.src = art(c) + (happy ? '_idle' : '_happy') + '.webp';
+};
+document.getElementById('list').addEventListener('click', e => { const el = e.target.closest('.card'); if (el) flip(el); });
+document.getElementById('list').addEventListener('keydown', e => {
+ if ((e.key==='Enter'||e.key===' ') && e.target.classList.contains('card')) { e.preventDefault(); flip(e.target); }
+});
+document.getElementById('newcats').addEventListener('click', e => {
+ const b = e.target.closest('[data-jump]'); if (!b) return;
+ if (cur!=='all' && cur!=='new') { cur='all'; chips.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed', x.dataset.f==='all')); }
+ q.value=''; apply();
+ const el = document.querySelector(`.card[data-k="${b.dataset.jump}"]`);
+ el.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth', block:'center'});
+ el.focus({preventScroll:true}); flip(el);
+});
+
+apply();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+{
+"limited": "⏳ Limited time",
+"DOG": [
+"Small Time Hamster",
+"⏱ Opponent turn 20s → 15s · win: paw prints",
+""
+],
+"SHEEP": [
+"Medium Time Hamster",
+"⏱ Opponent turn 20s → 12s · win: floating clouds",
+""
+],
+"GIRAFFE": [
+"Big Time Hamster",
+"⏱ Opponent turn 20s → 8s · win: leaf whirl",
+""
+],
+"PINK_CAT": [
+"Pink Hamster",
+"✨ Permanent skin · 💗 Heart timer, heart rain when you win (no effect on winning)",
+"💕 Hit bubbles blush and float hearts (look only)"
+],
+"BLACK_CAT": [
+"Black Hamster",
+"✨ Permanent skin · 🌙 Night-sky timer, moons and stars rain when you win (no effect on winning)",
+"🐾 Hit bubbles get claw marks (look only)"
+],
+"SNOW_HAMSTER": [
+"Snow Hamster",
+"✨ Permanent skin · ❄️ Icy timer, snow rain when you win (no effect on winning)",
+"❄️ Hit bubbles freeze over, then shatter! (look only)"
+],
+"GOLD_HAMSTER": [
+"Golden Hamster",
+"✨ Permanent skin · 🏆 Golden timer, gold fireworks when you win (no effect on winning)",
+"✨ Hit bubbles get a shiny gold coat (look only)"
+],
+"TRAITOR_CAT": [
+"Traitor Cat",
+"✨ Permanent skin · 🐱 A cat who betrayed the Cat Kingdom to help the hamsters win independence! Rainbow scarf and hamster badge (no effect on winning)",
+"🐾 Hit bubbles get a cat paw print! (look only)"
+],
+"LUCKY_CAT": [
+"Lucky Hamster",
+"💰 Each attack has a 50% chance to give +1 shop point\n(max 30 a day) · gold-coin fireworks when you win · permanent",
+"🧧 Hit bubbles get a red 福 stamp! (look only)"
+],
+"OCTOPUS": [
+"Water Hamster",
+"💧 A splash of water when you split · water-drop fireworks when you win · no effect on winning",
+"💧 Hit bubbles get a splash of water (look only)"
+],
+"PANDA": [
+"Check-in Hamster",
+"📜 Check in while equipped for 💰 +10 more (once a day) · check-in stamp fireworks when you win · permanent",
+"💮 Hit bubbles get a red check-in stamp (look only)"
+],
+"DRAGON": [
+"Fire Hamster",
+"🔥 💰 +2 every time you pop a rival bubble\n(max 10 a day) · flames blaze when you win · permanent",
+"🔥 Hit bubbles catch fire and smoke (look only)"
+],
+"RABBIT": [
+"Streak Hamster",
+"🚩 Win streaks pay 💰!\n· 3 wins +5 · 5 wins +15 · from 6, +2 per win\n· A loss resets the streak (3 again = +5 again)\n· Max 30 a day\n· A ribbon per win with the Streak Hamster, golden at 5\n· Random, scored friend & AI matches",
+"🚩 A \"Win\" flag gets planted on hit bubbles (look only)"
+],
+"KNIGHT": [
+"Knight Hamster",
+"🛡️ Knight's shield!\n· Your first loss of the day costs no points (once a day)\n· Random & scored friend matches\n· No effect on winning · permanent",
+"⚔️ Hit bubbles get a swift sword slash and sparks (look only)"
+],
+"MORPH": [
+"Morph Hamster",
+"🎭 A random transformation every match!\n· At the start, poof! into one of the characters you own (or stays as itself)\n· That character's match effect works too (Lucky 💰 · Fire 💰 · streak ribbons · knight shield · 💎 Unicorn)\n· 📜 The check-in bonus and 🧧 New Year money still need the Check-in or New Year Hamster equipped\n· The more characters you own, the more fun · permanent",
+"🍃 Leaves flutter onto hit bubbles, then poof! (look only)"
+],
+"TREASURE": [
+"Treasure Hamster",
+"📦 Treasure hunt!\n· Win a Random Match for a 20% chance to open a treasure chest\n· 💰 5–30 or 💖 1 revive potion (max 2 a day)\n· No effect on winning · permanent",
+"✨ Hit bubbles sparkle gold like treasure (look only)"
+],
+"ORACLE": [
+"Oracle Hamster",
+"🔮 Crystal-ball prophecy!\n· In AI battles, tap 🔮 on your turn to see the best move (once per game)\n· You still make the move · if you use it, a win gives half the points\n· Not available in Random or Friend matches · permanent",
+"🌟 Stardust sparkles on hit bubbles (look only)"
+],
+"TWIN": [
+"Twin Hamsters",
+"👯 Better together!\n· Pick 2 characters you own and use both of their effects\n(e.g. 💰 Lucky + 🛡️ Knight Hamster)\n· The Morph Hamster can't be picked · permanent",
+"💕 Hearts pop out of hit bubbles (look only)"
+],
+"SANTA": [
+"Santa Hamster",
+"🎅 Santa's gift!\n· Win a Random Match or a rated Friend match for 💰\n· First win of the day +40 · every win after +5\n· Max 80 a day · gift fireworks and snow when you win\n· No effect on winning · permanent",
+"☃️ Snow piles up on hit bubbles, then shakes off (look only)"
+],
+"NEW_YEAR": [
+"New Year Hamster",
+"🧧 New Year money!\n· Check in while equipped for 💰 20–100 (once a day)\n· 10% chance of a 💰 100 jackpot!\n· Lucky-pouch coin fireworks when you win · no effect on winning · permanent",
+"🧧 Hit bubbles get a red 福 stamp! (look only)"
+],
+"CROWN": [
+"Crown Hamster",
+"👑 Royal reward!\n· Win a Random Match or a scored friend battle for 💰\n· First win of the day +30 · every win after +3\n(max 60 a day)\n· 👑 on your battle name tag · red carpet entrance · permanent",
+"👑 Hit bubbles shine royal gold (look only)"
+],
+"SPACE": [
+"Space Hamster",
+"🌌 Collect star pieces!\n· Win for ⭐ star pieces (Random Match 2 · scored friend battle 1)\n· Every 10 ⭐ become 💖 1 revive potion (max 3 a day)\n· permanent",
+"🌌 Hit bubbles sparkle with stardust (look only)"
+],
+"PIRATE": [
+"Pirate Hamster",
+"🏴‍☠️ Plunder!\n· Win a Random Match for 💰 +5\n· Beat a 👑 Crown Hamster for a big catch! 💰 +10\n(max 40 a day · the rival loses no 💰)\n· 🗺️ Treasure map every 3 wins in a row 💰 +20 (2× a day) · permanent",
+"🌊 Hit bubbles get splashed by a wave (look only)"
+],
+"STRAY_CAT": [
+"Stray Cat",
+"🍼 Begging bowl!\n· Lose a Random Match or scored friend match: 💰 +5\n(max 20 a day · not for forfeits)\n· A stray kicked out of the Cat Kingdom, now living in Hamster Town · permanent",
+"🐾 Hit bubbles get a stray cat's paw print! (look only)"
+],
+"NINJA_CAT": [
+"Ninja Cat",
+"🥷 Lightning paws · smoke bomb!\n· Move within 3s on your turn: 💰 +1 (max 20 a day · not vs AI)\n· 🌫️ Your time left is hidden behind smoke on the rival's screen (shown in the last 5s) · permanent",
+"🥷 A shuriken whirls in and sticks into hit bubbles! (look only)"
+],
+"SPY_CAT": [
+"Spy Cat",
+"🕶️ Ability heist!\n· Win a Random Match to steal the loser's character effects (up to 2)\n· Use them in your next game (Random or scored friend match)\n· The rival loses nothing · permanent",
+"🕶️ Hit bubbles get a sneaky claw mark (look only)"
+],
+"YARN_CAT": [
+"Yarn Cat",
+"🧶 Yarn roll!\n· Every ✂️ split: 💰 +2\n(max 20 a day)\n· A cat who splits bubbles in half by rolling a ball of yarn · permanent",
+"💕 Yarn hearts pop out of hit bubbles (look only)"
+],
+"BOX_CAT": [
+"Box Cat",
+"📦 Box stash!\n· When your 🫧 Bubble Wrap blocks a hit, 50% chance to tuck it back in the box (not used up)\n(max 2 times a day)\n· A cat who hops into every box it sees · permanent",
+"🐾 Hit bubbles get a squishy paw print! (look only)"
+],
+"NIGHT_CAT": [
+"Night Cat",
+"🌙 Night owl!\n· Win a Random Match between 21:00 and 3:00 (your phone's time): 💰 +8\n(max 40 a day)\n· A cat whose eyes sparkle when night falls · permanent",
+"🌙 Hit bubbles sparkle with stardust (look only)"
+],
+"NINE_CAT": [
+"Nine-Lives Cat",
+"🔥 Nine lives!\n· 9 lives on the 1st of every month (Korea time)\n· 💖 Reviving uses a life before a Revive Potion (revive even with no potions!)\n· Nine little life flames on the tails · permanent",
+"🔥 Little life flames flicker on hit bubbles (look only)"
+],
+"UNICORN": [
+"Unicorn Hamster",
+"🌈 Rainbow blessing!\n· 💰 +3 per win (max 30 a day)\n· Rivals see \"A Diamond-only Unicorn appears!\"\n· Rainbow name on the leaderboard · rainbow & star fireworks when you win\n· Not for sale: free from 💎 Diamond (10001 pts)\n· Random & scored friend matches",
+"🌈 Rainbow rings and stardust swirl on hit bubbles (look only)"
+]
+}

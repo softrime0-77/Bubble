@@ -3107,7 +3107,7 @@ export const rename = onCall(async (req) => {
   if (!name) throw err("invalid-argument", "닉네임을 입력해 주세요", "Please enter a nickname");
   if (isBadName(name)) throw err("invalid-argument", "사용할 수 없는 단어가 들어 있어요. 다른 닉네임을 써 주세요", "That nickname isn't allowed. Please choose another");
   const ref = db.collection("users").doc(uid);
-  return db.runTransaction(async (tx) => {
+  const result = await db.runTransaction(async (tx) => {
     const u = await tx.get(ref);
     if (!u.exists) throw err("failed-precondition", "프로필이 없어요", "Profile not found");
     if (u.get("name") === name) return { used: "same" };
@@ -3124,6 +3124,9 @@ export const rename = onCall(async (req) => {
     });
     return { used: cost };
   });
+  // 📅 이번 주 주간 랭킹 줄에는 이름이 따로 저장돼 있어서 같이 바꿈 (이번 주 기록이 없으면 줄이 없으니 그냥 넘어감)
+  await weeklyRowRef(weekKey(Date.now()), uid).update({ name }).catch(() => undefined);
+  return result;
 });
 
 // ======================= 출석 · 일일 미션 · 주간 랭킹 보상 =======================

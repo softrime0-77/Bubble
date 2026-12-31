@@ -74,8 +74,6 @@ protocol GameModel: ObservableObject {
     var emotesMuted: Bool { get }
     func sendEmote(_ e: Emote)
     func toggleEmoteMute()
-    /// 🎓 튜토리얼 첫 단계: 💬로 👋 인사하기
-    var tutorialGreet: Bool { get }
 }
 
 /// 로컬 연습 · 튜토리얼은 이모지 없음
@@ -86,7 +84,6 @@ extension GameModel {
     var emotesMuted: Bool { false }
     func sendEmote(_ e: Emote) {}
     func toggleEmoteMute() {}
-    var tutorialGreet: Bool { false }
     var stage: Int? { nil }
     var stageCoins: Int { 0 }
     var stagePotions: Int { 0 }

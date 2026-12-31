@@ -297,11 +297,11 @@ Google Ads 앱 캠페인이 설치·결제·대전을 보고 배우도록 **Fire
 | `prologue_1` ~ `prologue_4` | 처음 켰을 때 프롤로그 컷을 봄 (설정에서 다시 보는 건 빼고) | |
 | `prologue_skip` | 처음 켰을 때 프롤로그 건너뜀 | `step`: 몇 번째 컷 |
 | `tutorial_begin` · `tutorial_complete` | 튜토리얼 시작 · 설명 4장까지 다 보고 마지막 버튼을 누름 | |
-| `tutorial_step_1` ~ `tutorial_step_6` | 튜토리얼 단계에 옴: 1 인사 · 2 공격 · 3 터뜨리기 · 4 분할 · 5 부활물약 · 6 마지막 공격 | |
+| `tutorial_step_2` ~ `tutorial_step_6` | 튜토리얼 단계에 옴 (화면 번호보다 1 큼. 1이던 인사 단계는 뺐고, 이전 버전에서만 `tutorial_step_1`이 옴): 2 공격 · 3 터뜨리기 · 4 분할 · 5 부활물약 · 6 마지막 공격 | |
 | `tutorial_win` | 튜토리얼 대전에서 이김 | |
 | `tutorial_info_1` ~ `tutorial_info_4` | 이긴 뒤 설명 장을 봄: 1 기본 · 2 대전 방법 · 3 랭킹 · 4 상점과 보상 | |
 | `tutorial_end_login` · `tutorial_end_practice` | 로그인 전 마지막 장에서 누른 버튼 (로그인하고 보상 · AI와 연습) | |
-| `tutorial_skip` | 튜토리얼을 중간에 건너뛰거나 나감 | `step`: 몇 단계 |
+| `tutorial_skip` | 튜토리얼을 중간에 건너뛰거나 나감 | `step`: 몇 단계 (위 단계 번호와 같음) |
 | `lobby_tour` | 처음 로그인한 뒤 로비 안내가 끝남 | `result`: play(끝에서 바로 대전) · skip |
 | `battle_end` | 대전 한 판 끝 (튜토리얼 빼고) | `mode`: random · friend · ai_rated · ai_practice · stage / `result`: win · lose · none / `reason` |
 | `share` | 공유 버튼 | `content_type`: battle_link · referral · win_card |

@@ -50,13 +50,6 @@ final class LocalGame: GameModel {
     @Published private(set) var notice: String? = nil
     /// 🎓 튜토리얼 단계 (0~3 안내 중, 4 끝). nil이면 일반 연습
     @Published private(set) var tutorial: Int? = nil
-    /// 👋 튜토리얼에서 💬 이모지를 직접 눌러 봄 (서버 없이 화면에만)
-    @Published private(set) var tutorialGreet = false
-    @Published private(set) var myEmote: EmoteShow? = nil
-    @Published private(set) var opponentEmote: EmoteShow? = nil
-    @Published private(set) var emotesMuted = false
-    var canEmote: Bool { tutorial != nil }
-    private var lastEmoteSent = Date.distantPast
     var myBoost: Bool { false }
     var friendlyMatch: Bool { false }
     var noLossPenalty: Bool { false }
@@ -87,33 +80,11 @@ final class LocalGame: GameModel {
         self.mySide = .cat
         self.board = TutorialScript.board
         self.tutorial = 0
-        self.tutorialGreet = true
         // 🦄 튜토리얼에서는 내 캐릭터를 유니콘 햄스터로 (맛보기, 모습만)
         self.mySkin = .unicorn
         self.turn = .cat
         Track.tutorialBegin()
-        Track.tutorialStep(1)
-    }
-
-    /// 👋 튜토리얼: 첫 인사면 연습 친구가 👋로 답하고 방울 안내로 넘어감
-    func sendEmote(_ e: Emote) {
-        guard tutorial != nil, Date().timeIntervalSince(lastEmoteSent) >= Emote.cooldown else { return }
-        lastEmoteSent = Date()
-        myEmote = EmoteShow(emote: e)
-        guard tutorialGreet else { return }
-        Task { [weak self] in
-            try? await Task.sleep(nanoseconds: 1_200_000_000)
-            guard let self, self.tutorial != nil else { return }
-            self.opponentEmote = EmoteShow(emote: .hi)
-            self.tutorialGreet = false
-            Track.tutorialStep(2)
-            Music.shared.sfx(.select)
-        }
-    }
-
-    func toggleEmoteMute() {
-        emotesMuted.toggle()
-        if emotesMuted { opponentEmote = nil }
+        Track.tutorialStep(TutorialScript.trackNumber(0))
     }
 
     deinit { timerTask?.cancel() }
@@ -130,7 +101,7 @@ final class LocalGame: GameModel {
     func play(_ move: Move) {
         if let step = tutorial {
             guard step < TutorialScript.moves.count, myTurn else { return }
-            guard !tutorialGreet, move == TutorialScript.moves[step] else {
+            guard move == TutorialScript.moves[step] else {
                 notice = tr("👆 손가락이 가리키는 곳을 눌러 주세요", "👆 Tap where the finger points", zh: "👆 请点手指指着的地方", hi: "👆 जहाँ उंगली दिखा रही है वहाँ दबाएँ", es: "👆 Toca donde señala el dedo", fr: "👆 Touche là où le doigt montre", ar: "👆 اضغط حيث يشير الإصبع", de: "👆 Tippe dort, wo der Finger zeigt", pt: "👆 Toque onde o dedo aponta", ru: "👆 Нажмите туда, куда показывает палец", ja: "👆 指がさしているところをタップしてね", th: "👆 แตะตรงที่นิ้วชี้", vi: "👆 Chạm vào chỗ ngón tay chỉ", id: "👆 Ketuk yang ditunjuk jari", tw: "👆 請點手指指著的地方")
                 selected = nil
                 return
@@ -139,7 +110,7 @@ final class LocalGame: GameModel {
             apply(mySide, move)
             selected = nil
             tutorial = step + 1
-            if finished { Track.tutorialWin() } else { Track.tutorialStep(TutorialScript.number(step + 1, greet: false)) }
+            if finished { Track.tutorialWin() } else { Track.tutorialStep(TutorialScript.trackNumber(step + 1)) }
             guard !finished, step < TutorialScript.replies.count, let reply = TutorialScript.replies[step] else {
                 turn = mySide
                 return

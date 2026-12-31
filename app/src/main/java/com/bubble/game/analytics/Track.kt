@@ -10,7 +10,7 @@ import com.google.firebase.analytics.FirebaseAnalytics
  *
  * 자동으로 잡히는 것: first_open(설치) · session_start · in_app_purchase(구글 플레이 결제).
  * 여기서 직접 보내는 것: sign_up · tutorial_begin · tutorial_complete · battle_end · share
- * · prologue_1~4 · tutorial_step_1~6 · tutorial_info_1~4 같은 단계별 기록 (README 📊 표).
+ * · prologue_1~4 · tutorial_step_2~6 · tutorial_info_1~4 같은 단계별 기록 (README 📊 표).
  * 개인정보(닉네임·이메일·uid)는 보내지 않음. Firebase 설정(google-services.json)이 없으면 아무것도 안 함.
  */
 object Track {
@@ -42,7 +42,7 @@ object Track {
     fun prologuePage(page: Int) = log("prologue_$page")
     /** 📜 처음 켰을 때 프롤로그를 [page]번째 컷에서 건너뜀 */
     fun prologueSkip(page: Int) = log("prologue_skip", "step" to "$page")
-    /** 🎓 튜토리얼 [step]단계에 옴 (화면의 "튜토리얼 n/6"과 같은 번호, 1 = 인사) */
+    /** 🎓 튜토리얼 [step]단계에 옴 (2 = 첫 공격 ~ 6 = 마지막 공격. 화면의 "튜토리얼 n/5"보다 1 큼, TutorialScript.trackNumber) */
     fun tutorialStep(step: Int) = log("tutorial_step_$step")
     /** 🎓 마지막 수까지 둬서 이김 (이다음이 설명 쪽) */
     fun tutorialWin() = log("tutorial_win")

@@ -181,8 +181,6 @@ data class GameUi(
     val opponentEmote: EmoteShow? = null,
     /** 🔇 상대 이모지 끄기 (이번 판만) */
     val emotesMuted: Boolean = false,
-    /** 🎓 튜토리얼 첫 단계: 💬로 상대에게 👋 인사하기 (보내면 연습 친구가 답하고 방울 안내로 넘어감) */
-    val tutorialGreet: Boolean = false,
     /** 이 판에서 내게 적용되는 캐릭터 효과 (지금 캐릭터 + 👯 쌍둥이가 고른 것) */
     val myFx: List<Animal> = emptyList(),
     val opponentFx: List<Animal> = emptyList(),
@@ -1895,23 +1893,22 @@ zh = "📺 正在确认广告奖励… 分数马上返还", hi = "📺 विज
             // 🦄 튜토리얼에서는 내 캐릭터를 유니콘 햄스터로 (맛보기, 모습만)
             mySkin = Animal.UNICORN,
             tutorial = 0,
-            tutorialGreet = true,
         )
         _screen.value = Screen.Game
         Track.tutorialBegin()
-        Track.tutorialStep(1)
+        Track.tutorialStep(TutorialScript.trackNumber(0))
     }
 
     private fun playTutorial(move: Move) {
         val g = _game.value
         val step = g.tutorial ?: return
         if (step !in TutorialScript.moves.indices || !g.myTurn) return
-        if (g.tutorialGreet || move != TutorialScript.moves[step]) {
+        if (move != TutorialScript.moves[step]) {
             _game.update { it.copy(notice = tr("👆 손가락이 가리키는 곳을 눌러 주세요", "👆 Tap where the finger points", ja = "👆 指がさしているところをタップしてね", zh = "👆 请点手指指着的地方", th = "👆 แตะตรงที่นิ้วชี้", vi = "👆 Chạm vào chỗ ngón tay chỉ", id = "👆 Ketuk yang ditunjuk jari", hi = "👆 जहाँ उंगली दिखा रही है वहाँ दबाएँ", ar = "👆 اضغط حيث يشير الإصبع", es = "👆 Toca donde señala el dedo", fr = "👆 Touche là où le doigt montre", de = "👆 Tippe dort, wo der Finger zeigt", pt = "👆 Toque onde o dedo aponta", ru = "👆 Нажмите туда, куда показывает палец", tw = "👆 請點手指指著的地方")) }
             return
         }
         applyLocal(g.mySide, move)
-        if (_game.value.finished) Track.tutorialWin() else Track.tutorialStep(TutorialScript.number(step + 1, greet = false))
+        if (_game.value.finished) Track.tutorialWin() else Track.tutorialStep(TutorialScript.trackNumber(step + 1))
         val reply = TutorialScript.replies.getOrNull(step)
         if (reply == null || _game.value.finished) {
             _game.update { it.copy(turn = it.mySide, tutorial = step + 1, notice = null) }
@@ -1933,7 +1930,7 @@ zh = "📺 正在确认广告奖励… 分数马上返还", hi = "📺 विज
     fun finishTutorial(completed: Boolean, toShop: Boolean = false) {
         val wasTutorial = _game.value.tutorial != null
         if (wasTutorial && completed) Track.tutorialComplete()
-        else if (wasTutorial) _game.value.let { Track.tutorialSkip(TutorialScript.number(it.tutorial ?: 0, it.tutorialGreet)) }
+        else if (wasTutorial) _game.value.let { Track.tutorialSkip(TutorialScript.trackNumber(it.tutorial ?: 0)) }
         if (wasTutorial) {
             gameJob?.cancel()
             _game.update { it.copy(tutorial = null) }
@@ -2010,22 +2007,6 @@ zh = "📺 正在确认广告奖励… 分数马上返还", hi = "📺 विज
     /** 👋 이모지 보내기: 내 말풍선은 바로 띄우고, 서버에는 조용히 보냄 */
     fun sendEmote(e: Emote) {
         val g = _game.value
-        // 🎓 튜토리얼: 서버 없이 화면에만. 첫 인사면 연습 친구가 👋로 답하고 방울 안내로 넘어감
-        if (g.tutorial != null) {
-            if (System.currentTimeMillis() - lastEmoteSentAt < Emote.COOLDOWN_MS) return
-            lastEmoteSentAt = System.currentTimeMillis()
-            _game.update { it.copy(myEmote = EmoteShow(e, System.nanoTime())) }
-            if (g.tutorialGreet) {
-                viewModelScope.launch {
-                    delay(1_200)
-                    if (_game.value.tutorial == null) return@launch
-                    _game.update { it.copy(opponentEmote = EmoteShow(Emote.HI, System.nanoTime()), tutorialGreet = false) }
-                    Track.tutorialStep(2)
-                    com.bubble.game.audio.Music.sfx(com.bubble.game.audio.Music.Sfx.SELECT)
-                }
-            }
-            return
-        }
         val id = onlineGameId ?: return
         val me = uid ?: return
         if (!g.canEmote || g.finished) return

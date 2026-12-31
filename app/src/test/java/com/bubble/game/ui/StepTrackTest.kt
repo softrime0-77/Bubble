@@ -45,13 +45,11 @@ class StepTrackTest {
     fun wholeTutorialIsLoggedStepByStep() {
         val vm = AppViewModel(app)
         vm.finishPrologue()
-        vm.sendEmote(Emote.HI)
-        pass(1_500)
         TutorialScript.moves.forEach { vm.play(it); pass(3_000) }
         assertTrue(vm.game.value.finished)
         vm.finishTutorial(true)
         assertEquals(
-            listOf("tutorial_begin") + (1..6).map { "tutorial_step_$it" } + listOf("tutorial_win", "tutorial_complete"),
+            listOf("tutorial_begin") + (2..6).map { "tutorial_step_$it" } + listOf("tutorial_win", "tutorial_complete"),
             events,
         )
     }
@@ -61,12 +59,10 @@ class StepTrackTest {
         val vm = AppViewModel(app)
         vm.finishPrologue()
         vm.play(TutorialScript.moves[3])
-        vm.sendEmote(Emote.HI)
-        pass(1_500)
         vm.play(TutorialScript.moves[0])
         pass(3_000)
         vm.finishTutorial(false)
-        assertEquals(listOf("tutorial_begin", "tutorial_step_1", "tutorial_step_2", "tutorial_step_3", "tutorial_skip:3"), events)
+        assertEquals(listOf("tutorial_begin", "tutorial_step_2", "tutorial_step_3", "tutorial_skip:3"), events)
     }
 
     @Test
@@ -80,7 +76,7 @@ class StepTrackTest {
         }
         rule.mainClock.advanceTimeBy(600)
         rule.onNodeWithText("건너뛰기 ▶▶").performClick()
-        assertEquals(listOf("prologue_1", "prologue_2", "prologue_3", "prologue_skip:3", "tutorial_begin", "tutorial_step_1"), events)
+        assertEquals(listOf("prologue_1", "prologue_2", "prologue_3", "prologue_skip:3", "tutorial_begin", "tutorial_step_2"), events)
         events.clear()
         // 설정에서 다시 보는 이야기는 기록하지 않음
         vm.onProloguePage(1)

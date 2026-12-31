@@ -19,6 +19,8 @@ struct LobbyView: View {
     /// 🔁 AI 대전 뒤에도 사람 상대를 찾는 중이면 끝나는 시각 (랜덤 매칭 버튼 바로 위에 표시)
     var searchingUntil: Date? = nil
     var onStopSearching: () -> Void = {}
+    /// 🗺️ 햄스터 모험 스테이지 시작
+    var onStartStage: (Int) -> Void = { _ in }
 
     @State private var showRules = false
     @State private var tutorialAsked = false
@@ -72,7 +74,21 @@ struct LobbyView: View {
     /// 팝업(시트)이 떠 있으면 배경·가운데 캐릭터 움직임을 멈춤 (가려져 있으니 폰이 팝업을 그리는 데 힘을 쓰게)
     private var popupOn: Bool {
         showRules || showMusic || showCharacters || showHeroInfo || showRanks || showAdmin || showOnline || cardOf != nil ||
-            showRanking || showFriends || showDaily || showStarter || showAi || showSettings || renaming || confirmDelete
+            showRanking || showFriends || showDaily || showStarter || showAi || showSettings || renaming || confirmDelete || online.adventure != nil
+    }
+
+    /// 🗺️ 햄스터 모험 팝업이 열려 있는지
+    private var adventureOn: Binding<Bool> {
+        Binding(get: { online.adventure != nil }, set: { on in if !on { online.adventure = nil } })
+    }
+
+    private var adventureSheet: some View {
+        sheetFrame(title: StageText.title, scrollTo: online.adventure.map { AnyHashable("stage\($0)") }, onClose: { online.adventure = nil }) {
+            if let p = online.profile, let open = online.adventure {
+                AdventureView(profile: p, open: open, onOpen: { online.adventure = $0 },
+                              onStart: { n in online.adventure = nil; onStartStage(n) })
+            }
+        }
     }
 
     /// CI 스크린샷: "-open info" 캐릭터 설명 창, "-open picker" 캐릭터 바꾸기 창, "-open ranks" 계급표
@@ -216,6 +232,10 @@ struct LobbyView: View {
                             LobbyIconButton(emoji: "", label: LobbyText.checkin, badge: p.checkinDay != OnlineService.today() ? "!" : nil,
                                             icon: AnyView(BlankCalendarIcon()), paused: popupOn) { showDaily = true }
                                 .tourSpot(.checkin)
+                            // 🗺️ 햄스터 모험: 다 깰 때까지 느낌표
+                            LobbyIconButton(emoji: "🗺️", label: StageText.menu, badge: p.stageClear < Stages.all.count ? "!" : nil, paused: popupOn) {
+                                online.adventure = Stages.next(cleared: p.stageClear)
+                            }
                             if !p.starterPack {
                                 LobbyIconButton(emoji: "🎁", label: LobbyText.gift, badge: "!", wiggle: true, paused: popupOn) { showStarter = true }
                             }
@@ -365,6 +385,7 @@ struct LobbyView: View {
         .onChange(of: online.profile?.starterPack ?? false) { got in
             if got { showStarter = false }
         }
+        .sheet(isPresented: adventureOn) { adventureSheet }
         .sheet(isPresented: $showAi) {
             sheetFrame(title: t("🤖 AI 대전"), onClose: { showAi = false }) {
                 VStack(spacing: 8) {

@@ -18,6 +18,7 @@ import { MATCH_TRIES, NEAR_LIMIT, OLDEST_LIMIT, canSwitchFromAi, isAbandoned, is
 import { GoogleAuth } from "google-auth-library";
 import { createHash } from "node:crypto";
 import { AiLevel, chooseMove, isAiLevel } from "./ai";
+import { clearedStages, STAGES, stageOpen, stageReward } from "./stages";
 import { nameCandidates, nameKey, withSuffix } from "./catalog";
 import { ANIMALS, BOOST_PRICE, cleanCountry, COSMETIC_SKINS, isCosmetic, isFreeSkin, lookSkin, DEFAULT_TURN_MS, POTION_PRICE, winPoints, rankBonus, revivesForGame, splitPayment, turnLimitAgainst, firstBuyBonus, LUCKY_SKIN, luckyRoll, isRankSkin, RANK_SKINS, PANDA_CHECKIN_BONUS, pandaEquipped, DRAGON_SKIN, dragonCoins, RABBIT_MAX_RIBBONS, RABBIT_SKIN, rabbitCoins, UNICORN_SKIN, unicornCoins, TUTORIAL_COINS, TUTORIAL_POTIONS, RANKED_MAX_REVIVES, BUNDLES, WRAP_PRICE, wrapsForGame, bundlePrice, RENAME_PRICE, cleanName, renameCost, adminValue, LAND_PRICE, landCheck, landHarvest, isBadName, knightShield, KNIGHT_SKIN, MORPH_SKIN, morphPick, TREASURE_SKIN, treasureRoll, ORACLE_SKIN, oracleWin, TWIN_SKIN, TWIN_COUNT, twinFx, twinPool, onSale, SANTA_SKIN, santaCoins, CROWN_SKIN, crownCoins, SPACE_SKIN, spaceStars, SPACE_STARS_RANDOM, SPACE_STARS_FRIEND, PIRATE_SKIN, pirateCoins, pirateMapCoins, NEW_YEAR_SKIN, newYearCoins, STRAY_SKIN, strayCoins, NINJA_SKIN, ninjaCoins, SPY_SKIN, spyLoot, cleanLoot, YARN_SKIN, yarnCoins, BOX_SKIN, boxSave, NIGHT_SKIN, nightCoins, cleanTz, NINE_SKIN, livesLeft, monthKey, skinEquipped, clockOf, isClock } from "./catalog";
 import { CHECKIN_COINS, CHECKIN_POTION_DAY, MISSIONS, completesAll, dailyMissions, MISSION_ALL_BONUS, missionProgress, nextStreak, POTION_ADS_PER_DAY, potionAdsToday, weekEndsAt, weekKey, weeklyReward } from "./rewards";
@@ -198,6 +199,8 @@ interface Game {
   vsAi?: AiLevel;
   /** 🎲 랜덤 매칭에서 상대가 없어 넘어온 AI 대전 (져도 감점 없음) */
   fromMatch?: boolean;
+  /** 🗺️ 햄스터 모험 스테이지 번호 (1~5). 점수 없이 처음 이기면 💰·💖 보상 */
+  stage?: number;
   /** 친구 대전 (초대 링크) */
   vsFriend?: boolean;
   /** 친구 대전에서 점수가 걸린 판인지 (같은 친구와 하루 5판까지) */
@@ -506,6 +509,25 @@ function finishGame(
     // AI 대전: 사람 쪽 점수만 난이도표대로 (0점 밑으로는 안 내려감)
     const human: Side = game.catUid === AI_UID ? "HAMSTER" : "CAT";
     const humanSnap = human === "CAT" ? users.cat : users.ham;
+    if (game.stage) {
+      // 🗺️ 모험: 점수·연승·주간 랭킹은 그대로, 처음 깬 스테이지만 보상. 일일 미션에는 들어감
+      const won = win === human;
+      const cleared = clearedStages(humanSnap.get("stageClear"));
+      const reward = won ? stageReward(game.stage, cleared) : { coins: 0, potions: 0, wraps: 0, first: false };
+      tx.update(gameRef, {
+        ...extra, status: "finished", winner: win, reason, catDelta: 0, hamDelta: 0,
+        stageCoins: reward.coins, stagePotions: reward.potions, stageWraps: reward.wraps,
+      });
+      tx.update(humanSnap.ref, {
+        ...missionProgress(humanSnap.data() ?? {}, dayKey(Date.now()), { play: 1, win: won ? 1 : 0, random: 0 }),
+        ...(reward.first
+          ? { stageClear: game.stage, coins: FieldValue.increment(reward.coins), potions: FieldValue.increment(reward.potions) }
+          : {}),
+        // 🫧 뽁뽁이는 상점에서 살 때처럼 받으면 바로 켜짐
+        ...(reward.wraps > 0 ? { wraps: FieldValue.increment(reward.wraps), wrapOn: true } : {}),
+      });
+      return;
+    }
     // 🎲 랜덤 매칭에서 넘어온 판은 서버가 난이도를 고르므로(쉬움일 수도 있음) 이기면 늘 보통 점수
     const pts = AI_POINTS[game.fromMatch ? "NORMAL" : game.vsAi];
     const bonus = win === human ? rankBonus(pts.win, score(humanSnap)) : 0;
@@ -1041,9 +1063,10 @@ export const submitMove = onCall(async (req) => {
     // 🧶 털실냥: 분할하면 💰 +2 (하루 최대 20)
     const yarnSplit = myFx.includes(YARN_SKIN) && move.kind === "split";
     const mine = move.kind === "revive" || luckyAttack || dragonPop || ninjaQuick || yarnSplit ? await tx.get(myRef) : null;
+    // (🗺️ 모험의 상자냥 같은 AI는 가진 물건이 없으니 판에서만 줄어듦)
     // 🫧 상대 뽁뽁이가 막았으면 상대가 가진 뽁뽁이 1개 소모 (읽기는 쓰기보다 먼저)
     const oppRef = db.collection("users").doc(side === "CAT" ? game.hamUid : game.catUid);
-    const oppWrapSnap = r.blocked ? await tx.get(oppRef) : null;
+    const oppWrapSnap = r.blocked && !game.vsAi ? await tx.get(oppRef) : null;
     // 🐈‍⬛ 아홉목숨냥: 부활할 때 이번 달 목숨이 남았으면 물약 대신 목숨을 씀
     const nineLife = move.kind === "revive" && mine !== null && myFx.includes(NINE_SKIN) && nineLeft(mine) > 0;
     if (move.kind === "revive" && !nineLife && (((mine?.get("potions") as number | undefined) ?? 0) < 1)) {
@@ -1155,7 +1178,7 @@ async function aiTurn(gameId: string) {
     const aiSide: Side = game.catUid === AI_UID ? "CAT" : "HAMSTER";
     if (game.turn !== aiSide) return;
     const board = boardOf(game);
-    const aiMove = chooseMove(board, aiSide, game.vsAi);
+    const aiMove = chooseMove(board, aiSide, game.stage ? STAGES[game.stage - 1].skill : game.vsAi);
     const r = applyMove(board, aiSide, aiMove);
     // 🫧 사람의 뽁뽁이가 AI 공격을 막았으면 1개 소모 (읽기는 쓰기보다 먼저)
     const humanRef = db.collection("users").doc(aiSide === "CAT" ? game.hamUid : game.catUid);
@@ -1184,7 +1207,8 @@ async function aiTurn(gameId: string) {
       lastCoins: 0,
       lastBoxSave: boxed,
       lastBoxWraps: boxed && humanWrapSnap ? ((humanWrapSnap.get("wraps") as number | undefined) ?? 0) : -1,
-      lastNineLife: false,
+      // 🗺️ 모험의 아홉목숨냥은 물약이 아니라 목숨으로 부활
+      lastNineLife: aiMove.kind === "revive" && fxOf(game, aiSide).includes(NINE_SKIN),
       lastNineLeft: -1,
       moveNo: game.moveNo + 1,
       turnStartedAt: Date.now(),
@@ -1227,10 +1251,35 @@ export const startAiGame = onCall(async (req) => {
   if (country && me.get("country") !== country) await me.ref.update({ country });
   // 🎲 랜덤 매칭에서 넘어온 판은 난이도를 서버가 고름: 처음 온 사람은 쉬움부터, 연승·연패에 따라 오르내림
   const level: AiLevel = fromMatch ? matchAiOf(me.get("matchAi"), me.get("wins"), me.get("losses")).lv : asked;
-  const humanIsCat = Math.random() < 0.5;
+  return createAiGame(uid, me, { level, fromMatch, country });
+});
+
+/**
+ * 🗺️ 햄스터 모험 스테이지 시작. 점수 없음, 처음 이기면 💰·💖 (finishGame). 앞 스테이지를 깨야 열림.
+ * 사람이 늘 먼저 둠.
+ */
+export const startStage = onCall({ invoker: "public" }, async (req) => {
+  const uid = requireUser(req);
+  const n = (req.data as { stage?: unknown } | null)?.stage;
+  const country = cleanCountry((req.data as { country?: unknown } | null)?.country);
+  const me = await db.collection("users").doc(uid).get();
+  if (!me.exists) throw err("failed-precondition", "프로필이 없어요", "Profile not found");
+  denyBanned(me);
+  if (!stageOpen(n, me.get("stageClear"))) throw err("failed-precondition", "앞 스테이지를 먼저 깨 주세요", "Clear the previous stage first");
+  return createAiGame(uid, me, { level: STAGES[n - 1].level, fromMatch: false, country, stage: n });
+});
+
+/** AI 대전 판을 만들고, AI가 먼저면 첫 수까지 둠 ([stage]가 있으면 🗺️ 모험: 상대 고양이의 모습·방울·물건으로) */
+async function createAiGame(
+  uid: string, me: DocumentSnapshot,
+  { level, fromMatch, country, stage }: { level: AiLevel; fromMatch: boolean; country: string | null; stage?: number },
+) {
+  const foe = stage ? STAGES[stage - 1] : null;
+  const humanIsCat = foe !== null || Math.random() < 0.5;
   const now = Date.now();
+  const turnMs = foe ? foe.turnMs : AI_TURN_MS[level];
   const gameRef = db.collection("games").doc();
-  const aiName = `AI 친구 (${AI_LABEL[level]})`;
+  const aiName = foe ? foe.name : `AI 친구 (${AI_LABEL[level]})`;
   const myName = me.get("name") ?? "나";
   const myScore = me.get("score") ?? START_SCORE;
   const myWraps = wrapsForGame(me.get("wrapOn"), me.get("wraps"));
@@ -1240,6 +1289,7 @@ export const startAiGame = onCall(async (req) => {
   await gameRef.set({
     vsAi: level,
     fromMatch,
+    ...(stage ? { stage } : {}),
     catCountry: humanIsCat ? country : null,
     hamCountry: humanIsCat ? null : country,
     catLand: humanIsCat && me.get("land") === true,
@@ -1252,7 +1302,7 @@ export const startAiGame = onCall(async (req) => {
     hamScore: humanIsCat ? 0 : myScore,
     // AI 대전은 시간 제한이 없어 동물을 쓰지 않음 (남아 있으면 모습만)
     catSkin: humanIsCat ? aiSkin : null,
-    hamSkin: humanIsCat ? null : aiSkin,
+    hamSkin: humanIsCat ? foe?.skin ?? null : aiSkin,
     catFx: humanIsCat ? twinFxOf(me, aiSkin) : [],
     hamFx: humanIsCat ? [] : twinFxOf(me, aiSkin),
     catMorph: humanIsCat && isMorph(me),
@@ -1262,15 +1312,15 @@ export const startAiGame = onCall(async (req) => {
     catStreak: humanIsCat ? ribbons(me) : 0,
     hamStreak: humanIsCat ? 0 : ribbons(me),
     cat: [1, 1],
-    ham: [1, 1],
+    ham: foe ? foe.start : [1, 1],
     catSplits: MAX_SPLITS,
-    hamSplits: MAX_SPLITS,
+    hamSplits: foe ? foe.splits : MAX_SPLITS,
     catRevives: humanIsCat ? myRevives : 0,
-    hamRevives: humanIsCat ? 0 : myRevives,
+    hamRevives: humanIsCat ? foe?.revives ?? 0 : myRevives,
     catWraps: humanIsCat ? myWraps : 0,
-    hamWraps: humanIsCat ? 0 : myWraps,
-    catTurnMs: AI_TURN_MS[level],
-    hamTurnMs: AI_TURN_MS[level],
+    hamWraps: humanIsCat ? foe?.wraps ?? 0 : myWraps,
+    catTurnMs: turnMs,
+    hamTurnMs: turnMs,
     turn: "CAT",
     status: "playing",
     winner: null,
@@ -1288,7 +1338,7 @@ export const startAiGame = onCall(async (req) => {
     await aiTurnSafe(gameRef.id);
   }
   return { gameId: gameRef.id };
-});
+}
 
 /** 기권 (게임 중 나가기). */
 export const forfeit = onCall(async (req) => {

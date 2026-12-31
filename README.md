@@ -76,6 +76,22 @@
 - 새 신고가 들어오면 관리자 폰으로 🔔 푸시 (관리자 계정이 주간 탭에서 알림을 켜 둔 경우)
 - 서버: `adminReports` · `adminResolveReports` · `adminRename` · `adminBan` (`functions/src/moderation.ts`), 모든 처리는 `adminLogs`에 기록
 
+## 🗺️ 햄스터 모험 (처음 온 사람용 이야기 스테이지)
+
+로비의 **🗺️ 모험** 버튼. 꼬마 햄스터가 독립 편지를 들고 고양이 왕궁까지 가는 이야기로, 상대는 고양이 AI예요. 1번부터 차례로 열리고 갈수록 어려워져요.
+로그인해야 할 수 있고(보상을 서버가 줌), 점수·승패·연승은 바뀌지 않아요. 일일 미션에는 들어가요. 보상은 스테이지마다 **처음 이겼을 때 한 번**.
+
+| # | 곳 | 상대 | 특징 | 내 턴 | 첫 승리 보상 | 초보 승률* |
+|---|---|---|---|---|---|---|
+| 1 | 성문 밖 골목 | 길냥이 | 방울이 하나뿐, 터뜨리려 하지 않음 | 30초 | 💰20 · 💖1 | 약 93% |
+| 2 | 털실 공방 | 털실냥 | – | 25초 | 💰30 · 💖1 | 약 79% |
+| 3 | 상자 창고 | 상자냥 | 🫧 뽁뽁이 1개 | 20초 | 💰40 · 💖1 · 🫧1 | 약 66% |
+| 4 | 달빛 지붕 | 닌자냥 | 내 턴이 짧음 | 12초 | 💰60 · 💖2 | 약 59% |
+| 5 | 왕궁 문 앞 | 아홉목숨냥 | 한 번 되살아남 | 15초 | 💰100 · 💖3 · 🫧1 | 약 45% |
+
+\* 반은 아무 수나 두는 초보를 가정한 시뮬레이션. 난이도·보상은 `functions/src/stages.ts` (앱의 `Stages.kt` · `Stages.swift`도 같게), 문구는 `tools/text/stage_text.py`로 만듦.
+서버를 **먼저** 배포해야 새 앱에서 스테이지가 시작돼요 (`startStage`).
+
 ## AI 대전 점수
 
 로그인한 상태의 AI 대전은 서버에서 진행되고(AI의 수도 서버가 둠) 점수가 걸립니다. 승패 기록에는 들어가지 않습니다.
@@ -287,7 +303,7 @@ Google Ads 앱 캠페인이 설치·결제·대전을 보고 배우도록 **Fire
 | `tutorial_end_login` · `tutorial_end_practice` | 로그인 전 마지막 장에서 누른 버튼 (로그인하고 보상 · AI와 연습) | |
 | `tutorial_skip` | 튜토리얼을 중간에 건너뛰거나 나감 | `step`: 몇 단계 |
 | `lobby_tour` | 처음 로그인한 뒤 로비 안내가 끝남 | `result`: play(끝에서 바로 대전) · skip |
-| `battle_end` | 대전 한 판 끝 (튜토리얼 빼고) | `mode`: random · friend · ai_rated · ai_practice / `result`: win · lose · none / `reason` |
+| `battle_end` | 대전 한 판 끝 (튜토리얼 빼고) | `mode`: random · friend · ai_rated · ai_practice · stage / `result`: win · lose · none / `reason` |
 | `share` | 공유 버튼 | `content_type`: battle_link · referral · win_card |
 
 처음 한 번 할 일:

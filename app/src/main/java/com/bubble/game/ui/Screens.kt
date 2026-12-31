@@ -561,6 +561,7 @@ private fun LobbyScreen(vm: AppViewModel) {
     var showStarter by remember { mutableStateOf(false) }
     var showAi by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
+    val adventure by vm.adventure.collectAsState()
     // 축하 화면·대전 요청 같은 전체 화면 알림은 팝업(Dialog)보다 아래에 그려지므로, 그동안은 팝업을 잠깐 숨김 (닫히면 다시 보임)
     val prologueOn by vm.prologue.collectAsState()
     val overlayOn = ui.checkin != null || ui.mission != null || ui.rankUpScore != null || ui.rankDown != null ||
@@ -655,6 +656,11 @@ private fun LobbyScreen(vm: AppViewModel) {
                 InviteCard(vm, p, ui.shopBusy)
             },
         ) { showFriends = false; vm.clearSearch() }
+        adventure?.let { open ->
+            LobbyPopup(StageText.title, onDismiss = vm::closeAdventure) {
+                Adventure(p, open, enabled = canPlayOnline, onOpen = vm::openAdventure, onStart = vm::startStage)
+            }
+        }
         if (showDaily) LobbyPopup(tr("✅ 출석 체크 · 🎯 미션", "🗓️ Check-in · 🎯 Missions", zh = "🗓️ 签到 · 🎯 任务", hi = "🗓️ हाज़िरी · 🎯 मिशन", es = "🗓️ Asistencia · 🎯 Misiones", fr = "🗓️ Présence · 🎯 Missions", ar = "🗓️ الحضور · 🎯 المهام", de = "🗓️ Check-in · 🎯 Missionen", pt = "🗓️ Presença · 🎯 Missões", ru = "🗓️ Отметка · 🎯 Миссии", ja = "🗓️ 出席 · 🎯 ミッション", th = "🗓️ เช็กอิน · 🎯 ภารกิจ", vi = "🗓️ Điểm danh · 🎯 Nhiệm vụ", id = "🗓️ Absen · 🎯 Misi", tw = "🗓️ 簽到 · 🎯 任務"), onDismiss = { showDaily = false }) {
             DailyCard(vm, p, ui.shopBusy)
         }
@@ -757,7 +763,7 @@ private fun LobbyScreen(vm: AppViewModel) {
     Box(Modifier.fillMaxSize()) {
     // 🎨 장착한 캐릭터마다 다른 움직이는 배경
     val popupOn = showRanking || showFriends || showDaily || showStarter || showAi || showSettings || showCharacters || showHeroInfo ||
-        showRules || showRanks || showAdmin || showOnline || showMusic || cardOf != null
+        showRules || showRanks || showAdmin || showOnline || showMusic || cardOf != null || adventure != null
     CharacterScene(p?.equipped.shownSkin(), Modifier.fillMaxSize(), paused = popupOn)
     // 🧭 로비 안내가 짚을 곳의 자리 (화면 절대 좌표)
     val tourBounds = remember { mutableStateMapOf<TourSpot, androidx.compose.ui.geometry.Rect>() }
@@ -961,7 +967,7 @@ private fun LobbyScreen(vm: AppViewModel) {
         // ── 가운데: 내 캐릭터를 크게 + 양옆 메뉴
         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
         // 양옆 버튼이 들어갈 높이가 모자라면 (작은 폰 · 큰 글씨 · 아래 안내 문구) 버튼을 줄여서 글자가 잘리지 않게
-        val sideCount = maxOf(if (ui.onlineAvailable) 3 else 2, if (p?.starterPack == false) 2 else 1)
+        val sideCount = maxOf(if (ui.onlineAvailable) 3 else 2, if (p?.starterPack == false) 3 else 2)
         val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
         val perButton = 70f + 14f * fontScale
         val sideScale = (maxHeight.value / (sideCount * perButton + (sideCount - 1) * 6f)).coerceIn(0.6f, 1f)
@@ -994,6 +1000,12 @@ private fun LobbyScreen(vm: AppViewModel) {
                         badge = if (p.checkinDay != OnlineRepository.today()) "!" else null,
                         icon = { BlankCalendarIcon() },
                         scale = sideScale, modifier = Modifier.tourSpot(TourSpot.CHECKIN), onClick = { showDaily = true },
+                    )
+                    // 🗺️ 햄스터 모험: 다 깰 때까지 느낌표
+                    if (ui.onlineAvailable) LobbyIconButton(
+                        "🗺️", StageText.menu,
+                        badge = if (p.stageClear < com.bubble.game.game.Stages.all.size) "!" else null,
+                        scale = sideScale, onClick = { vm.openAdventure() },
                     )
                     if (!p.starterPack) LobbyIconButton("🎁", tr("선물", "Gift", zh = "礼包", hi = "उपहार", es = "Regalo", fr = "Cadeau", ar = "هدية", de = "Geschenk", pt = "Presente", ru = "Подарок", ja = "プレゼント", th = "ของขวัญ", vi = "Quà", id = "Hadiah", tw = "禮包"), badge = "!", wiggle = true, scale = sideScale, onClick = { showStarter = true })
                 }
@@ -2371,8 +2383,13 @@ zh = "💖 复活${GameLogic.setName(reviveTarget ?: 0)} · 剩 ${g.board.revive
                         AdManager.maybeShowInterstitial(activity) { vm.leaveGame() }
                     }
                 },
+                onNextStage = g.stage?.takeIf { g.winner == g.mySide && it < com.bubble.game.game.Stages.all.size }?.let { n ->
+                    { AdManager.maybeShowInterstitial(activity) { vm.nextStage(n + 1) } }
+                },
                 onAgain = {
+                    val n = g.stage
                     val lv = g.aiLevel ?: AiLevel.NORMAL
+                    if (n != null) AdManager.maybeShowInterstitial(activity) { vm.startStage(n) } else
                     AdManager.maybeShowInterstitial(activity) { vm.startAiGame(lv, again = true) }
                 },
             )
@@ -2405,6 +2422,7 @@ zh = "💖 复活${GameLogic.setName(reviveTarget ?: 0)} · 剩 ${g.board.revive
             text = {
                 Text(
                     when {
+                        g.stage != null -> StageText.leave
                         g.scoredAi && g.noLossPenalty -> tr(
 "지금 나가면 패배로 처리되지만 이 판은 감점이 없어요. 사람 상대는 계속 찾아요.",
 "Leaving counts as a loss, but you won't lose points in this game. We'll keep looking for a real opponent.",
@@ -2501,7 +2519,11 @@ private fun TurnBanner(g: GameUi, selecting: Boolean) {
 }
 
 @Composable
-private fun ResultOverlay(g: GameUi, refCode: String?, rewardOffer: Int?, onLobby: () -> Unit, onAgain: () -> Unit) {
+private fun ResultOverlay(
+    g: GameUi, refCode: String?, rewardOffer: Int?, onLobby: () -> Unit, onAgain: () -> Unit,
+    /** 🗺️ 모험에서 이겼고 다음 스테이지가 있으면 */
+    onNextStage: (() -> Unit)? = null,
+) {
     val won = g.winner == g.mySide
     val context = LocalContext.current
     val t = rememberInfiniteTransition(label = "result")
@@ -2549,7 +2571,10 @@ private fun ResultOverlay(g: GameUi, refCode: String?, rewardOffer: Int?, onLobb
                     else -> if (won) tr("상대 방울을 모두 터뜨렸어요!", "You popped all their bubbles!", zh = "你戳破了对方所有泡泡！", hi = "आपने उनके सारे बबल फोड़ दिए!", es = "¡Reventaste todas sus burbujas!", fr = "Tu as éclaté toutes ses bulles !", ar = "فجّرت كل فقاعاته!", de = "Du hast alle seine Blasen platzen lassen!", pt = "Você estourou todas as bolhas dele!", ru = "Вы лопнули все его пузыри!", ja = "相手のバブルを全部割りました！", th = "คุณทำฟองเขาแตกหมดแล้ว!", vi = "Bạn đã làm vỡ hết bong bóng của họ!", id = "Kamu memecahkan semua gelembungnya!", tw = "你戳破了對方所有泡泡！") else tr("내 방울이 모두 터졌어요", "All your bubbles popped", zh = "你的泡泡全破了", hi = "आपके सारे बबल फट गए", es = "Todas tus burbujas reventaron", fr = "Toutes tes bulles ont éclaté", ar = "انفجرت كل فقاعاتك", de = "Alle deine Blasen sind geplatzt", pt = "Todas as suas bolhas estouraram", ru = "Все ваши пузыри лопнули", ja = "自分のバブルが全部割れました", th = "ฟองของคุณแตกหมดแล้ว", vi = "Bong bóng của bạn vỡ hết rồi", id = "Semua gelembungmu pecah", tw = "你的泡泡全破了")
                 }
                 Text(reason, color = Ui.text.copy(alpha = 0.7f))
-                if (g.online) {
+                if (g.stage != null) {
+                    StageResult(g, won)
+                    CoinSummary(g.mySkin, g.gameCoins, 0)
+                } else if (g.online) {
                     Spacer(Modifier.height(10.dp))
                     val d = g.scoreDelta
                     Text(
@@ -2633,7 +2658,15 @@ zh = "📺 离开时看个广告，可拿回 ${rewardOffer} 分", hi = "📺 ब
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (g.aiLevel != null) {
+                    if (g.stage != null) {
+                        // 🗺️ 모험: 이겼으면 다음 이야기(마지막이면 다시 하기), 졌으면 다시 도전
+                        OutlinedButton(onClick = onNextStage ?: onAgain, shape = RoundedCornerShape(18.dp)) {
+                            Text(
+                                if (onNextStage != null) StageText.next else if (won) StageText.again else StageText.retry,
+                                color = Ui.accent, fontWeight = FontWeight.Bold,
+                            )
+                        }
+                    } else if (g.aiLevel != null) {
                         OutlinedButton(onClick = onAgain, shape = RoundedCornerShape(18.dp)) { Text(tr("한 판 더", "Play again", zh = "再来一局", hi = "फिर से खेलें", es = "Jugar de nuevo", fr = "Rejouer", ar = "العب مجددًا", de = "Nochmal spielen", pt = "Jogar de novo", ru = "Ещё раз", ja = "もう一回", th = "เล่นอีกตา", vi = "Chơi lại", id = "Main lagi", tw = "再來一局")) }
                     }
                     Button(

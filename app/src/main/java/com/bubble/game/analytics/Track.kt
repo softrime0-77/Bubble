@@ -58,7 +58,7 @@ object Track {
 
     /**
      * 대전 한 판이 끝남.
-     * mode: random(랜덤 매칭) · friend(친구 대전) · ai_rated(점수 걸린 AI 대전) · ai_practice(오프라인 연습)
+     * mode: random(랜덤 매칭) · friend(친구 대전) · ai_rated(점수 걸린 AI 대전) · ai_practice(오프라인 연습) · stage(🗺️ 햄스터 모험)
      * result: win · lose · none
      */
     fun battleEnd(mode: String, result: String, reason: String) =

@@ -136,6 +136,8 @@ data class Profile(
     val renameTickets: Int = 0,
     /** 🎓 튜토리얼: 보상까지 받았는지 / 한 번 봤는지(건너뛰기 포함) */
     val tutorialDone: Boolean = false,
+    /** 🗺️ 햄스터 모험에서 깬 스테이지 수 (0~5) */
+    val stageClear: Int = 0,
     val tutorialSeen: Boolean = false,
     /** 출석: 마지막으로 받은 날(한국 시간)과 연속 일수 */
     val checkinDay: String? = null,
@@ -320,6 +322,11 @@ data class OnlineGame(
     val rated: Boolean = false,
     /** 🎲 랜덤 매칭에서 상대가 없어 넘어온 AI 대전 (서버가 확인함): 져도·나가도 감점 없음 */
     val fromMatch: Boolean = false,
+    /** 🗺️ 햄스터 모험 스테이지 번호 (아니면 null)와 처음 이겨서 받은 💰 · 💖 */
+    val stage: Int? = null,
+    val stageCoins: Int = 0,
+    val stagePotions: Int = 0,
+    val stageWraps: Int = 0,
     /** 🚩 독립 햄스터 (🌈 땅 주인) */
     val catLand: Boolean = false,
     val hamLand: Boolean = false,
@@ -876,6 +883,11 @@ class OnlineRepository(context: Context) {
         call("startAiGame", mapOf("level" to level.name, "country" to country, "fromMatch" to fromMatch, "leaveQueue" to leaveQueue))["gameId"] as? String
             ?: throw ServerException(tr("AI 대전을 시작하지 못했어요", "Could not start the AI battle", zh = "无法开始 AI 对战", hi = "AI मुकाबला शुरू नहीं हो सका", es = "No se pudo iniciar la batalla contra la IA", fr = "Impossible de lancer le combat contre l’IA", ar = "تعذّر بدء معركة الذكاء الاصطناعي", de = "KI-Duell konnte nicht gestartet werden", pt = "Não foi possível iniciar a batalha contra a IA", ru = "Не удалось начать бой с ИИ", ja = "AI対戦を開始できませんでした", th = "เริ่มการแข่งกับ AI ไม่ได้", vi = "Không thể bắt đầu trận với AI", id = "Tidak bisa memulai laga AI", tw = "無法開始 AI 對戰"))
 
+    /** 🗺️ 햄스터 모험 [stage]번 시작 (앞 스테이지를 깼는지, 보상은 서버가 확인) */
+    suspend fun startStage(stage: Int, country: String?): String =
+        call("startStage", mapOf("stage" to stage, "country" to country))["gameId"] as? String
+            ?: throw ServerException(com.bubble.game.ui.StageText.failed)
+
     /** 오늘 출석 보상 받기 → (며칠째, 받은 💰, 물약 받았는지) */
     /** 출석 보상 → (며칠째, 💰, 💖 물약, 🐼 판다 보너스) */
     suspend fun claimDaily(): CheckinResult {
@@ -1032,6 +1044,7 @@ class OnlineRepository(context: Context) {
         freeRenameUsed = getBoolean("freeRenameUsed") ?: false,
         renameTickets = (getLong("renameTickets") ?: 0).toInt(),
         tutorialDone = getBoolean("tutorialDone") ?: false,
+        stageClear = (getLong("stageClear") ?: 0).toInt(),
         tutorialSeen = getBoolean("tutorialSeen") ?: false,
         checkinDay = getString("checkinDay"),
         checkinStreak = (getLong("checkinStreak") ?: 0).toInt(),
@@ -1163,6 +1176,10 @@ class OnlineRepository(context: Context) {
             vsFriend = getBoolean("vsFriend") ?: false,
             rated = getBoolean("rated") ?: false,
             fromMatch = getBoolean("fromMatch") ?: false,
+            stage = getLong("stage")?.toInt(),
+            stageCoins = (getLong("stageCoins") ?: 0).toInt(),
+            stagePotions = (getLong("stagePotions") ?: 0).toInt(),
+            stageWraps = (getLong("stageWraps") ?: 0).toInt(),
             catLand = getBoolean("catLand") ?: false,
             hamLand = getBoolean("hamLand") ?: false,
         )

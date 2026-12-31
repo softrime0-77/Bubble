@@ -15,6 +15,8 @@ struct GameView<M: GameModel>: View {
     /// 🔁 AI와 두는 동안에도 뒤에서 사람 상대를 찾는 중이면 그 마감 시각 (위쪽 줄에 작게 표시)
     var searchingUntil: Date? = nil
     var onStopSearching: (() -> Void)? = nil
+    /// 🗺️ 모험에서 이겼고 다음 스테이지가 있으면 "다음 이야기"
+    var onNextStage: (() -> Void)? = nil
 
     @State private var confirmLeave = false
     /// 날아가는 방울들, 방울 가운데 위치, 화면 흔들림, 내 방울이 날아가는 중인 시각
@@ -82,6 +84,8 @@ struct GameView<M: GameModel>: View {
                              noLoss: game.isAi && game.noLossPenalty,
                              extraLines: (game as? OnlineGame).map { newCharResultLines($0) } ?? [],
                              share: won ? winShare : nil,
+                             stage: game.stage.map { StageResult(n: $0, won: won, coins: game.stageCoins, potions: game.stagePotions, wraps: game.stageWraps) },
+                             onNextStage: won ? onNextStage : nil,
                              onLobby: onLeave, onAgain: onAgain)
     }
 
@@ -255,6 +259,7 @@ struct GameView<M: GameModel>: View {
             let mode: String
             if (game as? OnlineGame)?.isFriend == true { mode = "friend" }
             else if !game.isOnline { mode = "ai_practice" }
+            else if game.stage != nil { mode = "stage" }
             else if game.isAi { mode = "ai_rated" }
             else { mode = "random" }
             let result = game.winner.map { $0 == me ? "win" : "lose" } ?? "none"
@@ -293,7 +298,8 @@ struct GameView<M: GameModel>: View {
             Button(t("계속하기"), role: .cancel) {}
             Button(t("나가기"), role: .destructive) { onLeave() }
         } message: {
-            Text(!game.isOnline ? t("연습 게임이 끝나요.")
+            Text(game.stage != nil ? StageText.leave
+                 : !game.isOnline ? t("연습 게임이 끝나요.")
                  : game.isAi && game.noLossPenalty ? tr("지금 나가면 패배로 처리되지만 이 판은 감점이 없어요. 사람 상대는 계속 찾아요.",
                                 "Leaving counts as a loss, but you won't lose points in this game. We'll keep looking for a real opponent.",
                                 zh: "现在离开会判负，但这局不扣分。会继续为你寻找真人对手。", hi: "छोड़ने पर हार मानी जाएगी, पर इस गेम में अंक नहीं कटेंगे। असली विरोधी की खोज जारी रहेगी।", es: "Salir cuenta como derrota, pero en esta partida no pierdes puntos. Seguiremos buscando un rival real.",
@@ -608,6 +614,9 @@ struct ResultOverlay: View {
     var extraLines: [String] = []
     /// 이겼으면 승리 공유 카드
     var share: WinShare? = nil
+    /// 🗺️ 모험이면 점수 대신 이야기 · 보상, 이겼고 다음 스테이지가 있으면 "다음 이야기"
+    var stage: StageResult? = nil
+    var onNextStage: (() -> Void)? = nil
     let onLobby: () -> Void
     let onAgain: (() -> Void)?
 
@@ -715,7 +724,10 @@ struct ResultOverlay: View {
                     .font(.system(size: 32, weight: .black))
                     .foregroundColor(won ? UiColor.primaryDark : UiColor.text)
                 Text(reasonText).foregroundColor(UiColor.text.opacity(0.7))
-                if online {
+                if let stage {
+                    stage
+                    coinSummary
+                } else if online {
                     Text(delta.map { d in d >= 0 ? "+" + pts(d) : pts(d) } ?? t("점수 계산 중…"))
                         .font(.system(size: 26, weight: .black))
                         .foregroundColor((delta ?? 0) >= 0 ? UiColor.accent : UiColor.danger)
@@ -768,8 +780,8 @@ struct ResultOverlay: View {
                 }
                 if let share { WinShareButton(share: share).padding(.top, 6) }
                 HStack(spacing: 10) {
-                    if let onAgain {
-                        Button(t("한 판 더"), action: onAgain)
+                    if let again = onNextStage ?? onAgain {
+                        Button(againLabel, action: again)
                             .foregroundColor(UiColor.text)
                             .padding(.horizontal, 18).padding(.vertical, 10)
                             .overlay(Capsule().stroke(UiColor.text.opacity(0.4)))
@@ -785,6 +797,13 @@ struct ResultOverlay: View {
             .background(RoundedRectangle(cornerRadius: 32).fill(.white))
             .padding(32)
         }
+    }
+
+    /// 🗺️ 모험: 이겼으면 다음 이야기(마지막이면 다시 하기), 졌으면 다시 도전
+    private var againLabel: String {
+        guard stage != nil else { return t("한 판 더") }
+        if onNextStage != nil { return StageText.next }
+        return won ? StageText.again : StageText.retry
     }
 
     private var reasonText: String {

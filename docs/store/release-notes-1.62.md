@@ -84,9 +84,9 @@ Android 1.62.3 (89) · iOS 1.24.3. (1.62.0 · 1.24와 내용이 같고, 쉬움 A
 </id>
 ```
 
-## App Store (iOS 1.24.1)
+## App Store (iOS 1.24.4)
 
-App Store Connect → 1.24.1 버전 → 각 언어의 '이 버전의 새로운 기능' 칸에 붙여넣으세요.
+App Store Connect → 1.24.4 버전 → 각 언어의 '이 버전의 새로운 기능' 칸에 붙여넣으세요.
 순서는 App Store Connect 언어 목록과 같아요 (영어(미국)가 기본).
 
 ### 영어(미국) · English

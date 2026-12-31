@@ -906,7 +906,7 @@ private fun LobbyScreen(vm: AppViewModel) {
                             Spacer(Modifier.height(4.dp))
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.tourSpot(TourSpot.RANKS).clickable { showRanks = true },
+                                modifier = Modifier.clickable { showRanks = true },
                             ) {
                                 RankBadge(p.score)
                                 Spacer(Modifier.width(4.dp))
@@ -1005,7 +1005,7 @@ private fun LobbyScreen(vm: AppViewModel) {
                     if (ui.onlineAvailable) LobbyIconButton(
                         "🗺️", StageText.menu,
                         badge = if (p.stageClear < com.bubble.game.game.Stages.all.size) "!" else null,
-                        scale = sideScale, onClick = { vm.openAdventure() },
+                        scale = sideScale, modifier = Modifier.tourSpot(TourSpot.ADVENTURE), onClick = { vm.openAdventure() },
                     )
                     if (!p.starterPack) LobbyIconButton("🎁", tr("선물", "Gift", zh = "礼包", hi = "उपहार", es = "Regalo", fr = "Cadeau", ar = "هدية", de = "Geschenk", pt = "Presente", ru = "Подарок", ja = "プレゼント", th = "ของขวัญ", vi = "Quà", id = "Hadiah", tw = "禮包"), badge = "!", wiggle = true, scale = sideScale, onClick = { showStarter = true })
                 }
@@ -1024,6 +1024,8 @@ private fun LobbyScreen(vm: AppViewModel) {
             }
             Spacer(Modifier.height(10.dp))
         }
+        // 🧭 로비 안내는 두 버튼을 한 번에 짚음
+        Column(Modifier.tourSpot(TourSpot.MATCH)) {
                 BigButton(
                     text = tr("🎲  랜덤 매칭", "🎲  Random Match", zh = "🎲  随机匹配", hi = "🎲  रैंडम मैच", es = "🎲  Partida aleatoria", fr = "🎲  Match aléatoire", ar = "🎲  مباراة عشوائية", de = "🎲  Zufallsmatch", pt = "🎲  Partida aleatória", ru = "🎲  Случайный матч", ja = "🎲  ランダムマッチ", th = "🎲  จับคู่สุ่ม", vi = "🎲  Ghép trận ngẫu nhiên", id = "🎲  Laga Acak", tw = "🎲  隨機配對"),
                     sub = tr(
@@ -1036,7 +1038,6 @@ private fun LobbyScreen(vm: AppViewModel) {
         zh = "10 秒内没有对手将与 🤖 AI 对战 · 输了也不扣分", hi = "10 सेकंड में विरोधी नहीं तो 🤖 AI · हारने पर अंक नहीं कटेंगे", es = "¿Sin rival en 10 s? Juegas contra 🤖 IA · Si pierdes, no pierdes puntos", fr = "Pas d’adversaire en 10 s ? 🤖 IA · Aucune perte de points", ar = "لا خصم خلال 10 ث؟ ستواجه 🤖 الذكاء الاصطناعي · بلا خسارة نقاط", de = "Kein Gegner in 10 s? 🤖 KI · Kein Punktverlust bei Niederlage", pt = "Sem rival em 10 s? Enfrente 🤖 IA · Sem perder pontos", ru = "Нет соперника за 10 с? 🤖 ИИ · Очки не снимут", ja = "10秒以内に相手がいなければ 🤖 AIと対戦 · 負けても減点なし", th = "ไม่มีคู่แข่งใน 10 วิ? เจอ 🤖 AI · แพ้ก็ไม่เสียแต้ม", vi = "Không có đối thủ trong 10s? Đấu 🤖 AI · Thua không bị trừ điểm", id = "Tak ada lawan dalam 10 dtk? Lawan 🤖 AI · Kalah tak kurangi poin", tw = "10 秒內沒有對手將與 🤖 AI 對戰 · 輸了也不扣分",
         ),
                     enabled = canPlayOnline,
-                    modifier = Modifier.tourSpot(TourSpot.MATCH),
                     onClick = vm::startMatching,
                 )
         Spacer(Modifier.height(10.dp))
@@ -1051,6 +1052,7 @@ private fun LobbyScreen(vm: AppViewModel) {
                 Text(tr("🤖  AI 대전", "🤖  AI Battle", zh = "🤖  AI 对战", hi = "🤖  AI मुकाबला", es = "🤖  Batalla contra IA", fr = "🤖  Combat contre l’IA", ar = "🤖  معركة ضد الذكاء الاصطناعي", de = "🤖  KI-Duell", pt = "🤖  Batalha contra IA", ru = "🤖  Бой с ИИ", ja = "🤖  AI対戦", th = "🤖  แข่งกับ AI", vi = "🤖  Đấu với AI", id = "🤖  Laga AI", tw = "🤖  AI 對戰"), fontSize = 18.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
                 Text(AiLevel.entries.joinToString(" · ") { it.label }, fontSize = 12.sp, textAlign = TextAlign.Center)
             }
+        }
         }
     }
     val calm = ui.isCalm() && !prologueOn && !popupOn && !renaming && !confirmDelete && canPlayOnline

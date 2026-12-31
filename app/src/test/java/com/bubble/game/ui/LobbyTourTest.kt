@@ -57,12 +57,15 @@ class LobbyTourTest {
     }
 
     @Test
-    fun finishingTourWithPlayStartsMatching() {
+    fun finishingTourWithPlayStartsFirstStage() {
         val vm = show(newbie)
+        // 스테이지는 로그인했을 때만 시작되므로 로그인한 것처럼
+        AppViewModel::class.java.getDeclaredField("uid").apply { isAccessible = true }.set(vm, "me")
         assertEquals(null, vm.lobby.value.error)
         vm.finishLobbyTour(true)
-        // 테스트에는 서버가 없어서 매칭을 시작하자마자 오류로 끝남 → 매칭을 시도했는지만 확인
-        assertTrue(vm.screen.value is Screen.Matching || vm.lobby.value.error != null)
+        // 서버가 없어 곧 로비로 돌아오지만, 랜덤 매칭이 아니라 1번 스테이지를 시작했는지 확인
+        assertEquals(1, vm.game.value.stage)
+        assertFalse(vm.screen.value is Screen.Matching)
     }
 
     @Test

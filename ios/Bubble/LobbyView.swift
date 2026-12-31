@@ -61,6 +61,8 @@ struct LobbyView: View {
     @State private var showRanking = false
     @State private var showFriends = false
     @State private var showDaily = false
+    /// 🧭 로비 안내 끝에서 모험을 시작하는 중 (서버를 기다리는 동안 📅 출석 팝업이 끼어들지 않게)
+    @State private var startingStage = false
     @State private var showStarter = false
     @State private var showAi = false
     @State private var showSettings = false
@@ -236,6 +238,7 @@ struct LobbyView: View {
                             LobbyIconButton(emoji: "🗺️", label: StageText.menu, badge: p.stageClear < Stages.all.count ? "!" : nil, paused: popupOn) {
                                 online.adventure = Stages.next(cleared: p.stageClear)
                             }
+                            .tourSpot(.adventure)
                             if !p.starterPack {
                                 LobbyIconButton(emoji: "🎁", label: LobbyText.gift, badge: "!", wiggle: true, paused: popupOn) { showStarter = true }
                             }
@@ -253,6 +256,8 @@ struct LobbyView: View {
                     BackgroundMatchChip(until: until, compact: false, onCancel: onStopSearching)
                         .background(Capsule().fill(Color.white).shadow(radius: 3))
                 }
+                // 🧭 로비 안내는 두 버튼을 한 번에 짚음
+                VStack(spacing: 8) {
                 Button(action: onRandomMatch) {
                     VStack(spacing: 2) {
                         Text(t("🎲  랜덤 매칭")).font(.system(size: 22, weight: .black))
@@ -277,7 +282,6 @@ struct LobbyView: View {
                     .background(RoundedRectangle(cornerRadius: 28).fill(UiColor.primary.opacity(online.profile == nil ? 0.4 : 1)))
                 }
                 .disabled(online.profile == nil)
-                .tourSpot(.match)
                 Button { showAi = true } label: {
                     VStack(spacing: 2) {
                         Text(t("🤖 AI 대전")).font(.system(size: 19, weight: .black))
@@ -289,6 +293,8 @@ struct LobbyView: View {
                     .frame(maxWidth: .infinity, minHeight: 56)
                     .background(RoundedRectangle(cornerRadius: 24).fill(UiColor.accent))
                 }
+                }
+                .tourSpot(.match)
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
@@ -305,7 +311,7 @@ struct LobbyView: View {
     }
 
     /// 📅 오늘 출석을 안 했으면 하루 한 번 (로비 안내가 끝난 뒤, 사람 상대를 찾는 중이 아닐 때)
-    private var askCheckin: Bool { calm && !tourOn && searchingUntil == nil && online.checkinPopupDue }
+    private var askCheckin: Bool { calm && !tourOn && !startingStage && searchingUntil == nil && online.checkinPopupDue }
 
     var body: some View {
         lobbyMain
@@ -313,8 +319,9 @@ struct LobbyView: View {
             GeometryReader { geo in
                 if tourOn {
                     LobbyTour(rects: spots.mapValues { geo[$0] }, height: geo.size.height) { play in
+                        startingStage = play
                         online.finishLobbyTour(play: play)
-                        if play { onRandomMatch() }
+                        if play { onStartStage(Stages.next(cleared: online.profile?.stageClear ?? 0)) }
                     }
                     .transition(.opacity)
                 }
@@ -609,7 +616,6 @@ struct LobbyView: View {
                             Text(t("  계급표 ›")).font(.system(size: 12, weight: .bold)).foregroundColor(UiColor.accent).lineLimit(1).fixedSize()
                         }
                     }
-                    .tourSpot(.ranks)
                     Text(tr("\(p.wins)승 \(p.losses)패 · 💖 \(p.potions) · 💰 \(p.coins)", "\(p.wins)W \(p.losses)L · 💖 \(p.potions) · 💰 \(p.coins)",
                             zh: "\(p.wins)胜 \(p.losses)负 · 💖 \(p.potions) · 💰 \(p.coins)", hi: "\(p.wins)जीत \(p.losses)हार · 💖 \(p.potions) · 💰 \(p.coins)", es: "\(p.wins)V \(p.losses)D · 💖 \(p.potions) · 💰 \(p.coins)", fr: "\(p.wins)V \(p.losses)D · 💖 \(p.potions) · 💰 \(p.coins)", ar: "\(p.wins) فوز \(p.losses) خسارة · 💖 \(p.potions) · 💰 \(p.coins)", de: "\(p.wins)S \(p.losses)N · 💖 \(p.potions) · 💰 \(p.coins)", pt: "\(p.wins)V \(p.losses)D · 💖 \(p.potions) · 💰 \(p.coins)", ru: "\(p.wins)П \(p.losses)Пр · 💖 \(p.potions) · 💰 \(p.coins)", ja: "\(p.wins)勝 \(p.losses)敗 · 💖 \(p.potions) · 💰 \(p.coins)", th: "ชนะ \(p.wins) แพ้ \(p.losses) · 💖 \(p.potions) · 💰 \(p.coins)", vi: "\(p.wins)T \(p.losses)B · 💖 \(p.potions) · 💰 \(p.coins)", id: "\(p.wins)M \(p.losses)K · 💖 \(p.potions) · 💰 \(p.coins)", tw: "\(p.wins)勝 \(p.losses)負 · 💖 \(p.potions) · 💰 \(p.coins)"))
                         .font(.system(size: 13)).foregroundColor(UiColor.text.opacity(0.7))

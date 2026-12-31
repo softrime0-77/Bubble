@@ -102,8 +102,9 @@ jobs:
           shot lobby_in_ko -lang ko -demo lobby
           shot shop_ko -lang ko -demo shop
           shot tour_checkin_ko -lang ko -demo tour
-          shot tour_ranks_ko -lang ko -demo tour -step 2
-          shot tour_match_ko -lang ko -demo tour -step 4
+          shot tour_friends_ko -lang ko -demo tour -step 2
+          shot tour_match_ko -lang ko -demo tour -step 3
+          shot tour_adventure_ko -lang ko -demo tour -step 4
           shot tour_checkin_ar -lang ar -demo tour
           shot revive_ko -lang ko -demo revive
           shot adventure_1_ko -lang ko -demo adventure

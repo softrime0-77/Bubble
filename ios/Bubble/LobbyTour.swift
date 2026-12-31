@@ -2,7 +2,7 @@ import SwiftUI
 
 /// 🧭 로비 안내에서 짚는 곳, 순서대로 (안드로이드 LobbyTour.kt와 같음)
 enum TourSpot: Int, CaseIterable {
-    case checkin, shop, ranks, friends, match
+    case checkin, shop, friends, match, adventure
 
     var text: String {
         switch self {
@@ -10,12 +10,12 @@ enum TourSpot: Int, CaseIterable {
         zh: "📅 每天签到领礼物", hi: "📅 रोज़ हाज़िरी लगाएँ और तोहफ़े पाएँ", es: "📅 Regístrate cada día y recibe regalos", fr: "📅 Pointe chaque jour pour des cadeaux", ar: "📅 سجّل حضورك يوميًا واحصل على هدايا", de: "📅 Täglich einchecken und Geschenke holen", pt: "📅 Faça check-in todo dia e ganhe presentes", ru: "📅 Отмечайтесь каждый день и получайте подарки", ja: "📅 毎日出席してプレゼントをもらおう", th: "📅 เช็คอินทุกวันเพื่อรับของขวัญ", vi: "📅 Điểm danh mỗi ngày để nhận quà", id: "📅 Absen tiap hari dan dapatkan hadiah", tw: "📅 每天簽到領禮物")
         case .shop: return tr("🛒 모은 포인트로 캐릭터,\n뽁뽁이 아이템, 부활물약을 살 수 있어요", "🛒 Spend points on characters, Bubble Wrap and Revive Potions",
         zh: "🛒 用积分购买角色、泡泡膜和复活药水", hi: "🛒 पॉइंट से किरदार, बबल रैप और रिवाइव पोशन खरीदें", es: "🛒 Compra con tus puntos: personajes, plástico de burbujas y poción de revivir", fr: "🛒 Achète avec tes points : persos, papier bulle et potion de résurrection", ar: "🛒 اشترِ بنقاطك الشخصيات وغلاف الفقاعات وجرعة الإحياء", de: "🛒 Mit Punkten kaufen: Figuren, Luftpolster und Wiederbelebungstrank", pt: "🛒 Compre com seus pontos: personagens, plástico bolha e poção de reviver", ru: "🛒 Покупайте за очки: персонажи, пупырка и зелье оживления", ja: "🛒 ためたポイントでキャラ、プチプチ、復活薬が買えるよ", th: "🛒 ใช้แต้มซื้อตัวละคร บับเบิ้ลกันกระแทก และยาชุบชีวิต", vi: "🛒 Dùng điểm mua nhân vật, xốp nổ và thuốc hồi sinh", id: "🛒 Beli karakter, Plastik Gelembung, dan Ramuan Hidup dengan poinmu", tw: "🛒 用積分購買角色、泡泡膜和復活藥水")
-        case .ranks: return tr("🎖 이기면 점수가 올라 계급도 높아져요", "🎖 Win points to climb the ranks",
-        zh: "🎖 赢得分数，提升段位", hi: "🎖 जीतकर अंक पाएँ और रैंक बढ़ाएँ", es: "🎖 Gana puntos y sube de rango", fr: "🎖 Gagne des points et monte en rang", ar: "🎖 اربح النقاط وارتقِ في الرتب", de: "🎖 Gewinne Punkte und steige im Rang auf", pt: "🎖 Ganhe pontos e suba de rank", ru: "🎖 Побеждайте и повышайте ранг", ja: "🎖 勝ってスコアを上げるとランクもアップ", th: "🎖 ชนะเพื่อเก็บแต้มและเลื่อนแรงก์", vi: "🎖 Thắng để tăng điểm và lên hạng", id: "🎖 Menang, kumpulkan poin, naik pangkat", tw: "🎖 贏得分數，提升段位")
         case .friends: return tr("👥 친구와 대전하고 선물도 주고받아요", "👥 Battle friends and trade gifts",
         zh: "👥 和好友对战，互送礼物", hi: "👥 दोस्तों से खेलें और तोहफ़े दें-लें", es: "👥 Juega con amigos e intercambien regalos", fr: "👥 Affronte tes amis et échangez des cadeaux", ar: "👥 العب مع أصدقائك وتبادلوا الهدايا", de: "👥 Spiele mit Freunden und tauscht Geschenke", pt: "👥 Jogue com amigos e troquem presentes", ru: "👥 Играйте с друзьями и обменивайтесь подарками", ja: "👥 友だちと対戦してプレゼントも贈り合おう", th: "👥 สู้กับเพื่อนและแลกของขวัญกัน", vi: "👥 Đấu với bạn bè và tặng quà cho nhau", id: "👥 Main bareng teman dan saling kirim hadiah", tw: "👥 和好友對戰，互送禮物")
-        case .match: return tr("🎲 이제 진짜 상대와 한 판 해 볼까요?", "🎲 Ready for a real opponent?",
-        zh: "🎲 现在来和真正的对手打一局吧？", hi: "🎲 अब असली विरोधी से खेलें?", es: "🎲 ¿Listo para un rival de verdad?", fr: "🎲 Prêt pour un vrai adversaire ?", ar: "🎲 هل أنت مستعد لخصم حقيقي؟", de: "🎲 Bereit für einen echten Gegner?", pt: "🎲 Pronto para um rival de verdade?", ru: "🎲 Готовы к настоящему сопернику?", ja: "🎲 今度は本当の相手と勝負してみる？", th: "🎲 พร้อมสู้กับคู่แข่งจริงหรือยัง?", vi: "🎲 Sẵn sàng gặp đối thủ thật chưa?", id: "🎲 Siap lawan pemain sungguhan?", tw: "🎲 現在來和真正的對手打一局吧？")
+        case .match: return tr("🤖 AI와 연습하거나\n🎲 진짜 상대와 겨뤄요", "Practice with 🤖 AI\nor face 🎲 real opponents",
+        zh: "和 🤖 AI 练习，\n或与 🎲 真人对手较量", hi: "🤖 AI के साथ अभ्यास करें\nया 🎲 असली विरोधी से खेलें", es: "Practica con la 🤖 IA\no juega contra 🎲 rivales de verdad", fr: "Entraîne-toi contre l’🤖 IA\nou affronte de 🎲 vrais adversaires", ar: "تدرّب مع 🤖 الذكاء الاصطناعي\nأو واجه 🎲 خصومًا حقيقيين", de: "Übe gegen die 🤖 KI\noder spiele gegen 🎲 echte Gegner", pt: "Treine com a 🤖 IA\nou enfrente 🎲 rivais de verdade", ru: "Тренируйтесь с 🤖 ИИ\nили играйте с 🎲 настоящими соперниками", ja: "🤖 AIと練習したり、\n🎲 本当の相手と勝負しよう", th: "ฝึกกับ 🤖 AI\nหรือสู้กับ 🎲 คู่แข่งจริง", vi: "Luyện tập với 🤖 AI\nhoặc đấu với 🎲 đối thủ thật", id: "Latihan dengan 🤖 AI\natau lawan 🎲 pemain sungguhan", tw: "和 🤖 AI 練習，\n或與 🎲 真人對手較量")
+        case .adventure: return tr("🗺️ 햄스터 모험!\n쉬운 첫 스테이지부터 시작해 볼까요?", "🗺️ Hamster Adventure!\nReady to start with an easy first stage?",
+        zh: "🗺️ 仓鼠大冒险！\n从简单的第一关开始吧？", hi: "🗺️ हैम्स्टर का सफ़र!\nआसान पहले स्टेज से शुरू करें?", es: "🗺️ ¡Aventura hámster!\n¿Empezamos por un primer nivel fácil?", fr: "🗺️ L’aventure du hamster !\nOn commence par une première étape facile ?", ar: "🗺️ مغامرة الهامستر!\nهل نبدأ بالمرحلة الأولى السهلة؟", de: "🗺️ Hamster-Abenteuer!\nStarten wir mit der leichten ersten Stufe?", pt: "🗺️ Aventura do hamster!\nVamos começar pela primeira fase, bem fácil?", ru: "🗺️ Приключение хомяка!\nНачнём с лёгкого первого этапа?", ja: "🗺️ ハムスターの冒険！\nやさしい最初のステージから始めてみる？", th: "🗺️ การผจญภัยของแฮมสเตอร์!\nเริ่มจากด่านแรกง่าย ๆ กันไหม?", vi: "🗺️ Cuộc phiêu lưu của Hamster!\nBắt đầu từ màn đầu tiên thật dễ nhé?", id: "🗺️ Petualangan Hamster!\nMulai dari tahap pertama yang mudah?", tw: "🗺️ 倉鼠大冒險！\n從簡單的第一關開始吧？")
         }
     }
 
@@ -40,7 +40,7 @@ extension View {
 }
 
 /// 🧭 로그인하고 처음 온 로비에서 메뉴를 하나씩 짚어 주는 안내. 화면 아무 데나 누르면 다음.
-/// 끝나면 [onDone] (true면 바로 🎲 랜덤 매칭 시작)
+/// 끝나면 [onDone] (true면 바로 🗺️ 모험 스테이지 시작)
 struct LobbyTour: View {
     let rects: [TourSpot: CGRect]
     let height: CGFloat
@@ -78,7 +78,7 @@ struct LobbyTour: View {
                 TourHole(hole: hole)
                     .fill(Color(hex: 0x302040, alpha: 0.65), style: FillStyle(eoFill: true))
                     .contentShape(TourHole(hole: .zero))
-                    // 마지막은 실수로 대전이 시작되지 않게 🎲 버튼 자리를 눌렀을 때만
+                    // 마지막은 실수로 대전이 시작되지 않게 🗺️ 버튼 자리를 눌렀을 때만
                     .onTapGesture { at in if !last || hole.contains(at) { next() } }
                 TimelineView(.animation) { tl in
                     let bob = CGFloat(0.5 + 0.5 * sin(tl.date.timeIntervalSinceReferenceDate * 5))

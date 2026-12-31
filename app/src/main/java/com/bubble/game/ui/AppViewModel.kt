@@ -397,13 +397,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** 로비 안내를 아직 안 봤는지 */
     val lobbyTour: StateFlow<Boolean> = _lobbyTour.asStateFlow()
 
-    /** 로비 안내 끝 (또는 건너뛰기). [play]면 바로 랜덤 매칭 */
+    /** 로비 안내 끝 (또는 건너뛰기). [play]면 바로 🗺️ 모험의 다음 스테이지 (처음이면 1번) */
     fun finishLobbyTour(play: Boolean) {
         if (!_lobbyTour.value) return
         _lobbyTour.value = false
         prefs.edit().putBoolean("lobbyTourSeen", true).apply()
         Track.lobbyTour(if (play) "play" else "skip")
-        if (play) startMatching()
+        if (play) startStage(com.bubble.game.game.Stages.next(_lobby.value.profile?.stageClear ?: 0))
     }
 
     /** 오늘 출석을 아직 안 했고, 이 폰에서 오늘 출석 팝업을 띄운 적도 없으면 true */

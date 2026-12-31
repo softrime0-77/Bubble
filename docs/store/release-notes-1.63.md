@@ -12,6 +12,7 @@ Android 1.63.0 (91) · iOS 1.25.
 - 첫 스테이지는 아주 쉽고 조금씩 어려워져서, 처음 온 분도 편하게 시작할 수 있어요
 - 스테이지를 처음 깨면 코인과 부활물약을, 일부 스테이지에서는 뽁뽁이도 드려요
 - AI 대전이 가끔 멈추던 문제를 고쳤어요
+- 튜토리얼은 더 짧게, 로비 안내는 더 알기 쉽게 바꿨어요
 - 자잘한 개선 및 버그 수정
 </ko-KR>
 <en-US>
@@ -19,6 +20,7 @@ Android 1.63.0 (91) · iOS 1.25.
 - The first stage is very easy and each one gets a little harder, so it's great for beginners
 - Clear a stage for the first time to earn coins and revive potions, plus Bubble Wrap on some stages
 - Fixed AI battles sometimes freezing
+- Shorter tutorial and a clearer lobby guide
 - Minor improvements and bug fixes
 </en-US>
 <zh-CN>
@@ -26,6 +28,7 @@ Android 1.63.0 (91) · iOS 1.25.
 - 第一关非常简单，之后逐渐变难，新手也能轻松上手
 - 首次通关可获得金币和复活药水，部分关卡还送泡泡膜
 - 修复了 AI 对战偶尔卡住的问题
+- 教程更短，大厅引导更清楚
 - 细节优化与问题修复
 </zh-CN>
 <zh-TW>
@@ -33,6 +36,7 @@ Android 1.63.0 (91) · iOS 1.25.
 - 第一關非常簡單，之後逐漸變難，新手也能輕鬆上手
 - 首次通關可獲得金幣和復活藥水，部分關卡還送泡泡膜
 - 修正了 AI 對戰偶爾卡住的問題
+- 教學更短，大廳導覽更清楚
 - 細節優化與問題修正
 </zh-TW>
 <ja-JP>
@@ -40,6 +44,7 @@ Android 1.63.0 (91) · iOS 1.25.
 - 最初のステージはとてもかんたん。少しずつ難しくなるので、はじめての方も安心です
 - 初クリアでコインと復活薬、一部のステージではプチプチももらえます
 - AI対戦がときどき止まる不具合を修正
+- チュートリアルを短くし、ロビー案内をわかりやすくしました
 - 細かな改善と不具合の修正
 </ja-JP>
 <hi-IN>
@@ -47,6 +52,7 @@ Android 1.63.0 (91) · iOS 1.25.
 - पहला स्टेज बहुत आसान है और आगे थोड़ा-थोड़ा कठिन होता है, नए खिलाड़ियों के लिए बढ़िया
 - स्टेज पहली बार जीतने पर कॉइन और रिवाइव पोशन, कुछ स्टेज पर बबल रैप भी
 - AI मुकाबला कभी-कभी अटकने की समस्या ठीक की
+- ट्यूटोरियल छोटा और लॉबी गाइड ज़्यादा आसान
 - छोटे सुधार और बग फ़िक्स
 </hi-IN>
 <es-ES>
@@ -54,6 +60,7 @@ Android 1.63.0 (91) · iOS 1.25.
 - El primer nivel es muy fácil y luego sube poco a poco, ideal para principiantes
 - La primera vez que superas un nivel ganas monedas y pociones de revivir, y en algunos también plástico de burbujas
 - Corregido: las batallas contra la IA a veces se quedaban paradas
+- Tutorial más corto y guía del lobby más clara
 - Pequeñas mejoras y correcciones
 </es-ES>
 <fr-FR>
@@ -61,6 +68,7 @@ Android 1.63.0 (91) · iOS 1.25.
 - La première étape est très facile, puis la difficulté monte peu à peu : idéal pour débuter
 - Première réussite d’une étape : pièces et potions de résurrection, et du papier bulle sur certaines
 - Correction des combats contre l’IA qui se bloquaient parfois
+- Tutoriel plus court et guide du salon plus clair
 - Petites améliorations et corrections de bugs
 </fr-FR>
 <ar>
@@ -68,6 +76,7 @@ Android 1.63.0 (91) · iOS 1.25.
 - المرحلة الأولى سهلة جدًا ثم تزداد الصعوبة تدريجيًا، وهي مناسبة للمبتدئين
 - عند إكمال مرحلة لأول مرة تحصل على عملات وجرعات إحياء، ومعها غلاف فقاعات في بعض المراحل
 - إصلاح توقف معارك الذكاء الاصطناعي أحيانًا
+- درس تعليمي أقصر ودليل أوضح للردهة
 - تحسينات صغيرة وإصلاح أخطاء
 </ar>
 <de-DE>
@@ -75,6 +84,7 @@ Android 1.63.0 (91) · iOS 1.25.
 - Die erste Stufe ist sehr leicht, danach wird es langsam schwerer – ideal für Einsteiger
 - Beim ersten Sieg gibt es Münzen und Wiederbelebungstränke, in manchen Stufen auch Luftpolster
 - Behoben: KI-Duelle blieben manchmal hängen
+- Kürzeres Tutorial und klarere Lobby-Einführung
 - Kleine Verbesserungen und Fehlerbehebungen
 </de-DE>
 <pt-BR>
@@ -82,6 +92,7 @@ Android 1.63.0 (91) · iOS 1.25.
 - A primeira fase é muito fácil e depois fica um pouco mais difícil, ótimo para iniciantes
 - Na primeira vitória de cada fase você ganha moedas e poções de reviver, e em algumas também plástico bolha
 - Corrigido: batalhas contra a IA às vezes travavam
+- Tutorial mais curto e guia do lobby mais claro
 - Pequenas melhorias e correções de bugs
 </pt-BR>
 <ru-RU>
@@ -89,6 +100,7 @@ Android 1.63.0 (91) · iOS 1.25.
 - Первый этап очень лёгкий, дальше сложность понемногу растёт — отлично для новичков
 - За первое прохождение этапа — монеты и зелья оживления, а на некоторых ещё и пупырка
 - Исправлено: бои с ИИ иногда зависали
+- Обучение короче, подсказки в лобби понятнее
 - Небольшие улучшения и исправления ошибок
 </ru-RU>
 <th>
@@ -96,6 +108,7 @@ Android 1.63.0 (91) · iOS 1.25.
 - ด่านแรกง่ายมาก แล้วค่อย ๆ ยากขึ้น เหมาะกับผู้เล่นใหม่
 - ผ่านด่านครั้งแรกรับเหรียญและยาชุบชีวิต บางด่านได้บับเบิ้ลกันกระแทกด้วย
 - แก้ปัญหาแข่งกับ AI แล้วค้างเป็นบางครั้ง
+- บทสอนสั้นลง และแนะนำล็อบบี้เข้าใจง่ายขึ้น
 - ปรับปรุงเล็กน้อยและแก้ไขข้อบกพร่อง
 </th>
 <vi>
@@ -103,6 +116,7 @@ Android 1.63.0 (91) · iOS 1.25.
 - Màn đầu rất dễ rồi khó dần, hợp với người mới chơi
 - Lần đầu qua màn nhận xu và thuốc hồi sinh, một số màn còn tặng Xốp nổ
 - Sửa lỗi trận đấu với AI đôi khi bị đứng
+- Hướng dẫn ngắn hơn, giới thiệu sảnh dễ hiểu hơn
 - Cải thiện nhỏ và sửa lỗi
 </vi>
 <id>
@@ -110,6 +124,7 @@ Android 1.63.0 (91) · iOS 1.25.
 - Tahap pertama sangat mudah lalu makin sulit sedikit demi sedikit, cocok untuk pemula
 - Pertama kali menyelesaikan tahap dapat koin dan ramuan bangkit, beberapa tahap juga memberi Plastik Gelembung
 - Memperbaiki laga AI yang kadang macet
+- Tutorial lebih singkat dan panduan lobi lebih jelas
 - Peningkatan kecil dan perbaikan bug
 </id>
 ```
@@ -125,6 +140,7 @@ App Store Connect → 1.25 버전 → 각 언어의 '이 버전의 새로운 기
 - The first stage is very easy and each one gets a little harder, so it's great for beginners
 - Clear a stage for the first time to earn coins and revive potions, plus Bubble Wrap on some stages
 - Fixed AI battles sometimes freezing
+- Shorter tutorial and a clearer lobby guide
 - Minor improvements and bug fixes
 ```
 
@@ -134,6 +150,7 @@ App Store Connect → 1.25 버전 → 각 언어의 '이 버전의 새로운 기
 - Die erste Stufe ist sehr leicht, danach wird es langsam schwerer – ideal für Einsteiger
 - Beim ersten Sieg gibt es Münzen und Wiederbelebungstränke, in manchen Stufen auch Luftpolster
 - Behoben: KI-Duelle blieben manchmal hängen
+- Kürzeres Tutorial und klarere Lobby-Einführung
 - Kleine Verbesserungen und Fehlerbehebungen
 ```
 
@@ -143,6 +160,7 @@ App Store Connect → 1.25 버전 → 각 언어의 '이 버전의 새로운 기
 - Первый этап очень лёгкий, дальше сложность понемногу растёт — отлично для новичков
 - За первое прохождение этапа — монеты и зелья оживления, а на некоторых ещё и пупырка
 - Исправлено: бои с ИИ иногда зависали
+- Обучение короче, подсказки в лобби понятнее
 - Небольшие улучшения и исправления ошибок
 ```
 
@@ -152,6 +170,7 @@ App Store Connect → 1.25 버전 → 각 언어의 '이 버전의 새로운 기
 - Màn đầu rất dễ rồi khó dần, hợp với người mới chơi
 - Lần đầu qua màn nhận xu và thuốc hồi sinh, một số màn còn tặng Xốp nổ
 - Sửa lỗi trận đấu với AI đôi khi bị đứng
+- Hướng dẫn ngắn hơn, giới thiệu sảnh dễ hiểu hơn
 - Cải thiện nhỏ và sửa lỗi
 ```
 
@@ -161,6 +180,7 @@ App Store Connect → 1.25 버전 → 각 언어의 '이 버전의 새로운 기
 - El primer nivel es muy fácil y luego sube poco a poco, ideal para principiantes
 - La primera vez que superas un nivel ganas monedas y pociones de revivir, y en algunos también plástico de burbujas
 - Corregido: las batallas contra la IA a veces se quedaban paradas
+- Tutorial más corto y guía del lobby más clara
 - Pequeñas mejoras y correcciones
 ```
 
@@ -170,6 +190,7 @@ App Store Connect → 1.25 버전 → 각 언어의 '이 버전의 새로운 기
 - المرحلة الأولى سهلة جدًا ثم تزداد الصعوبة تدريجيًا، وهي مناسبة للمبتدئين
 - عند إكمال مرحلة لأول مرة تحصل على عملات وجرعات إحياء، ومعها غلاف فقاعات في بعض المراحل
 - إصلاح توقف معارك الذكاء الاصطناعي أحيانًا
+- درس تعليمي أقصر ودليل أوضح للردهة
 - تحسينات صغيرة وإصلاح أخطاء
 ```
 
@@ -179,6 +200,7 @@ App Store Connect → 1.25 버전 → 각 언어의 '이 버전의 새로운 기
 - Tahap pertama sangat mudah lalu makin sulit sedikit demi sedikit, cocok untuk pemula
 - Pertama kali menyelesaikan tahap dapat koin dan ramuan bangkit, beberapa tahap juga memberi Plastik Gelembung
 - Memperbaiki laga AI yang kadang macet
+- Tutorial lebih singkat dan panduan lobi lebih jelas
 - Peningkatan kecil dan perbaikan bug
 ```
 
@@ -188,6 +210,7 @@ App Store Connect → 1.25 버전 → 각 언어의 '이 버전의 새로운 기
 - 最初のステージはとてもかんたん。少しずつ難しくなるので、はじめての方も安心です
 - 初クリアでコインと復活薬、一部のステージではプチプチももらえます
 - AI対戦がときどき止まる不具合を修正
+- チュートリアルを短くし、ロビー案内をわかりやすくしました
 - 細かな改善と不具合の修正
 ```
 
@@ -197,6 +220,7 @@ App Store Connect → 1.25 버전 → 각 언어의 '이 버전의 새로운 기
 - 第一關非常簡單，之後逐漸變難，新手也能輕鬆上手
 - 首次通關可獲得金幣和復活藥水，部分關卡還送泡泡膜
 - 修正了 AI 對戰偶爾卡住的問題
+- 教學更短，大廳導覽更清楚
 - 細節優化與問題修正
 ```
 
@@ -206,6 +230,7 @@ App Store Connect → 1.25 버전 → 각 언어의 '이 버전의 새로운 기
 - ด่านแรกง่ายมาก แล้วค่อย ๆ ยากขึ้น เหมาะกับผู้เล่นใหม่
 - ผ่านด่านครั้งแรกรับเหรียญและยาชุบชีวิต บางด่านได้บับเบิ้ลกันกระแทกด้วย
 - แก้ปัญหาแข่งกับ AI แล้วค้างเป็นบางครั้ง
+- บทสอนสั้นลง และแนะนำล็อบบี้เข้าใจง่ายขึ้น
 - ปรับปรุงเล็กน้อยและแก้ไขข้อบกพร่อง
 ```
 
@@ -215,6 +240,7 @@ App Store Connect → 1.25 버전 → 각 언어의 '이 버전의 새로운 기
 - A primeira fase é muito fácil e depois fica um pouco mais difícil, ótimo para iniciantes
 - Na primeira vitória de cada fase você ganha moedas e poções de reviver, e em algumas também plástico bolha
 - Corrigido: batalhas contra a IA às vezes travavam
+- Tutorial mais curto e guia do lobby mais claro
 - Pequenas melhorias e correções de bugs
 ```
 
@@ -224,6 +250,7 @@ App Store Connect → 1.25 버전 → 각 언어의 '이 버전의 새로운 기
 - La première étape est très facile, puis la difficulté monte peu à peu : idéal pour débuter
 - Première réussite d’une étape : pièces et potions de résurrection, et du papier bulle sur certaines
 - Correction des combats contre l’IA qui se bloquaient parfois
+- Tutoriel plus court et guide du salon plus clair
 - Petites améliorations et corrections de bugs
 ```
 
@@ -233,6 +260,7 @@ App Store Connect → 1.25 버전 → 각 언어의 '이 버전의 새로운 기
 - 첫 스테이지는 아주 쉽고 조금씩 어려워져서, 처음 온 분도 편하게 시작할 수 있어요
 - 스테이지를 처음 깨면 코인과 부활물약을, 일부 스테이지에서는 뽁뽁이도 드려요
 - AI 대전이 가끔 멈추던 문제를 고쳤어요
+- 튜토리얼은 더 짧게, 로비 안내는 더 알기 쉽게 바꿨어요
 - 자잘한 개선 및 버그 수정
 ```
 
@@ -242,6 +270,7 @@ App Store Connect → 1.25 버전 → 각 언어의 '이 버전의 새로운 기
 - पहला स्टेज बहुत आसान है और आगे थोड़ा-थोड़ा कठिन होता है, नए खिलाड़ियों के लिए बढ़िया
 - स्टेज पहली बार जीतने पर कॉइन और रिवाइव पोशन, कुछ स्टेज पर बबल रैप भी
 - AI मुकाबला कभी-कभी अटकने की समस्या ठीक की
+- ट्यूटोरियल छोटा और लॉबी गाइड ज़्यादा आसान
 - छोटे सुधार और बग फ़िक्स
 ```
 
@@ -252,5 +281,6 @@ App Store Connect 언어 목록에 없으면 건너뛰세요.
 - 第一关非常简单，之后逐渐变难，新手也能轻松上手
 - 首次通关可获得金币和复活药水，部分关卡还送泡泡膜
 - 修复了 AI 对战偶尔卡住的问题
+- 教程更短，大厅引导更清楚
 - 细节优化与问题修复
 ```

@@ -106,6 +106,9 @@ jobs:
           shot tour_match_ko -lang ko -demo tour -step 4
           shot tour_checkin_ar -lang ar -demo tour
           shot revive_ko -lang ko -demo revive
+          shot adventure_1_ko -lang ko -demo adventure
+          shot adventure_5_ko -lang ko -demo adventure -step 5
+          shot adventure_3_ar -lang ar -demo adventure -step 3
           shot rankup_ko -lang ko -demo rankup
           shot checkin_ko -lang ko -demo checkin
           shot mission_ko -lang ko -demo mission

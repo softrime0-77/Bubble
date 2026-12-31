@@ -98,6 +98,8 @@ struct Profile: Equatable {
     var renameTickets = 0
     /// 🎓 튜토리얼: 보상까지 받았는지 / 한 번 봤는지(건너뛰기 포함)
     var tutorialDone = false
+    /// 🗺️ 햄스터 모험에서 깬 스테이지 수 (0~5)
+    var stageClear = 0
     var tutorialSeen = false
     /// 출석: 마지막으로 받은 날(한국 시간)과 연속 일수
     var checkinDay: String? = nil
@@ -213,6 +215,10 @@ struct OnlineGameDoc {
     var rated: Bool = false
     /// 🎲 랜덤 매칭에서 상대가 없어 넘어온 AI 대전 (서버가 확인함): 져도·나가도 감점 없음
     var fromMatch: Bool = false
+    /// 🗺️ 햄스터 모험 스테이지 번호 (아니면 nil)와 처음 이겨서 받은 💰 · 💖
+    var stage: Int? = nil
+    var stageCoins: Int = 0
+    var stagePotions: Int = 0
     /// 🚩 독립 햄스터 (🌈 땅 주인): VS 입장 연출 · 깃발 자국
     var catLand: Bool = false
     var hamLand: Bool = false
@@ -371,6 +377,8 @@ final class OnlineService: ObservableObject {
     var appActive = true
     /// 🎓 튜토리얼 끝에 상점으로 들어왔으면 상점 맨 위에 캐릭터 안내
     @Published var shopTour = false
+    /// 🗺️ 로비의 햄스터 모험 팝업에서 펼친 스테이지 번호 (nil = 팝업 닫힘)
+    @Published var adventure: Int? = nil
     /// 🌈 땅을 사서 독립! 엔딩 컷
     @Published var landEnding = false
 
@@ -1326,6 +1334,13 @@ final class OnlineService: ObservableObject {
         return id
     }
 
+    /// 🗺️ 햄스터 모험 스테이지 시작 (앞 스테이지를 깼는지, 보상은 서버가 확인)
+    func startStage(_ stage: Int) async throws -> String {
+        let r = try await call("startStage", ["stage": stage, "country": Self.deviceCountry])
+        guard let id = r["gameId"] as? String else { throw ServerError(message: StageText.failed) }
+        return id
+    }
+
     func listenGame(_ id: String, _ onChange: @escaping (OnlineGameDoc) -> Void) -> ListenerRegistration {
         db.collection("games").document(id).addSnapshotListener { snap, _ in
             guard let snap, snap.exists, let g = Self.game(from: snap) else { return }
@@ -1421,6 +1436,7 @@ final class OnlineService: ObservableObject {
             freeRenameUsed: d["freeRenameUsed"] as? Bool ?? false,
             renameTickets: int(d["renameTickets"]) ?? 0,
             tutorialDone: d["tutorialDone"] as? Bool ?? false,
+            stageClear: int(d["stageClear"]) ?? 0,
             tutorialSeen: d["tutorialSeen"] as? Bool ?? false,
             checkinDay: d["checkinDay"] as? String,
             checkinStreak: int(d["checkinStreak"]) ?? 0,
@@ -1485,6 +1501,9 @@ final class OnlineService: ObservableObject {
             vsFriend: d["vsFriend"] as? Bool ?? false,
             rated: d["rated"] as? Bool ?? false,
             fromMatch: d["fromMatch"] as? Bool ?? false,
+            stage: int(d["stage"]),
+            stageCoins: int(d["stageCoins"]) ?? 0,
+            stagePotions: int(d["stagePotions"]) ?? 0,
             catLand: d["catLand"] as? Bool ?? false,
             hamLand: d["hamLand"] as? Bool ?? false,
             lastMove: (d["lastMove"] as? String).flatMap(Move.decode),

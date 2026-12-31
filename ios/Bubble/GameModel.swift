@@ -59,6 +59,10 @@ protocol GameModel: ObservableObject {
     var friendlyMatch: Bool { get }
     /// 🎲 랜덤 매칭에서 넘어온 AI 대전 (서버 확인): 져도·나가도 감점 없음
     var noLossPenalty: Bool { get }
+    /// 🗺️ 햄스터 모험 스테이지 번호 (아니면 nil)와 처음 이겨서 받은 💰 · 💖
+    var stage: Int? { get }
+    var stageCoins: Int { get }
+    var stagePotions: Int { get }
     /// 🎓 튜토리얼 단계 (서버 대전은 항상 nil)
     var tutorial: Int? { get }
     func play(_ move: Move)
@@ -82,6 +86,9 @@ extension GameModel {
     func sendEmote(_ e: Emote) {}
     func toggleEmoteMute() {}
     var tutorialGreet: Bool { false }
+    var stage: Int? { nil }
+    var stageCoins: Int { 0 }
+    var stagePotions: Int { 0 }
 }
 
 /// [side]가 [from] 방울로 (상대 or 자기) [to] 방울을 침. [id]가 바뀔 때마다 한 번 날림.

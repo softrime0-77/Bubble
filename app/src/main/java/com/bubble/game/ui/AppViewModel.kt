@@ -163,6 +163,10 @@ data class GameUi(
     val fallbackAi: Boolean = false,
     /** 서버가 확인한 "매칭에서 넘어온 AI 대전": 져도·나가도 감점 없음 */
     val noLossPenalty: Boolean = false,
+    /** 🗺️ 햄스터 모험 스테이지 번호 (아니면 null)와 처음 이겨서 받은 💰 · 💖 */
+    val stage: Int? = null,
+    val stageCoins: Int = 0,
+    val stagePotions: Int = 0,
     /** 시작할 때 VS 소개 화면을 띄울지 (직접 고른 AI 대전은 바로 시작) */
     val showIntro: Boolean = true,
     /** 이번 판에 내가 ×3 부스터를 썼는지 */
@@ -202,7 +206,7 @@ data class GameUi(
     val nightCoins: Int = 0,
 ) {
     /** 🔮 예언을 쓸 수 있는 판 (점수가 걸린 AI 대전 + 예언 효과) */
-    val canOracle: Boolean get() = scoredAi && !finished && Animal.ORACLE in myFx
+    val canOracle: Boolean get() = scoredAi && stage == null && !finished && Animal.ORACLE in myFx
 
     /** 서버에서 진행하는 점수 걸린 AI 대전 */
     val scoredAi: Boolean get() = online && aiLevel != null
@@ -318,6 +322,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     val mode = when {
                         g.friend -> "friend"
                         !g.online -> "ai_practice"
+                        g.stage != null -> "stage"
                         g.aiLevel != null -> "ai_rated"
                         else -> "random"
                     }
@@ -1516,7 +1521,7 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
             mySide = side,
             turn = og.turn,
             myName = if (side == Side.CAT) og.catName else og.hamName,
-            opponentName = og.vsAi?.let { tr("AI 친구 (${it.label})", "AI Buddy (${it.label})", zh = "AI 伙伴（${it.label}）", hi = "AI दोस्त (${it.label})", es = "Amigo IA (${it.label})", fr = "Copain IA (${it.label})", ar = "رفيق الذكاء الاصطناعي (${it.label})", de = "KI-Kumpel (${it.label})", pt = "Amigo IA (${it.label})", ru = "ИИ-друг (${it.label})", ja = "AIフレンド（${it.label}）", th = "เพื่อน AI (${it.label})", vi = "Bạn AI (${it.label})", id = "Teman AI (${it.label})", tw = "AI 夥伴（${it.label}）") }
+            opponentName = og.stage?.let { com.bubble.game.game.Stages.of(it).cat.label } ?: og.vsAi?.let { tr("AI 친구 (${it.label})", "AI Buddy (${it.label})", zh = "AI 伙伴（${it.label}）", hi = "AI दोस्त (${it.label})", es = "Amigo IA (${it.label})", fr = "Copain IA (${it.label})", ar = "رفيق الذكاء الاصطناعي (${it.label})", de = "KI-Kumpel (${it.label})", pt = "Amigo IA (${it.label})", ru = "ИИ-друг (${it.label})", ja = "AIフレンド（${it.label}）", th = "เพื่อน AI (${it.label})", vi = "Bạn AI (${it.label})", id = "Teman AI (${it.label})", tw = "AI 夥伴（${it.label}）") }
                 ?: if (side == Side.CAT) og.hamName else og.catName,
             opponentScore = if (side == Side.CAT) og.hamScore else og.catScore,
             finished = og.finished,
@@ -1529,6 +1534,9 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
             turnDeadline = if (og.vsAi != null && og.turn != side) null else og.turnStartedAt + og.turnMsOf(og.turn),
             turnSec = if (og.vsAi != null && og.turn != side) null else (og.turnMsOf(og.turn) / 1000).toInt(),
             aiLevel = og.vsAi,
+            stage = og.stage,
+            stageCoins = og.stageCoins,
+            stagePotions = og.stagePotions,
             mySkin = og.skinOf(side),
             myClock = og.clockOf(side),
             opponentClock = og.clockOf(side.opponent),
@@ -1575,6 +1583,51 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
             notice = if (newMove) null else notice,
             busy = false,
         )
+    }
+
+    // ---------- 🗺️ 햄스터 모험 (이야기 스테이지) ----------
+
+    /** 로비의 모험 팝업에서 펼친 스테이지 번호 (null = 팝업 닫힘) */
+    private val _adventure = MutableStateFlow<Int?>(null)
+    val adventure: StateFlow<Int?> = _adventure
+
+    fun openAdventure(stage: Int = com.bubble.game.game.Stages.next(_lobby.value.profile?.stageClear ?: 0)) {
+        _adventure.value = stage
+    }
+
+    fun closeAdventure() { _adventure.value = null }
+
+    /** 스테이지 대전 시작. 보상을 서버가 주므로 서버에 연결됐을 때만 (안 되면 로비에 안내) */
+    fun startStage(stage: Int) {
+        if (uid == null) return
+        stopBackgroundMatch()
+        _adventure.value = null
+        gameJob?.cancel()
+        localTimerJob?.cancel()
+        onlineGameId = null
+        val s = com.bubble.game.game.Stages.of(stage)
+        _lobby.update { it.copy(error = null) }
+        _game.value = GameUi(
+            online = true, busy = true, aiLevel = AiLevel.EASY, stage = stage, showIntro = false,
+            opponentName = s.cat.label, opponentSkin = s.cat,
+        )
+        _screen.value = Screen.Game
+        gameJob = viewModelScope.launch {
+            try {
+                startOnlineGame(repo.startStage(stage, country), showIntro = false)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _screen.value = Screen.Lobby
+                _lobby.update { it.copy(error = StageText.failed) }
+            }
+        }
+    }
+
+    /** 결과 화면의 "다음 이야기": 로비로 돌아가 [stage]번 이야기를 펼침 */
+    fun nextStage(stage: Int) {
+        leaveGame()
+        openAdventure(stage)
     }
 
     // ---------- AI 연습 ----------

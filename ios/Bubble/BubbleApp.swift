@@ -71,7 +71,7 @@ struct RootView: View {
             case .lobby:
                 LobbyView(onStartAi: { startAi($0) }, onRandomMatch: startMatching, onFriendBattle: startFriendBattle, onShop: { screen = .shop },
                           onTutorial: { stopBackgroundMatch(); screen = .local(LocalGame(tutorial: true)) }, onChallenge: startChallenge,
-                          searchingUntil: bgMatchUntil, onStopSearching: stopBackgroundMatch).transition(.opacity)
+                          searchingUntil: bgMatchUntil, onStopSearching: stopBackgroundMatch, onStartStage: startStage).transition(.opacity)
             case .shop:
                 ShopView(onClose: { online.shopTour = false; screen = .lobby }).transition(.move(edge: .trailing))
             case let .matching(started):
@@ -116,7 +116,8 @@ struct RootView: View {
                              onAgain: againAction(game),
                              rewardOffer: refundOffer(game),
                              searchingUntil: game.isAi ? bgMatchUntil : nil,
-                             onStopSearching: stopBackgroundMatch)
+                             onStopSearching: stopBackgroundMatch,
+                             onNextStage: nextStageAction(game))
                     if showVs { VsIntro(game: game) { showVs = false }.transition(.opacity) }
                     // ⏱ 시계 햄스터를 썼으면 시작 때 알림 (VS 소개가 있으면 그다음에)
                     TimeHamsterAlerts(mine: game.myClock, theirs: game.opponentClock, delay: showVs ? 3.1 : 0.3)
@@ -244,6 +245,35 @@ struct RootView: View {
                 openOnline(id, uid: uid, fallback: false, intro: false)
             } catch {
                 screen = .local(LocalGame(level: level))
+            }
+        }
+    }
+
+    /// 🗺️ 햄스터 모험 스테이지 시작. 보상을 서버가 주므로 서버에 연결됐을 때만 (안 되면 로비에 안내)
+    private func startStage(_ n: Int) {
+        guard let uid = online.uid, online.profile != nil else { return }
+        stopBackgroundMatch()
+        online.adventure = nil
+        online.error = nil
+        Task {
+            do {
+                let id = try await online.startStage(n)
+                openOnline(id, uid: uid, fallback: false, intro: false)
+            } catch {
+                screen = .lobby
+                online.error = StageText.failed
+            }
+        }
+    }
+
+    /// 🗺️ 이긴 스테이지 다음이 있으면: 로비로 돌아가 다음 이야기를 펼침 (전면 광고가 있으면 닫힌 뒤에)
+    private func nextStageAction(_ game: OnlineGame) -> (() -> Void)? {
+        guard let n = game.stage, n < Stages.all.count else { return nil }
+        return {
+            game.leave()
+            screen = .lobby
+            Ads.shared.maybeShowInterstitial {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { online.adventure = n + 1 }
             }
         }
     }
@@ -470,6 +500,8 @@ struct RootView: View {
     /// AI 대전이 끝났을 때 "한 판 더" (사람 상대면 없음)
     private func againAction(_ game: OnlineGame) -> (() -> Void)? {
         guard let level = game.aiLevel else { return nil }
+        // 🗺️ 모험은 같은 스테이지를 다시
+        if let n = game.stage { return { game.stop(); startStage(n) } }
         return {
             // 🎲 매칭 대기 중 판(감점 없음)에서 이어 하는 판만 감점 없음, 로비에서 고른 판은 감점
             let noLoss = game.noLossPenalty && bgMatchUntil != nil
@@ -537,6 +569,15 @@ struct RootView: View {
                 p.equipped = .pinkCat
             }
             online.setDemoProfile(p)
+        case "adventure":
+            // 🗺️ 햄스터 모험 팝업 ("-step 3"이면 3번 이야기를 펼침, 앞 스테이지는 깬 것으로)
+            var p = profile
+            p.tutorialDone = true
+            p.tutorialSeen = true
+            let step = args.firstIndex(of: "-step").flatMap { i in i + 1 < args.count ? Int(args[i + 1]) : nil } ?? 1
+            p.stageClear = step - 1
+            online.setDemoProfile(p)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { online.adventure = step }
         case "tour":
             // 🧭 새로 온 사람의 로비 안내 ("-step 4"면 그 단계부터)
             var p = profile

@@ -81,6 +81,9 @@ final class OnlineGame: GameModel {
     @Published private(set) var isFriend = false
     @Published private(set) var friendRated = false
     @Published private(set) var noLossPenalty = false
+    @Published private(set) var stage: Int? = nil
+    @Published private(set) var stageCoins = 0
+    @Published private(set) var stagePotions = 0
     /// 👋 이모지
     @Published private(set) var canEmote = false
     @Published private(set) var myEmote: EmoteShow? = nil
@@ -103,7 +106,7 @@ final class OnlineGame: GameModel {
     var isOnline: Bool { true }
     var friendlyMatch: Bool { isFriend && !friendRated }
     /// 🔮 예언을 쓸 수 있는 판 (점수가 걸린 AI 대전 + 예언 효과)
-    var canOracle: Bool { isAi && !finished && myFx.contains(.oracle) }
+    var canOracle: Bool { isAi && stage == nil && !finished && myFx.contains(.oracle) }
 
     /// 🔮 예언 보기: 서버가 고른 가장 좋은 수를 받아 화면에 보여줌 (한 판 1번, 이기면 점수 절반)
     func oracleHint() {
@@ -271,6 +274,11 @@ final class OnlineGame: GameModel {
         isFriend = g.vsFriend
         friendRated = g.rated
         noLossPenalty = g.vsAi != nil && g.fromMatch
+        stage = g.stage
+        stageCoins = g.stageCoins
+        stagePotions = g.stagePotions
+        // 🗺️ 모험의 상대는 "AI 친구" 대신 고양이 이름
+        if let n = g.stage { opponentName = Stages.of(n).cat.label }
         canEmote = g.vsAi == nil && !g.finished
         // 👋 상대 이모지 듣기 (사람끼리 대전만, 한 번)
         if emoteListener == nil && g.vsAi == nil {

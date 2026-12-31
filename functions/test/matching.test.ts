@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { matchAiOf, nextMatchAi, canSwitchFromAi, isMatchFallback, pickOpponent, rankOpponents, scoreWindow } from "../src/matching";
+import { isAbandoned, matchAiOf, nextMatchAi, canSwitchFromAi, isMatchFallback, pickOpponent, rankOpponents, scoreWindow } from "../src/matching";
 
 const now = 1_000_000;
 const w = (id: string, score: number, waitedMs: number) => ({ id, score, createdAt: now - waitedMs });
@@ -90,4 +90,9 @@ test("random-match AI: goes up after 2 straight wins (from the 3rd game), down a
   assert.equal(play(normal, "LWL").lv, "NORMAL");
   assert.equal(play(normal, "LL").lv, "EASY");
   assert.equal(play(normal, "LLWW").lv, "NORMAL");
+});
+
+test("a random match nobody has moved in for over a minute is abandoned", () => {
+  assert.equal(isAbandoned(1_000, 1_000 + 25_000), false);
+  assert.equal(isAbandoned(1_000, 1_000 + 61_000), true);
 });

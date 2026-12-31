@@ -14,7 +14,7 @@ import { appleNotificationAction, ONESTORE_RECHECK_MS, PLAY_VOIDED_WINDOW_MS, pl
 import { ONESTORE_HOST, ONESTORE_MARKET, ONESTORE_SANDBOX_HOST, OneStorePurchase, oneStorePaid, oneStorePurchaseUrl, oneStoreTokenBody, oneStoreTokenUrl, validOneStoreToken } from "./onestore";
 import { defineBoolean, defineString } from "firebase-functions/params";
 import { normalizeCode, randomCode } from "./referral";
-import { MATCH_TRIES, NEAR_LIMIT, OLDEST_LIMIT, canSwitchFromAi, isMatchFallback, matchAiOf, nextMatchAi, rankOpponents } from "./matching";
+import { MATCH_TRIES, NEAR_LIMIT, OLDEST_LIMIT, canSwitchFromAi, isAbandoned, isMatchFallback, matchAiOf, nextMatchAi, rankOpponents } from "./matching";
 import { GoogleAuth } from "google-auth-library";
 import { createHash } from "node:crypto";
 import { AiLevel, chooseMove, isAiLevel } from "./ai";
@@ -131,6 +131,8 @@ const AI_TURN_MS: Record<AiLevel, number> = { EASY: 20_000, NORMAL: 15_000, HARD
 const AI_LABEL: Record<AiLevel, string> = { EASY: "쉬움", NORMAL: "보통", HARD: "어려움" };
 /** AI가 두기 전에 뜸 들이는 시간. 쉬움(처음 온 사람이 만남)은 무슨 일이 있었는지 볼 수 있게 천천히 */
 const AI_THINK_MS: Record<AiLevel, number> = { EASY: 1_900, NORMAL: 900, HARD: 900 };
+/** AI 차례가 이보다 오래 이어지면 멈춘 것으로 봄 (앱은 이보다 조금 뒤에 claimTimeout을 부름) */
+const AI_STUCK_MS = 6_000;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
@@ -846,7 +848,12 @@ export const matchmake = onCall(async (req) => {
     // 이미 매칭됐고 그 게임이 아직 진행 중이면 그대로 돌려줌 (재접속 · 다른 사람이 나를 잡음)
     if (me.exists && me.get("status") === "matched") {
       const g = await tx.get(db.collection("games").doc(me.get("gameId")));
-      if (g.exists && g.get("status") === "playing") return { gameId: g.id };
+      if (g.exists && g.get("status") === "playing") {
+        const old = g.data() as Game;
+        // 두 사람 다 나가서 버려진 판이면 그 판으로 다시 들어가지 않음: 차례였던 사람의 시간 초과 패배로 정리하고 새 상대를 찾음
+        if (!isAbandoned(old.turnStartedAt, now)) return { gameId: g.id };
+        finishGame(tx, g.ref, old, opponent(old.turn), "timeout", await readPlayers(tx, old));
+      }
     }
     const createdAt = me.exists && me.get("status") === "waiting" ? (me.get("createdAt") as number) : now;
     tx.set(meRef, {
@@ -1139,11 +1146,24 @@ export const submitMove = onCall(async (req) => {
   }).then(async (aiNext) => {
     if (aiNext) {
       await sleep(AI_THINK_MS[aiNext]);
-      await aiTurn(gameId);
+      await aiTurnSafe(gameId);
     }
   });
   return { ok: true };
 });
+
+/** AI가 두다가 순간 오류가 나면 몇 번 더 해 봄. 그래도 안 되면 앱이 claimTimeout으로 다시 부름 (내 수는 이미 들어갔으므로 오류로 알리지 않음) */
+async function aiTurnSafe(gameId: string) {
+  for (let i = 1; ; i++) {
+    try {
+      return await aiTurn(gameId);
+    } catch (e) {
+      logger.warn("ai turn failed", { gameId, try: i, error: String(e) });
+      if (i >= 3) return;
+      await sleep(300 * i);
+    }
+  }
+}
 
 /** AI 차례면 AI가 한 수 둡니다. */
 async function aiTurn(gameId: string) {
@@ -1313,7 +1333,7 @@ async function createAiGame(
   if (!humanIsCat) {
     // AI가 고양이면 먼저 둠 (앱이 화면을 띄울 시간을 조금 줌)
     await sleep(AI_THINK_MS[level] + 300);
-    await aiTurn(gameRef.id);
+    await aiTurnSafe(gameRef.id);
   }
   return { gameId: gameRef.id };
 }
@@ -1354,9 +1374,16 @@ export const forfeit = onCall(async (req) => {
 export const claimTimeout = onCall(async (req) => {
   const uid = requireUser(req);
   const gameId = requireGameId(req.data);
+  let aiStuck = false;
   const won = await db.runTransaction(async (tx) => {
     const { ref, game, side } = await loadGame(tx, gameId, uid);
+    aiStuck = false;
     if (game.status !== "playing") return false;
+    // 🤖 AI 차례인데 한참 안 뒀으면(서버 순간 오류) 이어서 두게 함
+    if (game.vsAi && game.turn !== side) {
+      aiStuck = Date.now() - game.turnStartedAt > AI_STUCK_MS;
+      return false;
+    }
     // 친구 대전에서 한 사람이 끝내 안 들어옴 → 승패 없이 취소
     if (shouldAbort(game, Date.now())) {
       abortFriendGame(tx, ref, game);
@@ -1368,6 +1395,7 @@ export const claimTimeout = onCall(async (req) => {
     finishGame(tx, ref, game, opponent(lateSide), "timeout", await readPlayers(tx, game));
     return !game.vsAi;
   });
+  if (aiStuck) await aiTurnSafe(gameId);
   return { won };
 });
 
@@ -3155,7 +3183,7 @@ export const rename = onCall(async (req) => {
   if (!name) throw err("invalid-argument", "닉네임을 입력해 주세요", "Please enter a nickname");
   if (isBadName(name)) throw err("invalid-argument", "사용할 수 없는 단어가 들어 있어요. 다른 닉네임을 써 주세요", "That nickname isn't allowed. Please choose another");
   const ref = db.collection("users").doc(uid);
-  return db.runTransaction(async (tx) => {
+  const result = await db.runTransaction(async (tx) => {
     const u = await tx.get(ref);
     if (!u.exists) throw err("failed-precondition", "프로필이 없어요", "Profile not found");
     if (u.get("name") === name) return { used: "same" };
@@ -3172,6 +3200,9 @@ export const rename = onCall(async (req) => {
     });
     return { used: cost };
   });
+  // 📅 이번 주 주간 랭킹 줄에는 이름이 따로 저장돼 있어서 같이 바꿈 (이번 주 기록이 없으면 줄이 없으니 그냥 넘어감)
+  await weeklyRowRef(weekKey(Date.now()), uid).update({ name }).catch(() => undefined);
+  return result;
 });
 
 // ======================= 출석 · 일일 미션 · 주간 랭킹 보상 =======================

@@ -1426,11 +1426,19 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
         _screen.value = Screen.Game
         gameJob = viewModelScope.launch {
             var lastMove = -1
+            // 🤖 AI 차례가 시작된 때 (AI가 멈춘 것 같으면 서버에 이어서 두게 함)
+            var aiTurnSince: Long? = null
             launch {
                 // 상대 시간 초과 감시
                 while (isActive) {
                     delay(1_000)
                     val g = _game.value
+                    aiTurnSince?.let {
+                        if (!g.finished && System.currentTimeMillis() - it > OnlineRepository.AI_STUCK_MS) {
+                            aiTurnSince = System.currentTimeMillis()
+                            repo.claimTimeout(gameId)
+                        }
+                    }
                     val deadline = g.turnDeadline ?: continue
                     // 온라인은 상대가 시간 초과면, AI 대전은 내가 시간 초과면 서버에 알림 (판정은 서버가)
                     val lateIsMe = g.aiLevel != null
@@ -1447,6 +1455,7 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
                 val side = og.sideOf(me) ?: return@collect
                 _game.update { cur -> cur.merge(og, side, lastMove) }
                 lastMove = og.moveNo
+                aiTurnSince = if (og.vsAi != null && !og.finished && og.turn != side) System.currentTimeMillis() else null
                 // 👋 상대 이모지 듣기 (사람끼리 대전만)
                 if (!emotesStarted && og.vsAi == null) {
                     emotesStarted = true

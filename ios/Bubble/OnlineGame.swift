@@ -58,6 +58,8 @@ final class OnlineGame: GameModel {
     /// 🌙 이긴 판에 받은 밤냥이 💰
     @Published private(set) var nightCoins = 0
     @Published private(set) var deadline: Date? = nil
+    /// 🤖 AI 차례가 시작된 때 (내 차례·사람 대전이면 nil)
+    private var aiTurnSince: Date? = nil
     @Published private(set) var turnSec = Shop.defaultTurnSec
     @Published private(set) var busy = true
     @Published var selected: Int? = nil
@@ -132,7 +134,13 @@ final class OnlineGame: GameModel {
         timerTask = Task { [weak self] in
             while !Task.isCancelled {
                 try? await Task.sleep(nanoseconds: 1_000_000_000)
-                guard let self, !self.finished, let d = self.deadline else { continue }
+                guard let self, !self.finished else { continue }
+                // 🤖 AI 차례가 너무 오래 이어지면(서버 순간 오류) 서버에 이어서 두게 함
+                if let since = self.aiTurnSince, Date().timeIntervalSince(since) > 8 {
+                    self.aiTurnSince = Date()
+                    _ = try? await OnlineService.shared.call("claimTimeout", ["gameId": self.gameId])
+                }
+                guard let d = self.deadline else { continue }
                 let lateIsMe = self.isAi
                 if (self.turn == self.mySide) == lateIsMe,
                    Date() > d.addingTimeInterval(Double(OnlineService.timeoutGraceMs) / 1000) {
@@ -290,6 +298,7 @@ final class OnlineGame: GameModel {
         // AI 대전은 내 차례에만 시간 제한
         let timed = !(g.vsAi != nil && g.turn != side)
         turnSec = g.turnMs(g.turn) / 1000
+        aiTurnSince = !timed && !g.finished ? Date() : nil
         deadline = timed && !g.finished ? g.turnStartedAt.addingTimeInterval(Double(g.turnMs(g.turn)) / 1000) : nil
         busy = false
         loaded = true

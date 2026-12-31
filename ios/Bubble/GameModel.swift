@@ -63,6 +63,7 @@ protocol GameModel: ObservableObject {
     var stage: Int? { get }
     var stageCoins: Int { get }
     var stagePotions: Int { get }
+    var stageWraps: Int { get }
     /// 🎓 튜토리얼 단계 (서버 대전은 항상 nil)
     var tutorial: Int? { get }
     func play(_ move: Move)
@@ -89,6 +90,7 @@ extension GameModel {
     var stage: Int? { nil }
     var stageCoins: Int { 0 }
     var stagePotions: Int { 0 }
+    var stageWraps: Int { 0 }
 }
 
 /// [side]가 [from] 방울로 (상대 or 자기) [to] 방울을 침. [id]가 바뀔 때마다 한 번 날림.

@@ -84,7 +84,7 @@ struct GameView<M: GameModel>: View {
                              noLoss: game.isAi && game.noLossPenalty,
                              extraLines: (game as? OnlineGame).map { newCharResultLines($0) } ?? [],
                              share: won ? winShare : nil,
-                             stage: game.stage.map { StageResult(n: $0, won: won, coins: game.stageCoins, potions: game.stagePotions) },
+                             stage: game.stage.map { StageResult(n: $0, won: won, coins: game.stageCoins, potions: game.stagePotions, wraps: game.stageWraps) },
                              onNextStage: won ? onNextStage : nil,
                              onLobby: onLeave, onAgain: onAgain)
     }

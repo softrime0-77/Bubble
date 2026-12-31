@@ -22,6 +22,7 @@ class StagesTest {
     fun `rewards and turn times match the server`() {
         assertEquals(listOf(20, 30, 40, 60, 100), Stages.all.map { it.coins })
         assertEquals(listOf(1, 1, 1, 2, 3), Stages.all.map { it.potions })
+        assertEquals(listOf(0, 0, 1, 0, 1), Stages.all.map { it.wraps })
         assertEquals(listOf(30, 25, 20, 12, 15), Stages.all.map { it.turnSec })
     }
 }

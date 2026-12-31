@@ -104,13 +104,37 @@ class AdventureTest(private val lang: Lang.Code) {
         rule.mainClock.advanceTimeBy(800)
         vm.debugSetGame {
             it.copy(
-                online = true, stage = n, stageCoins = if (won) s.coins else 0, stagePotions = if (won) s.potions else 0, aiLevel = AiLevel.EASY,
+                online = true, stage = n, stageCoins = if (won) s.coins else 0, stagePotions = if (won) s.potions else 0, stageWraps = if (won) s.wraps else 0, aiLevel = AiLevel.EASY,
                 board = if (won) Board(cat = listOf(2, 1), ham = listOf(0, 0)) else Board(cat = listOf(0, 0), ham = listOf(2, 1)),
                 mySide = Side.CAT, busy = false, showIntro = false, finished = true, winner = if (won) Side.CAT else Side.HAMSTER,
                 reason = "pop", scoreDelta = 0, opponentName = s.cat.label, opponentSkin = s.cat,
             )
         }
         rule.mainClock.advanceTimeBy(1_500)
+    }
+
+    /** 스테이지마다 대전 첫 화면 (상대의 방울·분할·부활·뽁뽁이는 서버 functions/src/stages.ts와 같게) */
+    @Test
+    fun battleStart() {
+        val vm = lobby(cleared = 4)
+        vm.startAiGame(AiLevel.EASY)
+        rule.mainClock.advanceTimeBy(800)
+        Stages.all.forEach { s ->
+            vm.debugSetGame {
+                it.copy(
+                    online = true, stage = s.n, aiLevel = AiLevel.EASY, gameId = "s${s.n}", showIntro = false, busy = false, finished = false, winner = null, log = emptyList(),
+                    board = Board(
+                        cat = listOf(1, 1), ham = if (s.n == 1) listOf(1, 0) else listOf(1, 1), hamSplits = if (s.n == 1) 0 else 3,
+                        hamRevives = if (s.n == 5) 1 else 0, hamWraps = if (s.n == 3) 1 else 0,
+                    ),
+                    mySide = Side.CAT, turn = Side.CAT, myName = "Bubble42", mySkin = null, opponentName = s.cat.label, opponentSkin = s.cat,
+                    turnSec = s.turnSec, turnDeadline = System.currentTimeMillis() + s.turnSec * 1000L,
+                )
+            }
+            rule.mainClock.advanceTimeBy(1_500)
+            rule.onAllNodesWithText(s.cat.label).onFirst().assertExists()
+            shot("adv_battle_${s.n}")
+        }
     }
 
     @Test
@@ -129,6 +153,7 @@ class AdventureTest(private val lang: Lang.Code) {
     fun lastStageShowsFinale() {
         result(lobby(cleared = 5), 5, won = true)
         rule.onNodeWithText(StageText.finale).assertExists()
+        rule.onNodeWithText("${StageText.got(100, 3)}\n${WrapText.title} +1").assertExists()
         shot("adv_finale")
     }
 

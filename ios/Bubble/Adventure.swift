@@ -36,7 +36,8 @@ private struct StageCard: View {
 
     private var status: String {
         if cleared { return StageText.cleared }
-        return unlocked ? StageText.reward(stage.coins, stage.potions) : StageText.locked
+        guard unlocked else { return StageText.locked }
+        return StageText.reward(stage.coins, stage.potions) + (stage.wraps > 0 ? " · 🫧\(stage.wraps)" : "")
     }
 
     var body: some View {
@@ -104,6 +105,11 @@ struct StageResult: View {
     let won: Bool
     let coins: Int
     let potions: Int
+    let wraps: Int
+
+    private var got: String {
+        StageText.got(coins, potions) + (wraps > 0 ? "\n" + WrapText.title + " +\(wraps)" : "")
+    }
 
     var body: some View {
         VStack(spacing: 8) {
@@ -120,7 +126,7 @@ struct StageResult: View {
             StageSpeech(text: StageText.win(n), color: Color(hex: 0xFFF1D6))
         }
         if coins > 0 || potions > 0 {
-            Text(StageText.got(coins, potions))
+            Text(got)
                 .font(.system(size: 17, weight: .black)).multilineTextAlignment(.center).foregroundColor(Color(hex: 0xC77700))
                 .padding(.horizontal, 12).padding(.vertical, 6)
                 .background(RoundedRectangle(cornerRadius: 14).fill(Color(hex: 0xFFF3C4)))

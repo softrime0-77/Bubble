@@ -86,6 +86,7 @@ final class OnlineGame: GameModel {
     @Published private(set) var stage: Int? = nil
     @Published private(set) var stageCoins = 0
     @Published private(set) var stagePotions = 0
+    @Published private(set) var stageWraps = 0
     /// 👋 이모지
     @Published private(set) var canEmote = false
     @Published private(set) var myEmote: EmoteShow? = nil
@@ -285,6 +286,7 @@ final class OnlineGame: GameModel {
         stage = g.stage
         stageCoins = g.stageCoins
         stagePotions = g.stagePotions
+        stageWraps = g.stageWraps
         // 🗺️ 모험의 상대는 "AI 친구" 대신 고양이 이름
         if let n = g.stage { opponentName = Stages.of(n).cat.label }
         canEmote = g.vsAi == nil && !g.finished

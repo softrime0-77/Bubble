@@ -326,6 +326,7 @@ data class OnlineGame(
     val stage: Int? = null,
     val stageCoins: Int = 0,
     val stagePotions: Int = 0,
+    val stageWraps: Int = 0,
     /** 🚩 독립 햄스터 (🌈 땅 주인) */
     val catLand: Boolean = false,
     val hamLand: Boolean = false,
@@ -1178,6 +1179,7 @@ class OnlineRepository(context: Context) {
             stage = getLong("stage")?.toInt(),
             stageCoins = (getLong("stageCoins") ?: 0).toInt(),
             stagePotions = (getLong("stagePotions") ?: 0).toInt(),
+            stageWraps = (getLong("stageWraps") ?: 0).toInt(),
             catLand = getBoolean("catLand") ?: false,
             hamLand = getBoolean("hamLand") ?: false,
         )

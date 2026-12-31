@@ -167,6 +167,7 @@ data class GameUi(
     val stage: Int? = null,
     val stageCoins: Int = 0,
     val stagePotions: Int = 0,
+    val stageWraps: Int = 0,
     /** 시작할 때 VS 소개 화면을 띄울지 (직접 고른 AI 대전은 바로 시작) */
     val showIntro: Boolean = true,
     /** 이번 판에 내가 ×3 부스터를 썼는지 */
@@ -1546,6 +1547,7 @@ zh = "无法连接服务器：${e.message}", hi = "सर्वर से कन
             stage = og.stage,
             stageCoins = og.stageCoins,
             stagePotions = og.stagePotions,
+            stageWraps = og.stageWraps,
             mySkin = og.skinOf(side),
             myClock = og.clockOf(side),
             opponentClock = og.clockOf(side.opponent),

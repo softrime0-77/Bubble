@@ -16,6 +16,7 @@ final class StagesTests: XCTestCase {
     func testRewardsMatchServer() {
         XCTAssertEqual(Stages.all.map(\.coins), [20, 30, 40, 60, 100])
         XCTAssertEqual(Stages.all.map(\.potions), [1, 1, 1, 2, 3])
+        XCTAssertEqual(Stages.all.map(\.wraps), [0, 0, 1, 0, 1])
         XCTAssertEqual(Stages.all.map(\.turnSec), [30, 25, 20, 12, 15])
     }
 }

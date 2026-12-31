@@ -86,7 +86,7 @@ private fun StageCard(
                 Text(
                     when {
                         cleared -> StageText.cleared
-                        unlocked -> StageText.reward(s.coins, s.potions)
+                        unlocked -> StageText.reward(s.coins, s.potions) + if (s.wraps > 0) " · 🫧${s.wraps}" else ""
                         else -> StageText.locked
                     },
                     fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold, color = Ui.text.copy(alpha = 0.75f),
@@ -142,7 +142,7 @@ fun StageResult(g: GameUi, won: Boolean) {
     Spacer(Modifier.height(10.dp))
     if (g.stageCoins > 0 || g.stagePotions > 0) {
         Text(
-            StageText.got(g.stageCoins, g.stagePotions),
+            StageText.got(g.stageCoins, g.stagePotions) + if (g.stageWraps > 0) "\n${WrapText.title} +${g.stageWraps}" else "",
             fontSize = 17.sp, lineHeight = 23.sp, fontWeight = FontWeight.Black, color = Color(0xFFC77700), textAlign = TextAlign.Center,
             modifier = Modifier.background(Color(0xFFFFF3C4), RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 6.dp),
         )

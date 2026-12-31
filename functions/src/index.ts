@@ -513,16 +513,18 @@ function finishGame(
       // 🗺️ 모험: 점수·연승·주간 랭킹은 그대로, 처음 깬 스테이지만 보상. 일일 미션에는 들어감
       const won = win === human;
       const cleared = clearedStages(humanSnap.get("stageClear"));
-      const reward = won ? stageReward(game.stage, cleared) : { coins: 0, potions: 0, first: false };
+      const reward = won ? stageReward(game.stage, cleared) : { coins: 0, potions: 0, wraps: 0, first: false };
       tx.update(gameRef, {
         ...extra, status: "finished", winner: win, reason, catDelta: 0, hamDelta: 0,
-        stageCoins: reward.coins, stagePotions: reward.potions,
+        stageCoins: reward.coins, stagePotions: reward.potions, stageWraps: reward.wraps,
       });
       tx.update(humanSnap.ref, {
         ...missionProgress(humanSnap.data() ?? {}, dayKey(Date.now()), { play: 1, win: won ? 1 : 0, random: 0 }),
         ...(reward.first
           ? { stageClear: game.stage, coins: FieldValue.increment(reward.coins), potions: FieldValue.increment(reward.potions) }
           : {}),
+        // 🫧 뽁뽁이는 상점에서 살 때처럼 받으면 바로 켜짐
+        ...(reward.wraps > 0 ? { wraps: FieldValue.increment(reward.wraps), wrapOn: true } : {}),
       });
       return;
     }

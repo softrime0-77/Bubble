@@ -8,16 +8,18 @@ public struct Stage: Identifiable, Equatable, Sendable {
     public let turnSec: Int
     public let coins: Int
     public let potions: Int
+    /// 🫧 뽁뽁이
+    public let wraps: Int
     public var id: Int { n }
 }
 
 public enum Stages {
     public static let all: [Stage] = [
-        Stage(n: 1, cat: .strayCat, turnSec: 30, coins: 20, potions: 1),
-        Stage(n: 2, cat: .yarnCat, turnSec: 25, coins: 30, potions: 1),
-        Stage(n: 3, cat: .boxCat, turnSec: 20, coins: 40, potions: 1),
-        Stage(n: 4, cat: .ninjaCat, turnSec: 12, coins: 60, potions: 2),
-        Stage(n: 5, cat: .nineCat, turnSec: 15, coins: 100, potions: 3),
+        Stage(n: 1, cat: .strayCat, turnSec: 30, coins: 20, potions: 1, wraps: 0),
+        Stage(n: 2, cat: .yarnCat, turnSec: 25, coins: 30, potions: 1, wraps: 0),
+        Stage(n: 3, cat: .boxCat, turnSec: 20, coins: 40, potions: 1, wraps: 1),
+        Stage(n: 4, cat: .ninjaCat, turnSec: 12, coins: 60, potions: 2, wraps: 0),
+        Stage(n: 5, cat: .nineCat, turnSec: 15, coins: 100, potions: 3, wraps: 1),
     ]
 
     /// [n]번 스테이지 (범위를 벗어나면 가장 가까운 것)

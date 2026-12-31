@@ -24,9 +24,12 @@ test("stages open one by one", () => {
 });
 
 test("reward only for the first clear", () => {
-  assert.deepEqual(stageReward(1, undefined), { coins: 20, potions: 1, first: true });
-  assert.deepEqual(stageReward(1, 1), { coins: 0, potions: 0, first: false });
-  assert.deepEqual(stageReward(5, 4), { coins: 100, potions: 3, first: true });
+  assert.deepEqual(stageReward(1, undefined), { coins: 20, potions: 1, wraps: 0, first: true });
+  assert.deepEqual(stageReward(1, 1), { coins: 0, potions: 0, wraps: 0, first: false });
+  assert.deepEqual(stageReward(5, 4), { coins: 100, potions: 3, wraps: 1, first: true });
+  // 🫧 뽁뽁이는 상자냥(3)과 마지막 판(5)만
+  assert.deepEqual(STAGES.map((s) => s.rewardWraps), [0, 0, 1, 0, 1]);
+  assert.equal(stageReward(3, 3).wraps, 0);
 });
 
 test("stages get harder for a beginner, and the first is very easy", () => {

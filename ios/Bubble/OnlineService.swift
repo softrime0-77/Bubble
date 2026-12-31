@@ -219,6 +219,7 @@ struct OnlineGameDoc {
     var stage: Int? = nil
     var stageCoins: Int = 0
     var stagePotions: Int = 0
+    var stageWraps: Int = 0
     /// 🚩 독립 햄스터 (🌈 땅 주인): VS 입장 연출 · 깃발 자국
     var catLand: Bool = false
     var hamLand: Bool = false
@@ -1504,6 +1505,7 @@ final class OnlineService: ObservableObject {
             stage: int(d["stage"]),
             stageCoins: int(d["stageCoins"]) ?? 0,
             stagePotions: int(d["stagePotions"]) ?? 0,
+            stageWraps: int(d["stageWraps"]) ?? 0,
             catLand: d["catLand"] as? Bool ?? false,
             hamLand: d["hamLand"] as? Bool ?? false,
             lastMove: (d["lastMove"] as? String).flatMap(Move.decode),

@@ -73,6 +73,10 @@ export function canSwitchFromAi(
   return (matched.createdAt ?? 0) >= (ai.createdAt ?? Number.POSITIVE_INFINITY);
 }
 
+/** 랜덤 매칭 판이 이만큼 멈춰 있으면 두 사람 다 나간 것으로 봄 (한 사람이라도 남아 있으면 20초쯤에 시간 초과로 끝남) */
+export const ABANDONED_MS = 60_000;
+export const isAbandoned = (turnStartedAt: number, now: number): boolean => now - turnStartedAt > ABANDONED_MS;
+
 /**
  * 🎲 랜덤 매칭에서 상대가 없어 넘어온 AI 대전인지 서버가 확인: 내 대기열 문서가 아직 "기다리는 중"이고 최근 신호가 있을 때만.
  * (앱이 보낸 말만 믿으면 아무 AI 대전이나 감점 없이 할 수 있으니까)

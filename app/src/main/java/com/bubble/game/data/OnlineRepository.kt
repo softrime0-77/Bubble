@@ -1184,6 +1184,8 @@ class OnlineRepository(context: Context) {
          * 잡히는 건 대기열 문서 실시간 구독으로 바로 알기 때문에 길어도 됨 (서버의 QUEUE_STALE_MS 15초보다 충분히 짧게)
          */
         private const val MATCH_POLL_MS = 3_000L
+        /** AI 차례가 이보다 오래 이어지면 서버에 이어서 두게 함 (서버 기준 6초보다 조금 길게) */
+        const val AI_STUCK_MS = 8_000L
         /** 매칭 호출이 일시적 오류로 실패했을 때 이어서 다시 해 보는 횟수와 간격 (0.7초, 1.4초 뒤) */
         private const val MATCH_RETRIES = 2
         private const val MATCH_RETRY_MS = 700L
